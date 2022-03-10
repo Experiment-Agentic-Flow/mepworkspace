@@ -10,7 +10,7 @@ export class ProcurementProjectsService {
   constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
 
   getAllProjects() {
-    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}`);
+    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`);
   }
 
   getCurrentUserRoleForAllProjects() {
@@ -18,27 +18,27 @@ export class ProcurementProjectsService {
   }
 
   createProject(project) {
-    return this.httpClient.post<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}`, project);
+    return this.httpClient.post<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`, project);
   }
 
   editProject(project) {
-    return this.httpClient.put<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}`, project);
+    return this.httpClient.put<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`, project);
   }
 
   addUsersToProject(projectId, user) {
-    return this.httpClient.post<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}/users`, user);
+    return this.httpClient.post<any>(`${this.projectConfig.extendedProjectsURI}/project/${projectId}/users`, user);
   }
 
   getUsersForProject(projectId: string) {
-    return this.httpClient.get<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}/users`);
+    return this.httpClient.get<any>(`${this.projectConfig.extendedProjectsURI}/project/${projectId}/users`);
   }
 
   removeUserFromProject(projectId: string, userId: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}/users/${userId}`);
+    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/project/${projectId}/users/${userId}`);
   }
 
   deleteProject(projectId: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}`);
+    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/procurementprojects/${projectId}`);
   }
 
   getUsersConnectLicenses() {

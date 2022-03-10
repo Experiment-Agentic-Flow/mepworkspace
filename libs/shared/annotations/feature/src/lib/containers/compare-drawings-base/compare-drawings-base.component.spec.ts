@@ -99,7 +99,7 @@ describe('CompareDrawingsBaseComponent', () => {
         revisedDrawing: {id: "5779877"}
       }
 
-      annotationsFacade.drawingCompareMatrix$ = of(returnedMatrix);
+      annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
       component.drawingCompareConfig = drawingCompareConfig;
       component.drawingCompareMode = DrawingCompareMode.manual;
 
@@ -363,17 +363,63 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onCopyAllAnnotations()', () => {
-    it('should call swapDrawings on the state service with the original drawing id, the revised drawing id and appending Old to the old drawing name', () => {
+    let returnedMatrix
+    beforeEach(() => {
+      returnedMatrix = {
+        a: 5.456,
+        b: -0.09864,
+        c: 0.09864,
+        d: 5.456,
+        tx: 78.123456,
+        ty: 52.789123
+      };
+   
+      annotationsFacade.drawingCompareMatrix$ = of(returnedMatrix);
+    });
+    it('should take the matrix in state and call stateService.swapDrawings() with original drawing id, revised drawing id, and original drawing name with "_OLD" appended and the transform matrix', () => {
       const stateService = TestBed.inject(StateService);
-
-      component.drawingCompareConfig = <any>{  originalDrawing: { id: "orig_1234", name: 'Original_Drawing' },  revisedDrawing: {id: "rev_5678" ,name: 'Revised' } };
-      const swapDrawingsSpy = spyOn(stateService,"swapDrawings");
+      
+      component.drawingCompareConfig = <any>{ originalDrawing: { id: "orig_1234", name: 'Original_Drawing' }, revisedDrawing: {id: "rev_5678", name: 'Revised' } };
+      const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
 
       component.onCopyAllAnnotations();
 
-      expect(swapDrawingsSpy).toHaveBeenCalledWith("orig_1234", "rev_5678", "Original_Drawing_en.sharedAnnotations.drawingCompare.old" )
-
+      expect(swapDrawingsSpy).toHaveBeenCalledWith("orig_1234", "rev_5678", "Original_Drawing_en.sharedAnnotations.drawingCompare.old", returnedMatrix );
     });
+
+    it('should call annotationsFacade.cloneAndUnlinkAnnotations() with original drawing id and revised drawing id', () => {
+   
+      component.drawingCompareConfig = <any>{ originalDrawing: { id: "orig_1234", name: 'Original_Drawing' }, revisedDrawing: {id: "rev_5678", name: 'Revised' } };
+      const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+
+      component.onCopyAllAnnotations();
+
+      expect(cloneUnlinkSpy).toHaveBeenCalledWith("orig_1234", "rev_5678");
+    });
+
+    [
+      { originalDrawingId: null, revisedDrawingId: 'def456', originalDrawingNewName: 'ghi789_OLD' },
+      { originalDrawingId: 'abc123', revisedDrawingId: null, originalDrawingNewName: 'ghi789_OLD' },
+      { originalDrawingId: 'abc123', revisedDrawingId: 'def456', originalDrawingNewName: null },
+    ]
+    .forEach(({originalDrawingId, revisedDrawingId, originalDrawingNewName})=>{
+      it(`should do nothing when originalDrawingId is ${originalDrawingId}, revisedDrawingId is ${revisedDrawingId}, and originalDrawingNewName is ${originalDrawingNewName}`, () => {
+        const stateService = TestBed.inject(StateService);
+      
+        component.drawingCompareConfig = <any>{ 
+          originalDrawing: { id: originalDrawingId, name: originalDrawingNewName }, 
+          revisedDrawing: {id: revisedDrawingId , name: 'Revised' } 
+        };
+        const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
+        const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+  
+        component.onCopyAllAnnotations();
+  
+        expect(swapDrawingsSpy).not.toHaveBeenCalled();
+        expect(cloneUnlinkSpy).not.toHaveBeenCalled();
+      });
+    });
+
   });
 
   describe('ngOnDestroy', () => {

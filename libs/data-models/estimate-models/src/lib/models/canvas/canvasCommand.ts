@@ -118,7 +118,7 @@ export enum COMMAND {
   updateObjectLayer = "updateObjectLayer",
   drawReviewResults = "drawReviewResults",
   drawSearchResults = "drawSearchResults",
-  updateIsoLength = 'updateIsoLength',
+  updateTotalIsoLength = 'updateTotalIsoLength',
   toggleDebugTools = 'toggleDebugTools',
   toggleDisconnect = 'toggleDisconnect',
   toggleUncounted = 'toggleUncounted',

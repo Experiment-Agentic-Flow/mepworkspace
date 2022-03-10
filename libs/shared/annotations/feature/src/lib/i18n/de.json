@@ -23,7 +23,8 @@
   },
   "linkTakeoff": {
     "cancel": "[Cancel]",
-    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]"
+    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
+    "linkToEstimating": "[Link to Estimating]"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
@@ -110,7 +111,7 @@
     "manualAlignButton": "Manuell ausrichten",
     "manualAlignAgainButton": "Erneut manuell ausrichten",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
-    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung muss einen bestimmten Maßstab haben und darf keine Anmerkungen enthalten.",
+    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung darf keine Anmerkungen enthalten. Der Massstab der ausgewählten Zeichnung wird so eingestellt, dass er dem Massstab der Originalzeichnung entspricht, wenn die Anmerkungen in die ausgewählte Zeichnung kopiert werden.",
     "name": "Name",
     "scale": "Massstab",
     "uploaded": "Hochgeladen",

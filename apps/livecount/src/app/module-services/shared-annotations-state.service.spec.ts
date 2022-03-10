@@ -480,50 +480,15 @@ describe('SharedAnnotationStateService', () => {
   });
 
   describe('Swap Drawings', () => {
-    it('Should call drawingsFacade.swapDrawings if original Drawing Id, revised Drawing Id and original Drawing new name are truthy', () => {
+    it('Should call drawingsFacade.swapDrawings', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
 
       const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.swapDrawings("orig_id_1234","rev_id_1234","new Original name");
+      subject.swapDrawings("orig_id_1234","rev_id_1234","new Original name",{a:1,b:2,c:3,d:4,tx:5,ty:6});
 
-      expect(swapDrawingSpy).toHaveBeenCalledWith("orig_id_1234","rev_id_1234","new Original name");
-    });
-
-    it('Should not call drawingsFacade.swapDrawings if original Drawing Id is falsy', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
-
-      const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.swapDrawings("","rev_id_1234","new Original name");
-
-      expect(swapDrawingSpy).not.toHaveBeenCalled();
-    });
-
-    it('Should not call drawingsFacade.swapDrawings if revised Drawing Id is falsy', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
-
-      const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.swapDrawings("orig_id_1234","","new Original name");
-
-
-      expect(swapDrawingSpy).not.toHaveBeenCalled();
-    });
-
-    it('Should not call drawingsFacade.swapDrawings if original Drawing new name is falsy', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
-
-      const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.swapDrawings("orig_id_1234","rev_id_1234","");
-
-
-      expect(swapDrawingSpy).not.toHaveBeenCalled();
+      expect(swapDrawingSpy).toHaveBeenCalledWith("orig_id_1234","rev_id_1234","new Original name",{a:1,b:2,c:3,d:4,tx:5,ty:6});
     });
   });
 

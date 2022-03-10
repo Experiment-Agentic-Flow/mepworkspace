@@ -54,8 +54,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   priceLaborQuantity: PriceLaborQuantity;
   addTakeoffForm: FormGroup;
   isAssemblyItemSearchVisible = false;
-  isManageWbsVisible = false;
-  wbsNodes$: Observable<WbsNode[]>;
   isFormInvalid$;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
@@ -126,12 +124,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.sizes = sizes;
     });
 
-    this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
-      // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
-      this.isManageWbsVisible = isManageWbsSliderOpen;
-      this.wbsNodes$ = this.stateService.customerWbsNodes$;
-    });
-
     this.addTakeoffForm.addControl(
       'assemblyDescriptionFormControl',
       new FormControl(
@@ -170,7 +162,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
-        filter((item) => !!item),
+        filter((item) => !!item?.id),
         take(1)
       )
       .subscribe((lineItem) => {
@@ -309,11 +301,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   onCancelButtonClicked() {
     this.cancelForm();
-  }
-
-  onManageWbsClicked() {
-    // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
-    this.stateService.toggleManageWbsSlider(true);
   }
 
   onMeasureTypeChanged(measureType) {
