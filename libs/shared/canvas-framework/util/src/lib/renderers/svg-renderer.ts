@@ -6,7 +6,7 @@ import { RequestUtils } from '../utils/request-utils';
 })
 export class SvgRenderer {
   private ctx: CanvasRenderingContext2D;
-  public cachedSVGsByUrl: Map<string, object> = new Map<string, object>();
+  public cachedSVGsByUrl = new Map<string, fabric.Group>();
 
   constructor(private requestUtilService: RequestUtils) {}
 

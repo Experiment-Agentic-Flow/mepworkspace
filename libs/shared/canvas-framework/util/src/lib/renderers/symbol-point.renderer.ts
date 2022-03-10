@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/canvas-framework/util';
 import { CanvasRenderer } from './canvas-renderer';
 import { SvgRenderer } from './svg-renderer';
@@ -8,7 +9,7 @@ import { SvgRenderer } from './svg-renderer';
 })
 export class SymbolPointRenderer {
   private ctx: CanvasRenderingContext2D;
-  private symbolPoints: any;
+  private symbolPoints: SymbolPoint[];
 
   constructor(private canvasRenderer: CanvasRenderer, private svgRenderer: SvgRenderer, stateService: StateService) {
     stateService.symbolPoints$.subscribe((x) => (this.symbolPoints = x));

@@ -151,7 +151,7 @@ describe('Svg Renderer', () => {
 
       it('should render the svg group', () => {
         spyOn(svgRenderer, 'renderSvgGroup');
-        spyOn(svgRenderer.cachedSVGsByUrl, 'get').and.returnValue({
+        spyOn(svgRenderer.cachedSVGsByUrl, 'get').and.returnValue(<any>{
           objectCaching: true,
           left: 0,
           top: 0
