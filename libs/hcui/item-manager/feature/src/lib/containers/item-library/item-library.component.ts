@@ -11,6 +11,7 @@ import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 @Component({
   selector: 'mep-item-library',
   templateUrl: './item-library.component.html',
@@ -60,6 +61,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         }));
   }
 
+  dialogFns: DialogFnsType = { alert, custom };
+  
   ngOnInit() {
     this.isDataLoaded = false;
     this.currentFolderInfo$
@@ -430,7 +433,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         return;
     }
 
-    return custom({
+    return this.dialogFns.custom({
       title,
       messageHtml: message,
       buttons: [

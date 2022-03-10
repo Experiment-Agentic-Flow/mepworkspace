@@ -1,13 +1,14 @@
 import { Component, Output, EventEmitter, ViewChild, OnDestroy, OnInit } from '@angular/core';
 import { Observable, BehaviorSubject, combineLatest } from 'rxjs';
 import { map, take, takeWhile, first } from 'rxjs/operators';
-import { alert } from 'devextreme/ui/dialog';
+import { alert, custom } from 'devextreme/ui/dialog';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import * as _ from 'lodash';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({
   selector: 'mep-manage-drawings',
@@ -57,6 +58,8 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
       this.stateService.loadEstimate(this.selectedEstimateId.value);
     });
   }
+
+  dialogFns: DialogFnsType = { alert, custom };
 
   onRowValidating(e) {
     e.isValid = true;
@@ -189,12 +192,12 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
         if (drawingInUse) {
           if (saving) {
-            alert(this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingFirstPart') + ` "${drawing.name}" ` +
+            this.dialogFns.alert(this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingFirstPart') + ` "${drawing.name}" ` +
             this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingSecondPart'),
             this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing'));
           }
           else {
-            alert(this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeInUseDrawing'), this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing'));
+            this.dialogFns.alert(this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeInUseDrawing'), this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing'));
           }
         }
       }

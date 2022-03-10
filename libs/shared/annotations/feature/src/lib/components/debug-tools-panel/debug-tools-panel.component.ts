@@ -14,6 +14,7 @@ export class DebugToolsPanelComponent {
   layerName = '';
   takeoffModes = ['Length', 'Count', 'Area'];
   takeoffMode = this.takeoffModes[0];
+  accessToken = '';
 
   constructor(private stateService: StateService) {
     stateService.selectedDrawing$.pipe(take(1)).subscribe((drawing) => {
@@ -43,6 +44,15 @@ export class DebugToolsPanelComponent {
     this.stateService.handleDebugMessage({
       action: 'softDeleteTakeoffsOnDrawings',
       actionParams: drawingWithTakeOffIds,
+    });
+  }
+
+  updateAccessToken() {
+    this.stateService.handleDebugMessage({
+      action: 'updateAccessToken',
+      actionParams: {
+        accessToken: this.accessToken,
+      },
     });
   }
 }
