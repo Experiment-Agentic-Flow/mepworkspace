@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   Input,
@@ -13,6 +14,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemFormModel, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
 import { sizeType, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -53,8 +55,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
     { value: QuantityIs.LengthBased, localizedLabelKey: 'length-based' },
   ];
-  isPriceAndLaborUnitFeatureEnabled$ = this.stateService.priceAndLaborUnitFeatureEnabled$;
-  private isPriceAndLaborUnitFeatureEnabled: boolean;
+  isPriceAndLaborUnitFeatureEnabled = false;
 
   public static getEmptyCreateCustomItemViewModel() {
     return <CustomItemFormModel>{
@@ -76,12 +77,18 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     };
   }
 
-  constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe, private stateService: StateService) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private decimalPipe: DecimalPipe,
+    private stateService: StateService,
+    private cdRef: ChangeDetectorRef
+  ) {
     //needs to be created before inputs are set
     this.setFormData();
     this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
-    this.isPriceAndLaborUnitFeatureEnabled$.subscribe((enabled) => {
+    this.stateService.priceAndLaborUnitFeatureEnabled$.pipe(takeWhile(() => this.alive)).subscribe((enabled) => {
       this.isPriceAndLaborUnitFeatureEnabled = enabled;
+      this.cdRef.markForCheck();
     });
   }
 
@@ -121,8 +128,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree];
     this.customItemForm.value.selectedSize = sizeOne;
 
-    if(this.isPriceAndLaborUnitFeatureEnabled){
-      this.customItemForm.value.pricePer = this.customItemForm.value.priceQuantity; 
+    if (this.isPriceAndLaborUnitFeatureEnabled) {
+      this.customItemForm.value.pricePer = this.customItemForm.value.priceQuantity;
     }
 
     //trim white space from the back and front of strings that make up list items
@@ -161,7 +168,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
         quantityIs: this.createCustomItemViewModel.quantityIs,
         description: this.createCustomItemViewModel.description,
         priceQuantity: this.createCustomItemViewModel.priceQuantity,
-        laborQuantity: this.createCustomItemViewModel.laborQuantity
+        laborQuantity: this.createCustomItemViewModel.laborQuantity,
       });
       this.setSizeFieldsDisabled();
       this.updateCreateItemFormState.emit(this.customItemForm.value);
@@ -240,13 +247,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   formatPriceQuantity() {
-    if(this.priceQuantity.value < 1) {
+    if (this.priceQuantity.value < 1) {
       this.priceQuantity.setValue(1);
     }
   }
 
   formatLaborQuantity() {
-    if(this.laborQuantity.value < 1) {
+    if (this.laborQuantity.value < 1) {
       this.laborQuantity.setValue(1);
     }
   }
