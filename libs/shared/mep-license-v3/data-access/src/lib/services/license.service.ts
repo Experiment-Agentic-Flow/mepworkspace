@@ -14,7 +14,7 @@ export class LicenseService {
   getCustomers(features): Observable<Customer[]> {
     const customers$: Observable<Customer[]>[] = [];
     features.forEach(feature => {
-      customers$.push(this.getLicenseData(feature))
+      customers$.push(this.getCustomerData(feature))
     })
     return forkJoin(customers$).pipe(
       map((customers) => {
@@ -35,10 +35,9 @@ export class LicenseService {
     return this.httpClient.delete(this.env.licenseURI + '/license/' + licenseId, { observe: 'response' });
   }
 
-  getLicenseData(features){ 
+  getCustomerData(feature): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(
-      this.env.licenseURI + `/account?feature=${features.coreFeature}&licenseType=${features.licenseType}`
+      this.env.licenseURI + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
     );
-    
   }
 }
