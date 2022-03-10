@@ -17,6 +17,7 @@ import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 import { DxLoadMessages } from '../../services/dx-load-message.model';
+import { LocalizationFnsType } from '@hcworkspace/shared/util';
 @Component({
   selector: 'mep-layout',
   templateUrl: './layout.component.html',
@@ -94,6 +95,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
       });
   }
 
+  localizationFns: LocalizationFnsType = { loadMessages };
+
   ngOnInit() {
     const routeStarted$ = this.router.events.pipe(filter((event) => event instanceof ActivationStart));
     const routeFinished$ = this.router.events.pipe(
@@ -138,6 +141,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
     //In the Devextreme control some of button, label inner text wont provide to change text directly. For those devextreme provide custom test via load message
     //https://supportcenter.devexpress.com/Ticket/Details/T586314/cannot-translate-the-today-button-in-dxdatebox
-    loadMessages(dxLoadMessages.messages);
+    this.localizationFns.loadMessages(dxLoadMessages.messages);
   }
 }

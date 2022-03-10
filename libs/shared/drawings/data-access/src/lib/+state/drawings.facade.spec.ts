@@ -162,6 +162,20 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('isLoadDrawingsWithAnnotationsSuccess$', () => {
+    it('should provide the success status of the process to fetch drawings with annotations', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let result;
+      subject.isLoadDrawingsWithAnnotationsSuccess$.subscribe((complete) => (result = complete));
+
+      expect(result).toEqual(true);
+    });
+  });
+
   describe('isDrawingSwapComplete$', () => {
     it('should provide the completion status of the drawing compare swap drawings process', () => {
       const store = TestBed.inject(MockStore);

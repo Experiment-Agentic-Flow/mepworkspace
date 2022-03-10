@@ -14,6 +14,7 @@ import ScrollView from "devextreme/ui/scroll_view"
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -62,6 +63,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.isBusy$ = this.drawingsFacade.busy$;
   }
+
+  dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
@@ -357,7 +360,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
     const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
     if (drawingContainsAnnotations) {
-      const confirmDelete: Promise<boolean> = custom({
+      const confirmDelete: Promise<boolean> = this.dialogFns.custom({
         messageHtml: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.cannotDeleteDrawing'),
         buttons: [
           { text: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.ok'), elementAttr: { id: 'okButton', class: 'modal-blue-button' }, onClick: () => true }

@@ -62,7 +62,7 @@ export default class PaintBrushTool {
       if (e.which === Constants.KEY_CODES.Enter) {
         endRun();
       } else if (e.which === Constants.KEY_CODES.Escape) {
-        cancelRun(false);
+        cancelRun({});
       }
     }
 
@@ -76,7 +76,7 @@ export default class PaintBrushTool {
       resetToolState();
     }
 
-    function cancelRun(external: boolean) {
+    function cancelRun(args: { isExternal?: boolean }) {
       objectsToSave.forEach((obj) => {
         ActiveCanvas.canvas.remove(objectsToSave[obj]);
       });
@@ -86,7 +86,7 @@ export default class PaintBrushTool {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
-        data: { external: Boolean(external) },
+        data: { isExternal: args.isExternal },
       });
     }
 

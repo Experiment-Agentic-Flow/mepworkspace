@@ -11,12 +11,12 @@
     "distributorsGrid": {
       "name": "Lieferant",
       "accountId": "Konto-ID",
-      "deleteEnabledTooltip":"Lieferant löschen",
-      "deleteDisabledTooltip":"Wählen Sie zum Löschen eines Lieferanten zuerst eine Zeile aus",
-      "deleteDialogTitleText":"Lieferant löschen?",
-      "deleteDialogMessageText":"Hierdurch wird dieser Lieferant aus diesem Projekt entfernt.",
-      "deleteCancelButton":"Abbrechen",
-      "deleteYesButton":" Ja, löschen"
+      "deleteEnabledTooltip": "Lieferant löschen",
+      "deleteDisabledTooltip": "Wählen Sie zum Löschen eines Lieferanten zuerst eine Zeile aus",
+      "deleteDialogTitleText": "Lieferant löschen?",
+      "deleteDialogMessageText": "Hierdurch wird dieser Lieferant aus diesem Projekt entfernt.",
+      "deleteCancelButton": "Abbrechen",
+      "deleteYesButton": " Ja, löschen"
     },
     "bomListGrid": {
       "bomName": "Stücklistenname",
@@ -27,6 +27,21 @@
       "lastUpdatedDate": "Zuletzt aktualisiert",
       "noData": "Keine Daten",
       "dateFormat": "dd.MM.yyyy"
+    },
+    "bomGrid": {
+      "manufacturer": "Hersteller",
+      "catalogNumber": "Katalognummer",
+      "itemDescription": "Artikelbeschreibung",
+      "commodity": "Ware",
+      "estimatePrice": "Offertenpreis",
+      "uom": "Masseinheit",
+      "supplier": "Lieferant",
+      "supplierPrice": "Lieferantenpreis",
+      "lastUpdated": "Zuletzt aktualisiert",
+      "requiredQuantity": "Erforderliche Menge",
+      "orderedQuantity": "Bestellte Menge",
+      "outstandingQuantity": "Ausstehende Menge",
+      "Order#": "Bestellnr."
     }
   },
   "projects": "Projekte",
