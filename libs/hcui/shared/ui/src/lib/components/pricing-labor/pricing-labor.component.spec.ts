@@ -858,7 +858,7 @@ describe('PricingLaborComponent', () => {
         .query(By.css('#takeoffPricingGrid'))
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
         .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
-        .find((c) => c.dataField == 'priceLaborUnit');
+        .find((c) => c.dataField === 'priceLaborUnit');
 
       expect(priceGridColumn.cssClass).toBe(testData.expected);
 
