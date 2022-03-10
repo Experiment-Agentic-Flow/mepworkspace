@@ -19,10 +19,10 @@ export class LicenseEffects {
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
       concatMap((action) => {
-        const  licenseType = LicenseType[action.licenseType as unknown as keyof LicenseType]
-        const featureData = this.config.features.find(x => x .licenseType == licenseType);
+        const licenseType = LicenseType[action.licenseType as unknown as keyof LicenseType]
+        const featureData = this.config.features.find(x => x.licenseType == licenseType);
         const license: License = {
-          licenseType:  licenseType,
+          licenseType: licenseType,
           deviceId: '0',
           accountId: action.customerId,
           coreFeature: featureData.coreFeature
