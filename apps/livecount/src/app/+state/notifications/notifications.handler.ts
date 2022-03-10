@@ -68,6 +68,11 @@ export class NotificationsHandler {
         this.updateJob(id, name, systemOfMeasurement, industry);
         break;
       }
+      case NOTIFICATION_COMMANDS.setDrawingActive: {
+        const { drawingId } = message.actionParams;
+        this.drawingsFacade.selectDrawing(drawingId);
+        break;
+      }
       case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
