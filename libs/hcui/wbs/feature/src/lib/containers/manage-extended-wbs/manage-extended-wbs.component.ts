@@ -19,8 +19,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
 import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
+import { CustomRule, RequiredRule, ValidationCallbackData } from 'devextreme/ui/validation_rules';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
@@ -65,7 +65,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       message: this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.alreadyExists'),
       ignoreEmptyValue: true,
       reevaluate: true,
-      validationCallback: (options: { data?: any; value: string }) => this.validateExistingWbs(options),
+      validationCallback: (options: ValidationCallbackData) => this.validateExistingWbs(options),
     }),
   ];
 
@@ -201,38 +201,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     }
   };
 
-  onEditCanceled() {
-    const gridInstance = this.mepGrid.dxGrid.instance;
-    let rowIndexToDelete;
-
-    //if a previous edited row was deselected, cancel the edit and delete that row
-    if (this.indexOfEditedRow !== -1) {
-      rowIndexToDelete = this.indexOfEditedRow;
-      this.indexOfEditedRow = -1;
-    } else {
-      //when the edited row is canceled, delete the row
-      const rowKey = gridInstance.getSelectedRowKeys()[0];
-      rowIndexToDelete = gridInstance.getRowIndexByKey(rowKey);
-    }
-
-    const rows = gridInstance.getVisibleRows();
-    const row = rows[rowIndexToDelete];
-    const rowData = row.data;
-    //if the canceled editing row is part of an empty category, update it with the placeholder information
-    if (this.emptyCategories.some((category) => category.id === rowData?.treeId)) {
-      const newItem = rowData;
-      newItem.isPlaceholderRow = true;
-      newItem.nodeName = this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory');
-      const dataSource = gridInstance.getDataSource();
-      dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
-      gridInstance.refresh(true);
-      this.selectedRowId.next(null);
-      return;
-    }
-
-    gridInstance.deleteRow(rowIndexToDelete);
-  }
-
   onEditorPrepared = (event) => {
     if (event.editorOptions.placeholder == null) {
       event.editorOptions.placeholder = this.translocoService.translate('workBreakdownStructure.addTag');
@@ -267,9 +235,9 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     if (rowData.isValid) {
       this.newWbsTagNode = <WbsNode>{
         id: rowData.key,
-        forestId: rowData.oldData.forestId,
+        forestId: rowData.newData.forestId,
         nodeName: rowData.newData.nodeName,
-        treeId: rowData.oldData.treeId,
+        treeId: rowData.newData.treeId,
       };
 
       return true;
@@ -333,22 +301,9 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   };
 
   onSelectionChanged(event) {
-    //this code covers the case when the user selects a row while another row is in edit mode
-    if (event.currentDeselectedRowKeys.length > 0 && event.currentSelectedRowKeys.length > 0) {
-      const deselectedRowKey = event.currentDeselectedRowKeys[0];
-      const gridInstance = event.component;
-      const rows = gridInstance.getVisibleRows();
-      const rowIndex = gridInstance.getRowIndexByKey(deselectedRowKey);
-      const row = rows[rowIndex];
-      //if the row is in edit mode and has the isNewNode set to true, cancel the edit and set its index on indexOfEditedRow
-      if (row != null && row.isEditing && row.data.isNewNode) {
-        this.indexOfEditedRow = rowIndex;
-        event.component.cancelEditData();
-      }
-
-      if (event.selectedRowsData[0]?.isPlaceholderRow) {
-        this.selectedRowId.next(null);
-      }
+    const gridInstance = event.component;
+    if(gridInstance.hasEditData()) {
+      gridInstance.cancelEditData();
     }
   }
 
@@ -366,8 +321,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.dataSource = this.dataSource;
   }
 
-  validateExistingWbs(options: { data?: any; value: string }) {
-    const nodeName = options.value;
+  validateExistingWbs(options: ValidationCallbackData) {
+    const nodeName: string = <string> options.value;
     const treeId = options.data.treeId;
 
     const nodeNameTrimed = nodeName.replace(/\s{2,}/g, ' ').trim();
@@ -388,7 +343,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.paging.enabled = true;
     this.gridOptions.grouping.autoExpandAll = true;
-    this.gridOptions.onEditCanceled = () => this.onEditCanceled();
     this.gridOptions.onEditorPrepared = this.onEditorPrepared;
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowRemoving = () => this.onRowRemoving();
