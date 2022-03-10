@@ -1,14 +1,14 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation, DrawingCompareConfig, ManualAlignStep, DrawingCompareMode, ImageName } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
-import { distinct, distinctUntilChanged, last, skip, takeWhile } from 'rxjs/operators';
+import { skip, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../..';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-compare-drawings-base',

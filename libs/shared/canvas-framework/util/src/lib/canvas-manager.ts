@@ -569,7 +569,7 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  determineZoom(derivedImgHeight: number, derivedImgWidth: number, viewport: any, zoom: number) {
+  private determineZoom(derivedImgHeight: number, derivedImgWidth: number, viewport: any, zoom: number) {
     const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
     if (isPortraitOrientation) {
       // portrait image, using height comparison should result in safe reduction/enlargement to display on monitor
@@ -1813,35 +1813,30 @@ export class CanvasManager {
 
   setBackgroundImage(imageUrl: string, rotation: number = 0, transformMatrix: TransformMatrix = null) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
-    
-    const image = new fabric.Image();
-    
-    if (transformMatrix) {
-      const { a, b, c, d, tx, ty } = transformMatrix;
-      (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
-    }
-
-    const defaultOptions =  {
+  
+    const imageOptions = {
       top: center.top,
       left: center.left,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
+      angle: rotation
     };
-
-    const imageOptions = !!transformMatrix ? defaultOptions : {...defaultOptions, angle: rotation};
-
-    image.setOptions(imageOptions);
-    
-    image.setSrc(imageUrl, (imageReturned) => {
-      ActiveCanvas.backgroundCanvas.setBackgroundImage(
-        imageReturned,
-        () => {
-          CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-          this.fitToViewport();
-          this.loadedDrawingUrl.next(imageUrl);
-        });
-    });
+  
+    ActiveCanvas.backgroundCanvas.setBackgroundImage(
+      imageUrl,
+      () => {     
+        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;   
+        if (transformMatrix) {
+          const { a, b, c, d, tx, ty } = transformMatrix;
+          (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+          delete imageOptions.angle;
+        }  
+        image.setOptions(imageOptions); 
+        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+        this.fitToViewport();
+        this.loadedDrawingUrl.next(imageUrl);
+      });
   }
 
   drawPaths(paths: any) {

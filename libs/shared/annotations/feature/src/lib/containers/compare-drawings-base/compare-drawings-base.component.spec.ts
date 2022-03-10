@@ -376,7 +376,7 @@ describe('CompareDrawingsBaseComponent', () => {
    
       annotationsFacade.drawingCompareMatrix$ = of(returnedMatrix);
     });
-    it('should take the matrix in state and call stateService.swapDrawings() with original drawing id, revised drawing id, and original drawing name with "_OLD" appended and the transform matrox', () => {
+    it('should take the matrix in state and call stateService.swapDrawings() with original drawing id, revised drawing id, and original drawing name with "_OLD" appended and the transform matrix', () => {
       const stateService = TestBed.inject(StateService);
       
       component.drawingCompareConfig = <any>{ originalDrawing: { id: "orig_1234", name: 'Original_Drawing' }, revisedDrawing: {id: "rev_5678", name: 'Revised' } };
