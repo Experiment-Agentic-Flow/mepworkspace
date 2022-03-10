@@ -8,9 +8,7 @@ import { By } from "@angular/platform-browser";
 import { take } from "rxjs/operators";
 import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
-import * as dialog from 'devextreme/ui/dialog';
 
-const originalAlertDialog = dialog.alert;
 
 describe('ManageDrawingComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -20,7 +18,6 @@ describe('ManageDrawingComponent', () => {
   }
 
   beforeEach(waitForAsync(() => {
-    (dialog as any).alert = originalAlertDialog;
 
     TestBed.configureTestingModule({
       providers: [
@@ -578,7 +575,7 @@ describe('ManageDrawingComponent', () => {
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
-    const alertSpy = (dialog as any).alert = jasmine.createSpy('alert');
+    const alertSpy = (component.dialogFns.alert = jasmine.createSpy('alert'));
 
     await component.checkIfDrawingInUse({ id: 'id-1', name: 'Drawing-1', code: 'code-1' } as PhysicalDrawing, true);
     fixture.detectChanges();

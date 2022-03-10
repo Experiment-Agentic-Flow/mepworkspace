@@ -33,6 +33,6 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return '../assets/images/ctuiLogo.svg';
+    return '../assets/images/estimation-mep-logo.svg';
   }
 }

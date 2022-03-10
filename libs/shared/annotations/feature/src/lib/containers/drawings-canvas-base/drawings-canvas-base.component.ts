@@ -42,7 +42,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -168,7 +168,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   isDrawingCompareListDialogVisible = false;
-  drawingCompareList$: Observable<Drawing[]>;
+  drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
@@ -379,6 +379,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
         this.isMergeToastShown = false;
+        this.isSplitToastShown = false;
         this.updateAnnotationFilterCategories();
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
@@ -1008,11 +1009,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //updating isoLength and isIsometric to first segment of rawShape here
     const line = this.quantityEventData.objects[1];
     const shape = JSON.parse(line.rawShape);
-    shape.length = quantity;
+    shape.totalIsoLength = quantity;
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
     const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
+    partialGroup.totalIsoLength = quantity;
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
 
     setTimeout(() => {
@@ -1085,16 +1087,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       };
     } else {
       annotationGroup = {
+        ...partialGroup,
         id: objects[0].groupId,
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         estimateLineItemId: objects[0].takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId: this.selectedSubJob?.id,
-        ...partialGroup,
+        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1]?.rawShape).totalIsoLength : null, 
       } as AnnotationGroup;
     }
-
     return annotationGroup;
   }
 
@@ -1271,9 +1273,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onSplitModeCancelled(): void {
     this.isSplitToastShown = false;
-    // ToDO: Implement cancel split functionality
-    // this.annotationSplitProcessor.cancelSplit();
-  }
+    this.canvasManager.cancelSplit();
+  } 
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
@@ -1501,10 +1502,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   showDrawingComparePopup() {
-    this.isDrawingCompareListDialogVisible = true;
-    this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(
-      map((drawings) => drawings?.filter((drawing) => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id))
-    );
+
+    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
+
+    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$.pipe(
+      filter((isSuccess) => isSuccess),
+      withLatestFrom(this.drawingsFacade.allDrawings$),
+      take(1)
+    )
+    .subscribe(([isSuccess, allDrawings]) => {
+      this.isDrawingCompareListDialogVisible = true;
+      this.drawingCompareList = allDrawings?.filter(d => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
+    });
   }
 
   onDrawingSelectedToCompare(e: Drawing) {
