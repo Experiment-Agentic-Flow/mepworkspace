@@ -40,7 +40,6 @@ describe('LicenseService', () => {
       const features = [{coreFeature:'TEST-CORE-FEATURE', licenseType : LicenseType.EmsNamed}]
     
       service.getCustomers(features).subscribe();
-      service.getLicenseData(features).subscribe();
     
       const testRequest = httpTestingController.expectOne(
         configStub.licenseURI + `/account?feature=${features[0].coreFeature}&licenseType=${features[0].licenseType}`
@@ -56,7 +55,7 @@ describe('LicenseService', () => {
       const requests = [{ coreFeature: 'TEST-CORE-FEATURE', licenseType: LicenseType.EmsNamed }];
       const data = [{ id: 124, name: 'test' }];
 
-      const spy = spyOn(service as any, 'getLicenseData').and.returnValue(of(data));
+      const spy = spyOn(service as any, 'getCustomerData').and.returnValue(of(data));
       spyOn(service as any, 'getCustomers').and.callThrough();
 
       const result = await (service as any).getCustomers(requests).toPromise();
