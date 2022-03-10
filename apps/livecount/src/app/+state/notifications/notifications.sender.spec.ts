@@ -88,7 +88,7 @@ describe('NotificationsSender', () => {
     });
 
     it('should send "cancelTakeoff" signalR message on cancel run', () => {
-      const cancelRunSubject = new Subject();
+      const cancelRunSubject = new Subject<boolean>();
       activeCanvasService.cancelRun$ = cancelRunSubject;
 
       notificationsSender.initialize(sendMessage);

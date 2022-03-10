@@ -93,6 +93,8 @@ export class DrawingsFacade {
   isDrawingSwapComplete$ = this.store.select(drawingsQuery.getIsDrawingSwapComplete);
   isDrawingSwapError$ = this.store.select(drawingsQuery.getIsDrawingSwapError);
 
+  isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
+
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
     return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {

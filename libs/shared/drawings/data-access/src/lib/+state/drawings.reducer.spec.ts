@@ -49,6 +49,7 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   SwapDrawings,
+  GetDrawingsWithAnnotations,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -901,17 +902,34 @@ describe('Drawings Reducer', () => {
     });
   });
 
+  describe('getDrawingsWithAnnotations', () => {
+    it('should set isLoadDrawingsWithAnnotationsSuccess to false', () => {
+      const state: DrawingsState = <DrawingsState>{ isLoadDrawingsWithAnnotationsSuccess: true };
+      const action = new GetDrawingsWithAnnotations('foo42');
+
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isLoadDrawingsWithAnnotationsSuccess).toBe(false);
+    });
+  });
+
   describe('getDrawingsWithAnnotationsSuccess', () => {
     it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
       const mockdrawingsWithAnnotations: string[] = ['1', '2'];
-      initialState.drawingsList = [<any>{ id: '1', hasAnnotations: false }, <any>{ id: '2', hasAnnotations: false }];
+      initialState.drawingsList = [
+        <any>{ id: '1', hasAnnotations: false }, 
+        <any>{ id: '2', hasAnnotations: false },
+        <any>{ id: '3', hasAnnotations: true },
+      ];
       const action = new GetDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
       const result: DrawingsState = drawingsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.drawingsList).toEqual(<any>[
         { id: '1', hasAnnotations: true },
         { id: '2', hasAnnotations: true },
+        { id: '3', hasAnnotations: false },
       ]);
+      expect(result.isLoadDrawingsWithAnnotationsSuccess).toBe(true);
     });
   });
 
