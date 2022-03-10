@@ -73,6 +73,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
+import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 
 @Injectable({
   providedIn: 'root',
@@ -88,6 +89,7 @@ export class CanvasManager {
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
+    private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
@@ -474,6 +476,10 @@ export class CanvasManager {
     this.annotationMergeProcessor.endMerge();
   }
 
+  cancelSplit() {
+    this.annotationSplitProcessor.deactivateSplitMode();
+  }
+
   extractBackground() {
     let canvasData = ActiveCanvas.canvas.toSVG({
       viewBox: {
@@ -779,6 +785,7 @@ export class CanvasManager {
     this.activeCanvasService.setNextTakeoff({
       takeoffId,
       toolName: command.tool.name,
+      isLinkToEstimatingStep: false,
     });
     this.changeTool(command);
   }
@@ -1661,20 +1668,18 @@ export class CanvasManager {
 
   endRun(continueRun: boolean) {
     this.changeMode({ name: MODES.select });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
   }
 
   endCurrentPageRun(continueRun: boolean) {
     this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, {
       continueRun: continueRun,
-      runEndedFromCanvas: true,
       isMultiPageRun: true,
     });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endCurrentPageRun, {
       continueRun: continueRun,
-      runEndedFromCanvas: true,
       isMultiPageRun: true,
     });
   }
@@ -1713,8 +1718,8 @@ export class CanvasManager {
 
   cancelRun(isExternal: boolean) {
     CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, isExternal);
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, isExternal);
+    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
   setUoMList(uomList: any) {

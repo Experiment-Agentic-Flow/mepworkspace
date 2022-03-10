@@ -1,13 +1,13 @@
 import { MEPCellNotificationOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { Column } from 'devextreme/ui/data_grid';
 
 export interface MEPExtensionMethods {
-  isCellManuallyChanged?: (cell: { data?: any; column?: dxDataGridColumn }) => boolean;
-  showCellNotification?: (cell: { data?: any; column?: dxDataGridColumn }) => MEPCellNotificationOptions;
-  loadCellLookupData?: (cell: { data?: any; column?: dxDataGridColumn }) => any;
+  isCellManuallyChanged?: (cell: { data?: any; column?: Column }) => boolean;
+  showCellNotification?: (cell: { data?: any; column?: Column }) => MEPCellNotificationOptions;
+  loadCellLookupData?: (cell: { data?: any; column?: Column }) => any;
 }
 
-export const defaultCellManuallyChanged = (cell: { data?: any; column?: dxDataGridColumn }): boolean =>
+export const defaultCellManuallyChanged = (cell: { data?: any; column?: Column }): boolean =>
   cell.data[cell.column.dataField + 'ManuallyChanged'];
 
 export const defaultMEPExtensionMethods: MEPExtensionMethods = {
