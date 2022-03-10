@@ -19,6 +19,7 @@
         [placeholder]="t('lengthPlaceholder')"
         valueChangeEvent="keyup"
         mepClearButton
+        (onValueChanged)="onLengthValueChanged($event)"
       >
       </dx-number-box>
       <div
@@ -47,6 +48,7 @@
         [placeholder]="t('countPlaceholder')"
         valueChangeEvent="keyup"
         mepClearButton
+        (onValueChanged)="onCountValueChanged($event)"
       >
       </dx-number-box>
       <div

@@ -28,6 +28,15 @@ export class LengthCountAssemblyComponent implements OnInit {
     return this.lengthCountForm?.get('count') || undefined;
   }
 
+  @Input() set lengthValue(value: number) {
+    this.lengthNumericRepresentation = value;
+    this.length?.setValue(value);
+  }
+
+  @Input() set countValue(value: number) {
+    this.countNumericRepresentation = value;
+    this.count?.setValue(value);
+  }
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit(): void {
@@ -43,7 +52,27 @@ export class LengthCountAssemblyComponent implements OnInit {
     });
   }
 
+  onLengthValueChanged(e) {
+    if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
+      this.length.setValue(undefined);
+    }
+    this.lengthNumericRepresentation = e.value;
+  }
+
+  onCountValueChanged(e) {
+    if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
+      this.count.setValue(undefined);
+    }
+    this.countNumericRepresentation = e.value;
+  }
+
   notEqualsZeroValidation(control: AbstractControl) {
     return control.value === 0 ? { equalsZero: true } : null;
+  }
+
+  resetForm() {
+    this.lengthCountForm.reset();
+    this.lengthNumericRepresentation = undefined;
+    this.countNumericRepresentation = undefined;
   }
 }

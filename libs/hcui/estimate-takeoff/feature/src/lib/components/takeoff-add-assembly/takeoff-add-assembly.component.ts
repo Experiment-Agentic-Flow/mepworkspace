@@ -1,4 +1,4 @@
-import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, of, Subject } from 'rxjs';
@@ -6,7 +6,7 @@ import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
@@ -16,6 +16,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
   styleUrls: ['./takeoff-add-assembly.component.scss'],
 })
 export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
+  @ViewChild(LengthCountAssemblyComponent) lengthCountQuantity: LengthCountAssemblyComponent;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
@@ -102,6 +103,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       .subscribe((lineItem) => {
         this.componentReady.emit({
           estimateLineItem: lineItem,
+          api: {
+            commit: null,
+            cancel: null,
+            clearItemQuantity: this.clearItemQuantity.bind(this),
+          }
         });
       });
 
@@ -179,5 +185,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
+  }
+
+  private clearItemQuantity() {
+    this.lengthCountQuantity?.resetForm();
   }
 }
