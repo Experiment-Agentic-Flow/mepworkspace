@@ -317,5 +317,11 @@ describe('Drawings Selectors', () => {
       const result = drawingsQuery.getIsDrawingSwapError(storeState);
       expect(result).toBe(true);
     });
+
+    it('should return the success status of fetching and updating drawings with annotations', () => {
+      storeState.drawings.isLoadDrawingsWithAnnotationsSuccess = true;
+      const result = drawingsQuery.getLoadDrawingsWithAnnotationsSuccess(storeState);
+      expect(result).toBe(true);
+    });
   });
 });

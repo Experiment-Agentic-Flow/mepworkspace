@@ -10,11 +10,14 @@ import CallbackHandler from "./callback-handler";
 import Constants from "../config/constants";
 import PendingSelectionManager from "./pending-selection.manager";
 import { take } from "rxjs/operators";
-import { CANVAS_OBJECT_GROUP_TYPE } from "@hcworkspace/data-models/estimate-models";
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from "@hcworkspace/data-models/estimate-models";
+import { Subscription } from "rxjs";
 @Injectable({
     providedIn: 'root',
 })
 export class AnnotationSplitProcessor {
+
+  subscription: Subscription;
 
   constructor(
       private dataSerializer: DataSerializer,
@@ -25,7 +28,7 @@ export class AnnotationSplitProcessor {
   ) { }
 
 
-  activateSplitMode(event: any) {    
+  splitAnnotationGroup(event: any) {    
     if (!event){
       return;
     }
@@ -49,7 +52,7 @@ export class AnnotationSplitProcessor {
         type: 'notify',
       });
   
-      this.startSplit(selectedObject, selectedAnnotationGroup);
+      this.activateSplitMode(selectedObject, selectedAnnotationGroup);
     } else {
       if (selectedObject.groupType === 'connectedLine') {
         if (selectedObject.type === 'line') {
@@ -72,8 +75,8 @@ export class AnnotationSplitProcessor {
   }
     
 
-  startSplit(selectedObject, selectedAnnotationGroup): void {
-    this.pendingSelectionManager.annotationsSelected$.pipe(take(1)).subscribe((selections) => {      
+  activateSplitMode(selectedObject, selectedAnnotationGroup): void {
+    this.subscription = this.pendingSelectionManager.annotationsSelected$.pipe(take(1)).subscribe((selections) => {      
       this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);      
     });
     this.pendingSelectionManager.startSelection(selectedObject);
@@ -95,7 +98,9 @@ export class AnnotationSplitProcessor {
       obj.ordinal = index + 1; // Fix ordinals for split groups
     });
 
-    const line = newGroup[newGroup.length - 1];
+    const line = newGroup[newGroup.length - 1].type === CANVAS_OBJECT_TYPE.line 
+                  ? newGroup[newGroup.length - 1] 
+                  : newGroup[newGroup.length - 2];
 
     //Create new circle
     const newCircle = this.utilities.cloneDistinct(circleToSplitFrom);
@@ -256,8 +261,8 @@ export class AnnotationSplitProcessor {
     this.splitConnectedLineAtACirclePoint(circleToSplitFrom, groupWithNewPoint);
   }
 
-  //TODO: Implement Cancel Split Functionality
-  /* cancelSplit(): void {
-    console.log('Cancel Split Operation');
-  } */
+  deactivateSplitMode() {
+    this.pendingSelectionManager.cancelSelection();
+    this.subscription?.unsubscribe();
+  }
 }
