@@ -20,12 +20,12 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
-import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, ReplaySubject } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { dxToolbarOptions } from 'devextreme/ui/toolbar';
+import { Properties } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
@@ -94,11 +94,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onCellClick = (e: { component: dxDataGrid; column: dxDataGridColumn; rowIndex: number }) => {
+  onCellClick = (e: { component: dxDataGrid; column: Column; rowIndex: number }) => {
     const gridInstance = e.component.instance();
     if (
       e.rowIndex !== undefined &&
-      e.column.dataField === rowSelectorColumn.dataField &&
+      e.column?.dataField === rowSelectorColumn.dataField &&
       gridInstance.getSelectedRowKeys().length === 1 &&
       gridInstance.getSelectedRowKeys()[0] === gridInstance.getKeyByRowIndex(e.rowIndex)
     ) {
@@ -126,7 +126,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
    * This event is called multiple times during initialization by the dxGrid.
    * Consumers of mep-grid will handle this event callback after all here are handled.
    * **/
-  onToolbarPreparing(e: { toolbarOptions: dxToolbarOptions }) {
+  onToolbarPreparing(e: { toolbarOptions: Properties }) {
     if (this.gridOptions.toolbarOptions?.visible) {
       this.setupConsumerToolbarItems(e.toolbarOptions.items);
 
@@ -172,7 +172,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   private applyReadOnlyColumnStyles() {
-    this.gridOptions.columns.forEach((column: dxDataGridColumn) => {
+    this.gridOptions.columns.forEach((column: Column ) => {
       column.cssClass = addOrRemoveReadOnlyCSS(
         this.gridOptions.editing?.allowUpdating && column.allowEditing,
         column.cssClass
@@ -355,9 +355,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.toolbarOptions.showColumnGrouping) {
       this.groupByColumns = this.dxGrid.instance
         .getVisibleColumns()
-        .filter((column: dxDataGridColumn) => column.groupIndex > -1)
-        .sort((column1: dxDataGridColumn, column2: dxDataGridColumn) => column1.groupIndex - column2.groupIndex)
-        .map((column: dxDataGridColumn) => column.dataField);
+        .filter((column: Column) => column.groupIndex > -1)
+        .sort((column1: Column, column2: Column) => column1.groupIndex - column2.groupIndex)
+        .map((column: Column) => column.dataField);
       this.setCustomComponentsGroupingApplied();
 
       if (this.isGroupingApplied) {
