@@ -92,11 +92,13 @@ describe('TakeoffAddAssemblyComponent', () => {
     .compileComponents();
   });
 
-  it('should create', () => {
+  beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
 
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -559,33 +561,32 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
 
     it('commit button should be enabled when the count and length values has been entered', () => {
-        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-        const component = fixture.componentInstance;
-        const valueSubject = new Subject();
-        const countControl = {
-          value: 2,
-          invalid: false,
-          valueChanges: valueSubject,
-          disabled: false
-        };
-        const lengthControl = {
-          value: 2,
-          invalid: false,
-          valueChanges: valueSubject,
-          disabled: false
-        };
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      
+      fixture.detectChanges();
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+      countControl.valueChanges.next(2);
+      lengthControl.valueChanges.next(2);
 
-        spyOnProperty(component, 'countControl').and.returnValue(countControl);
-        spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        lengthControl.valueChanges.next(2);
-        countControl.valueChanges.next(2);
-        fixture.detectChanges();
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
 
-        const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
-
-        expect(submitButton.disabled).toBeFalsy();
+      expect(submitButton.disabled).toBeFalsy();
     });
   });
 });
