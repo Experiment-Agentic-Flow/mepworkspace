@@ -5,7 +5,6 @@ import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/me
 import { Guid } from 'guid-typescript';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { TranslocoService } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-manage-extended-grouping-cell-template',
@@ -30,59 +29,76 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
 
     if (groupingInfo.row.isExpanded) {
       existingCategoryItem = groupingInfo.data.items[0];
-      this.handleNewRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
+      this.handleNewRow(gridInstance, existingCategoryItem, groupingInfo);
     } else {
       existingCategoryItem = groupingInfo.data.collapsedItems[0];
       gridInstance.expandRow([groupingInfo.data.key]).then(() => {
-        this.handleNewRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
+        this.handleNewRow(gridInstance, existingCategoryItem, groupingInfo);
       });
     }
   }
 
-  private handleNewRow(gridInstance: dxDataGrid, existingCategoryItem: any, key: string) {
+  private handleNewRow(gridInstance: dxDataGrid, existingCategoryItem: any, groupingInfo: any) {
+    if(gridInstance.hasEditData()) {
+      gridInstance.cancelEditData();
+    }
     if (existingCategoryItem.isPlaceholderRow) {
       //update the placeholder row when the category has no tags
-      this.updateRow(gridInstance, existingCategoryItem as WbsNodeExtended, key);
+      this.updateRow(gridInstance, existingCategoryItem as WbsNodeExtended, groupingInfo);
     } else {
       //insert a new row when the category has tags
-      this.insertRow(gridInstance, existingCategoryItem as WbsNodeExtended, key);
+      this.insertRow(gridInstance, existingCategoryItem as WbsNodeExtended, groupingInfo);
     }
   }
 
-  private insertRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNodeExtended, key: string) {
+  private insertRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNodeExtended, groupingInfo: any) {
     const id = Guid.create().toString();
     const newItem = {
       id: id,
       treeId: existingCategoryItem.treeId,
-      treeName: key,
+      treeName: groupingInfo.data.key,
       forestId: this.extensionMethods.customerForestId,
       color: existingCategoryItem.color,
       isNewNode: true,
     };
 
     gridInstance.beginUpdate();
-    const dataSource = gridInstance.getDataSource();
 
-    //insert a new row for the grouping category
-    dataSource.store().push([{ type: 'insert', data: newItem, key: id }]);
+    const index = groupingInfo.data.items != null ? groupingInfo.data.items.length : groupingInfo.data.collapsedItems.length;
+    const item = groupingInfo.data.items != null ? groupingInfo.data.items[index - 1] : groupingInfo.data.collapsedItems[index - 1];
+
+    const changes: any = gridInstance.option('editing.changes');
+    changes.push({
+      type: 'insert',
+      data: {
+        id: id,
+        treeId: existingCategoryItem.treeId,
+        treeName: groupingInfo.data.key,
+        forestId: this.extensionMethods.customerForestId,
+        color: existingCategoryItem.color,
+        isNewNode: true,
+      },
+      key: newItem.id,
+      insertAfterKey: item?.id,
+    });
+
+    gridInstance.option('editing.changes', changes);
+    gridInstance.option('editing.editRowKey', newItem.id);
 
     //remove the row for a new node which was not committed
-    const selectedRowData = gridInstance.getSelectedRowsData();
-    this.removeEditingRow(dataSource, selectedRowData);
+    const selectedRowData = gridInstance.getVisibleRows().find((newRow) => newRow?.data?.isNewNode);
+    this.removeEditingRow(gridInstance, selectedRowData);
 
-    this.updatePlaceholderRow(selectedRowData, dataSource, key);
-
-    //refresh the datagrid and start editing the new row
-    this.refreshDataGrid(gridInstance, newItem.id);
+    this.updatePlaceholderRow(selectedRowData, gridInstance, groupingInfo);
 
     gridInstance.endUpdate();
   }
 
-  private updateRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNodeExtended, key: string) {
+  private updateRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNodeExtended, groupingInfo: any) {
     const newItem = {
       id: existingCategoryItem.id,
       treeId: existingCategoryItem.treeId,
-      treeName: key,
+      treeName: groupingInfo.data.key,
       forestId: existingCategoryItem.forestId,
       nodeName: '',
       color: existingCategoryItem.color,
@@ -91,58 +107,73 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     };
 
     gridInstance.beginUpdate();
-    const dataSource = gridInstance.getDataSource();
 
     //update the placeholder row for the empty grouping category
-    dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
+    const index = groupingInfo.data.items != null ? groupingInfo.data.items.length : groupingInfo.data.collapsedItems.length;
+    const item = groupingInfo.data.items != null ? groupingInfo.data.items[index - 1] : groupingInfo.data.collapsedItems[index - 1];
+
+    const changes: any = gridInstance.option('editing.changes');
+    changes.push({
+      type: 'update',
+      data: {
+        id: existingCategoryItem.id,
+        treeId: existingCategoryItem.treeId,
+        treeName: groupingInfo.data.key,
+        forestId: existingCategoryItem.forestId,
+        nodeName: '',
+        color: existingCategoryItem.color,
+        isNewNode: true,
+        isPlaceholderRow: true,
+      },
+      key: newItem.id,
+      insertAfterKey: item.id,
+    });
+
+    gridInstance.option('editing.changes', changes);
+    gridInstance.option('editing.editRowKey', newItem.id);
 
     //remove the row for a new node which was not committed
-    const selectedRowData = gridInstance.getSelectedRowsData();
-    this.removeEditingRow(dataSource, selectedRowData);
+    const selectedRowData = gridInstance.getVisibleRows().find((newRow) => newRow.data?.isNewNode);
+    this.removeEditingRow(gridInstance, selectedRowData);
 
-    this.updatePlaceholderRow(selectedRowData, dataSource, key);
-
-    //refresh the datagrid and start editing the new updated row
-    this.refreshDataGrid(gridInstance, newItem.id);
+    this.updatePlaceholderRow(selectedRowData, gridInstance, groupingInfo);
 
     gridInstance.endUpdate();
   }
 
-  private refreshDataGrid(gridInstance: dxDataGrid, newRowKey: string) {
-    //refresh the datagrid and start editing the row based on the new row key
-    gridInstance.refresh(true).then(() => {
-      const noTagIndex = gridInstance.getRowIndexByKey(newRowKey);
-      gridInstance.editRow(noTagIndex);
-      gridInstance.getCellElement(noTagIndex, 'nodeName').click();
-    });
-  }
-
-  private removeEditingRow(dataSource: DataSource, selectedRowData: any) {
+  private removeEditingRow(gridInstance: dxDataGrid, selectedRowData: any) {
     //remove the row for a new node which was not committed
-    if (
-      selectedRowData != null &&
-      selectedRowData.length > 0 &&
-      selectedRowData[0]?.isNewNode === true &&
-      !selectedRowData[0]?.isPlaceholderRow
-    ) {
-      const selectedKey = selectedRowData[0].id;
-      dataSource.store().push([{ type: 'remove', key: selectedKey }]);
+    if (selectedRowData != null && selectedRowData.data?.isNewNode === true && !selectedRowData?.data.isPlaceholderRow) {
+      const selectedRowDataIndex = gridInstance.getRowIndexByKey(selectedRowData.data.id);
+      gridInstance.deleteRow(selectedRowDataIndex);
     }
   }
 
-  private updatePlaceholderRow(selectedRowData: any[], dataSource: DataSource, newRowKey: string) {
+  private updatePlaceholderRow(selectedRowData: any, gridInstance: dxDataGrid, groupingInfo: any) {
     //update the row for the new node from an empty category which was not committed => reactivate the placeholder row
-    if (selectedRowData[0]?.isPlaceholderRow && selectedRowData[0]?.treeName !== newRowKey) {
-      const newItem = {
-        id: selectedRowData[0].id,
-        treeId: selectedRowData[0].treeId,
-        treeName: selectedRowData[0]?.treeName,
-        forestId: selectedRowData[0].forestId,
-        nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
-        color: selectedRowData[0].color,
-        isPlaceholderRow: true,
-      };
-      dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
+    if (
+      selectedRowData != null &&
+      selectedRowData?.data?.isPlaceholderRow &&
+      selectedRowData?.data?.treeName !== groupingInfo.data.key
+    ) {
+      let changes: any = gridInstance.option('editing.changes');
+      changes = changes.filter((updateEvent) => updateEvent.type !== 'update' && updateEvent.data.id !== selectedRowData?.data.id);
+
+      changes.push({
+        type: 'update',
+        data: {
+          id: selectedRowData?.data.id,
+          treeId: selectedRowData?.data.treeId,
+          treeName: selectedRowData?.data.treeName,
+          forestId: selectedRowData?.data.forestId,
+          nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+          color: selectedRowData?.data.color,
+          isPlaceholderRow: true,
+        },
+        key: selectedRowData?.data.id,
+      });
+
+      gridInstance.option('editing.changes', changes);
     }
   }
 }

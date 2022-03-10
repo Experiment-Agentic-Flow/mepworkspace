@@ -4,7 +4,7 @@ import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 @Component({
-  selector: 'mep-ctui-assemblies',
+  selector: 'mep-assemblies',
   templateUrl: './assemblies.component.html',
   styleUrls: ['./assemblies.component.scss'],
   providers: [AssembliesGridConfig, AssembliesGridColumnDefinition],
