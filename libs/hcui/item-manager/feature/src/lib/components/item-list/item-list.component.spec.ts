@@ -1,5 +1,4 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import * as dialog from 'devextreme/ui/dialog';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
@@ -35,8 +34,6 @@ import { Directive, Input } from '@angular/core';
 import { getTestScheduler } from 'jasmine-marbles';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-
-const originalCustomDialog = dialog.custom;
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -150,8 +147,6 @@ describe('ItemManagerListComponent', () => {
       editCustomItem() {},
       deletePart() {},
     };
-
-    (dialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule,
@@ -754,8 +749,12 @@ describe('ItemManagerListComponent', () => {
       spyOn(itemManagerFacadeStub, 'deletePart');
       const component = fixture.componentInstance;
       component.selectedPartId = '1234';
-      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
-        return { show: () => Promise.resolve(true) };
+      const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
       }));
 
       component.deleteItem();

@@ -21,8 +21,8 @@ export const environment: IEnvironment = {
 
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
-  estimateURI: '', // TODO
-  drawingsURI: '', //TODO
+  estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
+  drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
     drawingCompareURI: '',
     drawingCompareFeatureCount: 5000,

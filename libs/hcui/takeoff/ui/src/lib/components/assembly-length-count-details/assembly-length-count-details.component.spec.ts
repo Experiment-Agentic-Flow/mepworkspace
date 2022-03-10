@@ -258,7 +258,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const event = {
+    const event = <any>{
       toolbarOptions: {
         elementAttr: null,
       },
@@ -280,7 +280,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(expected).toEqual(true);
     });
@@ -295,7 +295,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toEqual(false);
     });
@@ -310,7 +310,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toEqual(true);
     });
@@ -326,7 +326,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.deleteAssemblyItem');
     });
@@ -342,7 +342,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.selectRowToDelete');
     });
@@ -358,7 +358,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.listCannotBeEmpty');
     });
@@ -371,7 +371,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       fixture.detectChanges();
 
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
       spyOn(component, 'deleteAssembly');
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
@@ -465,6 +465,22 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       configuredAddAction.itemClicked(undefined);
 
       expect(addItemClickedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it("should set quantityManuallyChanged as true on event's data", () => {
+      const event = { data: { prop1: "test" } };
+      component.onRowUpdated(event);
+
+      expect((<any>event).data.quantityManuallyChanged).toBe(true);
+    });
+
+    it("should set assemblyItemFrequencyManuallyChanged as true on event's data", () => {
+      const event = { data: { prop1: "test" } };
+      component.onRowUpdated(event);
+
+      expect((<any>event).data.assemblyItemFrequencyManuallyChanged).toBe(true);
     });
   });
 });
