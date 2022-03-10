@@ -26,6 +26,17 @@ export class AnnotationsFacade {
       return isLengthBased ? countedLength : countedCount;
     })
   );
+  annotationLengthCountQuantity$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
+    map((group) => {
+      if (!group?.estimateLineItemId || !group.annotations) {
+        return undefined;
+      }
+
+      const { countedLength, countedCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
+
+      return { countedLength, countedCount };
+    })
+  );
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);

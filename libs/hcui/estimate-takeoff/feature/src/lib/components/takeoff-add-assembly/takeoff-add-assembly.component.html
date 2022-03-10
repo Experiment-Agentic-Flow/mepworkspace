@@ -50,6 +50,8 @@
 
         <mep-length-count-assembly
         [isImperialMeasurement]="isImperialMeasurement"
+        [countValue]="estimateLineItem?.assemblyCountQuantity"
+        [lengthValue]="estimateLineItem?.assemblyLengthQuantity"
         ></mep-length-count-assembly>
 
         <mep-wbs-extended-selection
