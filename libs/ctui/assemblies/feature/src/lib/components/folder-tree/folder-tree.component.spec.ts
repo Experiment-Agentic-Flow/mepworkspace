@@ -1,4 +1,5 @@
 /* tslint:disable:no-unused-variable */
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesService, AssemblyFolder } from '../../services/assemblies.service';
 import { FolderTreeComponent } from './folder-tree.component';
@@ -8,13 +9,14 @@ describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [ FolderTreeComponent ],
       providers: [{ provide: AssembliesService},]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FolderTreeComponent);
