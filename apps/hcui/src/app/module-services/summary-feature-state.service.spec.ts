@@ -65,10 +65,13 @@ describe('SummaryFeatureStateService', () => {
       isPanelOpen$: EMPTY,
       isBusy$: EMPTY,
       alterActionContactStatus$: EMPTY,
-      sku$: EMPTY,
       openPanel() {},
       closePanel() {},
       saveContact() {},
+    };
+
+    const customerFacadeStub = <any>{
+      sku$: EMPTY,
     };
 
     const store: Store<any> = <any>{
@@ -101,6 +104,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: Store, useFactory: () => store },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       ],
     });
   });
@@ -509,7 +513,7 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('should set "isTrialCustomer$" to true when the selected customer sku is not trial', () => {
+  it('should set "isTrialCustomer$" to false when the selected customer sku is not trial', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.sku$ = of('SUB-TRUEST-12M');
 
@@ -517,10 +521,10 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isTrialCustomer$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toBeTruthy();
+    expect(emits[0]).toBeFalsy();
   });
 
-  it('should set "isTrialCustomer$" to false when the selected customer sku is trial', () => {
+  it('should set "isTrialCustomer$" to true when the selected customer sku is trial', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.sku$ = of('SOF-TRUEST-TRIAL');
 
@@ -528,6 +532,6 @@ describe('SummaryFeatureStateService', () => {
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isTrialCustomer$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toBeFalsy();
+    expect(emits[0]).toBeTruthy();
   });
 });
