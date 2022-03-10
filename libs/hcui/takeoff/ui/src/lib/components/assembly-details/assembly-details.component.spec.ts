@@ -6,17 +6,21 @@ import { MockComponent } from 'ng-mocks';
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import * as dialog from 'devextreme/ui/dialog';
 import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 
-const originalCustomDialog = dialog.custom;
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
   let fixture: ComponentFixture<AssemblyDetailsComponent>;
+
+  const customPopupTrueDialogResultSub = <any>{
+    show() {
+      return Promise.resolve(true);
+    },
+  };
 
   const assemblyItemsGridConfigurationStub = <AssemblyItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
@@ -25,8 +29,8 @@ describe('AssemblyDetailsComponent', () => {
     total: { dataField: 'total' },
   };
 
+
   beforeEach(async () => {
-    (dialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -287,7 +291,7 @@ describe('AssemblyDetailsComponent', () => {
 
         let expected;
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
         expect(expected).toBeTruthy();
       });
@@ -302,7 +306,7 @@ describe('AssemblyDetailsComponent', () => {
 
         let expected;
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
         expect(expected).toBeFalsy();
       });
@@ -317,7 +321,7 @@ describe('AssemblyDetailsComponent', () => {
 
         let expected;
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
         expect(expected).toBeTruthy();
       });
@@ -333,7 +337,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture.detectChanges();
 
         component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.deleteAssemblyItem');
       });
@@ -349,7 +353,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture.detectChanges();
 
         component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.selectRowToDelete');
       });
@@ -365,7 +369,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture.detectChanges();
 
         component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.listCannotBeEmpty');
       });
@@ -378,7 +382,7 @@ describe('AssemblyDetailsComponent', () => {
 
         fixture.detectChanges();
 
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
         spyOn(component, 'deleteAssembly');
         component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
@@ -394,7 +398,7 @@ describe('AssemblyDetailsComponent', () => {
       component.deselectRow = of(false);
 
       fixture.detectChanges();
-      (dialog as any).custom = jasmine.createSpy("custom").and.callFake(() => customPopupTrueDialogResultSub);
+      component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => customPopupTrueDialogResultSub);
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
       const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
@@ -412,13 +416,7 @@ describe('AssemblyDetailsComponent', () => {
       component.deselectRow = of(false);
 
       fixture.detectChanges();
-      const dxCustomDialogSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
-        return {
-          show: () => {
-            return Promise.resolve(true);
-          },
-        };
-      }));
+      const dxCustomDialogSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => customPopupTrueDialogResultSub));
 
       component.deleteAssembly({ id: '1' } as EstimateLineItem);
 
@@ -433,13 +431,7 @@ describe('AssemblyDetailsComponent', () => {
       component.deselectRow = of(false);
 
       fixture.detectChanges();
-      const dxCustomDialogSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
-        return {
-          show: () => {
-            return Promise.resolve(true);
-          },
-        };
-      }));
+      const dxCustomDialogSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => customPopupTrueDialogResultSub));
 
       component.deleteAssembly({ id: '1' } as EstimateLineItem);
 
@@ -474,9 +466,3 @@ describe('AssemblyDetailsComponent', () => {
     expect(deselectSpy).not.toHaveBeenCalled();
   });
 });
-
-const customPopupTrueDialogResultSub = <any>{
-  show() {
-    return Promise.resolve(true);
-  },
-};

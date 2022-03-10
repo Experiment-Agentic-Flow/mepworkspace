@@ -1,3 +1,4 @@
+import { AssemblyItemFrequencyCellTemplateComponent } from './../../assembly-details/templates/assembly-item-frequency-template.component';
 import { Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -84,6 +85,10 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('takeoffUi.assemblyDetails.howOften'),
     dataField: 'assemblyItemFrequency',
+    customCellTemplate: {
+      templateName: 'assemblyitemfrequencycelltemplate',
+      component: AssemblyItemFrequencyCellTemplateComponent,
+    },
     width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
