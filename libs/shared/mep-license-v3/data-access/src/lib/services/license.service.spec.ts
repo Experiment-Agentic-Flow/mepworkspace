@@ -37,17 +37,31 @@ describe('LicenseService', () => {
     it('should get customers by giving core feature and license type', () => {
       const service: LicenseService = TestBed.inject(LicenseService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const coreFeature = 'TEST-CORE-FEATURE';
-      const licenseType = LicenseType.EmsNamed;
-      service.getCustomers(coreFeature, licenseType).subscribe();
-
+      const features = [{coreFeature:'TEST-CORE-FEATURE', licenseType : LicenseType.EmsNamed}]
+    
+      service.getCustomers(features).subscribe();
+      service.getLicenseData(features).subscribe();
+    
       const testRequest = httpTestingController.expectOne(
-        configStub.licenseURI + `/account?feature=${coreFeature}&licenseType=${licenseType}`
+        configStub.licenseURI + `/account?feature=${features[0].coreFeature}&licenseType=${features[0].licenseType}`
       );
       expect(testRequest.request.method).toEqual('GET');
+    
       expect(testRequest.request.url).toEqual(
-        configStub.licenseURI + `/account?feature=${coreFeature}&licenseType=${licenseType}`
+        configStub.licenseURI + `/account?feature=${features[0].coreFeature}&licenseType=${features[0].licenseType}`
       );
+    });
+    it('should map customerData into single array', async () => {
+      const service: LicenseService = TestBed.inject(LicenseService);
+      const requests = [{ coreFeature: 'TEST-CORE-FEATURE', licenseType: LicenseType.EmsNamed }];
+      const data = [{ id: 124, name: 'test' }];
+
+      const spy = spyOn(service as any, 'getLicenseData').and.returnValue(of(data));
+      spyOn(service as any, 'getCustomers').and.callThrough();
+
+      const result = await (service as any).getCustomers(requests).toPromise();
+
+      expect((service as any).getCustomers).toHaveBeenCalledWith(requests);
     });
   });
 

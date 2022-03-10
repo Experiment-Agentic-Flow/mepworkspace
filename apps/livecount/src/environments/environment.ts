@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -48,6 +49,9 @@ export const environment: IEnvironment = {
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed},
+                   <Feature>{coreFeature:'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled}
+],
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
