@@ -117,6 +117,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
     expect(component.gridOptions.allowColumnReordering).toEqual(false);
     expect(component.gridOptions.onRowUpdated).toBeDefined();
+    expect(component.gridOptions.onRowUpdating).toBeDefined();
     expect(component.gridOptions.onSelectionChanged).toBeDefined();
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
@@ -483,19 +484,21 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       expect(spyAssemblyItemChanged).toHaveBeenCalledWith(event.data);
       expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
     });
+  });
 
-    it("should set quantityManuallyChanged as true on event's data", () => {
-      const event = { data: { prop1: "test" } };
-      component.onRowUpdated(event);
+  describe('onRowUpdating', () => {
+    it("should set quantityManuallyChanged as true on event's oldData", () => {
+      const event = <any>{ newData: { quantity: 5 }, oldData: {} };
+      component.onRowUpdating(event);
 
-      expect((<any>event).data.quantityManuallyChanged).toBe(true);
+      expect((<any>event).oldData.quantityManuallyChanged).toBe(true);
     });
 
-    it("should set assemblyItemFrequencyManuallyChanged as true on event's data", () => {
-      const event = { data: { prop1: "test" } };
-      component.onRowUpdated(event);
+    it("should set assemblyItemFrequencyManuallyChanged as true on event's oldData", () => {
+      const event = { newData: { assemblyItemFrequency: 10 }, oldData: {} };
+      component.onRowUpdating(event);
 
-      expect((<any>event).data.assemblyItemFrequencyManuallyChanged).toBe(true);
+      expect((<any>event).oldData.assemblyItemFrequencyManuallyChanged).toBe(true);
     });
   });
 });

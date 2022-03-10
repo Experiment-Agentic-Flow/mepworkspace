@@ -78,9 +78,16 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   }
 
   onRowUpdated = (event) => {
-    // event.data.quantityManuallyChanged = true;
     this.assemblyItemChanged.emit(event.data);
-    // event.data.assemblyItemFrequencyManuallyChanged = true;
+  };
+
+  onRowUpdating = (event) => {
+    if(event.newData.quantity){
+      event.oldData.quantityManuallyChanged = true;
+    }
+    if(event.newData.assemblyItemFrequency){
+      event.oldData.assemblyItemFrequencyManuallyChanged = true;
+    }
   };
 
 
@@ -124,6 +131,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
 
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.toolbarOptions.visible = true;
