@@ -15,7 +15,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 
 describe('Estimate Line Item Summary Service', () => {
-  const getStore = (options: AspNetData.Options) => {
+  const getStore = (options: any) => {
     const store = new CustomStore(options);
     const deferred = $.Deferred();
     const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
@@ -89,7 +89,7 @@ describe('Estimate Line Item Summary Service', () => {
 
       spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-      const result = estimateLineItemSummaryService.getDataSourceConfiguration({
+      const result: any = estimateLineItemSummaryService.getDataSourceConfiguration({
         estimateId: 'estimate-id',
         authorizationToken: 'token',
       });

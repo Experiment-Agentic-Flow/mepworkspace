@@ -77,4 +77,9 @@ export class AnnotationsService {
 
     return this.httpClient.post<TakeOffIdsByDrawingId[]>(`${this.annotationsConfig.annotationsURI}/annotations/visibility-by-takeoffids`, dataModel);
   }
+
+  cloneAndUnlinkAnnotations(newDrawingId: string, oldDrawingId: string) {
+    const body = { newDrawingId, oldDrawingId };
+    return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/cloned-unlinked-annotations`, body);
+  }
 }

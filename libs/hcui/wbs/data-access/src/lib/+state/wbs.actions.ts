@@ -82,10 +82,6 @@ export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additiona
 
 export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
-
-
-export const toggleManageWbsSlider = createAction('[Wbs] Toggle Manage WBS Slider', props<{ isOpened: boolean }>());
-
 export const checkAndCreateCustomerWbsForest = createAction(
   '[Wbs] Check And Create Customer Wbs Forest',
   props<{ customerId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
@@ -138,7 +134,6 @@ const wbsActions = union({
   setCustomerTrees,
   checkAdditionalTreesForForest,
   additionalTreesForForestChecked,
-  toggleManageWbsSlider,
   checkAndCreateCustomerWbsForest,
   updateWbsForestAndTrees,
   bulkUpdateDefaultNodes,
