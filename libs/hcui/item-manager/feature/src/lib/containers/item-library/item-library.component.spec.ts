@@ -5,7 +5,6 @@ import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/i
 import { of } from 'rxjs';
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import * as dxDialog from 'devextreme/ui/dialog';
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
@@ -21,8 +20,6 @@ import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-
-const originalCustomDialog = dxDialog.custom;
 
 describe('ItemLibraryComponent', () => {
 
@@ -143,8 +140,6 @@ describe('ItemLibraryComponent', () => {
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       resetFolderState() { }
     };
-
-    (dxDialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule,
@@ -1380,7 +1375,7 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
       component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
-      const dxCustomDialogSpy = ((dxDialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const dxCustomDialogSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
         return {
           show: () => {
             return Promise.resolve(true);
@@ -1398,7 +1393,7 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
       component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
-      const dxCustomDialogSpy = ((dxDialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const dxCustomDialogSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
         return {
           show: () => {
             return Promise.resolve(true);

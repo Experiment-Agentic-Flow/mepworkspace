@@ -1481,7 +1481,7 @@ describe('WbsExtendedSelectionComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowPrepared = (event) => component.onRowPrepared(event);
 
-      const event = {};
+      const event = <any>{};
 
       mepGrid.gridOptions.onRowPrepared(event);
 
@@ -1494,7 +1494,7 @@ describe('WbsExtendedSelectionComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowPrepared = (event) => component.onRowPrepared(event);
 
-      const event = {
+      const event = <any>{
         data: {
           color: 'green',
         },

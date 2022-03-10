@@ -10,7 +10,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { StateService } from '../../application-services/state.service';
 import { watch } from 'rxjs-watcher';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
-import SelectBox from 'devextreme/ui/select_box';
+import SelectBox, { Properties } from 'devextreme/ui/select_box';
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 import * as _ from 'lodash';
@@ -409,10 +409,11 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         // This line only allows this to show when grouped by vendorquote
 
         const dropdownHolder = $('<div>', { class: 'raa' });
+        const dropdownHolderElement = dropdownHolder.get(0) as Element;
         const rowKeysSetVendor = [];
 
         // tslint:disable-next-line: no-unused-expression
-        this.currentSelectBox = new SelectBox(dropdownHolder, {
+        this.currentSelectBox = new SelectBox(dropdownHolderElement, <Properties>{
           placeholder: 'Enter or Select',
           acceptCustomValue: true,
           dataSource: this.vendorList,

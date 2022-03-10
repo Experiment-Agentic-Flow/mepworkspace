@@ -7,7 +7,7 @@ describe('CompareRule', () => {
   });
 
   it('should maintain configured compare rule over their defaults', () => {
-    const rule = createCompareRule({
+    const rule = createCompareRule(<any>{
       message: 'Compare Rule Message',
       ignoreEmptyValue: false,
       reevaluate: true
@@ -15,6 +15,5 @@ describe('CompareRule', () => {
     expect(rule.type).toEqual('compare');
     expect(rule.message).toEqual('Compare Rule Message');
     expect(rule.ignoreEmptyValue).toBeFalsy();
-    expect(rule.reevaluate).toBeTruthy();
   });
 });
