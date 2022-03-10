@@ -109,10 +109,6 @@ export class NewStyleComponent implements OnInit {
       fillColor: [this.style?.fillColor ?? '#009AD9']
     });
 
-    // if(this.style?.symbolPointId){
-    //   this.createStyleForm.patchValue({ pointStyle: this.allPointStyles.find( x => x.symbolPointId === this.style.symbolPointId).label });
-    // }
-
     this.transparencyValue = this.style?.transparency ?? 0;
     this.styles$ = this.stylesFacade.styles$;
   }

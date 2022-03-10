@@ -1,30 +1,28 @@
 import { Injectable } from '@angular/core';
-import {SymbolPointsFacade} from '@hcworkspace/shared/symbol-points/data-access';
+import { StateService } from '@hcworkspace/shared/canvas-framework/util';
 import { CanvasRenderer } from './canvas-renderer';
 import { SvgRenderer } from './svg-renderer';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SymbolPointRenderer {
   private ctx: CanvasRenderingContext2D;
-  symbolPoints: any;
+  private symbolPoints: any;
 
-  constructor(private canvasRenderer: CanvasRenderer,  private svgRenderer: SvgRenderer,
-              private symbolPointsFacade: SymbolPointsFacade
-  ){
-    symbolPointsFacade.allSymbolPoints$.subscribe(x => this.symbolPoints = x);
+  constructor(private canvasRenderer: CanvasRenderer, private svgRenderer: SvgRenderer, stateService: StateService) {
+    stateService.symbolPoints$.subscribe((x) => (this.symbolPoints = x));
   }
 
-  setCanvasContext = (canvasContext) => this.ctx = canvasContext;
+  setCanvasContext = (canvasContext) => (this.ctx = canvasContext);
 
-  render(symbolPointId, size, fill, stroke, cacheMissCallback = null){
+  render(symbolPointId, size, fill, stroke, cacheMissCallback = null) {
     try {
       if (!symbolPointId) {
         throw 'Invalid symbol point id.';
       }
 
-      const symbolPoint = this.symbolPoints.find(x => x.id === symbolPointId);
+      const symbolPoint = this.symbolPoints.find((x) => x.id === symbolPointId);
       if (!symbolPoint) {
         throw `Symbol id ${symbolPointId} is not cached.`;
       }

@@ -1,69 +1,64 @@
 ﻿import { TestBed } from '@angular/core/testing';
-import {SymbolPoint} from '@hcworkspace/data-models/estimate-models';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { StateService } from '../..';
 import { CanvasRenderer } from './canvas-renderer';
 import { SvgRenderer } from './svg-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
 
 describe('Symbol Point Renderer', () => {
-  let spyResults, spies;
+  let spies;
   const canvasRendererStub = {
     options: null,
-    setCanvasContext(){},
-    resetOptions(){},
-    renderCircle(){},
-    renderCircleOutline(){},
-    renderCross(){},
-    renderCrossDiagonal(){},
-    renderSquare(){},
-    renderSquareOutline(){},
-    renderTriangle(){},
-    renderTriangleOutline(){},
-    renderTransparentCircle(){},
-    renderTransparentSquare(){},
-    renderTransparentTriangle(){},
+    setCanvasContext() {},
+    resetOptions() {},
+    renderCircle() {},
+    renderCircleOutline() {},
+    renderCross() {},
+    renderCrossDiagonal() {},
+    renderSquare() {},
+    renderSquareOutline() {},
+    renderTriangle() {},
+    renderTriangleOutline() {},
+    renderTransparentCircle() {},
+    renderTransparentSquare() {},
+    renderTransparentTriangle() {},
   };
 
   const svgRendererStub = {
     cachedSVGsByUrl: [],
-    setCanvasContext(){},
-    renderFromCacheByUrl(){},
+    setCanvasContext() {},
+    renderFromCacheByUrl() {},
     cacheByUrl() {},
-    _cacheByUrl(svgUrl){},
-    renderSvgGroup(svgGroup, size, fill, strokeColor){},
+    _cacheByUrl(svgUrl) {},
+    renderSvgGroup(svgGroup, size, fill, strokeColor) {},
   };
 
-  const symbolPointsFacadeStub = {
-    allSymbolPoints$: of([]),
-    loadSymbolPoints() { },
-    selectedSymbolPointIds$: of(),
-    loadSelectedSymbolPointIds() { },
-    saveSelectedSymbolPointIds() { }
-  }
   const VALID_SYMBOL_POINT_ID = 'valid-symbol-point-id';
-  const PNG_SYMBOL_POINT_ID = 'valid-symbol-point-id-png'
+  const PNG_SYMBOL_POINT_ID = 'valid-symbol-point-id-png';
   const mockSymbolPoints = [
     <SymbolPoint>{
       id: VALID_SYMBOL_POINT_ID,
       fileType: 'svg',
       name: 'mock-symbol',
       url: 'mock-url',
-      tags: []
+      tags: [],
     },
     <SymbolPoint>{
       id: PNG_SYMBOL_POINT_ID,
       fileType: 'png',
       name: 'mock-symbol',
       url: 'mock-url',
-      tags: []
-    }
+      tags: [],
+    },
   ];
+  const stateServiceStub = {
+    symbolPoints$: of(mockSymbolPoints),
+  };
   let canvasRenderer: CanvasRenderer;
   let svgRenderer: SvgRenderer;
-  let symbolPointsFacade: SymbolPointsFacade;
-  let symbolPointRenderer: SymbolPointRenderer
+  let symbolPointRenderer: SymbolPointRenderer;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -71,16 +66,14 @@ describe('Symbol Point Renderer', () => {
         { provide: CanvasRenderer, useFactory: () => canvasRendererStub },
         { provide: SvgRenderer, useFactory: () => svgRendererStub },
         SymbolPointRenderer,
-        { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Store, useFactory: () => ({ select() {} }) },
-      ]
+      ],
     });
 
     canvasRenderer = TestBed.inject(CanvasRenderer);
-    svgRenderer = TestBed.inject(SvgRenderer)
-    symbolPointsFacade = TestBed.inject(SymbolPointsFacade);
+    svgRenderer = TestBed.inject(SvgRenderer);
     symbolPointRenderer = TestBed.inject(SymbolPointRenderer);
-    symbolPointsFacade.allSymbolPoints$ = of(mockSymbolPoints);
     spies = {
       canvasRenderer: {
         setCanvasContext: spyOn(canvasRenderer, 'setCanvasContext'),
@@ -94,38 +87,47 @@ describe('Symbol Point Renderer', () => {
     };
   });
 
-
   const VALID_SIZE = 14;
   const VALID_FILL = '#123456';
   const VALID_STROKE_COLOR = '#abcdef';
   const VALID_STROKE = { color: VALID_STROKE_COLOR };
   const VALID_CACHE_MISS_CALLBACK = jasmine.createSpy('cacheMissCallback');
 
-
   describe('render', () => {
     it('should fail when symbolPointId is null or undefined ', () => {
       spyOn(console, 'warn');
-      symbolPointRenderer.render(undefined, VALID_SIZE, VALID_FILL, VALID_STROKE);
+      symbolPointRenderer.render(undefined, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
       expect(console.warn).toHaveBeenCalled();
     });
 
     it('should render a circle as a fallback when svg render fails', () => {
       symbolPointRenderer.setCanvasContext({ con: 'text' });
-      symbolPointRenderer.render(undefined, VALID_SIZE, VALID_FILL, VALID_STROKE);
+      symbolPointRenderer.render(undefined, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
       expect(spies.canvasRenderer.setCanvasContext).toHaveBeenCalled();
       expect(spies.canvasRenderer.renderCircle).toHaveBeenCalled();
     });
 
     it('should fail when symbolPoint is not found', () => {
       spyOn(console, 'warn');
-      symbolPointRenderer.symbolPoints = [];
-      symbolPointRenderer.render(VALID_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE);
+      symbolPointRenderer.render(
+        VALID_SYMBOL_POINT_ID,
+        VALID_SIZE,
+        VALID_FILL,
+        VALID_STROKE,
+        VALID_CACHE_MISS_CALLBACK
+      );
       expect(console.warn).toHaveBeenCalled();
     });
 
     it('should set canvas context and render a transparent circle', () => {
       symbolPointRenderer.setCanvasContext({ con: 'text' });
-      symbolPointRenderer.render(VALID_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE);
+      symbolPointRenderer.render(
+        VALID_SYMBOL_POINT_ID,
+        VALID_SIZE,
+        VALID_FILL,
+        VALID_STROKE,
+        VALID_CACHE_MISS_CALLBACK
+      );
 
       expect(spies.svgRenderer.renderFromCacheByUrl).toHaveBeenCalled();
     });
@@ -133,14 +135,14 @@ describe('Symbol Point Renderer', () => {
     it('should fail if file type is not svg', () => {
       spyOn(console, 'warn');
       symbolPointRenderer.setCanvasContext({ con: 'text' });
-      symbolPointRenderer.render(PNG_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE);
+      symbolPointRenderer.render(PNG_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
       expect(console.warn).toHaveBeenCalled();
     });
 
     it('should fail if the ctx is undefined', () => {
       spyOn(console, 'warn');
-      symbolPointRenderer.render(PNG_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE);
+      symbolPointRenderer.render(PNG_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
       expect(console.warn).toHaveBeenCalled();
     });
-  })
+  });
 });
