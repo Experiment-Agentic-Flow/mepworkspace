@@ -62,6 +62,7 @@ describe('SharedAnnotationStateService', () => {
     queryDrawings() {},
     setSelectedDrawingIds() {},
     clearSelectedDrawingIds() {},
+    swapDrawings(){}
   }
 
   const scalesFacadeStub = {
@@ -119,6 +120,19 @@ describe('SharedAnnotationStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(SharedAnnotationStateService);
     expect(subject).toBeTruthy();
+  });
+
+  describe('Swap Drawings', () => {
+    it('Should call drawingsFacade.swapDrawings', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
+
+      const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.swapDrawings("orig_id_1234","rev_id_1234","new Original name");
+
+      expect(swapDrawingSpy).toHaveBeenCalledWith("orig_id_1234","rev_id_1234","new Original name");
+    });
   });
 
   describe('setScaleOnDrawing', () => {
@@ -378,6 +392,13 @@ describe('SharedAnnotationStateService', () => {
     subject.activeLayerId$.subscribe(e => emits.push(e));
 
     expect(emits[0]).toEqual('1');
+  });
+
+  it('Should call canDeleteLinkedAnnotations to toBeTruthy', () => {
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.canDeleteLinkedAnnotations();
+
+    expect(subject.canDeleteLinkedAnnotations()).toBeTruthy();
   });
 
   describe('AutocountFacade', () => {

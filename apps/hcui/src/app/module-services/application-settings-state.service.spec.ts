@@ -20,13 +20,17 @@ describe('ApplicationSettingsApiService', () => {
     createCustomer() { },
     createContractManagementDb() { }
   };
+  const customerFacade = <any>{
+    selectedCustomer$: of(),
+    sku$: of(),
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [ApplicationSettingsApiService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: LuckinsSetupService, useFactory: () => lauckinsSetupService },
-        { provide: CustomerFacade, useValue: {} }],
+        { provide: CustomerFacade, useFactory: () => customerFacade }],
     });
   });
 
@@ -40,4 +44,27 @@ describe('ApplicationSettingsApiService', () => {
     expect(luckinsSetupServiceSpy).toHaveBeenCalled();
   });
 
+  describe('selectedCustomer$', () => {
+    it('should set "customerName" to value of "accountName" on customer facade', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.selectedCustomer$ = of(<any>{ accountName: 'Account Name' });
+
+      const emits = [];
+      const subject = TestBed.inject(ApplicationSettingsApiService);
+      subject.customerName$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual('Account Name');
+    });
+
+    it('should set "customerId" to value of "accountId" on customer facade', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.selectedCustomer$ = of(<any>{ accountId: 'Account Id' });
+
+      const emits = [];
+      const subject = TestBed.inject(ApplicationSettingsApiService);
+      subject.customerId$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual('Account Id');
+    });
+  });
 });

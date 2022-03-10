@@ -21,6 +21,10 @@
     "adderTooltipText": "Entrez la valeur de l'additionneur à appliquer au point suivant et cliquez sur le bouton «Valider»",
     "elevationTooltipText": "Entrez la valeur d'élévation de ce point et cliquez sur le bouton «Valider»"
   },
+  "linkTakeoff": {
+    "cancel": "[Cancel]",
+    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]"
+  },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
     "style": "Style",
@@ -56,7 +60,8 @@
     "pointTextPlaceholder": "Entrer le texte de puce",
     "adderLabel": "Additionneur",
     "elevationLabel": "Élévation",
-    "multipleValues": "Valeurs multiples"
+    "multipleValues": "Valeurs multiples",
+    "includeInLength": "Inclure dans la longueur"
   },
   "sidebar": {
     "annotation": "Annotation",
@@ -105,7 +110,7 @@
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
     "copyAllAnnotationsButton": "Copier toutes les annotations",
-    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné doit avoir une échelle définie et ne doit pas contenir d'annotations.",
+    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné ne doit pas contenir d'annotations. L'échelle du dessin sélectionné sera définie pour correspondre à l'échelle du dessin original lorsque les annotations seront copiées dans le dessin sélectionné.",
     "name": "Nom",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
@@ -115,7 +120,8 @@
     "manualAlignSuccessToastMsg": "Les dessins sont alignés grâce aux points de références choisis, prêt à copier la saisie",
     "firstManualAlignToastMsg": "Dessin 1: Placez deux points sur le dessin à utiliser comme emplacements de référence pour l'alignement du dessin",
     "secondManualAlignToastMsg": "Dessin 2: Sélectionnez les 2 mêmes points sur le dessin à utiliser comme emplacements de référence pour l'alignement",
-    "next": "Suivant"
+    "next": "Suivant",
+    "old": "ANCIEN"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",

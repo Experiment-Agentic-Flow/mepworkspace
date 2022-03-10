@@ -52,6 +52,41 @@ describe('AnnotationObjectInfo', () => {
     });
   });
 
+  describe('isCountable', () => {
+    [
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup},
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
+
+      { expected: false, groupType: null },
+      { expected: false, groupType: undefined },
+      { expected: false, groupType: '' },
+      { expected: false, groupType: 'nothing' },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.highlighter },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.linkedView },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.rectangle },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for object's group type: ${testCase.groupType}`, function () {
+        const testObject = { groupType: testCase.groupType };
+
+        const result = annotationObjectInfo.isCountable(testObject);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
+
+    it(`should return false if given null`, function () {
+      const result = annotationObjectInfo.isCountable(null);
+      expect(result).toBe(false);
+    });
+  });
+
   describe('isLinked', () => {
     [
       { expected: true, isTakeoffType: true, takeoffId: 'foo42' },
@@ -400,17 +435,6 @@ describe('AnnotationObjectInfo', () => {
     it('should return false if input is an empty array', () => {
       const result = AnnotationObjectInfo.supportMerge([]);
       expect(result).toEqual(false);
-    });
-
-    it(`should return false if the selected group is a linked (aka takeoff) annotation`, () => {
-      const linkedSpy = spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(true);
-      const expected = { id: 'foo42', groupType: 'pointGroup', takeoffId: 'abc123' };
-      const group = [expected];
-
-      const result = AnnotationObjectInfo.supportMerge(group);
-
-      expect(result).toEqual(false);
-      expect(linkedSpy).toHaveBeenCalledWith(expected);
     });
 
     it('should return false if valid group input and haveMultipageLink returns true', () => {

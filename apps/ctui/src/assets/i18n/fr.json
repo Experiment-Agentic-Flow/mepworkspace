@@ -1,0 +1,29 @@
+{
+  "welcome": "Bienvenue à",
+  "customer": {
+    "customerSelected": "Client sélectionné",
+    "changeSelectedCustomer": "Modifier le client sélectionné",
+    "customerRequired": "Le client est requis",
+    "chooseYourCompany": "Choisir votre société",
+    "company": "Société",
+    "continue": "Continuer"
+  },
+  "settingsMenu": {
+    "termsOfService": "Conditions d'utilisation",
+    "signOut": "Se déconnecter",
+    "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
+    "signOutCancel": "Annuler",
+    "tooltip": {
+      "mainMenu": "Menu principal",
+      "home": "Accueil",
+      "help": "Aide",
+      "profile": "Profil"
+    },
+    "companySettings": "Paramètres de l'enterprise"
+  },
+  "error": {
+    "errorPageTitle": "Oups! Une erreur s'est produite.",
+    "errorPageCardMessage": "Une erreur s'est produite dans votre session. Veuillez vous déconnecter et vous reconnecter pour continuer à travailler sur votre offre. Nous nous excusons pour le désagrément occasionné !",
+    "errorPageButtonText": "Se déconnecter"
+  }
+}

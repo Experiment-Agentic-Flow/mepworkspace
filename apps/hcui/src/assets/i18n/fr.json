@@ -113,6 +113,8 @@
       "pricePer": "Unité Main d'œuvre / Prix",
       "pricePer1": "Unité Main d'œuvre",
       "pricePer2": "Prix",
+      "priceQuantity": "Unité de prix",
+      "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
@@ -190,21 +192,7 @@
       "noDataText1_of_2": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
       "noDataText2_of_2": "pour ajouter des articles",
-      "totals": "Totaux",
-      "options": {
-        "reset": "Réinitialiser",
-        "contains": "Contient",
-        "notContains": "Ne contient pas",
-        "startsWith": "Commence par",
-        "endsWith": "Finit par",
-        "equals": "Est égal à",
-        "notEquals": "N'est pas égal à",
-        "lessThan": "Inférieur à",
-        "greaterThan": "Supérieur à",
-        "lessThanOrEqual": "Inférieur ou égal à",
-        "greaterThanOrEqual": "Supérieur ou égal à",
-        "between": "Entre"
-      }
+      "totals": "Totaux"
     },
     "grouping": {
       "drawing": "Dessin",
@@ -263,6 +251,10 @@
       "contacts": "Contacts",
       "quoteRequestSuccessMessage": "Demande d'offre envoyée",
       "quoteRequestFailedMessage": "Erreur lors de l'envoi de demande du devis"
+    },
+    "sendProcurement": {
+      "sendToProcurement": "Envoyer à Supplier Xchange",
+      "sendToProcurementDisabled": "Pour envoyer à Supplier Xchange, aucun article ne doit être sélectionné car tous les articles sont envoyés"
     },
     "pricing": {
       "getPrice": "Obtenir des prix",
@@ -547,7 +539,8 @@
     "merge": {
       "success": "Les annotations été fusionnées avec succès",
       "failure": "Les annotations n'ont pas été fusionnées avec succès"
-    }
+    },
+    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -668,24 +661,12 @@
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
+      "priceUnit": "Unité de prix",
+      "laborUnit": "Unité de travail",
       "noData": "Pas de données",
       "noDataText": "Il n'y a pas d'articles à afficher.",
       "count": "Compte",
       "length": "Longueur",
-      "options": {
-        "reset": "Réinitialiser",
-        "contains": "Contient",
-        "notContains": "Ne contient pas",
-        "startsWith": "Commence par",
-        "endsWith": "Finit par",
-        "equals": "Est égal à",
-        "notEquals": "N'est pas égal à",
-        "lessThan": "Inférieur à",
-        "greaterThan": "Supérieur à",
-        "lessThanOrEqual": "Inférieur ou égal à",
-        "greaterThanOrEqual": "Supérieur ou égal à",
-        "between": "Entre"
-      },
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
       "noDrawing": "Aucun dessin",
@@ -852,7 +833,9 @@
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Activer le mode polaire",
       "deactivatePolarMode": "Désactiver le mode polaire",
-      "searchResults": "Résultats de recherche"
+      "searchResults": "Résultats de recherche",
+      "activateCrosshair": "Afficher les pointeurs",
+      "deactivateCrosshair": "Masquer les pointeurs"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",

@@ -20,6 +20,7 @@
         "assets": [
           "apps/hcui/src/favicon.ico",
           "apps/hcui/src/assets",
+          "apps/hcui/src/index",
           {
             "glob": "**/*",
             "input": "assets/estimation",

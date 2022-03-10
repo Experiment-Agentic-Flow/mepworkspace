@@ -1,5 +1,6 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
+import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -25,7 +26,11 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarted = false;
   private additionStarts: number = 0;
 
-  constructor(protected dataSerializer: DataSerializer, protected utilities: Utilities, protected decoration: Decoration) {
+  constructor(
+    protected dataSerializer: DataSerializer,
+    protected utilities: Utilities,
+    protected decoration: Decoration
+  ) {
     super();
   }
 
@@ -77,74 +82,68 @@ export default class PointGroupTool extends AnnotationTool {
         this.additionStarted = true;
       }
 
-        let pCoords: { x: number; y: number };
+      let pCoords: { x: number; y: number };
 
-        if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
-          const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
-          pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
-        } else {
-          pCoords = this.canvas.getPointer(event.e);
-        }
+      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
+        const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
+        pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
+      } else {
+        pCoords = this.canvas.getPointer(event.e);
+      }
 
       this.options.ordinal = this.options.ordinal + 1;
       this.options.width = 25;
       this.options.height = 25;
 
-        const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y) as any;
-  
-        this.utilities.setObjectSpecialStyle(point);
-        this.canvas.add(point);
-  
-        // Temporarily lock created points so that they cannot be selected/moved during the run.
-        point.selectable = false;
-  
-        if (ActiveTool.properties.pointText) {
-          point.pointText = ActiveTool.properties.pointText;
-          const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": "top-right" });
-          this.decoration.attach(point, pointText, Config.showPointText);
-          point.updateDecorations(false);
-          point.showDecorations(Config.showPointText);
-        }
-  
-        this.objectsToSave.push(point);
+      const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y) as any;
 
-        ActiveRun.run = this.objectsToSave;
+      this.utilities.setObjectSpecialStyle(point);
+      this.canvas.add(point);
 
-        CallbackHandler.invoke({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
-          type: 'notify',
-          data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
-        });
+      // Temporarily lock created points so that they cannot be selected/moved during the run.
+      point.selectable = false;
 
-        this.canvas.requestRenderAll();
+      if (ActiveTool.properties.pointText) {
+        point.pointText = ActiveTool.properties.pointText;
+        const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ position: 'top-right' });
+        this.decoration.attach(point, pointText, Config.showPointText);
+        point.updateDecorations(false);
+        point.showDecorations(Config.showPointText);
+      }
+
+      this.objectsToSave.push(point);
+
+      ActiveRun.run = this.objectsToSave;
+
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.getCurrentRunCallBack,
+        type: 'notify',
+        data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+      });
+
+      this.canvas.requestRenderAll();
     }
 
     this.isDraggedPoint = false;
   }
 
   onKeyDown(event) {
-      if (event.which === Constants.KEY_CODES.Enter) {
-        this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
-      } else if (event.which === Constants.KEY_CODES.Escape) {
-        if (this.objectsToSave.length > 1) {
-          this.undoInRun();
-        } else {
-          this.cancelRun(false);
-        }
-      }
+    if (event.which === Constants.KEY_CODES.Enter) {
+      this.endRun({});
+    }
   }
 
   onObjectModified() {
     this.isDraggedPoint = true;
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
     if (!args) {
       args = {};
     }
 
     if (this.objectsToSave.length < 1) {
-      this.cancelRun(!args.runEndedFromCanvas);
+      this.cancelRun({ isExternal: false });
       return;
     }
 
@@ -157,12 +156,12 @@ export default class PointGroupTool extends AnnotationTool {
       unCount: false,
       notify: true,
       context: null,
-      runEnded: args.runEndedFromCanvas,
+      runEnded: true,
     });
     this.resetToolState();
   }
 
-  cancelRun(external: boolean) {
+  cancelRun(args: { isExternal?: boolean }) {
     this.objectsToSave.forEach((annotation, index) => {
       if (ActiveTool.tool.isAddition && index < this.additionStarts) {
         //if addition don't erase the last point
@@ -176,7 +175,7 @@ export default class PointGroupTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
       type: 'notify',
-      data: { external: external, groupId: this.options.groupId },
+      data: { isExternal: args.isExternal, groupId: this.options.groupId },
     });
 
     this.resetToolState();
@@ -188,7 +187,7 @@ export default class PointGroupTool extends AnnotationTool {
 
   undoInRun() {
     if (this.objectsToSave.length - 1 < this.additionStarts || this.objectsToSave.length < 2) {
-      this.cancelRun(false);
+      this.cancelRun({ isExternal: !Boolean(ActiveTool.tool.takeoffId) });
       return;
     }
 

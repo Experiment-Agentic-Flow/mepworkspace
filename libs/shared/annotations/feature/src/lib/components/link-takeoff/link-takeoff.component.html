@@ -1,0 +1,10 @@
+<div *ngIf="nextTakeoff$ | async">
+  <div class="buttons" *transloco="let t; read: 'sharedAnnotations.linkTakeoff'">
+    <button class="theme-button-secondary" (click)="cancel()">
+      {{ t('cancel') }}
+    </button>
+    <button class="theme-button-primary">
+      {{ t('linkExistingTakeoffAnnotation') }}
+    </button>
+  </div>
+</div>

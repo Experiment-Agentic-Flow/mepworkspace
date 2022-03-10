@@ -24,8 +24,7 @@ import {
   DeleteDrawings,
   EditMultipleDrawingsScale,
   SaveDocumentToConvert,
-  DrawingCreated,
-  ConvertDrawingError,
+  SwapDrawings,
 } from './drawings.actions';
 import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
@@ -91,6 +90,11 @@ export class DrawingsFacade {
 
   busy$ = this.store.select(drawingsQuery.getBusy);
 
+  isDrawingSwapComplete$ = this.store.select(drawingsQuery.getIsDrawingSwapComplete);
+  isDrawingSwapError$ = this.store.select(drawingsQuery.getIsDrawingSwapError);
+
+  isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
+
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
     return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
@@ -154,6 +158,10 @@ export class DrawingsFacade {
 
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
     this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
+  }
+
+  swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
+    this.store.dispatch(new SwapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName));
   }
 
   selectDrawingScale(scaleId: string) {

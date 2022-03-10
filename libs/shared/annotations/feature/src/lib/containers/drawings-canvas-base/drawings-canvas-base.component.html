@@ -137,6 +137,8 @@
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
+  <mep-link-takeoff class="action-bar"></mep-link-takeoff>
+
   <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
 
   <mep-slider-panel
@@ -170,7 +172,7 @@
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
-    [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
+    [canRotate]="!hasVisibleAnnotations && !annotationFiltersInUse && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
@@ -215,7 +217,7 @@
     >
       <div *dxTemplate="let data of 'content'">
         <mep-compare-drawings-list
-          [drawingsList]="drawingCompareList$ | async"
+          [drawingsList]="drawingCompareList"
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
         <div id="cancelCompareDialogButton" class="dialog-buttons">

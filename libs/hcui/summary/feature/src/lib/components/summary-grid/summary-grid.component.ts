@@ -33,7 +33,7 @@ import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLate
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
-import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 import {
   Catalog,
@@ -44,7 +44,7 @@ import {
 import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
-import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { Column } from 'devextreme/ui/data_grid';
 import { FilteringService } from '../../services/filtering.service';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
@@ -59,6 +59,8 @@ import {
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { DialogService } from '@ngneat/dialog';
+import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -144,7 +146,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private summaryFacade: SummaryFacade,
     private toastService: ToastService,
     private cd: ChangeDetectorRef,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private dialog: DialogService
   ) {
     this.stateService.selectedEstimateId$
       .pipe(takeUntil(this.unsubscribe$))
@@ -367,7 +370,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
+  private showCellNotification = (cell: { data?: any; column?: Column }) => {
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.unitPrice.dataField:
         return this.showPricingUpdateCellNotification(cell);
@@ -437,30 +440,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     };
   }
 
-  private setupFilterRow() {
-    return {
-      visible: true,
-      resetOperationText: this.translocoService.translate('newSummary.grid.options.reset'),
-      operationDescriptions: {
-        between: this.translocoService.translate('newSummary.grid.options.between'),
-        contains: this.translocoService.translate('newSummary.grid.options.contains'),
-        endsWith: this.translocoService.translate('newSummary.grid.options.endsWith'),
-        equal: this.translocoService.translate('newSummary.grid.options.equals'),
-        greaterThan: this.translocoService.translate('newSummary.grid.options.greaterThan'),
-        greaterThanOrEqual: this.translocoService.translate('newSummary.grid.options.greaterThanOrEqual'),
-        lessThan: this.translocoService.translate('newSummary.grid.options.lessThan'),
-        lessThanOrEqual: this.translocoService.translate('newSummary.grid.options.lessThanOrEqual'),
-        notContains: this.translocoService.translate('newSummary.grid.options.notContains'),
-        notEqual: this.translocoService.translate('newSummary.grid.options.notEquals'),
-        startsWith: this.translocoService.translate('newSummary.grid.options.startsWith'),
-      },
-    };
-  }
-
   private setupGridOptions() {
     // config
     this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.filterRow = this.setupFilterRow();
+    this.gridOptions.filterRow.visible = true;
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
@@ -527,6 +510,25 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultCustomButtonToolbarItem,
+        hideItem$: this.stateService.isProcurementEnabled$.pipe(map((procurementFeature) => !procurementFeature)),
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length > 0)),
+        id: 'summary-send-to-procurement',
+        itemClicked: () => {
+          this.onSendToProcurementClicked();
+        },
+        imageSrc: 'assets/images/send-procurement.svg',
+        tooltipText$: this.selectedRows$.asObservable().pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              rows.length > 0
+                ? 'newSummary.sendProcurement.sendToProcurementDisabled'
+                : 'newSummary.sendProcurement.sendToProcurement'
+            );
+          })
+        ),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
         disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
         hideItem$: this.hideGetPriceButton$,
         id: 'summary-get-supplier-prices',
@@ -561,10 +563,19 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         htmlTemplateRef: this.notificationsFilterApplied,
       },
     ];
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
   }
 
   clearNotificationsFilter() {
     this.summaryFacade.clearNotificationsFilter();
+  }
+
+  onSendToProcurementClicked() {
+    this.dialog.open(SelectProjectComponent, {
+      width: 350,
+      closeButton: false,
+      enableClose: false,
+    });
   }
 
   private onGetPricesClicked() {
@@ -727,7 +738,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           this.mepGrid.dxGrid.instance.columnOption(
             column.dataField,
             'cssClass',
-            addOrRemoveReadOnlyCSS(editingOptions.allowUpdating, column.cssClass)
+            addOrRemoveReadOnlyCSS(<boolean> editingOptions.allowUpdating, column.cssClass)
           );
         });
       this.mepGrid.dxGrid.instance.endUpdate();

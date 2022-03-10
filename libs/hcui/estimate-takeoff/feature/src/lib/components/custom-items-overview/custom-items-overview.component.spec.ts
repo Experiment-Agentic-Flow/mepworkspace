@@ -33,7 +33,6 @@ describe('CustomItemsOverviewComponent', () => {
         isSwissRegion$: EMPTY,
         featureServerSideCalculations$: EMPTY,
         selectedDrawing$: EMPTY,
-        toggleManageWbsSlider: () => {},
         featureReplaceLineItem$: of(),
       });
 

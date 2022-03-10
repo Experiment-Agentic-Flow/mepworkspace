@@ -8,16 +8,18 @@ import {
   Style
 } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, withLatestFrom, filter } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, switchMap, take, mapTo } from 'rxjs/operators';
+import { combineLatest, concat, EMPTY, forkJoin, of, throwError } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
+import { DrawingCompareService } from '../services/drawing-compare.service';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -29,7 +31,9 @@ export class AnnotationsEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private drawingCompareService: DrawingCompareService,
+    private drawingsFacade: DrawingsFacade
   ) { }
 
 
@@ -409,6 +413,21 @@ export class AnnotationsEffects {
     })
   ));
 
+  includeInLengthChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.includeInLength),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup.id,
+        id: selectedAnnotationId,
+        counted: action.counted
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLengthById, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
   annotationLayerChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationLayerChanged),
     withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
@@ -463,6 +482,97 @@ export class AnnotationsEffects {
           return of(
             AnnotationActions.loadMultiPageRunPropertiesError()
           );
+        })
+      );
+    })
+  ));
+
+  setAnnotationsVisibilityByTakeoffId$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.setAnnotationsVisibilityByTakeoffId),
+    concatMap((action) => {      
+      const isVisible = action.isVisible;      
+      return this.annotationsService
+        .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
+        .pipe(
+          map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]) => {
+            return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
+              takeOffIdsByDrawingIds,
+              isVisible
+            });
+          }),
+          catchError((_) => {
+            this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings'));
+            return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
+          })
+        );
+    })
+  ));
+
+  manualAlignDrawings$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.manuallyAlignDrawings),
+    concatMap(action => {
+      return this.drawingCompareService.manuallyAlignDrawings(action.drawingPoints).pipe(
+        map((matrix: []) => {
+          return AnnotationActions.manuallyAlignDrawingsSuccess(matrix);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.manuallyAlignDrawingsError()
+          );
+        })
+      );
+    })
+  ));
+
+  automaticAlignDrawings$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.automaticallyAlignDrawings),
+    concatMap(action => {
+      return this.drawingCompareService.automaticallyAlignDrawings(action.image1Url,
+        action.image2Url, action.features, action.percent, action.baseMatrix).pipe(
+        map((matrix: []) => {
+          return AnnotationActions.automaticallyAlignDrawingsSuccess(matrix);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.automaticallyAlignDrawingsError()
+          );
+        })
+      );
+    })
+  ));
+
+  cloneAndUnlinkAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.cloneAndUnlinkAnnotations),
+    concatMap((action) => {
+      const { isDrawingSwapComplete$, isDrawingSwapError$ } = this.drawingsFacade;
+
+      const drawingSwapSuccess$ = combineLatest([isDrawingSwapComplete$, isDrawingSwapError$]).pipe(
+        filter(([isComplete, isError]) => isComplete || isError),
+        take(1),
+        map(([isComplete, isError]) => isComplete || !isError)
+      )
+
+      return drawingSwapSuccess$.pipe(
+        take(1),
+        concatMap(swapDrawingsSuccess => {
+          if (swapDrawingsSuccess) {
+            // At this point the IDs for the original and revised drawings have been swapped in the drawings DB
+            // So the annotations that referenced the old/original drawing now reference the new/revised drawing
+            const newDrawingId = action.originalDrawingId;
+            const oldDrawingId = action.revisedDrawingId;
+            return this.annotationsService.cloneAndUnlinkAnnotations(newDrawingId, oldDrawingId).pipe(
+              map(() => {
+                return AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
+              }),
+              catchError(_ => {
+                return of(AnnotationActions.cloneAndUnlinkAnnotationsError());
+              })
+            );
+          }
+          else {
+            return EMPTY;
+          }
         })
       );
     })

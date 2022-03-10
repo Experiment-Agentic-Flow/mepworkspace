@@ -48,6 +48,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showAutomaticFittings = false;
+  @Input() isQuantityReadOnly: boolean;
 
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
@@ -71,8 +72,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   selectedEstimateId: string;
   itemForm: FormGroup;
   priceLaborQuantity: PriceLaborQuantity;
-  isManageWbsVisible = false;
-  wbsNodes$: Observable<WbsNode[]>;
   isFeatureServerSideCalculations$: Observable<boolean>;
   isSubmitted = false;
   isLineItemDescriptionUniqueError$: Observable<any>;
@@ -105,12 +104,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.isFeatureServerSideCalculations$ = this.stateService.featureServerSideCalculations$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
-
-    // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
-    this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
-      this.isManageWbsVisible = isManageWbsSliderOpen;
-      this.wbsNodes$ = this.stateService.customerWbsNodes$;
-    });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
       .pipe(take(1))
@@ -195,11 +188,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
 
   onSliderCloseButtonClicked() {
     this.cancelTakeoff();
-  }
-
-  onManageWbsClicked() {
-    // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
-    this.stateService.toggleManageWbsSlider(true);
   }
 
   onSubmit() {

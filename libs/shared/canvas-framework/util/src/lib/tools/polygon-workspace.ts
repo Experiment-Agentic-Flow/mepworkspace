@@ -21,8 +21,8 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   private polygon = null;
   private runStarted = false;
 
-  constructor(private utilities: Utilities, private workspaceUtil: WorkspaceUtil) {
-    super();
+  constructor(protected utilities: Utilities, private workspaceUtil: WorkspaceUtil) {
+    super(utilities);
   }
 
   isActive(): boolean {
@@ -118,7 +118,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     if (e.which === Constants.KEY_CODES.Enter) {
       this.endRun();
     } else if (e.which === Constants.KEY_CODES.Escape) {
-      this.cancelRun();
+      this.cancelRun({ isExternal: false });
     }
   }
 
@@ -154,7 +154,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     this.endWorkspaceRun(this.polygon);
   }
 
-  cancelRun(external = false) {
+  cancelRun(args: { isExternal?: boolean }) {
     ActiveRun.inProgress = false;
 
     this.canvas.remove(...this.objectsToRemove);
@@ -163,7 +163,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
       type: 'notify',
-      data: { external, groupId: this.options.groupId },
+      data: { isExternal: args.isExternal, groupId: this.options.groupId },
     });
 
     this.resetToolState();

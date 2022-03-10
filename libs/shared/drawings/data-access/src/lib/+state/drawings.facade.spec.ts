@@ -33,6 +33,7 @@ import {
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SwapDrawings,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -158,6 +159,48 @@ describe('DrawingsFacade', () => {
       const emits = [];
       subject.allScales$.subscribe((scales) => emits.push(scales));
       expect(emits[0]).toEqual(<Scale[]>scalelist);
+    });
+  });
+
+  describe('isLoadDrawingsWithAnnotationsSuccess$', () => {
+    it('should provide the success status of the process to fetch drawings with annotations', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let result;
+      subject.isLoadDrawingsWithAnnotationsSuccess$.subscribe((complete) => (result = complete));
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('isDrawingSwapComplete$', () => {
+    it('should provide the completion status of the drawing compare swap drawings process', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getIsDrawingSwapComplete, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let result;
+      subject.isDrawingSwapComplete$.subscribe((complete) => (result = complete));
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('isDrawingSwapError$', () => {
+    it('should provide the error status of the drawing compare swap drawings process', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getIsDrawingSwapError, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let result;
+      subject.isDrawingSwapError$.subscribe((complete) => (result = complete));
+
+      expect(result).toEqual(true);
     });
   });
 
@@ -372,6 +415,18 @@ describe('DrawingsFacade', () => {
       subject.selectDrawingScale('scale-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingScale('scale-id'));
+    });
+  });
+
+  describe('swapDrawings', () => {
+    it('should dispatch a swapDrawings action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.swapDrawings('orig_1234', "rev_5647", "orig_OLD");
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SwapDrawings('orig_1234', "rev_5647", "orig_OLD"));
     });
   });
 

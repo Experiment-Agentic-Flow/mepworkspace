@@ -1,10 +1,10 @@
 import { Type } from '@angular/core';
 import { MEPCellTemplate } from '../templates/common/common-cell-templates.component';
 import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-templates.component';
-import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { Column } from 'devextreme/ui/data_grid';
 import * as _ from 'lodash';
 
-export interface MEPColumnOptions extends Omit<dxDataGridColumn, 'cellTemplate' | 'headerCellTemplate'> {
+export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerCellTemplate'> {
   /**
    * Specify a known MEPCellTemplate type.
    *
@@ -29,6 +29,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   alignment: 'left',
   caption: '',
   cellTemplate: 'defaultCell',
+  columns: undefined,
   dataField: undefined,
   groupCellTemplate: 'groupedHeaderCell',
   headerCellTemplate: 'defaultHeaderCell',
@@ -47,7 +48,9 @@ export const defaultColumnOptions: MEPColumnOptions = {
  * @param options: Grid Column Options. Overlapping options will override their defaults.
  **/
 export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColumnOptions => {
-  if (!options.dataField) throw new Error("specified column options missing property 'dataField'");
+  if (!options.dataField && !options.columns) {
+    throw new Error("specified column options missing property 'dataField'");
+  }
   const newDefaultColumnOptions = _.cloneDeep(defaultColumnOptions);
   return { ...newDefaultColumnOptions, ...options };
 };

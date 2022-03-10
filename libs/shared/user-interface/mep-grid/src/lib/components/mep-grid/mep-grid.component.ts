@@ -20,12 +20,12 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
-import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, ReplaySubject } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { dxToolbarOptions } from 'devextreme/ui/toolbar';
+import { Properties } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
@@ -79,6 +79,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
+
+    this.performFilterRowTranslations();
   }
 
   ngAfterViewInit() {
@@ -92,11 +94,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onCellClick = (e: { component: dxDataGrid; column: dxDataGridColumn; rowIndex: number }) => {
+  onCellClick = (e: { component: dxDataGrid; column: Column; rowIndex: number }) => {
     const gridInstance = e.component.instance();
     if (
       e.rowIndex !== undefined &&
-      e.column.dataField === rowSelectorColumn.dataField &&
+      e.column?.dataField === rowSelectorColumn.dataField &&
       gridInstance.getSelectedRowKeys().length === 1 &&
       gridInstance.getSelectedRowKeys()[0] === gridInstance.getKeyByRowIndex(e.rowIndex)
     ) {
@@ -124,7 +126,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
    * This event is called multiple times during initialization by the dxGrid.
    * Consumers of mep-grid will handle this event callback after all here are handled.
    * **/
-  onToolbarPreparing(e: { toolbarOptions: dxToolbarOptions }) {
+  onToolbarPreparing(e: { toolbarOptions: Properties }) {
     if (this.gridOptions.toolbarOptions?.visible) {
       this.setupConsumerToolbarItems(e.toolbarOptions.items);
 
@@ -170,7 +172,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   private applyReadOnlyColumnStyles() {
-    this.gridOptions.columns.forEach((column: dxDataGridColumn) => {
+    this.gridOptions.columns.forEach((column: Column ) => {
       column.cssClass = addOrRemoveReadOnlyCSS(
         this.gridOptions.editing?.allowUpdating && column.allowEditing,
         column.cssClass
@@ -188,9 +190,14 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
    * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
    **/
-  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
-    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
+  private loadColumnsCellTemplates(
+    columns: any[],
+    customCellTemplates: { templateName: string; component: Type<any> }[]
+  ) {
     columns.forEach((column) => {
+      if (column.columns) {
+        this.loadColumnsCellTemplates(column.columns, customCellTemplates);
+      }
       if (column.customCellTemplate) {
         customCellTemplates.push(column.customCellTemplate);
         column.cellTemplate = <any>column.customCellTemplate.templateName;
@@ -208,6 +215,16 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         column.groupCellTemplate = <any>column.customGroupCellTemplate.templateName;
       }
     });
+  }
+
+  /**
+   * Dynamically load any custom templates defined in the specified column options and set
+   * the appropriate cellTemplate name to match that of the custom template.
+   **/
+  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
+    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
+
+    this.loadColumnsCellTemplates(columns, customCellTemplates);
 
     const templateViewContainerRef = this.templateHost.viewContainerRef;
     customCellTemplates.forEach((template) => {
@@ -338,9 +355,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.toolbarOptions.showColumnGrouping) {
       this.groupByColumns = this.dxGrid.instance
         .getVisibleColumns()
-        .filter((column: dxDataGridColumn) => column.groupIndex > -1)
-        .sort((column1: dxDataGridColumn, column2: dxDataGridColumn) => column1.groupIndex - column2.groupIndex)
-        .map((column: dxDataGridColumn) => column.dataField);
+        .filter((column: Column) => column.groupIndex > -1)
+        .sort((column1: Column, column2: Column) => column1.groupIndex - column2.groupIndex)
+        .map((column: Column) => column.dataField);
       this.setCustomComponentsGroupingApplied();
 
       if (this.isGroupingApplied) {
@@ -349,11 +366,35 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     }
   }
 
+  private performFilterRowTranslations() {
+    this.gridOptions.filterRow.operationDescriptions = {
+      between: this.translocoService.translate('mepGrid.filterRow.between'),
+      contains: this.translocoService.translate('mepGrid.filterRow.contains'),
+      endsWith: this.translocoService.translate('mepGrid.filterRow.endsWith'),
+      equal: this.translocoService.translate('mepGrid.filterRow.equals'),
+      greaterThan: this.translocoService.translate('mepGrid.filterRow.greaterThan'),
+      greaterThanOrEqual: this.translocoService.translate('mepGrid.filterRow.greaterThanOrEqual'),
+      lessThan: this.translocoService.translate('mepGrid.filterRow.lessThan'),
+      lessThanOrEqual: this.translocoService.translate('mepGrid.filterRow.lessThanOrEqual'),
+      notContains: this.translocoService.translate('mepGrid.filterRow.notContains'),
+      notEqual: this.translocoService.translate('mepGrid.filterRow.notEquals'),
+      startsWith: this.translocoService.translate('mepGrid.filterRow.startsWith'),
+    };
+    this.gridOptions.filterRow.resetOperationText = this.translocoService.translate('mepGrid.filterRow.reset');
+    this.gridOptions.filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
+  }
+
   onRowUpdating(event) {
     if (this.gridOptions.trimValues) {
       const key = Object.keys(event.newData)[0];
-      const value =  (Object.values(event.newData)[0] as string).trim();
-      event.newData[key] = value;    
+      let value = Object.values(event.newData)[0];
+
+      if (value && Array.isArray(value)) {
+        value = value.map((val) => (val as string).trim());
+      } else {
+        value = (value as string).trim();
+      }
+      event.newData[key] = value;
     }
   }
 }

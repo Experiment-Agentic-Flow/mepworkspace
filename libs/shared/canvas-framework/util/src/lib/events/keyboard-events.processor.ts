@@ -3,67 +3,22 @@ import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveRun from '../+state/active-run';
 import Constants, { CURSORS } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
 import Utilities from '../core/utilities';
+import { DisconnectUtils } from '../core/utilities.disconnect';
+import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
 })
 export class KeyboardEventsProcessor {
-  private pasteInProgress = false;
-  private copyInProgress = false;
 
   onKeyDown(e) {
-    if (e.ctrlKey) {
-      if (e.keyCode === Constants.KEY_CODES.C) {
-        this.copyAnnotations();
-      } else if (e.keyCode === Constants.KEY_CODES.V) {
-        this.pasteAnnotations();
-      }
-    }
-
     this.monitorHotkeys(e);
 
     ActiveCanvas.canvas.fire('key:down', e);
     ActiveCanvas.foregroundCanvas.fire('key:down', e);
 
     return true;
-  }
-
-  private copyAnnotations() {
-    if (this.copyInProgress) {
-      return;
-    }
-
-    this.copyInProgress = true;
-
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.copyAnnotationsCallback,
-      type: 'keyboard',
-      data: {},
-    });
-
-    window.setTimeout(() => {
-      this.copyInProgress = false;
-    }, 500);
-  }
-
-  private pasteAnnotations() {
-    if (this.pasteInProgress) {
-      return;
-    }
-
-    this.pasteInProgress = true;
-
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.pasteAnnotationsCallback,
-      type: 'keyboard',
-      data: {},
-    });
-
-    window.setTimeout(() => {
-      this.pasteInProgress = false;
-    }, 500);
   }
 
   private monitorHotkeys(e) {
@@ -80,7 +35,8 @@ export class KeyboardEventsProcessor {
 
   onKeyUp(e) {
     this.turnOffHotkeys(e);
-
+    DisconnectUtils.isDisconnectIsActive = false;
+    UncountUtils.isUncountedIsActive = false;
     ActiveCanvas.canvas.fire('key:up', e);
     ActiveCanvas.foregroundCanvas.fire('key:up', e);
 
