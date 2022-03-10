@@ -45,7 +45,7 @@ import {
 import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
-import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { Column } from 'devextreme/ui/data_grid';
 import { FilteringService } from '../../services/filtering.service';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
@@ -373,7 +373,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
+  private showCellNotification = (cell: { data?: any; column?: Column }) => {
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.unitPrice.dataField:
         return this.showPricingUpdateCellNotification(cell);
@@ -763,7 +763,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           this.mepGrid.dxGrid.instance.columnOption(
             column.dataField,
             'cssClass',
-            addOrRemoveReadOnlyCSS(editingOptions.allowUpdating, column.cssClass)
+            addOrRemoveReadOnlyCSS(<boolean> editingOptions.allowUpdating, column.cssClass)
           );
         });
       this.mepGrid.dxGrid.instance.endUpdate();

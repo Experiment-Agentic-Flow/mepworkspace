@@ -168,7 +168,7 @@ describe('StylesOverviewComponent', () => {
       });
       fixture.detectChanges();
 
-      const args = { toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
@@ -288,7 +288,7 @@ describe('StylesOverviewComponent', () => {
     it('should call onSelectionChanged() when event.selectedRowsData have data', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      const event = { selectedRowsData: [{ name: 'test', id: '123' }] }
+      const event = <any>{ selectedRowsData: [{ name: 'test', id: '123' }] }
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -300,7 +300,7 @@ describe('StylesOverviewComponent', () => {
     it('should call onSelectionChanged() when event.selectedRowsData have no data', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      const event = { selectedRowsData: [] }
+      const event = <any>{ selectedRowsData: [] }
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;

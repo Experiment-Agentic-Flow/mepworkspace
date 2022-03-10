@@ -3,7 +3,7 @@ import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
-import { AuthenticatedLogin, Authorize, ClearSession, ClearToken, GetSession, Login, Logout, SetToken } from './mep-authenticate.actions';
+import { AuthenticatedLogin, Authorize, ClearSession, ClearToken, GetSession, Login, Logout, SetToken, UpdateAccessToken } from './mep-authenticate.actions';
 import { mepAuthenticateQuery } from './mep-authenticate.selectors';
 
 describe('MepAuthenticateFacade', () => {
@@ -173,6 +173,23 @@ describe('MepAuthenticateFacade', () => {
 
       const action = dispatchSpy.calls.first().args[0] as Authorize;
       expect(action).toEqual(jasmine.any(Authorize));
+      expect(action.accessToken).toBe(accessToken);
+    });
+  });
+
+  describe('updateAccessToken', () => {
+    it('should dispatch a UpdateAccessToken action', () => {
+      const accessToken = 'test-access-token';
+
+      const storeStub = TestBed.inject(Store);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.updateAccessToken(accessToken);
+
+      const action = dispatchSpy.calls.first().args[0] as UpdateAccessToken;
+      expect(action).toEqual(jasmine.any(UpdateAccessToken));
       expect(action.accessToken).toBe(accessToken);
     });
   });

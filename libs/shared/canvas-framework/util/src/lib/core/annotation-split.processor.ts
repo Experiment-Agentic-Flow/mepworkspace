@@ -10,7 +10,7 @@ import CallbackHandler from "./callback-handler";
 import Constants from "../config/constants";
 import PendingSelectionManager from "./pending-selection.manager";
 import { take } from "rxjs/operators";
-import { CANVAS_OBJECT_GROUP_TYPE } from "@hcworkspace/data-models/estimate-models";
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from "@hcworkspace/data-models/estimate-models";
 import { Subscription } from "rxjs";
 @Injectable({
     providedIn: 'root',
@@ -98,7 +98,9 @@ export class AnnotationSplitProcessor {
       obj.ordinal = index + 1; // Fix ordinals for split groups
     });
 
-    const line = newGroup[newGroup.length - 1];
+    const line = newGroup[newGroup.length - 1].type === CANVAS_OBJECT_TYPE.line 
+                  ? newGroup[newGroup.length - 1] 
+                  : newGroup[newGroup.length - 2];
 
     //Create new circle
     const newCircle = this.utilities.cloneDistinct(circleToSplitFrom);
