@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -34,5 +34,9 @@ export class AssembliesComponent implements OnInit {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      columnRenderingMode: 'virtual',
+    });
   }
 }
