@@ -260,7 +260,7 @@
       "getPrice": "Get Prices",
       "selectToGetPrice": "To get prices, select an item(s) first",
       "getPriceRequestFailedMessage": "Failed to send items for pricing",
-      "getPriceTrialUserTooltip": "Get Prices is not available to trial users"
+      "getPriceTrialUserTooltip": "\"Get Prices\" is not available to trial users"
 
     }
   },
