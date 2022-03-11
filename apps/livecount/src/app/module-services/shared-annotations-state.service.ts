@@ -170,9 +170,7 @@ export class SharedAnnotationStateService extends StateService {
     });
   }
 
-  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
-    if (orginalDrawingId && revisedDrawingId && originalDrawingNewName) {
-      this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName);
-    }
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
+    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   }
 }

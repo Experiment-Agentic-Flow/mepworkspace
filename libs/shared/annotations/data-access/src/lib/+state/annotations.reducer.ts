@@ -35,10 +35,14 @@ import {
   manuallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsSuccess,
   resetDrawingCompareMatrix,
+  cloneAndUnlinkAnnotations,
+  cloneAndUnlinkAnnotationsError,
+  cloneAndUnlinkAnnotationsSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import * as _ from 'lodash';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -58,7 +62,9 @@ export interface AnnotationsState {
     annotationGroupIds: string[],
     correlationId: string,
   }
-  currentDrawingCompareMatrix: any;
+  currentDrawingCompareMatrix: TransformMatrix;
+  isCloneAndUnlinkAnnotationsComplete: boolean;
+  isCloneAndUnlinkAnnotationsError: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -78,7 +84,9 @@ export const initialState: AnnotationsState = {
     annotationGroupIds: [],
     correlationId: ''
   },
-  currentDrawingCompareMatrix: null
+  currentDrawingCompareMatrix: null,
+  isCloneAndUnlinkAnnotationsComplete: false,
+  isCloneAndUnlinkAnnotationsError: false
 };
 
 export interface AnnotationsPartialState {
@@ -417,8 +425,31 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         ...state,
         currentDrawingCompareMatrix: null
       };
+      break;
     }
 
+    case cloneAndUnlinkAnnotations.type: {
+      state = {
+        ...state,
+        isCloneAndUnlinkAnnotationsComplete: false,
+        isCloneAndUnlinkAnnotationsError: false
+      };
+      break;
+    }
+    case cloneAndUnlinkAnnotationsSuccess.type: {
+      state = {
+        ...state,
+        isCloneAndUnlinkAnnotationsComplete: true,
+      };
+      break;
+    }
+    case cloneAndUnlinkAnnotationsError.type: {
+      state = {
+        ...state,
+        isCloneAndUnlinkAnnotationsError: true
+      };
+      break;
+    }
   }
   return state;
 }

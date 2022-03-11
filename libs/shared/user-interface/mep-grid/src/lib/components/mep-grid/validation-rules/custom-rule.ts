@@ -1,4 +1,4 @@
-import { CustomRule } from 'devextreme/ui/validation_engine';
+import { CustomRule } from 'devextreme/ui/validation_rules';
 
 export const defaultCustomRule: CustomRule = {
   type: 'custom'

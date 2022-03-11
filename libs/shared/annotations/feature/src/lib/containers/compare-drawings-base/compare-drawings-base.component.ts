@@ -1,13 +1,14 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues, DrawingCompareMode, ImageName } from '@hcworkspace/shared/annotations/model';
+import { Annotation, DrawingCompareConfig, ManualAlignStep, DrawingCompareMode, ImageName } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
-import { last, skip, takeWhile } from 'rxjs/operators';
+import { skip, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../..';
 import { TranslocoService } from '@ngneat/transloco';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -52,7 +53,9 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent
     );
 
-    this.annotationsFacade.drawingCompareMatrix$.pipe(takeWhile(() => this.alive)).subscribe((matrix) => {
+    this.annotationsFacade.drawingCompareMatrix$.pipe(
+      takeWhile(() => this.alive),
+      skip(1)).subscribe((matrix) => {
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, matrix);
     });
   }
@@ -74,9 +77,30 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onCopyAllAnnotations() {
-    //Append _OLD to original drawing name
-    const originalDrawingNewName = `${this.drawingCompareConfig.originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
-    this.stateService.swapDrawings(this.drawingCompareConfig.originalDrawing.id,this.drawingCompareConfig.revisedDrawing.id, originalDrawingNewName);
+    this.annotationsFacade.drawingCompareMatrix$.pipe(
+      take((1))).subscribe((matrix) => {
+        //Append _OLD to original drawing name
+        const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
+        const originalDrawingNewName = `${originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
+
+        if (originalDrawing.id && revisedDrawing.id && originalDrawing.name) {
+          this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, matrix);
+          this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
+        }
+
+        // // TODO: return user to graphical takeoff
+        // this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$.pipe(
+        //   filter(isComplete => isComplete),
+        //   take(1)
+        // )
+        // .subscribe(isComplete => {
+        //   // TODO: return user to graphical takeoff
+        // });
+    });
+
+
+
+  
   }
 
   onManualAlignmentComplete() {

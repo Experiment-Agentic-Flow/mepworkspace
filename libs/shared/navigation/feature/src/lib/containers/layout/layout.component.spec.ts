@@ -14,7 +14,6 @@ import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
-import * as specLocalization from 'devextreme/localization';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
@@ -22,7 +21,6 @@ import { LeftNavigationComponent } from './../../components/left-navigation/left
 import { TopNavigationComponent } from './../top-navigation/top-navigation.component';
 import { LayoutComponent } from './layout.component';
 
-const originalLoadMessages = specLocalization.loadMessages;
 @Component({ template: '' })
 class StubComponent { }
 
@@ -31,7 +29,6 @@ describe('LayoutComponent', () => {
   let fixture: ComponentFixture<LayoutComponent>;
 
   beforeEach(async () => {
-    (specLocalization as any).loadMessages = originalLoadMessages;
     const routes = [
       {
         path: 'custom_route',
@@ -225,7 +222,7 @@ describe('LayoutComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    const loadMessagesSpy = (specLocalization as any).loadMessages = jasmine.createSpy('loadMessages')
+    const loadMessagesSpy = (subject.localizationFns.loadMessages = jasmine.createSpy('loadMessages'));
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
     todaySpyOn.and.returnValue('today');
