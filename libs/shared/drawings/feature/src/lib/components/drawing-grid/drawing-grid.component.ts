@@ -68,7 +68,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting as Drawing[],])
+      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing || (d.name !== 'No drawing' && d.imagePath === null)), ...converting as Drawing[],])
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$]).pipe(takeWhile(() => this.alive))
@@ -77,6 +77,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
           const oldScale = oldScales.find(x => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find(x => x.id === oldScale?.id);
           const scale = allScales.find(x => x.id === drawing?.scaleId);
+          if (!drawing.imagePath) {
+            drawing.createdDate = null;
+          }
           if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
             return { ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected') }
           }
@@ -255,8 +258,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       if (row.data?.scale?.scaleType === ScaleType.Calibrated) {
         editorOptions.dataSource = [...scalesData, row.data?.scale]
       }
-      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) {
-        editorOptions.disabled = true      
+      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations || row.data?.imagePath === null) {
+        editorOptions.disabled = true
       }
       else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
         editorOptions.dataSource = [row.data?.scale, ...scalesData];
@@ -380,18 +383,21 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []) {
-    if (!selectedDrawingIds.length || !scale) {
+    const selectedDrawings = this.drawings.filter(x => selectedDrawingIds.includes(x.id) && x.imagePath !== null);
+    const filteredDrawingsIds = selectedDrawings.map(f => f.id);
+
+    if (!filteredDrawingsIds.length || !scale) {
       return;
     }
 
-    const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
+    const drawingContainsAnnotations = selectedDrawings.some(x => x.hasAnnotations);
 
     if (drawingContainsAnnotations) {
       this.toggleDialog(true);
       return;
     }
 
-    this.drawingsFacade.editMultipleDrawingsScale(selectedDrawingIds, scale);
+    this.drawingsFacade.editMultipleDrawingsScale(filteredDrawingsIds, scale);
   }
 
   public toggleDialog(visible: boolean) {
