@@ -1006,27 +1006,24 @@ export class CanvasManager {
   }
 
   clearAnnotationTakeoffId(takeoffId: string, groupId: string) {
-    var objects = Selector.getObjectsByTakeoffId(takeoffId);
+    const objects = Selector.getObjectsByTakeoffId(takeoffId);
 
-    var objectsToSave = [];
+    const objectsToSave = [];
 
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (groupId === undefined || groupId.toLowerCase() === objects[obj].groupId.toLowerCase() || groupId === '') {
-          objects[obj].set({
-            takeoffId: '',
-            locked: false,
-          });
+    objects.forEach(annotation => {
+      if(!groupId || groupId.toLowerCase() === annotation.groupId.toLowerCase()){
+        const cloneAnnotation = _.clone(annotation);
+        cloneAnnotation.set({
+          takeoffId: null,
+          locked: false,
+        });
 
-          this.utilities.setObjectSpecialStyle(objects[obj]);
-
-          objectsToSave.push(objects[obj]);
-        }
+        objectsToSave.push(cloneAnnotation);
       }
-    }
+    })
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveObjects([...objectsToSave], { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }

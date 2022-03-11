@@ -537,22 +537,57 @@ describe('NotificationsHandler', () => {
         it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are ${actionParams}`, () => {
           notificationsHandler.handle({
             action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-            actionParams: actionParams
+            actionParams: actionParams,
           });
           expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
-        });  
-      })
+        });
+      });
 
       it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are not array', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-          actionParams:  {
+          actionParams: {
             drawingId: 'test-drawingId',
             takeoffIds: ['test-takeoffId'],
           },
         });
         expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
-      });  
+      });
+    });
+
+    describe('unlinkTakeoff', () => {
+      it('should clear annotation takeoff', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+          actionParams: {
+            takeoffId: 'takeoffId',
+            measurementId: 'groupId',
+          },
+        });
+
+        expect(canvasManager.clearAnnotationTakeoffId).toHaveBeenCalledWith('takeoffId', 'groupId');
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+      });
+
+      ['next_takeoffId', null].forEach((takeoffId) => {
+        it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
+          spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+            isLinkToEstimatingStep: false,
+            takeoffId: takeoffId,
+            toolName: '',
+          });
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+            actionParams: {
+              takeoffId: 'takeoffId',
+              measurementId: 'groupId',
+            },
+          });
+
+          expect(canvasManager.cancelRun).toHaveBeenCalledWith(!Boolean(takeoffId));
+        });
+      });
     });
   });
 });
