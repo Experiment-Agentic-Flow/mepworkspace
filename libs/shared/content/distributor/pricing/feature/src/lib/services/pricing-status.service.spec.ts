@@ -158,7 +158,7 @@ describe('PricingStatusService', () => {
       });
       correlationIdSubject.next('2');
       tick();
-      
+
       expect(emit).toBeUndefined();
     }));
 
@@ -169,22 +169,6 @@ describe('PricingStatusService', () => {
 
         expect(hubConnection.off).toHaveBeenCalledWith(key);
       }));
-    });
-
-    describe('ngOnDestroy', () => {
-      it('should stop current hub connection when pricing status service got destoryed', () => {
-        pricingStatusService.ngOnDestroy();
-
-        expect(hubConnection.stop).toHaveBeenCalled();
-      });
-
-      Object.keys(PricingStatuses).forEach((key) => {
-        it(`should unsubscribe previous hub connection '${key}' method when correlation id changes`, () => {
-          pricingStatusService.ngOnDestroy();
-
-          expect(hubConnection.off).toHaveBeenCalledWith(key);
-        });
-      });
     });
   });
 });
