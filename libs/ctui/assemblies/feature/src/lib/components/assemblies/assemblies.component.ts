@@ -21,7 +21,7 @@ export class AssembliesComponent implements OnInit {
         description: 'test assembly description',
         creationDate: '55',
         ownerName: 'owner name',
-        modifcationDate: '85',
+        modificationDate: '85',
         modifiedBy: 'name',
       },
     ];
