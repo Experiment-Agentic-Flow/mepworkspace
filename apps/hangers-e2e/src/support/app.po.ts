@@ -56,19 +56,19 @@ export class AppPage {
   }
 
   async getDistributeWithEqualDistancesClickedON(): Promise<string> {
-    return await element(by.className('text dx-show-invalid-badge dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-focused dx-checkbox-checked dx-state-hover')).element(by.tagName('input')).getAttribute('value');
+    return await element(by.className('text dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-focused dx-checkbox-checked dx-state-hover')).element(by.tagName('input')).getAttribute('value');
   }
 
   async getDistributeWithEqualDistancesClickedOFF(): Promise<string> {
-    return await element(by.className('text dx-show-invalid-badge dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-focused dx-state-hover')).element(by.tagName('input')).getAttribute('value');
+    return await element(by.className('text dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-focused dx-state-hover')).element(by.tagName('input')).getAttribute('value');
   }
 
   async getDistributeWithEqualDistancesHoverON(): Promise<string> {
-    return await element(by.className('text dx-show-invalid-badge dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-hover')).element(by.tagName('input')).getAttribute('value');
+    return await element(by.className('text dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-hover')).element(by.tagName('input')).getAttribute('value');
   }
 
   async getDistributeWithEqualDistancesHoverOFF(): Promise<string> {
-    return await element(by.className('text dx-show-invalid-badge dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size')).element(by.tagName('input')).getAttribute('value');
+    return await element(by.className('text dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size')).element(by.tagName('input')).getAttribute('value');
   }
 
   getDistanceFromFitting() {

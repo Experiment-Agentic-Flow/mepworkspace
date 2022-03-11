@@ -1,3 +1,4 @@
+import { AssemblyItemFrequencyCellTemplateComponent } from './../../assembly-details/templates/assembly-item-frequency-template.component';
 import { Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -43,6 +44,15 @@ export class AssemblyLengthCountItemsGridDefinition {
     dataField: 'measureType',
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     width: '12%',
+    lookup: {
+      dataSource: () => {
+        return {
+          store: this.getBaseValues(),
+        };
+      },
+      valueExpr: 'baseKey',
+      displayExpr: 'baseTranslation',
+    }
   });
 
   howMany = createColumnOptions({
@@ -75,6 +85,10 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('takeoffUi.assemblyDetails.howOften'),
     dataField: 'assemblyItemFrequency',
+    customCellTemplate: {
+      templateName: 'assemblyitemfrequencycelltemplate',
+      component: AssemblyItemFrequencyCellTemplateComponent,
+    },
     width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
@@ -108,4 +122,17 @@ export class AssemblyLengthCountItemsGridDefinition {
           ? this.translocoService.translate('takeoffUi.assemblyDetails.count')
           : this.translocoService.translate('takeoffUi.assemblyDetails.length');
   }
+
+  getBaseValues = () => {
+    return [
+      {
+        baseKey: ItemMeasureType.Count,
+        baseTranslation: this.translocoService.translate('takeoffUi.assemblyDetails.count'),
+      },
+      {
+        baseKey: ItemMeasureType.Length,
+        baseTranslation: this.translocoService.translate('takeoffUi.assemblyDetails.length'),
+      },
+    ];
+  };
 }
