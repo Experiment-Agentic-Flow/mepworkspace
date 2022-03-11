@@ -9,7 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
-export class PricingStatusService implements OnDestroy {
+export class PricingStatusService {
   private hubConnection: HubConnection;
   private pricingStatusesSubject = new BehaviorSubject<PricingStatuses>(undefined);
 
@@ -51,9 +51,5 @@ export class PricingStatusService implements OnDestroy {
       this.hubConnection.stop();
       this.pricingStatusesSubject.next(undefined);
     }
-  }
-
-  ngOnDestroy(): void {
-    this.stopHubConnection();
   }
 }
