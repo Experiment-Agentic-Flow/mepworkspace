@@ -602,15 +602,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       });
   }
 
-  private mapDistributorPricingItem(item) : PricingItem {
-    const pricingItem : PricingItem = {
+  private mapDistributorPricingItem(item): PricingItem {
+    const pricingItem: PricingItem = {
       itemDescription: item.itemDescription,
       quantity: item.quantity,
       size: item.sizeString,
       uom: parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
       budget: item.priceTotal,
       identifier: item.itemId,
-      source: undefined
+      source: undefined,
     };
     switch (item.catalog) {
       case Catalog.Custom:
@@ -747,7 +747,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           this.mepGrid.dxGrid.instance.columnOption(
             column.dataField,
             'cssClass',
-            addOrRemoveReadOnlyCSS(<boolean> editingOptions.allowUpdating, column.cssClass)
+            addOrRemoveReadOnlyCSS(<boolean>editingOptions.allowUpdating, column.cssClass)
           );
         });
       this.mepGrid.dxGrid.instance.endUpdate();
