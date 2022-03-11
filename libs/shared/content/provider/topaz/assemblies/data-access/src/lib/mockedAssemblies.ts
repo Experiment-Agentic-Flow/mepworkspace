@@ -333,7 +333,7 @@ export const mockedAssemblies = [
 },
 {
   "assemblyId": "81020002-0200-0500-0001-000404030204",
-  "assemblyType": "L&C",
+  "assemblyType": "LnC",
   "group": "Receptacles",
   "subgroup": "Receptacles - Flush Weatherproof",
   "name": "Length and Counted 20A 125V GFCI Receptacle Flush Weatherproof",

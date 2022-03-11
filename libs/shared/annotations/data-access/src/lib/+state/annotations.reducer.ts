@@ -42,6 +42,7 @@ import {
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import * as _ from 'lodash';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -61,7 +62,7 @@ export interface AnnotationsState {
     annotationGroupIds: string[],
     correlationId: string,
   }
-  currentDrawingCompareMatrix: any;
+  currentDrawingCompareMatrix: TransformMatrix;
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
 }

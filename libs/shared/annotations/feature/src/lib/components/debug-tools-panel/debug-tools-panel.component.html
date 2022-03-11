@@ -28,6 +28,9 @@
       <hr />
       <button class="action-button" (click)="addTakeoff()">addTakeoff</button><br />
       <button class="action-button" (click)="unlinkTakeoff()">unlinkTakeoff</button>
+      <hr />
+      <label> accessToken: <input [(ngModel)]="accessToken" /> </label>
+      <button (click)="updateAccessToken()">updateAccessToken</button>
     </ng-template>
   </mep-slider-panel>
 </div>
