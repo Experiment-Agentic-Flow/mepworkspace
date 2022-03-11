@@ -1,4 +1,4 @@
-import { RangeRule } from 'devextreme/ui/validation_engine';
+import { RangeRule } from 'devextreme/ui/validation_rules';
 
 export const defaultRangeRule: RangeRule = {
   type: 'range'

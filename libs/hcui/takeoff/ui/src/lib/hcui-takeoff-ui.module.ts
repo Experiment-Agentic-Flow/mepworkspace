@@ -16,6 +16,7 @@ import { TakeoffAuditTrailAttachmentsComponent } from './components/takeoff-audi
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AssemblyLengthCountDetailsComponent } from './components/assembly-length-count-details/assembly-length-count-details.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembly-details/templates/assembly-item-frequency-template.component';
 
 @NgModule({
   imports: [
@@ -46,12 +47,14 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     AssemblyDetailsComponent,
     TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
+    AssemblyItemFrequencyCellTemplateComponent,
     AssemblyLengthCountDetailsComponent,
   ],
   exports: [
     AssemblyDetailsComponent,
     TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
+    AssemblyItemFrequencyCellTemplateComponent,
     AssemblyLengthCountDetailsComponent,
   ],
 })
