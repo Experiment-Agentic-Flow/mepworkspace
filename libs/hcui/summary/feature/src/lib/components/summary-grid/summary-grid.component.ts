@@ -603,7 +603,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private mapDistributorPricingItem(item) : PricingItem {
-    var pricingItem : PricingItem = {
+    const pricingItem : PricingItem = {
       itemDescription: item.itemDescription,
       quantity: item.quantity,
       size: item.sizeString,
@@ -624,7 +624,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         pricingItem.source = IdentifierSource.BUILDINGDATA;
         break;
       default:
-        pricingItem.source = IdentifierSource.TOPAZID
+        pricingItem.source = IdentifierSource.TOPAZID;
     }
     return pricingItem;
   }
