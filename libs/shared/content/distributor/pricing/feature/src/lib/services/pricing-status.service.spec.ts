@@ -151,6 +151,17 @@ describe('PricingStatusService', () => {
       expect(hubConnection.stop).toHaveBeenCalled();
     }));
 
+    it('should clear previous status when correlation id changes', fakeAsync(() => {
+      let emit: PricingStatuses;
+      pricingStatusService.pricingStatuses$.subscribe((pricingStatus) => {
+        emit = pricingStatus;
+      });
+      correlationIdSubject.next('2');
+      tick();
+
+      expect(emit).toBeUndefined();
+    }));
+
     Object.keys(PricingStatuses).forEach((key) => {
       it(`should unsubscribe previous hub connection '${key}' method when correlation id changes`, fakeAsync(() => {
         correlationIdSubject.next('2');
@@ -158,22 +169,6 @@ describe('PricingStatusService', () => {
 
         expect(hubConnection.off).toHaveBeenCalledWith(key);
       }));
-    });
-
-    describe('ngOnDestroy', () => {
-      it('should stop current hub connection when pricing status service got destoryed', () => {
-        pricingStatusService.ngOnDestroy();
-
-        expect(hubConnection.stop).toHaveBeenCalled();
-      });
-
-      Object.keys(PricingStatuses).forEach((key) => {
-        it(`should unsubscribe previous hub connection '${key}' method when correlation id changes`, () => {
-          pricingStatusService.ngOnDestroy();
-
-          expect(hubConnection.off).toHaveBeenCalledWith(key);
-        });
-      });
     });
   });
 });
