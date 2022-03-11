@@ -72,6 +72,14 @@ export class NotificationsHandler {
         this.setAnnotationsVisibility(drawingWithTakeOffIds, false);
         break;
       }
+      case NOTIFICATION_COMMANDS.unlinkTakeoff: {
+        const takeoffId = message.actionParams.takeoffId,
+          groupId = message.actionParams.measurementId;
+
+        this.canvasManager.cancelRun(!Boolean(this.activeCanvasService.nextTakeoff?.takeoffId));
+        this.canvasManager.clearAnnotationTakeoffId(takeoffId, groupId);
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
@@ -82,7 +90,7 @@ export class NotificationsHandler {
   private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
     this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds, isVisible);
   }
-  
+
   private isGraphicalTakeoffActiveRoute(): boolean {
     return this.router.isActive(this.router.parseUrl(ROUTE_PATHS.GRAPHICAL_TAKEOFF), {
       paths: 'exact',
