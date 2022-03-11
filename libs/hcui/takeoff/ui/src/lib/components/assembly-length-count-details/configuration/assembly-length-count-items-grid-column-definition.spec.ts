@@ -1,3 +1,5 @@
+import { AssemblyQuantityCellTemplateComponent } from './../../assembly-details/templates/assembly-quantity-cell-template.component';
+import { AssemblyItemFrequencyCellTemplateComponent } from './../../assembly-details/templates/assembly-item-frequency-template.component';
 import { AssemblyLengthCountItemsGridDefinition } from './assembly-length-count-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -126,6 +128,14 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
 
       expect(assemblyGridDefinition.howMany.customCellTemplate.templateName).toEqual('assemblyquantitycelltemplate');
+      expect(typeof(assemblyGridDefinition.howMany.customCellTemplate.component)).toEqual(typeof(AssemblyQuantityCellTemplateComponent));
+    });
+
+    it('should check the cellTemplate definition for howOften column', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
+
+      expect(assemblyGridDefinition.howOften.customCellTemplate.templateName).toEqual('assemblyitemfrequencycelltemplate');
+      expect(typeof(assemblyGridDefinition.howOften.customCellTemplate.component)).toEqual(typeof(AssemblyItemFrequencyCellTemplateComponent));
     });
 
     it('should check the cellTemplate definition for total column', () => {
