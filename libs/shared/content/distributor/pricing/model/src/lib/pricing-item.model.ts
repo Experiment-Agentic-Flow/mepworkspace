@@ -1,9 +1,11 @@
+import { IdentifierSource } from "./identifier-source-enum";
+
 export interface PricingItem {
-  itemId: string;
-  itemDescription: string;
-  size: string;
-  quantity: number;
-  uom: number;
-  source: string;
   budget: number;
+  identifier: string;
+  itemDescription: string;
+  quantity: number;
+  size: string;
+  source: IdentifierSource;
+  uom: number;
 }

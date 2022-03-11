@@ -79,11 +79,8 @@ export class TreeViewComponent implements OnInit {
 
       if (data.manufacturers && data.manufacturers.length > 0) {
         this.sortProductLinesAndSetTags(data);
-        const defaultManufacturers = ['Trimble Generic', 'SANHA GmbH & Co. KG', 'Uponor'];
-        this.manufacturers = this.placeGenericManufacturer(data.manufacturers).filter((item) =>
-          defaultManufacturers.includes(item.name)
-        );
-
+        this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
+        
         if (this.initialPreselection) {
           this.preselectProductLine();
           this.initialPreselection = false;

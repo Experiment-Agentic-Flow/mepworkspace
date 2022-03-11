@@ -274,7 +274,7 @@ describe('HighlighterLineTool', () => {
 
     it('should cancel run if key is escape', () => {
       subject.onKeyDown({ which: Constants.KEY_CODES.Escape });
-      expect(subject.cancelRun).toHaveBeenCalledWith();
+      expect(subject.cancelRun).toHaveBeenCalledWith({ isExternal: true });
     });
 
     it('should end run if key is enter', () => {
@@ -321,7 +321,7 @@ describe('HighlighterLineTool', () => {
       subject.onMouseUp({ e: new MouseEvent('upTest') });
       const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
-      subject.cancelRun();
+      subject.cancelRun({});
 
       expect(canvas.remove).toHaveBeenCalledWith(...addedObjects);
     });
@@ -330,7 +330,7 @@ describe('HighlighterLineTool', () => {
       // draw something so there is something to reset
       subject.onMouseUp({ e: new MouseEvent('upTest') });
 
-      subject.cancelRun();
+      subject.cancelRun({});
 
       subject.onMouseUp({ e: new MouseEvent('upTest') });
       const connections = (connection.connect as jasmine.Spy).calls.mostRecent().args[1];
@@ -339,17 +339,21 @@ describe('HighlighterLineTool', () => {
     });
 
     it('should reset active tool', () => {
-      subject.cancelRun();
+      subject.cancelRun({});
       expect(Utilities.resetActiveTool).toHaveBeenCalled();
     });
 
     it(`should invoke cancel run callback`, () => {
-      subject.cancelRun();
+      subject.cancelRun({});
 
       expect(CallbackHandler.invoke).toHaveBeenCalled();
       const args = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(args.name).toEqual(Constants.CALLBACK.cancelRunCallBack);
-      expect(args.data.external).toEqual(true);
+
+      expect(args).toEqual({
+        name: Constants.CALLBACK.cancelRunCallBack,
+        type: 'notify',
+        data: { isExternal: undefined },
+      });
     });
   });
 

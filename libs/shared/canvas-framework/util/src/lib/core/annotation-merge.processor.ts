@@ -123,7 +123,7 @@ export class AnnotationMergeProcessor {
 
       // groups are merged with a disconnected line (per MEPLE-5423)
       newLine.counted = false;
-      newLine.isoLength = 0;
+      newLine.totalIsoLength = 0;
       newLine.isoText = undefined;
 
       if (lastPointOfStartGroup.canvas) {

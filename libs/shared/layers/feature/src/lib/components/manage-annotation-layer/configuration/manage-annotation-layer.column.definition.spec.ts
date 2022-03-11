@@ -67,7 +67,7 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
             ];
             stateService.styles$ = of(styles);
 
-            const definitions = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
+            const definitions: any = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
 
             definitions.initStore();
             definitions.styleStore.load().done((result) => {

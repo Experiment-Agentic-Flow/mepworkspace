@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -15,7 +16,6 @@ import { NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsHandler } from './notifications.handler';
-import { Router } from '@angular/router';
 
 describe('NotificationsHandler', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -24,6 +24,7 @@ describe('NotificationsHandler', () => {
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
   let layersFacade: LayersFacade;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
   let notificationsHandler: NotificationsHandler;
   let router: Router;
   let stylesFacade: StylesFacade;
@@ -50,6 +51,9 @@ describe('NotificationsHandler', () => {
     layersFacade.setActiveLayer = () => {};
     spyOnAllFunctions(layersFacade);
     layersFacade.layers$ = NEVER;
+
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+    spyOnAllFunctions(mepAuthenticateFacade);
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.styles$ = NEVER;
@@ -84,6 +88,10 @@ describe('NotificationsHandler', () => {
         {
           provide: LayersFacade,
           useValue: layersFacade,
+        },
+        {
+          provide: MepAuthenticateFacade,
+          useValue: mepAuthenticateFacade,
         },
         {
           provide: StylesFacade,
@@ -312,6 +320,7 @@ describe('NotificationsHandler', () => {
                 ]);
               }
             });
+            stylesFacade.styles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
 
             notificationsHandler.handle({
               action: NOTIFICATION_COMMANDS.addTakeoff,
@@ -360,6 +369,19 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
         });
+      });
+    });
+
+    describe('updateAccessToken', () => {
+      it('should update access token', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateAccessToken,
+          actionParams: {
+            accessToken: 'test-accessToken',
+          },
+        });
+
+        expect(mepAuthenticateFacade.updateAccessToken).toHaveBeenCalledWith('test-accessToken');
       });
     });
 
@@ -536,22 +558,22 @@ describe('NotificationsHandler', () => {
         it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are ${actionParams}`, () => {
           notificationsHandler.handle({
             action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-            actionParams: actionParams
+            actionParams: actionParams,
           });
           expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
-        });  
-      })
+        });
+      });
 
       it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are not array', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-          actionParams:  {
+          actionParams: {
             drawingId: 'test-drawingId',
             takeoffIds: ['test-takeoffId'],
           },
         });
         expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
-      });  
+      });
     });
   });
 });
