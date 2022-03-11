@@ -389,7 +389,7 @@ describe('EstimateTakeoff Reducer', () => {
       const expectedLineItem = {
         quantity: 1,
         children: [
-          { id: '123', quantity: 1, quantityManuallyChanged: true },
+          { id: '123', quantity: 1 },
           { id: '1234', quantity: 3 },
         ],
         catalog: Catalog.Custom,
