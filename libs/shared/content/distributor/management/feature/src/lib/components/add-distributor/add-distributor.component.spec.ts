@@ -165,7 +165,7 @@ describe('AddDistributorComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
       mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
 
       expect(emit).toBeTruthy();
@@ -182,7 +182,7 @@ describe('AddDistributorComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Available }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Available }] });
       mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('Add Connection');
