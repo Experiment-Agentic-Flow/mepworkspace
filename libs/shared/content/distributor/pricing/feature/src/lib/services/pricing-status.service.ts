@@ -21,12 +21,18 @@ export class PricingStatusService {
   ) {
     this.distributorPricingFacade.correlationId$
       .pipe(filter((correlationId) => !!correlationId))
-      .subscribe((correlationId) => this.createHubConnection(correlationId));
+      .subscribe((correlationId) => {
+        this.createHubConnection(correlationId)
+      });
+
+      this.distributorPricingFacade.correlationId$
+      .pipe(filter((correlationId) => !correlationId))
+      .subscribe(_ => {
+        this.stopExistingHubConnection()
+      });
   }
 
   private createHubConnection(correlationId: string) {
-    this.stopHubConnection();
-
     this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(correlationId);
     this.hubConnection
       .start()
@@ -42,7 +48,7 @@ export class PricingStatusService {
       });
   }
 
-  private stopHubConnection() {
+  private stopExistingHubConnection() {
     if (this.hubConnection) {
       Object.keys(PricingStatuses).forEach((key) => {
         this.hubConnection.off(key);
