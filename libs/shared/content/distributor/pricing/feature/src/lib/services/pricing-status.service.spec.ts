@@ -144,27 +144,27 @@ describe('PricingStatusService', () => {
       tick();
     }));
 
-    it('should stop previous hub connection when correlation id changes', fakeAsync(() => {
-      correlationIdSubject.next('2');
+    it('should stop previous hub connection when correlation id removed', fakeAsync(() => {
+      correlationIdSubject.next(undefined);
       tick();
 
       expect(hubConnection.stop).toHaveBeenCalled();
     }));
 
-    it('should clear previous status when correlation id changes', fakeAsync(() => {
+    it('should clear previous status when correlation id removed', fakeAsync(() => {
       let emit: PricingStatuses;
       pricingStatusService.pricingStatuses$.subscribe((pricingStatus) => {
         emit = pricingStatus;
       });
-      correlationIdSubject.next('2');
+      correlationIdSubject.next(undefined);
       tick();
 
       expect(emit).toBeUndefined();
     }));
 
     Object.keys(PricingStatuses).forEach((key) => {
-      it(`should unsubscribe previous hub connection '${key}' method when correlation id changes`, fakeAsync(() => {
-        correlationIdSubject.next('2');
+      it(`should unsubscribe previous hub connection '${key}' method when correlation id removed`, fakeAsync(() => {
+        correlationIdSubject.next(undefined);
         tick();
 
         expect(hubConnection.off).toHaveBeenCalledWith(key);
