@@ -1429,7 +1429,7 @@ describe('SummaryGridComponent', () => {
         expect(busyDirective.mepBusy).toBeTruthy();
       });
 
-      fdescribe('Pricing Item Mapping', () => {
+      describe('Pricing Item Mapping', () => {
         cases = [
           {
             item: { itemDescription: 'description', priceLaborUnitDisplayValue: '' },
