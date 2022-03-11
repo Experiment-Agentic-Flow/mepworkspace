@@ -49,6 +49,7 @@ export class PricingStatusService implements OnDestroy {
       });
 
       this.hubConnection.stop();
+      this.pricingStatusesSubject.next(undefined);
     }
   }
 
