@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
-import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
@@ -27,8 +27,9 @@ export class NotificationsHandler {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private stylesFacade: StylesFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
+    private stylesFacade: StylesFacade,
     private toolsProvider: ToolsProvider
   ) {}
 
@@ -55,6 +56,11 @@ export class NotificationsHandler {
           this.router.navigate(['/' + ROUTE_PATHS.GRAPHICAL_TAKEOFF], { replaceUrl: true });
         }
 
+        break;
+      }
+      case NOTIFICATION_COMMANDS.updateAccessToken: {
+        const { accessToken } = message.actionParams;
+        this.mepAuthenticateFacade.updateAccessToken(accessToken);
         break;
       }
       case NOTIFICATION_COMMANDS.updateJob: {
