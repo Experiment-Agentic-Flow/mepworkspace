@@ -1158,7 +1158,9 @@
       "confirmButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Error with item deletion"
-    }
+    },
+    "priceUnit": "Unité de prix",
+    "laborUnit": "Unité de travail"
   },
   "address": {
     "address": "Adresse",
