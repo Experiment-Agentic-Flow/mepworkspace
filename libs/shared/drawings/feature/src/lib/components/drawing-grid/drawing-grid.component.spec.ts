@@ -623,7 +623,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true }]);
+    drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true, imagePath: 'mock-path' }]);
 
     spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.oldScales = [];
@@ -755,7 +755,7 @@ describe('DrawingGridComponent', () => {
         parentType: 'dataRow',
         dataField: 'scaleId',
         editorOptions: { dataSource: { scaleId: "test123", id: "test123" } },
-        row: { data: <any>{ id: 'test123', isDigitalDrawing: true, scale: { id: "test123" } } }
+        row: { data: <any>{ id: 'test123', scale: { id: "test123" } } }
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -970,6 +970,7 @@ describe('DrawingGridComponent', () => {
     it('does nothing when the parameters are invalid', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       spyOn(drawingsFacade, 'editMultipleDrawingsScale');
+      component.drawings = <any>[{ id: 'drawing-id-1' }];
       component.setScaleOnSelectedDrawings({ itemData: { scale: null } }, []);
       expect(drawingsFacade.editMultipleDrawingsScale).not.toHaveBeenCalled();
     });

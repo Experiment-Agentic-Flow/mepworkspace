@@ -7,7 +7,7 @@
     <img
       *ngIf="!cell.data.isConverting"
       class="thumbnail-path"
-      [src]="cell.data.imagePath !== null ? cell.data.thumbnailPath : physicalDrawingImage"
+      [src]="cell.data.imagePath ? cell.data.thumbnailPath : physicalDrawingImage"
       [ngStyle]="{ transform: 'rotate(' + cell.data.rotation + 'deg)' }"
       [ngClass]="cell.data.rotation % 180 == 0 ? 'img-fluid' : 'h-100'"
     />
