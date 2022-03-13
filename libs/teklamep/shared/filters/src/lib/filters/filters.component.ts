@@ -37,7 +37,12 @@ export class FiltersComponent implements OnInit {
    */
   disableResetButton(): boolean {
     const areFilters = this.filterValues.some((record) =>
-      Array.isArray(record.value) ? record.value.length != 0 : record.value
+      Array.isArray(record.value)
+        ? record.filter instanceof SliderFilter
+          ? record.filter.data[0].value != record.value[0] ||
+            record.filter.data[record.filter.data.length - 1].value != record.value[1]
+          : record.value.length != 0
+        : record.value
     );
     return !areFilters || this.disabledFilters;
   }
