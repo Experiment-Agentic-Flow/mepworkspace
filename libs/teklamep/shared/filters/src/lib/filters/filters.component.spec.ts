@@ -10,6 +10,7 @@ import { using } from 'jasmine-test-cases';
 import { FilterType } from './models/filter-type';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FilterData } from './models/filter-data';
+import { SliderFilter, SliderFilterItem } from './models/filter-slider';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -72,6 +73,23 @@ describe('FiltersComponent', () => {
     .it('disableResetButton', (value, disabledFilters, expectedResult) => {
       component.disabledFilters = disabledFilters;
       component.filterValues.push({ filter: new DropdownFilter(), value });
+
+      const result = component.disableResetButton();
+
+      expect(result).toBe(expectedResult);
+    });
+
+  using
+    .cases([['1', '2'], false, false], [['1', '3'], false, true])
+    .it('disableResetButton - sliderFilter', (value, disabledFilters, expectedResult) => {
+      component.disabledFilters = disabledFilters;
+      const filter = new SliderFilter();
+      filter.data = [
+        new SliderFilterItem('someId1', '1'),
+        new SliderFilterItem('someId2', '2'),
+        new SliderFilterItem('someId3', '3'),
+      ];
+      component.filterValues.push({ filter, value });
 
       const result = component.disableResetButton();
 
