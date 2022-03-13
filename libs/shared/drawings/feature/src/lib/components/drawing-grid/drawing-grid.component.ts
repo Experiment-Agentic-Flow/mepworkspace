@@ -384,9 +384,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []) {
     const selectedDrawings = this.drawings.filter(x => selectedDrawingIds.includes(x.id) && x.imagePath !== null);
-    const filteredDrawingsIds = selectedDrawings.map(f => f.id);
+    const filteredDrawingIds = selectedDrawings.map(f => f.id);
 
-    if (!filteredDrawingsIds.length || !scale) {
+    if (!filteredDrawingIds.length || !scale) {
       return;
     }
 
@@ -397,7 +397,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    this.drawingsFacade.editMultipleDrawingsScale(filteredDrawingsIds, scale);
+    this.drawingsFacade.editMultipleDrawingsScale(filteredDrawingIds, scale);
   }
 
   public toggleDialog(visible: boolean) {
