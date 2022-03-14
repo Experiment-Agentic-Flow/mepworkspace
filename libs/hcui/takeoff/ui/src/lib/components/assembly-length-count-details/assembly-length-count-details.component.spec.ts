@@ -117,6 +117,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
     expect(component.gridOptions.allowColumnReordering).toEqual(false);
     expect(component.gridOptions.onRowUpdated).toBeDefined();
+    expect(component.gridOptions.onRowUpdating).toBeDefined();
     expect(component.gridOptions.onSelectionChanged).toBeDefined();
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
@@ -258,7 +259,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const event = {
+    const event = <any>{
       toolbarOptions: {
         elementAttr: null,
       },
@@ -280,7 +281,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(expected).toEqual(true);
     });
@@ -295,7 +296,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toEqual(false);
     });
@@ -310,7 +311,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toEqual(true);
     });
@@ -326,7 +327,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.deleteAssemblyItem');
     });
@@ -342,7 +343,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.selectRowToDelete');
     });
@@ -358,7 +359,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.listCannotBeEmpty');
     });
@@ -371,7 +372,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       fixture.detectChanges();
 
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
       spyOn(component, 'deleteAssembly');
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
@@ -465,6 +466,39 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       configuredAddAction.itemClicked(undefined);
 
       expect(addItemClickedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should emit assemblyItemChanged', () => {
+      const event = {
+        data: {},
+      };
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const spyAssemblyItemChanged = spyOn(component.assemblyItemChanged, 'emit');
+
+      component.onRowUpdated(event);
+
+      expect(spyAssemblyItemChanged).toHaveBeenCalledWith(event.data);
+      expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onRowUpdating', () => {
+    it("should set quantityManuallyChanged as true on event's oldData", () => {
+      const event = <any>{ newData: { quantity: 5 }, oldData: {} };
+      component.onRowUpdating(event);
+
+      expect((<any>event).oldData.quantityManuallyChanged).toBe(true);
+    });
+
+    it("should set assemblyItemFrequencyManuallyChanged as true on event's oldData", () => {
+      const event = { newData: { assemblyItemFrequency: 10 }, oldData: {} };
+      component.onRowUpdating(event);
+
+      expect((<any>event).oldData.assemblyItemFrequencyManuallyChanged).toBe(true);
     });
   });
 });

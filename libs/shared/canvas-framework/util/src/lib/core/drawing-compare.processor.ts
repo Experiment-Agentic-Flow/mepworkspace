@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
 import * as _ from 'lodash';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -10,10 +11,10 @@ import * as _ from 'lodash';
 export class DrawingCompareProcessor {
   constructor() {}
 
-  configureImages(drawings: DrawingCompareConfig, transformValues: TransformValues): ImageConfig[] {
+  configureImages(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix): ImageConfig[] {
     const center = this.getCanvasCenter();
     const originalImageConfig = new OriginalImageConfig(center.top, center.left, drawings.originalDrawing.imagePath);
-    const revisedImageConfig = new RevisedImageConfig(center.top, center.left, drawings.revisedDrawing.imagePath, transformValues);
+    const revisedImageConfig = new RevisedImageConfig(center.top, center.left, drawings.revisedDrawing.imagePath, transformMatrix);
     return [originalImageConfig, revisedImageConfig];
   }
 
@@ -23,8 +24,8 @@ export class DrawingCompareProcessor {
     // Apply transform values to revised image. Do this before setting image options because:
     // The transformation from eCog leaves us with incorrect offset (values in top and left)
     // In setOptions() we set the "normal" values for left and top which corrects for this
-    if (imageConfig.transformValues && imageConfig.options.name === ImageName.revised) {
-      const { a, b, c, d, tx, ty } = imageConfig.transformValues;
+    if (imageConfig.transformMatrix && imageConfig.options.name === ImageName.revised) {
+      const { a, b, c, d, tx, ty } = imageConfig.transformMatrix;
       (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
     }
     image.setOptions(imageConfig.options);
@@ -99,7 +100,7 @@ export class DrawingCompareProcessor {
       return;
     }
     imageObject = _.cloneDeep(imageObject);
-    const identityMatrix: TransformValues = {
+    const identityMatrix: TransformMatrix = {
       a: 1,
       b: 0,
       c: 0,
