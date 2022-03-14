@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs/Observable';
+import { forkJoin, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { IContentProviderService } from '../interfaces/content-provider-interface';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
@@ -7,8 +7,6 @@ import { UserConfig } from '../user-config/user-config';
 import { Entity } from '../util/element-model';
 import { map } from 'rxjs/operators';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import 'rxjs/add/observable/of'
-import 'rxjs/add/observable/forkJoin';
 
 @Injectable({
   providedIn: 'root'
@@ -42,7 +40,7 @@ export class DiscoveryService implements IContentProviderService {
       requests.push(this.client.get(`${this.discoveryApiUrl}/${id}`, httpOptions));
     }); 
 
-    return Observable.forkJoin(requests).pipe(map(result => {
+    return forkJoin(requests).pipe(map(result => {
       result.forEach(component => {
         entities.push(this.mapEntity(component));
       })
