@@ -21,13 +21,13 @@ export class AdditionalFilter {
     name: string,
     stabiFilterProperty: string,
     propertyPath: PropertyPath,
-    valuesTypes?: FilterValueType,
+    valuesTypes: FilterValueType = FilterValueType.Standard,
     value?: string | string[]
   ) {
     this.name = name;
     this.stabiFilterProperty = stabiFilterProperty;
     this.propertyPath = propertyPath; //to delete if the component cache is not needed anymore
-    this.valuesType = valuesTypes ?? FilterValueType.Standard;
+    this.valuesType = valuesTypes;
     this.value = value ?? stringEmpty;
   }
   readonly name: string;
