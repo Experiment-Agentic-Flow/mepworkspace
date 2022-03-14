@@ -202,6 +202,15 @@ export class FilterManager {
     filter.data = filterData;
   }
 
+  /**
+   * Function used to create a slider filter
+   * @param filterLabel The label shown above the filter
+   * @param propertyName The property name added in filterProperties
+   * @param filterPropertyName The property name used to filter in data service
+   * @param propertyPath The property path
+   * @param getDataFunction
+   * @param sortFunction
+   */
   createSliderFilter(
     filterLabel: string,
     propertyName: string,

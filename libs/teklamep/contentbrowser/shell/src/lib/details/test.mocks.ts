@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { AdditionalFilter, FilterProperties, FilterValueType } from '@hcworkspace/teklamep/contentbrowser/util';
 
 export const mockedFilterProperties: FilterProperties = {
