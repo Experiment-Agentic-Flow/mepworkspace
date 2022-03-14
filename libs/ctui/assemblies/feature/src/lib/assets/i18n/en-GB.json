@@ -1,0 +1,9 @@
+﻿{
+  "assembliesGrid": {
+      "description": "Assembly Description",
+      "creationDate": "Created Date",
+      "createdBy":"Created By",
+      "modificationDate": "Modified Date",
+      "modifiedBy":"Modified By"
+    }
+}
