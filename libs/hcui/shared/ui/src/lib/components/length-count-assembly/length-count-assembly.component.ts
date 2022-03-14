@@ -63,18 +63,9 @@ export class LengthCountAssemblyComponent implements OnInit {
     return control.value === 0 ? { equalsZero: true } : null;
   }
 
-  emitValue() {
-    if (this.lengthCountForm.invalid) {
-      this.countEdited.emit(0);
-      this.lengthEdited.emit(0);
-    } else if (this.count.disabled && this.length.value) {
-      this.lengthEdited.emit(this.lengthNumericRepresentation);
-    } else if (this.length.disabled && this.count.value) {
-      this.countEdited.emit(this.countNumericRepresentation);
-    } else if (this.count.value && this.length.value) {
-      this.countEdited.emit(this.countNumericRepresentation);
-      this.lengthEdited.emit(this.lengthNumericRepresentation);
-    }
+  emitQuantitiesValues() {
+    this.countEdited.emit(this.countNumericRepresentation);
+    this.lengthEdited.emit(this.lengthNumericRepresentation);
   }
 
   onCountValueChanged(e) {
@@ -84,7 +75,7 @@ export class LengthCountAssemblyComponent implements OnInit {
     this.countNumericRepresentation = e.value;
 
     if (e.event) {
-      this.emitValue();
+      this.emitQuantitiesValues();
     }
   }
 
@@ -95,7 +86,7 @@ export class LengthCountAssemblyComponent implements OnInit {
     this.lengthNumericRepresentation = e.value;
 
     if (e.event) {
-      this.emitValue();
+      this.emitQuantitiesValues();
     }
   }
 

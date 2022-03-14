@@ -125,8 +125,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.isImperialMeasurement = measurementSystem === MeasurementSystem.UsScale ? true : false;
     });
 
-    // Listening for changes across multiple forms due to current implementation of the item quantity component
-    // The refactor of that component (HON-10950) will allow for this to be removed / simplified.
     this.isFormInvalid$ = this.formReady$.asObservable().pipe(
       switchMap(() => {
         const countStatusChanges$ = this.countControl?.statusChanges ?? of(undefined);
