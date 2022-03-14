@@ -475,7 +475,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should publish items for getting distributor pricing', () => {
-    const pricingItems = [<PricingItem>{ itemId: '1' }, <PricingItem>{ itemId: '2' }];
+    const pricingItems = [<PricingItem>{ identifier: '1' }, <PricingItem>{ identifier: '2' }];
     const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
     spyOn(distributorPricingFacade, 'publishPricingItems');
 
