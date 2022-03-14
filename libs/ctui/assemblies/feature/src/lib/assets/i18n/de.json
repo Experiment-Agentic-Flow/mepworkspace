@@ -1,0 +1,9 @@
+﻿{
+  "assembliesGrid": {
+      "description": "Beschreibung der Baugruppe",
+      "creationDate": "Datum der Erstellung",
+      "createdBy":"Erstellt von",
+      "modificationDate": "Datum der Änderung",
+      "modifiedBy":"Geändert von"
+    }
+}
