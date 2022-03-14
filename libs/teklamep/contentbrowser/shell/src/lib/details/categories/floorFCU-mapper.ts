@@ -43,12 +43,9 @@ export class FloorFCUMapper extends DefaultMapper {
       DetailProperties.soundPressureLevelMedium,
       DetailProperties.suitableForCooling,
       DetailProperties.suitableForHeating,
-      DetailProperties.perceivedMedium,
       DetailProperties.airVolumeHigh,
       DetailProperties.airVolumeLow,
       DetailProperties.airVolumeMedium,
-      DetailProperties.connectionVoltage,
-      DetailProperties.electricalPowerConsumption
     ];
     return detailsMap;
   }

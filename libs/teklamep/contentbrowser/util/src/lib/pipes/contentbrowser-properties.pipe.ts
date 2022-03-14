@@ -140,6 +140,17 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       return length + ' x ' + width + ' x ' + height;
     }
 
+    if (path.includes(PropertyConstants.dischargeHead)) {
+      const dischargeHead = Number(
+        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.dischargeHeadPath)
+      );
+      const dischargeHeadAtNominalFlowRate = Number(
+        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRate)
+      );
+
+      return isNaN(dischargeHead) ? dischargeHeadAtNominalFlowRate.toString() : dischargeHead.toString();
+    }
+
     return value;
   }
 }

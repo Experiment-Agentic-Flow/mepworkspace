@@ -6,7 +6,7 @@ import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworks
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
-import { SeparatorMapper } from './separator-mapper';
+import { SeparatorMapper } from './separator-filter-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('RadiatorMapper', () => {

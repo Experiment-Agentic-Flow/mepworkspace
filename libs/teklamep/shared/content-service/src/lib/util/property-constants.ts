@@ -37,6 +37,8 @@ export class PropertyConstants {
   static diameter3 = 'diameter3';
   static diameter4Description = 'diameter4Description';
   static diameter4 = 'diameter4';
+  static dischargeHead = 'dischargeHead';
+  static dischargeHeadAtNominalFlowRate = 'dischargeHeadAtNominalFlowRate';
   static productHeight = "height"
   static height1Description = 'height1Description';
   static height1 = 'height1';
@@ -151,6 +153,14 @@ export class ComponentPropertyPathConstants {
   };
   static diameter4Path: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter4}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static dischargeHeadPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.dischargeHead}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static dischargeHeadAtNominalFlowRate: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.dischargeHeadAtNominalFlowRate}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
   static productHeightPath: PropertyPath = {
