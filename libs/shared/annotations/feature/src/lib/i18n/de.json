@@ -122,7 +122,8 @@
     "firstManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
     "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
     "next": "Weiter",
-    "old": "ALT"
+    "old": "ALT",
+    "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
