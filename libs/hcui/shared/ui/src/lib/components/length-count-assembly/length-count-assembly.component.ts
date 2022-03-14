@@ -1,14 +1,15 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit, SimpleChanges, EventEmitter, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-length-count-assembly',
   templateUrl: './length-count-assembly.component.html',
-  styleUrls: ['./length-count-assembly.component.scss']
+  styleUrls: ['./length-count-assembly.component.scss'],
 })
 export class LengthCountAssemblyComponent implements OnInit {
-
   @Input() isImperialMeasurement: boolean;
+  @Input() assemblyType: AssemblyType;
 
   set lengthCountForm(value: FormGroup) {
     this._lengthCountForm = value;
@@ -19,6 +20,8 @@ export class LengthCountAssemblyComponent implements OnInit {
   private _lengthCountForm: FormGroup;
   lengthNumericRepresentation: number;
   countNumericRepresentation: number;
+  isWithLengthItems: boolean;
+  isWithCountItems: boolean;
 
   @Output() countEdited = new EventEmitter();
   @Output() lengthEdited = new EventEmitter();
@@ -43,9 +46,19 @@ export class LengthCountAssemblyComponent implements OnInit {
     ];
 
     this.lengthCountForm = this.formBuilder.group({
-      length: [this.lengthNumericRepresentation, validators],
-      count: [this.countNumericRepresentation, validators],
+      length: [{ value: this.lengthNumericRepresentation, disabled: !this.isWithLengthItems }, validators],
+      count: [{ value: this.countNumericRepresentation, disabled: !this.isWithCountItems }, validators],
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes) {
+      return;
+    }
+
+    if (changes.assemblyType) {
+      this.updateVisibilityForLengthAndCounth(changes.assemblyType.currentValue);
+    }
   }
 
   notEqualsZeroValidation(control: AbstractControl) {
@@ -112,5 +125,10 @@ export class LengthCountAssemblyComponent implements OnInit {
       this.countCleared.emit();
     }
     this.countNumericRepresentation = undefined;
+  }
+  
+  private updateVisibilityForLengthAndCounth(assemblyType) {
+    this.isWithCountItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Count;
+    this.isWithLengthItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Length;
   }
 }
