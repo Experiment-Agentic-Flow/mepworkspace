@@ -44,6 +44,15 @@ export class AssemblyLengthCountItemsGridDefinition {
     dataField: 'measureType',
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     width: '12%',
+    lookup: {
+      dataSource: () => {
+        return {
+          store: this.getBaseValues(),
+        };
+      },
+      valueExpr: 'baseKey',
+      displayExpr: 'baseTranslation',
+    }
   });
 
   howMany = createColumnOptions({
@@ -113,4 +122,17 @@ export class AssemblyLengthCountItemsGridDefinition {
           ? this.translocoService.translate('takeoffUi.assemblyDetails.count')
           : this.translocoService.translate('takeoffUi.assemblyDetails.length');
   }
+
+  getBaseValues = () => {
+    return [
+      {
+        baseKey: ItemMeasureType.Count,
+        baseTranslation: this.translocoService.translate('takeoffUi.assemblyDetails.count'),
+      },
+      {
+        baseKey: ItemMeasureType.Length,
+        baseTranslation: this.translocoService.translate('takeoffUi.assemblyDetails.length'),
+      },
+    ];
+  };
 }
