@@ -369,7 +369,7 @@ describe('DrawingGridComponent', () => {
       drawingsFacade.allDrawings$ = <any>(
         of([
           { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', name: 'No drawing', scaleId: 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-3', scaleId: 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
