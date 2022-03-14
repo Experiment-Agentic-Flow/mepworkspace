@@ -68,7 +68,7 @@ describe('DistributorPricingService', () => {
       subject
         .publishItemsForDistributorPricing('mep', 'estimate-id-1', <PricingItem[]>[
           {
-            itemId: 'ItemId',
+            identifier: 'ItemId',
             itemDescription: 'ItemDescription',
             uom: 1,
             quantity: 1,
@@ -89,7 +89,7 @@ describe('DistributorPricingService', () => {
         aggregateId: 'estimate-id-1',
         pricingItems: <PricingItem[]>[
           {
-            itemId: 'ItemId',
+            identifier: 'ItemId',
             itemDescription: 'ItemDescription',
             uom: 1,
             quantity: 1,
