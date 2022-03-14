@@ -436,49 +436,29 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
 
     it('should update the item count value when changed', () => {
-      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
-      takeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
+      const countControlStub = new FormControl('count', []);
+      countControlStub.setValue = jasmine.createSpy('setValue');
+      spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
   
       fixture.detectChanges();
       component.onCountEdited(3);
   
-      expect(takeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(3);
+      expect(countControlStub.setValue).toHaveBeenCalledWith(3);
     });
 
     it('should update the item length value when changed', () => {
-      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
-      takeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
+      const lengthControlStub = new FormControl('length', []);
+      lengthControlStub.setValue = jasmine.createSpy('setValue');
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
   
       fixture.detectChanges();
       component.onLengthEdited(3);
   
-      expect(takeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(3);
-    });
-
-    it('should emit an event when the count is cleared', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-  
-      spyOn(component.countCleared, 'emit');
-      component.onCountCleared();
-      fixture.detectChanges();
-      expect(component.countCleared.emit).toHaveBeenCalled();
-    });
-
-    it('should emit an event when the length is cleared', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-  
-      spyOn(component.lengthCleared, 'emit');
-      component.onLengthCleared();
-      fixture.detectChanges();
-      expect(component.lengthCleared.emit).toHaveBeenCalled();
+      expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
     });
 
     it('commit button should be disabled if form is invalid', () => {
