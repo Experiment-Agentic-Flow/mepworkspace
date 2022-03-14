@@ -47,11 +47,11 @@ describe('DistributorPricingFacade', () => {
     it('should dispatch an action to publish item for distributor pricing', () => {
       const pricingItems = <PricingItem[]>[
         {
-          itemId: '1',
+          identifier: '1',
           itemDescription: 'Description 1',
         },
         {
-          itemId: '2',
+          identifier: '2',
           itemDescription: 'Description 2',
         },
       ];

@@ -11,7 +11,6 @@ import { IContentProviderService } from '../interfaces/content-provider-interfac
 import { UserConfig } from '../user-config/user-config';
 import { Entity } from '../util/element-model';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import 'rxjs/add/observable/of'
 
 @Injectable({
   providedIn: 'root'

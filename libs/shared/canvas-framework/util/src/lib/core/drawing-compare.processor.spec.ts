@@ -19,10 +19,10 @@ describe('DrawingCompareProcessor', () => {
         originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       };
-      const transformValues = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const centerSpy = spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
 
-      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(drawingsConfig, transformValues);
+      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(drawingsConfig, transformMatrix);
 
       expect(centerSpy).toHaveBeenCalled();
 
@@ -35,7 +35,7 @@ describe('DrawingCompareProcessor', () => {
 
       expect(revisedImageConfig.color).toBe('#012394');
       expect(revisedImageConfig.url).toBe(drawingsConfig.revisedDrawing.imagePath);
-      expect(revisedImageConfig.transformValues).toEqual(transformValues);
+      expect(revisedImageConfig.transformMatrix).toEqual(transformMatrix);
       expect(revisedImageConfig.options.opacity).toBe(.65);
       expect(revisedImageConfig.options.name).toBe('revised');
       expect(revisedImageConfig.options.top).toBe(75);
@@ -78,7 +78,7 @@ describe('DrawingCompareProcessor', () => {
       const imageConfig = <any>{
         url: 'blah://location/of/image2.svg',
         color: '#012394',
-        transformValues: transforms,
+        transformMatrix: transforms,
         options: {
           name: 'revised',
         },
@@ -98,7 +98,7 @@ describe('DrawingCompareProcessor', () => {
       expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image2.svg');
       expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
 
-      const { a, b, c, d, tx, ty } = imageConfig.transformValues;
+      const { a, b, c, d, tx, ty } = imageConfig.transformMatrix;
       expect(transformSpy.calls.all()[0].args[1]).toEqual([a, b, c, d, tx, ty]);
 
       ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
@@ -109,11 +109,11 @@ describe('DrawingCompareProcessor', () => {
       expect(resultImage.name).toBe('revised');
     });
 
-    it('should fetch images and apply image settings, but not apply transform values to the revised image if transformValues are null', async () => {
+    it('should fetch images and apply image settings, but not apply transform values to the revised image if transformMatrix are null', async () => {
       const imageConfig = <any>{
         url: 'blah://location/of/image2.svg',
         color: '#012394',
-        transformValues: null,
+        transformMatrix: null,
         options: {
           name: 'revised',
         },
