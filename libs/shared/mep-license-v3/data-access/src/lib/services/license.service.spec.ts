@@ -39,7 +39,7 @@ describe('LicenseService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const features = [{coreFeature:'TEST-CORE-FEATURE', licenseType : LicenseType.EmsNamed}]
     
-      service.getCustomers(features).subscribe();
+      service.getCustomerData(features[0]).subscribe();
     
       const testRequest = httpTestingController.expectOne(
         configStub.licenseURI + `/account?feature=${features[0].coreFeature}&licenseType=${features[0].licenseType}`
@@ -50,7 +50,7 @@ describe('LicenseService', () => {
         configStub.licenseURI + `/account?feature=${features[0].coreFeature}&licenseType=${features[0].licenseType}`
       );
     });
-    it('should map customerData into single array', async () => {
+    it('should call getCustomers', async () => {
       const service: LicenseService = TestBed.inject(LicenseService);
       const requests = [{ coreFeature: 'TEST-CORE-FEATURE', licenseType: LicenseType.EmsNamed }];
       const data = [{ id: 124, name: 'test' }];
