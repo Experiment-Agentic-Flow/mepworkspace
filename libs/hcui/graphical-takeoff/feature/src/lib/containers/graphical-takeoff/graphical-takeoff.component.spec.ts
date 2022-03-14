@@ -16,6 +16,7 @@ import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimat
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -24,7 +25,8 @@ describe('GraphicalTakeoffComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const navigationFacadeStub = MockService(NavigationFacade);
-
+      const toastServiceStub = MockService(ToastService);
+      
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
         isAnnotationGroupUpdated$: EMPTY,
@@ -61,6 +63,7 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
           { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+          { provide: ToastService, useFactory: () => toastServiceStub }
         ],
       }).compileComponents();
     })
@@ -868,17 +871,44 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onDeactivateDrawingCompareMode()', () => {
-    it('should deactivate drawing compare mode, reset the drawings to use, and show the nav sidebar', () => {
+    it('should always set drawing compare mode to false, reset the drawings to use, and show the nav sidebar', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
       spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
-      component.onDeactivateDrawingCompareMode();
+      component.onDeactivateDrawingCompareMode(null);
 
       expect(component.isDrawingCompareMode).toBe(false);
       expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+    });
+
+    it('should show a success message and hide the bottom panel if drawing compare is complete', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isBottomPanelOpen = true;
+
+      component.onDeactivateDrawingCompareMode('woohoo!');
+
+      expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
+      expect(component.isBottomPanelOpen).toBe(false);
+    });
+
+    it('should not show a success message or hide the bottom panel if drawing compare is not complete (canceled)', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isBottomPanelOpen = true;
+
+      component.onDeactivateDrawingCompareMode(null);
+
+      expect(toastService.success).not.toHaveBeenCalled();
+      expect(component.isBottomPanelOpen).toBe(true);
     });
   });
 
