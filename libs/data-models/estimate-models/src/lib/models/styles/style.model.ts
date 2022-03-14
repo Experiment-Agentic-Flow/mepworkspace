@@ -15,4 +15,5 @@ export interface Style {
   pointColor: string;
   fillColor: string;
   opacity?: number;
+  symbolPointId?: string;
 }
