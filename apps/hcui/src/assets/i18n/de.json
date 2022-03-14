@@ -141,10 +141,6 @@
       "upToDate": "Die Preise sind aktuell.",
       "updateFailed": "Die Preisaktualisierung ist fehlgeschlagen."
     },
-    "distributorPricing": {
-      "updatingPricingHeader": "Preisermittlung aktualisieren",
-      "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
-    },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
       "quoteName": "Angebotsname",
@@ -1162,7 +1158,9 @@
       "confirmButton": "Löschen",
       "cancelButton": "Abbrechen",
       "deleteItemListErrorMessage": "Error with item deletion"
-    }
+    },
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
   },
   "address": {
     "address": "Adresse",

@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
 import { DistributorPricingSignalrBuilderService } from './distributor-pricing-signalr-builder.service';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
@@ -12,7 +11,6 @@ describe('DistributorPricingSignalrBuilderService', () => {
       configureLogging: (logLevel: LogLevel) => <HubConnectionBuilder>{},
     };
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
       providers: [
         DistributorPricingSignalrBuilderService,
         { provide: DistributorPricingDataAccessConfig, useFactory: () => ({}) },

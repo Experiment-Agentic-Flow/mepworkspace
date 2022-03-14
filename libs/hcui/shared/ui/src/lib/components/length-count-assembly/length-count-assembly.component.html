@@ -16,7 +16,7 @@
         class="length-input"
         formControlName="length"
         [format]="isImperialMeasurement ? '#,##0.##': '#,##0.###'"
-        [placeholder]="t('lengthPlaceholder')"
+        [placeholder]="isWithLengthItems ? t('lengthPlaceholder') : ''"
         valueChangeEvent="keyup"
         mepClearButton
       >
@@ -44,7 +44,7 @@
         class="count-input"
         formControlName="count"
         format="#,##0.##"
-        [placeholder]="t('countPlaceholder')"
+        [placeholder]="isWithCountItems ? t('countPlaceholder') : ''"
         valueChangeEvent="keyup"
         mepClearButton
       >
