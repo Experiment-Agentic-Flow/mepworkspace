@@ -56,8 +56,7 @@ describe('CustomerEffects', () => {
           sku: 'sku-product-2'
         },
       ];
-      const features = <any>[{ coreFeature:'test', licenseType: LicenseType.EmsNamed}, { coreFeature:'test', licenseType: LicenseType.EmsPooled}]
-      const action = CustomerActions.LoadCustomer(features)
+      const action = CustomerActions.LoadCustomer()
       const outcome = CustomerActions.LoadCustomerSuccess({ customers: moqCustomers });
 
       actions$ = hot('-a', { a: action });

@@ -83,12 +83,9 @@ describe('CustomerFacade', () => {
     facade = new CustomerFacade(store, configStub);
     facade.loadAll();
 
-    const expectedLicenseProperties = {
-      features: configStub.features
-    };
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(CustomerActions.LoadCustomer(expectedLicenseProperties));
+    expect(action).toEqual(CustomerActions.LoadCustomer());
   });
 
   it('selectCustomer() should dispatch a loadLicense action', () => {

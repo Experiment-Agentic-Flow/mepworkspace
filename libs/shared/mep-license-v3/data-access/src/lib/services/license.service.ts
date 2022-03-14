@@ -11,9 +11,9 @@ import { map } from 'rxjs/operators';
 export class LicenseService {
   constructor(@Inject(MepLicenseConfig) private env: MepLicenseConfig, private httpClient: HttpClient) {}
 
-  getCustomers(features): Observable<Customer[]> {
+  getCustomers(): Observable<Customer[]> {
     const customers$: Observable<Customer[]>[] = [];
-    features.forEach(feature => {
+    this.env.features.forEach(feature => {
       customers$.push(this.getCustomerData(feature))
     })
     return forkJoin(customers$).pipe(

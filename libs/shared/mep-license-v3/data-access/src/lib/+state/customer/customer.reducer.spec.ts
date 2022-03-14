@@ -15,8 +15,7 @@ describe('Customer Reducer', () => {
 
   describe('valid Customer actions ', () => {
     it('should set the loaded false when LoadCustomer action is triggered', () => {
-      const features = [{coreFeature: 'TEST-CORE-FEATURE', licenseType:LicenseType.EmsNamed}]
-      const action = CustomerActions.LoadCustomer({ features: features });
+      const action = CustomerActions.LoadCustomer();
       const result: CustomerState = customerReducer(initialCustomerState, action);
 
       expect(result.loaded).toBe(false);
@@ -77,8 +76,7 @@ describe('Customer Reducer', () => {
   });
 
   it('should set showCustomerSelection to false on LoadCustomer action', () => {
-    const features = [{coreFeature: 'TEST-CORE-FEATURE', licenseType:LicenseType.EmsNamed}]
-    const action = CustomerActions.LoadCustomer({ features: features });
+    const action = CustomerActions.LoadCustomer();
     const currentState = <any>{
       showCustomerSelection: true,
     };
