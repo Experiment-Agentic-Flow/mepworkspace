@@ -146,13 +146,14 @@ describe('DrawingService', () => {
         spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.swapDrawings('drawing-1', 'drawing-2',"drawing-1_OLD").subscribe();
+        subject.swapDrawings('drawing-1', 'drawing-2',"drawing-1_OLD",{a:1,b:2,c:3,d:4,tx:5,ty:6}).subscribe();
 
         const req = httpTestingController.expectOne('http://service/drawings/drawing/drawingcompare/drawing-2');
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([
           { op: 'replace', path: '/name', value: "drawing-1_OLD" },
-          { op: 'replace', path: '/id', value: "drawing-1" }
+          { op: 'replace', path: '/id', value: "drawing-1" },
+          { op: 'replace', path: '/transformMatrix', value: {a:1,b:2,c:3,d:4,tx:5,ty:6} }
         ]);
 
         req.flush([]);

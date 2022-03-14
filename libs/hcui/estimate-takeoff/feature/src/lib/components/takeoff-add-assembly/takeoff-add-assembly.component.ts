@@ -1,5 +1,6 @@
+import { Observable } from 'rxjs';
 import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject } from 'rxjs';
 import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
@@ -33,6 +34,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   isAssemblyItemSearchVisible = false;
   isFormSubmitted = false;
   isFormInvalid$;
+  assemblyType: AssemblyType;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
@@ -41,6 +43,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   @Output() lengthCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
+  assemblyType$: Observable<AssemblyType>;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -109,7 +112,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         this.updateLaborAndPriceModel();
       });
 
-      this.estimateTakeoffFacade.selectedLineItem$
+    this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
         filter((item) => !!item),
         take(1)
@@ -144,6 +147,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
           })
         );
       })
+    );
+
+    this.assemblyType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+      filter((item) => item != null),
+      map((item) => item.assemblyType)
     );
   }
 
@@ -215,6 +223,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
   onLengthCleared() {
     this.lengthCleared.emit({ estimateLineItem: this.estimateLineItem });
+  }
+  
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
 
   private updateLaborAndPriceModel() {
