@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'mep-ctui-assemblies',
+  selector: 'mep-assemblies',
   templateUrl: './assemblies.component.html',
   styleUrls: ['./assemblies.component.scss']
 })

@@ -93,6 +93,8 @@ export class DrawingsFacade {
   isDrawingSwapComplete$ = this.store.select(drawingsQuery.getIsDrawingSwapComplete);
   isDrawingSwapError$ = this.store.select(drawingsQuery.getIsDrawingSwapError);
 
+  isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
+
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
     return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
@@ -158,8 +160,8 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
   }
 
-  swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
-    this.store.dispatch(new SwapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName));
+  swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
+    this.store.dispatch(new SwapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName, revisedDrawingMatrix));
   }
 
   selectDrawingScale(scaleId: string) {

@@ -1163,7 +1163,9 @@
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item deletion"
-    }
+    },
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labour Unit"
   },
   "address": {
     "address": "Address",

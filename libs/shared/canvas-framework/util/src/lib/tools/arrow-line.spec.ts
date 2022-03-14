@@ -241,7 +241,7 @@ describe('ArrowLineTool', () => {
       const spyResetToolState = spyOn<any>(arrowLineTool, 'resetToolState');
 
       arrowLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
-      arrowLineTool.cancelRun(true);
+      arrowLineTool.cancelRun({ isExternal: true });
 
       const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
       const circle = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
@@ -255,7 +255,7 @@ describe('ArrowLineTool', () => {
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
-        data: { external: true },
+        data: { isExternal: true },
       });
     });
   });

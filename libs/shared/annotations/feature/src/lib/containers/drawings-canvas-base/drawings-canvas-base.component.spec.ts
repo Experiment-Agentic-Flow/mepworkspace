@@ -294,7 +294,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
 
-
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.selectedAnnotationsAdderElevation$ = of();
@@ -310,6 +309,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }]);
+    drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of();
 
     estimatesFacade = MockService(EstimatesFacade);
     estimatesFacade.selectedSubJob$ = of();
@@ -924,8 +924,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should open the drawings list on a modal', () => {
-        spyOn(component, 'showDrawingComparePopup').and.callThrough()
+      it('should open the drawing compare dialog if command is canvasDrawingCompare', () => {
+        spyOn(component, 'showDrawingComparePopup');
         component.onToolSelected(toolsProvider['drawingCompare']);
         expect(component.showDrawingComparePopup).toHaveBeenCalled();
       });
@@ -1035,15 +1035,68 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-    it('should show the drawing list modal and retrieve drawing lists to compare', () => {
-      component.showDrawingComparePopup();
-      let drawingsList = [];
-      drawingsFacade.allDrawings$
-        .pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing)))
-        .subscribe(res => drawingsList = res);
+    describe('showDrawingComparePopup()', () => {
+      it('should update the list of drawings with correct values for hasAnnotations', () => {
+        component.selectedEstimateId = 'est1';
+        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
+        spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
 
-      expect(component.isDrawingCompareListDialogVisible).toBeTruthy();
-      expect(drawingsList.length).toBeGreaterThanOrEqual(1);
+        component.showDrawingComparePopup();
+
+        expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
+      });
+
+      it('should open the popup and set the list of drawings for drawing compare after fetching drawings with annotations', () => {
+        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+        drawingsFacade.allDrawings$ = <any>of([
+          { id: 'a1', isDigitalDrawing: true }, 
+          { id: 'b2', isDigitalDrawing: true },
+          { id: 'c3', isDigitalDrawing: true },
+        ]);
+        component.selectedEstimateId = 'est1';
+        component.activeDrawing.id = 'a1';
+        component.isDrawingCompareListDialogVisible = false;
+        component.drawingCompareList = [];
+
+        component.showDrawingComparePopup();
+        fixture.detectChanges();
+
+        expect(component.isDrawingCompareListDialogVisible).toBe(true);
+        expect(component.drawingCompareList.length).toBe(2);
+        expect(component.drawingCompareList.find(d => d.id === 'a1')).toBeFalsy();
+      });
+
+      it('should set the list of drawings for drawing compare to [] if allDrawings is falsy', () => {
+        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+        drawingsFacade.allDrawings$ = of(null);
+        component.selectedEstimateId = 'est1';
+        component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
+
+        component.showDrawingComparePopup();
+        fixture.detectChanges();
+
+        expect(component.drawingCompareList.length).toBe(0);
+      });
+
+      it('should NOT open the popup nor set the list of drawings for drawing compare if fetching drawings with annotations fails', () => {
+        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
+        drawingsFacade.allDrawings$ = <any>of([
+          { id: 'a1', isDigitalDrawing: true }, 
+          { id: 'b2', isDigitalDrawing: true },
+          { id: 'c3', isDigitalDrawing: true },
+        ]);
+        component.selectedEstimateId = 'est1';
+        component.activeDrawing.id = 'a1';
+        component.isDrawingCompareListDialogVisible = false;
+        component.drawingCompareList = [];
+
+        component.showDrawingComparePopup();
+        fixture.detectChanges();
+
+        expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.drawingCompareList.length).toBe(0);
+      });
+
     });
 
     it('should enable the "Compare" button', () => {
@@ -1060,7 +1113,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should start comparison of drawings', fakeAsync(() => {
       spyOn(component, 'compareDrawings');
-      component.drawingCompareList$ = of(<any>[{ id: '1', name: 'dummy' }]);
+      component.drawingCompareList = <any>[{ id: '1', name: 'dummy' }];
       component.revisedDrawingForCompare = <any>{ id: '2', name: 'revised' };
       component.isDrawingCompareListDialogVisible = true;
       fixture.detectChanges();
@@ -3963,11 +4016,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onSplitModeCancelled', () => {
     it('should set isSplitToastShown to false', () => {
+
       component.isSplitToastShown = true;
 
       component.onSplitModeCancelled();
-
+      
       expect(component.isSplitToastShown).toBe(false);
+      expect(canvasManager.cancelSplit).toHaveBeenCalled();
     });
   });
 

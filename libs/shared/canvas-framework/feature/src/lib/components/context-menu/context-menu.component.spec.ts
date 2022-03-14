@@ -637,7 +637,7 @@ describe('ContextMenuComponent', () => {
 
               expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
             });
-            it('should call activateSplitMode passing in the contextInfo on splitMenuItem when split is chosen', () => {
+            it('should call splitAnnotationGroup passing in the contextInfo on splitMenuItem when split is chosen', () => {
               (contextProcessor.canSplit as any).and.returnValue(true);
 
               component.onShowing(e);
@@ -648,7 +648,7 @@ describe('ContextMenuComponent', () => {
 
               item.callback();
 
-              expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith({ objects: [{id:'test'}], selectedObject: selectedObject });
+              expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}], selectedObject: selectedObject });
             });
           });
 

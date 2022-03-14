@@ -14,7 +14,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import * as $ from 'jquery';
 
 describe('DistributorPricingService', () => {
-  const getStore = (options: AspNetData.Options) => {
+  const getStore = (options: any) => {
     const store = new CustomStore(options);
     const deferred = $.Deferred();
     const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemDescription: 'itemDescription' }])).then(
@@ -68,7 +68,7 @@ describe('DistributorPricingService', () => {
       subject
         .publishItemsForDistributorPricing('mep', 'estimate-id-1', <PricingItem[]>[
           {
-            itemId: 'ItemId',
+            identifier: 'ItemId',
             itemDescription: 'ItemDescription',
             uom: 1,
             quantity: 1,
@@ -89,7 +89,7 @@ describe('DistributorPricingService', () => {
         aggregateId: 'estimate-id-1',
         pricingItems: <PricingItem[]>[
           {
-            itemId: 'ItemId',
+            identifier: 'ItemId',
             itemDescription: 'ItemDescription',
             uom: 1,
             quantity: 1,
@@ -191,7 +191,7 @@ describe('DistributorPricingService', () => {
 
       spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-      const dataSource = distributorPricingService.getPricingResultsDataSource({
+      const dataSource: any = distributorPricingService.getPricingResultsDataSource({
         correlationId: 'correlation-id',
         authorizationToken: 'token',
       });
