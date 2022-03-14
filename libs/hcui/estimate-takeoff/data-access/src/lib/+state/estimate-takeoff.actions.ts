@@ -62,9 +62,9 @@ export const updateSelectedLineItemQuantity = createAction(
   props<{ quantity: number }>()
 );
 
-export const updateSelectedAssemblyQuantity = createAction(
-  '[EstimateTakeoff] Update Selected Assembly Quantity',
-  props<{ assemblyLengthQuantity: number, assemblyCountQuantity: number }>()
+export const updateSelectedAssemblyQuantities = createAction(
+  '[EstimateTakeoff] Update Selected Assembly Quantities',
+  props<{ assemblyLength: number, assemblyCount: number }>()
 );
 
 export const updateLineItemQuantity = createAction(
@@ -134,7 +134,7 @@ const estimateTakeoffActions = union({
   setSelectedLineItemMeasureType,
   updateSelectedLineItemDescription,
   updateSelectedLineItemQuantity,
-  updateSelectedAssemblyQuantity,
+  updateSelectedAssemblyQuantities,
   updateLineItemQuantity,
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,

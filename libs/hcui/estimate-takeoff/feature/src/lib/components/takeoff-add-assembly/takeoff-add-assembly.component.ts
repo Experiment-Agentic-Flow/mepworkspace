@@ -109,7 +109,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
           api: {
             commit: null,
             cancel: null,
-            clearItemQuantity: this.clearItemQuantity.bind(this),
+            clearItemQuantity: this.clearAssemblyQuantities.bind(this),
           }
         });
       });
@@ -199,7 +199,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     };
   }
 
-  private clearItemQuantity() {
+  private clearAssemblyQuantities() {
     this.lengthCountQuantity?.resetForm();
   }
 }

@@ -161,13 +161,13 @@ export function estimatesTakeoffReducer(
       }
       break;
     }
-    case EstimateTakeoffActions.updateSelectedAssemblyQuantity.type: {
+    case EstimateTakeoffActions.updateSelectedAssemblyQuantities.type: {
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
-          assemblyCountQuantity: action.assemblyCountQuantity,
-          assemblyLengthQuantity: action.assemblyLengthQuantity,
+          assemblyCount: action.assemblyCount,
+          assemblyLength: action.assemblyLength,
         },
       };
       break;

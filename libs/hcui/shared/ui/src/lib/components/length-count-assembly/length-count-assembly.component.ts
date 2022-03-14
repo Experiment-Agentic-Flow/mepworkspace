@@ -10,6 +10,15 @@ import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/da
 export class LengthCountAssemblyComponent implements OnInit {
   @Input() isImperialMeasurement: boolean;
   @Input() assemblyType: AssemblyType;
+  @Input() set lengthValue(value: number) {
+    this.lengthNumericRepresentation = value;
+    this.length?.setValue(value);
+  }
+
+  @Input() set countValue(value: number) {
+    this.countNumericRepresentation = value;
+    this.count?.setValue(value);
+  }
 
   set lengthCountForm(value: FormGroup) {
     this._lengthCountForm = value;
@@ -31,15 +40,6 @@ export class LengthCountAssemblyComponent implements OnInit {
     return this.lengthCountForm?.get('count') || undefined;
   }
 
-  @Input() set lengthValue(value: number) {
-    this.lengthNumericRepresentation = value;
-    this.length?.setValue(value);
-  }
-
-  @Input() set countValue(value: number) {
-    this.countNumericRepresentation = value;
-    this.count?.setValue(value);
-  }
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit(): void {

@@ -62,8 +62,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: quantity }));
   }
 
-  updateSelectedAssemblyQuantity(assemblyLengthQuantity: number, assemblyCountQuantity: number) {
-    this.store.dispatch(EstimateTakeoffActions.updateSelectedAssemblyQuantity({ assemblyLengthQuantity: assemblyLengthQuantity, assemblyCountQuantity: assemblyCountQuantity }));
+  updateSelectedAssemblyQuantities(length: number, count: number) {
+    this.store.dispatch(EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: length, assemblyCount: count }));
   }
 
   setAvailableLineItemSizes(sizes: ContentItemSize[]) {
