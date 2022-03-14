@@ -1,9 +1,10 @@
+import { TransformMatrix } from "@hcworkspace/shared/drawings/data-access";
 import { fabric } from "fabric";
 
 export class ImageConfig {
   url?: string;
   color?: string;
-  transformValues?: TransformValues;
+  transformMatrix?: TransformMatrix;
   options: ImageOptions;
   image?: fabric.Image
 }
@@ -23,16 +24,6 @@ export enum ImageName {
   revisedNoTransformations = 'revisedNoTransformations'
 }
 
-// MDN matrix naming = [a,b,c,d,e,f]
-// fabricjs matrix naming  = [a,b,c,d,tx,ty]
-export class TransformValues {
-  a: number;
-  b: number;
-  c: number;
-  d: number;
-  tx: number;
-  ty: number;
-}
 
 export class OriginalImageConfig implements ImageConfig {
   url?: string;
@@ -51,11 +42,11 @@ export class OriginalImageConfig implements ImageConfig {
 export class RevisedImageConfig implements ImageConfig {
   url?: string;
   color = '#012394';
-  transformValues?: TransformValues;
+  transformMatrix?: TransformMatrix;
   options = new ImageOptions();
 
-  constructor(top: number, left: number, url: string, transformValues: TransformValues) {
-    this.transformValues = transformValues;
+  constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix) {
+    this.transformMatrix = transformMatrix;
     this.url = url;
     this.options.top = top;
     this.options.left = left;

@@ -24,7 +24,7 @@ import {
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { FavoriteListsComponent } from './containers/favorite-lists/favorite-lists.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';

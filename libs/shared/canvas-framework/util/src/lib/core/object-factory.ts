@@ -59,6 +59,7 @@ export class ObjectFactory {
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
       circleStyle: ActiveTool.properties.circleStyle,
+      symbolPointId: ActiveTool.properties.symbolPointId,
       pointText: null,
       multiPageId: null,
     };
