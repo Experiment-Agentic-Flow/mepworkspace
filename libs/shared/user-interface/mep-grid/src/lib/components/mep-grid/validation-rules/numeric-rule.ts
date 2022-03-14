@@ -1,4 +1,4 @@
-import { NumericRule } from 'devextreme/ui/validation_engine';
+import { NumericRule } from 'devextreme/ui/validation_rules';
 
 export const defaultNumericRule: NumericRule = {
   type: 'numeric'

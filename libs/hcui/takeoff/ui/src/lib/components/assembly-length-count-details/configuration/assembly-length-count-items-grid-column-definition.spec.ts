@@ -1,3 +1,5 @@
+import { AssemblyQuantityCellTemplateComponent } from './../../assembly-details/templates/assembly-quantity-cell-template.component';
+import { AssemblyItemFrequencyCellTemplateComponent } from './../../assembly-details/templates/assembly-item-frequency-template.component';
 import { AssemblyLengthCountItemsGridDefinition } from './assembly-length-count-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -126,6 +128,14 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
 
       expect(assemblyGridDefinition.howMany.customCellTemplate.templateName).toEqual('assemblyquantitycelltemplate');
+      expect(typeof(assemblyGridDefinition.howMany.customCellTemplate.component)).toEqual(typeof(AssemblyQuantityCellTemplateComponent));
+    });
+
+    it('should check the cellTemplate definition for howOften column', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
+
+      expect(assemblyGridDefinition.howOften.customCellTemplate.templateName).toEqual('assemblyitemfrequencycelltemplate');
+      expect(typeof(assemblyGridDefinition.howOften.customCellTemplate.component)).toEqual(typeof(AssemblyItemFrequencyCellTemplateComponent));
     });
 
     it('should check the cellTemplate definition for total column', () => {
@@ -168,6 +178,33 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
 
         expect(assemblyGridDefinition.baseCalculateDisplayValue(lineItem)).toEqual(testCase.text);
       });
+    });
+
+    it('should show the values for base column', () => {
+      const expectedResult = <any>[
+        {
+          baseKey: 'count',
+          baseTranslation: 'Count',
+        },
+        {
+          baseKey: 'length',
+          baseTranslation: 'Length',
+        },
+      ];
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (text) => {
+        if (text === 'takeoffUi.assemblyDetails.count') {
+          return <any>'Count';
+        }
+        if (text === 'takeoffUi.assemblyDetails.length') {
+          return <any>'Length';
+        }
+      };
+
+      const gridConfigFactory = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
+      const result = gridConfigFactory.getBaseValues();
+
+      expect(result).toEqual(expectedResult);
     });
   });
 });

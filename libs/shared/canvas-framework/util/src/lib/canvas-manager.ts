@@ -6,8 +6,7 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID,
-  TransformValues,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -73,6 +72,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 
 @Injectable({
@@ -528,13 +528,13 @@ export class CanvasManager {
     const imgAbsRotation = Math.abs(imgRotation);
 
     // use derived values for img width and height in case image has rotation value
-    let derivedImgWidth = image.width;
-    let derivedImgHeight = image.height;
+    let derivedImgWidth = image.width * image.scaleX;
+    let derivedImgHeight = image.height * image.scaleY;
     // looking for values like 90, 270, 450, 630, etc
     if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
       // transpose width and height
-      derivedImgWidth = image.height;
-      derivedImgHeight = image.width;
+      derivedImgWidth = image.height * image.scaleY;
+      derivedImgHeight = image.width * image.scaleX;
     }
     const zoom = this.determineZoom(derivedImgHeight, derivedImgWidth, viewport, 1);
 
@@ -588,7 +588,7 @@ export class CanvasManager {
   loadDrawing(drawing: any) {
     if (drawing) {
       if (!drawing.rotation) drawing.rotation = 0;
-      this.setBackgroundImage(drawing.imagePath, drawing.rotation);
+      this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
       this.setActiveRevisionId(drawing.id);
       this.setActiveRevisionName(drawing.name);
       this.setDrawingScale(drawing.scale);
@@ -617,13 +617,13 @@ export class CanvasManager {
     this.setManualAlignStep(null);
   }
 
-  async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
+  async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
 
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
       drawings,
-      transformValues
+      transformMatrix
     );
 
     originalImageConfig.image = await this.drawingCompareProcessor.loadImage(originalImageConfig);
@@ -785,6 +785,7 @@ export class CanvasManager {
     this.activeCanvasService.setNextTakeoff({
       takeoffId,
       toolName: command.tool.name,
+      isLinkToEstimatingStep: false,
     });
     this.changeTool(command);
   }
@@ -1811,25 +1812,32 @@ export class CanvasManager {
     return Selector.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  setBackgroundImage(imageUrl: string, rotation: number = 0) {
+  setBackgroundImage(imageUrl: string, rotation: number = 0, transformMatrix: TransformMatrix = null) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
-
+  
+    const imageOptions = {
+      top: center.top,
+      left: center.left,
+      stroke: 'red',
+      originX: 'center',
+      originY: 'center',
+      angle: rotation
+    };
+  
     ActiveCanvas.backgroundCanvas.setBackgroundImage(
       imageUrl,
-      () => {
+      () => {     
+        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;   
+        if (transformMatrix) {
+          const { a, b, c, d, tx, ty } = transformMatrix;
+          (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+          delete imageOptions.angle;
+        }  
+        image.setOptions(imageOptions); 
         CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
         this.fitToViewport();
         this.loadedDrawingUrl.next(imageUrl);
-      },
-      {
-        top: center.top,
-        left: center.left,
-        stroke: 'red',
-        originX: 'center',
-        originY: 'center',
-        angle: rotation,
-      }
-    );
+      });
   }
 
   drawPaths(paths: any) {

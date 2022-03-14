@@ -1289,12 +1289,12 @@ describe('DrawingsEffects', () => {
         of(swapDrawingsResult)
       );
 
-      actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old") });
+      actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6}) });
 
       expect(effects.swapDrawings$).toBeObservable(
         hot('a', { a: new SwapDrawingsSuccess(swapDrawingsResult) })
       );
-
+      expect(serviceSpy).toHaveBeenCalledWith('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6});
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1304,12 +1304,13 @@ describe('DrawingsEffects', () => {
       const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(
         throwError('swap drawing error')
       );
-      actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old") });
+      actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6}) });
    
       expect(effects.swapDrawings$).toBeObservable(
         hot('a', { a: new SwapDrawingsError() })
       );
 
+      expect(serviceSpy).toHaveBeenCalledWith('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6});
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
