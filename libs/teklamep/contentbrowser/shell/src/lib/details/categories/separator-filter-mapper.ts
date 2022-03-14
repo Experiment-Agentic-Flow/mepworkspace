@@ -18,7 +18,8 @@ export class SeparatorMapper extends DefaultMapper {
       DetailProperties.productSeries,
       DetailProperties.specification,
       DetailProperties.articleNumber,
-      DetailProperties.diameter
+      DetailProperties.diameter,
+      DetailProperties.pressureStage
       // TODO: to be added
     ];
     return listMap;

@@ -27,6 +27,8 @@ import { DefaultMapper } from './categories/default-mapper';
 import { FloorFCUMapper } from './categories/floorFCU-mapper';
 import { RadiatorMapper } from './categories/radiator-mapper';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ExpansionTankMapper } from './categories/expansion-tank-mapper';
+import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -149,7 +151,12 @@ export class DetailsComponent implements OnInit {
       case this.filterProperties.productType.toLocaleUpperCase().includes('RADIATOR'): {
         return new RadiatorMapper(this.filterManager);
       }
-
+      case this.filterProperties.productType.toLocaleUpperCase().includes('EXPANSION TANK'): {
+        return new ExpansionTankMapper(this.filterManager);
+      }
+      case this.filterProperties.productType.toLocaleUpperCase().includes('HEAT EXCHANGER'): {
+        return new HeatExchangerMapper(this.filterManager);
+      }
       default:
         return new DefaultMapper(this.filterManager);
     }

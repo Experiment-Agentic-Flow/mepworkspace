@@ -46,7 +46,7 @@ export class DetailProperties
     };
     static readonly etim : DetailProperty = {
         labelName: 'etim',
-        objectPropertyName: DetailProperties.templateAttributesPath + '.etimArticleNumber',
+        objectPropertyName: DetailProperties.templateAttributesPath + '.etimArticleClass',
     };
     static readonly objectLength : DetailProperty = {
         labelName: 'length',
@@ -57,7 +57,7 @@ export class DetailProperties
         objectPropertyName: DetailProperties.templateAttributesPath + '.width',
     };
     static readonly objectHeight : DetailProperty = {
-        labelName: 'width',
+        labelName: 'height',
         objectPropertyName: DetailProperties.templateAttributesPath + '.height',
     };
     static readonly diameter : DetailProperty = {
@@ -206,7 +206,7 @@ export class DetailProperties
     };
     static readonly dischargeHead : DetailProperty = {
         labelName: 'dischargeHead',
-        objectPropertyName: DetailProperties.templateAttributesPath + '.dischargeHead',
+        objectPropertyName:'dischargeHead',
     };
     static readonly incomingDiameter : DetailProperty = {
         labelName: 'incomingDiameterES',
