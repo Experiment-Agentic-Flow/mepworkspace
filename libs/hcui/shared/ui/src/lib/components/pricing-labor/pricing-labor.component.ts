@@ -60,6 +60,29 @@ export class PricingLaborComponent implements OnInit {
     this.laborGrid.instance.closeEditCell();
   }
 
+  onPriceUnitChanged(dataSource: any, newData: number): void {
+    dataSource.setValue(newData);
+    if (isNaN(newData) || newData <= 0) {
+      return;
+    }
+
+    this.priceLaborQuantity.priceUnit = newData;
+    this.priceDataSource[0].priceUnit = newData;
+    this.pricingGrid.instance.closeEditCell();
+    this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
+  }
+
+  onLaborUnitChanged(dataSource: any, newData: number): void {
+    dataSource.setValue(newData);
+    if (isNaN(newData) || newData <= 0) {
+      return;
+    }
+    this.priceLaborQuantity.laborUnit = newData;
+    this.laborDataSource[0].laborUnit = newData;
+    this.laborGrid.instance.closeEditCell();
+    this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
+  }
+
   onPricePerLaborUnitChanged(dataSource: any, newData: any, changeToId: string): void {
     dataSource.setValue(newData);
 
@@ -69,12 +92,8 @@ export class PricingLaborComponent implements OnInit {
 
     if (changeToId === 'takeoffLaborGrid') {
       this.laborDataSource[0].priceLaborUnit = newData;
-      this.laborDataSource[0].laborUnit = newData;
-      this.priceLaborQuantity.laborUnit = newData;
     } else {
       this.priceDataSource[0].priceLaborUnit = newData;
-      this.priceDataSource[0].priceUnit = newData;
-      this.priceLaborQuantity.priceUnit = newData;
     }
 
     this.priceLaborQuantity.priceLaborUnit = newData;

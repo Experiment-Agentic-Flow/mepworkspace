@@ -21,6 +21,7 @@
       >
         <dxo-sorting mode="none"></dxo-sorting>
         <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
+
         <dxi-column
           dataField="price"
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
@@ -37,14 +38,15 @@
             message="{{ t('priceValidationRangeMessage') }}"
           ></dxi-validation-rule>
         </dxi-column>
+
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          [dataField]="isSplitPriceAndLaborUnitEnabled ? 'priceQuantity' : 'priceLaborUnit'"
+          dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
           cellTemplate="priceLaborUnitCellTemplate"
-          [caption]="isSplitPriceAndLaborUnitEnabled ? t('priceUnit') : t('priceLaborUnit')"
-          [visible]="showPriceLaborUnitColumn"
+          [caption]="t('priceLaborUnit')"
+          [visible]="showPriceLaborUnitColumn && !isSplitPriceAndLaborUnitEnabled"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
@@ -53,6 +55,24 @@
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
         </dxi-column>
+
+        <dxi-column
+          width="33%"
+          [allowEditing]="editable"
+          dataField="priceUnit"
+          editCellTemplate="priceUnitEditTemplate"
+          cellTemplate="priceLaborUnitCellTemplate"
+          [caption]="t('priceUnit')"
+          [visible]="showPriceLaborUnitColumn && isSplitPriceAndLaborUnitEnabled"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
+        >
+          <dxi-validation-rule
+            type="range"
+            min="0.0000000000001"
+            message="{{ t('priceLaborValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
+
         <dxi-column
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
           dataField="totalPrice"
@@ -63,11 +83,19 @@
           [calculateCellValue]="calculateTotalPrice"
         ></dxi-column>
 
-        <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="showPriceLaborUnitColumn ? '' : 'dx-header-right-align'">
-          {{ t(showPriceLaborUnitColumn? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})
+        <div
+          *dxTemplate="let cell of 'priceHeader'"
+          [attr.data-test-header]="cell.column.dataField"
+          [attr.class]="showPriceLaborUnitColumn ? '' : 'dx-header-right-align'"
+        >
+          {{ t(showPriceLaborUnitColumn ? 'price' : 'pricePerUnit') }} ({{ currencySymbol }})
         </div>
 
-        <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="'dx-header-right-align'">
+        <div
+          *dxTemplate="let cell of 'totalPriceHeader'"
+          [attr.data-test-header]="cell.column.dataField"
+          [attr.class]="'dx-header-right-align'"
+        >
           {{ t('totalPrice') }} ({{ currencySymbol }})
         </div>
         <div
@@ -84,7 +112,7 @@
           [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
         >
-         {{cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }}
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }}
         </div>
 
         <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
@@ -93,6 +121,18 @@
             id="tbPriceLaborUnit"
             [(value)]="data.data.priceLaborUnit"
             (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffLaborGrid')"
+            format="#,##0.###"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+
+        <div *dxTemplate="let data of 'priceUnitEditTemplate'">
+          <dx-number-box
+            #tbPriceUnit
+            id="tbPriceUnit"
+            [(value)]="data.data.priceUnit"
+            (onValueChanged)="onPriceUnitChanged(data, this.tbPriceUnit.value)"
             format="#,##0.###"
             dataType="number"
           >
@@ -132,6 +172,7 @@
       >
         <dxo-sorting mode="none"></dxo-sorting>
         <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
+
         <dxi-column
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
           dataField="labor"
@@ -147,14 +188,15 @@
             message="{{ t('laborValidationRangeMessage') }}"
           ></dxi-validation-rule>
         </dxi-column>
+
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          [dataField]="isSplitPriceAndLaborUnitEnabled ? 'laborQuantity' : 'priceLaborUnit'"
+          dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
-          cellTemplate='priceLaborUnitCellTemplate'
-          [caption]="isSplitPriceAndLaborUnitEnabled ? t('laborUnit') : t('priceLaborUnit')"
-          [visible]="showPriceLaborUnitColumn"
+          cellTemplate="priceLaborUnitCellTemplate"
+          [caption]="t('priceLaborUnit')"
+          [visible]="showPriceLaborUnitColumn && !isSplitPriceAndLaborUnitEnabled"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
@@ -163,6 +205,24 @@
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
         </dxi-column>
+
+        <dxi-column
+          width="33%"
+          [allowEditing]="editable"
+          dataField="laborUnit"
+          editCellTemplate="laborUnitEditTemplate"
+          cellTemplate="priceLaborUnitCellTemplate"
+          [caption]="t('laborUnit')"
+          [visible]="showPriceLaborUnitColumn && isSplitPriceAndLaborUnitEnabled"
+          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
+        >
+          <dxi-validation-rule
+            type="range"
+            min="0.0000000000001"
+            message="{{ t('priceLaborValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
+
         <dxi-column
           [width]="showPriceLaborUnitColumn ? '33%' : '50%'"
           dataField="totalLabor"
@@ -172,6 +232,7 @@
           headerCellTemplate="totalLaborHeader"
           [calculateCellValue]="calculateTotalLabor"
         ></dxi-column>
+
         <div *dxTemplate="let laborDataSource of 'laborEditTemplate'">
           <dx-number-box
             #tbLabor
@@ -183,6 +244,7 @@
           >
           </dx-number-box>
         </div>
+
         <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
           <dx-number-box
             #tbPriceLaborUnit
@@ -195,12 +257,24 @@
           </dx-number-box>
         </div>
 
+        <div *dxTemplate="let data of 'laborUnitEditTemplate'">
+          <dx-number-box
+            #tbLaborUnit
+            id="tbLaborUnit"
+            [(value)]="data.data.laborUnit"
+            (onValueChanged)="onLaborUnitChanged(data, this.tbLaborUnit.value)"
+            format="#,##0.###"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+
         <div
           *dxTemplate="let cell of 'priceLaborUnitCellTemplate'"
           [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
-         >
-          {{cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }}
+        >
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }}
         </div>
 
         <div
@@ -212,11 +286,19 @@
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
         </div>
 
-        <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]="showPriceLaborUnitColumn ? '' : 'dx-header-right-align'">
-          {{ t(showPriceLaborUnitColumn? 'labor' : 'laborPerUnit') }} ({{ t('hrs') }})
+        <div
+          *dxTemplate="let cell of 'laborHeader'"
+          [attr.data-test-header]="cell.column.dataField"
+          [attr.class]="showPriceLaborUnitColumn ? '' : 'dx-header-right-align'"
+        >
+          {{ t(showPriceLaborUnitColumn ? 'labor' : 'laborPerUnit') }} ({{ t('hrs') }})
         </div>
 
-        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField" [attr.class]=" 'dx-header-right-align'">
+        <div
+          *dxTemplate="let cell of 'totalLaborHeader'"
+          [attr.data-test-header]="cell.column.dataField"
+          [attr.class]="'dx-header-right-align'"
+        >
           {{ t('totalLabor') }} ({{ t('hrs') }})
         </div>
       </dx-data-grid>

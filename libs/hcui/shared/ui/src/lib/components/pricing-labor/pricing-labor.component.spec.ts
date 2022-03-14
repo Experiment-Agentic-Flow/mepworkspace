@@ -203,6 +203,74 @@ describe('PricingLaborComponent', () => {
     expect(setSpy).toHaveBeenCalledWith(newPrice);
   });
 
+  it('onPriceUnitChanged() should not set the value of priceUnit if new value is less than 0', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    const newPriceUnit = 0;
+    component.priceLaborQuantity = priceLaborQuantity;
+
+    fixture.detectChanges();
+
+    component.pricingGrid = <any>{
+      instance: {
+        closeEditCell() {},
+      },
+    };
+
+    fixture.detectChanges();
+    const data = { data: { price: 34.162, priceUnit: 2, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const setSpy = spyOn(data, 'setValue');
+    component.onPriceUnitChanged(data, newPriceUnit);
+
+    expect(component.priceLaborQuantity.priceUnit).toEqual(1);
+    expect(component.priceDataSource[0].priceUnit).toEqual(1);
+    expect(setSpy).toHaveBeenCalledWith(newPriceUnit);
+  });
+
+  it('onPriceUnitChanged() should update the priceLaborQuantity, priceDatasource and close the edited cell', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    const newPriceUnit = 100;
+    component.priceLaborQuantity = priceLaborQuantity;
+
+    fixture.detectChanges();
+
+    component.pricingGrid = <any>{
+      instance: {
+        closeEditCell() {},
+      },
+    };
+    const closeEditCellSpy = spyOn(component.pricingGrid.instance, 'closeEditCell');
+
+    fixture.detectChanges();
+    const data = { data: { price: 34.162, priceUnit: 100, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const setSpy = spyOn(data, 'setValue');
+    component.onPriceUnitChanged(data, newPriceUnit);
+
+    expect(component.priceLaborQuantity.priceUnit).toEqual(newPriceUnit);
+    expect(component.priceDataSource[0].priceUnit).toEqual(newPriceUnit);
+    expect(closeEditCellSpy).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalledWith(newPriceUnit);
+  });
+
   it('onLaborChanged() should update the priceLaborQuantity, laborDatasource and close the edited cell', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
@@ -271,6 +339,76 @@ describe('PricingLaborComponent', () => {
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(40);
     expect(component.laborDataSource[0].labor).toEqual(40);
+    expect(setSpy).toHaveBeenCalledWith(newLabor);
+  });
+
+  it('onLaborUnitChanged() should update the priceLaborQuantity, laborDatasource and close the edited cell', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    const newLaborUnit = 100;
+    component.priceLaborQuantity = priceLaborQuantity;
+
+    fixture.detectChanges();
+
+    component.laborGrid = <any>{
+      instance: {
+        closeEditCell() {},
+      },
+    };
+    const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
+
+    fixture.detectChanges();
+    const data = { data: { labor: 34.162, laborUnit: 21, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const setSpy = spyOn(data, 'setValue');
+
+    component.onLaborUnitChanged(data, newLaborUnit);
+
+    expect(component.priceLaborQuantity.laborUnit).toEqual(newLaborUnit);
+    expect(component.laborDataSource[0].laborUnit).toEqual(newLaborUnit);
+    expect(closeEditCellSpy).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalledWith(newLaborUnit);
+  });
+
+  it('onLaborUnitChanged() should not set the value of laborUnit if new value is less than 0', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    const newLabor = 0;
+    component.priceLaborQuantity = priceLaborQuantity;
+
+    fixture.detectChanges();
+
+    component.laborGrid = <any>{
+      instance: {
+        closeEditCell() {},
+      },
+    };
+
+    fixture.detectChanges();
+    const data = { data: { labor: 34.162, laborUnit: 21,  priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const setSpy = spyOn(data, 'setValue');
+
+    component.onLaborUnitChanged(data, newLabor);
+
+    expect(component.priceLaborQuantity.laborUnit).toEqual(1);
+    expect(component.laborDataSource[0].laborUnit).toEqual(1);
     expect(setSpy).toHaveBeenCalledWith(newLabor);
   });
 
