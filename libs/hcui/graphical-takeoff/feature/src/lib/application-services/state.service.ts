@@ -5,7 +5,7 @@ export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentLineItemQuantity$: Observable<number>;
-  abstract annotationLengthCountQuantity$;
+  abstract currentAnnotationQuantities$;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract featureLengthCountAssemblies$: Observable<boolean>;
@@ -14,5 +14,5 @@ export abstract class StateService {
   abstract clearSelectedLineItem();
   abstract resetCurrentTakeoff();
   abstract updateSelectedLineItemQuantity(quantity: number);
-  abstract updateSelectedAssemblyQuantity(assemblyLengthQuantity: number, assemblyCountQuantity: number);
+  abstract updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number);
 }

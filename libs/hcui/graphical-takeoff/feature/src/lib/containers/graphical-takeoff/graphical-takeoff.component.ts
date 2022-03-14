@@ -38,7 +38,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
-  annotationLengthCountQuantity$ = this.stateService.annotationLengthCountQuantity$;
+  annotationLengthCountQuantity$ = this.stateService.currentAnnotationQuantities$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   isLengthQuantityReadOnly = false;
@@ -272,18 +272,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         });
     } else {
       this.annotationLengthCountQuantity$
-        .pipe(takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))))
+        .pipe(
+          takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
+          skipWhile((quantity) => !quantity)
+        )
         .subscribe((quantity) => {
           if (this.selectedEstimateLineItem?.assemblyType === AssemblyType.Length) {
             quantity.countedCount = undefined;
           }
-          if(quantity.countedLength == 0) {
+          if (quantity.countedLength == 0) {
             quantity.countedLength = undefined;
           }
-          if(quantity.countedCount == 0) {
+          if (quantity.countedCount == 0) {
             quantity.countedCount = undefined;
           }
-          this.stateService.updateSelectedAssemblyQuantity(quantity.countedLength, quantity.countedCount);
+          this.stateService.updateSelectedAssemblyQuantities(quantity.countedLength, quantity.countedCount);
           if (quantity) {
             this.setQuantityFieldAsReadOnly(true);
           }

@@ -26,7 +26,7 @@ export class AnnotationsFacade {
       return isLengthBased ? countedLength : countedCount;
     })
   );
-  annotationLengthCountQuantity$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
+  currentAnnotationQuantities$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
     map((group) => {
       if (!group?.estimateLineItemId || !group.annotations) {
         return undefined;

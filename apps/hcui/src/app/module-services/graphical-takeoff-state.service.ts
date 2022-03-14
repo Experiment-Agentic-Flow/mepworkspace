@@ -12,7 +12,7 @@ export class GraphicalTakeoffStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
-  annotationLengthCountQuantity$ = this.annotationsFacade.annotationLengthCountQuantity$;
+  currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   featureLengthCountAssemblies$: Observable<boolean>;
@@ -23,9 +23,6 @@ export class GraphicalTakeoffStateService extends StateService {
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   updateSelectedLineItemQuantity = (quantity: number) =>
     this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
-
-  updateSelectedAssemblyQuantity = (assemblyLengthQuantity: number, assemblyCountQuantity: number) =>
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantity(assemblyLengthQuantity, assemblyCountQuantity);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -39,5 +36,9 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
+  }
+
+  updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
+    return this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(assemblyLength, assemblyCount);
   }
 }
