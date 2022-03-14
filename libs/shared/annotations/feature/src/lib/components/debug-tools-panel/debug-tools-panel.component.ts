@@ -13,6 +13,7 @@ export class DebugToolsPanelComponent {
   layerName = '';
   takeoffModes = ['Length', 'Count', 'Area'];
   takeoffMode = this.takeoffModes[0];
+  accessToken = '';
 
   constructor(private stateService: StateService) {
     stateService.selectedDrawing$.pipe(take(1)).subscribe((drawing) => {
@@ -31,6 +32,15 @@ export class DebugToolsPanelComponent {
         drawingId: this.drawingId,
         systemId: 'd969e788-1368-4227-ba06-f80a8a422f41',
         systemName: this.layerName,
+      },
+    });
+  }
+
+  updateAccessToken() {
+    this.stateService.handleDebugMessage({
+      action: 'updateAccessToken',
+      actionParams: {
+        accessToken: this.accessToken,
       },
     });
   }

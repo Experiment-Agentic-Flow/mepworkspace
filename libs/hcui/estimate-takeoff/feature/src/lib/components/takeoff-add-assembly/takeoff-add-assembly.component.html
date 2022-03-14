@@ -52,6 +52,7 @@
         [isImperialMeasurement]="isImperialMeasurement"
         [countValue]="estimateLineItem?.assemblyCountQuantity"
         [lengthValue]="estimateLineItem?.assemblyLengthQuantity"
+        [assemblyType]="assemblyType$ | async"
         ></mep-length-count-assembly>
 
         <mep-wbs-extended-selection
@@ -66,6 +67,7 @@
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"
+          (assemblyItemChanged)="onAssemblyItemChanged($event)"
         ></mep-assembly-length-count-details>
 
         <div *ngIf="isServerSideCalculationsEnabled">

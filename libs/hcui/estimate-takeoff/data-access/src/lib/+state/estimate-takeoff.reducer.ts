@@ -236,7 +236,7 @@ export function estimatesTakeoffReducer(
           itemId: undefined,
           children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
             assemblyItem.id === action.assemblyItem.id
-              ? { ...assemblyItem, quantity: action.assemblyItem.quantity, quantityManuallyChanged: true }
+              ? { ...assemblyItem, quantity: action.assemblyItem.quantity }
               : assemblyItem
           ),
         },
@@ -283,7 +283,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isAuditTrailLoaded: true,
-      }
+      };
       break;
     }
     case EstimateTakeoffActions.setIsAutoFittingsToggled.type: {

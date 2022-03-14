@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '../models/drawing-model';
+import { Drawing, TransformMatrix } from '../models/drawing-model';
 
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
@@ -229,7 +229,7 @@ export class EditDrawingNameError implements Action {
 
 export class SwapDrawings implements Action {
   readonly type = DrawingsActionTypes.SwapDrawings;
-  constructor(public originalDrawingId: string, public revisedDrawingId: string,public originalDrawingNewName) { }
+  constructor(public originalDrawingId: string, public revisedDrawingId: string,public originalDrawingNewName, public revisedDrawingMatrix: TransformMatrix) { }
 }
 
 export class SwapDrawingsSuccess implements Action {
