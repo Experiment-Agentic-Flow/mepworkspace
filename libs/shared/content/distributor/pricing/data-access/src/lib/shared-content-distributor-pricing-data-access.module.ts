@@ -19,7 +19,7 @@ import { HubConnectionBuilder } from '@microsoft/signalr';
     ),
     EffectsModule.forFeature([DistributorPricingEffects]),
   ],
-  providers: [DistributorPricingFacade, DistributorPricingSignalrBuilderService, HubConnectionBuilder],
+  providers: [DistributorPricingFacade, HubConnectionBuilder],
 })
 export class SharedContentDistributorPricingDataAccessModule {
   static forRoot(
