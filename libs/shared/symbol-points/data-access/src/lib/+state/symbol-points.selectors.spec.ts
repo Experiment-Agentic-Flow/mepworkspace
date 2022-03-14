@@ -83,6 +83,18 @@ describe('SymbolPoints Selectors', () => {
       const result = symbolPointsQuery.updatedSymbolPointIds(stateNotLoaded);
       expect(result).toBeNull();
     });
+
+    it("getSelectedSymbolPoints should return selected symbol points ", () => {
+      const result = symbolPointsQuery.getSelectedSymbolPoints(state);
+      const expected = [{
+        id: '1',
+        name: 'primary',
+        tags: [],
+        url: '',
+        fileType: ''
+      }];
+      expect(result).toEqual(expected);
+    });
   });
 
 });
