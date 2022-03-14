@@ -1,66 +1,81 @@
 import { DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { ItemCatalogDescriptionComponent } from '@hcworkspace/hcui/shared/ui';
+import { ItemCatalogDescriptionComponent, ItemDetailsComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from './create-custom-item.component';
-import { Component, Input } from '@angular/core';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ContentChildren,
+  forwardRef,
+  Input,
+  QueryList,
+  TemplateRef,
+} from '@angular/core';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
+import { EMPTY, Subject } from 'rxjs';
+import { By } from '@angular/platform-browser';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { NgSelectModule } from '@ng-select/ng-select';
 
-@Component({ selector: 'mep-slider-panel', template: '' })
-class SliderPanelStub {
-  @Input() canTrapFocus: boolean= false;
-  @Input() slideDirection: string = 'right';
-  @Input() panelWidth: string = '300';
-  @Input() panelHeight: string = null;
-  @Input() panelTopPosition: string = null;
-  @Input() showCloseBtn = true;
-  @Input() closePanelTitle: string = null;
-  @Input() showMepBusy = false;
-  @Input() mepBusySize = 'small';
-  @Input() mepBusyPosition = 'centre';
-  @Input() translocoRead = null;
-  @Input() isOpen = false;
-  @Input() isFooterHidden = false;
-  @Input() isHeaderHidden = false;
+@Component({
+  selector: 'mep-slider-panel',
+  template: ` <ng-container>
+    <ng-template
+      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
+      [ngTemplateOutlet]="contentTemplateRef"
+    ></ng-template>
+  </ng-container>`,
+  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
+  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
 }
 
 describe('CreateCustomItemComponent', () => {
   const mockItemCatalogDescriptionComponent = {
     txtItemDescription: {
       nativeElement: {
-        focus: () => {}
-      }
-    }
-  }; 
+        focus: () => {},
+      },
+    },
+  };
 
-  // create new instance of FormBuilder
-  const formBuilder: FormBuilder = new FormBuilder();
+  const stateServiceStub = MockService(StateService, {
+    priceAndLaborUnitFeatureEnabled$: EMPTY,
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [CreateCustomItemComponent, ItemCatalogDescriptionComponent, SliderPanelStub],
+      imports: [TranslocoTestingModule, MockModule(NgSelectModule), FormsModule, ReactiveFormsModule],
+      declarations: [
+        CreateCustomItemComponent,
+        MockComponent(ItemCatalogDescriptionComponent),
+        MockComponent(ItemDetailsComponent),
+        SliderPanelMockComponent,
+      ],
       providers: [
         DecimalPipe,
-        FormBuilder,
-        { provide: FormBuilder, useFactory: () => formBuilder }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     }).compileComponents();
-
-
   });
 
   it('closePanel() should emit closeSliderPanel', () => {
     const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
     const component: CreateCustomItemComponent = fixture.componentInstance;
     spyOn(component.closeSliderPanel, 'emit');
-    component.closePanel()
+    component.closePanel();
     expect(component.closeSliderPanel.emit).toHaveBeenCalled();
   });
 
-  describe('setFormData', () =>{
+  describe('setFormData', () => {
     it('should set createCustomItemViewModel and customItemForm to the cached data if there is cached data', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
@@ -76,12 +91,12 @@ describe('CreateCustomItemComponent', () => {
         material: null,
         itemType: null,
         manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       };
 
       const formData = component.createFormObject(component.selectCachedCreateCustomItemFormData);
-    
-      component.setFormData()     
+
+      component.setFormData();
 
       expect(component.createCustomItemViewModel).toEqual(<any>{
         description: 'test',
@@ -95,7 +110,7 @@ describe('CreateCustomItemComponent', () => {
         material: null,
         itemType: null,
         manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       });
       expect(component.customItemForm).toBeDefined();
     });
@@ -123,13 +138,13 @@ describe('CreateCustomItemComponent', () => {
 
   describe('Post-Constructor tests', () => {
     it('should create', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const fixture = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       expect(component).toBeTruthy();
     });
 
     it('createFormObject should return null if viewModel is undefined', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const fixture = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       component.customItemForm = component.createFormObject(undefined);
 
@@ -142,6 +157,8 @@ describe('CreateCustomItemComponent', () => {
         catalogNumber: '',
         price: null,
         pricePer: '1',
+        priceQuantity: 1,
+        laborQuantity: 1,
         labor: null,
         sizeOne: '',
         sizeTwo: '',
@@ -150,7 +167,7 @@ describe('CreateCustomItemComponent', () => {
         material: null,
         itemType: null,
         manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       };
 
       const actual = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
@@ -353,9 +370,9 @@ describe('CreateCustomItemComponent', () => {
         component.selectedItem = <any>{};
         component.isFormSubmitted = true;
         component.itemCatalogDescription = null;
-  
+
         component.onOpen();
-  
+
         expect(component.isFormSubmitted).toBe(false);
       });
 
@@ -367,9 +384,9 @@ describe('CreateCustomItemComponent', () => {
         component.inEditMode = true;
         component.selectedItem = <any>{};
         component.itemCatalogDescription = null;
-  
+
         component.onOpen();
-  
+
         expect(component.editForm).toHaveBeenCalledWith(<any>{});
       });
 
@@ -381,9 +398,9 @@ describe('CreateCustomItemComponent', () => {
         component.inEditMode = false;
         component.selectedItem = null;
         component.itemCatalogDescription = null;
-  
+
         component.onOpen();
-  
+
         expect(component.setFormData).toHaveBeenCalled();
       });
 
@@ -395,13 +412,13 @@ describe('CreateCustomItemComponent', () => {
         component.inEditMode = false;
         component.selectedItem = null;
         component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-        const focusSpy = spyOn(component.itemCatalogDescription.txtItemDescription.nativeElement, "focus");
-  
+        const focusSpy = spyOn(component.itemCatalogDescription.txtItemDescription.nativeElement, 'focus');
+
         component.onOpen();
-  
+
         expect(focusSpy).toHaveBeenCalled();
       });
-  
+
       it('should not focus txtItemDescription if txtItemDescription is not truthy', () => {
         const element = document.firstElementChild as HTMLElement;
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
@@ -412,34 +429,38 @@ describe('CreateCustomItemComponent', () => {
         component.selectedItem = null;
         component.itemCatalogDescription = {};
         element.focus();
-  
+
         component.onOpen();
-  
+
         expect(document.activeElement.id).toBe(element.id);
       });
     });
 
     it('should emit onChange if not in edit mode', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.customItemForm = new FormBuilder().group({});
+      fixture.detectChanges();
+
+      component.customItemForm = component.createFormObject(viewModel);
       component.inEditMode = false;
       spyOn(component.updateCreateItemFormState, 'emit');
       component.onChange(<any>{});
-      fixture.detectChanges();
-      
+
       expect(component.updateCreateItemFormState.emit).toHaveBeenCalled();
     });
 
     it('should not emit onChange if in edit mode', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.customItemForm = new FormBuilder().group({});
+      fixture.detectChanges();
+
+      component.customItemForm = component.createFormObject(viewModel);
       component.inEditMode = true;
       spyOn(component.updateCreateItemFormState, 'emit');
       component.onChange(<any>{});
-      fixture.detectChanges();
-      
+
       expect(component.updateCreateItemFormState.emit).not.toHaveBeenCalled();
     });
 
@@ -467,21 +488,19 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('should get description if description is defined', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.customItemForm = new FormBuilder().group({
-        description: 'description'
-      });
-
       fixture.detectChanges();
+
+      component.customItemForm = component.createFormObject(viewModel);
+      component.customItemForm.controls['description'].setValue('description');
 
       expect(component.description).toBe(component.customItemForm.get('description'));
     });
-    
   });
 
   describe('clearForm()', () => {
-
     describe('in create mode', () => {
       it('should reset values and call setSizeFieldsDisabled', () => {
         const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
@@ -489,33 +508,35 @@ describe('CreateCustomItemComponent', () => {
         const component: CreateCustomItemComponent = fixture.componentInstance;
         component.inEditMode = false;
         const sizeSpy = spyOn(component, 'setSizeFieldsDisabled');
-  
+
         component.customItemForm = component.createFormObject(viewModel);
         component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
         component.customItemForm.controls['pricePer'].setValue('8');
-        component.customItemForm.controls['description'].setValue('asdf')
+        component.customItemForm.controls['description'].setValue('asdf');
         component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-  
+
         component.clearForm();
-  
+
         expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
         expect(component.customItemForm.controls['pricePer'].value).toBe('1');
         expect(component.customItemForm.controls['description'].value).toBe('');
         expect(sizeSpy).toHaveBeenCalled();
       });
-  
+
       it('should emit updateCreateItemFormState to update form state with default (cleared) form values', () => {
         const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
         component.inEditMode = false;
-  
+
         component.customItemForm = component.createFormObject(viewModel);
         component.customItemForm.setValue({
           description: '',
-          catalogNumber:'',
+          catalogNumber: '',
           price: null,
           pricePer: '1',
+          priceQuantity: 1,
+          laborQuantity: 1,
           labor: null,
           sizeOne: '',
           sizeTwo: '',
@@ -523,17 +544,17 @@ describe('CreateCustomItemComponent', () => {
           material: null,
           itemType: null,
           manufacturer: null,
-          quantityIs: QuantityIs.CountBased
+          quantityIs: QuantityIs.CountBased,
         });
         component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
         component.customItemForm.controls['pricePer'].setValue('8');
-  
+
         component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
-  
+
         spyOn(component.updateCreateItemFormState, 'emit');
-  
+
         component.clearForm();
-  
+
         expect(component.updateCreateItemFormState.emit).toHaveBeenCalledWith(component.customItemForm.value);
       });
     });
@@ -544,8 +565,8 @@ describe('CreateCustomItemComponent', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
         component.inEditMode = true;
-        const cancelEditClickedSpy = spyOn(component.cancelEditClicked, 'emit');  
-  
+        const cancelEditClickedSpy = spyOn(component.cancelEditClicked, 'emit');
+
         component.clearForm();
 
         expect(cancelEditClickedSpy).toHaveBeenCalled();
@@ -561,23 +582,22 @@ describe('CreateCustomItemComponent', () => {
       component.isFormSubmitted = true;
       component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
       component.customItemForm = component.createFormObject(viewModel);
-      
-      
+
       const lineToEditViewModel = <CustomItemFormModel>{
-        description:"Edited description",
-        catalogNumber: "edited catalogue number",
+        description: 'Edited description',
+        catalogNumber: 'edited catalogue number',
         price: 12356,
-        pricePer: "edited price per",
-        labor: 1.56, 
-        sizeOne: "15ft",
-        sizeTwo: "20 metres",
-        sizeThree: "100 inches",
-        sizes: ["15ft","20 metres","100 inches"],
-        material: "Gold",
-        itemType: "Pipe",
-        manufacturer: "Neils Gold imporium",
-        quantityIs: QuantityIs.LengthBased
-      }
+        pricePer: 'edited price per',
+        labor: 1.56,
+        sizeOne: '15ft',
+        sizeTwo: '20 metres',
+        sizeThree: '100 inches',
+        sizes: ['15ft', '20 metres', '100 inches'],
+        material: 'Gold',
+        itemType: 'Pipe',
+        manufacturer: 'Neils Gold imporium',
+        quantityIs: QuantityIs.LengthBased,
+      };
 
       component.editForm(lineToEditViewModel);
 
@@ -596,7 +616,6 @@ describe('CreateCustomItemComponent', () => {
 
       expect(component.isFormSubmitted).toEqual(false);
     });
-
   });
 
   describe('size fields', () => {
@@ -683,7 +702,7 @@ describe('CreateCustomItemComponent', () => {
     let viewModel: CustomItemFormModel;
     let fixture: ComponentFixture<CreateCustomItemComponent>;
     let component: CreateCustomItemComponent;
-    beforeEach(()=>{
+    beforeEach(() => {
       viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       fixture = TestBed.createComponent(CreateCustomItemComponent);
       component = fixture.componentInstance;
@@ -692,7 +711,7 @@ describe('CreateCustomItemComponent', () => {
       spyOn(component, 'clearForm');
       spyOn(component.editCustomItem, 'emit');
       spyOn(component.createCustomItem, 'emit');
-    })
+    });
 
     it('should emit createCustomItem, call clearForm, and set isFormSubmitted to false when form is valid and not in edit mode', () => {
       component.inEditMode = false;
@@ -701,6 +720,8 @@ describe('CreateCustomItemComponent', () => {
         catalogNumber: '123',
         price: null,
         pricePer: '1',
+        priceQuantity: 1,
+        laborQuantity: 1,
         labor: null,
         sizeOne: '',
         sizeTwo: '',
@@ -708,7 +729,7 @@ describe('CreateCustomItemComponent', () => {
         material: null,
         itemType: null,
         manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       });
 
       component.onFormSubmit();
@@ -718,7 +739,6 @@ describe('CreateCustomItemComponent', () => {
       expect(component.isFormSubmitted).toBe(false);
     });
 
-
     it('should emit editCustomItem and set isFormSubmitted to false when form is valid and in edit mode', () => {
       component.inEditMode = true;
       component.customItemForm.setValue({
@@ -726,6 +746,8 @@ describe('CreateCustomItemComponent', () => {
         catalogNumber: '123',
         price: null,
         pricePer: '1',
+        priceQuantity: 1,
+        laborQuantity: 1,
         labor: null,
         sizeOne: '',
         sizeTwo: '',
@@ -733,7 +755,7 @@ describe('CreateCustomItemComponent', () => {
         material: null,
         itemType: null,
         manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       });
 
       component.onFormSubmit();
@@ -748,6 +770,8 @@ describe('CreateCustomItemComponent', () => {
         catalogNumber: null,
         price: null,
         pricePer: null,
+        priceQuantity: null,
+        laborQuantity: null,
         labor: null,
         sizeOne: null,
         sizeTwo: null,
@@ -755,7 +779,7 @@ describe('CreateCustomItemComponent', () => {
         material: null,
         itemType: null,
         manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       });
 
       component.onFormSubmit();
@@ -788,6 +812,107 @@ describe('CreateCustomItemComponent', () => {
       component.onFormSubmit();
 
       expect(component.customItemForm.value.sizes).toEqual(['1 metre', '10 foot', '5 yards']);
+    });
+  });
+
+  describe('Price and Labor Unit', () => {
+    let fixture: ComponentFixture<CreateCustomItemComponent>;
+    let component: CreateCustomItemComponent;
+    let priceAndLaborUnitFeatureEnabledSubject: Subject<boolean>;
+
+    beforeEach(() => {
+      priceAndLaborUnitFeatureEnabledSubject = new Subject();
+      const stateService = TestBed.inject(StateService);
+      stateService.priceAndLaborUnitFeatureEnabled$ = priceAndLaborUnitFeatureEnabledSubject.asObservable();
+      fixture = TestBed.createComponent(CreateCustomItemComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.customItemForm = component.createFormObject(
+        CreateCustomItemComponent.getEmptyCreateCustomItemViewModel()
+      );
+    });
+
+    describe('Feature flag', () => {
+      it('should not show price and labor unit as separate if price and labor unit split feature flag is not enabled', () => {
+        priceAndLaborUnitFeatureEnabledSubject.next(false);
+        fixture.detectChanges();
+
+        const priceUnitField = fixture.debugElement.query(By.css('#txtPriceQuantity'));
+        const laborUnitField = fixture.debugElement.query(By.css('#txtLaborQuantity'));
+        expect(priceUnitField).toBeNull();
+        expect(laborUnitField).toBeNull();
+      });
+
+      it('should show price and labor unit as separate if price and labor unit split feature flag is enabled', () => {
+        priceAndLaborUnitFeatureEnabledSubject.next(true);
+        fixture.detectChanges();
+
+        const priceUnitField = fixture.debugElement.query(By.css('#txtPriceQuantity'));
+        const laborUnitField = fixture.debugElement.query(By.css('#txtLaborQuantity'));
+        expect(priceUnitField).not.toBeNull();
+        expect(laborUnitField).not.toBeNull();
+      });
+
+      it('should assign price unit value to price per value if price and labor unit split feature flag is enabled', () => {
+        priceAndLaborUnitFeatureEnabledSubject.next(true);
+        fixture.detectChanges();
+
+        component.customItemForm.controls['priceQuantity'].setValue(3);
+        component.onFormSubmit();
+
+        expect(component.customItemForm.value.pricePer).toEqual(3);
+      });
+    });
+
+    describe('Format Price and Labor Unit', () => {
+      beforeEach(() => {
+        priceAndLaborUnitFeatureEnabledSubject.next(true);
+        fixture.detectChanges();
+      });
+
+      it('should change price unit value is 1 if entered price unit value is not valid', () => {
+        const priceUnitField = fixture.debugElement.query(By.css('#txtPriceQuantity'))
+          .nativeElement as HTMLInputElement;
+
+        const priceQuantity = component.customItemForm.controls['priceQuantity'];
+        priceQuantity.setValue(0);
+        priceUnitField.dispatchEvent(new Event('change'));
+
+        expect(priceQuantity.value).toEqual(1);
+      });
+
+      it('should not change price unit value is 1 if entered price unit value is valid', () => {
+        const priceUnitField = fixture.debugElement.query(By.css('#txtPriceQuantity'))
+          .nativeElement as HTMLInputElement;
+
+        const priceQuantity = component.customItemForm.controls['priceQuantity'];
+        priceQuantity.setValue(2);
+        priceUnitField.dispatchEvent(new Event('change'));
+
+        expect(priceQuantity.value).toEqual(2);
+      });
+
+      it('should change labor unit value is 1 if entered price unit value is not valid', () => {
+        const laborUnitField = fixture.debugElement.query(By.css('#txtLaborQuantity'))
+          .nativeElement as HTMLInputElement;
+
+        const laborQuantity = component.customItemForm.controls['laborQuantity'];
+        laborQuantity.setValue(0);
+        laborUnitField.dispatchEvent(new Event('change'));
+
+        expect(laborQuantity.value).toEqual(1);
+      });
+
+      it('should not change labor unit value is 1 if entered price unit value is valid', () => {
+        const laborUnitField = fixture.debugElement.query(By.css('#txtLaborQuantity'))
+          .nativeElement as HTMLInputElement;
+
+        const laborQuantity = component.customItemForm.controls['laborQuantity'];
+        laborQuantity.setValue(2);
+        laborUnitField.dispatchEvent(new Event('change'));
+
+        expect(laborQuantity.value).toEqual(2);
+      });
     });
   });
 });

@@ -41,11 +41,11 @@ describe('DistributorPricingEffects', () => {
     it('should publish items for distributor pricing and return an action on success', () => {
       const pricingItems = <PricingItem[]>[
         {
-          itemId: '1',
+          identifier: '1',
           itemDescription: 'Distributor one',
         },
         {
-          itemId: '2',
+          identifier: '2',
           itemDescription: 'Distributor two',
         },
       ];
@@ -77,11 +77,11 @@ describe('DistributorPricingEffects', () => {
     it('should call loadMyDistributors and dispatch loadMyDistributorsFailure when the service errors', () => {
       const pricingItems = <PricingItem[]>[
         {
-          itemId: '1',
+          identifier: '1',
           itemDescription: 'Distributor one',
         },
         {
-          itemId: '2',
+          identifier: '2',
           itemDescription: 'Distributor two',
         },
       ];
