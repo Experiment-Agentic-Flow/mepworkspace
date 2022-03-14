@@ -1,5 +1,6 @@
 import { Component, HostListener, Inject, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import { Subject } from 'rxjs';
@@ -41,6 +42,8 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
     this.clickedInside = false;
   }
 
+  dialogFns: DialogFnsType = { alert, custom };
+
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
     private translocoService: TranslocoService,
@@ -64,7 +67,7 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
 
   logout() {
     const signOutText = this.translocoService.translate('settingsMenu.signOut');
-    const confirmLogOut = custom({
+    const confirmLogOut = this.dialogFns.custom({
       title: signOutText,
       message: this.translocoService.translate('settingsMenu.signOutConfirm'),
       buttons: [

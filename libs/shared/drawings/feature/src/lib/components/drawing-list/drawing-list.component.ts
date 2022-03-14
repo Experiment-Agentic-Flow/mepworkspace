@@ -8,6 +8,7 @@ import { switchMap, take, takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '../../models/drawing-list.model';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -36,6 +37,8 @@ export class DrawingListComponent implements OnInit, OnDestroy {
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService, private translocoService: TranslocoService) { }
 
+  dialogFns: DialogFnsType = { alert, custom };
+
   ngOnInit(): void {
     this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(_ => this.alive)).subscribe(ids => this.selectedDrawingIds = ids);
     this.stateService.enableMultiSelection$.pipe(takeWhile(_ => this.alive)).subscribe(value => this.selectionModeValue = value ? 'multiple' : 'none' );
@@ -63,8 +66,8 @@ export class DrawingListComponent implements OnInit, OnDestroy {
         data: this.drawingModels,
       }),
       sort: [
-        { getter: "isConverting", desc: false },
-        { getter: "order", desc: false }
+        { selector: "isConverting", desc: false },
+        { selector: "order", desc: false }
       ],
       paginate: false
     });
@@ -156,12 +159,12 @@ export class DrawingListComponent implements OnInit, OnDestroy {
     this.showBusy$.next(false);
 
     if (!canDeleteDrawing) {
-      alert(
+      this.dialogFns.alert(
         this.translocoService.translate('drawingsFeature.drawings.cannotDeleteMessage'),
         this.translocoService.translate('drawingsFeature.drawings.cannotDeleteHeader'));
     }
     else {
-      const confirmDelete: Promise<boolean> = custom({
+      const confirmDelete: Promise<boolean> = this.dialogFns.custom({
         title: this.translocoService.translate('drawingsFeature.drawings.deleteDrawing'),
         messageHtml: this.translocoService.translate('drawingsFeature.drawings.sureToDelete', { drawingName: drawing.name }),
         buttons: [

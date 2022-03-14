@@ -2,8 +2,10 @@ import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { LinePatternType, CIRCLE_STYLES, Style, linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-new-style',
@@ -46,23 +48,55 @@ export class NewStyleComponent implements OnInit {
     { label: this.transLoco.translate('stylesFeature.style.dotted'), name: LinePatternType.Dotted },
     { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: LinePatternType.DashDot },
   ];
-  pointStyles = [
-    { label: this.transLoco.translate('stylesFeature.style.circle'), name: CIRCLE_STYLES.circle, iconClass: 'fa fa-circle' },
-    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), name: CIRCLE_STYLES.circleOutline, iconClass: 'far fa-circle' },
-    { label: this.transLoco.translate('stylesFeature.style.cross'), name: CIRCLE_STYLES.cross, iconClass: 'fa fa-plus' },
-    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), name: CIRCLE_STYLES.crossDiagonal, iconClass: 'fa fa-times' },
-    { label: this.transLoco.translate('stylesFeature.style.square'), name: CIRCLE_STYLES.square, iconClass: 'fa fa-square' },
-    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), name: CIRCLE_STYLES.squareOutline, iconClass: 'far fa-square' },
-    { label: this.transLoco.translate('stylesFeature.style.triangle'), name: CIRCLE_STYLES.triangle, iconClass: 'fa fa-play fa-rotate-270' },
-    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: CIRCLE_STYLES.triangleOutline, iconClass: 'ticons ticons-draw_triangle' }
+  defaultPointStyles = [
+    { label: this.transLoco.translate('stylesFeature.style.circle'), pointStyle: CIRCLE_STYLES.circle, symbolPointId: null },
+    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), pointStyle: CIRCLE_STYLES.circleOutline, symbolPointId: null },
+    { label: this.transLoco.translate('stylesFeature.style.cross'), pointStyle: CIRCLE_STYLES.cross, symbolPointId: null },
+    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), pointStyle: CIRCLE_STYLES.crossDiagonal, symbolPointId: null },
+    { label: this.transLoco.translate('stylesFeature.style.square'), pointStyle: CIRCLE_STYLES.square, symbolPointId: null },
+    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), pointStyle: CIRCLE_STYLES.squareOutline, symbolPointId: null },
+    { label: this.transLoco.translate('stylesFeature.style.triangle'), pointStyle: CIRCLE_STYLES.triangle, symbolPointId: null },
+    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), pointStyle: CIRCLE_STYLES.triangleOutline, symbolPointId: null  }
   ];
 
-  constructor(public formBuilder: FormBuilder, private transLoco: TranslocoService, private stylesFacade: StylesFacade) {}
+  selectedSymbolPoints: any;
+
+  pointStyles$: Observable<any>;
+  allPointStyles;
+
+  constructor(
+      public formBuilder: FormBuilder,
+      private transLoco: TranslocoService,
+      private stylesFacade: StylesFacade,
+      private symbolPointsFacade: SymbolPointsFacade){
+
+    //Join the default points styles with the selected symbol points, used on the template as the data source.
+    this.pointStyles$ = symbolPointsFacade.selectedSymbolPoints$.pipe(
+        map(points => {
+          return [
+            ...this.defaultPointStyles,
+            ...points.map(point => ({
+              label: point.name,
+              pointStyle: CIRCLE_STYLES.symbolPoint,
+              symbolPointId: point.id,
+            }))].sort((a, b) => a.label.localeCompare(b.label));
+        })
+    );
+
+    this.pointStyles$.subscribe(x => {
+      this.allPointStyles = x;
+    })
+  }
 
   ngOnInit(): void {
+
+    const pointStyle = this.allPointStyles.find(ps => ps.pointStyle === this.style?.pointStyle &&
+        ps.symbolPointId === (this.style?.symbolPointId || null));
+
     this.createStyleForm = this.formBuilder.group({
       name: [this.style?.name ?? '', Validators.required],
-      pointStyle: [this.style?.pointStyle ?? null, Validators.required],
+      pointStyle: [pointStyle, Validators.required],
+      symbolPointId:[],
       linePattern: [this.style?.linePattern ?? null, [Validators.required]],
       pointSize: [this.style?.pointSize ?? 10, [Validators.required, Validators.min(1), Validators.max(200)]],
       strokeWidth: [this.style?.strokeWidth ?? 7, [Validators.required, Validators.min(1), Validators.max(50)]],
@@ -74,6 +108,7 @@ export class NewStyleComponent implements OnInit {
       pointColor: [this.style?.pointColor ?? '#002D5B'],
       fillColor: [this.style?.fillColor ?? '#009AD9']
     });
+
     this.transparencyValue = this.style?.transparency ?? 0;
     this.styles$ = this.stylesFacade.styles$;
   }
@@ -92,20 +127,25 @@ export class NewStyleComponent implements OnInit {
     if (this.createStyleForm.invalid) {
       return;
     }
+    //form.pointStyle is an object of {label, pointStyle, symbolPointId}
     if (!this.style) {
-      const createdStyle: Style = {
-        id: null,
-        ...this.createStyleForm.value
-      };
+      const createdStyle: Style = this.parseFormData(null, this.createStyleForm);
       this.stylesFacade.createStyle(createdStyle);
     } else {
-      const editStyle: Style = {
-        id: this.style.id,
-        ...this.createStyleForm.value
-      };
+      const editStyle: Style =this.parseFormData(this.style.id, this.createStyleForm);
       this.stylesFacade.editStyle(editStyle);
     }
 
+  }
+
+  parseFormData(id, { value: form}){
+    const style: Style = {
+      ...form,
+      id,
+      pointStyle: form.pointStyle.pointStyle,
+      symbolPointId: form.pointStyle.symbolPointId,
+    };
+    return style;
   }
 
   onTransparencyChange(e) {
@@ -113,7 +153,14 @@ export class NewStyleComponent implements OnInit {
   }
 
   get circleStyle() {
-    return this.createStyleForm.get('pointStyle').value;
+    //form.pointStyle is an object of {label, pointStyle, symbolPointId}
+    return this.createStyleForm.get('pointStyle').value?.pointStyle;
+
+  }
+  get symbolPointId(){
+    //form.pointStyle is an object of {label, pointStyle, symbolPointId}
+    return this.createStyleForm.get('pointStyle').value?.symbolPointId;
+
   }
   get fill() {
     return this.createStyleForm.get('fillColor').value;

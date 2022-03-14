@@ -27,7 +27,7 @@
   padding: 0;
 }
 
-.label-font {
+#pointStyleSelector {
   font-size: $font-size-regular;
 }
 
@@ -101,8 +101,11 @@ input[type="number"] {
   padding-top: 18px;
   font-size: 1.1em;
 }
-
-:host ::ng-deep mep-point-style-viewer > canvas {
+.point-styles-container {
+  display: flex;
+  align-items: center;
+}
+:host ::ng-deep #pointPreviewContainer > mep-point-style-viewer > canvas {
   border: 1px solid $col_gray_2;
   margin: 5px;
 }

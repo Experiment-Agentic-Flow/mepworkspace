@@ -135,7 +135,8 @@ export class SharedAnnotationStateService extends StateService {
                 layerId: layersEnabled ? layerId : 'default',
                 transparency: style.transparency,
                 pointText: style.pointText,
-                opacity: style.opacity
+                opacity: style.opacity,
+                symbolPointId: style.symbolPointId
               };
             }
         ));
@@ -154,13 +155,13 @@ export class SharedAnnotationStateService extends StateService {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
   }
-  
+
   public canDeleteLinkedAnnotations() {
     return true;
   }
 
-  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
-    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName);
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
+    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName,revisedDrawingMatrix);
   }
 
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
