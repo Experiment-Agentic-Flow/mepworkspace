@@ -27,7 +27,7 @@ export class CustomerFacade {
 
   loadAll() {
     this.store.dispatch(
-      CustomerActions.LoadCustomer({ features: this.config.features })
+      CustomerActions.LoadCustomer()
     );
   }
 
