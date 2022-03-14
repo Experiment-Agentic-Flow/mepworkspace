@@ -18,7 +18,6 @@
         [format]="isImperialMeasurement ? '#,##0.##': '#,##0.###'"
         [placeholder]="isWithLengthItems ? t('lengthPlaceholder') : ''"
         (onValueChanged)="onLengthValueChanged($event)"
-        (clearButtonClicked)="onLengthClearButtonClicked()"
         valueChangeEvent="keyup"
         mepClearButton
       >
@@ -48,7 +47,6 @@
         format="#,##0.##"
         [placeholder]="isWithCountItems ? t('countPlaceholder') : ''"
         (onValueChanged)="onCountValueChanged($event)"
-        (clearButtonClicked)="onCountClearButtonClicked()"
         valueChangeEvent="keyup"
         mepClearButton
       >

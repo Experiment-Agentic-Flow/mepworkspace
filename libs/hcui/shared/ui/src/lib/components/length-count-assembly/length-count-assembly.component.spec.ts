@@ -1,5 +1,5 @@
 import { SimpleChanges } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
@@ -179,6 +179,8 @@ describe('LengthCountAssemblyComponent', () => {
     it('should emit count edited and length edited events with user input value when the form is valid and values are not null', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
+      component.isWithCountItems = true;
+      component.isWithLengthItems = true;
       fixture.detectChanges();
 
       const countEditedSpy = spyOn(component.countEdited, 'emit');
@@ -188,6 +190,7 @@ describe('LengthCountAssemblyComponent', () => {
       component.lengthNumericRepresentation = 12;
       component.count.setValue(123);
       component.length.setValue(12);
+
       component.emitValue();
   
       expect(countEditedSpy).toHaveBeenCalledWith(123);
@@ -197,12 +200,12 @@ describe('LengthCountAssemblyComponent', () => {
     it('should emit length edited event with user input value when the form is valid, the count field is disabled and length value is not null', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
+      component.isWithLengthItems = true;
       fixture.detectChanges();
 
       const countEditedSpy = spyOn(component.countEdited, 'emit');
       const lengthEditedSpy = spyOn(component.lengthEdited, 'emit');
   
-      component.lengthCountForm.controls['count'].disable();
       component.lengthNumericRepresentation = 12;
       component.length.setValue(12);
       component.emitValue();
@@ -214,12 +217,12 @@ describe('LengthCountAssemblyComponent', () => {
     it('should emit count edited event with user input value when the form is valid, the length field is disabled and count value is not null', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
+      component.isWithCountItems = true;
       fixture.detectChanges();
 
       const countEditedSpy = spyOn(component.countEdited, 'emit');
       const lengthEditedSpy = spyOn(component.lengthEdited, 'emit');
   
-      component.lengthCountForm.controls['length'].disable();
       component.countNumericRepresentation = 12;
       component.count.setValue(12);
       component.emitValue();
@@ -228,34 +231,25 @@ describe('LengthCountAssemblyComponent', () => {
       expect(countEditedSpy).toHaveBeenCalledWith(12);
     });
   
-    it('should emit count edited and length edited events with 0 when the form is valid, and count and length values are null', () => {
+    it('should emit count edited and length edited events with 0 when form is invalid', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
+      component.isWithCountItems = true;
+      component.isWithLengthItems = true;
       fixture.detectChanges();
 
       const countEditedSpy = spyOn(component.countEdited, 'emit');
       const lengthEditedSpy = spyOn(component.lengthEdited, 'emit');
   
+      component.countNumericRepresentation = 99999999999999999999999.99;
+      component.lengthNumericRepresentation = 99999999999999999999999.99;
+      component.count.setValue(99999999999999999999999.99);
+      component.length.setValue(99999999999999999999999.99);
+      component.lengthCountForm.updateValueAndValidity();
       component.emitValue();
   
       expect(lengthEditedSpy).toHaveBeenCalledWith(0);
       expect(countEditedSpy).toHaveBeenCalledWith(0);
-    });
-  
-    it('should not emit count edited and length edited events when form is invalid', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const countEditedSpy = spyOn(component.countEdited, 'emit');
-      const lengthEditedSpy = spyOn(component.lengthEdited, 'emit');
-  
-      component.countNumericRepresentation = -9999999999999;
-      component.count.setValue(-9999999999999);
-      component.emitValue();
-  
-      expect(lengthEditedSpy).not.toHaveBeenCalled();
-      expect(countEditedSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -370,146 +364,6 @@ describe('LengthCountAssemblyComponent', () => {
       expect(emitValueSpy).not.toHaveBeenCalled();
     });
   });
-
-  it('should call clearCountInput() to reset takeoff and remove annotations', () => {
-    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const clearCountInputSpy = spyOn(component, 'clearCountInput');
-    component.onCountClearButtonClicked();
-    expect(clearCountInputSpy).toHaveBeenCalled();
-  });
-
-  it('should call clearLengthInput() to reset takeoff and remove annotations', () => {
-    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const clearLengthInputSpy = spyOn(component, 'clearLengthInput');
-    component.onLengthClearButtonClicked();
-    expect(clearLengthInputSpy).toHaveBeenCalled();
-  });
-  
-  describe('clearCountInput', () => {
-    it('should clear the form count input when clearCountInput is called', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.clearCountInput();
-  
-      expect(component.count.value).toEqual(null);
-    });
-  
-    it('should emit count edited event with value 0 when clearCountInput is called', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const countEditedSpy = spyOn(component.countEdited, 'emit');
-  
-      component.clearCountInput();
-  
-      expect(countEditedSpy).toHaveBeenCalledWith(0);
-    });
-  
-    it('should set countNumericRepresentation to undefined when clearCountInput is called', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.clearCountInput();
-  
-      expect(component.countNumericRepresentation).toEqual(undefined);
-    });
-  
-    it('should emit a count cleared event when clearCountInput is called', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.count.setValue(15);
-      const countClearedSpy = spyOn(component.countCleared, 'emit');
-  
-      component.clearCountInput();
-  
-      expect(countClearedSpy).toHaveBeenCalled();
-    });
-  
-    it('should not emit a count cleared event when clearCountInput is called with emitClearEvent = false', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      
-      component.count.setValue(undefined);
-      const countClearedSpy = spyOn(component.countCleared, 'emit');
-  
-      component.clearCountInput(false);
-  
-      expect(countClearedSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('clearLengthInput', () => {
-    it('should clear the form length input when clearLengthInput is called', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.clearLengthInput();
-  
-      expect(component.length.value).toEqual(null);
-    });
-  
-    it('should emit length edited event with value 0 when clearLengthInput is called', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const lengthEditedSpy = spyOn(component.lengthEdited, 'emit');
-  
-      component.clearLengthInput();
-  
-      expect(lengthEditedSpy).toHaveBeenCalledWith(0);
-    });
-  
-    it('should set lengthNumericRepresentation to undefined when clearLengthInput is called', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.clearLengthInput();
-  
-      expect(component.lengthNumericRepresentation).toEqual(undefined);
-    });
-  
-    it('should emit a length cleared event when clearLengthInput is called', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.length.setValue(15);
-      const lengthClearedSpy = spyOn(component.lengthCleared, 'emit');
-  
-      component.clearLengthInput();
-  
-      expect(lengthClearedSpy).toHaveBeenCalled();
-    });
-  
-    it('should not emit a length cleared event when clearLengthInput is called with emitClearEvent = false', () => {
-      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.length.setValue(undefined);
-      const lengthClearedSpy = spyOn(component.lengthCleared, 'emit');
-  
-      component.clearLengthInput(false);
-  
-      expect(lengthClearedSpy).not.toHaveBeenCalled();
-    });
-  });
   
   it('should return equalsZero error when control value is zero', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
@@ -546,7 +400,7 @@ describe('LengthCountAssemblyComponent', () => {
 
         component.ngOnChanges(newChanges);
 
-        expect(component.isWithCountItems ).toEqual(testData.expected);
+        expect(component.isWithCountItems).toEqual(testData.expected);
       });
     });
 

@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, SimpleChanges, EventEmitter, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -25,8 +25,6 @@ export class LengthCountAssemblyComponent implements OnInit {
 
   @Output() countEdited = new EventEmitter();
   @Output() lengthEdited = new EventEmitter();
-  @Output() countCleared = new EventEmitter();
-  @Output() lengthCleared = new EventEmitter();
 
   public get length() {
     return this.lengthCountForm?.get('length') || undefined;
@@ -57,7 +55,7 @@ export class LengthCountAssemblyComponent implements OnInit {
     }
 
     if (changes.assemblyType) {
-      this.updateVisibilityForLengthAndCounth(changes.assemblyType.currentValue);
+      this.updateVisibilityForLengthAndCount(changes.assemblyType.currentValue);
     }
   }
 
@@ -66,18 +64,16 @@ export class LengthCountAssemblyComponent implements OnInit {
   }
 
   emitValue() {
-    if (this.lengthCountForm.valid) {
-      if (this.count.disabled && this.length.value) {
-        this.lengthEdited.emit(this.lengthNumericRepresentation);
-      } else if (this.length.disabled && this.count.value) {
-        this.countEdited.emit(this.countNumericRepresentation);
-      } else if (this.count.value && this.length.value) {
-        this.countEdited.emit(this.countNumericRepresentation);
-        this.lengthEdited.emit(this.lengthNumericRepresentation);
-      } else {
-        this.countEdited.emit(0);
-        this.lengthEdited.emit(0);
-      }
+    if (this.lengthCountForm.invalid) {
+      this.countEdited.emit(0);
+      this.lengthEdited.emit(0);
+    } else if (this.count.disabled && this.length.value) {
+      this.lengthEdited.emit(this.lengthNumericRepresentation);
+    } else if (this.length.disabled && this.count.value) {
+      this.countEdited.emit(this.countNumericRepresentation);
+    } else if (this.count.value && this.length.value) {
+      this.countEdited.emit(this.countNumericRepresentation);
+      this.lengthEdited.emit(this.lengthNumericRepresentation);
     }
   }
 
@@ -97,37 +93,13 @@ export class LengthCountAssemblyComponent implements OnInit {
       this.length.setValue(undefined);
     }
     this.lengthNumericRepresentation = e.value;
-    
+
     if (e.event) {
       this.emitValue();
     }
   }
 
-  onCountClearButtonClicked() {
-    this.clearCountInput();
-  }
-
-  onLengthClearButtonClicked() {
-    this.clearLengthInput();
-  }
-
-  clearLengthInput(emitClearEvent = true) {
-    this.lengthEdited.emit(0);
-    if (emitClearEvent) {
-      this.lengthCleared.emit();
-    }
-    this.lengthNumericRepresentation = undefined;
-  }
-
-  clearCountInput(emitClearEvent = true) {
-    this.countEdited.emit(0);
-    if (emitClearEvent) {
-      this.countCleared.emit();
-    }
-    this.countNumericRepresentation = undefined;
-  }
-  
-  private updateVisibilityForLengthAndCounth(assemblyType) {
+  private updateVisibilityForLengthAndCount(assemblyType) {
     this.isWithCountItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Count;
     this.isWithLengthItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Length;
   }
