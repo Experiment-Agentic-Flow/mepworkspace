@@ -227,7 +227,10 @@ describe('PricingLaborComponent', () => {
     };
 
     fixture.detectChanges();
-    const data = { data: { price: 34.162, priceUnit: 2, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const data = {
+      data: { price: 34.162, priceUnit: 2, priceLaborUnit: 100, totalPrice: 3, quantity: 1 },
+      setValue: () => {},
+    };
     const setSpy = spyOn(data, 'setValue');
     component.onPriceUnitChanged(data, newPriceUnit);
 
@@ -261,7 +264,10 @@ describe('PricingLaborComponent', () => {
     const closeEditCellSpy = spyOn(component.pricingGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
-    const data = { data: { price: 34.162, priceUnit: 100, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const data = {
+      data: { price: 34.162, priceUnit: 100, priceLaborUnit: 100, totalPrice: 3, quantity: 1 },
+      setValue: () => {},
+    };
     const setSpy = spyOn(data, 'setValue');
     component.onPriceUnitChanged(data, newPriceUnit);
 
@@ -367,7 +373,10 @@ describe('PricingLaborComponent', () => {
     const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
-    const data = { data: { labor: 34.162, laborUnit: 21, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const data = {
+      data: { labor: 34.162, laborUnit: 21, priceLaborUnit: 100, totalPrice: 3, quantity: 1 },
+      setValue: () => {},
+    };
     const setSpy = spyOn(data, 'setValue');
 
     component.onLaborUnitChanged(data, newLaborUnit);
@@ -402,7 +411,10 @@ describe('PricingLaborComponent', () => {
     };
 
     fixture.detectChanges();
-    const data = { data: { labor: 34.162, laborUnit: 21,  priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const data = {
+      data: { labor: 34.162, laborUnit: 21, priceLaborUnit: 100, totalPrice: 3, quantity: 1 },
+      setValue: () => {},
+    };
     const setSpy = spyOn(data, 'setValue');
 
     component.onLaborUnitChanged(data, newLabor);
