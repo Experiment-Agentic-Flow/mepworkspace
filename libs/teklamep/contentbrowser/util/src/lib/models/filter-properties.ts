@@ -16,6 +16,11 @@ export interface FilterProperties {
   additionalFilters: AdditionalFilter[];
 }
 
+export enum FilterValueType {
+  Standard,
+  Range,
+}
+
 export class AdditionalFilter {
   constructor(
     name: string,
@@ -27,13 +32,13 @@ export class AdditionalFilter {
     this.name = name;
     this.stabiFilterProperty = stabiFilterProperty;
     this.propertyPath = propertyPath; //to delete if the component cache is not needed anymore
-    this.valuesType = valuesTypes ?? this.valuesType;
+    this.valuesType = valuesTypes ?? FilterValueType.Standard;
     this.value = value ?? stringEmpty;
   }
   readonly name: string;
   readonly propertyPath: PropertyPath;
   readonly stabiFilterProperty: string;
-  readonly valuesType: FilterValueType = FilterValueType.Standard;
+  readonly valuesType: FilterValueType;
   value: string | string[];
   hasValue(): boolean {
     return (
@@ -43,9 +48,4 @@ export class AdditionalFilter {
         (!Array.isArray(this.value) && !!this.value.trim()))
     );
   }
-}
-
-export enum FilterValueType {
-  Standard,
-  Range,
 }
