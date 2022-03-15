@@ -1,6 +1,7 @@
 import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -49,6 +50,7 @@ export const userSettingsRoutes: Route[] = [
     SharedStylesFeatureModule,
     SharedUiModule,
     ColorPickerModule,
+    SharedCanvasFrameworkFeatureModule,
   ],
   declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent, PerformanceSettingsComponent, KeyboardShortcutsManagementComponent],
   exports: [SettingsManagementComponent, RouterModule],

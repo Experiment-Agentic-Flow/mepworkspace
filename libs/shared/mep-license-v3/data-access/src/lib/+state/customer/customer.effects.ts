@@ -38,7 +38,7 @@ export class CustomerEffects {
     this.actions$.pipe(
       ofType(CustomerActions.LoadCustomer),
       concatMap((action) =>
-        this.licenseService.getCustomers(action.coreFeature, action.licenseType).pipe(
+        this.licenseService.getCustomers().pipe(
           map((customers) => {
             return CustomerActions.LoadCustomerSuccess({ customers });
           }),

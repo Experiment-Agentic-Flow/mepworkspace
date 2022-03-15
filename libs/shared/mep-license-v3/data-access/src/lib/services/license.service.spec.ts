@@ -13,6 +13,9 @@ describe('LicenseService', () => {
     get licenseURI() {
       return '';
     },
+    get features(){
+      return  [{coreFeature:'TEST-CORE-FEATURE', licenseType : LicenseType.EmsNamed}]
+    }
   };
 
   beforeEach(() => {
@@ -37,17 +40,29 @@ describe('LicenseService', () => {
     it('should get customers by giving core feature and license type', () => {
       const service: LicenseService = TestBed.inject(LicenseService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const coreFeature = 'TEST-CORE-FEATURE';
-      const licenseType = LicenseType.EmsNamed;
-      service.getCustomers(coreFeature, licenseType).subscribe();
-
+    
+      const feature = {coreFeature:'TEST-CORE-FEATURE', licenseType : LicenseType.EmsNamed}
+      service.getCustomerData(feature).subscribe();
+    
       const testRequest = httpTestingController.expectOne(
-        configStub.licenseURI + `/account?feature=${coreFeature}&licenseType=${licenseType}`
+        configStub.licenseURI + `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
       );
       expect(testRequest.request.method).toEqual('GET');
+    
       expect(testRequest.request.url).toEqual(
-        configStub.licenseURI + `/account?feature=${coreFeature}&licenseType=${licenseType}`
+        configStub.licenseURI + `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
       );
+    });
+    it('should return list of customers', () => {
+      const service: LicenseService = TestBed.inject(LicenseService);
+      const customers = [{ id: 123, name: 'test', accountId: 'test' }, { id: 124, name: 'test-1', accountId: 'test-1' }];
+
+      const spy = spyOn(service as any, 'getCustomerData').and.returnValue(of(customers));
+
+      spyOn(service as any, 'getCustomers').and.callThrough();
+      service.getCustomers().subscribe(data => {
+        expect(data.length).toEqual(2)
+      })
     });
   });
 
