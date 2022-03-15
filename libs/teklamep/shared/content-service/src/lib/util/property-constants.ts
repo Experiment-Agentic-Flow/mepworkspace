@@ -159,7 +159,7 @@ export class ComponentPropertyPathConstants {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.dischargeHead}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
-  static dischargeHeadAtNominalFlowRate: PropertyPath = {
+  static dischargeHeadAtNominalFlowRatePath: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.dischargeHeadAtNominalFlowRate}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };

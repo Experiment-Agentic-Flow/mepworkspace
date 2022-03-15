@@ -145,7 +145,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
         this.contentDataService.getProperty(value, ComponentPropertyPathConstants.dischargeHeadPath)
       );
       const dischargeHeadAtNominalFlowRate = Number(
-        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRate)
+        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath)
       );
 
       return isNaN(dischargeHead) ? dischargeHeadAtNominalFlowRate.toString() : dischargeHead.toString();
