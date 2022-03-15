@@ -3,10 +3,19 @@
     <button class="theme-button-secondary" (click)="cancel()">
       {{ t('cancel') }}
     </button>
-    <button class="theme-button-primary" *ngIf="!(nextTakeoff$ | async).isLinkToEstimatingStep" (click)="goToLinkToEstimatingStep()">
+    <button
+      class="theme-button-primary"
+      *ngIf="!(nextTakeoff$ | async).isLinkToEstimatingStep"
+      (click)="goToLinkToEstimatingStep()"
+    >
       {{ t('linkExistingTakeoffAnnotation') }}
     </button>
-    <button class="theme-button-primary" *ngIf="(nextTakeoff$ | async).isLinkToEstimatingStep" disabled="true">
+    <button
+      class="theme-button-primary"
+      *ngIf="(nextTakeoff$ | async).isLinkToEstimatingStep"
+      [disabled]="!(isUnlinkedTakeoffSelected$ | async)"
+      (click)="linkSelectedAnnotationGroup()"
+    >
       {{ t('linkToEstimating') }}
     </button>
   </div>

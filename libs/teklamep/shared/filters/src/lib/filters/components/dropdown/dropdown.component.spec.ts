@@ -9,6 +9,7 @@ import { DropdownComponent } from './dropdown.component';
 import { using } from 'jasmine-test-cases';
 import { FilterType } from '../../models/filter-type';
 import { keyCodes } from '../../util';
+import { BehaviorSubject } from 'rxjs';
 
 describe('DropdownComponent', () => {
   let component: DropdownComponent;
@@ -69,18 +70,23 @@ describe('DropdownComponent', () => {
       }
     });
 
-  it('ngOnInit', () => {
-    component.currentValue = 'test';
+  [
+    { currentValue: 'test', expectedValue: undefined },
+    { currentValue: ['test', 'test'], expectedValue: [] },
+  ].forEach((args) => {
+    it('ngOnInit', () => {
+      component.currentValue = args.currentValue;
+      component.resetFiltersSubject = new BehaviorSubject('');
 
-    spyOn(component.resetFiltersSubject, 'subscribe');
-    spyOn(component, 'initializeFilterData');
+      spyOn(component.resetFiltersSubject, 'subscribe').and.callThrough();
+      spyOn(component, 'initializeFilterData');
 
-    component.ngOnInit();
-    component.resetFiltersSubject.next();
+      component.ngOnInit();
 
-    expect(component.currentValue).toBeUndefined();
-    expect(component.resetFiltersSubject.subscribe).toHaveBeenCalledTimes(1);
-    expect(component.initializeFilterData).toHaveBeenCalledTimes(1);
+      expect(component.currentValue).toEqual(args.expectedValue);
+      expect(component.resetFiltersSubject.subscribe).toHaveBeenCalledTimes(1);
+      expect(component.initializeFilterData).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('assignDataSource not grouped', () => {
