@@ -287,7 +287,7 @@ describe('PolygonWorkspaceTool', () => {
 
     it('should cancel run if key is Escape', () => {
       polygonWorkspaceTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-      expect(polygonWorkspaceTool.cancelRun).toHaveBeenCalledWith();
+      expect(polygonWorkspaceTool.cancelRun).toHaveBeenCalledWith({ isExternal: false });
     });
 
     it('should end run if key is Enter', () => {
@@ -382,7 +382,7 @@ describe('PolygonWorkspaceTool', () => {
 
       const objectsToRemove = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
-      polygonWorkspaceTool.cancelRun();
+      polygonWorkspaceTool.cancelRun({});
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas.line1Text);
@@ -393,7 +393,7 @@ describe('PolygonWorkspaceTool', () => {
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
-        data: { external: false, groupId: 'newTestGuid' },
+        data: { isExternal: undefined, groupId: 'newTestGuid' },
       });
     });
   });

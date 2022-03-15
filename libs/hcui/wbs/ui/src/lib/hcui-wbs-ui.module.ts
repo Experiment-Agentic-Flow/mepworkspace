@@ -1,12 +1,12 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsSelectedTagsViewComponent } from './components/wbs-selected-tags-view/wbs-selected-tags-view.component';
-import { WbsChipComponent } from './components/wbs-chip/wbs-chip.component';
 import { TranslocoModule } from '@ngneat/transloco';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule],
-  declarations: [WbsSelectedTagsViewComponent, WbsChipComponent],
-  exports: [WbsSelectedTagsViewComponent, WbsChipComponent],
+  imports: [CommonModule, TranslocoModule, SharedUiModule],
+  declarations: [WbsSelectedTagsViewComponent],
+  exports: [WbsSelectedTagsViewComponent],
 })
 export class HcuiWbsUiModule {}

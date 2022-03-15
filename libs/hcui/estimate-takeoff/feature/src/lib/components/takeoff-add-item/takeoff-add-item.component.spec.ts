@@ -149,6 +149,8 @@ describe('TakeoffAddItemComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
+      priceUnit: 1,
+      laborUnit: 1
     };
     fixture.detectChanges();
 
@@ -175,6 +177,8 @@ describe('TakeoffAddItemComponent', () => {
       quantity: 1,
       priceLaborUnit: 2,
       priceLaborUnitDisplayValue: '2',
+      priceUnit: 2,
+      laborUnit: 2
     };
     fixture.detectChanges();
     //component.itemQuantity = mockItemQuantityComponent;
@@ -1287,8 +1291,6 @@ describe('TakeoffAddItemComponent', () => {
 
       const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
 
-      let quantityCleared = false;
-      component.quantityCleared.subscribe(() => (quantityCleared = true));
       componentReadyEventArgs.api.clearItemQuantity();
 
       expect(component.itemQuantity.resetForm).toHaveBeenCalled();
