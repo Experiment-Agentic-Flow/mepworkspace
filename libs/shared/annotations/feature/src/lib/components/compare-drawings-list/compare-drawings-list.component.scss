@@ -2,14 +2,6 @@
 @import "libs/ui-common/src/lib/styles/colors.scss";
 @import "trimbleThemes/hcui/theme.scss";
 
-:host p {
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 21px;
-    letter-spacing: 0.0015em;
-    color: #000000;
-    margin-top: -1rem;
-}
 
 #drawingCompareGridContainer {
     height: 240px;
