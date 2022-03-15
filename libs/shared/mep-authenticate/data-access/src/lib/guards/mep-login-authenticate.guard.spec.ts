@@ -69,6 +69,30 @@ describe('MepLoginAuthenticateGuard', () => {
       expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
       expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
     });
+    it('should not add identity provider if tpass url is undefined', () => {
+      const mepCredentialService = TestBed.inject(MepCredentialService);
+      guard.window = <any>{
+        location: {
+          _href: 'http://localhost/curentUrl/?automation=true',
+          get href() {
+            return this._href;
+          },
+          set href(value: string) {
+            this._href = value;
+          },
+        },
+      };
+      mepCredentialService.tpaasUrl = undefined;
+      mepCredentialService.redirectUrl = 'redirectUrl/';
+      mepCredentialService.clientIdQ = 'clientIdQ/';
+      mepCredentialService.consumerKey = 'consumerKey';
+      mepCredentialService.productId = 'productId';
+      guard.canActivate(<any>{ queryParams: {} });
+
+      expect(guard.window.location.href).toEqual('undefinedredirectUrl/clientIdQ/consumerKey');
+      expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
+      expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
+    });
     it('should go to the tpass login if code undefined', () => {
       const mepCredentialService = TestBed.inject(MepCredentialService);
       mepCredentialService.tpaasUrl = 'tpaasUrl/';
