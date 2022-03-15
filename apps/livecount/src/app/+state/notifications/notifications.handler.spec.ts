@@ -586,8 +586,8 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(canvasManager.clearAnnotationTakeoffId).toHaveBeenCalledWith('takeoffId', 'groupId');
         expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
       });
 
       ['next_takeoffId', null].forEach((takeoffId) => {
