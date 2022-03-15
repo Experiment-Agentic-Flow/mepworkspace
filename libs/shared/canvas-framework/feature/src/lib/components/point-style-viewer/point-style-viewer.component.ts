@@ -11,12 +11,16 @@ import { Guid } from 'guid-typescript';
 })
 export class PointStyleViewerComponent implements OnInit, OnChanges {
   @Input() circleStyle: string;
+  @Input() symbolPointId: string;
   @Input() fill: string;
   @Input() strokeColor: string;
   @Input() vertexStroke: string;
   @Input() strokeWidth: number;
   @Input() radius: number;
   @Input() linePattern: {name: string; strokeDashArray: number[]};
+  @Input() height = 50;
+  @Input() width = 50;
+
   canvas: StaticCanvas;
   canvasId = `point-style-viewer-${Guid.create()}`;
 
@@ -24,8 +28,8 @@ export class PointStyleViewerComponent implements OnInit, OnChanges {
 
   get circleOptions() {
   return  {
-    left: 25,
-    top: 25,
+    left: this.width / 2,
+    top: this.height / 2,
     stroke: this.strokeColor,
     baseStroke: this.strokeColor,
     strokeWidth: this.strokeWidth,
@@ -35,7 +39,8 @@ export class PointStyleViewerComponent implements OnInit, OnChanges {
     fill: this.fill,
     baseFill: this.fill,
     linePattern: this.linePattern,
-    circleStyle: this.circleStyle
+    circleStyle: this.circleStyle,
+    symbolPointId: this.symbolPointId,
   } as ICircleOptions;
 }
 

@@ -141,10 +141,6 @@
       "upToDate": "Les prix sont mis à jour.",
       "updateFailed": "La mise à jour des prix a échoué."
     },
-    "distributorPricing": {
-      "updatingPricingHeader": "Mise à jour des prix",
-      "updatingPricingMessage": "Mise à jour du fournisseur et du prix de l'article à partir de votre sélection"
-    },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
       "quoteName": "Le nom du devis",
@@ -1166,7 +1162,9 @@
       "confirmButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Error with item deletion"
-    }
+    },
+    "priceUnit": "Unité de prix",
+    "laborUnit": "Unité de travail"
   },
   "address": {
     "address": "Adresse",
@@ -1554,6 +1552,8 @@
     "quantityZeroValidationMessage": "La quantité ne peut pas être 0"
   },
   "pricingLabor": {
+    "priceUnit": "Prix à l'unité",
+    "laborUnit": "Unité de travail",
     "pricingAndLabor": "Prix et Main-d'œuvre",
     "price": "Prix",
     "priceLaborUnit": "Unité Main d'œuvre / Prix",
