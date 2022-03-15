@@ -83,7 +83,7 @@ export class NotificationsHandler {
           groupId = message.actionParams.measurementId;
 
         this.canvasManager.cancelRun(!Boolean(this.activeCanvasService.nextTakeoff?.takeoffId));
-        this.canvasManager.clearAnnotationTakeoffId(takeoffId, groupId);
+        this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
       default: {

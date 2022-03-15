@@ -1005,29 +1005,6 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  clearAnnotationTakeoffId(takeoffId: string, groupId: string) {
-    const objects = Selector.getObjectsByTakeoffId(takeoffId);
-
-    const objectsToSave = [];
-
-    objects.forEach(annotation => {
-      if(!groupId || groupId.toLowerCase() === annotation.groupId.toLowerCase()){
-        const cloneAnnotation = _.clone(annotation);
-        cloneAnnotation.set({
-          takeoffId: null,
-          locked: false,
-        });
-
-        objectsToSave.push(cloneAnnotation);
-      }
-    })
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects([...objectsToSave], { isNew: false, unCount: false, notify: true });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
-  }
-
   updateAnnotationCountedByGroupId(groupId: string, isCounted: boolean) {
     var objectsToSave = [];
 

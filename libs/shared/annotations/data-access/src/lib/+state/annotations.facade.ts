@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationGroupSaveObject, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer } from "@hcworkspace/shared/annotations/util";
 import { Store } from "@ngrx/store";
 import { Guid } from "guid-typescript";
@@ -236,5 +236,9 @@ export class AnnotationsFacade {
 
   cloneAndUnlinkAnnotations(originalDrawingId: string, revisedDrawingId: string) {
     this.store.dispatch(AnnotationActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId));
+  }
+
+  unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
+    this.store.dispatch(AnnotationActions.unlinkTakeoffs({ unlinkTakeoffIds }));
   }
 }
