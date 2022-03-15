@@ -17,6 +17,7 @@
         formControlName="length"
         [format]="isImperialMeasurement ? '#,##0.##': '#,##0.###'"
         [placeholder]="isWithLengthItems ? t('lengthPlaceholder') : ''"
+        (onValueChanged)="onLengthValueChanged($event)"
         valueChangeEvent="keyup"
         mepClearButton
         (onValueChanged)="onLengthValueChanged($event)"
@@ -46,6 +47,7 @@
         formControlName="count"
         format="#,##0.##"
         [placeholder]="isWithCountItems ? t('countPlaceholder') : ''"
+        (onValueChanged)="onCountValueChanged($event)"
         valueChangeEvent="keyup"
         mepClearButton
         (onValueChanged)="onCountValueChanged($event)"
