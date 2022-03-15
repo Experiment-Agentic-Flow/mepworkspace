@@ -2,9 +2,9 @@ import { createAction, props } from '@ngrx/store';
 
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
-export const loadLicense = createAction('[License] Load License', props<{ customerId: string }>());
+export const loadLicense = createAction('[License] Load License', props<{ customerId: string, licenseType: LicenseType }>());
 export const licenseSelected = createAction('[License] License Selected', props<{ licenseId: string }>());
 export const loadLicenseSuccess = createAction('[License] Load License Success', props<{ license: TrimbleLicense }>());
 export const loadLicenseFailure = createAction('[License] Load License Failure', props<{ error: any }>());
