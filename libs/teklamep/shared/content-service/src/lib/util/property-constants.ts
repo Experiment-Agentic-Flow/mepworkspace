@@ -63,6 +63,7 @@ export class PropertyConstants {
   static maximumMediumTemperature = 'maximumMediumTemperature';
   static connectionType1 = 'connectionType1';
   static maximumPressureDifference = 'maximumPressureDifference';
+  static maximumDifferentialPressureAt20C = 'maximumDifferentialPressureAt20C';
   static controlType = 'controlType';
   static portToPortLength = 'portToPortLength';
   static temperatureRange = 'temperatureRange';
@@ -253,6 +254,10 @@ export class ComponentPropertyPathConstants {
   };
   static maximumPressureDifferencePath: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumPressureDifference}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static maximumDifferentialPressureAt20CPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumDifferentialPressureAt20C}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
   static controlTypePath: PropertyPath = {

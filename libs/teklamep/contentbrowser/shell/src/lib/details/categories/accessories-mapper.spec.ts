@@ -6,7 +6,7 @@ import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworks
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
-import { SeparatorMapper } from './separator-filter-mapper';
+import { AccessoriesMapper } from './accessories-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('RadiatorMapper', () => {
@@ -18,7 +18,7 @@ describe('RadiatorMapper', () => {
     { select: () => {} } as any
   );
   let manager: FilterManager;
-  let mapper: SeparatorMapper;
+  let mapper: AccessoriesMapper;
 
   const mockedFilterProperties: FilterProperties = {
     manufacturers: ['mockedManufacturer'],
@@ -43,7 +43,7 @@ describe('RadiatorMapper', () => {
 
   beforeEach(() => {
     manager = new FilterManager(dataSource, dataService, mockedFilterProperties, contentBrowserFacade);
-    mapper = new SeparatorMapper(manager);
+    mapper = new AccessoriesMapper(manager);
   });
 
   it('getListMap', () => {

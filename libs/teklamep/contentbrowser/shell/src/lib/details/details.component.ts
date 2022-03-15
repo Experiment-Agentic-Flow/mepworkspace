@@ -29,7 +29,7 @@ import { RadiatorMapper } from './categories/radiator-mapper';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ExpansionTankMapper } from './categories/expansion-tank-mapper';
 import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
-import { SeparatorMapper } from './categories/separator-filter-mapper';
+import { AccessoriesMapper } from './categories/accessories-mapper';
 import { AirCurtainMapper } from './categories/air-curtain-mapper';
 import { ManifoldMapper } from './categories/manifold-mapper';
 @Component({
@@ -165,7 +165,7 @@ export class DetailsComponent implements OnInit {
       case productType.includes('FILTER - DRIER'):
       case productType.includes('FLOW METER'):
       case productType.includes('METER IN PIPE'): {
-        return new SeparatorMapper(this.filterManager);
+        return new AccessoriesMapper(this.filterManager);
       }
       case productType.includes('MANIFOLD'): {
         return new ManifoldMapper(this.filterManager);

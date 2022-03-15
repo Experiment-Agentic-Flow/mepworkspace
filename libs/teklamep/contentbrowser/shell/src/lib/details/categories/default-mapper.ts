@@ -64,7 +64,6 @@ export class DefaultMapper implements ICategoryMapper {
       DetailProperties.articleNumber,
       DetailProperties.type,
       DetailProperties.gtin
-
     ];
     return listMap;
   }
