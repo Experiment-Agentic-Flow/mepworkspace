@@ -36,10 +36,10 @@ namespace liveCount_e2e.Helper
       JobsPage jobsPage = new JobsPage(_webDriverManager);
       DeleteJobPopUpPage deleteJobPopUpPage = new DeleteJobPopUpPage(_webDriverManager);
 
-      var jobsTable = jobsPage.IsJobsTableDisplayed();
       var count = jobsPage.CountOfAllJobsDisplayed();
+      var jobsTable = jobsPage.IsFirstJobDisplayed();
+     
 
-      Thread.Sleep(5000);
       if (jobsTable == true)
       {
         for (var i = 0; i < count; i++)
