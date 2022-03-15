@@ -100,7 +100,15 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
         value,
         ComponentPropertyPathConstants.maximumPressureDifferencePath
       );
-      return maximumDifferentialPressure !== this.noPropValue ? `${maximumDifferentialPressure} bar` : this.unknown;
+      return maximumDifferentialPressure !== this.noPropValue ? util.displayDifferentialPressureUnit(maximumDifferentialPressure) : this.unknown;
+    }
+
+    if (path.includes(PropertyConstants.maximumDifferentialPressureAt20C)) {
+      const maximumDifferentialPressure = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath
+      );
+      return maximumDifferentialPressure !== this.noPropValue ? util.displayDifferentialPressureUnit(maximumDifferentialPressure) : this.unknown;
     }
 
     if (path.includes(PropertyConstants.lengthAndHeight)) {
