@@ -83,23 +83,20 @@ describe('CustomerFacade', () => {
     facade = new CustomerFacade(store, configStub);
     facade.loadAll();
 
-    const expectedLicenseProperties = {
-      coreFeature: configStub.coreFeature,
-      licenseType: configStub.licenseType,
-    };
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(CustomerActions.LoadCustomer(expectedLicenseProperties));
+    expect(action).toEqual(CustomerActions.LoadCustomer());
   });
 
   it('selectCustomer() should dispatch a loadLicense action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const customerId = 'CUSTOMER_ID_1';
+    const licenseType = 1;
 
     facade = new CustomerFacade(store, configStub);
-    facade.selectCustomer(customerId);
+    facade.selectCustomer(customerId, licenseType);
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(LicenseActions.loadLicense({ customerId }));
+    expect(action).toEqual(LicenseActions.loadLicense({ customerId ,licenseType}));
   });
 });

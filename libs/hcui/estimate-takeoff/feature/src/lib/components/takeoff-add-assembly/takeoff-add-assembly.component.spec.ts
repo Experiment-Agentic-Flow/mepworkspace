@@ -1,6 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
@@ -10,7 +10,7 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
@@ -19,6 +19,22 @@ import { AssemblyLengthCountDetailsComponent } from '@hcworkspace/hcui/takeoff/u
 import { By } from '@angular/platform-browser';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
+import { Component, forwardRef } from '@angular/core';
+
+@Component({
+  selector: 'mep-length-count-assembly',
+  template: ``,
+  providers: [{ provide: LengthCountAssemblyComponent, useExisting: forwardRef(() => MockLengthCountComponent) }],
+})
+export class MockLengthCountComponent extends MockComponent(LengthCountAssemblyComponent) {
+  get lengthCountForm() {
+    return <any>{
+      get() {
+        return { valueChanges: EMPTY };
+      },
+    };
+  }
+}
 
 describe('TakeoffAddAssemblyComponent', () => {
   let component: TakeoffAddAssemblyComponent;
@@ -59,7 +75,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
         MockComponent(ManageExtendedWbsComponent),
         MockComponent(WbsExtendedSelectionComponent),
-        MockComponent(LengthCountAssemblyComponent),
+        MockLengthCountComponent,
         MockComponent(AssemblyLengthCountDetailsComponent),
         MockComponent(PriceAndLaborComponent),
         MockComponent(TakeoffAssemblyItemSearchComponent),
@@ -407,4 +423,165 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(asemblyItemSearchElement).toBeNull();
     });
   });
+
+  describe('cancel and commit buttons', () => {
+    it('should close the slider when the form is canceled', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      component.onCancelButtonClicked();
+  
+      expect(component.isOpen).toBeFalsy();
+    });
+
+    it('should update the item count value when changed', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const countControlStub = new FormControl('count', []);
+      countControlStub.setValue = jasmine.createSpy('setValue');
+      spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
+  
+      fixture.detectChanges();
+      component.onCountEdited(3);
+  
+      expect(countControlStub.setValue).toHaveBeenCalledWith(3);
+    });
+
+    it('should update the item length value when changed', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const lengthControlStub = new FormControl('length', []);
+      lengthControlStub.setValue = jasmine.createSpy('setValue');
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
+  
+      fixture.detectChanges();
+      component.onLengthEdited(3);
+  
+      expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
+    });
+
+    it('commit button should be disabled if form is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setErrors({ required: true });
+
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement;
+
+      expect(submitButton.disabled).toBeTruthy();
+    });
+
+    it('commit button should be disabled when the count and length values are empty by default', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+
+      const valueSubject = new Subject();
+      spyOnProperty(component, 'countControl').and.returnValue({
+        invalid: false,
+        valueChanges: valueSubject.asObservable(), // inital value on load.
+      });
+      spyOnProperty(component, 'lengthControl').and.returnValue({
+        invalid: false,
+        valueChanges: valueSubject.asObservable(), // inital value on load.
+      });
+      fixture.detectChanges();
+
+      valueSubject.next(undefined);
+      fixture.detectChanges();
+
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
+
+      expect(submitButton.disabled).toBeTruthy();
+    });
+
+    it('commit button should be disabled when the count value is cleared', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: true,
+        valueChanges: valueSubject,
+      };
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      fixture.detectChanges();
+
+      countControl.invalid = true;
+      countControl.value = null; // value when cleared
+      countControl.valueChanges.next(null);
+      fixture.detectChanges();
+
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
+
+      expect(submitButton.disabled).toBeTruthy();
+    });
+
+    it('commit button should be disabled when the length value is cleared', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const valueSubject = new Subject();
+      const lengthControl = {
+        value: 2,
+        invalid: true,
+        valueChanges: valueSubject,
+      };
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      fixture.detectChanges();
+
+      lengthControl.invalid = true;
+      lengthControl.value = null; // value when cleared
+      lengthControl.valueChanges.next(null);
+      fixture.detectChanges();
+
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
+
+      expect(submitButton.disabled).toBeTruthy();
+    });
+
+    it('commit button should be enabled when the count and length values has been entered', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      
+      fixture.detectChanges();
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+      countControl.valueChanges.next(2);
+      lengthControl.valueChanges.next(2);
+
+      fixture.detectChanges();
+
+      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
+
+      expect(submitButton.disabled).toBeFalsy();
+    });
+  });
+
+  it('onAssemblyItemChanged should call updateAssemblyItem from estimateTakeoffFacade', () => {
+    const assemblyItem: EstimateLineItem = <any>{};
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const updateAssemblyItemSpy = spyOn(estimateTakeoffFacade, 'updateAssemblyItem');
+
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onAssemblyItemChanged(assemblyItem);
+
+    expect(updateAssemblyItemSpy).toHaveBeenCalledTimes(1);
+    expect(updateAssemblyItemSpy).toHaveBeenCalledWith(assemblyItem);
+  })
 });
