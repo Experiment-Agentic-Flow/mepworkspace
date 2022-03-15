@@ -8,9 +8,9 @@
       *ngIf="!cell.data.isConverting"
       class="thumbnail-path"
       [src]="cell.data.thumbnailPath"
-      [ngStyle]="{ transform: 'rotate(' + cell.data.rotation + 'deg)' }"
-      [ngClass]="cell.data.rotation % 180 == 0 ? 'img-fluid' : 'h-100'"
-    />
+      [ngStyle]="getTransformationStyle(cell.data)"
+      [ngClass]="[cell.data.rotation % 180 == 0 ? 'img-fluid' : 'h-100', cell.data.transformMatrix ? 'transform-matrix-applied' : '' ]"
+      />
     <i *ngIf="!cell.data.isConverting" class="ticons ticons-launch thumbnail-expand"></i>
   </div>
 </div>
