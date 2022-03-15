@@ -22,7 +22,7 @@ export class MepLoginAuthenticateGuard implements CanActivate {
     const isAutomation = new URL(this.window.location.href).searchParams.get('automation');
     const { code, accesstoken: accessToken } = route.queryParams;
 
-    const tpaasUrl = isAutomation === 'true'?
+    const tpaasUrl = isAutomation ?
       this.mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
     : this.mepCredentialService.tpaasUrl;
 
