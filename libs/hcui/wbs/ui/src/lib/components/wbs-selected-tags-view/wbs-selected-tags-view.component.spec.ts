@@ -1,9 +1,9 @@
-import { WbsChipComponent } from './../wbs-chip/wbs-chip.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { WbsSelectedTagsViewComponent } from './wbs-selected-tags-view.component';
 import { MockComponent } from 'ng-mocks';
+import { ChipComponent } from '@hcworkspace/shared/ui';
 
 describe('WbsSelectedTagsViewComponent', () => {
   let component: WbsSelectedTagsViewComponent;
@@ -11,7 +11,7 @@ describe('WbsSelectedTagsViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [WbsSelectedTagsViewComponent, MockComponent(WbsChipComponent)],
+      declarations: [WbsSelectedTagsViewComponent, MockComponent(ChipComponent)],
     }).compileComponents();
   });
 
@@ -46,19 +46,19 @@ describe('WbsSelectedTagsViewComponent', () => {
       fixture.detectChanges();
 
       spyOn(component.itemRemoved, 'emit');
-      const wbsChipComponent = fixture.debugElement
-        .query(By.directive(WbsChipComponent))
-        .injector.get(WbsChipComponent);
+      const chipComponent = fixture.debugElement
+        .query(By.directive(ChipComponent))
+        .injector.get(ChipComponent);
       const removedTag = items[0];
 
-      wbsChipComponent.chipRemoved.emit(removedTag);
+      chipComponent.clearButtonClicked.emit(removedTag.id);
       fixture.detectChanges();
 
       expect(component.itemRemoved.emit).toHaveBeenCalledTimes(1);
-      expect(component.itemRemoved.emit).toHaveBeenCalledWith(removedTag);
+      expect(component.itemRemoved.emit).toHaveBeenCalledWith(removedTag.id);
     });
 
-    it('should set the [selectedItem]', () => {
+    it('should set the inputs', () => {
       const items = [
         <WbsNodeExtended>{
           treeName: 'Phase',
@@ -70,11 +70,13 @@ describe('WbsSelectedTagsViewComponent', () => {
 
       component.items = items;
       fixture.detectChanges();
-      const wbsChipComponent = fixture.debugElement
-        .query(By.directive(WbsChipComponent))
-        .injector.get(WbsChipComponent);
+      const chipComponent = fixture.debugElement
+        .query(By.directive(ChipComponent))
+        .injector.get(ChipComponent);
 
-      expect(wbsChipComponent.selectedItem).toEqual(items[0]);
+      expect(chipComponent.id).toEqual(items[0].id);
+      expect(chipComponent.text).toEqual(items[0].nodeName);
+      expect(chipComponent.color).toEqual(items[0].color);
     });
   });
 });
