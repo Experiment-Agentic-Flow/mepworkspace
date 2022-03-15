@@ -16,11 +16,16 @@ export const getSelectedSymbolPointIdsStatus = createSelector(getSymbolPointsSta
 export const updatedSymbolPointIds  = createSelector(getSymbolPointsState, (state) => state.selectedSymbolPointIds);
 export const updatedSymbolPointIdsStatus = createSelector(getSymbolPointsState, (state) => state.loadedupdatedSymbolPointIds)
 
+export const getSelectedSymbolPoints = createSelector(getSymbolPointsState, getSelectedSymbolPointIds, (state, selectedIds) =>{
+  return state.symbolPoints.filter(point => selectedIds.includes(point.id));
+});
+
 export const symbolPointsQuery = {
   getSymbolPoints,
   getSymbolPointsLoaded,
   getSelectedSymbolPointIds,
   getSelectedSymbolPointIdsStatus,
   updatedSymbolPointIds,
-  updatedSymbolPointIdsStatus
+  updatedSymbolPointIdsStatus,
+  getSelectedSymbolPoints,
 }

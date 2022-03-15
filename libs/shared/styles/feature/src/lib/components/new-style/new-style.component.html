@@ -1,12 +1,13 @@
+<!--suppress ALL -->
 <form [formGroup]="createStyleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
-    <dx-scroll-view height="480px">
+
       <div class="custom-style-content">
         <div class="row">
           <div class="form-group col">
             <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
             <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name"
-              [mepUniqueItemName]="createStyleForm.get('name').value"  [sourceListToCompare]="styles$" trim="blur">
+              [mepUniqueItemName]="createStyleForm?.get('name').value"  [sourceListToCompare]="styles$" trim="blur">
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
               {{t('nameRequired')}}
             </label>
@@ -19,14 +20,54 @@
         <div class="row">
           <div class="form-group col-md-6 point-styles">
             <label class="theme-input-label theme-input-required-asterisk">{{t('pointStyle')}}</label>
-            <ng-select [items]="pointStyles" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="pointStyle"
-              [clearable]="false" placeholder="{{t('selectPointStyle')}}" [searchable]="false" bindValue="name" bindLabel="label">
-              <ng-template ng-option-tmp let-item="item" >
-                <i class="{{item.iconClass}}"
-                  [ngClass]="item.iconClass === 'ticons ticons-draw_triangle' ? 'triangle-font' : 'fa-icons-font'"></i>
-                <span> {{item.label}} </span>
+
+            <ng-select id="pointStyleSelector"
+              [items]="allPointStyles"
+              [addTag]="true"
+              [selectOnTab]="true"
+              formControlName="pointStyle"
+              [clearable]="false"
+              placeholder="{{t('selectPointStyle')}}"
+              [searchable]="false"
+            >
+              <ng-template ng-label-tmp let-item="item">
+                <div class="point-styles-container">
+                  <mep-point-style-viewer
+                      *ngIf="item"
+                      [circleStyle]="item.pointStyle"
+                      [symbolPointId]="item.symbolPointId"
+                      [fill]="'#000'"
+                      [strokeColor]="'#000'"
+                      [vertexStroke]="'#000'"
+                      [strokeWidth]="3"
+                      [radius]="7"
+                      [linePattern]="linePattern"
+                      [height]="25"
+                      [width]="25"
+                  ></mep-point-style-viewer>
+                  <span> {{item.label}} </span>
+                </div>
               </ng-template>
+              <ng-template ng-option-tmp let-item="item">
+                 <div class="point-styles-container">
+                   <mep-point-style-viewer
+                       [circleStyle]="item.pointStyle"
+                       [symbolPointId]="item.symbolPointId"
+                       [fill]="'#000'"
+                       [strokeColor]="'#000'"
+                       [vertexStroke]="'#000'"
+                       [strokeWidth]="3"
+                       [radius]="7"
+                       [linePattern]="linePattern"
+                       [height]="25"
+                       [width]="25"
+                   ></mep-point-style-viewer>
+                   <span> {{item.label}} </span>
+                 </div>
+              </ng-template>
+
             </ng-select>
+
             <label class="theme-input-error-message"
               *ngIf="this.submitted && this.formControls.pointStyle.errors?.required">
               {{t('pointStyleRequired')}}
@@ -34,7 +75,7 @@
           </div>
           <div class="form-group col-md-6">
             <label class="theme-input-label theme-input-required-asterisk">{{t('linePattern')}}</label>
-            <ng-select [items]="linePatterns" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="linePattern"
+            <ng-select [items]="linePatterns" [addTag]="true" [selectOnTab]="true" formControlName="linePattern"
               [clearable]="false" placeholder="{{t('selectLinePattern')}}" [searchable]="false" bindValue="name" bindLabel="label">
             </ng-select>
             <label class="theme-input-error-message"
@@ -128,6 +169,7 @@
           <span id="pointPreviewText">{{t('pointPreviewText')}}</span>
           <mep-point-style-viewer
               [circleStyle]="circleStyle"
+              [symbolPointId]="symbolPointId"
               [fill]="fill"
               [strokeColor]="vertexStroke"
               [vertexStroke]="vertexStroke"
@@ -137,7 +179,7 @@
           ></mep-point-style-viewer>
         </div>
       </div>
-    </dx-scroll-view>
+
     <div class="buttons-section">
       <button class="btn btn-secondary" (click)="onClose()">
         {{t('cancel')}}
