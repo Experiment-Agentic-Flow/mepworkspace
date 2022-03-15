@@ -70,6 +70,10 @@ describe('SummaryFeatureStateService', () => {
       saveContact() {},
     };
 
+    const customerFacadeStub = <any>{
+      sku$: EMPTY,
+    };
+
     const store: Store<any> = <any>{
       select: () => {},
     };
@@ -100,6 +104,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: Store, useFactory: () => store },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       ],
     });
   });
@@ -504,6 +509,28 @@ describe('SummaryFeatureStateService', () => {
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isSplitPriceLabourUnitEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('should set "isTrialCustomer$" to false when the selected customer sku is not trial', () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.sku$ = of('SUB-TRUEST-12M');
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isTrialCustomer$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toBeFalsy();
+  });
+
+  it('should set "isTrialCustomer$" to true when the selected customer sku is trial', () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.sku$ = of('SOF-TRUEST-TRIAL');
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isTrialCustomer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTruthy();
   });
