@@ -34,6 +34,8 @@ export interface EstimateLineItem {
   origin: Origin;
   priceLaborUnit: number;
   priceLaborUnitDisplayValue: string;
+  priceQuantity: number;
+  laborQuantity: number;
   priceTotal: number;
   quantity: number;
   sizeString: string; // used for size property from a Content Source

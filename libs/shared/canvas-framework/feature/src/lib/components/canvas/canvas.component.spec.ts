@@ -167,7 +167,7 @@ describe('CanvasComponent', () => {
       keybindings: {},
       subJobId: ''
     };
-
+    component.runValid = true;
     component.activeAnnotations = {};
     component.masterContainerElement = {};
 
@@ -201,6 +201,13 @@ describe('CanvasComponent', () => {
     expect(options.polarCountEnabled).toEqual(false);
   });
 
+  it('should initialize the canvas with  default runValid', () => {
+    expect(canvasManager.init).toHaveBeenCalled();
+
+    const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0];
+
+    expect(options.runValid).toEqual(true);
+  });
 
   describe('ngOnChanges()', () => {
     it('should handle canvas command changes', () => {
