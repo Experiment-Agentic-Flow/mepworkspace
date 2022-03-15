@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       <div *ngIf="cell.value">
         <mep-point-style-viewer
           [circleStyle]="cell.data['pointStyle']"
+          [symbolPointId]="cell.data['symbolPointId']"
           [radius]="cell.data['pointSize']"
           [strokeWidth]="cell.data['strokeWidth']"
           [strokeColor]="cell.data['pointColor']"

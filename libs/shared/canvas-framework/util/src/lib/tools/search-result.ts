@@ -139,11 +139,11 @@ export default class SearchResultsTool {
       }
     });
 
-    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.cancelRun, function (external: any) {
+    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.cancelRun, function (args: { isExternal?: boolean }) {
       if (isSearchResult()) {
-        cancelRun(external);
+        cancelRun(args.isExternal);
       }
-    });
+    } as any);
 
     function endRun() {
       runStarted = false;
@@ -173,7 +173,7 @@ export default class SearchResultsTool {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
-        data: { external: external },
+        data: { isExternal: external },
       });
     }
 

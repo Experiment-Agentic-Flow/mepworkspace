@@ -253,27 +253,33 @@ export class DetailsComponent implements OnInit {
   }
 
   updateFilters(event: { selection: any | any[]; filter: CbDropdownFilter | CbSliderFilter }) {
-    const selection = !event.selection
-      ? undefined
-      : Array.isArray(event.selection)
-      ? event.selection.map((item) => item.originalName)
-      : event.selection.originalName;
     const filter = event.filter;
-
     if (!filter) {
       return;
     }
 
-    const updated = this.filterManager.tryUpdateMainFilters(this.filterProperties, filter.propertyPath.path, selection);
+    const selectedValue = !event.selection
+      ? undefined
+      : Array.isArray(event.selection)
+      ? filter instanceof CbSliderFilter
+        ? event.selection
+        : event.selection.map((item) => item.originalName)
+      : event.selection.originalName;
+
+    const updated = this.filterManager.tryUpdateMainFilters(
+      this.filterProperties,
+      filter.propertyPath.path,
+      selectedValue
+    );
 
     if (!updated) {
       this.filterProperties.additionalFilters.find(
         (additionalFilter) => additionalFilter.propertyPath.path === filter.propertyPath.path
-      ).value = selection;
+      ).value = selectedValue;
     }
 
     if (ContentDataService.components.haveloaded) {
-      this.filterManager.updateAvailableFilterData(selection, filter);
+      this.filterManager.updateAvailableFilterData(selectedValue, filter);
     }
     this.contentBrowserFacade.updateFilters(this.filterProperties);
   }

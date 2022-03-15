@@ -147,7 +147,7 @@ describe('DistributorsGridComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
       mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('Submitted distributors cannot be removed');
@@ -161,7 +161,7 @@ describe('DistributorsGridComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Approved }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Approved }] });
       mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('Remove Distributor');
@@ -188,7 +188,7 @@ describe('DistributorsGridComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
       mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
 
       expect(emit).toBeTruthy();
@@ -202,7 +202,7 @@ describe('DistributorsGridComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Approved }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Approved }] });
       mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toBeFalsy();
@@ -216,7 +216,7 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({
+      mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ distributorId: '1', relationshipId: '123', status: DistributorStatus.Approved }],
       });
 
@@ -243,7 +243,7 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({
+      mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 
@@ -273,7 +273,7 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({
+      mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 
@@ -297,7 +297,7 @@ describe('DistributorsGridComponent', () => {
       };
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({
+      mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 
@@ -316,7 +316,7 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({
+      mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 
@@ -346,7 +346,7 @@ describe('DistributorsGridComponent', () => {
       };
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({
+      mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 
@@ -371,7 +371,7 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({
+      mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 

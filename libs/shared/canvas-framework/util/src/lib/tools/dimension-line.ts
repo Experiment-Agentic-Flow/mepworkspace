@@ -43,7 +43,12 @@ export default class DimensionLineTool extends AnnotationTool {
     }
 
     if (this.runStarted) {
-      this.dataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
+      this.dataSerializer.saveObjects(this.objectsToSave, {
+        isNew: true,
+        unCount: false,
+        notify: false,
+        context: null,
+      });
 
       this.resetToolState();
       this.canvas.requestRenderAll();
@@ -135,13 +140,11 @@ export default class DimensionLineTool extends AnnotationTool {
 
   onKeyDown(e) {
     if (e.which === Constants.KEY_CODES.Escape) {
-      this.cancelRun();
+      this.cancelRun({});
     }
   }
 
-  cancelRun(external = false) {
-    external = external === true;
-
+  cancelRun(args: { isExternal?: boolean }) {
     ActiveRun.inProgress = false;
 
     this.objectsToSave.forEach((obj) => {
@@ -157,7 +160,7 @@ export default class DimensionLineTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
       type: 'notify',
-      data: { external },
+      data: { isExternal: args.isExternal },
     });
   }
 

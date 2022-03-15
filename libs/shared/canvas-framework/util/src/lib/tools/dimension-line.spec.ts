@@ -123,7 +123,7 @@ describe('DimensionLineTool', () => {
 
     it('should cancel run if key is escape', () => {
       subject.onKeyDown({ which: Constants.KEY_CODES.Escape });
-      expect(subject.cancelRun).toHaveBeenCalledWith();
+      expect(subject.cancelRun).toHaveBeenCalledWith({});
     });
 
     it('should do nothing for other keys', () => {
@@ -143,7 +143,7 @@ describe('DimensionLineTool', () => {
         const startVertex = canvasAddCalls[0].args[0];
         const endVertex = canvasAddCalls[2].args[0];
 
-        subject.cancelRun(isExternal);
+        subject.cancelRun({ isExternal });
 
         const canvasRemoveCalls = (canvas.remove as jasmine.Spy).calls.all();
         expect(canvasRemoveCalls[1].args[0]).toBe(line);
@@ -153,7 +153,7 @@ describe('DimensionLineTool', () => {
         expect(Utilities.resetActiveTool).toHaveBeenCalled();
 
         expect(CallbackHandler.invoke).toHaveBeenCalled();
-        const external = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0].data.external;
+        const external = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0].data.isExternal;
         expect(external).toEqual(isExternal);
       });
     });

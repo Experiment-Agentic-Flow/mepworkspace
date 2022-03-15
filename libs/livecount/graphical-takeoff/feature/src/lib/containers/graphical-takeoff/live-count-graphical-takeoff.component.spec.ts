@@ -9,6 +9,7 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -20,6 +21,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(activeCanvasService);
 
     const navigationFacadeStub = MockService(NavigationFacade);
+    const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
       cancelCurrentTakeoff: () => {},
     });
@@ -33,6 +35,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+        { provide: ToastService, useFactory: () => toastServiceStub }
       ],
     }).compileComponents();
   });
@@ -81,7 +84,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
     it('should call activeCanvasService.cancelRun when the callback is cancelRunCallBack', () => {
       [undefined, null, '', false, true].forEach((external) => {
-        component.onCanvasCallback({ name: CANVAS_CALLBACK.cancelRunCallBack, data: { external } });
+        component.onCanvasCallback({ name: CANVAS_CALLBACK.cancelRunCallBack, data: { isExternal: external } });
 
         expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(Boolean(external));
       });
@@ -131,17 +134,40 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('onDeactivateDrawingCompareMode()', () => {
-    it('should deactivate drawing compare mode, reset the drawings to use, and show the nav sidebar', () => {
+    it('should always set drawing compare mode to false, reset the drawings to use, and show the nav sidebar', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
       spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
-      component.onDeactivateDrawingCompareMode();
+      component.onDeactivateDrawingCompareMode(null);
 
       expect(component.isDrawingCompareMode).toBe(false);
       expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+    });
+
+    it('should show a success message if drawing compare is complete', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.onDeactivateDrawingCompareMode('woohoo!');
+
+      expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
+    });
+
+    it('should not show a success message if drawing compare is not complete (canceled)', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.onDeactivateDrawingCompareMode(null);
+
+      expect(toastService.success).not.toHaveBeenCalled();
     });
   });
 });

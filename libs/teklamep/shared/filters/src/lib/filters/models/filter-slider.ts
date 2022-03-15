@@ -3,12 +3,14 @@
  */
 
 export class SliderFilterItem {
-  constructor(id: string, value: string){
+  constructor(id: string, value: string, disabled: boolean = false) {
     this.id = id;
     this.value = value;
+    this.disabled = disabled;
   }
   id: string;
   value: string;
+  disabled: boolean;
 }
 
 export class SliderFilter {

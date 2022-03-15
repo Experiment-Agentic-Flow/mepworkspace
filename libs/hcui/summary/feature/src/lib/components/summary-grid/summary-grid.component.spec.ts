@@ -28,7 +28,7 @@ import { BusyDirective, ToastService } from '@hcworkspace/utils-common';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
@@ -37,6 +37,8 @@ import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
 
 describe('SummaryGridComponent', () => {
+  let cases;
+
   const mockGridOptions = () => {
     return {
       editing: {},
@@ -47,7 +49,7 @@ describe('SummaryGridComponent', () => {
       columns: [<any>{}],
       paging: {},
       toolbarOptions: <MEPToolbarOptions>{},
-      filterRow: {}
+      filterRow: {},
     };
   };
 
@@ -75,7 +77,7 @@ describe('SummaryGridComponent', () => {
         isSupplierPricingEnabled$: EMPTY,
         isPublishItemsForDistributorPricingSuccess$: EMPTY,
         isPublishItemsForDistributorPricingFailure$: EMPTY,
-
+        isTrialCustomer$: EMPTY,
         getWorkBreakdownTreeIdColors() {
           return of([]);
         },
@@ -278,12 +280,12 @@ describe('SummaryGridComponent', () => {
       let emptyPropertyResult;
       fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
-      const rowUpdateArgs = {
+      const rowUpdateArgs = <any>{
         newData: { netPrice: 0 },
         oldData: { netPrice: 100 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toEqual('netPrice');
     });
@@ -296,12 +298,12 @@ describe('SummaryGridComponent', () => {
       let emptyPropertyResult;
       fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
-      const rowUpdateArgs = {
+      const rowUpdateArgs = <any>{
         newData: { netPrice: 100 },
         oldData: { netPrice: 0 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toEqual('netPrice');
     });
@@ -314,12 +316,12 @@ describe('SummaryGridComponent', () => {
       let emptyPropertyResult;
       fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
-      const rowUpdateArgs = {
+      const rowUpdateArgs = <any>{
         newData: { netPrice: 200 },
         oldData: { netPrice: 100 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toBeUndefined();
     });
@@ -457,7 +459,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }, { id: 2 }] });
+      component.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }, { id: 2 }] });
       component.mepGrid.dxGrid = <any>{
         instance: {
           exportToExcel: jasmine.createSpy('exportToExcel'),
@@ -479,7 +481,7 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const eventArg = {
+      const eventArg = <any>{
         fileName: undefined,
       };
       mepGrid.gridOptions.onExporting(eventArg);
@@ -1346,13 +1348,17 @@ describe('SummaryGridComponent', () => {
     let getPricesToolbarItem: MEPToolbarItem;
     let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
+    let isTrialCustomerSubject: BehaviorSubject<boolean>;
+
     beforeEach(() => {
       supplierPricingEnabledSubject = new BehaviorSubject(true);
+      isTrialCustomerSubject = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isTrialCustomer$ = isTrialCustomerSubject.asObservable();
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -1386,7 +1392,7 @@ describe('SummaryGridComponent', () => {
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(emit).toEqual(true);
     });
@@ -1394,16 +1400,25 @@ describe('SummaryGridComponent', () => {
     it('should not disable get prices button if there is a row selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(false);
+    });
+
+    it('should disable get prices button for trial customer even if there is a row selected in the grid', () => {
+      isTrialCustomerSubject.next(true);
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(emit).toEqual(true);
     });
 
     it('should show disabled tooltip text of get prices button if no row selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
     });
@@ -1412,9 +1427,29 @@ describe('SummaryGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
+    });
+
+    it('should show trial user disabled tooltip text of get prices button for trial customer', () => {
+      isTrialCustomerSubject.next(true);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPriceTrialUserTooltip');
+    });
+
+    it('should show trial user tooltip text of get prices button for trial customer after selecting items', () => {
+      isTrialCustomerSubject.next(true);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPriceTrialUserTooltip');
     });
 
     describe('Item Clicked', () => {
@@ -1426,116 +1461,165 @@ describe('SummaryGridComponent', () => {
         expect(busyDirective.mepBusy).toBeTruthy();
       });
 
-      it('should publish selected items for distributor pricing while clicking get prices button', () => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'publishItemsForDistributorPricing');
-        fixture.componentInstance.gridOptions.onSelectionChanged({
-          selectedRowsData: [
-            {
-              itemId: '1',
-              itemDescription: 'Description 1',
-              quantity: 10,
-              sizeString: '1',
-              priceLaborUnitDisplayValue: '1',
-              catalog: Catalog.BuildingData,
-              priceTotal: 100,
-            },
-            {
-              itemId: '2',
-              itemDescription: 'Description 2',
-              quantity: 20,
-              sizeString: '2',
-              priceLaborUnitDisplayValue: '2',
-              catalog: Catalog.Assemblies,
-              priceTotal: 200,
-            },
-            {
-              itemId: '3',
-              itemDescription: 'Description 3',
-              quantity: 30,
-              sizeString: '3',
-              priceLaborUnitDisplayValue: '3',
-              catalog: Catalog.TopazNaElectrical,
-              priceTotal: 300,
-            },
-          ],
+      describe('Pricing Item Mapping', () => {
+        cases = [
+          {
+            item: { itemDescription: 'description', priceLaborUnitDisplayValue: '' },
+            expected: { itemDescription: 'description' },
+          },
+          { item: { quantity: 10, priceLaborUnitDisplayValue: '' }, expected: { quantity: 10 } },
+          { item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '' }, expected: { size: '1x1x1' } },
+          { item: { priceLaborUnitDisplayValue: '1' }, expected: { uom: 1 } },
+          { item: { priceTotal: 200, priceLaborUnitDisplayValue: '' }, expected: { budget: 200 } },
+        ].forEach((testCase) => {
+          it(`should map item property '${testCase.item[0]}' when publishing`, () => {
+            const stateService = TestBed.inject(StateService);
+            spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
+              jasmine.anything(),
+              jasmine.anything(),
+              jasmine.arrayContaining([jasmine.objectContaining<PricingItem>(testCase.expected)])
+            );
+            fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
+
+            // Act
+            getPricesToolbarItem.itemClicked({});
+
+            expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
+          });
         });
 
-        getPricesToolbarItem.itemClicked({});
-
-        expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', <
-          PricingItem[]
-        >[
+        cases = [
           {
-            itemId: '1',
-            itemDescription: 'Description 1',
-            quantity: 10,
-            size: '1',
-            uom: 1,
-            source: 'BuildingData',
-            budget: 100,
+            item: { itemId: 'bd-001', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
+            expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
           },
           {
-            itemId: '2',
-            itemDescription: 'Description 2',
-            quantity: 20,
-            size: '2',
-            uom: 2,
-            source: 'TopazId',
-            budget: 200,
+            item: { itemId: 'assembly-001', catalog: Catalog.Assemblies, priceLaborUnitDisplayValue: '' },
+            expected: { identifier: 'assembly-001', source: IdentifierSource.TOPAZID },
           },
           {
-            itemId: '3',
-            itemDescription: 'Description 3',
-            quantity: 30,
-            size: '3',
-            uom: 3,
-            source: 'TopazId',
-            budget: 300,
+            item: { itemId: 'luckins-001', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
+            expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
           },
-        ]);
+          {
+            item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+            expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
+          },
+          {
+            item: { catalogNumber: 'custom-001', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
+            expected: { identifier: 'custom-001', source: IdentifierSource.CATALOGNUMBER },
+          },
+        ].forEach((testCase) => {
+          it(`should map the correct identifier and source properties based on the catalog item originated'${testCase.item.catalog}' when publishing`, () => {
+            const stateService = TestBed.inject(StateService);
+            spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
+              jasmine.anything(),
+              jasmine.anything(),
+              jasmine.arrayContaining([
+                jasmine.objectContaining({
+                  identifier: testCase.expected.identifier,
+                  source: testCase.expected.source,
+                }),
+              ])
+            );
+            fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
+
+            // Act
+            getPricesToolbarItem.itemClicked({});
+
+            expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
+          });
+        });
+
+        it(`should default the the identifier and source for items that originate from an unmapped catalog`, () => {
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
+            jasmine.anything(),
+            jasmine.anything(),
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                identifier: 'item-id',
+                source: IdentifierSource.TOPAZID,
+              }),
+            ])
+          );
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [{ itemId: 'item-id', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' }],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
+        });
+
+        it('should publish selected items for distributor pricing while clicking get prices button', () => {
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'publishItemsForDistributorPricing');
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              {
+                itemId: '1',
+                itemDescription: 'Description 1',
+                quantity: 10,
+                sizeString: '1x1',
+                priceLaborUnitDisplayValue: '1',
+                catalog: Catalog.BuildingData,
+                priceTotal: 100,
+              },
+            ],
+          });
+
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+            'mep',
+            'estimate-id-1',
+            jasmine.anything()
+          );
+        });
       });
+    });
 
-      it('should not show busy spinner if publish items for distributor pricing is success', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
-        getPricesToolbarItem.itemClicked({});
+    it('should not show busy spinner if publish items for distributor pricing is success', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
+      getPricesToolbarItem.itemClicked({});
 
-        const busyDirective = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-        expect(busyDirective.mepBusy).toBeFalsy();
-      });
+      const busyDirective = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      expect(busyDirective.mepBusy).toBeFalsy();
+    });
 
-      it('should navigate to pricing screen if publish items for distributor pricing is success', () => {
-        const router = TestBed.inject(Router);
-        spyOn(router, 'navigate');
-        const stateService = TestBed.inject(StateService);
-        stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
-        getPricesToolbarItem.itemClicked({});
+    it('should navigate to pricing screen if publish items for distributor pricing is success', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
+      getPricesToolbarItem.itemClicked({});
 
-        expect(router.navigate).toHaveBeenCalledWith(['/summary/pricing']);
-      });
+      expect(router.navigate).toHaveBeenCalledWith(['/summary/pricing']);
+    });
 
-      it('should not show busy spinner if publish items for distributor pricing is failure', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
-        getPricesToolbarItem.itemClicked({});
+    it('should not show busy spinner if publish items for distributor pricing is failure', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
+      getPricesToolbarItem.itemClicked({});
 
-        expect(fixture.componentInstance.isBusy).toBeFalsy();
-      });
+      expect(fixture.componentInstance.isBusy).toBeFalsy();
+    });
 
-      it('should show error toast if publish items for distributor pricing is failure', () => {
-        const toastService = TestBed.inject(ToastService);
-        spyOn(toastService, 'error');
-        const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate')
-          .withArgs('newSummary.pricing.getPriceRequestFailedMessage')
-          .and.returnValue('error');
-        const stateService = TestBed.inject(StateService);
-        stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
-        getPricesToolbarItem.itemClicked({});
+    it('should show error toast if publish items for distributor pricing is failure', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('newSummary.pricing.getPriceRequestFailedMessage')
+        .and.returnValue('error');
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
+      getPricesToolbarItem.itemClicked({});
 
-        expect(toastService.error).toHaveBeenCalledWith('error');
-      });
+      expect(toastService.error).toHaveBeenCalledWith('error');
     });
   });
 
@@ -1556,7 +1640,7 @@ describe('SummaryGridComponent', () => {
     it('should disable send for quote button if no row selected from the grid', () => {
       let emit: boolean;
       sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(emit).toEqual(true);
     });
@@ -1564,14 +1648,14 @@ describe('SummaryGridComponent', () => {
     it('should not disable send for quote button if there is a row selected in the grid', () => {
       let emit: boolean;
       sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(false);
     });
 
     describe('Item Clicked', () => {
       beforeEach(() => {
-        fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: ['1', '2'] }] });
+        fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: ['1', '2'] }] });
         sendQuoteToolbarItem.itemClicked({});
         fixture.detectChanges();
       });
@@ -1755,7 +1839,7 @@ describe('SummaryGridComponent', () => {
     it('should disable send to procurement button if any rows are selected from the grid', () => {
       let emit: boolean;
       sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(true);
     });
@@ -1763,7 +1847,7 @@ describe('SummaryGridComponent', () => {
     it('should not disable send to procurement button if no rows are selected in the grid', () => {
       let emit: boolean;
       sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(emit).toEqual(false);
     });

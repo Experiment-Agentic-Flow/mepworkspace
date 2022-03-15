@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { CanvasRenderer } from './canvas-renderer';
+import { SymbolPointRenderer } from './symbol-point.renderer'
 
 @Injectable({
   providedIn: 'root'
 })
 export class PointStyleRenderer {
- constructor(private canvasRenderer: CanvasRenderer){ }
+ constructor(private canvasRenderer: CanvasRenderer, private symbolPointRenderer: SymbolPointRenderer){}
 
   render(canvas, style){
     if (!canvas || !canvas.ctx || !style) {
@@ -24,8 +25,9 @@ export class PointStyleRenderer {
         this.canvasRenderer.options.renderStroke = canvas.options.renderStroke;
       }
     }
+    this.symbolPointRenderer.setCanvasContext(canvas.ctx);
     try {
-      this._render(style.circleStyle, style.size, style.fill, style.stroke);
+      this._render(style.circleStyle, style.symbolPointId, style.size, style.fill, style.stroke, style.cacheMissCallback);
     } catch (err) {
         console.warn('Failed to render point style.', err);
 
@@ -33,8 +35,11 @@ export class PointStyleRenderer {
     }
   }
 
-  _render(circleStyle, size, fill, stroke) {
+  _render(circleStyle, symbolPointId, size, fill, stroke, cacheMissCallback) {
     switch (circleStyle) {
+      case CIRCLE_STYLES.symbolPoint:
+        this.symbolPointRenderer.render(symbolPointId, size, fill, stroke, cacheMissCallback);
+        break;
       case CIRCLE_STYLES.circleOutline:
         this.canvasRenderer.renderTransparentCircle(size / 2);
         this.canvasRenderer.renderCircleOutline(size / 2, stroke);

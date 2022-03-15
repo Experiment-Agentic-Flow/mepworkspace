@@ -11,9 +11,9 @@ import {
   ViewBodyFilter,
   FileItem,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { AsyncSubject, BehaviorSubject, of } from 'rxjs';
+import { AsyncSubject, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { AdditionalFilter, FilterProperties } from './models/filter-properties';
+import { AdditionalFilter, FilterProperties, FilterValueType } from './models/filter-properties';
 
 describe('ContentDataService', () => {
   let service: ContentDataService;
@@ -1090,12 +1090,14 @@ describe('ContentDataService', () => {
           PropertyConstants.productSeries,
           PropertyConstants.stabiFilterProductSeries,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           'Series1'
         ),
         new AdditionalFilter(
           PropertyConstants.diameter1Description,
           PropertyConstants.stabiFilterDiameter1Description,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           ['diameter1', 'diameter2']
         ),
       ],
@@ -1106,18 +1108,21 @@ describe('ContentDataService', () => {
           PropertyConstants.productSeries,
           PropertyConstants.stabiFilterProductSeries,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           ['Series1']
         ),
         new AdditionalFilter(
           PropertyConstants.diameter1Description,
           PropertyConstants.stabiFilterDiameter1Description,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           'diameter1'
         ),
         new AdditionalFilter(
           PropertyConstants.productSeries,
           PropertyConstants.stabiFilterProductSeries,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           []
         ),
       ],
@@ -1447,6 +1452,7 @@ describe('ContentDataService', () => {
               templateAttributes: {
                 productSeries: 'productSeries',
                 diameter1Description: 'diameter',
+                pressureStage: 2,
               },
             },
           },
@@ -1467,6 +1473,28 @@ describe('ContentDataService', () => {
               templateAttributes: {
                 productSeries: 'productSeries',
                 diameter1Description: 'diameter',
+                pressureStage: 1,
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: 'test_3',
+        product: {
+          manufacturerName: 'manufacturer',
+          componentGroup: 'componentGroup',
+          type: 'type',
+          tradeDisciplines: 'discipline',
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                productSeries: 'productSeries',
+                diameter1Description: 'diameter',
+                pressureStage: 3,
               },
             },
           },
@@ -1484,13 +1512,22 @@ describe('ContentDataService', () => {
           PropertyConstants.productSeries,
           PropertyConstants.productSeries,
           ComponentPropertyPathConstants.productSeriesPath,
+          FilterValueType.Standard,
           'productSeries'
         ),
         new AdditionalFilter(
           PropertyConstants.diameter1Description,
           PropertyConstants.stabiFilterDiameter1Description,
           ComponentPropertyPathConstants.diameter1DescriptionPath,
+          FilterValueType.Standard,
           ['diameter']
+        ),
+        new AdditionalFilter(
+          PropertyConstants.pressureStage,
+          'pressureStageFilter',
+          ComponentPropertyPathConstants.pressureStagePath,
+          FilterValueType.Range,
+          ['2', '3']
         ),
         new AdditionalFilter(
           PropertyConstants.pressureStage,
@@ -1503,10 +1540,11 @@ describe('ContentDataService', () => {
     ContentDataService.components.haveloaded = true;
     ContentDataService.components.items = testData;
 
-    const result = (service as any).checkPaginatedDataInCache(filters, 1, 1);
+    const result = (service as any).checkPaginatedDataInCache(filters, 1, 3);
 
-    expect(result.items.length).toEqual(1);
+    expect(result.items.length).toEqual(2);
     expect(result.items[0]).toEqual(testData[0]);
+    expect(result.items[1]).toEqual(testData[2]);
   });
 
   it('checkPaginatedDataInCache - minimum filters', async () => {

@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -20,8 +21,8 @@ export const environment: IEnvironment = {
 
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
-  estimateURI: '', // TODO
-  drawingsURI: '', //TODO
+  estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
+  drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   drawingCompareSettings: {
     drawingCompareURI: '',
     drawingCompareFeatureCount: 5000,
@@ -40,6 +41,9 @@ export const environment: IEnvironment = {
   symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed},
+                    <Feature>{coreFeature:'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled}
+],
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,

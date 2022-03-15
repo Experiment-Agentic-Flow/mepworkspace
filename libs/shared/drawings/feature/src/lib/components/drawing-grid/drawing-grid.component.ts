@@ -14,6 +14,7 @@ import ScrollView from "devextreme/ui/scroll_view"
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -63,9 +64,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.isBusy$ = this.drawingsFacade.busy$;
   }
 
+  dialogFns: DialogFnsType = { alert, custom };
+
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting as Drawing[],])
+      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing || d.imagePath === null), ...converting as Drawing[],])
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$]).pipe(takeWhile(() => this.alive))
@@ -74,6 +77,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
           const oldScale = oldScales.find(x => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find(x => x.id === oldScale?.id);
           const scale = allScales.find(x => x.id === drawing?.scaleId);
+          if (!drawing.imagePath) {
+            drawing.createdDate = null;
+          }
           if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
             return { ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected') }
           }
@@ -252,8 +258,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       if (row.data?.scale?.scaleType === ScaleType.Calibrated) {
         editorOptions.dataSource = [...scalesData, row.data?.scale]
       }
-      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) {
-        editorOptions.disabled = true      
+      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations || row.data?.imagePath === null) {
+        editorOptions.disabled = true
       }
       else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
         editorOptions.dataSource = [row.data?.scale, ...scalesData];
@@ -357,7 +363,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
     const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
     if (drawingContainsAnnotations) {
-      const confirmDelete: Promise<boolean> = custom({
+      const confirmDelete: Promise<boolean> = this.dialogFns.custom({
         messageHtml: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.cannotDeleteDrawing'),
         buttons: [
           { text: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.ok'), elementAttr: { id: 'okButton', class: 'modal-blue-button' }, onClick: () => true }
@@ -377,18 +383,21 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []) {
-    if (!selectedDrawingIds.length || !scale) {
+    const selectedDrawings = this.drawings.filter(x => selectedDrawingIds.includes(x.id) && x.imagePath !== null);
+    const filteredDrawingIds = selectedDrawings.map(f => f.id);
+
+    if (!filteredDrawingIds.length || !scale) {
       return;
     }
 
-    const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
+    const drawingContainsAnnotations = selectedDrawings.some(x => x.hasAnnotations);
 
     if (drawingContainsAnnotations) {
       this.toggleDialog(true);
       return;
     }
 
-    this.drawingsFacade.editMultipleDrawingsScale(selectedDrawingIds, scale);
+    this.drawingsFacade.editMultipleDrawingsScale(filteredDrawingIds, scale);
   }
 
   public toggleDialog(visible: boolean) {
