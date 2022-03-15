@@ -48,6 +48,8 @@ describe('PriceAndLaborComponent', () => {
     component.priceLaborQuantity = {
       price: { price: 12, totalPrice: 11111 },
       labor: { labor: 45, totalLabor: 200 },
+      priceUnit: 1,
+      laborUnit: 1,
       quantity: 1,
       priceLaborUnit: 1,
     };
@@ -67,6 +69,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 10, totalPrice: 11111 },
         labor: { labor: 20, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 2,
         priceLaborUnit: 1,
       };
@@ -97,6 +101,8 @@ describe('PriceAndLaborComponent', () => {
         component.priceLaborQuantity = {
           price: { price: 10, totalPrice: 11111 },
           labor: { labor: 20, totalLabor: 200 },
+          priceUnit: 1,
+          laborUnit: 1,
           quantity: 2,
           priceLaborUnit: 1,
         };
@@ -132,6 +138,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 10, totalPrice: 11111 },
         labor: { labor: 20, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 2,
         priceLaborUnit: 1,
       };
@@ -160,6 +168,8 @@ describe('PriceAndLaborComponent', () => {
           component.priceLaborQuantity = {
             price: { price: 12, totalPrice: 11111 },
             labor: { labor: 45, totalLabor: 200 },
+            priceUnit: 1,
+            laborUnit: 1,
             quantity: 1,
             priceLaborUnit: 1,
           };
@@ -187,6 +197,8 @@ describe('PriceAndLaborComponent', () => {
           component.priceLaborQuantity = {
             price: { price: 10, totalPrice: 11111 },
             labor: { labor: 20, totalLabor: 200 },
+            priceUnit: 1,
+            laborUnit: 1,
             quantity: 2,
             priceLaborUnit: 1,
           };
@@ -223,6 +235,8 @@ describe('PriceAndLaborComponent', () => {
         component.priceLaborQuantity = {
           price: { price: configuration.cellValue },
           labor: { labor: configuration.cellValue },
+          priceUnit: 1,
+          laborUnit: 1,
           quantity: 10,
           priceLaborUnit: 1,
         };
@@ -252,6 +266,8 @@ describe('PriceAndLaborComponent', () => {
           component.priceLaborQuantity = {
             price: { price: configuration.cellValue },
             labor: { labor: configuration.cellValue },
+            priceUnit: 1,
+            laborUnit: 1,
             quantity: 10,
             priceLaborUnit: 1,
           };
@@ -275,6 +291,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 1200, totalPrice: 11111 },
         labor: { labor: 4500, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 1,
         priceLaborUnit: 1,
       };
@@ -303,6 +321,8 @@ describe('PriceAndLaborComponent', () => {
           component.priceLaborQuantity = {
             price: { price: -1000 },
             labor: { labor: 40, totalLabor: 80 },
+            priceUnit: 1,
+            laborUnit: 1,
             quantity: 10,
             priceLaborUnit: 1,
           };
@@ -332,6 +352,8 @@ describe('PriceAndLaborComponent', () => {
           component.priceLaborQuantity = {
             price: { price: 1000 },
             labor: { labor: 40, totalLabor: 80 },
+            priceUnit: 1,
+            laborUnit: 1,
             quantity: 10,
             priceLaborUnit: 1,
           };
@@ -356,6 +378,8 @@ describe('PriceAndLaborComponent', () => {
         component.priceLaborQuantity = {
           price: { price: -12, totalPrice: 11111 },
           labor: { labor: 45, totalLabor: 200 },
+          priceUnit: 1,
+          laborUnit: 1,
           quantity: 1,
           priceLaborUnit: 1,
         };
@@ -412,6 +436,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 12, totalPrice: 11111 },
         labor: { labor: 45, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 1,
         priceLaborUnit: 1,
       };
@@ -423,6 +449,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 1200, totalPrice: 11111 },
         labor: { labor: 6000, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 1,
         priceLaborUnit: 1,
       };
@@ -441,6 +469,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 1200, totalPrice: 11111 },
         labor: { labor: 4500, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 1,
         priceLaborUnit: 1,
       };
@@ -465,6 +495,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 12, totalPrice: 11111 },
         labor: { labor: 45, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 1,
         priceLaborUnit: 1,
       };
@@ -489,6 +521,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 10, totalPrice: 11111 },
         labor: { labor: 20, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 2,
         priceLaborUnit: 1,
       };
@@ -531,6 +565,8 @@ describe('PriceAndLaborComponent', () => {
       component.priceLaborQuantity = {
         price: { price: 1200, totalPrice: 11111 },
         labor: { labor: 4500, totalLabor: 200 },
+        priceUnit: 1,
+        laborUnit: 1,
         quantity: 1,
         priceLaborUnit: 1,
       };
@@ -550,6 +586,8 @@ describe('PriceAndLaborComponent', () => {
     component.priceLaborQuantity = {
       price: { price: 1200, totalPrice: 11111 },
       labor: { labor: 4500, totalLabor: 200 },
+      priceUnit: 1,
+      laborUnit: 1,
       quantity: 1,
       priceLaborUnit: 1,
     };
@@ -572,6 +610,8 @@ describe('PriceAndLaborComponent', () => {
     component.priceLaborQuantity = {
       price: { price: undefined },
       labor: { labor: undefined },
+      priceUnit: 0,
+      laborUnit: 0,
       priceLaborUnit: 0,
       quantity: 0,
     };

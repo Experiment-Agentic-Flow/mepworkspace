@@ -89,7 +89,7 @@ export class LoginOrchestrationEffects {
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return LicenseActionTypes.loadLicense({ customerId: customer.id });
+        return LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
       })
     )
   );

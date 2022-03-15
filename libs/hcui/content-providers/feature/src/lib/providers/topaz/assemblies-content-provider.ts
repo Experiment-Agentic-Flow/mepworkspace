@@ -72,6 +72,8 @@ export class AssembliesContentProvider implements ContentProvider {
             laborHours: undefined,
             manufacturerName: undefined,
             measureType: undefined,
+            priceQuantity: 0,
+            laborQuantity: 0,
             priceLaborUnit: 0,
             priceLaborUnitMeasure: '',
             size: undefined,
@@ -115,6 +117,8 @@ export class AssembliesContentProvider implements ContentProvider {
           quantity: component.quantity,
           materialName: component.material,
           measureType: component.measureType ?? component.calculationType,
+          priceQuantity: 1,
+          laborQuantity: 1,
           priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
           priceLaborUnitMeasure: '',
           unitPrice: component.traser?.column3Price || 0,
