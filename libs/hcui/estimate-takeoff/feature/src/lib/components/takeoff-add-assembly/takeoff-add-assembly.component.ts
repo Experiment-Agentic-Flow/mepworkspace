@@ -1,8 +1,7 @@
-import { Observable } from 'rxjs';
 import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { BehaviorSubject, combineLatest, merge, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
@@ -32,6 +31,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
   isAssemblyItemSearchVisible = false;
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isFormSubmitted = false;
   isFormInvalid$;
   assemblyType: AssemblyType;
@@ -141,6 +141,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       filter((item) => item != null),
       map((item) => item.assemblyType)
     );
+
+    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
 
   ngAfterViewInit() {
@@ -220,6 +222,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         totalLabor: this.estimateLineItem.laborTotal,
       },
       quantity: this.estimateLineItem.quantity,
+      priceUnit: this.estimateLineItem.priceQuantity,
+      laborUnit: this.estimateLineItem.laborQuantity,
       priceLaborUnit: this.estimateLineItem.priceLaborUnit,
       priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
@@ -233,6 +237,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       labor: { labor: 0, totalLabor: 0 },
       quantity: undefined,
       priceLaborUnit: 1,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
   }
