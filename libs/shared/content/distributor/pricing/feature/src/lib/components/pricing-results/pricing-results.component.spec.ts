@@ -350,7 +350,9 @@ describe('PriceResultsComponent', () => {
 
     it('should set selected and total available price items count after select lowest price success', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'getSelectedPriceItemsCount');
+      spyOn(distributorPricingService, 'getSelectedPriceItemsCount').and.returnValue(
+        of(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 0, selectedPriceItemsCount: 0 })
+      );
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
       fixture.detectChanges();
 

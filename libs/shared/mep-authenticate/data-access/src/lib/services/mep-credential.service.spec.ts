@@ -78,6 +78,34 @@ describe('MepCredentialService', () => {
     });
   });
 
+  describe('refreshAuthorizationSession', () => {
+    it('should return SessionResponse on success', (done) => {
+      const accessToken = 'newAccessToken';
+      const sessionResponse = { accessToken } as SessionResponse;
+
+      credentialsService.refreshAuthorizationSession(accessToken, 'oldAccessToken').subscribe((session) => {
+        expect(session).toEqual(sessionResponse);
+        done();
+      });
+
+      const testRequest = httpTestingController.expectOne('http://service/authorizations/session/refresh/oldAccessToken');
+      testRequest.flush(sessionResponse);
+
+      expect(testRequest.request.headers.get('Authorization')).toBe('Bearer newAccessToken');
+      expect(testRequest.request.headers.get('content-type')).toBe('application/json');
+    });
+
+    it('should return null on error', (done) => {
+      credentialsService.refreshAuthorizationSession('newAccessToken', 'oldAccessToken').subscribe((session) => {
+        expect(session).toBeNull();
+        done();
+      });
+
+      const testRequest = httpTestingController.expectOne('http://service/authorizations/session/refresh/oldAccessToken');
+      testRequest.flush({ success: false }, { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
   describe('is the session valid', () => {
     it('should check session', () => {
       credentialsService.isSessionValid().subscribe((_) => {});

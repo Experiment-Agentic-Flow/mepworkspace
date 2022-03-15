@@ -23,7 +23,8 @@
   },
   "linkTakeoff": {
     "cancel": "[Cancel]",
-    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]"
+    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
+    "linkToEstimating": "[Link to Estimating]"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
@@ -110,7 +111,7 @@
     "manualAlignButton": "Manuell ausrichten",
     "manualAlignAgainButton": "Erneut manuell ausrichten",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
-    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung muss einen bestimmten Maßstab haben und darf keine Anmerkungen enthalten.",
+    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung darf keine Anmerkungen enthalten. Der Massstab der ausgewählten Zeichnung wird so eingestellt, dass er dem Massstab der Originalzeichnung entspricht, wenn die Anmerkungen in die ausgewählte Zeichnung kopiert werden.",
     "name": "Name",
     "scale": "Massstab",
     "uploaded": "Hochgeladen",
@@ -121,7 +122,8 @@
     "firstManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
     "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
     "next": "Weiter",
-    "old": "ALT"
+    "old": "ALT",
+    "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

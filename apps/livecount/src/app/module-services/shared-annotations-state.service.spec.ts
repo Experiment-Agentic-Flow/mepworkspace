@@ -486,9 +486,9 @@ describe('SharedAnnotationStateService', () => {
       const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.swapDrawings("orig_id_1234","rev_id_1234","new Original name");
+      subject.swapDrawings("orig_id_1234","rev_id_1234","new Original name",{a:1,b:2,c:3,d:4,tx:5,ty:6});
 
-      expect(swapDrawingSpy).toHaveBeenCalledWith("orig_id_1234","rev_id_1234","new Original name");
+      expect(swapDrawingSpy).toHaveBeenCalledWith("orig_id_1234","rev_id_1234","new Original name",{a:1,b:2,c:3,d:4,tx:5,ty:6});
     });
   });
 

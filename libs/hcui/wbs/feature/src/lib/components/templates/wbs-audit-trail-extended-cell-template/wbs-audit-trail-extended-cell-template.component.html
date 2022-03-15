@@ -5,6 +5,12 @@
   [attr.data-test-field]="cell.column.dataField"
 >
   <div *ngIf="cell.data[cell.column.dataField]">
-    <mep-wbs-chip id="wbsChip" [selectedItem]="getWbsTagData(cell)" [isSimpleMode]="true"></mep-wbs-chip>
+    <mep-chip
+      [id]="wbsTag"
+      [text]="getNodeName(cell)"
+      [showClearButton]="false"
+      [color]="getColor(cell)"
+      [backgroundColor]="white"
+    ></mep-chip>
   </div>
 </div>

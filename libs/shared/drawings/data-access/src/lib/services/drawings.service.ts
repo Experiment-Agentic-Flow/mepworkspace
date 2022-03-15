@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders, HttpRequest, HttpEvent } from '@angular/common
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operators';
 import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
-import { Drawing } from '../models/drawing-model';
+import { Drawing, TransformMatrix } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
@@ -81,12 +81,13 @@ export class DrawingsService {
       [{ op: 'replace', path: '/name', value: newName }]);
   }
 
-  swapDrawings(originalDrawingId: string, revisedDrawingId: string, originalDrawingNewName: string) {
+  swapDrawings(originalDrawingId: string, revisedDrawingId: string, originalDrawingNewName: string, revisedDrawingMatrix: TransformMatrix) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/drawingcompare/${revisedDrawingId}`,
       [
         { op: 'replace', path: '/name', value: originalDrawingNewName },
-        { op: 'replace', path: '/id', value: originalDrawingId }
+        { op: 'replace', path: '/id', value: originalDrawingId },
+        { op: 'replace', path: '/transformMatrix', value: revisedDrawingMatrix }
       ]);
   }  
 

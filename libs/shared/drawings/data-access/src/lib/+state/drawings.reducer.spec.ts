@@ -49,6 +49,7 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   SwapDrawings,
+  GetDrawingsWithAnnotations,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -901,35 +902,41 @@ describe('Drawings Reducer', () => {
     });
   });
 
+  describe('getDrawingsWithAnnotations', () => {
+    it('should set isLoadDrawingsWithAnnotationsSuccess to false', () => {
+      const state: DrawingsState = <DrawingsState>{ isLoadDrawingsWithAnnotationsSuccess: true };
+      const action = new GetDrawingsWithAnnotations('foo42');
+
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isLoadDrawingsWithAnnotationsSuccess).toBe(false);
+    });
+  });
+
   describe('getDrawingsWithAnnotationsSuccess', () => {
     it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
       const mockdrawingsWithAnnotations: string[] = ['1', '2'];
-      initialState.drawingsList = [<any>{ id: '1', hasAnnotations: false }, <any>{ id: '2', hasAnnotations: false }];
+      initialState.drawingsList = [
+        <any>{ id: '1', hasAnnotations: false }, 
+        <any>{ id: '2', hasAnnotations: false },
+        <any>{ id: '3', hasAnnotations: true },
+      ];
       const action = new GetDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
       const result: DrawingsState = drawingsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.drawingsList).toEqual(<any>[
         { id: '1', hasAnnotations: true },
         { id: '2', hasAnnotations: true },
+        { id: '3', hasAnnotations: false },
       ]);
+      expect(result.isLoadDrawingsWithAnnotationsSuccess).toBe(true);
     });
   });
 
   describe('SwapDrawingsSuccess', () => {
-    it('should replace the drawings with the same id in the store with the drawings passed in', () => {
-      const drawings = [{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "original"}, {id: "drawing-3", name: "revised"}];
-
-      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
-      const action = new SwapDrawingsSuccess([{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.drawingsList).toEqual(<any>[{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
-      expect(result.drawingsList.length).toEqual(3);
-    });
-
     it('should set isDrawingSwapComplete to be true', () => {
-      const drawings = [{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "original"}, {id: "drawing-3", name: "revised"}];
-      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings, isDrawingSwapComplete: false };
-      const action = new SwapDrawingsSuccess([{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
+      const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: false };
+      const action = new SwapDrawingsSuccess();
 
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -953,8 +960,9 @@ describe('Drawings Reducer', () => {
       const originalDrawingId = 'originalId';
       const revisedDrawingId = 'revisedId';
       const newOriginalName = 'origname_OLD';
+      const transformMatrix = {a:1,b:2,c:3,d:4,tx:5,ty:6};
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: true, isDrawingSwapError: true };
-      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, newOriginalName);
+      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, newOriginalName, transformMatrix);
 
       const result: DrawingsState = drawingsReducer(state, action);
 

@@ -18,7 +18,7 @@ export class LoginOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(LicenseActionTypes.sameCustomerSelection),
-        tap(() => this.router.navigate(['welcome']))
+        tap(() => this.router.navigate(['assemblies']))
       ),
     { dispatch: false }
   );
@@ -72,7 +72,7 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ]),
 
-        tap(() => this.router.navigate(['welcome']))
+        tap(() => this.router.navigate(['assemblies']))
       ),
     { dispatch: false }
   );
@@ -89,7 +89,7 @@ export class LoginOrchestrationEffects {
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return LicenseActionTypes.loadLicense({ customerId: customer.id });
+        return LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
       })
     )
   );
