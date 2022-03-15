@@ -65,6 +65,7 @@ namespace hcui_e2e.Pages.Contacts
     public void EnterStateProvinceRegion(string stateProvinceRegion) => ActionsHelper.SendKeys(_stateProvinceRegionTextbox, stateProvinceRegion);
     public void EnterTelephoneNumber(string telephoneNumber) => ActionsHelper.SendKeys(_telephoneNumberTextbox, telephoneNumber);
     public void EnterZipPostalCode(string zipPostalCode) => ActionsHelper.SendKeys(_zipPostalCodeTextbox, zipPostalCode);
+    public string NameDisplayedValue() => ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"));   
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, By.Id("noItemsMessage"));
     public void SelectCountry(string country) => _countryToSelect.First(x => x.Text == country).Click();
     public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"), 300);

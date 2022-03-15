@@ -83,7 +83,7 @@ namespace hcui_e2e.Features.Contacts
         [Xunit.SkippableTheoryAttribute(DisplayName="Create Contact")]
         [Xunit.TraitAttribute("FeatureTitle", "Contacts")]
         [Xunit.TraitAttribute("Description", "Create Contact")]
-        [Xunit.TraitAttribute("Category", "contracts")]
+        [Xunit.TraitAttribute("Category", "contacts")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
         [Xunit.InlineDataAttribute("CHElec", new string[0])]
@@ -95,7 +95,7 @@ namespace hcui_e2e.Features.Contacts
         public virtual void CreateContact(string regionIndustry, string[] exampleTags)
         {
             string[] @__tags = new string[] {
-                    "contracts"};
+                    "contacts"};
             if ((exampleTags != null))
             {
                 @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
@@ -140,7 +140,7 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="Delete Contact")]
         [Xunit.TraitAttribute("FeatureTitle", "Contacts")]
         [Xunit.TraitAttribute("Description", "Delete Contact")]
-        [Xunit.TraitAttribute("Category", "contracts")]
+        [Xunit.TraitAttribute("Category", "contacts")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
         [Xunit.InlineDataAttribute("CHElec", new string[0])]
@@ -152,7 +152,7 @@ this.ScenarioInitialize(scenarioInfo);
         public virtual void DeleteContact(string regionIndustry, string[] exampleTags)
         {
             string[] @__tags = new string[] {
-                    "contracts"};
+                    "contacts"};
             if ((exampleTags != null))
             {
                 @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
@@ -197,7 +197,7 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="Edit Contact")]
         [Xunit.TraitAttribute("FeatureTitle", "Contacts")]
         [Xunit.TraitAttribute("Description", "Edit Contact")]
-        [Xunit.TraitAttribute("Category", "contracts")]
+        [Xunit.TraitAttribute("Category", "contacts")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
         [Xunit.InlineDataAttribute("CHElec", new string[0])]
@@ -209,7 +209,7 @@ this.ScenarioInitialize(scenarioInfo);
         public virtual void EditContact(string regionIndustry, string[] exampleTags)
         {
             string[] @__tags = new string[] {
-                    "contracts"};
+                    "contacts"};
             if ((exampleTags != null))
             {
                 @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
