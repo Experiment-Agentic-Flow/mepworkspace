@@ -73,6 +73,7 @@ export interface IEnvironment {
   readonly summaryV2_URI: string;
   readonly systemURI: string;
   readonly takeoffV2_URI: string;
+  readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssemblyURI: string;
@@ -183,6 +184,7 @@ export class IEnvironmentTest implements IEnvironment {
   summaryV2_URI = null;
   systemURI = null;
   takeoffV2_URI = null;
+  termsCommonTag = null;
   termsURI = null;
   toolsURI = null;
   topazAssemblyURI = null;
