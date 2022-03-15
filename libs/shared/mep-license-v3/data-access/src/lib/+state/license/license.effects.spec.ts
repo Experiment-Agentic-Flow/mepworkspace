@@ -49,12 +49,7 @@ describe('LicenseEffects', () => {
     };
 
     configStub = <any>{
-      get coreFeature() {
-        return 'FEA-MEP-CORE';
-      },
-      get licenseType() {
-        return LicenseType.EmsNamed;
-      },
+      features: [{coreFeature:"FEA-MEP-CORE",licenseType: LicenseType.EmsNamed}]
     };
 
     TestBed.configureTestingModule({
@@ -88,7 +83,7 @@ describe('LicenseEffects', () => {
       const licenseService = TestBed.inject(LicenseService);
       spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
 
-      actions$ = hot('a', { a: LicenseActions.loadLicense({ customerId: 'test' }) });
+      actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test',licenseType:"EmsNamed" }) });
 
       expect(effects.loadLicense$).toBeObservable(
         hot('a', { a: LicenseActions.loadLicenseSuccess({ license: testLicense }) })
@@ -96,7 +91,7 @@ describe('LicenseEffects', () => {
     });
 
     it('should emit a LicenseLoadError when an error occurs', () => {
-      actions$ = hot('a', { a: LicenseActions.loadLicense({ customerId: 'test' }) });
+      actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test', licenseType:"EmsNamed" }) });
 
       const restLicenseService = TestBed.inject(LicenseService);
       const error = 'error!';

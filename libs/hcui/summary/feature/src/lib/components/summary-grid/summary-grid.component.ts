@@ -56,7 +56,7 @@ import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
@@ -280,7 +280,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private reloadGridData() {
-    this.mepGrid.dxGrid.instance.refresh();
+    this.mepGrid.dxGrid?.instance.refresh();
   }
 
   private getTreeBywbsDataField(wbsDataField) {
@@ -584,15 +584,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
       this.estimateId,
-      <PricingItem[]>this.selectedRows$.value.map((item) => ({
-        itemId: item.itemId,
-        itemDescription: item.itemDescription,
-        quantity: item.quantity,
-        size: item.sizeString,
-        uom: parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
-        source: this.mapDistributorPricingItemSource(item.catalog),
-        budget: item.priceTotal,
-      }))
+      <PricingItem[]>this.selectedRows$.value.map(this.mapDistributorPricingItem)
     );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$
@@ -610,14 +602,31 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       });
   }
 
-  private mapDistributorPricingItemSource(catalog: Catalog) {
-    switch (catalog) {
+  private mapDistributorPricingItem(item): PricingItem {
+    const pricingItem: PricingItem = {
+      itemDescription: item.itemDescription,
+      quantity: item.quantity,
+      size: item.sizeString,
+      uom: parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
+      budget: item.priceTotal,
+      identifier: item.itemId,
+      source: undefined,
+    };
+    switch (item.catalog) {
+      case Catalog.Custom:
+        pricingItem.source = IdentifierSource.CATALOGNUMBER;
+        pricingItem.identifier = item.catalogNumber;
+        break;
+      case Catalog.Luckins:
+        pricingItem.source = IdentifierSource.LUCKINS;
+        break;
       case Catalog.BuildingData:
-        return 'BuildingData';
-      case Catalog.Assemblies:
-      case Catalog.TopazNaElectrical:
-        return 'TopazId';
+        pricingItem.source = IdentifierSource.BUILDINGDATA;
+        break;
+      default:
+        pricingItem.source = IdentifierSource.TOPAZID;
     }
+    return pricingItem;
   }
 
   customizeExcelCell(options: CustomizeExcelCellOptions): any {
@@ -738,7 +747,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           this.mepGrid.dxGrid.instance.columnOption(
             column.dataField,
             'cssClass',
-            addOrRemoveReadOnlyCSS(<boolean> editingOptions.allowUpdating, column.cssClass)
+            addOrRemoveReadOnlyCSS(<boolean>editingOptions.allowUpdating, column.cssClass)
           );
         });
       this.mepGrid.dxGrid.instance.endUpdate();

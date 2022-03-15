@@ -106,7 +106,7 @@ export class LoginEffects {
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return loadLicense({ customerId: customer.id });
+        return loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
       })
     )
   );

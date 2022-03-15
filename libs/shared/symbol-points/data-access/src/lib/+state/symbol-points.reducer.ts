@@ -1,5 +1,4 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 import * as SymbolPointsActions from './symbol-points.actions';
 
@@ -35,7 +34,7 @@ const symbolPointsReducer = createReducer(
       loaded: true
     };
   }),
- 
+
   on(SymbolPointsActions.loadSymbolPointsFailure, (state) => {
     return {
       ...state,
