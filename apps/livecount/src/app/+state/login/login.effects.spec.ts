@@ -26,6 +26,7 @@ import {
   loadInitialFeatureFlags,
   sameCustomerSelection,
   loadLicenseSuccess,
+  loadLicense,
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
@@ -35,6 +36,7 @@ import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { acceptedTermsSuccess, userHasAcceptedTerms } from '@hcworkspace/shared/terms-of-service/data-access';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -48,7 +50,7 @@ describe('LoginEffects', () => {
   const customerFacadeStub = <any>{
     sku$: EMPTY,
     get customer$() {
-      return of();
+      return of({id:'test', licenseType: 1});
     },
   };
 
@@ -148,6 +150,18 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: loadLicenseSuccess });
 
     expect(subject.loadLicenseSuccess$).toBeObservable(hot('a', { a: new GetSession() }));
+  });
+
+  it('should call userHasAcceptedTerms$ when customer$ having values', () => {
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'customer$').and.returnValue({ id: 'test', licenseType: 1 });
+
+    actions$ = hot('(ab)', { a: userHasAcceptedTerms, b: acceptedTermsSuccess });
+    const subject = TestBed.inject(LoginEffects);
+
+    subject.userHasAcceptedTerms$.subscribe((data) => {
+      expect(data.customerId).toEqual('test')
+    });
   });
 
   it(`should dispatch loadInitialFeatureFlags and "${new RequestLoadUserSettings()}" on "${MepAuthenticateActionTypes.SessionAcquired
