@@ -6,7 +6,7 @@ export class ImageConfig {
   color?: string;
   transformMatrix?: TransformMatrix;
   options: ImageOptions;
-  image?: fabric.Image
+  image?: fabric.Image;
 }
 
 export class ImageOptions {
@@ -16,6 +16,7 @@ export class ImageOptions {
   originX = 'center';
   originY = 'center';
   name: ImageName;
+  angle: number;
 }
 
 export enum ImageName {
@@ -30,12 +31,13 @@ export class OriginalImageConfig implements ImageConfig {
   color = '#A10000';
   options = new ImageOptions();
 
-  constructor(top: number, left: number, url: string) {
+  constructor(top: number, left: number, url: string, rotation: number) {
     this.url = url;
     this.options.top = top;
     this.options.left = left;
     this.options.name = ImageName.original;
     this.options.opacity = 1;
+    this.options.angle = rotation;
   }
 }
 
