@@ -46,6 +46,7 @@ describe('ContentbrowserPropertiesPipe', () => {
     diameter2DescriptionDN: 'DN12',
     diameter2DescriptionIN: "12''",
     maximumPressureDifference: '100',
+    maximumDifferentialPressureAt20C:'150'
   };
 
   const mockedCatalog = {
@@ -191,17 +192,20 @@ describe('ContentbrowserPropertiesPipe', () => {
       expect(result).toEqual(expectedReturnValue);
     });
 
-  using
-    .cases([noPropValue, unknown], [mockedProduct['maximumPressureDifference'], '100 bar'])
-    .it('should return the correct maximum medium temperature', (mockedReturnProperty, expectedReturnValue) => {
+    using
+    .cases(
+      [noPropValue, ComponentPropertyPathConstants.maximumPressureDifferencePath, unknown], 
+      [noPropValue, ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath, unknown],
+      [mockedProduct['maximumPressureDifference'], ComponentPropertyPathConstants.maximumPressureDifferencePath, '100 bar'],
+      [mockedProduct['maximumDifferentialPressureAt20C'], ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath, '150 bar'])
+    .it('should return the correct maximum differential pressure at 20 C', (mockedReturnProperty, componentPropertyPath, expectedReturnValue) => {
       const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
         mockedReturnProperty
       );
-      const path = ComponentPropertyPathConstants.maximumPressureDifferencePath;
+ 
+      const result = pipe.transform(mockedCatalog, componentPropertyPath.path);
 
-      const result = pipe.transform(mockedCatalog, path.path);
-
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, componentPropertyPath);
       expect(result).toEqual(expectedReturnValue);
     });
 
