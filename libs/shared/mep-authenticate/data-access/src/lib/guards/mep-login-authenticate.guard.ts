@@ -26,7 +26,6 @@ export class MepLoginAuthenticateGuard implements CanActivate {
       this.mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
     : this.mepCredentialService.tpaasUrl;
 
-
     if (accessToken) {
       this.mepAuthenticateFacade.authorize(accessToken);
     } else if (code === undefined) {
