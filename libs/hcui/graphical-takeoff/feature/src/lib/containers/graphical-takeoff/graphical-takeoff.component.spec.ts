@@ -746,7 +746,6 @@ describe('GraphicalTakeoffComponent', () => {
         it('should update assembly canvas quantity on selected line item and make count and length quantities fields readonly', fakeAsync(() => {
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'updateSelectedAssemblyQuantities');
-          spyOn(component, 'setQuantityFieldAsReadOnly');
           takeoffAddItemComponentReadyEventArgs = {
             estimateLineItem: <EstimateLineItem>{ id: '1', assemblyType: testcase.assemblyType },
             api: {
@@ -768,7 +767,6 @@ describe('GraphicalTakeoffComponent', () => {
             testcase.countedLength,
             testcase.countedCount
           );
-          expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(true);
         }));
       });
 
