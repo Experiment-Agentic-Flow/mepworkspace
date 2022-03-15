@@ -78,7 +78,7 @@ describe('SummaryGridComponent', () => {
         isSupplierPricingEnabled$: EMPTY,
         isPublishItemsForDistributorPricingSuccess$: EMPTY,
         isPublishItemsForDistributorPricingFailure$: EMPTY,
-
+        isTrialCustomer$: EMPTY,
         getWorkBreakdownTreeIdColors() {
           return of([]);
         },
@@ -1351,15 +1351,18 @@ describe('SummaryGridComponent', () => {
     let getPricesToolbarItem: MEPToolbarItem;
     let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
+    let isTrialCustomerSubject: BehaviorSubject<boolean>;
 
     beforeEach(() => {
       supplierPricingEnabledSubject = new BehaviorSubject(true);
+      isTrialCustomerSubject = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isTrialCustomer$ = isTrialCustomerSubject.asObservable();
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -1406,6 +1409,15 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(false);
     });
 
+    it('should disable get prices button for trial customer even if there is a row selected in the grid', () => {
+      isTrialCustomerSubject.next(true);
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(emit).toEqual(true);
+    });
+
     it('should show disabled tooltip text of get prices button if no row selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
@@ -1422,6 +1434,26 @@ describe('SummaryGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
+    });
+
+    it('should show trial user disabled tooltip text of get prices button for trial customer', () => {
+      isTrialCustomerSubject.next(true);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPriceTrialUserTooltip');
+    });
+
+    it('should show trial user tooltip text of get prices button for trial customer after selecting items', () => {
+      isTrialCustomerSubject.next(true);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPriceTrialUserTooltip');
     });
 
     describe('Item Clicked', () => {
@@ -1538,13 +1570,17 @@ describe('SummaryGridComponent', () => {
                 priceLaborUnitDisplayValue: '1',
                 catalog: Catalog.BuildingData,
                 priceTotal: 100,
-              }
+              },
             ],
           });
 
           getPricesToolbarItem.itemClicked({});
 
-          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', jasmine.anything());
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+            'mep',
+            'estimate-id-1',
+            jasmine.anything()
+          );
         });
       });
     });
