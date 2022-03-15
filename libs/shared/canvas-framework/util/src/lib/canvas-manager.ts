@@ -337,6 +337,7 @@ export class CanvasManager {
     ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
     ActiveCanvas.canvas.stateful = false;
+    ActiveRun.valid = options.runValid;
 
     //events
     this.objectEventsHandler.bindObjectEvents();

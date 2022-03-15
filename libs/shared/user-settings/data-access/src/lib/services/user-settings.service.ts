@@ -17,13 +17,18 @@ export class UserSettingsService {
   ) { }
 
   getUserAppAndCustomerData(): Observable<UserAppData> {
-    return this.httpClient.get<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata');
+    const headers = this.getHeaders();
+    return this.httpClient.get<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata', { headers });
   }
 
   saveUserAppAndCustomerData(data: UserAppData): Observable<UserAppData> {
-    const headers = new HttpHeaders().set("X-Application", this.userSettingsConfig.applicationId);
+    const headers = this.getHeaders();
     return this.httpClient.post<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata', { value: data }, { headers })
       .pipe(catchError(error => this.handleError('save User App & Customer Data', error)));
+  }
+
+  private getHeaders() {
+    return new HttpHeaders().set("X-Application", this.userSettingsConfig.applicationId);
   }
 
   private handleError(operation, error): Observable<any> {

@@ -39,7 +39,7 @@ describe('ToolbarComponent', () => {
         declarations: [ToolbarComponent],
         imports: [DxTooltipModule, HotkeyModule],
         providers: [
-          { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { } }) },
+          { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { }, hotkeys:[] }) },
           { provide: ActiveCanvasService, useValue: activeCanvasService },
         ],
       }).compileComponents();
@@ -355,6 +355,18 @@ describe('ToolbarComponent', () => {
 
       expect(result).toBeTruthy();
       expect(component.isIsometric).toBeTruthy();
+    });
+  });
+
+  describe('unbindKeys', () => {
+    it('should unbind the hotkeys for the given tools', () =>{
+      const hotKeysService = TestBed.inject(HotkeysService);
+      spyOn(hotKeysService, 'remove');
+
+      //Mock the result from the hotkeysService.hotkeys.find method
+      spyOn(hotKeysService.hotkeys, 'find').and.returnValue(<any>{ description: 'KEY-TEST'});
+      component.unbindKeys(component.tools);
+      expect(hotKeysService.remove).toHaveBeenCalled();
     });
   });
 });
