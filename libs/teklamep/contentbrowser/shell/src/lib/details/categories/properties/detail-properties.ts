@@ -190,7 +190,7 @@ export class DetailProperties
     };
     static readonly numberOfOutlets : DetailProperty = {
         labelName: 'numberOfOutlets',
-        objectPropertyName: DetailProperties.templateAttributesPath + '.numberOfOutlets',
+        objectPropertyName: DetailProperties.templateAttributesPath + '.nrOfOutlets',
     };
     static readonly mainDiameter : DetailProperty = {
         labelName: 'mainDiameter',
@@ -230,7 +230,7 @@ export class DetailProperties
     };
     static readonly dischargeHeadAtNominalFlowRate : DetailProperty = {
         labelName: 'dischargeHeadAtNominalFlowRate',
-        objectPropertyName: DetailProperties.templateAttributesPath + '.dischargeHeadAtNominalFlowRate',
+        objectPropertyName: 'dischargeHead',
     };
     static readonly temperatureRange : DetailProperty = {
         labelName: 'temperatureRange',
