@@ -75,7 +75,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id }) })
+      hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }) })
     );
   });
 
