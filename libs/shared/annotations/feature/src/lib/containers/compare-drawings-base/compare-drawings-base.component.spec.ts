@@ -23,7 +23,6 @@ describe('CompareDrawingsBaseComponent', () => {
   let stateServiceMock: StateService;
   let resetMatrixSpy;
 
-
   beforeEach(waitForAsync(() => {
     canvasManager = MockService(CanvasManager);
     annotationsFacade = MockService(AnnotationsFacade);
@@ -35,7 +34,8 @@ describe('CompareDrawingsBaseComponent', () => {
     };
     toolsProvider = MockService(ToolsProvider);
     stateServiceMock = <any>{
-      swapDrawings(){}
+      swapDrawings(){},
+      selectDrawing(){}
     }
     resetMatrixSpy = spyOn(annotationsFacade,"resetDrawingCompareMatrix");
 
@@ -79,11 +79,16 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should set the drawing compare mode to automatic', () => {
+      component.drawingCompareMode = DrawingCompareMode.manual;
+      component.ngOnInit();
+      expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
+    });
+
     it('should subscribe to drawingCompareMatrix$ and call loadDrawingsForCompare when the matrix in state changes', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(canvasManager, "loadDrawingsForCompare");
-      spyOn(annotationsFacade,"manuallyAlignDrawings");
 
       const returnedMatrix = {
         a: 5.456,
@@ -101,12 +106,11 @@ describe('CompareDrawingsBaseComponent', () => {
 
       annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
       component.drawingCompareConfig = drawingCompareConfig;
-      component.drawingCompareMode = DrawingCompareMode.manual;
 
-      component.ngOnInit()
+      component.ngOnInit();
 
       expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
-      expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto)
+      expect(component.currentMatrix).toEqual(returnedMatrix);
     });
 
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {
@@ -133,13 +137,13 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  describe('onDeactivateDrawingCompareMode()', () => {
-    it('should emit deactivate drawing compare mode event to graphical takeoff', () => {
-      spyOn(component.deactivateDrawingCompareMode, 'emit');
+  describe('deactivateDrawingCompareMode()', () => {
+    it('should emit deactivate drawing compare event to graphical takeoff', () => {
+      spyOn(component.deactivateDrawingCompare, 'emit');
 
-      component.onDeactivateDrawingCompareMode();
+      component.deactivateDrawingCompareMode(true);
 
-      expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled();
+      expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith('en.sharedAnnotations.drawingCompare.completeMsg');
     });
   });
 
@@ -165,15 +169,14 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onDeactivateManualAlignMode()', () => {
-    it('should reset manual alignment values and deactivate drawing compare mode', () => {
-      const deactivateSpy = spyOn(component, 'onDeactivateDrawingCompareMode');
+    it('should reset manual alignment values and cancel drawing compare mode', () => {
+      const cancelSpy = spyOn(component, 'onCancelDrawingCompareMode');
 
       component.onDeactivateManualAlignMode();
 
-      expect(deactivateSpy).toHaveBeenCalled();
+      expect(cancelSpy).toHaveBeenCalled();
 
       expect(component.isInManualAlignMode).toBe(false);
-      expect(component.isManualAlignModeInitialized).toBe(false);
       expect(component.isNextBtnEnabledStep1).toBe(false);
       expect(component.isNextBtnEnabledStep2).toBe(false);
       expect(component.manualAlignStep).toBe(null);
@@ -363,7 +366,7 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onCopyAllAnnotations()', () => {
-    let returnedMatrix
+    let returnedMatrix;
     beforeEach(() => {
       returnedMatrix = {
         a: 5.456,
@@ -373,22 +376,27 @@ describe('CompareDrawingsBaseComponent', () => {
         tx: 78.123456,
         ty: 52.789123
       };
-   
-      annotationsFacade.drawingCompareMatrix$ = of(returnedMatrix);
+
+      component.currentMatrix = returnedMatrix;
     });
-    it('should take the matrix in state and call stateService.swapDrawings() with original drawing id, revised drawing id, and original drawing name with "_OLD" appended and the transform matrix', () => {
+
+    it('should call stateService.swapDrawings() with original drawing id, revised drawing id, the current transform matrix, and original drawing name with "_OLD" appended', () => {
       const stateService = TestBed.inject(StateService);
-      
+      stateService.isDrawingsLoaded$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+
       component.drawingCompareConfig = <any>{ originalDrawing: { id: "orig_1234", name: 'Original_Drawing' }, revisedDrawing: {id: "rev_5678", name: 'Revised' } };
       const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
 
       component.onCopyAllAnnotations();
 
-      expect(swapDrawingsSpy).toHaveBeenCalledWith("orig_1234", "rev_5678", "Original_Drawing_en.sharedAnnotations.drawingCompare.old", returnedMatrix );
+      expect(swapDrawingsSpy).toHaveBeenCalledWith("orig_1234", "rev_5678", "Original_Drawing_en.sharedAnnotations.drawingCompare.old", returnedMatrix);
     });
 
     it('should call annotationsFacade.cloneAndUnlinkAnnotations() with original drawing id and revised drawing id', () => {
-   
+      const stateService = TestBed.inject(StateService);
+      stateService.isDrawingsLoaded$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
       component.drawingCompareConfig = <any>{ originalDrawing: { id: "orig_1234", name: 'Original_Drawing' }, revisedDrawing: {id: "rev_5678", name: 'Revised' } };
       const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
 
@@ -398,18 +406,22 @@ describe('CompareDrawingsBaseComponent', () => {
     });
 
     [
-      { originalDrawingId: null, revisedDrawingId: 'def456', originalDrawingNewName: 'ghi789_OLD' },
-      { originalDrawingId: 'abc123', revisedDrawingId: null, originalDrawingNewName: 'ghi789_OLD' },
-      { originalDrawingId: 'abc123', revisedDrawingId: 'def456', originalDrawingNewName: null },
+      { originalDrawingId: null, revisedDrawingId: 'b2', originalDrawingNewName: 'c3_OLD', currentMatrix: {a:1,b:2,c:3,d:4,tx:5,ty:6} },
+      { originalDrawingId: 'a1', revisedDrawingId: null, originalDrawingNewName: 'c3_OLD', currentMatrix: {a:1,b:2,c:3,d:4,tx:5,ty:6} },
+      { originalDrawingId: 'a1', revisedDrawingId: 'b2', originalDrawingNewName: null, currentMatrix: {a:1, b:2,c:3,d:4,tx:5,ty:6} },
+      { originalDrawingId: 'a1', revisedDrawingId: 'b2', originalDrawingNewName: 'c3_OLD', currentMatrix: null },
     ]
-    .forEach(({originalDrawingId, revisedDrawingId, originalDrawingNewName})=>{
-      it(`should do nothing when originalDrawingId is ${originalDrawingId}, revisedDrawingId is ${revisedDrawingId}, and originalDrawingNewName is ${originalDrawingNewName}`, () => {
+    .forEach(({originalDrawingId, revisedDrawingId, originalDrawingNewName, currentMatrix}) => {
+      it(`should not swap drawings or clone annotations when originalDrawingId is ${originalDrawingId}, revisedDrawingId is ${revisedDrawingId}, originalDrawingNewName is ${originalDrawingNewName}, and currentMatrix is ${JSON.stringify(currentMatrix)}`, () => {
         const stateService = TestBed.inject(StateService);
+        stateService.isDrawingsLoaded$ = of(false);
+        annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
       
         component.drawingCompareConfig = <any>{ 
           originalDrawing: { id: originalDrawingId, name: originalDrawingNewName }, 
           revisedDrawing: {id: revisedDrawingId , name: 'Revised' } 
         };
+        component.currentMatrix = currentMatrix;
         const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
         const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
   
@@ -420,15 +432,57 @@ describe('CompareDrawingsBaseComponent', () => {
       });
     });
 
+    it('should return the user to graphical takeoff after cloning annotations and reloading drawings, and ensure the revised drawing is selected', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isDrawingsLoaded$ = of(true);
+      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(true);
+    
+      component.drawingCompareConfig = <any>{ 
+        originalDrawing: { id: 'foo123', name: null }, 
+        revisedDrawing: {id: null , name: 'Revised' } 
+      };
+      component.currentMatrix = null;
+      const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
+      const selectSpy = spyOn(stateService, 'selectDrawing');
+
+      component.onCopyAllAnnotations();
+
+      expect(deactivateSpy).toHaveBeenCalledWith(true);
+      expect(selectSpy).toHaveBeenCalledWith('foo123');
+    });
+
+    [
+      { isCloneAndUnlinkAnnotationsComplete: false, isDrawingsLoaded: true },
+      { isCloneAndUnlinkAnnotationsComplete: true, isDrawingsLoaded: false },
+      { isCloneAndUnlinkAnnotationsComplete: false, isDrawingsLoaded: false },
+    ]
+    .forEach(({isCloneAndUnlinkAnnotationsComplete, isDrawingsLoaded}) => {
+      it(`should not return the user to graphical takeoff when isCloneAndUnlinkAnnotationsComplete$ is ${isCloneAndUnlinkAnnotationsComplete} and isDrawingsLoaded is ${isDrawingsLoaded}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isDrawingsLoaded$ = of(isDrawingsLoaded);
+        annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(isCloneAndUnlinkAnnotationsComplete);
+      
+        component.drawingCompareConfig = <any>{ 
+          originalDrawing: { id: null, name: null }, 
+          revisedDrawing: {id: null , name: 'Revised' } 
+        };
+        component.currentMatrix = null;
+        const deactivateSpy = spyOn(component, 'deactivateDrawingCompare');
+        const selectSpy = spyOn(stateService, 'selectDrawing');
+  
+        component.onCopyAllAnnotations();
+  
+        expect(deactivateSpy).not.toHaveBeenCalled();
+        expect(selectSpy).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('ngOnDestroy', () => {
-    it('should set alive to false', () => {
-      component.alive = true;
-
+    it('should call next on unsubscribe to terminate subscriptions', () => {
+      const subSpy = spyOn(component.unsubscribe, 'next');
       component.ngOnDestroy();
-
-      expect(component.alive).toBe(false);
+      expect(subSpy).toHaveBeenCalled();
     });
   });
 });
