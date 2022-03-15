@@ -35,6 +35,7 @@ describe('GraphicalTakeoffStateService', () => {
       isLineItemQuantityUpdated$: of(false),
       clearSelectedLineItem() {},
       buildLineItem() {},
+      updateSelectedAssemblyQuantities() {},
     };
 
     const annotationsFacade = {
