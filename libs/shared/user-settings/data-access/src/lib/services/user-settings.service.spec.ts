@@ -10,7 +10,8 @@ import { UserSettingsConfig } from '../config/user-settings.config';
 
 const config: UserSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
-  symbolPointsURI: 'https://symbolpointsTest'
+  symbolPointsURI: 'https://symbolpointsTest',
+  applicationId: 'mock-app-id',
 };
 
 let logsFacade: LogsFacade = <any>{
@@ -36,7 +37,7 @@ describe('UserSettingsService', () => {
 
   describe('UserAppAndCustomerData', () => {
     describe('getUserAppAndCustomerData', () => {
-      it('should call userappandcustomerdata and httpClient GET with correct URL', () => {
+      it('should call userappandcustomerdata and httpClient GET with correct URL & application id', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -55,6 +56,8 @@ describe('UserSettingsService', () => {
 
         expect(results.length).toEqual(1);
         expect(results[0]).toEqual(resultToReturn);
+
+        expect(testRequest.request.headers.get('X-Application')).toEqual('mock-app-id');
 
         expect(testRequest.request.method).toEqual('GET');
         expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/userappandcustomerdata');
@@ -86,7 +89,7 @@ describe('UserSettingsService', () => {
     });
 
     describe('saveUserAppAndCustomerData', () => {
-      it('should call saveUserAppAndCustomerData and httpClient POST with correct URL', () => {
+      it('should call saveUserAppAndCustomerData and httpClient POST with correct URL & application id', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -105,6 +108,8 @@ describe('UserSettingsService', () => {
 
         expect(results).toBeDefined();
         expect(results[0]).toBeDefined();
+
+        expect(testRequest.request.headers.get('X-Application')).toEqual('mock-app-id');
 
         expect(testRequest.request.method).toEqual('POST');
         expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/userappandcustomerdata');

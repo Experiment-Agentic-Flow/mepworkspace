@@ -4,7 +4,7 @@ import { MyDistributor } from '@hcworkspace/shared/content/distributor/managemen
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { dxButtonOptions } from 'devextreme/ui/button';
+import { Properties } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -12,6 +12,10 @@ import { StateService } from './../../application-services/state.service';
 import { ProjectDistributorsGridColumnDefinition } from './configuration/project-distributors-grid-column-definition';
 import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
 
+interface DialogType {
+  alert: Function;
+  custom: Function;
+}
 @Component({
   selector: 'mep-cxui-project-distributors-grid',
   templateUrl: './project-distributors-grid.component.html',
@@ -20,6 +24,8 @@ import { ProjectDistributorsGridConfig } from './configuration/project-distribut
 })
 export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
+
+  dialogType: DialogType = { alert, custom };
 
   gridOptions: MEPGridOptions;
   deleteTooltipText$ = new BehaviorSubject(
@@ -71,7 +77,9 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
             this.mepGrid.dxGrid.instance.deselectAll();
             this.toolbarItemDisabled$.next(true);
             this.deleteTooltipText$.next(
-              this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.deleteDisabledTooltip')
+              this.translocoService.translate(
+                'procurementProjects.projectDetails.distributorsGrid.deleteDisabledTooltip'
+              )
             );
           }
         });
@@ -87,18 +95,18 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
     cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.deleteCancelButton`);
     confirmButtonLabel = this.translocoService.translate(`${translationRootKey}.deleteYesButton`);
 
-    return custom({
+    return this.dialogType.custom({
       title,
       messageHtml: message,
       buttons: [
-        <dxButtonOptions>{
+        <Properties>{
           text: cancelButtonLabel,
-          elementAttr: { class: 'modal-cancel-button' },
+          wrapperAttr: { class: 'modal-cancel-button' },
           onClick: (e) => false,
         },
-        <dxButtonOptions>{
+        <Properties>{
           text: confirmButtonLabel,
-          elementAttr: { class: 'modal-blue-button' },
+          wrapperAttr: { class: 'modal-blue-button' },
           onClick: (e) => true,
         },
       ],

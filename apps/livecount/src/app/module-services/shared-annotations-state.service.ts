@@ -47,6 +47,7 @@ export class SharedAnnotationStateService extends StateService {
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
+  isDrawingsLoaded$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -137,6 +138,7 @@ export class SharedAnnotationStateService extends StateService {
           transparency: style.transparency,
           pointText: style.pointText,
           opacity: style.opacity,
+          symbolPointId: style.symbolPointId
         };
       })
     );
@@ -148,6 +150,7 @@ export class SharedAnnotationStateService extends StateService {
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
         map(scale => scale?.scaleType === ScaleType.NoScale));
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
+    this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   }
 
   public setScaleOnDrawing(scale, activeDrawing): void {
@@ -159,7 +162,7 @@ export class SharedAnnotationStateService extends StateService {
   public canDeleteLinkedAnnotations() {
     return false;
   }
-  
+
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     if (!NOTIFICATION_COMMANDS[message.action]) {
       throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');
@@ -170,9 +173,7 @@ export class SharedAnnotationStateService extends StateService {
     });
   }
 
-  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
-    if (orginalDrawingId && revisedDrawingId && originalDrawingNewName) {
-      this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName);
-    }
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
+    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   }
 }

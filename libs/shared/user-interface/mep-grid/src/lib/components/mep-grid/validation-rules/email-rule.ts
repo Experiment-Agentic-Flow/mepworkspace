@@ -1,4 +1,4 @@
-import { EmailRule } from 'devextreme/ui/validation_engine';
+import { EmailRule } from 'devextreme/ui/validation_rules';
 
 export const defaultEmailRule: EmailRule = {
   type: 'email'

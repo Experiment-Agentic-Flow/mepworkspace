@@ -1,5 +1,4 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
@@ -57,19 +56,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           },
           getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
           selectRows: jasmine.createSpy('selectRows'),
-          editRow: jasmine.createSpy('editRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([]),
-          getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-            store: jasmine.createSpy('store').and.returnValue({
-              push: jasmine.createSpy('push'),
-            }),
-          }),
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue([]),
           refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
           expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          option: jasmine.createSpy('option').and.returnValue([]),
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(false)
         },
         data: {
           collapsedItems: [areaNode],
-          items: [],
+          items: null,
           key: treeName,
         },
         row: {
@@ -99,11 +95,18 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
       expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
       expect(groupingInfo.component.expandRow).toHaveBeenCalled();
-      expect(groupingInfo.component.editRow).toHaveBeenCalledWith(newRowIndex);
-      expect(groupingInfo.component.getSelectedRowsData).toHaveBeenCalled();
-      expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledWith([
-        { type: 'insert', data: expectedNewRowInfo, key: rowId },
-      ]);
+      expect(groupingInfo.component.getVisibleRows).toHaveBeenCalled();
+
+      const optionSpy = groupingInfo.component.option;
+      expect(optionSpy).toHaveBeenCalledTimes(3);
+      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
+      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+        type: 'insert',
+        data: expectedNewRowInfo,
+        key: rowId,
+      });
+      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', rowId);
+      expect(groupingInfo.component.cancelEditData).not.toHaveBeenCalled();
     }));
 
     it('should update the row and set it to edit mode for the correct category when is a placeholder row', fakeAsync(() => {
@@ -126,21 +129,18 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
               click() {},
             };
           },
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue([]),
           getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
+          option: jasmine.createSpy('option').and.returnValue([]),
           selectRows: jasmine.createSpy('selectRows'),
-          editRow: jasmine.createSpy('editRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([]),
-          getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-            store: jasmine.createSpy('store').and.returnValue({
-              push: jasmine.createSpy('push'),
-            }),
-          }),
           refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
           expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(true)
         },
         data: {
           collapsedItems: [areaNode],
-          items: [],
+          items: null,
           key: treeName,
         },
         row: {
@@ -171,23 +171,31 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
       expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
       expect(groupingInfo.component.expandRow).toHaveBeenCalled();
-      expect(groupingInfo.component.editRow).toHaveBeenCalledWith(newRowIndex);
-      expect(groupingInfo.component.getSelectedRowsData).toHaveBeenCalled();
-      expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledTimes(1);
-      expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledWith([
-        { type: 'update', data: expectedNewRowInfo, key: expectedNewRowInfo.id },
-      ]);
+
+      const optionSpy = groupingInfo.component.option;
+      expect(optionSpy).toHaveBeenCalledTimes(3);
+      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
+      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+        type: 'insert',
+        data: expectedNewRowInfo,
+        key: areaNode.id,
+      });
+      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', areaNode.id);
+      expect(groupingInfo.component.cancelEditData).toHaveBeenCalled();
     }));
 
     it('should update the placeholder row for the previous selected category when adding a new node to another empty category', fakeAsync(() => {
       const forestId = 'forestId';
       const placeholderPhaseCategory = {
-        id: '321',
-        treeId: 'phaseTreeId',
-        treeName: 'Phase',
-        forestId: forestId,
-        color: 'blue',
-        isPlaceholderRow: true,
+        data: {
+          id: '321',
+          treeId: 'phaseTreeId',
+          treeName: 'Phase',
+          forestId: forestId,
+          color: 'blue',
+          isPlaceholderRow: true,
+          isNewNode: true,
+        },
       };
       const selectedRowsData = [placeholderPhaseCategory];
       const treeName = 'Area';
@@ -211,15 +219,9 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
             };
           },
           getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-          selectRows: jasmine.createSpy('selectRows'),
-          editRow: jasmine.createSpy('editRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(selectedRowsData),
-          getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-            store: jasmine.createSpy('store').and.returnValue({
-              push: jasmine.createSpy('push').and.callThrough(),
-            }),
-          }),
-          refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
+          option: jasmine.createSpy('option').and.returnValue([]),
+          hasEditData: jasmine.createSpy('hasEditData')
         },
         data: {
           items: [placeholderAreaCategory],
@@ -247,12 +249,12 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
         isPlaceholderRow: true,
       };
       const expectedPlaceholderPhaseCategory = {
-        id: placeholderPhaseCategory.id,
-        treeId: placeholderPhaseCategory.treeId,
-        treeName: placeholderPhaseCategory.treeName,
+        id: placeholderPhaseCategory.data.id,
+        treeId: placeholderPhaseCategory.data.treeId,
+        treeName: placeholderPhaseCategory.data.treeName,
         forestId: forestId,
         nodeName: 'nodeName',
-        color: placeholderPhaseCategory.color,
+        color: placeholderPhaseCategory.data.color,
         isPlaceholderRow: true,
       };
 
@@ -261,21 +263,26 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
       expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
-      expect(groupingInfo.component.editRow).toHaveBeenCalledWith(newRowIndex);
-      expect(groupingInfo.component.getSelectedRowsData).toHaveBeenCalled();
-      const pushSpy = groupingInfo.component.getDataSource().store().push;
-      expect(pushSpy).toHaveBeenCalledTimes(2);
-      expect(pushSpy.calls.all()[0].args[0]).toEqual([
-        { type: 'update', data: expectedNewRowInfo, key: expectedNewRowInfo.id },
-      ]);
-      expect(pushSpy.calls.all()[1].args[0]).toEqual([
-        { type: 'update', data: expectedPlaceholderPhaseCategory, key: expectedPlaceholderPhaseCategory.id },
-      ]);
-      expect(groupingInfo.component.refresh).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalled();
+
+      const optionSpy = groupingInfo.component.option;
+      expect(optionSpy).toHaveBeenCalledTimes(5);
+      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
+      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+        type: 'insert',
+        data: expectedNewRowInfo,
+        key: expectedNewRowInfo.id,
+      });
+      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', expectedNewRowInfo.id);
+      expect(optionSpy.calls.all()[3].args[0]).toEqual('editing.changes');
+      expect(optionSpy.calls.all()[4].args[0]).toEqual('editing.changes', {
+        type: 'insert',
+        data: expectedPlaceholderPhaseCategory,
+        key: expectedPlaceholderPhaseCategory.id,
+      });
     }));
 
-    [[], [null], [{ id: '321', treeId: '1_Phase', treeName: 'Phase', isNewNode: false }]].forEach(
+    [[], [null], [{ data: { id: '321', treeId: '1_Phase', treeName: 'Phase', isNewNode: false } }]].forEach(
       (selectedRowsData) => {
         it('should add a new row to the correct category when the grouping row is already expanded', fakeAsync(() => {
           const treeName = 'Area';
@@ -299,15 +306,9 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
                 };
               },
               getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-              selectRows: jasmine.createSpy('selectRows'),
-              editRow: jasmine.createSpy('editRow'),
-              getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(selectedRowsData),
-              getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-                store: jasmine.createSpy('store').and.returnValue({
-                  push: jasmine.createSpy('push'),
-                }),
-              }),
-              refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
+              getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
+              option: jasmine.createSpy('option').and.returnValue([]),
+              hasEditData: jasmine.createSpy('hasEditData')
             },
             data: {
               items: [areaNode],
@@ -339,12 +340,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
           expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
           expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
-          expect(groupingInfo.component.editRow).toHaveBeenCalledWith(newRowIndex);
-          expect(groupingInfo.component.getSelectedRowsData).toHaveBeenCalled();
-          expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledTimes(1);
-          expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledWith([
-            { type: 'insert', data: expectedNewRowInfo, key: rowId },
-          ]);
+
+          const optionSpy = groupingInfo.component.option;
+          expect(optionSpy).toHaveBeenCalledTimes(3);
+          expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
+          expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+            type: 'insert',
+            data: expectedNewRowInfo,
+            key: areaNode.id,
+          });
+          expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', areaNode.id);
         }));
       }
     );
@@ -375,15 +380,9 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
             };
           },
           getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-          selectRows: jasmine.createSpy('selectRows'),
-          editRow: jasmine.createSpy('editRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(selectedRowsData),
-          getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-            store: jasmine.createSpy('store').and.returnValue({
-              push: jasmine.createSpy('push').and.callThrough(),
-            }),
-          }),
-          refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
+          option: jasmine.createSpy('option').and.returnValue([]),
+          hasEditData: jasmine.createSpy('hasEditData')
         },
         data: {
           items: [placeholderRow],
@@ -414,14 +413,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
       expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
-      expect(groupingInfo.component.editRow).toHaveBeenCalledWith(newRowIndex);
-      expect(groupingInfo.component.getSelectedRowsData).toHaveBeenCalled();
-      const pushSpy = groupingInfo.component.getDataSource().store().push;
-      expect(pushSpy).toHaveBeenCalledTimes(1);
-      expect(pushSpy.calls.all()[0].args[0]).toEqual([
-        { type: 'update', data: expectedNewRowInfo, key: placeholderRow.id },
-      ]);
-      expect(groupingInfo.component.refresh).toHaveBeenCalled();
+
+      const optionSpy = groupingInfo.component.option;
+      expect(optionSpy).toHaveBeenCalledTimes(3);
+      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
+      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+        type: 'insert',
+        data: expectedNewRowInfo,
+        key: placeholderRow.id,
+      });
+      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', placeholderRow.id);
     }));
 
     it('should add a new row to the correct category and remove the previous selected new row if isNewNode is true', fakeAsync(() => {
@@ -438,12 +439,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       const newRowIndex = 1;
       const selectedNewRowKey = '12';
-      const selectedNewRow = {
-        id: selectedNewRowKey,
-        treeId: '1_Phase',
-        treeName: 'Phase',
-        isNewNode: true,
-      };
+      const selectedNewRow = [
+        {
+          data: {
+            id: selectedNewRowKey,
+            treeId: '1_Phase',
+            treeName: 'Phase',
+            isNewNode: true,
+          },
+        },
+      ];
       const groupingInfo = {
         component: {
           beginUpdate: jasmine.createSpy('beginUpdate'),
@@ -454,15 +459,10 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
             };
           },
           getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-          selectRows: jasmine.createSpy('selectRows'),
-          editRow: jasmine.createSpy('editRow'),
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedNewRow]),
-          getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-            store: jasmine.createSpy('store').and.returnValue({
-              push: jasmine.createSpy('push'),
-            }),
-          }),
-          refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
+          deleteRow: jasmine.createSpy('deleteRow'),
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedNewRow),
+          option: jasmine.createSpy('option').and.returnValue([]),
+          hasEditData: jasmine.createSpy('hasEditData')
         },
         data: {
           items: [areaNode],
@@ -494,13 +494,17 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
       expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
-      expect(groupingInfo.component.editRow).toHaveBeenCalledWith(newRowIndex);
-      expect(groupingInfo.component.getSelectedRowsData).toHaveBeenCalled();
+      expect(groupingInfo.component.deleteRow).toHaveBeenCalledWith(newRowIndex);
 
-      const pushSpy = groupingInfo.component.getDataSource().store().push;
-      expect(pushSpy).toHaveBeenCalledTimes(2);
-      expect(pushSpy.calls.all()[0].args[0]).toEqual([{ type: 'insert', data: expectedNewRowInfo, key: rowId }]);
-      expect(pushSpy.calls.all()[1].args[0]).toEqual([{ type: 'remove', key: selectedNewRowKey }]);
+      const optionSpy = groupingInfo.component.option;
+      expect(optionSpy).toHaveBeenCalledTimes(3);
+      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
+      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+        type: 'insert',
+        data: expectedNewRowInfo,
+        key: rowId,
+      });
+      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', rowId);
     }));
   });
 });

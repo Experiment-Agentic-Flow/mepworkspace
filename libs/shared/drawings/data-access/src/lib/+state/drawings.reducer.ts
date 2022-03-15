@@ -27,6 +27,9 @@ export interface DrawingsState {
   conversionResults: ConversionResult[];
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   drawingsWithAnnotations: string[];
+  isDrawingSwapComplete: boolean;
+  isDrawingSwapError: boolean;
+  isLoadDrawingsWithAnnotationsSuccess: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -43,7 +46,10 @@ export const initialState: DrawingsState = {
   conversionResults: [],
   selectedDrawingIds: [],
   busy: false,
-  drawingsWithAnnotations: []
+  drawingsWithAnnotations: [],
+  isDrawingSwapComplete: false,
+  isDrawingSwapError: false,
+  isLoadDrawingsWithAnnotationsSuccess: false
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -199,19 +205,25 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.SwapDrawingsSuccess: {
-      const existingDrawings = [...state.drawingsList]
-      
-      action.drawings.forEach(drawing => {
-        const existingIndex = existingDrawings.findIndex(existingDrawing => drawing.id === existingDrawing.id);
-
-        if (existingIndex > -1){
-          existingDrawings.splice(existingIndex,1,drawing)
-        }
-      });
+    case DrawingsActionTypes.SwapDrawings: {
       state = {
         ...state,
-        drawingsList: existingDrawings
+        isDrawingSwapComplete: false,
+        isDrawingSwapError: false,
+      };
+      break;
+    }
+    case DrawingsActionTypes.SwapDrawingsSuccess: {
+      state = {
+        ...state,
+        isDrawingSwapComplete: true
+      };
+      break;
+    }
+    case DrawingsActionTypes.SwapDrawingsError: {
+      state = {
+        ...state,
+        isDrawingSwapError: true
       };
       break;
     }
@@ -370,18 +382,24 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.GetDrawingsWithAnnotations: {
+      state = {
+        ...state,
+        isLoadDrawingsWithAnnotationsSuccess: false
+      };
+      break;
+    }
     case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
-      const changes = action.payload.map( drawingId => {
-        return {
-          key: drawingId,
-          changes: [{ property: <keyof Drawing>'hasAnnotations', value: true}]
-        }
+      const updatedDrawings = [...state.drawingsList].map(currentDrawing => {
+        currentDrawing.hasAnnotations = action.payload.includes(currentDrawing.id);
+        return currentDrawing;
       });
 
       state = {
         ...state,
         drawingsWithAnnotations: action.payload,
-        drawingsList: setProperties(state.drawingsList, changes),
+        drawingsList: updatedDrawings,
+        isLoadDrawingsWithAnnotationsSuccess: true
       };
       break;
     }

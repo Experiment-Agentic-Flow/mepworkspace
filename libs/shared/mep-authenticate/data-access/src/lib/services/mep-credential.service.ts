@@ -49,6 +49,17 @@ export class MepCredentialService {
       .pipe(catchError(() => of(null)));
   }
 
+  /**
+   * Updates the session for the new access token with the claims found for the old access token.
+   */
+  public refreshAuthorizationSession(newToken: string, oldToken: string) {
+    return this.http
+      .post<SessionResponse>(`${this.env.authorizationURI}/session/refresh/${oldToken}`, null, {
+        headers: new HttpHeaders().set('Authorization', `Bearer ${newToken}`).set('content-type', 'application/json'),
+      })
+      .pipe(catchError(() => of(null)));
+  }
+
   public isSessionValid(): Observable<SessionToken> {
     return this.http.get<SessionToken>(this.env.authorizationURI + '/session').pipe(
       catchError((err) => {

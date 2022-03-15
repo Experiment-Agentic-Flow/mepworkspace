@@ -6,6 +6,7 @@ import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
@@ -21,7 +22,8 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private stateService: StateService,
     private navigationFacade: NavigationFacade,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -31,7 +33,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCanvasCallback(e: { name: CANVAS_CALLBACK; data: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK.cancelRunCallBack: {
-        this.activeCanvasService.cancelRun(Boolean(e.data.external));
+        this.activeCanvasService.cancelRun(Boolean(e.data.isExternal));
         break;
       }
       case CANVAS_CALLBACK.endRunCallBack: {
@@ -61,10 +63,13 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarShown(false);
   }
 
-  onDeactivateDrawingCompareMode(): void {
+  onDeactivateDrawingCompareMode(successMessage: string): void {
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
+    if (successMessage) {
+      this.toastService.success(successMessage, null, 5000);
+    }
   }
 
   ngOnDestroy(): void {

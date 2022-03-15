@@ -53,7 +53,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sameCustomerSelection$', () => {
-    it('should navigate to welcome page', () => {
+    it('should navigate to assemblies page', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -61,7 +61,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActionTypes.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
     });
   });
 
@@ -75,7 +75,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id }) })
+      hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }) })
     );
   });
 
@@ -174,7 +174,7 @@ describe('LoginOrchestrationEffects', () => {
         b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       })
     );
-    expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+    expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
   });
 
   it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
