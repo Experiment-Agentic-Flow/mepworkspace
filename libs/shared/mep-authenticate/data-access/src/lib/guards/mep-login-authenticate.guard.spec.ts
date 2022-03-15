@@ -27,7 +27,7 @@ describe('MepLoginAuthenticateGuard', () => {
     guard = TestBed.inject(MepLoginAuthenticateGuard);
     guard.window = <any>{
       location: {
-        _href: '',
+        _href: 'http://localhost/curentUrl',
         get href() {
           return this._href;
         },
@@ -43,6 +43,32 @@ describe('MepLoginAuthenticateGuard', () => {
   });
 
   describe('canActivate', () => {
+    it('should go to the tpass login without capcha if automation request', () => {
+      const mepCredentialService = TestBed.inject(MepCredentialService);
+      guard.window = <any>{
+        location: {
+          _href: 'http://localhost/curentUrl/?automation=true',
+          get href() {
+            return this._href;
+          },
+          set href(value: string) {
+            this._href = value;
+          },
+        },
+      };
+      mepCredentialService.tpaasUrl = 'tpaasUrl/?scope=o&';
+      mepCredentialService.redirectUrl = 'redirectUrl/';
+      mepCredentialService.clientIdQ = 'clientIdQ/';
+      mepCredentialService.consumerKey = 'consumerKey';
+      mepCredentialService.productId = 'productId';
+      guard.canActivate(<any>{ queryParams: {} });
+
+      expect(guard.window.location.href).toEqual(
+        'tpaasUrl/?identity_provider=trimble_automation&scope=o&redirectUrl/clientIdQ/consumerKey'
+      );
+      expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
+      expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
+    });
     it('should go to the tpass login if code undefined', () => {
       const mepCredentialService = TestBed.inject(MepCredentialService);
       mepCredentialService.tpaasUrl = 'tpaasUrl/';
@@ -69,7 +95,7 @@ describe('MepLoginAuthenticateGuard', () => {
 
       expect(mepAuthenticateFacade.login).toHaveBeenCalledWith('code', 'productId');
       expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
-      expect(guard.window.location.href).toEqual('');
+      expect(guard.window.location.href).toEqual('http://localhost/curentUrl');
     });
 
     it('should authorize with accessToken from query params if it exists', () => {
@@ -79,7 +105,7 @@ describe('MepLoginAuthenticateGuard', () => {
 
       expect(mepAuthenticateFacade.authorize).toHaveBeenCalledWith(accesstoken);
       expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
-      expect(guard.window.location.href).toEqual('');
+      expect(guard.window.location.href).toEqual('http://localhost/curentUrl');
     });
   });
 });
