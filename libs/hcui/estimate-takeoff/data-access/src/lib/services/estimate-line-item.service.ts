@@ -263,6 +263,8 @@ export class EstimateLineItemService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       origin: Origin.Manual,
+      priceQuantity: contentItem.priceQuantity,
+      laborQuantity: contentItem.laborQuantity,
       priceLaborUnit: contentItem.priceLaborUnit,
       priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
         ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`

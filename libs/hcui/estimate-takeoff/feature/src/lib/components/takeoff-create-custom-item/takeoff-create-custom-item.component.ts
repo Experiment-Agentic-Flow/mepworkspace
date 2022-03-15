@@ -6,7 +6,6 @@ import {
   EstimateLineItem,
   ItemMeasureType,
   Origin,
-  WbsNode,
   WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -81,6 +80,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   measureTypeSubject = new BehaviorSubject<ItemMeasureType>(ItemMeasureType.Count);
   measureTypeValue$ = this.measureTypeSubject.asObservable();
   isAutoFittingsToggleVisible$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
 
   //For graphical takeoff need to create id for annotation mapping
@@ -104,6 +104,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.isFeatureServerSideCalculations$ = this.stateService.featureServerSideCalculations$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
+    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
       .pipe(take(1))
@@ -278,6 +279,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       },
       quantity: undefined,
       priceLaborUnit: 1,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
   }
@@ -301,6 +304,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       labor: { labor, totalLabor: laborTotal },
       price: { price, totalPrice: priceTotal },
       priceLaborUnit,
+      priceUnit,
+      laborUnit,
       quantity,
       priceLaborUnitDisplayValue,
     } = this.priceLaborQuantity;
@@ -328,6 +333,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       origin: Origin.Manual,
       priceLaborUnit: priceLaborUnit,
       priceLaborUnitDisplayValue: priceLaborUnitDisplayValue,
+      priceQuantity: priceUnit,
+      laborQuantity: laborUnit,
       priceTotal,
       sizeString: sizesDisplayValue,
       sizes: [sizeOne, sizeTwo, sizeThree],

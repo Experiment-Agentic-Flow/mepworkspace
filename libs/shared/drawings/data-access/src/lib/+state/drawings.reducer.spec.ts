@@ -934,20 +934,9 @@ describe('Drawings Reducer', () => {
   });
 
   describe('SwapDrawingsSuccess', () => {
-    it('should replace the drawings with the same id in the store with the drawings passed in', () => {
-      const drawings = [{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "original"}, {id: "drawing-3", name: "revised"}];
-
-      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
-      const action = new SwapDrawingsSuccess([{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.drawingsList).toEqual(<any>[{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
-      expect(result.drawingsList.length).toEqual(3);
-    });
-
     it('should set isDrawingSwapComplete to be true', () => {
-      const drawings = [{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "original"}, {id: "drawing-3", name: "revised"}];
-      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings, isDrawingSwapComplete: false };
-      const action = new SwapDrawingsSuccess([{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
+      const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: false };
+      const action = new SwapDrawingsSuccess();
 
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -971,8 +960,9 @@ describe('Drawings Reducer', () => {
       const originalDrawingId = 'originalId';
       const revisedDrawingId = 'revisedId';
       const newOriginalName = 'origname_OLD';
+      const transformMatrix = {a:1,b:2,c:3,d:4,tx:5,ty:6};
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: true, isDrawingSwapError: true };
-      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, newOriginalName);
+      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, newOriginalName, transformMatrix);
 
       const result: DrawingsState = drawingsReducer(state, action);
 
