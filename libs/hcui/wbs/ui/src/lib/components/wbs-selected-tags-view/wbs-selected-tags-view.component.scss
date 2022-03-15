@@ -1,3 +1,18 @@
-:host ::ng-deep #wbsChip #wbsContainer {
+@import 'trimbleThemes/hcui/theme.scss';
+
+  :host ::ng-deep #wbsContainer {
     margin: 10px 0px 0px 10px;
+  }
+
+  .tree-name {
+    padding-bottom: 5px;
+    font-size: 10px;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    line-height: 15px;
+    align-items: center;
+    letter-spacing: 0.005em;
+    text-transform: capitalize;
+    color: $col_gray_8;
   }
