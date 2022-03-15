@@ -19,7 +19,7 @@ describe('Procurement Service', () => {
   describe('publishItemsForContentProcurement', () => {
     it('should call the createbom endpoint with the correct parameters', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.pricingUpdateURI = 'http://procurement.service';
+      config.contentProcurementManagerURI = 'http://procurement.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
