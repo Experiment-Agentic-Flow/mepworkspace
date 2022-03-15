@@ -57,6 +57,9 @@
   & .dx-popup-content {
     max-width: none;
   }
+  & .dx-popup-normal {
+    padding: 1rem;
+  }
 }
 
 ::ng-deep .canvas-calibrate {
@@ -101,11 +104,4 @@
     background-color: $col_gray_light;
     height: 38px;
   }
-}
-
-#cancelCompareDialogButton {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1rem;
-  gap: 1rem;
 }
