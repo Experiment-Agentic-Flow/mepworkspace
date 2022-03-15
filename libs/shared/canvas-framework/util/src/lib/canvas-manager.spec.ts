@@ -3038,45 +3038,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('clearAnnotationTakeoffId()', () => {
-    it('should reset takeoff on annotations', () => {
-      spyResults.Selector.getObjectsByTakeoffId = [
-        {
-          id: 'id_1',
-          takeoffId: 'takeoffId_1',
-          locked: true,
-          groupId: 'groupId1',
-          set: function (propertySet) {
-            Object.assign(this, propertySet);
-            return this;
-          },
-        },
-        {
-          id: 'id_2',
-          takeoffId: 'takeoffId_1',
-          locked: true,
-          groupId: 'groupId2',
-          set: function (propertySet) {
-            Object.assign(this, propertySet);
-            return this;
-          },
-        },
-      ];
-
-      canvasManager.clearAnnotationTakeoffId('takeoffId_1', 'groupId1');
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
-
-      const savedAnnotationsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
-      expect(savedAnnotationsArgs[0].length).toEqual(1);
-      expect(savedAnnotationsArgs[0][0]).toEqual(
-        jasmine.objectContaining({ id: 'id_1', takeoffId: null, locked: false, groupId: 'groupId1' })
-      );
-      expect(savedAnnotationsArgs[1]).toEqual({ isNew: false, unCount: false, notify: true });
-    });
-  });
-
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
