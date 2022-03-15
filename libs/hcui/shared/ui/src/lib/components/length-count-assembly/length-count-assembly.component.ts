@@ -1,6 +1,6 @@
-import { Component, Input, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, SimpleChanges, EventEmitter, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -22,6 +22,9 @@ export class LengthCountAssemblyComponent implements OnInit {
   countNumericRepresentation: number;
   isWithLengthItems: boolean;
   isWithCountItems: boolean;
+
+  @Output() countEdited = new EventEmitter();
+  @Output() lengthEdited = new EventEmitter();
 
   public get length() {
     return this.lengthCountForm?.get('length') || undefined;
@@ -52,7 +55,7 @@ export class LengthCountAssemblyComponent implements OnInit {
     }
 
     if (changes.assemblyType) {
-      this.updateVisibilityForLengthAndCounth(changes.assemblyType.currentValue);
+      this.updateVisibilityForLengthAndCount(changes.assemblyType.currentValue);
     }
   }
 
@@ -60,7 +63,34 @@ export class LengthCountAssemblyComponent implements OnInit {
     return control.value === 0 ? { equalsZero: true } : null;
   }
 
-  private updateVisibilityForLengthAndCounth(assemblyType) {
+  emitQuantitiesValues() {
+    this.countEdited.emit(this.countNumericRepresentation);
+    this.lengthEdited.emit(this.lengthNumericRepresentation);
+  }
+
+  onCountValueChanged(e) {
+    if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
+      this.count.setValue(undefined);
+    }
+    this.countNumericRepresentation = e.value;
+
+    if (e.event) {
+      this.emitQuantitiesValues();
+    }
+  }
+
+  onLengthValueChanged(e) {
+    if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
+      this.length.setValue(undefined);
+    }
+    this.lengthNumericRepresentation = e.value;
+
+    if (e.event) {
+      this.emitQuantitiesValues();
+    }
+  }
+
+  private updateVisibilityForLengthAndCount(assemblyType) {
     this.isWithCountItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Count;
     this.isWithLengthItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Length;
   }

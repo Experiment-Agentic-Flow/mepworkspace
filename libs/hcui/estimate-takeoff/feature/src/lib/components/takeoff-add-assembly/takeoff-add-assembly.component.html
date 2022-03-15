@@ -8,7 +8,7 @@
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
-    [isFooterHidden]="true"
+    [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [showMepBusy]="showBusy"
     mepBusySize="medium"
@@ -50,6 +50,8 @@
 
         <mep-length-count-assembly
         [isImperialMeasurement]="isImperialMeasurement"
+        (countEdited)="onCountEdited($event)"
+        (lengthEdited)="onLengthEdited($event)"
         [assemblyType]="assemblyType$ | async"
         ></mep-length-count-assembly>
 
@@ -91,7 +93,24 @@
       </form>
     </ng-template>
 
-    <ng-template #panelFooter> </ng-template>
+    <ng-template #panelFooter>
+      <button
+        id="cancelButton"
+        type="button"
+        class="theme-button-secondary cancel-button"
+        (click)="onCancelButtonClicked()"
+      >
+        {{ t('cancel') }}
+      </button>
+      <button
+        id="submitButton"
+        type="button"
+        class="theme-button-primary submit-button"
+        [disabled]="isFormInvalid$ | async"
+      >
+        {{ t('commit') }}
+      </button>
+    </ng-template>
   </mep-slider-panel>
 
   <mep-takeoff-assembly-item-search

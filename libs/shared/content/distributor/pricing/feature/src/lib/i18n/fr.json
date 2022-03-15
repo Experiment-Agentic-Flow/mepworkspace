@@ -9,8 +9,6 @@
   },
   "priceResultsPage": {
     "priceResults": "Résultats de tarification",
-    "priceReceivingHeader": "Obtention des prix en cours",
-    "priceReceivingMessage": "L'obtention du prix du fournisseur peut prendre quelques minutes",
     "applySelections": "Appliquer les sélections",
     "applySelectionsTooltip": "Appliquer les sélections",
     "applySelectionsDisabledTooltip": "Pour appliquer les sélections, sélectionnez d'abord les prix",
@@ -27,5 +25,11 @@
     "acceptedPrice": "Prix accepté",
     "budget": "Budget",
     "lowestPrice": "Prix le plus bas"
+  },
+  "pricingStatus": {
+    "priceReceivingHeader": "Obtention des prix en cours",
+    "priceReceivingMessage": "L'obtention du prix du fournisseur peut prendre quelques minutes",
+    "updatingPricingHeader": "Mise à jour des prix",
+    "updatingPricingMessage": "Mise à jour du fournisseur et du prix de l'article à partir de votre sélection"
   }
 }
