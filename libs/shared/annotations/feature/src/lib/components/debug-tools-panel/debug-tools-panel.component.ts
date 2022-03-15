@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -34,6 +35,16 @@ export class DebugToolsPanelComponent {
         systemId: 'd969e788-1368-4227-ba06-f80a8a422f41',
         systemName: this.layerName,
       },
+    });
+  }
+
+  softDeleteTakeoffsOnDrawings() {
+    const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = [
+      { drawingId: this.drawingId, takeoffIds: [this.takeoffId] },
+    ];
+    this.stateService.handleDebugMessage({
+      action: 'softDeleteTakeoffsOnDrawings',
+      actionParams: drawingWithTakeOffIds,
     });
   }
 

@@ -1,36 +1,13 @@
 import { Injectable } from '@angular/core';
+import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { DateFnsType } from '../../../models/date-fns-type';
-import { parse, toDate, isValid } from 'date-fns';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
-  dateFns: DateFnsType = { isValid, parse, toDate };
-  getDateFormatter(includeTime) {
-    let dateOptions = {};
-    if (includeTime) {
-      dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
-    } else {
-      dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
-    }
-
-    const dateFormatter = {
-      formatter: (date) => {
-        const value = new Intl.DateTimeFormat(this.translocoService.getActiveLang(), dateOptions).format(date);
-        return value;
-      },
-      parser: (value) => {
-        const date = this.dateFns.parse(value, 's', new Date());
-        return this.dateFns.isValid(date) ? this.dateFns.toDate(date) : '';
-      },
-    };
-    return dateFormatter;
-  }
   name = createColumnOptions({
     dataField: 'name',
     caption: this.translocoService.translate('mepEstimates.estimates.grid.name'),
@@ -60,7 +37,7 @@ export class EstimateGridColumnDefinition {
     allowFiltering: false,
     calculateCellValue: (rowData) =>
       rowData.status ? this.translocoService.translate(`mepEstimates.status.${rowData.status.toLowerCase()}`) : '',
-     width: 200,
+    width: 200,
   });
 
   submitByDate = createColumnOptions({
@@ -68,7 +45,7 @@ export class EstimateGridColumnDefinition {
     caption: this.translocoService.translate('mepEstimates.estimates.grid.submitByDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
-    format: this.getDateFormatter(false),
+    format: getDateFormatter(false, this.translocoService.getActiveLang()),
     allowSorting: false,
     allowFiltering: false,
   });
@@ -89,7 +66,7 @@ export class EstimateGridColumnDefinition {
     caption: this.translocoService.translate('mepEstimates.estimates.grid.createdDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
-    format: this.getDateFormatter(true),
+    format: getDateFormatter(true, this.translocoService.getActiveLang()),
     allowSorting: false,
     allowFiltering: false,
     sortOrder: 'desc',
@@ -100,7 +77,7 @@ export class EstimateGridColumnDefinition {
     caption: this.translocoService.translate('mepEstimates.estimates.grid.lastUpdatedDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
-    format: this.getDateFormatter(true),
+    format: getDateFormatter(true, this.translocoService.getActiveLang()),
     allowSorting: false,
     allowFiltering: false,
     sortOrder: 'desc',
