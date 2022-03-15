@@ -141,10 +141,6 @@
       "upToDate": "Prices are up to date.",
       "updateFailed": "Pricing update has failed."
     },
-    "distributorPricing": {
-      "updatingPricingHeader": "Updating Pricing",
-      "updatingPricingMessage": "Updating item supplier and price from your selection"
-    },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
       "quoteName": "Quote name",
@@ -1552,6 +1548,8 @@
     "quantityZeroValidationMessage": "Quantity cannot be 0"
   },
   "pricingLabor": {
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labour Unit",
     "pricingAndLabor": "Pricing and Labour",
     "price": "Price",
     "priceLaborUnit": "Price / Labour Unit",

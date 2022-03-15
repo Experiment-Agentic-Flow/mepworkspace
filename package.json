@@ -167,6 +167,7 @@
     "request-promise-native": "1.0.7",
     "rollup": "2.22.0",
     "rxjs-watcher": "1.1.2",
+    "superagent": "^5.2.2",
     "svg-inline-loader": "0.8.0",
     "ts-node": "9.1.1",
     "tsickle": "0.39.1",
