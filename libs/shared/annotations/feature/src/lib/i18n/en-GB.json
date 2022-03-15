@@ -122,7 +122,8 @@
     "firstManualAlignToastMsg": "Drawing 1: Place two points on the drawing to use as reference locations for drawing alignment",
     "secondManualAlignToastMsg": "Drawing 2: Select the same 2 points on the drawing to use as reference locations for alignment",
     "next": "Next",
-    "old": "OLD"
+    "old": "OLD",
+    "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",
