@@ -21,13 +21,14 @@ Here are some guidelines to consider during CSS development
 ####
 
 4. If you absolutely must use *::ng-deep* without *:host* (eg, for something higher up in the dom tree that *:host* would prevent), you should use very specific criteria including a descriptive DOM id as part of that selector. Be careful and test thoroughly if you do this. 
-See the *Examples* section for examples of scenarios where using *::ng-deep* without *:host* may be avoided.
+See the *[Examples](#Examples)* section for examples of scenarios where using *::ng-deep* without *:host* may be avoided.
 > Please also consider if you can use an event such as onContentReady on a dxPopup to change styles on a per popup basis - see for [example](https://supportcenter.devexpress.com/ticket/details/t753721/popup-how-to-set-the-popup-s-content-paddings)
 
 
 ## General CSS Guidelines
 
-1. If you are just applying styles to normal DOM elements in your component (such as `<div>` and `<span>`), you should not need to use *:host* or *::ng-deep*. By default, the angular view encapsulation should prevent any collisions or pollution from happening. Simply use descriptive id's and classes for your elements.
+1. If you are just applying styles to normal DOM elements in your component (such as `<div>` and `<span>`), you should not need to use *:host* or *::ng-deep*. By default, the angular view encapsulation should prevent any collisions or pollution from happening. 
+Simply use descriptive id's and classes for your elements.
    
 ####
 
