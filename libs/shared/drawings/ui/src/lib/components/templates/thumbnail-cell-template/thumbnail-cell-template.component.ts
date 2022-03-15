@@ -6,6 +6,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/data-access'
   styleUrls: ['./thumbnail-cell-template.component.scss']
 })
 export class ThumbnailCellTemplateComponent { 
+  physicalDrawingImage = 'assets/estimation/images/physical-drawing.svg';
   getTransformationStyle(data: Drawing) {
     
     let style: Object =  { 'transform': 'rotate('+data.rotation+'deg)' };

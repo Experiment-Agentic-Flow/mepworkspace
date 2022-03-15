@@ -3,21 +3,17 @@
  */
 
 import { using } from 'jasmine-test-cases';
-import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, FilterValueType } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { BehaviorSubject } from 'rxjs';
-import { DropdownFilter, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
-import {
-  ComponentPropertyPathConstants,
-  ContentService,
-  PropertyPath,
-} from '@hcworkspace/teklamep/shared/content-service';
+import { DropdownFilter, FilterData, FilterType, SliderFilter } from '@hcworkspace/teklamep/shared/filters';
+import { ComponentPropertyPathConstants, ContentService } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterManager } from './filter-manager';
-import { CbDropdownFilter } from '../models/content-browser-filters';
+import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
+import { SelectedPropertyFilter } from '../models/selected-property-filter';
+import * as mocks from './test.mocks';
 
 describe('FilterManager', () => {
-  const dataSource: FilterData = new FilterData();
-  const dataService: ContentDataService = new ContentDataService(new ContentService(null));
   const contentBrowserFacade: ContentBrowserFacade = new ContentBrowserFacade(
     { select: () => {} } as any,
     { select: () => {} } as any,
@@ -25,58 +21,50 @@ describe('FilterManager', () => {
   );
   let manager: FilterManager;
 
-  const mockedFilterProperties: FilterProperties = {
-    manufacturers: ['mockedManufacturer'],
-    discipline: 'mockedDiscipline',
-    componentGroup: 'mockedGroup',
-    productType: 'mockedProductType',
-    additionalFilters: [
-      new AdditionalFilter(
-        'additionalFilter',
-        'additionalFilterProperty',
-        { path: 'somePath', contributorName: null },
-        'someValue'
-      ),
-      new AdditionalFilter(
-        'additionalFilter2',
-        'additionalFilterProperty2',
-        { path: 'somePath2', contributorName: null },
-        ['someValue1', 'someValue2']
-      ),
-    ],
-  };
-
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mockedFilterProperties, contentBrowserFacade);
+    const dataSource: FilterData = new FilterData();
+    const dataService: ContentDataService = new ContentDataService(new ContentService(null));
+    const filterProperties = {
+      ...mocks.mockedFilterProperties,
+      additionalFilters: [...mocks.mockedFilterProperties.additionalFilters],
+    };
+    manager = new FilterManager(dataSource, dataService, filterProperties, contentBrowserFacade);
   });
 
   using
     .cases(
-      ['test', ['test']],
       [
+        new CbDropdownFilter(FilterType.SearchDropdown, 'label', ComponentPropertyPathConstants.ManufacturerNamePath),
+        'test',
+        ['test'],
+        FilterValueType.Standard,
+      ],
+      [
+        new CbSliderFilter('label', ComponentPropertyPathConstants.ManufacturerNamePath),
         ['test1', 'test2'],
         ['test1', 'test2'],
+        FilterValueType.Range,
       ]
     )
-    .it('updateAvailableFilterData-FirstSelection', (selection, expectedSelection) => {
-      const propertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
-      const isStabiProperty = false;
-      const selectionfilter = { propertyPath, isStabiProperty };
+    .it(
+      'updateAvailableFilterData-FirstSelection',
+      (selectionfilter, selection, expectedSelection, expectedFilterTypeValue) => {
+        spyOn(manager.UpdateAvailableFiltersSubject, 'next').and.callFake(() => {});
 
-      spyOn(manager.UpdateAvailableFiltersSubject, 'next').and.callFake(() => {});
+        (manager as any).updateAvailableFilterData(selection, selectionfilter);
 
-      (manager as any).updateAvailableFilterData(selection, selectionfilter);
-
-      expect(manager.selectedPropertyFilters.length).toEqual(1);
-      expect(manager.selectedPropertyFilters[0].propertyPath).toEqual(propertyPath);
-      expect(manager.selectedPropertyFilters[0].values).toEqual(expectedSelection);
-      expect(manager.UpdateAvailableFiltersSubject.next).toHaveBeenCalledTimes(1);
-      expect(manager.UpdateAvailableFiltersSubject.next).toHaveBeenCalledWith({
-        filters: [manager.selectedPropertyFilters[0]],
-        selectionFilter: selectionfilter,
-        resetFilters: false,
-      });
-    });
+        expect(manager.selectedPropertyFilters.length).toEqual(1);
+        expect(manager.selectedPropertyFilters[0].propertyPath).toEqual(selectionfilter.propertyPath);
+        expect(manager.selectedPropertyFilters[0].values).toEqual(expectedSelection);
+        expect(manager.selectedPropertyFilters[0].valuesType).toEqual(expectedFilterTypeValue);
+        expect(manager.UpdateAvailableFiltersSubject.next).toHaveBeenCalledTimes(1);
+        expect(manager.UpdateAvailableFiltersSubject.next).toHaveBeenCalledWith({
+          filters: [manager.selectedPropertyFilters[0]],
+          selectionFilter: selectionfilter,
+          resetFilters: false,
+        });
+      }
+    );
 
   using
     .cases(
@@ -88,7 +76,11 @@ describe('FilterManager', () => {
     )
     .it('updateAvailableFilterData-ChangingSelection', (selection, expectedSelection) => {
       const propertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
-      manager.selectedPropertyFilters.push({ propertyPath, values: ['someValue'] });
+      manager.selectedPropertyFilters.push({
+        propertyPath,
+        values: ['someValue'],
+        valuesType: FilterValueType.Standard,
+      });
       const isStabiProperty = false;
       const selectionfilter = { propertyPath, isStabiProperty };
 
@@ -109,7 +101,7 @@ describe('FilterManager', () => {
 
   using.cases([''], [[]], [undefined]).it('updateAvailableFilterData-Deselection', (selection) => {
     const propertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
-    manager.selectedPropertyFilters.push({ propertyPath, values: ['someValue'] });
+    manager.selectedPropertyFilters.push({ propertyPath, values: ['someValue'], valuesType: FilterValueType.Standard });
     const isStabiProperty = false;
     const selectionfilter = { propertyPath, isStabiProperty };
 
@@ -126,6 +118,71 @@ describe('FilterManager', () => {
     });
   });
 
+  it('createDropdownFilter', () => {
+    const filterType = FilterType.CheckboxDropdown;
+    const filterLabel = 'Label';
+    const propertyName = 'someProperty';
+    const filterPropertyName = 'someFilterProperty';
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const getDataFunction = new BehaviorSubject(['2', '1']);
+    const isProductPropertySpy = spyOn(manager as any, 'isProductProperty').and.returnValue(false);
+    const subscribeDropwdonFilterSpy = spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+
+    manager.createDropdownFilter(
+      filterType,
+      filterLabel,
+      propertyName,
+      filterPropertyName,
+      filterPropertyPath,
+      false,
+      false,
+      getDataFunction
+    );
+    const dropdownFilter = (manager as any).filterData.dataSource[0] as CbDropdownFilter;
+
+    expect(dropdownFilter.filterType).toEqual(filterType);
+    expect(dropdownFilter.label).toEqual(filterLabel);
+    expect(dropdownFilter.propertyPath).toEqual(filterPropertyPath);
+    expect(manager.filterProperties.additionalFilters.length).toEqual(3);
+    expect(manager.filterProperties.additionalFilters[2].name).toEqual(propertyName);
+    expect(manager.filterProperties.additionalFilters[2].stabiFilterProperty).toEqual(filterPropertyName);
+    expect(manager.filterProperties.additionalFilters[2].valuesType).toEqual(FilterValueType.Standard);
+    expect(isProductPropertySpy).toHaveBeenCalledTimes(1);
+    expect(isProductPropertySpy).toHaveBeenCalledWith(filterPropertyPath);
+    expect(subscribeDropwdonFilterSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('createDropdownFilter - productProperty', () => {
+    const filterType = FilterType.CheckboxDropdown;
+    const filterLabel = 'Label';
+    const propertyName = 'someProperty';
+    const filterPropertyName = 'someFilterProperty';
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const getDataFunction = new BehaviorSubject(['2', '1']);
+    const isProductPropertySpy = spyOn(manager as any, 'isProductProperty').and.returnValue(true);
+    const subscribeDropwdonFilterSpy = spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+
+    manager.createDropdownFilter(
+      filterType,
+      filterLabel,
+      propertyName,
+      filterPropertyName,
+      filterPropertyPath,
+      false,
+      false,
+      getDataFunction
+    );
+    const dropdownFilter = (manager as any).filterData.dataSource[0] as CbDropdownFilter;
+
+    expect(dropdownFilter.filterType).toEqual(filterType);
+    expect(dropdownFilter.label).toEqual(filterLabel);
+    expect(dropdownFilter.propertyPath).toEqual(filterPropertyPath);
+    expect(manager.filterProperties.additionalFilters.length).toEqual(2);
+    expect(isProductPropertySpy).toHaveBeenCalledTimes(1);
+    expect(isProductPropertySpy).toHaveBeenCalledWith(filterPropertyPath);
+    expect(subscribeDropwdonFilterSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('subscribeDropdownFilter', () => {
     const filterType = FilterType.CheckboxDropdown;
     const filterLabel = 'Label';
@@ -136,7 +193,13 @@ describe('FilterManager', () => {
     contentBrowserFacade.isViewCreated$ = new BehaviorSubject(true);
     const spy = spyOn(manager as any, 'disableFieldsForDropdownFilter').and.callFake(() => {});
 
-    (manager as any).subscribeDropdownFilter(dropdownFilter, getDataFunction);
+    (manager as any).subscribeDropdownFilter(
+      dropdownFilter,
+      getDataFunction,
+      (array) => array.sort(),
+      () => undefined,
+      (item) => item
+    );
 
     expect(dropdownFilter.data[0].displayName).toEqual('1');
     expect(dropdownFilter.data[1].displayName).toEqual('2');
@@ -199,6 +262,7 @@ describe('FilterManager', () => {
     manager.selectedPropertyFilters.push({
       propertyPath: filterPropertyPath,
       values: ['item1'],
+      valuesType: FilterValueType.Standard,
     });
 
     spyOn(manager as any, 'getAvailableProperties').and.returnValue([]);
@@ -244,6 +308,131 @@ describe('FilterManager', () => {
     });
   });
 
+  it('createSliderFilter', () => {
+    const filterType = FilterType.Slider;
+    const filterLabel = 'Label';
+    const propertyName = 'someProperty';
+    const filterPropertyName = 'someFilterProperty';
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const getDataFunction = new BehaviorSubject(['2', '1']);
+    const isProductPropertySpy = spyOn(manager as any, 'isProductProperty').and.returnValue(false);
+    const subscribeSliderFilterSpy = spyOn(manager as any, 'subscribeSliderFilter').and.callFake(() => {});
+
+    manager.createSliderFilter(filterLabel, propertyName, filterPropertyName, filterPropertyPath, getDataFunction);
+    const dropdownFilter = (manager as any).filterData.dataSource[0] as CbDropdownFilter;
+
+    expect(dropdownFilter.filterType).toEqual(filterType);
+    expect(dropdownFilter.label).toEqual(filterLabel);
+    expect(dropdownFilter.propertyPath).toEqual(filterPropertyPath);
+    expect(manager.filterProperties.additionalFilters.length).toEqual(3);
+    expect(manager.filterProperties.additionalFilters[2].name).toEqual(propertyName);
+    expect(manager.filterProperties.additionalFilters[2].stabiFilterProperty).toEqual(filterPropertyName);
+    expect(manager.filterProperties.additionalFilters[2].valuesType).toEqual(FilterValueType.Range);
+    expect(isProductPropertySpy).toHaveBeenCalledTimes(1);
+    expect(isProductPropertySpy).toHaveBeenCalledWith(filterPropertyPath);
+    expect(subscribeSliderFilterSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('createSliderFilter - productProperty', () => {
+    const filterType = FilterType.Slider;
+    const filterLabel = 'Label';
+    const propertyName = 'someProperty';
+    const filterPropertyName = 'someFilterProperty';
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const getDataFunction = new BehaviorSubject(['2', '1']);
+    const isProductPropertySpy = spyOn(manager as any, 'isProductProperty').and.returnValue(true);
+    const subscribeSliderFilterSpy = spyOn(manager as any, 'subscribeSliderFilter').and.callFake(() => {});
+
+    manager.createSliderFilter(filterLabel, propertyName, filterPropertyName, filterPropertyPath, getDataFunction);
+    const dropdownFilter = (manager as any).filterData.dataSource[0] as CbDropdownFilter;
+
+    expect(dropdownFilter.filterType).toEqual(filterType);
+    expect(dropdownFilter.label).toEqual(filterLabel);
+    expect(dropdownFilter.propertyPath).toEqual(filterPropertyPath);
+    expect(manager.filterProperties.additionalFilters.length).toEqual(2);
+    expect(isProductPropertySpy).toHaveBeenCalledTimes(1);
+    expect(isProductPropertySpy).toHaveBeenCalledWith(filterPropertyPath);
+    expect(subscribeSliderFilterSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('subscribeSliderFilter', () => {
+    const filterLabel = 'Label';
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const sliderFilter = new CbSliderFilter(filterLabel, filterPropertyPath);
+    const getDataFunction = new BehaviorSubject(['2', '1']);
+    manager.UpdateAvailableFiltersSubject = new BehaviorSubject('1');
+    contentBrowserFacade.isViewCreated$ = new BehaviorSubject(true);
+    const spy = spyOn(manager as any, 'changeRangeForSliderFilter').and.callFake(() => {});
+
+    (manager as any).subscribeSliderFilter(sliderFilter, getDataFunction, (array) => array.sort());
+
+    expect(sliderFilter.data[0].value).toEqual('1');
+    expect(sliderFilter.data[1].value).toEqual('2');
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('changeRangeForSliderFilter-noChange', () => {
+    const filter = new SliderFilter();
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const data = {
+      filters: [],
+      selectionFilter: filter,
+      resetFilters: false,
+    };
+
+    spyOn(manager as any, 'getAvailableProperties').and.callFake(() => {});
+
+    (manager as any).changeRangeForSliderFilter(filter, filterPropertyPath, data);
+
+    expect((manager as any).getAvailableProperties).toHaveBeenCalledTimes(0);
+  });
+
+  it('changeRangeForSliderFilter-allItemsAvailable', () => {
+    const filter = new SliderFilter();
+    filter.data = [
+      { disabled: true, id: 'someID', value: 'item1' },
+      { disabled: true, id: 'someID2', value: 'item2' },
+    ];
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const data = {
+      filters: [],
+      selectionFilter: null,
+      resetFilters: true,
+    };
+
+    spyOn(manager as any, 'getAvailableProperties').and.returnValue(['item1', 'item2']);
+
+    (manager as any).changeRangeForSliderFilter(filter, filterPropertyPath, data);
+
+    expect((manager as any).getAvailableProperties).toHaveBeenCalledTimes(1);
+    filter.data.forEach((item) => {
+      expect(item.disabled).toBeFalsy();
+    });
+  });
+
+  it('changeRangeForSliderFilter-noResetFilters', () => {
+    const filter = new SliderFilter();
+    filter.data = [
+      { disabled: true, id: 'someID', value: 'item1' },
+      { disabled: true, id: 'someID2', value: 'item2' },
+    ];
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const data = {
+      filters: [],
+      selectionFilter: null,
+      resetFilters: false,
+    };
+
+    spyOn(manager as any, 'getAvailableProperties').and.returnValue(['item1']);
+
+    (manager as any).changeRangeForSliderFilter(filter, filterPropertyPath, data);
+
+    expect((manager as any).getAvailableProperties).toHaveBeenCalledTimes(1);
+    filter.data.forEach((item) => {
+      expect(item.disabled).toBeTruthy();
+    });
+  });
+
   it('getAvailableProperties', () => {
     ContentDataService.components.items = [
       {
@@ -251,6 +440,7 @@ describe('FilterManager', () => {
           manufacturerName: 'manufacturer2',
           name: 'name',
           class: 'class',
+          line: '1',
         },
       },
       {
@@ -258,6 +448,7 @@ describe('FilterManager', () => {
           manufacturerName: 'manufacturer',
           name: 'name',
           class: 'class',
+          line: '1',
         },
       },
       {
@@ -265,6 +456,7 @@ describe('FilterManager', () => {
           manufacturerName: 'manufacturer',
           name: 'name2',
           class: 'class',
+          line: '1',
         },
       },
       {
@@ -272,6 +464,7 @@ describe('FilterManager', () => {
           manufacturerName: 'manufacturer3',
           name: 'name3',
           class: 'class',
+          line: '1',
         },
       },
       {
@@ -279,21 +472,38 @@ describe('FilterManager', () => {
           manufacturerName: 'manufacturer',
           name: 'name3',
           class: 'class',
+          line: '1',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'manufacturer4',
+          name: 'name3',
+          class: 'class',
+          line: '3',
         },
       },
     ];
-    const filtersParam: { propertyPath: PropertyPath; values: string[] }[] = [
+    const filtersParam: SelectedPropertyFilter[] = [
       {
         propertyPath: ComponentPropertyPathConstants.ManufacturerNamePath,
+        valuesType: FilterValueType.Standard,
         values: ['manufacturer'],
       },
       {
         propertyPath: ComponentPropertyPathConstants.ProductNamePath,
+        valuesType: FilterValueType.Standard,
         values: ['name', 'name3'],
       },
       {
         propertyPath: ComponentPropertyPathConstants.ProductClassPath,
+        valuesType: FilterValueType.Standard,
         values: ['class'],
+      },
+      {
+        propertyPath: ComponentPropertyPathConstants.ProductLinePath,
+        valuesType: FilterValueType.Range,
+        values: ['1', '2'],
       },
     ];
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;

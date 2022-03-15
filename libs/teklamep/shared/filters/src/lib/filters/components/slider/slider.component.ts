@@ -6,6 +6,7 @@ import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
 import { SliderFilter, SliderFilterItem } from '../../models/filter-slider';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { Subject } from 'rxjs/internal/Subject';
 
 @Component({
   selector: 'mep-slider',
@@ -22,6 +23,7 @@ export class SliderComponent implements OnInit {
     }
   }
   @Input() filterData: SliderFilter;
+  @Input() resetFiltersSubject = new Subject<any>();
   @Input() filterDisabled = true;
   @Output() selection = new EventEmitter<any>();
 
@@ -41,25 +43,29 @@ export class SliderComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeFilterData();
+    this.resetFiltersSubject.subscribe(() => {
+      this.currentLowValue = this.lowestValue;
+      this.currentHighValue = this.highestValue;
+    });
   }
 
-  handleValueChange(event: any){
-    if(!event){
+  handleValueChange(event: any) {
+    if (!event) {
       return;
     }
     let start;
     let end;
-    if(event.start > event.end){
+    if (event.start > event.end) {
       start = event.end;
       end = event.start;
-    }else{
+    } else {
       start = event.start;
       end = event.end;
     }
-    this.selection.emit({start: start, end: end});
+    this.selection.emit([start, end]);
   }
 
-  private initializeFilterData(){
+  private initializeFilterData() {
     if (!this.filterData) {
       return;
     }
@@ -67,15 +73,16 @@ export class SliderComponent implements OnInit {
     this.rangeLabels = {
       visible: true,
       position: 'top',
-    }
+    };
     this.tooltip = {
       enabled: true,
-    }
+    };
   }
 
   private assignDataSource(values: Array<SliderFilterItem>) {
-    if(values && values.length > 0){
-      values.sort((a,b) => +a.value - +b.value);
+    if (values && values.length > 0) {
+      values = values.filter((value) => !value.disabled);
+      values.sort((a, b) => +a.value - +b.value);
       this.lowestValue = this.currentLowValue = values[0].value;
       this.highestValue = this.currentHighValue = values[values.length - 1].value;
 
@@ -85,9 +92,8 @@ export class SliderComponent implements OnInit {
           key: 'id',
         }),
       });
-    }
 
-    this.filterDisabled = values ? values.length <= 1 : true;
-    this.showLoadingScreen = false;
+      this.filterDisabled = values.length <= 1;
+    }
   }
 }

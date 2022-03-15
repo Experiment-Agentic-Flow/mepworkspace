@@ -16,10 +16,12 @@
       ></mep-dropdown>
     </div>
     <div *ngIf="filter.filterType === filterType.Slider">
-      <mep-slider 
+      <mep-slider
         [data]="filter.data"
         [filterData]="filter"
+        [resetFiltersSubject]="resetFiltersSubject"
         [filterDisabled]="disabledFilters"
+        (selection)="selectionChangeFilter($event, filter)"
       ></mep-slider>
     </div>
   </div>

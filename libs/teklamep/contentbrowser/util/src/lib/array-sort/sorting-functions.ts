@@ -18,7 +18,7 @@ export const diametersSortingFunction = (array: any[]): any[] => {
   };
   return array.sort((firstElement, secondElement) => {
     try {
-      const result = trySolveEquation(firstElement) - trySolveEquation(secondElement);
+      const result = trySolveEquation(firstElement.toString()) - trySolveEquation(secondElement.toString());
       return result;
     } catch {
       return -1;
