@@ -20,8 +20,8 @@
     [selectedScale]="selectedScale$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-    [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing"
+    [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation || isPhysicalDrawing"
+    [disabled]="isNoDrawing || isPhysicalDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     [keybindings]="getDefaultKeybindings()"
     (toolSelected)="onToolSelected($event)"
@@ -173,7 +173,7 @@
     [ngClass]="{ 'filter-panel-open': isFilterPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="!hasVisibleAnnotations && !annotationFiltersInUse && !isActiveTakeoff"
-    [disabled]="isNoDrawing"
+    [disabled]="isNoDrawing || isPhysicalDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
@@ -181,6 +181,7 @@
   ></mep-drawing-view-toolbar>
 
   <mep-canvas
+    *ngIf="!isPhysicalDrawing"
     id="canvas"
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="getDefaultUserSettings(this.userId)"
@@ -198,6 +199,15 @@
     [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
+
+  <mep-infographic
+    *ngIf="isPhysicalDrawing"
+    id="physicalDrawingInfographic"
+    [title]="'drawings.physicalDrawing' | transloco"
+    [message]="'drawings.physicalDrawingPlaceholder' | transloco"
+    imageSrc="assets/estimation/images/physical-drawing.svg"
+  >
+  </mep-infographic>
 
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
@@ -249,7 +259,7 @@
 </mep-annotation-properties>
 
 <mep-autocount-side-panel
-  [isOpen]="isAutoCountPanelOpen"  
+  [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"
