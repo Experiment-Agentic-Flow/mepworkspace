@@ -121,6 +121,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   keyboardShortcuts: KeyboardShortcuts;
   public navBindings;
 
+  isLinkTakeoffToastShown = false;
+  linkTakeoffToastContent: string;
+
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length !== 0), distinctUntilChanged());
@@ -519,6 +522,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = shortcuts;
     });
    
+    this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
+      if (nextTakeoff) {
+        this.isLinkTakeoffToastShown = true;
+        this.linkTakeoffToastContent = this.translocoService.translate('sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast');
+
+        if (nextTakeoff.isLinkToEstimatingStep) {
+          this.linkTakeoffToastContent = this.translocoService.translate('sharedAnnotations.linkTakeoff.linkToEstimatingToast');
+        }
+      } else {
+        this.isLinkTakeoffToastShown = false;
+      }
+    });
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
