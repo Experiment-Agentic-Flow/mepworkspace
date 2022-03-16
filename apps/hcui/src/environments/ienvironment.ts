@@ -43,10 +43,10 @@ export interface IEnvironment {
   readonly drawingScalesURI: string;
   readonly drawingsURI: string;
   readonly drawingCompareSettings: {
-    drawingCompareURI: string,
-    drawingCompareFeatureCount: number,
-    drawingCompareFeaturePercent: number
-  },
+    drawingCompareURI: string;
+    drawingCompareFeatureCount: number;
+    drawingCompareFeaturePercent: number;
+  };
   readonly estimateDataURI: string;
   readonly estimateLineItemURI: string;
   readonly estimateURI: string;
@@ -80,6 +80,7 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
+  readonly contentProcurementManagerURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -191,4 +192,5 @@ export class IEnvironmentTest implements IEnvironment {
   trimbleEcom = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
+  contentProcurementManagerURI = null;
 }

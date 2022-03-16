@@ -10,6 +10,7 @@ import {
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
+  ProcurementService,
   QuoteCreateRequestModel,
   SummaryDataAccessConfig,
   SummaryFacade,
@@ -122,6 +123,7 @@ describe('SummaryGridComponent', () => {
       const toastServiceStub = MockService(ToastService);
 
       const dialogServiceStub = <any>{ open() {} };
+      const procurementServiceStub = { publishItemsForContentProcurement() {} };
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -146,6 +148,7 @@ describe('SummaryGridComponent', () => {
           { provide: ToastService, useFactory: () => toastServiceStub },
           { provide: NotificationService, useFactory: () => notificationServiceStub },
           { provide: DialogService, useFactory: () => dialogServiceStub },
+          { provide: ProcurementService, useFactory: () => procurementServiceStub },
         ],
       })
         .overrideComponent(SummaryGridComponent, {
@@ -1357,6 +1360,7 @@ describe('SummaryGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
+      stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
       stateService.isTrialCustomer$ = isTrialCustomerSubject.asObservable();
       fixture = TestBed.createComponent(SummaryGridComponent);
