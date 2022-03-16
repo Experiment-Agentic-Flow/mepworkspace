@@ -19,7 +19,6 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
-  @Input() assemblyQuantity: number;
   @Input() countQuantity: number = 0;
   @Input() lengthQuantity: number = 0;
   @Input() deselectRow: Observable<boolean>;
@@ -72,10 +71,6 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
     if (changes.assemblyItems) {
       this.gridOptions.dataSource = changes.assemblyItems.currentValue;
-    } else if (changes.assemblyQuantity && this.gridOptions.dataSource) {
-      this.gridOptions.dataSource = (<any[]>this.gridOptions.dataSource).map((row) => ({
-        ...row,
-      }));
     }
   }
 
@@ -129,10 +124,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
     }).calculateCellValue = (data) => {
-      if (data.measureType === ItemMeasureType.Length) {
-        return this.lengthQuantity * data.quantity / data.assemblyItemFrequency;
-      }
-      return this.countQuantity * data.quantity / data.assemblyItemFrequency;
+      return this.calculateTotal(data);
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -178,6 +170,14 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
+  }
+
+
+  calculateTotal(data: EstimateLineItem) {
+    if (data.measureType.toLowerCase() === ItemMeasureType.Length) {
+      return (this.lengthQuantity || 0) * data.quantity / data.assemblyItemFrequency;
+    }
+    return (this.countQuantity || 0) * data.quantity / data.assemblyItemFrequency;
   }
 
   onToolbarPreparing = (event) => {

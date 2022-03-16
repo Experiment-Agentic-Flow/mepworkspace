@@ -190,8 +190,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   it('should calculate the assembly item total as 0 when there is no quantity defined', () => {
     fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
     component = fixture.componentInstance;
-    component.lengthQuantity = 0;
-    component.countQuantity = 0;
+    component.lengthQuantity = undefined;
+    component.countQuantity = undefined;
     component.deselectRow = of(false);
     fixture.detectChanges();
     component.assemblyItems = <any>[
