@@ -1473,10 +1473,6 @@ describe('SummaryGridComponent', () => {
             item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
             expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
           },
-          {
-            item: { catalogNumber: 'custom-001', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
-            expected: { identifier: 'custom-001', source: IdentifierSource.CATALOGNUMBER },
-          },
         ].forEach((testCase) => {
           it(`should map the correct identifier and source properties based on the catalog item originated'${testCase.item.catalog}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
@@ -1497,6 +1493,39 @@ describe('SummaryGridComponent', () => {
 
             expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
           });
+        });
+
+        it(`custom items should be omitted from publishing for distributor pricing`, () => {
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'publishItemsForDistributorPricing');
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { itemId: 'item-id1', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+              { itemId: 'item-id2', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+            jasmine.anything(),
+            jasmine.anything(),
+            [
+              jasmine.objectContaining({
+                identifier: 'item-id1',
+              }),
+            ]
+          );
+          expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalledWith(
+            jasmine.anything(),
+            jasmine.anything(),
+            [
+              jasmine.objectContaining({
+                identifier: 'item-id2',
+              }),
+            ]
+          );
         });
 
         it(`should default the the identifier and source for items that originate from an unmapped catalog`, () => {
@@ -1534,13 +1563,17 @@ describe('SummaryGridComponent', () => {
                 priceLaborUnitDisplayValue: '1',
                 catalog: Catalog.BuildingData,
                 priceTotal: 100,
-              }
+              },
             ],
           });
 
           getPricesToolbarItem.itemClicked({});
 
-          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', jasmine.anything());
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+            'mep',
+            'estimate-id-1',
+            jasmine.anything()
+          );
         });
       });
     });
