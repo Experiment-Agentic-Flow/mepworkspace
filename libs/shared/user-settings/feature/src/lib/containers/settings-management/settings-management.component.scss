@@ -13,10 +13,22 @@
   padding: 15px;
   color: $col_white;
   font-size: 16px;
+  display: flex;
 }
 .settings-body {
   background-color: $col_white;
   padding: 25px;
+}
+
+#goBack{
+  margin-left: 30px;
+  font-size: 13px;
+  cursor: pointer;
+.ticons-chevron_left {
+   vertical-align: bottom;
+   font-size: 20px;
+   margin-right: 0;
+}
 }
 
 :host ::ng-deep .user-settings-container .dx-tab {
