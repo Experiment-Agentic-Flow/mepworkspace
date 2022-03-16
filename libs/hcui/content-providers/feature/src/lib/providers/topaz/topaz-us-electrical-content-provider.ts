@@ -7,7 +7,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -19,19 +19,19 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
     private topazSearchService: TopazSearchService,
     topazContentSearchAdapter: TopazSearchAdapter,
     private translocoService: TranslocoService,
-    private licenseFacade: LicenseFacade
+    private stateService: StateService
   ) {
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
       ),
-      this.licenseFacade.flagsLoaded$.pipe(
+      this.stateService.isFlagsLoaded$.pipe(
         filter(Boolean),
-        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$)
+        switchMap((_) => this.stateService.featureFlagData$)
       ),
     ])
       .pipe(take(1))
-      .subscribe(([_, isPriceLabourUnitEnabled]) => {
+      .subscribe(([_, featureFlags]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.topaz.providerName`),
           providerKey: this.providerKey,
@@ -39,7 +39,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(isPriceLabourUnitEnabled),
+                columnDefinitions: this.getGridColumns(featureFlags.TruEst_DEV_PriceLabourUnit),
               },
             },
           },
@@ -60,6 +60,8 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
           manufacturerName: topazFitting.manufacturerName,
           catalogNumber: topazFitting.usCatalogueNumber,
           itemType: topazFitting.product,
+          priceQuantity: parseFloat(topazFitting.pricePerUnit) || 1,
+          laborQuantity: parseFloat(topazFitting.laborUnit) || 1,
           priceLaborUnit: parseFloat(topazFitting.pricePerUnit) || 1,
           priceLaborUnitMeasure: '',
           catalog: Catalog.TopazNaElectrical,

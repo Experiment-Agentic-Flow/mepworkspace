@@ -75,6 +75,8 @@ export class AutomaticFittingsSolverService {
       measureType: ItemMeasureType.Count,
       netPrice: 0,
       origin: Origin.Automatic,
+      priceQuantity: 1,
+      laborQuantity: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
       priceTotal: 0,

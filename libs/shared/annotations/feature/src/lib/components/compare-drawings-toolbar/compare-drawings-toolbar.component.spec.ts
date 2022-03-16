@@ -44,15 +44,23 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
-  it('should deactivate the drawing compare mode on click of cancel button', () => {
-    spyOn(component.deactivateDrawingCompareMode, 'emit');
+  it('should cancel drawing compare mode on click of cancel button', () => {
+    spyOn(component.cancelDrawingCompareMode, 'emit');
     component.cancelDrawingCompare();
-    expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled();
+    expect(component.cancelDrawingCompareMode.emit).toHaveBeenCalled();
   });
 
   it('should activate manual align mode on click of manual align button', () => {
     spyOn(component.activateManualAlignMode, 'emit');
     component.beginManualAlignment();
     expect(component.activateManualAlignMode.emit).toHaveBeenCalled();
+  });
+
+  describe('onCopyAllAnnotations', () => {
+    it('should emit copyAllAnnotations', () => {
+      spyOn(component.copyAllAnnotations, 'emit');
+      component.onCopyAllAnnotations();
+      expect(component.copyAllAnnotations.emit).toHaveBeenCalled();
+    });
   });
 });

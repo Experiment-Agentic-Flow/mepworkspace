@@ -8,7 +8,7 @@ import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
-import { AbstractControl,FormGroup, FormControl } from '@angular/forms';
+import { AbstractControl, FormGroup, FormControl } from '@angular/forms';
 import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 
@@ -24,7 +24,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() selectedItems: WbsNode[];
   @Input() form: FormGroup = null;
 
-  @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();
 
   @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
@@ -45,6 +44,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   isRepaint = false;
   openDropDown: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDropDownOpened$ = this.openDropDown.asObservable();
+  isManageWbsVisible = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -101,24 +101,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showRowSelector = false;
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowPrepared = this.onRowPrepared;
-    this.gridOptions.filterRow = {
-      visible: true,
-      resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
-      operationDescriptions: {
-        between: this.translocoService.translate('estimateTakeoff.grid.options.between'),
-        contains: this.translocoService.translate('estimateTakeoff.grid.options.contains'),
-        endsWith: this.translocoService.translate('estimateTakeoff.grid.options.endsWith'),
-        equal: this.translocoService.translate('estimateTakeoff.grid.options.equals'),
-        greaterThan: this.translocoService.translate('estimateTakeoff.grid.options.greaterThan'),
-        greaterThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.greaterThanOrEqual'),
-        lessThan: this.translocoService.translate('estimateTakeoff.grid.options.lessThan'),
-        lessThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.lessThanOrEqual'),
-        notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
-        notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
-        startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith'),
-      },
-      showAllText: '(' + this.translocoService.translate('allText') + ')',
-    };
+    this.gridOptions.filterRow.visible = true;
   }
 
   updateDataSource() {
@@ -162,7 +145,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   onManageWbsClicked() {
     this.openDropDown.next(false);
-    this.manageWbsOptionClicked.emit();
+    this.isManageWbsVisible = true;
   }
 
   onRowClick = (event) => {
@@ -232,17 +215,24 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     }
   };
 
-  onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
-    removedNode.isSelected = false; //set as false, so the checkbox is removed
+  onSelectedNodeRemoval(removedNodeId: string) {
+    const removedNode = this.selectedNodesExtended.find((node) => node.id === removedNodeId);
+    if (removedNode) {
+      removedNode.isSelected = false; //set as false, so the checkbox is removed
 
-    const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
-    if (removedNodeIndex >= 0) {
-      this.selectedNodesExtended.splice(removedNodeIndex, 1);
+      const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
+      if (removedNodeIndex >= 0) {
+        this.selectedNodesExtended.splice(removedNodeIndex, 1);
 
-      //update the selected values keys
-      this.dxDropdownBox.value = this.getSelectedNodeKeys();
+        //update the selected values keys
+        this.dxDropdownBox.value = this.getSelectedNodeKeys();
+      }
+      this.removeWbsFormControls(removedNode);
     }
-    this.removeWbsFormControls(removedNode);
+  }
+
+  onCloseManageWbsSliderClicked() {
+    this.isManageWbsVisible = false;
   }
 
   //set selected nodes from active nodes list

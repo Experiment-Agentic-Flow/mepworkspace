@@ -1,7 +1,13 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Catalog, ContentItem, ContentProvider, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { filter, map, take, tap } from 'rxjs/operators';
+import {
+  Catalog,
+  ContentItem,
+  ContentProvider,
+  DiscriminatorIndustry,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
+import { filter, map, take } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import {
@@ -14,7 +20,7 @@ import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class ItemLibraryContentProvider implements ContentProvider {
-  providerKey = 'item-library'
+  providerKey = 'item-library';
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
@@ -44,7 +50,8 @@ export class ItemLibraryContentProvider implements ContentProvider {
               columnDefinitions: this.getGridColumns(
                 featureFlags.TruEst_UKLicense,
                 featureFlags.TruEst_SwissLicense,
-                selectedEstimate?.industry
+                selectedEstimate?.industry,
+                featureFlags.TruEst_DEV_PriceLabourUnit
               ),
             },
           },
@@ -60,12 +67,14 @@ export class ItemLibraryContentProvider implements ContentProvider {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.sizeString,
           measureType: itemLibraryItem.quantityIs?.toString() === '0' ? ItemMeasureType.Count : ItemMeasureType.Length,
-          priceLaborUnit: parseInt(itemLibraryItem.pricePer) || 1,
+          priceQuantity: parseInt(itemLibraryItem.pricePer, 10) || 1,
+          laborQuantity: parseInt(itemLibraryItem.laborPer, 10) || 1,
+          priceLaborUnit: parseInt(itemLibraryItem.pricePer, 10) || 1,
           priceLaborUnitMeasure: '',
           itemId: itemLibraryItem.id,
           manufacturerName: itemLibraryItem.manufacturer,
           catalogNumber: itemLibraryItem.catalogNumber,
-          laborHours: itemLibraryItem.labor  || 0,
+          laborHours: itemLibraryItem.labor || 0,
           unitPrice: itemLibraryItem.price || 0,
           itemType: itemLibraryItem.itemType,
           materialName: itemLibraryItem.material,
@@ -76,7 +85,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(isUKLicence, isCHLicence, selectedEstimateIndustry) {
+  private getGridColumns(isUKLicence, isCHLicence, selectedEstimateIndustry, isPriceLaborUnitEnabled) {
     const allColumns = <any>[
       {
         dataField: 'catalogNumber',
@@ -120,6 +129,19 @@ export class ItemLibraryContentProvider implements ContentProvider {
       {
         dataField: 'pricePer',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.priceLaborUnit`),
+        visible: !isPriceLaborUnitEnabled,
+      },
+      {
+        dataField: 'priceQuantity',
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.priceUnit`),
+        cellTextAlign: 'left',
+        visible: isPriceLaborUnitEnabled,
+      },
+      {
+        dataField: 'laborQuantity',
+        cellTextAlign: 'left',
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.laborUnit`),
+        visible: isPriceLaborUnitEnabled,
       },
     ];
 

@@ -42,9 +42,15 @@ export interface IEnvironment {
   readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
   readonly drawingsURI: string;
+  readonly drawingCompareSettings: {
+    drawingCompareURI: string;
+    drawingCompareFeatureCount: number;
+    drawingCompareFeaturePercent: number;
+  };
   readonly estimateDataURI: string;
   readonly estimateLineItemURI: string;
   readonly estimateURI: string;
+  readonly extendedProjectsURI: string;
   readonly favoriteURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
@@ -67,6 +73,7 @@ export interface IEnvironment {
   readonly summaryV2_URI: string;
   readonly systemURI: string;
   readonly takeoffV2_URI: string;
+  readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssemblyURI: string;
@@ -74,6 +81,7 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
+  readonly contentProcurementManagerURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -150,9 +158,11 @@ export class IEnvironmentTest implements IEnvironment {
   trimbleNotificationsURI = null;
   drawingScalesURI = null;
   drawingsURI = null;
+  drawingCompareSettings = null;
   estimateDataURI = null;
   estimateLineItemURI = null;
   estimateURI = null;
+  extendedProjectsURI = null;
   favoriteURI = null;
   featureFlagURI = null;
   ipServiceURI = null;
@@ -175,6 +185,7 @@ export class IEnvironmentTest implements IEnvironment {
   summaryV2_URI = null;
   systemURI = null;
   takeoffV2_URI = null;
+  termsCommonTag = null;
   termsURI = null;
   toolsURI = null;
   topazAssemblyURI = null;
@@ -183,4 +194,5 @@ export class IEnvironmentTest implements IEnvironment {
   trimbleEcom = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
+  contentProcurementManagerURI = null;
 }

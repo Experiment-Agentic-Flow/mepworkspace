@@ -7,18 +7,18 @@ import { ToastService } from '@hcworkspace/utils-common';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import {
-  CheckoutLicense,
   ClearCustomerState,
-  ClearLicenseState,
-  CustomerActionTypes,
-  CustomerClaimAdded,
+  NoCustomerAvailable,
   CustomerFacade,
   CustomerSelected,
-  LicenseActionTypes,
-  NewCustomerSelection,
-  RequestInitialFeatureFlags,
-  RequestTrial,
-} from '@hcworkspace/shared/mep-license/data-access';
+  newCustomerSelection,
+  loadInitialFeatureFlags,
+  clearLicenseState,
+  loadLicenseSuccess,
+  loadFeatureFlagsFailure,
+  sameCustomerSelection,
+  loadLicense
+} from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
@@ -57,60 +57,69 @@ export class LoginEffects {
 
   setToken$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SetToken),
-    mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
+    mergeMap(() => [ClearCustomerState(), clearLicenseState()])
   ));
 
 
   customerSelection$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActionTypes.NewCustomerSelection),
-    map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
+    ofType(newCustomerSelection),
+    map((action) => CustomerSelected({ customer: action.customer }))
   ));
 
 
   applicationSettingsError$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
+    ofType(loadFeatureFlagsFailure, AppSettingsActionTypes.ApplicationSettingsError),
     switchMap(() => [new UpdateCompanySettingsLoading(false)]),
     tap(() => this.router.navigate(['apiError']))
   ));
 
   clearCustomerState$ = createEffect(() => this.actions$.pipe(
-    ofType(CustomerActionTypes.ClearCustomerState),
+    ofType(ClearCustomerState),
     tap(() => this.router.navigate([ROUTE_PATHS.CUSTOMERS]))
   ), { dispatch: false });
 
 
   sameCustomerSelection$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActionTypes.SameCustomerSelection),
+    ofType(sameCustomerSelection),
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
 
   //Note: this actually needed to be navigated to create trial page
   //this should be taken care while we implementing LC SKU
   noCustomers$ = createEffect(() => this.actions$.pipe(
-    ofType(CustomerActionTypes.NoCustomerAvailable),
+    ofType(NoCustomerAvailable),
     tap(() => this.navigateToApiError())
   ), { dispatch: false });
 
-  getAcceptanceTermsStatus$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActionTypes.CustomerClaimAdded),
-    map((action: CustomerClaimAdded) => TermsActions.getAcceptanceTermsStatus(action.payload))
-  ));
+  customerSelected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomerSelected),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) => {
+        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
+      })
+    )
+  );
 
-  checkoutLicense$ = createEffect(() => this.actions$.pipe(
-    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
-    withLatestFrom(this.customerFacade.sku$),
-    map(([_, sku]) => new CheckoutLicense(sku))
-  ));
+  userHasAcceptedTerms$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) => {
+        return loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
+      })
+    )
+  );
 
-  checkSessionAcquired$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActionTypes.LicenseCheckedOut),
+  loadLicenseSuccess$ = createEffect(() => this.actions$.pipe(
+    ofType(loadLicenseSuccess),
     map(() => new GetSession())
   ));
 
-  fetchFlags$ = createEffect(() => this.actions$.pipe(
+  sessionAcquired$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
     mergeMap(() => [
-      new RequestInitialFeatureFlags(),
+      loadInitialFeatureFlags(),
       new RequestLoadUserSettings(),
       loadScales()]
     )

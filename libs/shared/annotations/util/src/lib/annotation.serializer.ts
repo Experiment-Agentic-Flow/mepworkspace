@@ -10,7 +10,7 @@ export class AnnotationSerializer {
   private readonly TEMP_PROPERTY_KEYS: (keyof Annotation)[] = ['fill', 'stroke', 'strokeDashArray', 'vertexStroke'];
 
   /** Keys of properties common to every annotation in a group (only saved at group level on server document) */
-  private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = ['detailScaleMultiplier', 'workspaceId', 'multiPageId', 'subJobId'];
+  private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = ['detailScaleMultiplier', 'workspaceId', 'multiPageId', 'subJobId', 'totalIsoLength'];
 
   private readonly SELECTABLE_PROPERTY_KEY = 'selectable';
 
@@ -49,7 +49,7 @@ export class AnnotationSerializer {
       counted: obj.counted,
       elevation: obj.elevation,
       adder: obj.adder,
-      isoLength: obj.isoLength,
+      totalIsoLength: obj.totalIsoLength,
       length: obj.length,
       rawLength: obj.rawLength,
       detailScale: obj.detailScale,
@@ -61,6 +61,7 @@ export class AnnotationSerializer {
       baseFill: obj.baseFill,
       baseStrokeDashArray: obj.baseStrokeDashArray,
       circleStyle: obj.circleStyle,
+      symbolPointId: obj.symbolPointId,
       radius: obj.radius,
       fill: obj.fill,
       styleId: obj.styleId,

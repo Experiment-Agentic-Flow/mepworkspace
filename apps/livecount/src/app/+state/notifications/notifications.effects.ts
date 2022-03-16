@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -22,6 +23,17 @@ import * as NotificationsActions from './notifications.actions';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
 
+export const ngrxSignalr = {
+  findHub,
+  mergeMapHubToAction,
+  startSignalRHub,
+};
+
+export const notificationsSettings = {
+  hubName: environment.notificationsSettings.notificationsHubName,
+  url: environment.notificationsSettings.notificationsURI,
+};
+
 @Injectable()
 export class NotificationEffects {
   private initializedSender = false;
@@ -34,10 +46,10 @@ export class NotificationEffects {
     private store: Store<any>
   ) {}
 
-  initRealtime$ = createEffect(() =>
+  hubUnstarted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SIGNALR_HUB_UNSTARTED), // dispatched when hub is created
-      mergeMapHubToAction(({ hub }) => {
+      ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
           map((strMessage: string) => {
             const message = JSON.parse(strMessage) as NotificationMessage;
@@ -62,7 +74,7 @@ export class NotificationEffects {
 
             hub.extendedOptions = extendedOptions;
 
-            return startSignalRHub(hub);
+            return ngrxSignalr.startSignalRHub(hub);
           })
         );
 
@@ -91,15 +103,28 @@ export class NotificationEffects {
     )
   );
 
+  sendScaleChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(updateAnnotationScaleSuccess),
+      mergeMap(({ drawingId }) => {
+        return of(
+          NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.scaleChanged,
+            actionParams: { drawingId },
+          })
+        );
+      })
+    )
+  );
+
   sendMessageToUser$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(NotificationsActions.sendMessage),
         withLatestFrom(this.mepAuthenticationFacade.userId$),
         mergeMap(([message, userId]) => {
-          const hubName = environment.notificationsSettings.notificationsHubName;
-          const url = environment.notificationsSettings.notificationsURI;
-          const hub = findHub(hubName, url);
+          const { hubName, url } = notificationsSettings;
+          const hub = ngrxSignalr.findHub(hubName, url);
           if (!hub) {
             return of(hubNotFound({ hubName, url }));
           }

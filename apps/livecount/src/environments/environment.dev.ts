@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -18,26 +19,15 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
-  productSKUs: [
-    // TODO: these are HCUI specific skus
-    { sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    { sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
-    { sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    { sku: 'SUB-ESTMEP-PRO-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    { sku: 'SUB-ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    { sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    { sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    { sku: 'SUB-EST-ALL-D-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-  ],
-  trialproductSKUs: [
-    // TODO: these are HCUI specific skus; should LC even have a trial?
-    { sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
-    { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
-  ],
-  licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
+  licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
+  drawingCompareSettings: {
+    drawingCompareURI: '',
+    drawingCompareFeatureCount: 5000,
+    drawingCompareFeaturePercent: 40
+  },
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
   trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
@@ -51,6 +41,9 @@ export const environment: IEnvironment = {
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed},
+                    <Feature>{coreFeature:'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled}
+],
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
@@ -91,4 +84,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/livecountnextdev',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };

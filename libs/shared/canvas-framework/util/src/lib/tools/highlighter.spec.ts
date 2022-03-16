@@ -69,7 +69,7 @@ describe('HighlighterTool', () => {
 
     it('should cancel run if key is Escape', () => {
       highlighterTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-      expect(highlighterTool.cancelRun).toHaveBeenCalledWith(false);
+      expect(highlighterTool.cancelRun).toHaveBeenCalledWith({ isExternal: false });
     });
 
     it('should end run if key is Enter', () => {
@@ -96,7 +96,7 @@ describe('HighlighterTool', () => {
 
       const objectsToRemove = [...ActiveRun.run];
 
-      highlighterTool.cancelRun();
+      highlighterTool.cancelRun({});
 
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
@@ -107,7 +107,7 @@ describe('HighlighterTool', () => {
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
-        data: { external: undefined },
+        data: { isExternal: undefined },
       });
     });
   });

@@ -1,14 +1,24 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, SimpleChanges, EventEmitter, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-length-count-assembly',
   templateUrl: './length-count-assembly.component.html',
-  styleUrls: ['./length-count-assembly.component.scss']
+  styleUrls: ['./length-count-assembly.component.scss'],
 })
 export class LengthCountAssemblyComponent implements OnInit {
-
   @Input() isImperialMeasurement: boolean;
+  @Input() assemblyType: AssemblyType;
+  @Input() set lengthValue(value: number) {
+    this.lengthNumericRepresentation = value;
+    this.length?.setValue(value);
+  }
+
+  @Input() set countValue(value: number) {
+    this.countNumericRepresentation = value;
+    this.count?.setValue(value);
+  }
 
   set lengthCountForm(value: FormGroup) {
     this._lengthCountForm = value;
@@ -19,6 +29,11 @@ export class LengthCountAssemblyComponent implements OnInit {
   private _lengthCountForm: FormGroup;
   lengthNumericRepresentation: number;
   countNumericRepresentation: number;
+  isWithLengthItems: boolean;
+  isWithCountItems: boolean;
+
+  @Output() countEdited = new EventEmitter();
+  @Output() lengthEdited = new EventEmitter();
 
   public get length() {
     return this.lengthCountForm?.get('length') || undefined;
@@ -38,12 +53,60 @@ export class LengthCountAssemblyComponent implements OnInit {
     ];
 
     this.lengthCountForm = this.formBuilder.group({
-      length: [this.lengthNumericRepresentation, validators],
-      count: [this.countNumericRepresentation, validators],
+      length: [{ value: this.lengthNumericRepresentation, disabled: !this.isWithLengthItems }, validators],
+      count: [{ value: this.countNumericRepresentation, disabled: !this.isWithCountItems }, validators],
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes) {
+      return;
+    }
+
+    if (changes.assemblyType) {
+      this.updateVisibilityForLengthAndCount(changes.assemblyType.currentValue);
+    }
   }
 
   notEqualsZeroValidation(control: AbstractControl) {
     return control.value === 0 ? { equalsZero: true } : null;
+  }
+
+  resetForm() {
+    this.lengthCountForm.reset();
+    this.lengthNumericRepresentation = undefined;
+    this.countNumericRepresentation = undefined;
+  }
+
+  emitQuantitiesValues() {
+    this.countEdited.emit(this.countNumericRepresentation);
+    this.lengthEdited.emit(this.lengthNumericRepresentation);
+  }
+
+  onCountValueChanged(e) {
+    if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
+      this.count.setValue(undefined);
+    }
+    this.countNumericRepresentation = e.value;
+
+    if (e.event) {
+      this.emitQuantitiesValues();
+    }
+  }
+
+  onLengthValueChanged(e) {
+    if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
+      this.length.setValue(undefined);
+    }
+    this.lengthNumericRepresentation = e.value;
+
+    if (e.event) {
+      this.emitQuantitiesValues();
+    }
+  }
+
+  private updateVisibilityForLengthAndCount(assemblyType) {
+    this.isWithCountItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Count;
+    this.isWithLengthItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Length;
   }
 }

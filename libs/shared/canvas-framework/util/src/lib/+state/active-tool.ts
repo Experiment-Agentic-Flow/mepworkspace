@@ -59,12 +59,13 @@ export default class ActiveTool {
     counted: true,
     adder: 0,
     elevation: 0,
-    isoLength: 0,
+    totalIsoLength: 0,
     calcLength: 0,
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },
     styleId: 'default',
     circleStyle: Constants.CIRCLE_STYLES.circle,
+    symbolPointId: null,
     layerId: 'default',
     pointText: null
   };
@@ -109,13 +110,16 @@ export default class ActiveTool {
     }
     if (props.hasOwnProperty('opacity')) {
       ActiveTool.properties.opacity = props.opacity;
-    }    
+    }
     if (props.hasOwnProperty('pointText')){
       ActiveTool.properties.pointText = props.pointText;
     }
+    if (props.hasOwnProperty('symbolPointId')){
+      ActiveTool.properties.symbolPointId = props.symbolPointId;
+    }
   }
 
-  static setTool(tool: any) {
+  static setTool(tool: CanvasTool) {
     this.canvasTool = tool;
     if (this.setToolCallback) {
       this.setToolCallback(tool);

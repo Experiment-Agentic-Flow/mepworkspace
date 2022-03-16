@@ -26,6 +26,7 @@ export class DefaultMapper implements ICategoryMapper {
       this.createManufacturersFilter();
     }
     this.createProductSeriesFilter();
+    this.filterManager.dataService.getAllComponents(this.filterManager.filterProperties);
   }
 
   protected createManufacturersFilter() {
@@ -50,10 +51,7 @@ export class DefaultMapper implements ICategoryMapper {
       ComponentPropertyPathConstants.productSeriesPath,
       false,
       false,
-      this.filterManager.dataService.getAllPropertyValues(
-        this.filterManager.filterProperties,
-        ComponentPropertyPathConstants.productSeriesPath
-      ),
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productSeriesPath),
       sortAlphabeticallyWithNumbersFunction
     );
   }
@@ -62,10 +60,10 @@ export class DefaultMapper implements ICategoryMapper {
     const listMap: DetailProperty[] = [
       DetailProperties.manufacturer,
       DetailProperties.productSeries,
-      DetailProperties.lengthXWidthXHeight,
+      DetailProperties.diameter,
       DetailProperties.articleNumber,
       DetailProperties.type,
-      DetailProperties.diameter
+      DetailProperties.gtin
     ];
     return listMap;
   }
@@ -78,10 +76,7 @@ export class DefaultMapper implements ICategoryMapper {
       DetailProperties.articleNumber,
       DetailProperties.gtin,
       DetailProperties.etim,
-      DetailProperties.objectLength,
-      DetailProperties.objectWidth,
-      DetailProperties.objectHeight,
-      DetailProperties.diameter
+      DetailProperties.diameter,
     ];
     return detailsMap;
   }

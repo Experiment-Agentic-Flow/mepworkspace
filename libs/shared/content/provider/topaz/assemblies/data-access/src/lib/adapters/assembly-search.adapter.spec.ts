@@ -1,17 +1,25 @@
+import { AssemblyDetail } from './../models/assembly-detail.model';
+import { mockedAssemblies } from './../mockedAssemblies';
 import { TestBed } from '@angular/core/testing';
 import { AssemblySearchAdapter } from './assembly-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { ToastService } from '@hcworkspace/utils-common';
 import { AssemblySearchService } from '../services/assembly-search.service';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
-describe('DiscoveryAssemblySearchAdapter', () => {
+describe('AssemblySearchAdapter', () => {
   beforeEach(() => {
+    const LicenseFacadeStub = <any> {
+      featureLengthCountAssemblies$: EMPTY,
+    };
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         AssemblySearchAdapter,
+        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
@@ -83,6 +91,91 @@ describe('DiscoveryAssemblySearchAdapter', () => {
           { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
       });
+    });
+
+    it('should map the search results to include an id and the total count of items that were matched when the featureLengthCountAssemblies flag is true and the searchTerm not equals "mocked"', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureLengthCountAssemblies$ = of(true);
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+
+      const pagedSearchResponse = of(<any>{
+        totalItems: 30,
+        items: [
+          { assemblyId: '1', assemblyName: 'assemblyName 1' },
+          { assemblyId: '2', assemblyName: 'assemblyName 2' },
+        ],
+      });
+      spyOn(assemblySearchService, 'search').and.returnValue(pagedSearchResponse);
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(emits[0]).toEqual({
+        totalCount: 30,
+        data: [
+          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1' },
+          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2' },
+        ],
+      });
+    });
+
+    it('should map the search results to include an id and the total count of items that were matched when the featureLengthCountAssemblies flag is false and the searchTerm equals "mocked"', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureLengthCountAssemblies$ = of(false);
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+
+      const pagedSearchResponse = of(<any>{
+        totalItems: 30,
+        items: [
+          { assemblyId: '1', assemblyName: 'assemblyName 1' },
+          { assemblyId: '2', assemblyName: 'assemblyName 2' },
+        ],
+      });
+      spyOn(assemblySearchService, 'search').and.returnValue(pagedSearchResponse);
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'mocked' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(emits[0]).toEqual({
+        totalCount: 30,
+        data: [
+          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1' },
+          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2' },
+        ],
+      });
+    });
+
+    it('should map the mocked search results to include an id and the total count of mocked items when the featureLengthCountAssemblies flag is true and the searchTerm equals "mocked"', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureLengthCountAssemblies$ = of(true);
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+
+      const assemblySearchServiceSpy = spyOn(assemblySearchService, 'search');
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'mocked' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      const mockedAssembliesSerialized = JSON.stringify(mockedAssemblies);
+      const mockedAssembliesDeserialized: AssemblyDetail[] = [];
+      Object.assign(mockedAssembliesDeserialized, JSON.parse(mockedAssembliesSerialized));
+      const mockedAssembliesMapped = mockedAssembliesDeserialized.map((assembly) => ({ ...assembly, id: assembly.assemblyId }));
+
+      expect(emits[0]).toEqual({
+        totalCount: mockedAssembliesDeserialized.length,
+        data: [
+          ...mockedAssembliesMapped
+        ],
+      });
+      expect(assemblySearchServiceSpy).toHaveBeenCalledTimes(0);
     });
 
     it('should throw error when search text is an empty', () => {

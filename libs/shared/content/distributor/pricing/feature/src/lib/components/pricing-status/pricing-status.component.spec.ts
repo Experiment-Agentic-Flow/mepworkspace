@@ -1,15 +1,12 @@
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { HubConnection } from '@aspnet/signalr';
-import {
-  DistributorPricingFacade,
-  DistributorPricingService,
-  DistributorPricingSignalrBuilderService,
-} from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { PricingStatusComponent } from './pricing-status.component';
+import { PricingStatusService } from '../../services/pricing-status.service';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('PricingStatusComponent', () => {
   let component: PricingStatusComponent;
@@ -17,48 +14,26 @@ describe('PricingStatusComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      const distributorPricingSignalrBuilderServiceStub = MockService(DistributorPricingSignalrBuilderService, {
-        createHubConnection: () =>
-          <HubConnection>{
-            start: () => {
-              return new Promise((resolve) => {
-                resolve();
-              });
-            },
-            stop: () => {},
-            off: (methodName: string) => {},
-            on: (methodName: string, newMethod: (...args: any[]) => void) => {},
-          },
+      const pricingStatusServiceStub = MockService(PricingStatusService, {
+        pricingStatuses$: of(undefined),
       });
+
       const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-        correlationId$: of('correlation-id-1'),
+        pricingRequestCompleted: () => {},
       });
-      const distributorPricingServiceStub = MockService(DistributorPricingService, {
-        notifyDistributorPricingStatus: (correlationId: string) => {
-          return of(<any>{});
-        },
-      });
+
       TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
         declarations: [PricingStatusComponent],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           {
-            provide: ToastService,
-            useFactory: () =>
-              MockService(ToastService, {
-                error: () => {},
-              }),
+            provide: PricingStatusService,
+            useFactory: () => pricingStatusServiceStub,
           },
           {
             provide: DistributorPricingFacade,
             useFactory: () => distributorPricingFacadeStub,
-          },
-          {
-            provide: DistributorPricingService,
-            useFactory: () => distributorPricingServiceStub,
-          },
-          {
-            provide: DistributorPricingSignalrBuilderService,
-            useFactory: () => distributorPricingSignalrBuilderServiceStub,
           },
         ],
       });
@@ -72,278 +47,127 @@ describe('PricingStatusComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the status heading', () => {
-    fixture = TestBed.createComponent(PricingStatusComponent);
-    component = fixture.componentInstance;
-    component.statusHeading = 'Heading';
-    fixture.detectChanges();
-    const statusHeadingSpan = fixture.debugElement.query(By.css('.status-information-heading'))
-      .nativeElement as HTMLSpanElement;
+  describe('Pricing Statuses', () => {
+    describe('DistributorPricesRequested', () => {
+      beforeEach(() => {
+        const pricingStatusService = TestBed.inject(PricingStatusService);
+        pricingStatusService.pricingStatuses$ = of(PricingStatuses.DistributorPricesRequested);
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key: string) => {
+          if (key === 'distributorPricing.pricingStatus.priceReceivingHeader') {
+            return <any>'DistributorPricesRequestedHeader';
+          }
 
-    fixture.detectChanges();
+          if (key === 'distributorPricing.pricingStatus.priceReceivingMessage') {
+            return <any>'DistributorPricesRequestedMessage';
+          }
+        });
+        fixture = TestBed.createComponent(PricingStatusComponent);
+        fixture.detectChanges();
+      });
 
-    expect(statusHeadingSpan.innerHTML).toEqual('Heading');
-  });
+      it('should show overlay panel', () => {
+        const statusContainer = fixture.debugElement.query(By.css('.status-container'));
+        expect(statusContainer).not.toBeNull();
+      });
 
-  it('should display the status message', () => {
-    fixture = TestBed.createComponent(PricingStatusComponent);
-    component = fixture.componentInstance;
-    component.statusMessage = 'Message';
-    fixture.detectChanges();
-    const statusMessageSpan = fixture.debugElement.query(By.css('.status-information-message'))
-      .nativeElement as HTMLSpanElement;
+      it('should show appropriate header on overlay panel', () => {
+        const statusInformationHeading = fixture.debugElement.query(By.css('.status-information-heading'))
+          .nativeElement as HTMLDivElement;
+        expect(statusInformationHeading.innerText).toEqual('DistributorPricesRequestedHeader');
+      });
 
-    fixture.detectChanges();
-
-    expect(statusMessageSpan.innerHTML).toEqual('Message');
-  });
-
-  describe('Visibility', () => {
-    it('should show the status overlay on load when there is an active pricing request', () => {
-      const pricingFacade = TestBed.inject(DistributorPricingFacade);
-      pricingFacade.correlationId$ = of('correlation-id');
-
-      fixture = TestBed.createComponent(PricingStatusComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      const overlay = fixture.debugElement.query(By.css('.status-container'));
-
-      expect(overlay).not.toBeNull();
-    });
-
-    it('should NOT show the status overlay on load when there is no request already in progress', () => {
-      const pricingFacade = TestBed.inject(DistributorPricingFacade);
-      pricingFacade.correlationId$ = of(undefined);
-
-      fixture = TestBed.createComponent(PricingStatusComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      const overlay = fixture.debugElement.query(By.css('.status-container'));
-
-      expect(overlay).toBeNull();
-    });
-  });
-
-  describe('Statuses', () => {
-    let connectionStub;
-    beforeEach(() => {
-      connectionStub = {
-        start: () => Promise.resolve(),
-        stop: () => {},
-        off: () => {},
-        on: jasmine.createSpy('on'),
-      };
-
-      const builder = TestBed.inject(DistributorPricingSignalrBuilderService);
-      builder.createHubConnection = jasmine.createSpy('createHubConnection').and.returnValue(connectionStub);
-    });
-
-    [{ methodName: 'ItemPriceUpdatesApplied', isSuccess: true }].forEach((finalStatus) => {
-      describe('Final Status', () => {
-        it(`should complete the active pricing request when the pricing status: ${finalStatus.methodName} is received`, fakeAsync(() => {
-          const pricingFacade = TestBed.inject(DistributorPricingFacade);
-          pricingFacade.pricingRequestCompleted = jasmine.createSpy('pricingRequestCompleted');
-
-          fixture = TestBed.createComponent(PricingStatusComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
-          tick();
-
-          const finalStatusCallback = connectionStub.on.calls
-            .allArgs()
-            .filter((arg) => arg.includes(finalStatus.methodName))[0][1] as Function;
-          finalStatusCallback();
-          fixture.detectChanges();
-
-          expect(pricingFacade.pricingRequestCompleted).toHaveBeenCalled();
-        }));
+      it('should show appropriate message on overlay panel', () => {
+        const statusInformationMessage = fixture.debugElement.query(By.css('.status-information-message'))
+          .nativeElement as HTMLDivElement;
+        expect(statusInformationMessage.innerText).toEqual('DistributorPricesRequestedMessage');
       });
     });
 
-    [
-      { methodName: 'ItemPriceUpdatesApplied', isSuccess: true },
-      { methodName: 'DistributorPricesReceived', isSuccess: true },
-    ].forEach((hideStatus) => {
-      describe('Hide Status', () => {
-        it(`should hide the status overlay when the pricing status: ${hideStatus.methodName} is received`, fakeAsync(() => {
-          fixture = TestBed.createComponent(PricingStatusComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
-          tick();
+    describe('DistributorPricesReceived', () => {
+      beforeEach(() => {
+        const pricingStatusesSubject = new BehaviorSubject(PricingStatuses.DistributorPricesRequested);
+        const pricingStatusService = TestBed.inject(PricingStatusService);
+        pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
+        fixture = TestBed.createComponent(PricingStatusComponent);
+        fixture.detectChanges();
+        spyOn(fixture.componentInstance.hidden, 'emit');
+        pricingStatusesSubject.next(PricingStatuses.DistributorPricesReceived);
+        fixture.detectChanges();
+      });
 
-          const finalStatusCallback = connectionStub.on.calls
-            .allArgs()
-            .filter((arg) => arg.includes(hideStatus.methodName))[0][1] as Function;
-          finalStatusCallback();
-          fixture.detectChanges();
+      it('should not show overlay panel', () => {
+        const statusContainer = fixture.debugElement.query(By.css('.status-container'));
+        expect(statusContainer).toBeNull();
+      });
 
-          const overlay = fixture.debugElement.query(By.css('.status-container'));
-
-          expect(overlay).toBeNull();
-        }));
-
-        it(`should emit hidden with the success of the pricing status: ${hideStatus.methodName}`, fakeAsync(() => {
-          fixture = TestBed.createComponent(PricingStatusComponent);
-          component = fixture.componentInstance;
-          component.hidden.emit = jasmine.createSpy('emit');
-          fixture.detectChanges();
-          tick();
-
-          const finalStatusCallback = connectionStub.on.calls
-            .allArgs()
-            .filter((arg) => arg.includes(hideStatus.methodName))[0][1] as Function;
-          finalStatusCallback();
-          fixture.detectChanges();
-
-          expect(component.hidden.emit).toHaveBeenCalledWith(hideStatus.isSuccess);
-        }));
+      it('should emit hidden event', () => {
+        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith(true);
       });
     });
 
-    [{ methodName: 'DistributorPricesRequested' }, { methodName: 'AcceptedItemPricesPublished' }].forEach(
-      (inProgressStatus) => {
-        describe('InProgress Status', () => {
-          it(`should NOT complete the active pricing request when the pricing status: ${inProgressStatus.methodName} is received`, fakeAsync(() => {
-            const pricingFacade = TestBed.inject(DistributorPricingFacade);
-            pricingFacade.pricingRequestCompleted = jasmine.createSpy('pricingRequestCompleted');
+    describe('AcceptedItemPricesPublished', () => {
+      beforeEach(() => {
+        const pricingStatusService = TestBed.inject(PricingStatusService);
+        pricingStatusService.pricingStatuses$ = of(PricingStatuses.AcceptedItemPricesPublished);
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key: string) => {
+          if (key === 'distributorPricing.pricingStatus.updatingPricingHeader') {
+            return <any>'AcceptedItemPricesPublishedHeader';
+          }
 
-            fixture = TestBed.createComponent(PricingStatusComponent);
-            component = fixture.componentInstance;
-            fixture.detectChanges();
-            tick();
-
-            const statusCallback = connectionStub.on.calls
-              .allArgs()
-              .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
-
-            // Act
-            statusCallback();
-            fixture.detectChanges();
-
-            expect(pricingFacade.pricingRequestCompleted).not.toHaveBeenCalled();
-          }));
-
-          it(`should NOT hide the status overlay when the pricing status: ${inProgressStatus.methodName} is received`, fakeAsync(() => {
-            fixture = TestBed.createComponent(PricingStatusComponent);
-            component = fixture.componentInstance;
-            fixture.detectChanges();
-            tick();
-
-            const statusCallback = connectionStub.on.calls
-              .allArgs()
-              .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
-            statusCallback();
-            fixture.detectChanges();
-
-            const overlay = fixture.debugElement.query(By.css('.status-container'));
-
-            expect(overlay).not.toBeNull();
-          }));
-
-          it(`should NOT emit hidden`, fakeAsync(() => {
-            fixture = TestBed.createComponent(PricingStatusComponent);
-            component = fixture.componentInstance;
-            component.hidden.emit = jasmine.createSpy('emit');
-            fixture.detectChanges();
-            tick();
-
-            const statusCallback = connectionStub.on.calls
-              .allArgs()
-              .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
-
-            // Act
-            statusCallback();
-            fixture.detectChanges();
-
-            expect(component.hidden.emit).not.toHaveBeenCalled();
-          }));
+          if (key === 'distributorPricing.pricingStatus.updatingPricingMessage') {
+            return <any>'AcceptedItemPricesPublishedMessage';
+          }
         });
-      }
-    );
-  });
+        fixture = TestBed.createComponent(PricingStatusComponent);
+        fixture.detectChanges();
+      });
 
-  describe('Signalr connection', () => {
-    let hubConnection: HubConnection;
-    let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
-    let hubConnectionStartSpy: jasmine.Spy<() => Promise<void>>;
-    let distributorPricingService: DistributorPricingService;
+      it('should show overlay panel', () => {
+        const statusContainer = fixture.debugElement.query(By.css('.status-container'));
+        expect(statusContainer).not.toBeNull();
+      });
 
-    beforeEach(fakeAsync(() => {
-      distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'notifyDistributorPricingStatus')
-        .withArgs('correlation-id-1')
-        .and.returnValue(of(<any>{}));
+      it('should show appropriate header on overlay panel', () => {
+        const statusInformationHeading = fixture.debugElement.query(By.css('.status-information-heading'))
+          .nativeElement as HTMLDivElement;
+        expect(statusInformationHeading.innerText).toEqual('AcceptedItemPricesPublishedHeader');
+      });
 
-      hubConnection = <HubConnection>{
-        start: () => {},
-        stop: () => {},
-        off: (methodName: string) => {},
-        on: (methodName: string, newMethod: (...args: any[]) => void) => {},
-      };
-
-      const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
-      spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
-        .withArgs('correlation-id-1')
-        .and.returnValue(hubConnection);
-      hubConnectionStartSpy = spyOn(hubConnection, 'start');
-      hubConnectionStartSpy.and.returnValue(
-        new Promise((resolve) => {
-          resolve();
-        })
-      );
-      spyOn(hubConnection, 'stop');
-      spyOn(hubConnection, 'off');
-      hubConnectionOnSpy = spyOn(hubConnection, 'on');
-      fixture = TestBed.createComponent(PricingStatusComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      spyOn(component.hidden, 'emit');
-      tick();
-    }));
-
-    it('should start signlar hub connect', () => {
-      expect(hubConnection.start).toHaveBeenCalled();
+      it('should show appropriate message on overlay panel', () => {
+        const statusInformationMessage = fixture.debugElement.query(By.css('.status-information-message'))
+          .nativeElement as HTMLDivElement;
+        expect(statusInformationMessage.innerText).toEqual('AcceptedItemPricesPublishedMessage');
+      });
     });
 
-    it('should stop hub connection when component is destroyed', () => {
-      fixture.destroy();
+    describe('ItemPriceUpdatesApplied', () => {
+      let distributorPricingFacade: DistributorPricingFacade;
+      beforeEach(() => {
+        distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+        const pricingStatusesSubject = new BehaviorSubject(PricingStatuses.DistributorPricesRequested);
+        const pricingStatusService = TestBed.inject(PricingStatusService);
+        pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
+        spyOn(distributorPricingFacade, 'pricingRequestCompleted');
+        fixture = TestBed.createComponent(PricingStatusComponent);
+        fixture.detectChanges();
+        spyOn(fixture.componentInstance.hidden, 'emit');
+        pricingStatusesSubject.next(PricingStatuses.ItemPriceUpdatesApplied);
+        fixture.detectChanges();
+      });
 
-      expect(hubConnection.stop).toHaveBeenCalled();
-    });
+      it('should not show overlay panel', () => {
+        const statusContainer = fixture.debugElement.query(By.css('.status-container'));
+        expect(statusContainer).toBeNull();
+      });
 
-    it('should request the latest distributor pricing status for the pricing correlation-id', () => {
-      expect(distributorPricingService.notifyDistributorPricingStatus).toHaveBeenCalledWith('correlation-id-1');
-    });
+      it('should emit hidden event', () => {
+        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith(true);
+      });
 
-    it('should emit close action when an error occurs during initialization of the hub connection', fakeAsync(() => {
-      hubConnectionStartSpy.and.returnValue(new Promise((_, reject) => reject('Error')));
-      fixture = TestBed.createComponent(PricingStatusComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      spyOn(component.hidden, 'emit');
-
-      tick();
-
-      expect(component.hidden.emit).toHaveBeenCalledWith(false);
-    }));
-
-    [
-      { methodName: 'DistributorPricesRequested' },
-      { methodName: 'DistributorPricesReceived' },
-      { methodName: 'AcceptedItemPricesPublished' },
-      { methodName: 'ItemPriceUpdatesApplied' },
-    ].forEach((status) => {
-      describe(`${status.methodName} subscription`, () => {
-        it('should subscribe to the status method on hub connection', () => {
-          //console.log();
-          expect(hubConnectionOnSpy.calls.allArgs().map((args) => args[0])).toContain(status.methodName);
-        });
-
-        it('should unsubscribe the status method when then component is destroyed', () => {
-          fixture.destroy();
-
-          expect(hubConnection.off).toHaveBeenCalledWith(status.methodName);
-        });
+      it('should send pricing request is completed', () => {
+        expect(distributorPricingFacade.pricingRequestCompleted).toHaveBeenCalled();
       });
     });
   });

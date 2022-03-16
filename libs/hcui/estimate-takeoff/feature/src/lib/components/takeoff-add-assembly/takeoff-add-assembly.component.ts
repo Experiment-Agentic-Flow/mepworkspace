@@ -1,12 +1,12 @@
-import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, of, Subject } from 'rxjs';
-import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
+import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
@@ -15,7 +15,9 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
   templateUrl: './takeoff-add-assembly.component.html',
   styleUrls: ['./takeoff-add-assembly.component.scss'],
 })
-export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
+export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild(LengthCountAssemblyComponent) lengthCountAssembly: LengthCountAssemblyComponent;
+
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
@@ -25,18 +27,32 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   currencySymbol: string;
   estimateLineItem: EstimateLineItem;
   isImperialMeasurement: boolean;
-  isManageWbsVisible = false;
   isServerSideCalculationsEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
+  isAssemblyItemSearchVisible = false;
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isFormSubmitted = false;
+  isFormInvalid$;
+  assemblyType: AssemblyType;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   private unsubscribe = new Subject();
+  private formReady$ = new BehaviorSubject(false);
+  assemblyType$: Observable<AssemblyType>;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
+  }
+
+  get countControl() {
+    return this.lengthCountAssembly?.lengthCountForm?.get('count');
+  }
+
+  get lengthControl() {
+    return this.lengthCountAssembly?.lengthCountForm?.get('length');
   }
 
   constructor(
@@ -71,10 +87,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         this.userId = userId;
       });
 
-    this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
-      this.isManageWbsVisible = isManageWbsSliderOpen;
-    });
-
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
         filter((selectedItem) => this.isOpen && this.estimateLineItem && selectedItem == null),
@@ -98,7 +110,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         this.updateLaborAndPriceModel();
       });
 
-      this.estimateTakeoffFacade.selectedLineItem$
+    this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
         filter((item) => !!item),
         take(1)
@@ -106,12 +118,40 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       .subscribe((lineItem) => {
         this.componentReady.emit({
           estimateLineItem: lineItem,
+          api: {
+            commit: null,
+            cancel: null,
+            clearItemQuantity: this.clearAssemblyQuantities.bind(this),
+          }
         });
       });
 
-      this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
-        this.isImperialMeasurement = (measurementSystem === MeasurementSystem.UsScale) ? true : false;
-      });
+    this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
+      this.isImperialMeasurement = measurementSystem === MeasurementSystem.UsScale ? true : false;
+    });
+
+    this.isFormInvalid$ = this.formReady$.asObservable().pipe(
+      switchMap(() => {
+        const countStatusChanges$ = this.countControl?.statusChanges ?? of(undefined);
+        const lengthStatusChanges$ = this.lengthControl?.statusChanges ?? of(undefined);
+        return merge(this.addAssemblyForm.statusChanges, countStatusChanges$, lengthStatusChanges$).pipe(
+          map(() => {
+            return this.addAssemblyForm.invalid || this.isCountControlInvalid() || this.isLengthControlInvalid();
+          })
+        );
+      })
+    );
+
+    this.assemblyType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+      filter((item) => item != null),
+      map((item) => item.assemblyType)
+    );
+
+    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+  }
+
+  ngAfterViewInit() {
+    this.formReady$.next(true);
   }
 
   onAssemblyDescriptionEndEdit() {
@@ -133,11 +173,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     );
   }
 
-  onManageWbsClicked() {
-    // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
-    this.stateService.toggleManageWbsSlider(true);
-  }
-
   ngOnDestroy() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.unsubscribe.next();
@@ -148,6 +183,37 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     this.isOpenChange.emit(this.isOpen);
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.takeoffCancelled.emit();
+  }
+
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchVisible = true;
+  }
+
+  onAssemblyItemSearchClosed() {
+    this.isAssemblyItemSearchVisible = false;
+  }
+
+  onCancelButtonClicked() {
+    this.isOpen = false;
+    this.isOpenChange.emit(this.isOpen);
+    this.estimateTakeoffFacade.clearSelectedLineItem();
+    this.takeoffCancelled.emit();
+  }
+
+  onCountEdited(count: number) {
+    this.countControl.setValue(count);
+  }
+
+  onLengthEdited(length: number) {
+    this.lengthControl.setValue(length);
+  }
+
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
 
   private updateLaborAndPriceModel() {
@@ -161,6 +227,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         totalLabor: this.estimateLineItem.laborTotal,
       },
       quantity: this.estimateLineItem.quantity,
+      priceUnit: this.estimateLineItem.priceQuantity,
+      laborUnit: this.estimateLineItem.laborQuantity,
       priceLaborUnit: this.estimateLineItem.priceLaborUnit,
       priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
@@ -174,7 +242,29 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       labor: { labor: 0, totalLabor: 0 },
       quantity: undefined,
       priceLaborUnit: 1,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
+  }
+
+  private clearAssemblyQuantities() {
+    this.lengthCountAssembly?.resetForm();
+  }
+
+  private isCountControlInvalid() {
+    return (
+      !this.countControl ||
+      this.countControl.invalid ||
+      (this.countControl.value == null && !this.countControl.disabled)
+    );
+  }
+
+  private isLengthControlInvalid() {
+    return (
+      !this.lengthControl ||
+      this.lengthControl.invalid ||
+      (this.lengthControl.value == null && !this.lengthControl.disabled)
+    );
   }
 }

@@ -18,13 +18,14 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
-import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { DialogFnsType } from '@hcworkspace/shared/util';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -77,10 +78,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       this.isDataLoaded = isLoaded;
     });
 
-    this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
-      if (customer && customer.accountId) {
-        this.companyId = customer.accountId;
-      }
+    this.appSettingsStateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
+        this.companyId = customerId;
     });
 
     this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
@@ -101,6 +100,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }
     });
   }
+
+  dialogFns: DialogFnsType = { alert, custom };
 
   private configureGridOptions() {
     this.gridOptions = this.favouritesGridConfig.getGridOptions();
@@ -234,7 +235,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       list$: this.favouriteLists$,
       duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
     };
-   
+
   }
 
   editItem() {
@@ -295,10 +296,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   deleteItem() {
     if (this.selectedFavoriteList) {
       const deleteDialog = this.confirmationDialog.deleteConfirmation();
-      
+
       deleteDialog.afterClosed$.subscribe(dialogResult => {
         if (dialogResult) {
-          this.itemManagerFacade.deleteFavoriteList(this.selectedFavoriteList.id);         
+          this.itemManagerFacade.deleteFavoriteList(this.selectedFavoriteList.id);
           this.clearSelectedItem(true);
         }
       });
@@ -315,7 +316,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();
     // new item should be selected but isn't, clearSelectedItem() here to disable the toolbar until we fix HON-10389
-    
+
     this.clearSelectedItem(true);
   }
 
@@ -344,8 +345,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   }
 
   editFavorite(data): FavoriteViewModel {
-    return { 
-      ...this.selectedFavoriteList, 
+    return {
+      ...this.selectedFavoriteList,
       name: data.name.value,
       industry: data.industry.value.industry,
       language: data.language?.value?.language || null
@@ -411,7 +412,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
       //if the json parses, favourite will never be null
       if (!favourite.name && !favourite.Name)  throw "Seed data must have a name";
-      
+
       //allow for the json to have the properties in upper or lowercase
       const seedDataName = favourite.name || favourite.Name;
 
@@ -426,16 +427,16 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
         if (!item.Source && !item.source){
           console.error(`Seed data item (${itemDescription}):  Source cannot be null`);
           errorsFound = true;
-        } 
+        }
       });
 
       const favoriteViewModel = favourite as FavoriteViewModel;
 
       favoriteViewModel.seedId = favourite._id.$oid;
       favoriteViewModel.isSeedData = true;
-      
+
       return errorsFound === false ? favoriteViewModel : null;
-      
+
     }
     catch (error) {
       console.error(error);

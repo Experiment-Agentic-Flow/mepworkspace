@@ -28,6 +28,19 @@ export class AnnotationObjectInfo {
     }
   }
 
+  isCountable(obj: { groupType?: string }) {
+    if (!obj?.groupType) {
+      return false;
+    }
+
+    const countableGroupTypes = [
+      AnnotationsConstants.GROUP_TYPE.connectedLine,
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+    ];
+    return countableGroupTypes.includes(obj.groupType);
+  }
+
   isLinked(obj: Annotation) {
     return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
   }
@@ -130,11 +143,6 @@ export class AnnotationObjectInfo {
 
   static supportMerge(group) {
     if (!Array.isArray(group) || group.length < 1) {
-      return false;
-    }
-
-    // Prevent user from merging linked annotations until that functionality is implemented
-    if (AnnotationObjectInfo.prototype.isLinked(group[0])) {
       return false;
     }
 

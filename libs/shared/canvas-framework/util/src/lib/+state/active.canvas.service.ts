@@ -1,28 +1,66 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { MODES } from '../config/constants';
+
+export interface NextTakeoff {
+  takeoffId: string;
+  toolName: string;
+  isLinkToEstimatingStep: boolean
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class ActiveCanvasService {
-  public annotationMode = new BehaviorSubject(MODES.select);
-  public activeTool$ = new BehaviorSubject('');
+  annotationMode = new BehaviorSubject(MODES.select);
+  activeTool$ = new BehaviorSubject('');
+  
+  /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
+  cancelRun$ = new Subject<boolean>();
+
+  private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
+  nextTakeoff$ = this.nextTakeoffSubject.asObservable();
+  get nextTakeoff() {
+    return this.nextTakeoffSubject.getValue();
+  }
+
+  private initializedCanvasManagerSubject = new BehaviorSubject<boolean>(false);
+  initializedCanvasManager$ = this.initializedCanvasManagerSubject.asObservable();
 
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
 
   private pointTextSubject = new BehaviorSubject<boolean>(false);
   pointText$ = this.pointTextSubject.asObservable();
-  
+
   private reviewOnDrawingInProgressSubject = new BehaviorSubject<boolean>(false);
   reviewOnDrawingInProgress$ = this.reviewOnDrawingInProgressSubject.asObservable();
-  public get isReviewOnDrawingInProgress(): boolean {
+  get isReviewOnDrawingInProgress(): boolean {
     return this.reviewOnDrawingInProgressSubject.getValue();
   }
+
   private secondarySearchAreaInProgressSubject = new BehaviorSubject<boolean>(false);
-  public get isSecondarySearchAreaInProgress(): boolean {
+  get isSecondarySearchAreaInProgress(): boolean {
     return this.secondarySearchAreaInProgressSubject.getValue();
+  }
+
+  private isCrossHairEnabledSubject = new BehaviorSubject<boolean>(false);
+  isCrossHairEnabled$ = this.isCrossHairEnabledSubject.asObservable();
+  public get isCrossHairEnabled(): boolean {
+    return this.isCrossHairEnabledSubject.getValue();
+  }
+
+  cancelRun(isExternal: boolean) {
+    this.clearNextTakeoff();
+    this.cancelRun$.next(isExternal);
+  }
+
+  setNextTakeoff(nextTakeoff: NextTakeoff) {
+    this.nextTakeoffSubject.next(nextTakeoff);
+  }
+
+  clearNextTakeoff() {
+    this.nextTakeoffSubject.next(null);
   }
 
   setAnnotationMode(mode: MODES) {
@@ -37,8 +75,12 @@ export class ActiveCanvasService {
     this.polarModeSubject.next(state);
   }
 
-  setPointText(state:boolean){
+  setPointText(state: boolean) {
     this.pointTextSubject.next(state);
+  }
+
+  toggleCrosshair(state: boolean) {
+    this.isCrossHairEnabledSubject.next(state);
   }
 
   setReviewOnDrawingInProgress(state: boolean) {
@@ -47,5 +89,13 @@ export class ActiveCanvasService {
 
   setSecondarySearchAreaInProgress(state: boolean) {
     this.secondarySearchAreaInProgressSubject.next(state);
+  }
+
+  setInitializedCanvasManager() {
+    this.initializedCanvasManagerSubject.next(true);
+  }
+
+  resetInitializedCanvasManager() {
+    this.initializedCanvasManagerSubject.next(false);
   }
 }

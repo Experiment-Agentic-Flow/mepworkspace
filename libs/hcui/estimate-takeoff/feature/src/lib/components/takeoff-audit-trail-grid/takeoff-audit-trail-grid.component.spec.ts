@@ -26,7 +26,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       selection: {
         showRowSelector: undefined,
       },
-      filterRow: undefined,
+      filterRow: {},
       paging: {
         pageSize: undefined,
       },
@@ -44,7 +44,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           dataField: 'drawingName',
         },
         {
-          dataField: 'origin'
+          dataField: 'origin',
         },
       ],
       stateStoring: { storageKey: '' },
@@ -60,7 +60,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
-      isLengthCountAssembliesEnabled$: of(),
+      isQuantityColumnEnabled$: of(),
       get currencySymbol$() {
         return of('US');
       },
@@ -88,7 +88,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return getMockGridOptions();
       },
       getSourceFilterValues() {},
-      getOriginValues: () => {}
+      getOriginValues: () => {},
     };
 
     const estimateTakeoffFacadeStub = <any>{
@@ -368,59 +368,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
     });
-    it('should set grid with the correct filter options for alphanumeric columns', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.resetOperationText).toBeDefined();
-    });
-    it('should set grid with the correct filter options for numeric colums', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.lessThan).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.lessThanOrEqual).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.greaterThan).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.greaterThanOrEqual).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.between).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.resetOperationText).toBeDefined();
-    });
   });
 
   describe('OnContentReady', () => {
@@ -491,7 +438,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       fixture.detectChanges();
 
-      const args = <any>{ toolbarOptions: {} };
+      const args = <any>{ toolbarOptions: {}, filterRow: {} };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
@@ -549,7 +496,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
 
       component.hasGraphicalTakeoff = true;
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       const removeRowSpy = spyOn(component.removeRow, 'emit');
       fixture.detectChanges();
 
@@ -583,7 +530,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
 
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       component.hasGraphicalTakeoff = false;
       const removeRowSpy = spyOn(component.removeRow, 'emit');
       fixture.detectChanges();
@@ -640,7 +587,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     fixture.detectChanges();
-    expect(await (component.gridOptions.dataSource as DataSource).store().totalCount()).toEqual(3);
+    expect(await (component.gridOptions.dataSource as DataSource).store().totalCount({})).toEqual(3);
   });
 
   describe('onEditorPreparing', () => {
@@ -707,7 +654,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it('should not allow quantity to be edited when isLengthCountAssemblies feature is enabled and there are no values', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.isLengthCountAssembliesEnabled$ = of(true);
+        stateService.isQuantityColumnEnabled$ = of(true);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -785,7 +732,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
     item.disableItem$.subscribe((disabled) => (disableDeleteButton = disabled));
 
-    component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+    component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
 
     expect(disableDeleteButton).toEqual(true);
   });
@@ -800,7 +747,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
@@ -822,7 +769,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = true;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeFalsy();
@@ -838,7 +785,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.deleteButtonTooltip');
@@ -854,7 +801,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip');
@@ -880,7 +827,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           deleteRow: jasmine.createSpy('deleteRow'),
         },
       };
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
@@ -911,7 +858,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
       const removeRowSpy = spyOn(component.removeRow, 'emit');
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
@@ -931,8 +878,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const duplicateButton = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       duplicateButton.disableItem$.subscribe((disabled) => disabledStates.push(disabled));
 
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }, { id: '2' }] });
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }, { id: '2' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(disabledStates).toEqual([
         true, // empty selection (default)
@@ -951,7 +898,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.duplicateButtonTooltip');
@@ -967,7 +914,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.DisabledDuplicateButtonTooltip');
@@ -983,7 +930,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
       expect(isVisible).toBeTruthy();
@@ -999,7 +946,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
       expect(isVisible).toBeFalsy();
@@ -1021,7 +968,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       component.duplicateSelectedRowClicked.emit = jasmine.createSpy('emit');
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       item.itemClicked(undefined);
       fixture.detectChanges();
@@ -1057,7 +1004,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
@@ -1089,7 +1036,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeFalsy();
@@ -1122,7 +1069,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.attachmentsButtonTooltip');
@@ -1155,7 +1102,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.disabledAttachmentsButtonTooltip');
@@ -1171,7 +1118,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
       expect(isVisible).toBeTruthy();
@@ -1204,7 +1151,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
       expect(isVisible).toBeFalsy();
@@ -1233,7 +1180,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const attachmentsSpy = spyOn(component, 'openAttachmentsPanel');
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.itemClicked(undefined);
       fixture.detectChanges();
@@ -1265,7 +1212,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
 
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       const openAttachmentsSpy = spyOn(component.showAttachments, 'emit');
       fixture.detectChanges();
 
@@ -1391,7 +1338,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
         let buttonTooltipText = '';
         item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
-        mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: testcase.selectedRowsData });
+        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
@@ -1410,7 +1357,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(true);
@@ -1427,7 +1374,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', isAssembly: false }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: false }] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(false);
@@ -1444,7 +1391,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', isAssembly: true }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: true }] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(true);
@@ -1488,7 +1435,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       item.itemClicked('test');
       fixture.detectChanges();
@@ -1497,32 +1444,32 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('isLengthCountAssembliesEnabled$', () => {
-    it('should set isLengthCountAssembliesEnabled to true when isLengthCountAssemblies feature enabled', () => {
+  describe('isQuantityColumnEnabled$', () => {
+    it('should set isQuantityColumnEnabled to true when isLengthCountAssemblies feature enabled', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      stateService.isQuantityColumnEnabled$ = of(true);
 
       fixture.detectChanges();
 
-      expect(component.isLengthCountAssembliesEnabled).toBeTruthy();
+      expect(component.isQuantityColumnEnabled).toBeTruthy();
     });
 
-    it('should set isLengthCountAssembliesEnabled to false when isLengthCountAssemblies feature is not enabled', () => {
+    it('should set isQuantityColumnEnabled to false when isLengthCountAssemblies feature is not enabled', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(false);
+      stateService.isQuantityColumnEnabled$ = of(false);
 
       fixture.detectChanges();
 
-      expect(component.isLengthCountAssembliesEnabled).toBeFalsy();
+      expect(component.isQuantityColumnEnabled).toBeFalsy();
     });
 
-    it('should hide `count` and `length` and display `quantity` column when isLengthCountAssembliesEnabled$ is false', () => {
+    it('should hide `count` and `length` and display `quantity` column when isQuantityColumnEnabled$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(false);
+      stateService.isQuantityColumnEnabled$ = of(false);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1532,14 +1479,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'visible', false);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'visible', false);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', true);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'count',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'length',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantityCountLength',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantity',
+        'showInColumnChooser',
+        true
+      );
     });
 
-    it('should display the `count` and `length` and hide `quantity` column when isLengthCountAssembliesEnabled$ is true', () => {
+    it('should display the `count` and `length` and hide `quantity` column when isQuantityColumnEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      stateService.isQuantityColumnEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1549,14 +1513,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'visible', true);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'visible', true);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', false);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantity',
+        'showInColumnChooser',
+        false
+      );
     });
 
-    it('should hide `count` and `length` and display `quantity` field in column chooser when isLengthCountAssembliesEnabled$ is false', () => {
+    it('should hide `count` and `length` and display `quantity` field in column chooser when isQuantityColumnEnabled$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(false);
+      stateService.isQuantityColumnEnabled$ = of(false);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1566,14 +1532,26 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'showInColumnChooser', false);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'showInColumnChooser', false);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'showInColumnChooser', true);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'count',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'length',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantity',
+        'showInColumnChooser',
+        true
+      );
     });
 
-    it('should display the `count` and `length` and hide `quantity` field in column chooser when isLengthCountAssembliesEnabled$ is true', () => {
+    it('should hide `quantity` field in column chooser when isQuantityColumnEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      stateService.isQuantityColumnEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1583,14 +1561,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'showInColumnChooser', true);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'showInColumnChooser', true);
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'showInColumnChooser', false);
     });
   });
 
   it('should set estimateWbsTrees when ngOnInit is called', () => {
-    const estimateReferenceTrees: WorkBreakdownTree[] = <any> [
+    const estimateReferenceTrees: WorkBreakdownTree[] = <any>[
       {
         id: 'testTreeId',
         name: 'Work Breakdown',

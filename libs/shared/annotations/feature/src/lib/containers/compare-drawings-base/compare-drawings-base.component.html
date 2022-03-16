@@ -3,8 +3,9 @@
   [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
   [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
   [drawingCompareMode]="drawingCompareMode"
-  (deactivateDrawingCompareMode)="onDeactivateDrawingCompareMode()"
+  (cancelDrawingCompareMode)="onCancelDrawingCompareMode($event)"
   (activateManualAlignMode)="onActivateManualAlignMode()"
+  (copyAllAnnotations)="onCopyAllAnnotations()"
 >
 </mep-compare-drawings-toolbar>
 

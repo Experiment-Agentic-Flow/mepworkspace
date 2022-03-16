@@ -1,17 +1,22 @@
 import { Injectable } from '@angular/core';
+import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/canvas-framework/util';
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
-
 @Injectable({
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkUtilStateService extends StateService {
   renderSettings$: Observable<CanvasRenderSettings>;
+  canvasSettings$: Observable<CanvasSettings>;
+  symbolPoints$: Observable<SymbolPoint[]>;
 
-  constructor(sharedUserSettingsFacade: SharedUserSettingsFacade) {
+  constructor(sharedUserSettingsFacade: SharedUserSettingsFacade, symbolPointsFacade: SymbolPointsFacade) {
     super();
     this.renderSettings$ = sharedUserSettingsFacade.renderSettings$;
+    this.canvasSettings$ = sharedUserSettingsFacade.canvasSettings$;
+    this.symbolPoints$ =  symbolPointsFacade.allSymbolPoints$;
   }
 }

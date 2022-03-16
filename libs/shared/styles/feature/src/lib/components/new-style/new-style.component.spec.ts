@@ -1,8 +1,9 @@
-import { Directive, Input } from '@angular/core';
+import {Component, Directive, Input} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {CIRCLE_STYLES, LinePatternType, Style} from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES, LinePatternType, Style} from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SymbolPointsFacade} from '@hcworkspace/shared/symbol-points/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxScrollViewModule } from 'devextreme-angular';
@@ -26,6 +27,20 @@ class UniqueItemNameStubDirective {
   }
 }
 
+@Component({ selector: 'mep-point-style-viewer', template: '' })
+class PointStyleViewerStubComponent {
+  @Input() circleStyle;
+  @Input() symbolPointId;
+  @Input() fill;
+  @Input() strokeColor;
+  @Input() vertexStroke;
+  @Input() strokeWidth;
+  @Input() radius;
+  @Input() linePattern;
+  @Input() height;
+  @Input() width;
+}
+
 describe('NewStyleComponent', () => {
   let component: NewStyleComponent;
   let fixture: ComponentFixture<NewStyleComponent>;
@@ -38,14 +53,35 @@ describe('NewStyleComponent', () => {
     editStyle:() => {}
   };
 
+  const mockSymbolPoints = [
+    {
+      id: 'mock-symbol1',
+      name: 'mock-symbol1',
+      fileType: 'svg',
+      tags: [],
+      url: 'mockUrl'
+    },
+    {
+      id: 'mock-symbol2',
+      name: 'mock-symbol2',
+      fileType: 'svg',
+      tags: [],
+      url: 'mockUrl'
+    }
+  ]
+  const symbolPointsFacadeStub = {
+    selectedSymbolPoints$: of([...mockSymbolPoints])
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, MockModule(NgSelectModule), MockModule(ColorPickerModule), DxScrollViewModule, FormsModule, ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),],
-      declarations: [NewStyleComponent, FormGroupStubDirective, UniqueItemNameStubDirective],
+      declarations: [NewStyleComponent, FormGroupStubDirective, UniqueItemNameStubDirective, PointStyleViewerStubComponent],
       providers: [FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
@@ -77,7 +113,8 @@ describe('NewStyleComponent', () => {
       highlighterColor: '',
       lineColor: '',
       pointColor: '',
-      fillColor: ''
+      fillColor: '',
+      symbolPointId: null,
     }
     component.style = style;
     component.ngOnInit();
@@ -151,7 +188,7 @@ describe('NewStyleComponent', () => {
       expect(component.createStyleForm.invalid).toEqual(false);
       expect(expectedSpy).toHaveBeenCalled();
     });
-  
+
   });
 
   describe('editStyle', () => {

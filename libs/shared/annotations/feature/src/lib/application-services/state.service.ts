@@ -34,9 +34,10 @@ export abstract class StateService {
     abstract isCountedUpdated$: Observable<boolean>;
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
+    abstract isDrawingsLoaded$: Observable<boolean>;
 
     abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;
-    abstract selectDrawing(drawing: any): any;
+    abstract selectDrawing(drawingId: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
@@ -45,4 +46,6 @@ export abstract class StateService {
     abstract setSelectedSearchId(searchId:string);      
     abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
+    abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
+    abstract canDeleteLinkedAnnotations();
 }

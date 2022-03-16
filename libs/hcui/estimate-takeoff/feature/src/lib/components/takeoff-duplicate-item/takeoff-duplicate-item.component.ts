@@ -29,16 +29,15 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   priceLabor: PriceLaborQuantity;
   currencySymbol$: Observable<string>;
   duplicateAuditTrailForm: FormGroup;
-  wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isSelectedWbsNodeSet = false;
-  isManageWbsSliderOpened$: Observable<boolean> = this.stateService.isManageWbsSliderOpened$;
   showBusy = false;
   itemChange$ = new ReplaySubject<EstimateLineItem>(1);
   itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
   unsubscribe$ = new Subject();
   isFormDisabled = false;
   selectedItems: WbsNode[];
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -104,7 +103,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     );
 
     this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsNodes) => {
-      this.wbsNodes$ = of(wbsNodes);
       if (!this.isSelectedWbsNodeSet) {
         if (this.duplicateItem.wbsMetadata != null) {
           this.selectedItems = wbsNodes.filter(
@@ -119,6 +117,8 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
         this.isSelectedWbsNodeSet = true;
       }
     });
+
+    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
@@ -204,14 +204,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     this.itemChange$.next(this.duplicateItem);
   }
 
-  onManageWbsClicked() {
-    this.toggleManageWbsSlider(true);
-  }
-
-  toggleManageWbsSlider(isOpened: boolean) {
-    this.stateService.toggleManageWbsSlider(isOpened);
-  }
-
   onDrawingSelectionChanged(selectedDrawing) {
     this.duplicateItem.drawingId = selectedDrawing.id;
     this.duplicateItem.drawingName = selectedDrawing.name;
@@ -247,6 +239,8 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
         totalLabor: item.laborTotal,
       },
       quantity: item.quantity,
+      priceUnit: item.priceQuantity,
+      laborUnit: item.laborQuantity,
       priceLaborUnit: item.priceLaborUnit,
       priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
     };
@@ -282,7 +276,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   }
 
   ngOnDestroy() {
-    this.toggleManageWbsSlider(false);
     this.unsubscribe$.next();
   }
 }

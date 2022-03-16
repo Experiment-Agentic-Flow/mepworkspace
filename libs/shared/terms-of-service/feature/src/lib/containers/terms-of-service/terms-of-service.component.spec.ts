@@ -33,7 +33,8 @@ describe('TermsOfServiceComponent', () => {
     logout() {},
     acceptTermsOfService() {},
     termsOfService$: EMPTY,
-    isTermsAccepted$: EMPTY
+    isTermsAccepted$: EMPTY,
+    sku$: EMPTY,
   };
 
   beforeEach(() => {
@@ -66,7 +67,7 @@ describe('TermsOfServiceComponent', () => {
     component.decline();
     expect(spy).toHaveBeenCalled();
   });
-  
+
   it('should display Terms of Service Pdf', () => {
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;
@@ -77,18 +78,20 @@ describe('TermsOfServiceComponent', () => {
   });
 
   it('should call acceptTermsOfService from facade with accepted terms information', () => {
-    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    const termsOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     // the date needs to be mocked, otherwise the test fails due to the gap of milliseconds between the date set
     // in accept() method in terms-of-service component and the date set in the expectation of this test.
     const dateAccepted = new Date(1999,1,1);
     jasmine.clock().mockDate(dateAccepted);
-    termsoOfServiceFacade.termsOfService$ = of(<any>{
+    const sku = 'sku';
+    termsOfServiceFacade.termsOfService$ = of(<any>{
       id: 'termsId',
       language: 'en-GB',
       majorVersion: 2,
-      productSku: 'sku'
+      productSku: sku
     });
-    const spyOnAcceptTerms = spyOn(termsoOfServiceFacade, 'acceptTermsOfService');
+    termsOfServiceFacade.sku$ = of(sku);
+    const spyOnAcceptTerms = spyOn(termsOfServiceFacade, 'acceptTermsOfService');
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;
@@ -101,7 +104,7 @@ describe('TermsOfServiceComponent', () => {
       termsId: 'termsId',
       language: 'en-GB',
       majorVersion: 2,
-      productSku: 'sku'
+      productSku: sku
     });
   });
 });

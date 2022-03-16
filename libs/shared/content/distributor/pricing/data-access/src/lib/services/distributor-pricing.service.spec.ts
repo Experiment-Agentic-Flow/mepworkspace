@@ -6,6 +6,7 @@ import { DistributorPricingDataAccessConfig } from '../config/distributor-pricin
 import {
   PricingItem,
   PublishItemsForDistributorPricingResponse,
+  SelectedPriceItemsCountDetails,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MockService } from 'ng-mocks';
@@ -13,12 +14,12 @@ import CustomStore from 'devextreme/data/custom_store';
 import * as $ from 'jquery';
 
 describe('DistributorPricingService', () => {
-  const getStore = (options: AspNetData.Options) => {
+  const getStore = (options: any) => {
     const store = new CustomStore(options);
     const deferred = $.Deferred();
-    const _ = new Promise<any>((resolve, _) =>
-      resolve([{ id: 123, itemDescription: 'itemDescription' }])
-    ).then((value) => deferred.resolve(value));
+    const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemDescription: 'itemDescription' }])).then(
+      (value) => deferred.resolve(value)
+    );
     store.load = (): any => {
       return deferred.promise();
     };
@@ -67,7 +68,7 @@ describe('DistributorPricingService', () => {
       subject
         .publishItemsForDistributorPricing('mep', 'estimate-id-1', <PricingItem[]>[
           {
-            itemId: 'ItemId',
+            identifier: 'ItemId',
             itemDescription: 'ItemDescription',
             uom: 1,
             quantity: 1,
@@ -88,7 +89,7 @@ describe('DistributorPricingService', () => {
         aggregateId: 'estimate-id-1',
         pricingItems: <PricingItem[]>[
           {
-            itemId: 'ItemId',
+            identifier: 'ItemId',
             itemDescription: 'ItemDescription',
             uom: 1,
             quantity: 1,
@@ -190,7 +191,7 @@ describe('DistributorPricingService', () => {
 
       spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-      const dataSource = distributorPricingService.getPricingResultsDataSource({
+      const dataSource: any = distributorPricingService.getPricingResultsDataSource({
         correlationId: 'correlation-id',
         authorizationToken: 'token',
       });
@@ -343,8 +344,8 @@ describe('DistributorPricingService', () => {
     });
   });
 
-  describe('getPriceAvailableItemsCount', () => {
-    it('should return price available items count', () => {
+  describe('getSelectedPriceItemsCount', () => {
+    it('should return selected price items count details', () => {
       const config = TestBed.inject(DistributorPricingDataAccessConfig);
       config.distributorPricingURI = 'https://distributorPricing';
 
@@ -353,18 +354,21 @@ describe('DistributorPricingService', () => {
       const subject = TestBed.inject(DistributorPricingService);
 
       // Act
-      let result: number;
-      subject.getPriceAvailableItemsCount('12345').subscribe((response) => (result = response));
+      let result: SelectedPriceItemsCountDetails;
+      subject.getSelectedPriceItemsCount('12345').subscribe((response) => (result = response));
 
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'GET',
-        url: 'https://distributorPricing/GetPriceAvailableItemsCount/12345',
+        url: 'https://distributorPricing/GetSelectedPriceItemsCount/12345',
       });
-      mockRequest.flush({});
+      mockRequest.flush(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
 
-      expect(mockRequest.request.url).toEqual('https://distributorPricing/GetPriceAvailableItemsCount/12345');
-      expect(result).toEqual(<any>{});
+      expect(mockRequest.request.url).toEqual('https://distributorPricing/GetSelectedPriceItemsCount/12345');
+      expect(result).toEqual(<SelectedPriceItemsCountDetails>{
+        availablePriceItemsCount: 3,
+        selectedPriceItemsCount: 1,
+      });
     });
   });
 });

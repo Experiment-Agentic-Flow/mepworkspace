@@ -17,10 +17,7 @@ import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
-import * as dialog from 'devextreme/ui/dialog';
 import { skip, take } from 'rxjs/operators';
-
-const originalCustomDialog = dialog.custom;
 
 @Component({ selector: 'mep-no-items', template: '' })
 class NoItemsStub {
@@ -103,7 +100,7 @@ describe('FavoriteListsComponent', () => {
     };
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
-      selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+      customerId$: of('testId123'),
       isIndustryRequired$: of(true),
       license$: of({
         productSku: '' // Empty productSku should not restrict the region options at all
@@ -113,8 +110,6 @@ describe('FavoriteListsComponent', () => {
     const confirmationDialogStub: ConfirmationDialog = <any>{
       deleteConfirmation() {}
     };
-
-    (dialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
@@ -598,7 +593,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should call deleteConfirmation if selectedFavoriteList is set', async () => {
-      (dialog as any).custom = jasmine.createSpy('custom');
+      component.dialogFns.custom = jasmine.createSpy('custom');
       const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
 
       component.deleteItem();

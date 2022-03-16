@@ -4,7 +4,7 @@ import {
   DiscoverySearchAdapter,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -22,9 +22,11 @@ describe('Discovery NA Electrical Content Provider', () => {
       },
     };
 
-    const licenseFacade = {
-      featureDevPriceLabourUnit$: of(true),
-      flagsLoaded$: of(true),
+    const stateServiceStub = {
+      isFlagsLoaded$: of(true),
+      featureFlagData$: of({
+        TruEst_DEV_PriceLabourUnit: true,
+      }),
     };
 
     TestBed.configureTestingModule({
@@ -35,7 +37,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         DiscoveryNAElectricalContentProvider,
         { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -142,8 +144,10 @@ describe('Discovery NA Electrical Content Provider', () => {
       });
 
       it('should display the pricePerUnit column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevPriceLabourUnit$ = of(false);
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of({
+          TruEst_DEV_PriceLabourUnit: false,
+        } as any);
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -159,8 +163,10 @@ describe('Discovery NA Electrical Content Provider', () => {
       });
 
       it('should display the pricePerUnit column with caption as Price Unit when Price Labor Unit feature enabled', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevPriceLabourUnit$ = of(true);
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of({
+          TruEst_DEV_PriceLabourUnit: true,
+        } as any);
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -242,6 +248,8 @@ describe('Discovery NA Electrical Content Provider', () => {
         laborHours: 1.5,
         manufacturerName: 'manufacturer',
         measureType: ItemMeasureType.Count,
+        priceQuantity: 100,
+        laborQuantity: 1,
         priceLaborUnit: 100,
         priceLaborUnitMeasure: '',
         size: 'size',
@@ -281,6 +289,8 @@ describe('Discovery NA Electrical Content Provider', () => {
         laborHours: 0,
         manufacturerName: 'manufacturer',
         measureType: ItemMeasureType.Length,
+        priceQuantity: 1,
+        laborQuantity: 1,
         priceLaborUnit: 1,
         priceLaborUnitMeasure: '',
         size: 'size',

@@ -2,7 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
+import {
+  AdditionalFilter,
+  ContentDataService,
+  FilterProperties,
+  FilterValueType,
+} from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyPath } from '@hcworkspace/teklamep/shared/content-service';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { Guid } from 'guid-typescript';
@@ -11,6 +16,7 @@ import { first } from 'rxjs/operators';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
+import { SliderFilterItem } from '@hcworkspace/teklamep/shared/filters';
 
 export class FilterManager {
   UpdateAvailableFiltersSubject = new Subject<any>();
@@ -71,9 +77,10 @@ export class FilterManager {
         });
     } else {
       //user is selecting a filter
-      const propertyFilter = {
+      const propertyFilter: SelectedPropertyFilter = {
         propertyPath: filter.propertyPath,
         values: Array.isArray(selection) ? selection : [selection],
+        valuesType: filter instanceof CbSliderFilter ? FilterValueType.Range : FilterValueType.Standard,
       };
 
       this.selectedPropertyFilters.push(propertyFilter);
@@ -84,6 +91,10 @@ export class FilterManager {
         resetFilters: false,
       });
     }
+  }
+
+  private isProductProperty(propertyPath: PropertyPath) {
+    return propertyPath.path.startsWith('product');
   }
 
   /**
@@ -136,16 +147,12 @@ export class FilterManager {
     this.filterData.dataSource.push(dropdownFilter);
   }
 
-  private isProductProperty(propertyPath: PropertyPath) {
-    return propertyPath.path.startsWith('product');
-  }
-
   private subscribeDropdownFilter(
     dropdownFilter: CbDropdownFilter,
     getDataFunction: Observable<any>,
-    sortFunction: (array: any[]) => any[] = (array) => array.sort(),
-    getGroupNameFunction: (item: string) => string = () => undefined,
-    getDisplayNameFunction: (item: string) => string = (item) => item
+    sortFunction: (array: any[]) => any[],
+    getGroupNameFunction: (item: string) => string,
+    getDisplayNameFunction: (item: string) => string
   ) {
     this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((_) => {
       getDataFunction.pipe(first()).subscribe(
@@ -195,6 +202,76 @@ export class FilterManager {
     filter.data = filterData;
   }
 
+  /**
+   * Function used to create a slider filter
+   * @param filterLabel The label shown above the filter
+   * @param propertyName The property name added in filterProperties
+   * @param filterPropertyName The property name used to filter in data service
+   * @param propertyPath The property path
+   * @param getDataFunction
+   * @param sortFunction
+   */
+  createSliderFilter(
+    filterLabel: string,
+    propertyName: string,
+    filterPropertyName: string,
+    propertyPath: PropertyPath,
+    getDataFunction: Observable<any>,
+    sortFunction: (array: any[]) => any[] = (array) => array.sort((first, second) => Number(first) - Number(second))
+  ) {
+    const sliderFilter = new CbSliderFilter(filterLabel, propertyPath);
+
+    this.subscribeSliderFilter(sliderFilter, getDataFunction, sortFunction);
+
+    if (!this.isProductProperty(propertyPath)) {
+      this.filterProperties.additionalFilters.push(
+        new AdditionalFilter(propertyName, filterPropertyName, propertyPath, FilterValueType.Range)
+      );
+    }
+
+    this.filterData.dataSource.push(sliderFilter);
+  }
+
+  private subscribeSliderFilter(
+    sliderFilter: CbSliderFilter,
+    getDataFunction: Observable<any>,
+    sortFunction: (array: any[]) => any[]
+  ) {
+    this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((_) => {
+      getDataFunction.pipe(first()).subscribe(
+        (data) =>
+          (sliderFilter.data = sortFunction([...new Set(data)]).map((item: any) => {
+            return new SliderFilterItem(Guid.create().toString(), item);
+          })),
+        (error) => this.contentBrowserFacade.displayError(error)
+      );
+    });
+
+    this.UpdateAvailableFiltersSubject.subscribe((data) =>
+      this.changeRangeForSliderFilter(sliderFilter, sliderFilter.propertyPath, data)
+    );
+  }
+
+  private changeRangeForSliderFilter(filter: CbSliderFilter, filterPropertyPath: PropertyPath, data: any) {
+    if (data.selectionFilter === filter) {
+      return;
+    }
+    const filterData = filter.data;
+    filter.data = [];
+
+    if (data.resetFilters === true) {
+      filterData.forEach((filterItem) => (filterItem.disabled = false));
+    }
+
+    const availableProperties = this.getAvailableProperties(this.selectedPropertyFilters, filterPropertyPath);
+
+    filterData.forEach(
+      (filterItem) => (filterItem.disabled = !availableProperties.includes(filterItem.value) || filterItem.disabled)
+    );
+
+    filter.data = [...filterData];
+  }
+
   private getAvailableProperties(filters: SelectedPropertyFilter[], property: PropertyPath) {
     return ContentDataService.components.items
       .filter((item) => {
@@ -206,7 +283,12 @@ export class FilterManager {
           if (!isValid) {
             break;
           }
-          isValid = propertyFilter.values.includes(this.dataService.getProperty(item, propertyFilter.propertyPath));
+          const itemPropertyValue = this.dataService.getProperty(item, propertyFilter.propertyPath);
+          isValid =
+            propertyFilter.valuesType === FilterValueType.Range
+              ? Number(itemPropertyValue) >= Number(propertyFilter.values[0]) &&
+                Number(itemPropertyValue) <= Number(propertyFilter.values[1])
+              : propertyFilter.values.includes(itemPropertyValue);
         }
         return isValid;
       })

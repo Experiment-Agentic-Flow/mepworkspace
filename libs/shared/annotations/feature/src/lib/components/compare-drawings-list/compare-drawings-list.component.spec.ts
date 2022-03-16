@@ -10,7 +10,7 @@ import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-
 
 describe('CompareDrawingsListComponent', () => {
   const mockList = <any>[{"id":"7ba94b19-ae8f-4e0d-a0e1-a64cd5c4e6c8","userId":"040403df-2b33-4390-8bcf-fa689ddf5aac","name":"dummy","originalFileName":"dummy","imagePath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.svg","thumbnailPath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.png","estimateId":"4d6bdd0c-113f-40f0-b84d-7e1532275388","scaleId":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","scale":{"id":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","identifier":null,"name":"3/32\" = 1'","screenLength":0.09375,"screenUnitType":"Imperial_Inches","screenUoM":{"id":"5786b056abcf3357ba547080","name":"Inches","abbreviation":"In","isMetric":false},"drawingLength":1,"drawingUnitType":"Imperial_Feet","drawingUoM":{"id":"57868145abcf3357ba547073","name":"Feet","abbreviation":"ft","isMetric":false},"scaleType":1,"order":2},"rotation":0,"pageNumber":0,"order":0,"status":1,"isDigitalDrawing":true,"hasAnnotations":true,"createdDate":null},{"id":"7ba94b19-ae8f-4e0d-a0e1-a64cd5c4e6c8","userId":"040403df-2b33-4390-8bcf-fa689ddf5aac","name":"dummy 2","originalFileName":"dummy 2","imagePath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.svg","thumbnailPath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.png","estimateId":"4d6bdd0c-113f-40f0-b84d-7e1532275388","scaleId":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","scale":{"id":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","identifier":null,"name":"3/32\" = 1'","screenLength":0.09375,"screenUnitType":"Imperial_Inches","screenUoM":{"id":"5786b056abcf3357ba547080","name":"Inches","abbreviation":"In","isMetric":false},"drawingLength":1,"drawingUnitType":"Imperial_Feet","drawingUoM":{"id":"57868145abcf3357ba547073","name":"Feet","abbreviation":"ft","isMetric":false},"scaleType":1,"order":2},"rotation":0,"pageNumber":0,"order":0,"status":1,"isDigitalDrawing":true,"createdDate":null},{"id":"7ba94b19-ae8f-4e0d-a0e1-a64cd5c4e6c8","userId":"040403df-2b33-4390-8bcf-fa689ddf5aac","name":"dummy 3","originalFileName":"dummy 3","imagePath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.svg","thumbnailPath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.png","estimateId":"4d6bdd0c-113f-40f0-b84d-7e1532275388","scaleId":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","scale":null,"rotation":0,"pageNumber":0,"order":0,"status":1,"isDigitalDrawing":true,"hasAnnotations":true,"createdDate":null}];
-  const gridMockData = {
+  const gridMockData = <any>{
     rowType: 'data',
     data: mockList,
     selectedRowKeys: ['dummy-id'],
@@ -125,23 +125,24 @@ describe('CompareDrawingsListComponent', () => {
     expect(component.drawingSelectedForComparison.emit).not.toHaveBeenCalled();
   });
 
-  it('should disable the rows if it hasAnnotations and scale is not set', () => {
+  it('should disable the rows if it hasAnnotations ', () => {
+    const gridMockDataClone = {...gridMockData, rowType: 'data', data: { hasAnnotations: true }  };
     spyOn(gridMockData.rowElement.classList, 'add');
     fixture.detectChanges();
-    component.onRowPrepared(gridMockData);
+    component.onRowPrepared(gridMockDataClone);    
     expect(gridMockData.rowElement.classList.add).toHaveBeenCalled();
   });
   
-  it('should not disable the rows if rowType is not "data" and it has no hasAnnotations and scale is set', () => {
-    const gridMockDataClone = {...gridMockData, rowType: 'notData', data: { hasAnnotations: false, scale: false}  };
+  it('should not disable the rows if rowType is not "data" and it has no hasAnnotations', () => {
+    const gridMockDataClone = {...gridMockData, rowType: 'notData', data: { hasAnnotations: false}  };
     spyOn(gridMockDataClone.rowElement.classList, 'add');
     fixture.detectChanges();
     component.onRowPrepared(gridMockDataClone);
     expect(gridMockDataClone.rowElement.classList.add).not.toHaveBeenCalled();
   });
 
-  it('should not disable the rows if rowType is "data" and it has no hasAnnotations and scale is set', () => {
-    const gridMockDataClone = {...gridMockData, rowType: 'data', data: { hasAnnotations: false, scale: true}  };
+  it('should not disable the rows if rowType is "data" and it has no hasAnnotations', () => {
+    const gridMockDataClone = {...gridMockData, rowType: 'data', data: { hasAnnotations: false}  };
     spyOn(gridMockDataClone.rowElement.classList, 'add');
     fixture.detectChanges();
     component.onRowPrepared(gridMockDataClone);

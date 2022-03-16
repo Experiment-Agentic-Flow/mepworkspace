@@ -56,7 +56,7 @@ describe('EstimateLineItemService', () => {
 
   it('should validate that an authorization token has been specified', () => {
     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemService);
-    const getStore = (options: AspNetData.Options) => {
+    const getStore = (options: any) => {
       const store = new CustomStore(options);
       const deferred = $.Deferred();
       const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
@@ -87,7 +87,7 @@ describe('EstimateLineItemService', () => {
 
   it('should validate that an estimate id has been specified', () => {
     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemService);
-    const getStore = (options: AspNetData.Options) => {
+    const getStore = (options: any) => {
       const store = new CustomStore(options);
       const deferred = $.Deferred();
       const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
@@ -137,7 +137,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.getDataSourceConfiguration(null, requestOptions);
+    const result: any = service.getDataSourceConfiguration(null, requestOptions);
 
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
@@ -145,7 +145,7 @@ describe('EstimateLineItemService', () => {
   });
 
   it('should append token on header before making request', () => {
-    const getStore = (options: AspNetData.Options) => {
+    const getStore = (options: any) => {
       const store = new CustomStore(options);
       const deferred = $.Deferred();
       const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
@@ -196,7 +196,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const result = service.getDataSourceConfiguration(null, requestOptions);
+    const result: any = service.getDataSourceConfiguration(null, requestOptions);
 
     expect(result).toBeDefined();
 
@@ -342,6 +342,8 @@ describe('EstimateLineItemService', () => {
       priceTotal: 0,
       priceLaborUnit: 100,
       priceLaborUnitDisplayValue: '100',
+      priceQuantity: 1,
+      laborQuantity: 1,
       sizeString: 'No Size',
       sizes: [],
       unitPrice: 123.89,
@@ -408,6 +410,8 @@ describe('EstimateLineItemService', () => {
       priceTotal: 0,
       priceLaborUnit: 100,
       priceLaborUnitDisplayValue: '100',
+      priceQuantity: 1,
+      laborQuantity: 1,
       sizeString: 'No Size',
       sizes: [],
       unitPrice: 123.89,
@@ -546,7 +550,7 @@ describe('EstimateLineItemService', () => {
   it('should load custom items with appropriate url', () => {
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
-    const getStore = (options: AspNetData.Options) => {
+    const getStore = (options: any) => {
       const store = new CustomStore(options);
       const deferred = $.Deferred();
       const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
@@ -592,7 +596,7 @@ describe('EstimateLineItemService', () => {
       .withArgs('estimateTakeoff.changeNotSavedMessage')
       .and.returnValue('changeNotSavedMessage');
 
-    const getMockStore = (options: AspNetData.Options) => {
+    const getMockStore = (options: any) => {
       const store = new CustomStore(options);
       return store;
     };
@@ -627,7 +631,7 @@ describe('EstimateLineItemService', () => {
 
     spyOn(toastService, 'error');
 
-    const getMockStore = (options: AspNetData.Options) => {
+    const getMockStore = (options: any) => {
       const store = new CustomStore(options);
       return store;
     };
@@ -665,6 +669,8 @@ describe('EstimateLineItemService', () => {
         materialName: 'material',
         priceLaborUnit: 1,
         priceLaborUnitMeasure: 'M',
+        priceQuantity: 1,
+        laborQuantity: 1,
         size: 'size',
         unitPrice: 100,
         laborHours: 10,
@@ -718,6 +724,8 @@ describe('EstimateLineItemService', () => {
         materialName: 'material',
         priceLaborUnit: 1,
         priceLaborUnitMeasure: 'M',
+        priceQuantity: 1,
+        laborQuantity: 1,
         size: 'size',
         unitPrice: 100,
         laborHours: 10,
@@ -803,6 +811,8 @@ describe('EstimateLineItemService', () => {
         priceTotal: 0,
         priceLaborUnit: 100,
         priceLaborUnitDisplayValue: '100',
+        priceQuantity: 100,
+        laborQuantity: 100,
         sizeString: 'No Size',
         sizes: [],
         unitPrice: 123.89,

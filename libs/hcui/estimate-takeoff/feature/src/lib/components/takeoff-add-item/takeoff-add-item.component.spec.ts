@@ -45,7 +45,6 @@ describe('TakeoffAddItemComponent', () => {
       const translocoPipeStub = <any>{ transform() {} };
 
       const stateServiceStub = MockService(StateService, {
-        isManageWbsSliderOpened$: of(false),
         featureServerSideCalculations$: of(undefined),
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
@@ -150,6 +149,8 @@ describe('TakeoffAddItemComponent', () => {
       quantity: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
+      priceUnit: 1,
+      laborUnit: 1
     };
     fixture.detectChanges();
 
@@ -176,6 +177,8 @@ describe('TakeoffAddItemComponent', () => {
       quantity: 1,
       priceLaborUnit: 2,
       priceLaborUnitDisplayValue: '2',
+      priceUnit: 2,
+      laborUnit: 2
     };
     fixture.detectChanges();
     //component.itemQuantity = mockItemQuantityComponent;
@@ -470,7 +473,7 @@ describe('TakeoffAddItemComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.showBusy = false;
-      
+
       component.estimateLineItem = <any>{};
       component.annotationGroupId = '1';
       component.itemQuantity = <any>{ quantityForm: { valid: true } };

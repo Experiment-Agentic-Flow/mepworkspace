@@ -30,7 +30,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() isQuantityReadonly: boolean;
+  @Input() isQuantityReadOnly: boolean;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
@@ -54,8 +54,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   priceLaborQuantity: PriceLaborQuantity;
   addTakeoffForm: FormGroup;
   isAssemblyItemSearchVisible = false;
-  isManageWbsVisible = false;
-  wbsNodes$: Observable<WbsNode[]>;
   isFormInvalid$;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
@@ -63,6 +61,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAutoFittingsToggled$: Observable<boolean>;
   isAutoFittingsToggleVisible$: Observable<boolean>;
   isLengthMeasureType$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
 
   get assemblyDescriptionControl() {
@@ -124,12 +123,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
     this.estimateTakeoffFacade.availableLineItemSizes$.subscribe((sizes) => {
       this.sizes = sizes;
-    });
-
-    this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
-      // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
-      this.isManageWbsVisible = isManageWbsSliderOpen;
-      this.wbsNodes$ = this.stateService.customerWbsNodes$;
     });
 
     this.addTakeoffForm.addControl(
@@ -231,6 +224,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
+
+      this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
@@ -311,11 +306,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.cancelForm();
   }
 
-  onManageWbsClicked() {
-    // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
-    this.stateService.toggleManageWbsSlider(true);
-  }
-
   onMeasureTypeChanged(measureType) {
     this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
     this.measureTypeChanged.emit({ measureType, estimateLineItem: this.estimateLineItem });
@@ -381,6 +371,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         totalLabor: this.estimateLineItem.laborTotal,
       },
       quantity: this.estimateLineItem.quantity,
+      priceUnit: this.estimateLineItem.priceQuantity,
+      laborUnit: this.estimateLineItem.laborQuantity,
       priceLaborUnit: this.estimateLineItem.priceLaborUnit,
       priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
@@ -393,6 +385,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       price: { price: 0, totalPrice: 0 },
       labor: { labor: 0, totalLabor: 0 },
       quantity: undefined,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
