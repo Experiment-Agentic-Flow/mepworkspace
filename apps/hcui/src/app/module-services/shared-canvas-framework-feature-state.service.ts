@@ -135,6 +135,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             linePattern: style.linePattern,
             styleId: style.id,
             circleStyle: style.pointStyle,
+            symbolPointId: style.symbolPointId,
             radius: style.pointSize,
             layerId: layersEnabled ? layerId : 'default',
             transparency: style.transparency,

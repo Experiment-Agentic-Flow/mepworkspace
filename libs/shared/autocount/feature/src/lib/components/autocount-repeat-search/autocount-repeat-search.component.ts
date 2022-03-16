@@ -3,7 +3,7 @@ import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 
@@ -32,6 +32,7 @@ export class AutocountRepeatSearchComponent {
     );
 
     this.allDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allDrawings$]).pipe(
+      filter(([activeDrawing, _]) => Boolean(activeDrawing)),
       map(([activeDrawing, allDrawings]) =>
         allDrawings.filter((d) => d.isDigitalDrawing && d.pngPath && d.id !== activeDrawing.id)
       )

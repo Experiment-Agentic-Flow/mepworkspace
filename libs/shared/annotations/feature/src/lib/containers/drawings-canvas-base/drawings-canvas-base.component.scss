@@ -57,6 +57,9 @@
   & .dx-popup-content {
     max-width: none;
   }
+  & .dx-popup-normal {
+    padding: 1rem 0;
+  }
 }
 
 ::ng-deep .canvas-calibrate {

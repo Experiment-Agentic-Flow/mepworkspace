@@ -14,6 +14,15 @@ describe('SortingFunctions', () => {
     expect(result).toEqual(expectedArray);
   });
 
+  it('diametersSortingFunction - numbers', () => {
+    const testArray = [1, 4, 2, 6];
+    const expectedArray = [1, 2, 4, 6];
+
+    const result = SortingFunctions.diametersSortingFunction(testArray);
+
+    expect(result).toEqual(expectedArray);
+  });
+
   it('sortAlphabeticallyWithNumbersFunction', () => {
     const testArray = [
       'KTM 512 HF',
