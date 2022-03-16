@@ -201,9 +201,7 @@
 
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
-      id="drawingCompareItemDialog"
       #drawingCompareDialog
-      class="drawing-compare-dialog graphical-takeoff-dialog"
       [height]="'auto'"
       [width]="'932px'"
       [showTitle]="true"
@@ -214,6 +212,7 @@
       [showCloseButton]="false"
       [(visible)]="isDrawingCompareListDialogVisible"
       (onHidden)="cancelDrawingCompareDialog()"
+      [wrapperAttr]="{ id: 'drawingCompareItemDialog', class: 'drawing-compare-dialog graphical-takeoff-dialog' }"
     >
       <div *dxTemplate="let data of 'content'">
         <mep-compare-drawings-list

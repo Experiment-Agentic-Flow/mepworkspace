@@ -160,8 +160,8 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
   }
 
-  swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
-    this.store.dispatch(new SwapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName));
+  swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
+    this.store.dispatch(new SwapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName, revisedDrawingMatrix));
   }
 
   selectDrawingScale(scaleId: string) {

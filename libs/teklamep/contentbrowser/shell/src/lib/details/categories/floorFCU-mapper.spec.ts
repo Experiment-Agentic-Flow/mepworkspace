@@ -8,6 +8,7 @@ import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { FloorFCUMapper } from './floorFCU-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
+import * as mocks from '../test.mocks';
 
 describe('FloorFCUMapperMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -20,29 +21,8 @@ describe('FloorFCUMapperMapper', () => {
   let manager: FilterManager;
   let mapper: FloorFCUMapper;
 
-  const mockedFilterProperties: FilterProperties = {
-    manufacturers: ['mockedManufacturer'],
-    discipline: 'mockedDiscipline',
-    componentGroup: 'mockedGroup',
-    productType: 'mockedProductType',
-    additionalFilters: [
-      new AdditionalFilter(
-        'additionalFilter',
-        'additionalFilterProperty',
-        { path: 'somePath', contributorName: null },
-        'someValue'
-      ),
-      new AdditionalFilter(
-        'additionalFilter2',
-        'additionalFilterProperty2',
-        { path: 'somePath2', contributorName: null },
-        ['someValue1', 'someValue2']
-      ),
-    ],
-  };
-
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
     mapper = new FloorFCUMapper(manager);
   });
 
