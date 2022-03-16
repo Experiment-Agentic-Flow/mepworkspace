@@ -9,16 +9,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { provideMockStore } from '@ngrx/store/testing';
-import { stringEmpty, Product } from '@hcworkspace/teklamep/productselector/util';
-import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { using } from 'jasmine-test-cases';
 import { ElementRef } from '@angular/core';
-import { cold, hot } from 'jasmine-marbles';
 
 import { LoadOptions } from '@technology/webgl-viewer/dist/esnext/interfaces';
 import { DetailProperty } from './details-property';
 
 const unknown = 'Unknown';
+const stringEmpty = '';
 
 const mockedState = {
   Error: {
@@ -55,7 +53,7 @@ const mockedState = {
   },
 };
 
-const product: Product = {
+const product = {
   category: 'PUMP',
   type: unknown,
   manufacturerId: unknown,
@@ -110,7 +108,6 @@ describe('EntityDetailsComponent', () => {
           provide: 'msdsApiUrl',
           useValue: '',
         },
-        DataAccessMsdsService,
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(EntityDetailsComponent);
