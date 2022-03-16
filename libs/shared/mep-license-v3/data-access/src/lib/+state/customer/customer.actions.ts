@@ -1,9 +1,8 @@
 import { createAction, props } from '@ngrx/store';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 
 export const LoadCustomer = createAction(
-  '[Customer] Load Customer',
-  props<{ coreFeature: string; licenseType: LicenseType }>()
+  '[Customer] Load Customer'
 );
 
 export const LoadCustomerSuccess = createAction('[Customer] Load Customer Success', props<{ customers: Customer[] }>());

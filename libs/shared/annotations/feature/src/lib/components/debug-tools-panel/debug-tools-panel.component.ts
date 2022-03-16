@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -10,8 +11,10 @@ import { StateService } from '../../application-services/state.service';
 export class DebugToolsPanelComponent {
   drawingId = 'debug-drawingId';
   takeoffId = 'debug-takeoffId';
+  layerName = '';
   takeoffModes = ['Length', 'Count', 'Area'];
   takeoffMode = this.takeoffModes[0];
+  accessToken = '';
 
   constructor(private stateService: StateService) {
     stateService.selectedDrawing$.pipe(take(1)).subscribe((drawing) => {
@@ -29,7 +32,35 @@ export class DebugToolsPanelComponent {
         takeoffMode: this.takeoffMode,
         drawingId: this.drawingId,
         systemId: 'd969e788-1368-4227-ba06-f80a8a422f41',
-        systemName: 'No System',
+        systemName: this.layerName,
+      },
+    });
+  }
+
+  softDeleteTakeoffsOnDrawings() {
+    const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = [
+      { drawingId: this.drawingId, takeoffIds: [this.takeoffId] },
+    ];
+    this.stateService.handleDebugMessage({
+      action: 'softDeleteTakeoffsOnDrawings',
+      actionParams: drawingWithTakeOffIds,
+    });
+  }
+
+  setDrawingActive() {
+    this.stateService.handleDebugMessage({
+      action: 'setDrawingActive',
+      actionParams: {
+        drawingId: this.drawingId,
+      },
+    });
+  }
+
+  updateAccessToken() {
+    this.stateService.handleDebugMessage({
+      action: 'updateAccessToken',
+      actionParams: {
+        accessToken: this.accessToken,
       },
     });
   }

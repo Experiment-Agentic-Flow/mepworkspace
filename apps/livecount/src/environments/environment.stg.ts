@@ -1,14 +1,14 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'stg',
   applicationId: 'livecount-next',
   production: false,
-  productId: 'edb2161f-a79e-45c5-b3d3-2d477b2edc12',
-  tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
-  redirectUrl: 'https://stg-livecountapp.mepdevelopment.com/login',
+  productId: '255791cc-b7d4-46d2-acf1-e57e6b8925e4',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
+  redirectUrl: 'https://stg-livecountapp.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
@@ -18,17 +18,15 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
 
-  productSKUs: [
-    //TODO:
-  ],
-  trialproductSKUs: [
-    //TODO:
-  ],
-  licenseURIv2: '', // TODO:
-
+  licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
-  estimateURI: '', // TODO
-  drawingsURI: '', //TODO
+  estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
+  drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
+  drawingCompareSettings: {
+    drawingCompareURI: '',
+    drawingCompareFeatureCount: 5000,
+    drawingCompareFeaturePercent: 40
+  },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
@@ -42,6 +40,9 @@ export const environment: IEnvironment = {
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed},
+                    <Feature>{coreFeature:'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled}
+],
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
@@ -76,10 +77,11 @@ export const environment: IEnvironment = {
     subJobs: true,
     selectionOutline: false,
   },
-  scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
+  scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextstg',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };

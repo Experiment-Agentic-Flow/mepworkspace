@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -18,17 +19,15 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
 
-  productSKUs: [
-    //TODO:
-  ],
-  trialproductSKUs: [
-    //TODO:
-  ],
-  licenseURIv2: '', // TODO:
-
+  licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
-  estimateURI: '', // TODO
-  drawingsURI: '', //TODO
+  estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
+  drawingsURI: 'https://services.trimbleplatform.com/drawings',
+  drawingCompareSettings: {
+    drawingCompareURI: '',
+    drawingCompareFeatureCount: 5000,
+    drawingCompareFeaturePercent: 40
+  },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://services.trimbleplatform.com/signalr',
@@ -42,6 +41,9 @@ export const environment: IEnvironment = {
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed},
+                    <Feature>{coreFeature:'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled}
+],
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
@@ -82,4 +84,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/livecountnextprod',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };

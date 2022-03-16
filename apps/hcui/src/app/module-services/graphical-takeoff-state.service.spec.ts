@@ -35,6 +35,7 @@ describe('GraphicalTakeoffStateService', () => {
       isLineItemQuantityUpdated$: of(false),
       clearSelectedLineItem() {},
       buildLineItem() {},
+      updateSelectedAssemblyQuantities() {},
     };
 
     const annotationsFacade = {
@@ -70,8 +71,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     const wbsFacadeStub = <any>{
       customerWbsNodes$: of(),
-      isManageWbsSliderOpened$: of(),
-      toggleManageWbsSlider() {},
     };
 
     TestBed.configureTestingModule({
@@ -136,5 +135,15 @@ describe('GraphicalTakeoffStateService', () => {
     service.clearSelectedLineItem();
 
     expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
+  });
+
+  it('updateSelectedAssemblyQuantities should call updateSelectedAssemblyQuantities from EstimateTakeoffFacade', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    service.updateSelectedAssemblyQuantities(6,7);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(6,7);
   });
 });

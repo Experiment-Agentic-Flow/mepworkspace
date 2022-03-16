@@ -26,6 +26,7 @@ import * as _ from 'lodash';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 @Component({
   selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',
@@ -103,6 +104,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
     this.setToolbarItems();
   }
+
+  dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit() {
     this.isDataLoaded = false;
@@ -215,7 +218,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
       cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);
       confirmButtonLabel = this.translocoService.translate(`${translationRootKey}.confirmButton`);
 
-    return custom({
+    return  this.dialogFns.custom({
       title,
       messageHtml: message,
       buttons: [

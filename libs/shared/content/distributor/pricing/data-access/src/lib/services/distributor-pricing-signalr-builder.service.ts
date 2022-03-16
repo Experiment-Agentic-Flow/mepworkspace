@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@angular/core';
-import { HubConnection, HubConnectionBuilder, LogLevel } from '@aspnet/signalr';
+import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class DistributorPricingSignalrBuilderService {
   private readonly keepAliveIntervalInMilliseconds = 1200000;
   private readonly serverTimeoutInMilliseconds = 1200000;

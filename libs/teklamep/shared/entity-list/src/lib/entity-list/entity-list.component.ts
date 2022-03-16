@@ -3,7 +3,6 @@
  */
 
 import { Component, EventEmitter, Input, OnInit, Output, PipeTransform, ViewChild } from '@angular/core';
-import * as util from '@hcworkspace/teklamep/productselector/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { ScrollBarResult } from './scrollBarResult';
@@ -50,6 +49,7 @@ export class EntityListComponent implements OnInit {
   private editProduct: any;
   private middleAditionalIndex: number;
   private readonly unknown = 'Unknown';
+  private readonly selectedItemCss = 'selected-item';
 
   ngOnInit() {
     const halfDivider = 2;
@@ -79,14 +79,14 @@ export class EntityListComponent implements OnInit {
    */
   selectItem(event: any) {
     if (this.selectedRowItem && event.rowElement === this.selectedRowItem) {
-      this.selectedRowItem.classList.remove(util.selectedItemCss);
+      this.selectedRowItem.classList.remove(this.selectedItemCss);
       this.selectedRowItem = undefined;
     } else {
       if (this.selectedRowItem) {
-        this.selectedRowItem.classList.remove(util.selectedItemCss);
+        this.selectedRowItem.classList.remove(this.selectedItemCss);
       }
       this.selectedRowItem = event.rowElement;
-      this.selectedRowItem.classList.add(util.selectedItemCss);
+      this.selectedRowItem.classList.add(this.selectedItemCss);
     }
 
     let selectedItem = this.selectedRowItem ? event.data : null;
@@ -128,7 +128,7 @@ export class EntityListComponent implements OnInit {
 
     // add selectedItemCss class for preselect row
     this.selectedRowItem = preselectedRow[0];
-    this.selectedRowItem.classList.add(util.selectedItemCss);
+    this.selectedRowItem.classList.add(this.selectedItemCss);
 
     this.validationLoadData.firstTimeEdit = false;
     editProductIndex++;

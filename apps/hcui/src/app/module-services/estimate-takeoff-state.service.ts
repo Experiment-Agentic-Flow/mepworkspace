@@ -41,7 +41,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
-  isManageWbsSliderOpened$: Observable<boolean>;
   isAttachmentsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
@@ -54,6 +53,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   isLengthCountAssembliesEnabled$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
+  isQuantityColumnEnabled$: Observable<boolean>;
+  splitPriceAndLaborUnitEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -68,6 +69,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.assemblyFavoritesContentProviders$;
+    this.splitPriceAndLaborUnitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
@@ -104,7 +106,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$;
@@ -117,6 +118,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
+    this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
   }
 
@@ -126,10 +128,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
-  }
-
-  toggleManageWbsSlider(isOpened: boolean) {
-    this.wbsFacade.toggleManageWbsSlider(isOpened);
   }
 
   toggleAttachmentsSlider(isOpened: boolean) {

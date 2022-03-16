@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { StylesFacade} from '@hcworkspace/shared/styles/data-access';
 import { combineLatest, Observable, of} from 'rxjs';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { environment } from '../../environments/environment';
 import { map, pluck } from 'rxjs/operators';
 import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
@@ -88,7 +88,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
     this.enableManualLinkedLengthTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked) 
+      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked)
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
@@ -111,7 +111,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.LC_DebugTools || environmentFeatures.debugTools));
-    
+
     this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(
         pluck('scale', 'scaleType')
@@ -123,7 +123,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       pluck('showVerticalLength'));
     this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showPointText'));
-  
+
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
         if(stylesEnabled) {
@@ -137,6 +137,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             linePattern: style.linePattern,
             styleId: style.id,
             circleStyle: style.pointStyle,
+            symbolPointId: style.symbolPointId,
             radius: style.pointSize,
             layerId: layersEnabled ? layerId : 'default',
             transparency: style.transparency,

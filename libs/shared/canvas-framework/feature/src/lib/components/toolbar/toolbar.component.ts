@@ -1,6 +1,12 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChange } from '@angular/core';
 import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
-import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/data-models/estimate-models';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { takeWhile } from 'rxjs/operators';
 
@@ -62,6 +68,14 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       });
     });
 
+    this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+      this.tools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleCrosshair) {
+          tool.state = value;
+        }
+      });
+    });
+
     this.activeCanvasService.pointText$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
       this.tools.forEach((tool) => {
         if (tool.command === COMMAND.togglePointText) {
@@ -80,7 +94,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     if (autoCountTool) {
       autoCountTool.state = this.isAutoCountResultsEnabled;
     }
-    
+
     const debugTool = this.tools.find((tool) => tool.command === COMMAND.toggleDebugTools);
     if (debugTool) {
       debugTool.state = this.isDebugToolsEnabled;
@@ -105,7 +119,6 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
           new Hotkey(
             binding,
             (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-              console.log('Combo: ' + combo + ',' + tool.name); // 'Combo: meta+shift+g' or 'Combo: alt+shift+s'
               const e: ExtendedKeyboardEvent = event;
               e.returnValue = false; // Prevent bubbling
               this.activateTool(tool);
@@ -119,26 +132,15 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  unbindKeys(tools: Array<CanvasCommand>, keybindings) {
-    for (const tool of tools) {
-      if (tool.hotkey) {
-        const binding = keybindings[tool.hotkey];
-        this.hotkeysService.remove(
-          new Hotkey(
-            binding,
-            (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-              console.log('Combo: ' + combo + ',' + tool.name); // 'Combo: meta+shift+g' or 'Combo: alt+shift+s'
-              const e: ExtendedKeyboardEvent = event;
-              e.returnValue = false; // Prevent bubbling
-              this.activateTool(tool);
-              return e;
-            },
-            undefined,
-            tool.name
-          )
-        );
-      }
-    }
+  unbindKeys(tools: Array<CanvasCommand>) {
+    tools
+      .filter((tool) => !!tool.hotkey)
+      .forEach((tool) => {
+        const existingHotKey = this.hotkeysService.hotkeys.find((x) => x.description === tool.name);
+        if (existingHotKey) {
+          this.hotkeysService.remove(existingHotKey);
+        }
+      });
   }
 
   disableTool(tool: CanvasCommand) {
@@ -147,7 +149,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnDestroy() {
     if (this.keybindings) {
-      this.unbindKeys(this.tools, this.keybindings);
+      this.unbindKeys(this.tools);
     }
     this.alive = false;
   }

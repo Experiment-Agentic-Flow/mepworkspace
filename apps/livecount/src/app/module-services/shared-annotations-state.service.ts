@@ -9,7 +9,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -47,6 +47,7 @@ export class SharedAnnotationStateService extends StateService {
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
+  isDrawingsLoaded$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -66,7 +67,7 @@ export class SharedAnnotationStateService extends StateService {
   }
   activeDrawingSearches$: Observable<SearchResult[]>;
   isCountedUpdated$: Observable<boolean>;
-  
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
@@ -137,6 +138,7 @@ export class SharedAnnotationStateService extends StateService {
           transparency: style.transparency,
           pointText: style.pointText,
           opacity: style.opacity,
+          symbolPointId: style.symbolPointId
         };
       })
     );
@@ -148,12 +150,17 @@ export class SharedAnnotationStateService extends StateService {
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
         map(scale => scale?.scaleType === ScaleType.NoScale));
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
+    this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   }
 
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
+  }
+
+  public canDeleteLinkedAnnotations() {
+    return false;
   }
 
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
@@ -164,5 +171,9 @@ export class SharedAnnotationStateService extends StateService {
       action: message.action as NOTIFICATION_COMMANDS,
       actionParams: message.actionParams,
     });
+  }
+
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
+    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   }
 }

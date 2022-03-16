@@ -21,6 +21,11 @@
     "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Verpflichten“",
     "elevationTooltipText": "Geben Sie den Höhenwert dieses Punktes ein und klicken Sie auf die Schaltfläche „Verpflichten“"
   },
+  "linkTakeoff": {
+    "cancel": "[Cancel]",
+    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
+    "linkToEstimating": "[Link to Estimating]"
+  },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
     "style": "Stil",
@@ -56,7 +61,8 @@
     "pointTextPlaceholder": "Punkttext eingeben",
     "adderLabel": "Addierer",
     "elevationLabel": "Höhe",
-    "multipleValues": "Mehrere Werte"
+    "multipleValues": "Mehrere Werte",
+    "includeInLength": "In die Länge einbeziehen"
   },
   "sidebar": {
     "annotation": "Anmerkung",
@@ -105,7 +111,7 @@
     "manualAlignButton": "Manuell ausrichten",
     "manualAlignAgainButton": "Erneut manuell ausrichten",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
-    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung muss einen bestimmten Maßstab haben und darf keine Anmerkungen enthalten.",
+    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung darf keine Anmerkungen enthalten. Der Massstab der ausgewählten Zeichnung wird so eingestellt, dass er dem Massstab der Originalzeichnung entspricht, wenn die Anmerkungen in die ausgewählte Zeichnung kopiert werden.",
     "name": "Name",
     "scale": "Massstab",
     "uploaded": "Hochgeladen",
@@ -115,7 +121,9 @@
     "manualAlignSuccessToastMsg": "Zeichnungen anhand der gewählten Bezugspunkte ausgerichtet, bereit zum Kopieren der Mengenermittlung",
     "firstManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
     "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
-    "next": "Weiter"
+    "next": "Weiter",
+    "old": "ALT",
+    "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

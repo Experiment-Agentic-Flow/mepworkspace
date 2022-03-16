@@ -36,7 +36,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const stateServiceStub = MockProvider(StateService, {
         selectedDrawing$: of(<any>{}),
         selectedEstimateId$: of(''),
-        isManageWbsSliderOpened$: of(false),
         featureServerSideCalculations$: EMPTY,
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
@@ -430,31 +429,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         expect(wbsExtendedSelection).not.toBeNull();
       });
     });
-
-    describe('Management', () => {
-      it('should show the extended manage wbs panel when the manage wbs slider state is open', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isManageWbsSliderOpened$ = of(true);
-        setupFixture();
-
-        const manageWbs = fixture.debugElement
-          .query(By.directive(ManageExtendedWbsComponent))
-          .injector.get(ManageExtendedWbsComponent);
-
-        expect(manageWbs.isSliderOpened).toBeTruthy();
-      });
-
-      it('should hide the extendedmanage wbs panel when the manage wbs slider state is closed', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isManageWbsSliderOpened$ = of(false);
-        stateService.toggleManageWbsSlider = jasmine.createSpy('toggleManageWbsSlider');
-        setupFixture();
-
-        const manageWbs = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
-
-        expect(manageWbs).toBeNull();
-      });
-    });
   });
 
   describe('Cancel takeoff', () => {
@@ -539,6 +513,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
           labor: { labor: 1, totalLabor: 100 },
           price: { price: 2, totalPrice: 200 },
           priceLaborUnit: 1,
+          priceUnit: 1,
+          laborUnit: 1,
           quantity: 100,
           priceLaborUnitDisplayValue: '1',
         };
@@ -546,7 +522,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-        
+
         expect(facade.createLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
             catalog: Catalog.Custom,

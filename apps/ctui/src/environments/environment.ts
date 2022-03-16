@@ -1,5 +1,29 @@
-import { IEnvironment } from "./ienvironment";
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationHome: 'welcome',
+  applicationId: 'craft-table',
+  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
+  aptrinsicKey: '',
+  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
+  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  clientIdQ: '&client_id=',
+  consumerKey: 'afe7527a-f0ca-423a-811e-6ea70e998386',
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  loggerURI: '',
+  productId: '8221bb8d-bcff-4da3-8953-9db62ae19859',
   production: false,
+  redirectUrl: 'http://localhost:4200/login',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  showToasts: true,
+  termsCommonTag: 'MEP-COMMON',
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //"http://localhost:50010/termsofservices";
+  tpassUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_local&response_type=code&redirect_uri=',
+  type: 'dev',
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}]
 };

@@ -6,8 +6,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'stg',
   showToasts: true,
-  tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '48af96a3-ad5a-46e7-89b2-268c66fccb08',
@@ -38,7 +37,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },    
+    <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -78,6 +77,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
   },
   logRocketKey: 'nrtgow/truest',
+  termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',
@@ -86,7 +86,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
-  azureSignalRConnectionInfoURI: '', // no stg url yet
+  azureSignalRConnectionInfoURI: '',
   closeoutURI: 'https://stg-services.trimbleplatform.ninja/closeouts',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
@@ -96,15 +96,21 @@ export const environment: IEnvironment = {
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
-  drawingConvertServerlessURI: '', // no stg url yet
+  drawingConvertServerlessURI: '',
   drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
+  drawingCompareSettings: {
+    drawingCompareURI: '',
+    drawingCompareFeatureCount: 5000,
+    drawingCompareFeaturePercent: 40
+  },
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateLineItemURI: 'https://stg-services.trimbleplatform.ninja/estimatelineitem',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
+  extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://stg-services.trimbleplatform.ninja/inventories/favorite',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
@@ -132,7 +138,7 @@ export const environment: IEnvironment = {
   topazAssemblyURI: 'https://cloud.stage.api.trimblecloud.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
-  trimbleEcom:
-    'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
+  trimbleEcom: 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
+  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja//contentprocurementmanager/bom',
 };

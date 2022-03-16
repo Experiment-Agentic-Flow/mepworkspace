@@ -61,6 +61,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
   },
   logRocketKey: 'nrtgow/truest',
+  termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
@@ -77,6 +78,11 @@ export const environment: IEnvironment = {
   contentPricingSignalrURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'https://cloud.api.trimble.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
+  drawingCompareSettings: {
+    drawingCompareURI: '',
+    drawingCompareFeatureCount: 5000,
+    drawingCompareFeaturePercent: 40
+  },
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
@@ -84,6 +90,7 @@ export const environment: IEnvironment = {
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateLineItemURI: 'https://euservices.trimbleplatform.com/estimatelineitem',
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
+  extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
@@ -113,4 +120,5 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
+  contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager/bom',
 };

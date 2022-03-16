@@ -54,4 +54,14 @@ describe('PointStyleViewerComponent', () => {
       expect(component.canvas.add).toHaveBeenCalled();
     }));
   });
+
+  it('getCircleOptions should return calculated left and top', () => {
+    component.height = 100;
+    component.width = 100;
+
+    const options = component.circleOptions;
+    expect(options.left).toEqual(component.width / 2);
+    expect(options.top).toEqual(component.height / 2);
+
+  })
 });

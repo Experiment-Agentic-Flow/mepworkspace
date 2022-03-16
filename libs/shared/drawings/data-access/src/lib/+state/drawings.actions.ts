@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '../models/drawing-model';
+import { Drawing, TransformMatrix } from '../models/drawing-model';
 
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
@@ -35,6 +35,9 @@ export enum DrawingsActionTypes {
   DeleteDrawingsError = '[Drawings] Delete Drawings Error',
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
 
+  SwapDrawings = '[Drawings] Swap Drawings',
+  SwapDrawingsSuccess = '[Drawings] Swap Drawings Success',
+  SwapDrawingsError = '[Drawings] Swap Drawings Error',
   EditDrawingName = '[Drawings] Edit Drawing Name',
   EditDrawingNameSuccess = '[Drawings] Edit Drawing Name Success',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
@@ -222,6 +225,21 @@ export class EditDrawingNameSuccess implements Action {
 export class EditDrawingNameError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingNameError;
   constructor(public drawingId: string, public oldName: string) { }
+}
+
+export class SwapDrawings implements Action {
+  readonly type = DrawingsActionTypes.SwapDrawings;
+  constructor(public originalDrawingId: string, public revisedDrawingId: string,public originalDrawingNewName, public revisedDrawingMatrix: TransformMatrix) { }
+}
+
+export class SwapDrawingsSuccess implements Action {
+  readonly type = DrawingsActionTypes.SwapDrawingsSuccess;
+  constructor() { }
+}
+
+export class SwapDrawingsError implements Action {
+  readonly type = DrawingsActionTypes.SwapDrawingsError;
+  constructor() { }
 }
 
 export class EditDrawingStatus implements Action {
@@ -420,6 +438,7 @@ export type DrawingsAction =
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
+  | SwapDrawings | SwapDrawingsSuccess | SwapDrawingsError
   | EditDrawingName | EditDrawingNameSuccess | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusSuccess | EditDrawingStatusError
   | EditDrawingOrder | EditDrawingOrderSuccess | EditDrawingOrderError
@@ -457,6 +476,10 @@ export const fromDrawingsActions = {
   EditDrawingName,
   EditDrawingNameSuccess,
   EditDrawingNameError,
+
+  SwapDrawings,
+  SwapDrawingsSuccess,
+  SwapDrawingsError,
 
   EditDrawingStatus,
   EditDrawingStatusSuccess,

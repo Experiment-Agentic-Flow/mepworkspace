@@ -1,0 +1,22 @@
+<div *ngIf="nextTakeoff$ | async">
+  <div class="buttons" *transloco="let t; read: 'sharedAnnotations.linkTakeoff'">
+    <button class="theme-button-secondary" (click)="cancel()">
+      {{ t('cancel') }}
+    </button>
+    <button
+      class="theme-button-primary"
+      *ngIf="!(nextTakeoff$ | async).isLinkToEstimatingStep"
+      (click)="goToLinkToEstimatingStep()"
+    >
+      {{ t('linkExistingTakeoffAnnotation') }}
+    </button>
+    <button
+      class="theme-button-primary"
+      *ngIf="(nextTakeoff$ | async).isLinkToEstimatingStep"
+      [disabled]="!(isUnlinkedTakeoffSelected$ | async)"
+      (click)="linkSelectedAnnotationGroup()"
+    >
+      {{ t('linkToEstimating') }}
+    </button>
+  </div>
+</div>

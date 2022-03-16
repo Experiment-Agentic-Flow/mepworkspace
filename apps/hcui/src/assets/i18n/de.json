@@ -113,6 +113,8 @@
       "pricePer": "Preis / Arbeitseinheit",
       "pricePer1": "Preis",
       "pricePer2": "Arbeitseinheit",
+      "priceQuantity": "Preis Einheit",
+      "laborQuantity": "Arbeit Einheit",
       "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
@@ -138,10 +140,6 @@
       "updateAvailable": "Update verfügbar:",
       "upToDate": "Die Preise sind aktuell.",
       "updateFailed": "Die Preisaktualisierung ist fehlgeschlagen."
-    },
-    "distributorPricing": {
-      "updatingPricingHeader": "Preisermittlung aktualisieren",
-      "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -190,21 +188,7 @@
       "noDataText1_of_2": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
       "noDataText2_of_2": "und fügen Sie Artikel hinzu",
-      "totals": "Summe",
-      "options": {
-        "reset": "Zurücksetzen",
-        "contains": "Enthält",
-        "notContains": "Enthält nicht",
-        "startsWith": "Beginnt mit",
-        "endsWith": "Endet mit",
-        "equals": "Ist gleich",
-        "notEquals": "Ist nicht gleich",
-        "lessThan": "Kleiner als",
-        "greaterThan": "Grösser als",
-        "lessThanOrEqual": "Kleiner oder gleich",
-        "greaterThanOrEqual": "Grösser oder gleich",
-        "between": "Zwischen"
-      }
+      "totals": "Summe"
     },
     "grouping": {
       "drawing": "Zeichnung",
@@ -264,10 +248,19 @@
       "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
       "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
     },
+    "sendProcurement": {
+      "sendToProcurement": "Senden an Supplier Xchange",
+      "sendToProcurementDisabled": "Zum Senden an Supplier Xchange müssen keine Artikel ausgewählt werden, da alle Artikel gesendet werden"
+    },
     "pricing": {
       "getPrice": "Preise erhalten",
       "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
-      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
+      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
+      "getPriceTrialUserTooltip": "Die Funktion \"Preise ermitteln\" ist für Testnutzer nicht verfügbar"
+    },
+    "contentProcurement": {
+      "publishItemsSuccessMessage": "Artikel erfolgreich an Supplier Xchange gesendet",
+      "publishItemsFailedMessage": "Artikel konnten nicht an Supplier Xchanche gesendet werden"
     }
   },
   "error": {
@@ -539,7 +532,7 @@
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "Anmerkung wurde erfolgreich aufgeteilt",
       "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
@@ -547,7 +540,8 @@
     "merge": {
       "success": "Anmerkungen wurden erfolgreich zusammengeführt",
       "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
-    }
+    },
+    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -669,24 +663,12 @@
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "noData": "Keine Daten",
       "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
       "count": "Anzahl",
       "length": "Länge",
-      "options": {
-        "reset": "Zurücksetzen",
-        "contains": "Enthält",
-        "notContains": "Enthält nicht",
-        "startsWith": "Beginnt mit",
-        "endsWith": "Endet mit",
-        "equals": "Ist gleich",
-        "notEquals": "Ist nicht gleich",
-        "lessThan": "Kleiner als",
-        "greaterThan": "Grösser als",
-        "lessThanOrEqual": "Kleiner oder gleich",
-        "greaterThanOrEqual": "Grösser oder gleich",
-        "between": "Zwischen"
-      },
       "workBreakdown": "Gliederung",
       "drawing": "Zeichnung",
       "noDrawing": "Keine Zeichnung",
@@ -852,7 +834,9 @@
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Polar-Modus aktivieren",
       "deactivatePolarMode": "Polar-Modus deaktivieren",
-      "searchResults": "Suchergebnisse"
+      "searchResults": "Suchergebnisse",
+      "activateCrosshair": "Fadenkreuz anzeigen",
+      "deactivateCrosshair": "Fadenkreuz ausblenden"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -1179,7 +1163,9 @@
       "confirmButton": "Löschen",
       "cancelButton": "Abbrechen",
       "deleteItemListErrorMessage": "Error with item deletion"
-    }
+    },
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
   },
   "address": {
     "address": "Adresse",
@@ -1567,6 +1553,8 @@
     "quantityZeroValidationMessage": "Menge kann nicht 0 sein"
   },
   "pricingLabor": {
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit",
     "pricingAndLabor": "Preisgestaltung und Arbeit",
     "price": "Preis",
     "priceLaborUnit": "Preis / Arbeitseinheit",

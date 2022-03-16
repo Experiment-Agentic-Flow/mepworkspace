@@ -26,7 +26,7 @@ export interface Annotation {
   height?: number;
   hidden?: boolean;
   isIsometric?: boolean;
-  isoLength?: string;
+  totalIsoLength?: number;
   left?: number;
   length?: number;
   linePattern: any;
@@ -80,6 +80,7 @@ export interface Annotation {
   highlighterPath?: string;
   styleId?: string;
   circleStyle?: string;
+  symbolPointId?: string;
   label?: string;
   layerId?: string;
   pointText?: string;

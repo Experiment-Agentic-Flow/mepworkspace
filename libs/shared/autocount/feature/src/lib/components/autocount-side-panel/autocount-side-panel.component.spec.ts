@@ -275,6 +275,20 @@ describe('AutocountSidePanelComponent', () => {
       );
     });
 
+    it('should not emit value when activeDrawing is undefined', () => {
+      const drawings: Drawing[] = [
+        { id: 'drawingId1', isDigitalDrawing: false, pngPath: 'pngPath:1' } as Drawing,
+        { id: 'drawingId2', isDigitalDrawing: true, pngPath: 'pngPath:2' } as Drawing,
+      ];
+
+      stateService.activeDrawing$ = of(undefined);
+      stateService.allDrawings$ = hot('-a|', { a: drawings });
+
+      initComponent();
+
+      expect(component.targetDrawings$).toBeObservable(hot('--|'));
+    });
+
     it('should restore selected items if can be found in activeDrawingSearches', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       initComponent();
@@ -746,4 +760,5 @@ describe('AutocountSidePanelComponent', () => {
       expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
     });
   });
+
 });

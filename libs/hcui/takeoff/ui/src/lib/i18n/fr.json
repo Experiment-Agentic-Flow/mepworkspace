@@ -7,6 +7,15 @@
     "base": "Base",
     "howMany": "Combien",
     "howOften": "Fréquence",
-    "quantity": "Quantité"
+    "quantity": "Quantité",
+    "deleteItemFromAssembly": "Supprimer l'article de l'assemblage ?",
+    "deleteAssemblyItem": "Supprimer un article d'assemblage",
+    "addAssemblyItem": "Ajouter un article d'assemblage",
+    "delete": "Oui, supprimer",
+    "cancel": "Annuler",
+    "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+    "count": "Nombre",
+    "length": "Longueur"
   }
 }

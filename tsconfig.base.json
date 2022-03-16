@@ -17,6 +17,7 @@
     "paths": {
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
       "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
+      "@hcworkspace/ctui/assemblies/feature": ["libs/ctui/assemblies/feature/src/index.ts"],
       "@hcworkspace/cxui/procurement-projects/data-access": ["libs/cxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/cxui/procurement-projects/feature": ["libs/cxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/cxui/procurement-projects/model": ["libs/cxui/procurement-projects/model/src/index.ts"],
@@ -197,9 +198,6 @@
       "@hcworkspace/teklamep/elementselector/gainsight": ["libs/teklamep/elementselector/gainsight/src/index.ts"],
       "@hcworkspace/teklamep/elementselector/shell": ["libs/teklamep/elementselector/shell/src/index.ts"],
       "@hcworkspace/teklamep/elementselector/util": ["libs/teklamep/elementselector/util/src/index.ts"],
-      "@hcworkspace/teklamep/productselector/gainsight": ["libs/teklamep/productselector/gainsight/src/index.ts"],
-      "@hcworkspace/teklamep/productselector/shell": ["libs/teklamep/productselector/shell/src/index.ts"],
-      "@hcworkspace/teklamep/productselector/util": ["libs/teklamep/productselector/util/src/index.ts"],
       "@hcworkspace/teklamep/quickconnector/shell": ["libs/teklamep/quickconnector/shell/src/index.ts"],
       "@hcworkspace/teklamep/shared/button": ["libs/teklamep/shared/button/src/index.ts"],
       "@hcworkspace/teklamep/shared/buttons": ["libs/teklamep/shared/buttons/src/index.ts"],

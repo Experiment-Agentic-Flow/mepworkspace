@@ -11,9 +11,9 @@ import {
   ViewBodyFilter,
   FileItem,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { of } from 'rxjs';
+import { AsyncSubject, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { AdditionalFilter, FilterProperties } from './models/filter-properties';
+import { AdditionalFilter, FilterProperties, FilterValueType } from './models/filter-properties';
 
 describe('ContentDataService', () => {
   let service: ContentDataService;
@@ -379,9 +379,24 @@ describe('ContentDataService', () => {
 
     const file: FileResponse = {
       itemCount: 1,
-      items: [],
+      items: [
+        {
+          identifier: 'id',
+          item: {
+            downloadUrl: 'trimbimUrl',
+            fileId: 'test',
+            filePath: 'test.trb',
+            md5: 'md51',
+            size: 1,
+          },
+        },
+      ],
       missingCount: 0,
       requestCount: 1,
+    };
+
+    const stabiContributors = {
+      files: [{ filedId: 'test', filePath: 'test.trb' }],
     };
 
     spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
@@ -389,11 +404,77 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
     spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
     spyOn(service as any, 'getComponentFiles').and.returnValue(of(file));
+    spyOn(service as any, 'getComponentContributors').and.returnValue(stabiContributors);
+
+    const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
+
+    expect(result.data.length).toEqual(2);
+    expect(result.data[0].displayText).toBeUndefined();
+    expect(result.data[0].trimbimUrl).toEqual('trimbimUrl');
+    expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
+    expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('getPaginatedDataByFilters - No geometry', async () => {
+    const testData = {
+      items: [
+        {
+          id: 'test_1',
+          contributors: [
+            {
+              provider: 'stabi',
+              files: [],
+            },
+          ],
+        },
+        {
+          id: 'test_2',
+          contributors: [
+            {
+              provider: 'stabi',
+              files: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    const file: FileResponse = {
+      itemCount: 1,
+      items: [
+        {
+          identifier: 'id',
+          item: {
+            downloadUrl: 'trimbimUrl',
+            fileId: 'test',
+            filePath: '',
+            md5: 'md51',
+            size: 1,
+          },
+        },
+      ],
+      missingCount: 0,
+      requestCount: 1,
+    };
+
+    const stabiContributors = {
+      files: [{ filedId: 'test', filePath: '' }],
+    };
+
+    spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
+    spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
+    spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
+    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
+    spyOn(service as any, 'getComponentFiles').and.returnValue(of(file));
+    spyOn(service as any, 'getComponentContributors').and.returnValue(stabiContributors);
     spyOn(service, 'setImageAndTrimbim').and.callFake(() => {});
 
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
+    expect(result.data[0].displayText).toEqual('noGeometry');
+    expect(result.data[0].trimbimUrl).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
@@ -435,6 +516,7 @@ describe('ContentDataService', () => {
     expect(result.data.length).toEqual(2);
     expect(result.data[0].image).toBeUndefined();
     expect(result.data[0].trimbimUrl).toBeUndefined();
+    expect(result.data[0].displayText).toEqual('noGeometry');
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
@@ -491,6 +573,7 @@ describe('ContentDataService', () => {
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
+    expect(result.data[0].displayText).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
@@ -653,23 +736,15 @@ describe('ContentDataService', () => {
       },
     ];
 
-    const filters: FilterProperties = {
-      componentGroup: 'componentGroup',
-      discipline: 'discipline',
-      manufacturers: [],
-      productType: 'type',
-      additionalFilters: [],
-    };
-
-    spyOn(service as any, 'getAllComponents').and.returnValue(of(testData));
+    (service as any).componentsSubject = new AsyncSubject();
+    (service as any).componentsSubject.next(testData);
+    (service as any).componentsSubject.complete();
 
     const result = await service
-      .getAllPropertyValues(filters, ComponentPropertyPathConstants.diameter1DescriptionPath)
+      .getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath)
       .toPromise();
 
     expect(result.length).toEqual(2);
-    expect((service as any).getAllComponents).toHaveBeenCalledTimes(1);
-    expect((service as any).getAllComponents).toHaveBeenCalledWith(filters);
   });
 
   it('getAllPropertyValues - productSeries', async () => {
@@ -741,26 +816,16 @@ describe('ContentDataService', () => {
       },
     ];
 
-    const filters: FilterProperties = {
-      componentGroup: 'componentGroup',
-      discipline: 'discipline',
-      manufacturers: [],
-      productType: 'type',
-      additionalFilters: [],
-    };
+    (service as any).componentsSubject = new AsyncSubject();
+    (service as any).componentsSubject.next(testData);
+    (service as any).componentsSubject.complete();
 
-    spyOn(service as any, 'getAllComponents').and.returnValue(of(testData));
-
-    const result = await service
-      .getAllPropertyValues(filters, ComponentPropertyPathConstants.productSeriesPath)
-      .toPromise();
+    const result = await service.getAllPropertyValues(ComponentPropertyPathConstants.productSeriesPath).toPromise();
 
     expect(result.length).toEqual(2);
-    expect((service as any).getAllComponents).toHaveBeenCalledTimes(1);
-    expect((service as any).getAllComponents).toHaveBeenCalledWith(filters);
   });
 
-  it('getAllComponents', async () => {
+  it('getAllComponents', () => {
     const testData = [
       {
         id: 'test_1',
@@ -818,6 +883,14 @@ describe('ContentDataService', () => {
         id: 'test_5',
         contributors: [
           {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter2: 'diameter2',
+              },
+            },
+          },
+          {
             provider: 'stabi2',
             data: {
               templateAttributes: {
@@ -843,18 +916,20 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
     spyOn(service as any, 'areFilterPropertiesEqual').and.returnValue(false);
     spyOn((service as any).contentService, 'getAllComponents').and.returnValue(of(testData));
+    spyOn((service as any).componentsSubject, 'next');
 
-    const result = await (service as any).getAllComponents(filters).toPromise();
+    (service as any).getAllComponents(filters);
 
-    expect(result.length).toEqual(4);
+    expect(ContentDataService.components.items.length).toEqual(5);
     expect((service as any).contentService.getAllComponents).toHaveBeenCalledTimes(1);
     expect((service as any).contentService.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
-    expect(ContentDataService.components.items).toEqual(testData.slice(0, 4));
+    expect(ContentDataService.components.items).toEqual(testData);
     expect(ContentDataService.components.filters).toEqual(filters);
     expect(ContentDataService.components.haveloaded).toBeTruthy();
+    expect((service as any).componentsSubject.next).toHaveBeenCalledWith(ContentDataService.components.items);
   });
 
-  it('getAllComponentsEqualFilters', async () => {
+  it('getAllComponentsEqualFilters', () => {
     const testData = [
       {
         id: 'test_1',
@@ -885,13 +960,15 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
     spyOn(service as any, 'areFilterPropertiesEqual').and.returnValue(true);
     spyOn((service as any).contentService, 'getAllComponents').and.callFake(() => {});
+    spyOn((service as any).componentsSubject, 'next');
 
-    const result = await (service as any).getAllComponents(filters).toPromise();
+    (service as any).getAllComponents(filters);
 
-    expect(result.length).toEqual(1);
+    expect(ContentDataService.components.items.length).toEqual(1);
     expect((service as any).contentService.getAllComponents).toHaveBeenCalledTimes(0);
     expect(ContentDataService.components.items).toEqual(testData);
     expect(ContentDataService.components.haveloaded).toBeTruthy();
+    expect((service as any).componentsSubject.next).toHaveBeenCalledWith(ContentDataService.components.items);
   });
 
   it('getProductClassificationsItems', async () => {
@@ -1013,12 +1090,14 @@ describe('ContentDataService', () => {
           PropertyConstants.productSeries,
           PropertyConstants.stabiFilterProductSeries,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           'Series1'
         ),
         new AdditionalFilter(
           PropertyConstants.diameter1Description,
           PropertyConstants.stabiFilterDiameter1Description,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           ['diameter1', 'diameter2']
         ),
       ],
@@ -1029,18 +1108,21 @@ describe('ContentDataService', () => {
           PropertyConstants.productSeries,
           PropertyConstants.stabiFilterProductSeries,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           ['Series1']
         ),
         new AdditionalFilter(
           PropertyConstants.diameter1Description,
           PropertyConstants.stabiFilterDiameter1Description,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           'diameter1'
         ),
         new AdditionalFilter(
           PropertyConstants.productSeries,
           PropertyConstants.stabiFilterProductSeries,
           { path: 'path', contributorName: 'stabi' },
+          FilterValueType.Standard,
           []
         ),
       ],
@@ -1370,6 +1452,7 @@ describe('ContentDataService', () => {
               templateAttributes: {
                 productSeries: 'productSeries',
                 diameter1Description: 'diameter',
+                pressureStage: 2,
               },
             },
           },
@@ -1390,6 +1473,28 @@ describe('ContentDataService', () => {
               templateAttributes: {
                 productSeries: 'productSeries',
                 diameter1Description: 'diameter',
+                pressureStage: 1,
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: 'test_3',
+        product: {
+          manufacturerName: 'manufacturer',
+          componentGroup: 'componentGroup',
+          type: 'type',
+          tradeDisciplines: 'discipline',
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                productSeries: 'productSeries',
+                diameter1Description: 'diameter',
+                pressureStage: 3,
               },
             },
           },
@@ -1407,13 +1512,22 @@ describe('ContentDataService', () => {
           PropertyConstants.productSeries,
           PropertyConstants.productSeries,
           ComponentPropertyPathConstants.productSeriesPath,
+          FilterValueType.Standard,
           'productSeries'
         ),
         new AdditionalFilter(
           PropertyConstants.diameter1Description,
           PropertyConstants.stabiFilterDiameter1Description,
           ComponentPropertyPathConstants.diameter1DescriptionPath,
+          FilterValueType.Standard,
           ['diameter']
+        ),
+        new AdditionalFilter(
+          PropertyConstants.pressureStage,
+          'pressureStageFilter',
+          ComponentPropertyPathConstants.pressureStagePath,
+          FilterValueType.Range,
+          ['2', '3']
         ),
         new AdditionalFilter(
           PropertyConstants.pressureStage,
@@ -1426,10 +1540,11 @@ describe('ContentDataService', () => {
     ContentDataService.components.haveloaded = true;
     ContentDataService.components.items = testData;
 
-    const result = (service as any).checkPaginatedDataInCache(filters, 1, 1);
+    const result = (service as any).checkPaginatedDataInCache(filters, 1, 3);
 
-    expect(result.items.length).toEqual(1);
+    expect(result.items.length).toEqual(2);
     expect(result.items[0]).toEqual(testData[0]);
+    expect(result.items[1]).toEqual(testData[2]);
   });
 
   it('checkPaginatedDataInCache - minimum filters', async () => {

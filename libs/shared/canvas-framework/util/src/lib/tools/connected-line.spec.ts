@@ -302,6 +302,7 @@ describe('ConnectedLineTool', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
         Config.showSegmentLength = true;
+        ActiveCanvas.isIsoMode = false;
       });
 
       it('should build circle and line as takeoff', () => {
@@ -676,6 +677,7 @@ describe('ConnectedLineTool', () => {
           opacity: 1,
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
+          isIsometric: false
         };
         const mockDrawingCounts = { id: 'mockDrawingCounts' };
         ActiveTool.tool.continuedRun = true;
@@ -703,6 +705,7 @@ describe('ConnectedLineTool', () => {
           elevation: 0,
           opacity: mockRunInfo.opacity,
           multiPageId: mockRunInfo.multiPageId,
+          isIsometric: false
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
@@ -871,9 +874,7 @@ describe('ConnectedLineTool', () => {
 
   describe('onKeyDown', () => {
     beforeEach(() => {
-      spyOn(connectedLineTool, 'cancelRun');
       spyOn(connectedLineTool, 'endRun');
-      spyOn(connectedLineTool, 'undoInRun');
     });
 
     it('should end run if key is Enter', () => {
@@ -882,7 +883,6 @@ describe('ConnectedLineTool', () => {
       expect(connectedLineTool.endRun).toHaveBeenCalledWith({
         continueRun: false,
         notify: false,
-        runEndedFromCanvas: true,
       });
     });
 
@@ -894,25 +894,9 @@ describe('ConnectedLineTool', () => {
 
     it('should do nothing for other keys', () => {
       connectedLineTool.onKeyDown({ which: 'unknown' });
-      expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
       expect(connectedLineTool.endRun).not.toHaveBeenCalled();
     });
 
-    it('should cancel run if key is Escape', () => {
-      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-      expect(connectedLineTool.cancelRun).toHaveBeenCalledWith(false);
-      expect(connectedLineTool.undoInRun).not.toHaveBeenCalled();
-    });
-
-    it('should undo run if key is Escape and are annotations in progress', () => {
-      const event = new MouseEvent('test');
-      connectedLineTool.onMouseUp({ e: event });
-      connectedLineTool.onMouseUp({ e: event });
-      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-
-      expect(connectedLineTool.undoInRun).toHaveBeenCalled();
-      expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
-    });
 
     it('should set the line in progress as disconected if DisconnectUtils.isDisconnectActive = true', () => {
       const event = new MouseEvent('test');
@@ -951,7 +935,7 @@ describe('ConnectedLineTool', () => {
 
       const addedObjects = [...ActiveRun.run];
 
-      connectedLineTool.endRun({ runEndedFromCanvas: true });
+      connectedLineTool.endRun({});
 
       expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
         isNew: true,
@@ -1094,7 +1078,7 @@ describe('ConnectedLineTool', () => {
         unCount: false,
         notify: false,
         context: null,
-        runEnded: undefined,
+        runEnded: true,
       });
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
@@ -1127,7 +1111,7 @@ describe('ConnectedLineTool', () => {
       spyOn(connectedLineTool, 'cancelRun');
       connectedLineTool.endRun({});
 
-      expect(connectedLineTool.cancelRun).toHaveBeenCalledWith();
+      expect(connectedLineTool.cancelRun).toHaveBeenCalledWith({ isExternal: false });
     });
   });
 
@@ -1142,7 +1126,7 @@ describe('ConnectedLineTool', () => {
       connectedLineTool.onMouseMove({ e: event });
       connectedLineTool.onMouseUp({ e: event });
 
-      connectedLineTool.cancelRun();
+      connectedLineTool.cancelRun({});
 
       expect(ObjectUtils.destroy).toHaveBeenCalledTimes(4);
     });
@@ -1154,7 +1138,7 @@ describe('ConnectedLineTool', () => {
         (ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy).calls.reset();
         (CallbackHandler.invoke as jasmine.Spy).calls.reset();
 
-        connectedLineTool.cancelRun(external);
+        connectedLineTool.cancelRun({ isExternal: external });
 
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(2);
 
@@ -1163,7 +1147,7 @@ describe('ConnectedLineTool', () => {
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.cancelRunCallBack,
           type: 'notify',
-          data: { external: external, groupId: 'newTestGuid' },
+          data: { isExternal: external, groupId: 'newTestGuid' },
         });
 
         expect(CallbackHandler.invoke).toHaveBeenCalledBefore(Utilities.resetActiveTool as jasmine.Spy);
@@ -1178,7 +1162,7 @@ describe('ConnectedLineTool', () => {
 
       const addedObjects = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
-      connectedLineTool.cancelRun();
+      connectedLineTool.cancelRun({});
 
       expect(spyResults.Selector.getObjectGroup[2].removeConnection).toHaveBeenCalled();
       const destroyArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
@@ -1191,7 +1175,7 @@ describe('ConnectedLineTool', () => {
     it('should reset adderElevationMode', () => {
       ActiveCanvas.isInAdderMode = true;
 
-      connectedLineTool.cancelRun();
+      connectedLineTool.cancelRun({});
 
       expect(ActiveCanvas.isInAdderMode).toBeFalsy();
     });

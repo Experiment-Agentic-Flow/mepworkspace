@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -19,9 +19,11 @@ describe('LuckinsContentProvider', () => {
       },
     };
 
-    const licenseFacade = {
-      featureDevPriceLabourUnit$: of(true),
-      flagsLoaded$: of(true),
+    const stateServiceStub = {
+      isFlagsLoaded$: of(true),
+      featureFlagData$: of({
+        TruEst_DEV_PriceLabourUnit: true,
+      }),
     };
 
     TestBed.configureTestingModule({
@@ -32,7 +34,7 @@ describe('LuckinsContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: LuckinsSearchAdapter, useFactory: () => searchAdapter },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchService },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -131,8 +133,11 @@ describe('LuckinsContentProvider', () => {
       });
 
       it('should display the column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevPriceLabourUnit$ = of(false);
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of({
+          TruEst_DEV_PriceLabourUnit: false,
+        } as any);
+
         const subject = TestBed.inject(LuckinsContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -146,9 +151,11 @@ describe('LuckinsContentProvider', () => {
       });
 
       it('should display the column with caption as Price Unit when Price Labor Unit feature enabled', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevPriceLabourUnit$ = of(true);
-
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of({
+          TruEst_DEV_PriceLabourUnit: true,
+        } as any);
+        
         const subject = TestBed.inject(LuckinsContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -192,6 +199,7 @@ describe('LuckinsContentProvider', () => {
             {
               priceUnit: 'M',
               priceQuantity: 100,
+              laborQuantity: 100,
               harrisonPriceData: 200,
               stdLaborHours: 1.5,
             },
@@ -218,6 +226,8 @@ describe('LuckinsContentProvider', () => {
         manufacturerName: 'manufacturer',
         materialName: 'material',
         measureType: ItemMeasureType.Length,
+        laborQuantity: 100,
+        priceQuantity: 100,
         priceLaborUnit: 100,
         priceLaborUnitMeasure: 'M',
         size: 'size',
@@ -238,7 +248,7 @@ describe('LuckinsContentProvider', () => {
           sizesString: ['size'],
           sizes: [
             {
-              priceUnit: 'M',
+              priceUnit: 'M'
             },
           ],
           quantityIs: '0',
@@ -263,6 +273,8 @@ describe('LuckinsContentProvider', () => {
         manufacturerName: 'manufacturer',
         materialName: 'material',
         measureType: ItemMeasureType.Length,
+        priceQuantity: 1,
+        laborQuantity: 1,
         priceLaborUnit: 1,
         priceLaborUnitMeasure: 'M',
         size: 'size',

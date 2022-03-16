@@ -17,6 +17,7 @@ import { PricingResultsComponent } from './pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
+import { SelectedPriceItemsCountDetails } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 class StubComponent {}
 
@@ -28,17 +29,18 @@ describe('PriceResultsComponent', () => {
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
       selectedDistributors$: of([]),
       correlationId$: of(undefined),
+      isApplyPricingSelectionsSuccess$: EMPTY,
     });
     const stateServiceStub = MockService(StateService, {
       sessionToken$: EMPTY,
-      startingBreadcrumb$: of([]),
+      startingBreadcrumb$: of([<any>{ path: 'route1' }]),
     });
     const distributorPricingService = MockService(DistributorPricingService, {
       getPricingResultsDataSource: () => <any>{},
       acceptDistributorPrice: (id: string, distributorId: string) => EMPTY,
       clearAcceptedDistributorPrice: (id: string) => EMPTY,
       applyPricingSelections: (id: string) => EMPTY,
-      getPriceAvailableItemsCount: (correlationId: string) => EMPTY,
+      getSelectedPriceItemsCount: (correlationId: string) => EMPTY,
     });
 
     const routes: Routes = [
@@ -153,6 +155,10 @@ describe('PriceResultsComponent', () => {
       expect(toolbarItems.length).toEqual(1);
       expect(toolbarItems[0].id).toEqual(expectedToolbarItems[0].id);
       expect(translationSpy).toHaveBeenCalled();
+    });
+
+    it('should show filter option', () => {
+      expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
     });
   });
 
@@ -279,27 +285,6 @@ describe('PriceResultsComponent', () => {
       expect(distributorPricingService.clearAcceptedDistributorPrice).toHaveBeenCalledWith('12345');
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
-
-    it('Should not increase the selected price count if there is already a distributor selected for that row', () => {
-      let result;
-      component.priceSelectedCount$.subscribe((c) => {
-        result = c;
-      });
-
-      component.onCellClicked({
-        rowType: 'data',
-        key: '12345',
-        column: { dataField: '6789' } as any,
-        data: {
-          distributors: [
-            { distributorId: '6789', isSelected: false, isPriceExists: true },
-            { distributorId: '213', isSelected: true, isPriceExists: true },
-          ],
-        },
-      } as any);
-
-      expect(result).toEqual(0);
-    });
   });
 
   describe('applySelectionsButton', () => {
@@ -320,65 +305,19 @@ describe('PriceResultsComponent', () => {
 
       expect(btnApplySelections.textContent).toContain('translated-label');
     });
-
-    it('should be disabled if there are no prices selected', () => {
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      component.priceSelectedCount$ = new BehaviorSubject(0);
-      fixture.detectChanges();
-
-      const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
-        .nativeElement as HTMLButtonElement;
-      expect(btnApplySelections.disabled).toBe(true);
-    });
-
-    it('should be enabled if there prices are selected', () => {
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      component.priceSelectedCount$ = new BehaviorSubject(0);
-      component.priceSelectedCount$.next(1);
-      fixture.detectChanges();
-
-      const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
-        .nativeElement as HTMLButtonElement;
-      expect(btnApplySelections.disabled).toBe(false);
-    });
-
-    it('should navigate to the summary page on apply selections success', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.startingBreadcrumb$ = of([{ name: 'summary', path: '/summary' }]);
-
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      component.priceSelectedCount$ = new BehaviorSubject<number>(1);
-      const router = TestBed.inject(Router);
-
-      spyOn(router, 'navigate');
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const applyPricingSelectionsSuccessSubject = new Subject<any>();
-      distributorPricingFacade.isApplyPricingSelectionsSuccess$ = applyPricingSelectionsSuccessSubject.asObservable();
-      fixture.detectChanges();
-
-      const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
-        .nativeElement as HTMLButtonElement;
-      btnApplySelections.click();
-      fixture.detectChanges();
-
-      applyPricingSelectionsSuccessSubject.next({});
-      fixture.detectChanges();
-
-      expect(router.navigate).toHaveBeenCalledWith(['/summary']);
-    });
   });
 
   describe('Select Lowest Price', () => {
-    it('should not select lowest price when operation is in progress', () => {
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
-      const isSelectLowestPriceSuccess = new Subject();
-      distributorPricingFacade.isSelectLowestPriceSuccess$ = <any>isSelectLowestPriceSuccess.asObservable();
-
-      const fixture = TestBed.createComponent(PricingResultsComponent);
+    let distributorPricingFacade: DistributorPricingFacade;
+    const isSelectLowestPriceSuccessSubject = new Subject();
+    let fixture: ComponentFixture<PricingResultsComponent>;
+    let component: PricingResultsComponent;
+    let mepGrid: MEPGridComponent;
+    beforeEach(() => {
+      distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      spyOn(distributorPricingFacade, 'selectLowestPrice');
+      distributorPricingFacade.isSelectLowestPriceSuccess$ = <any>isSelectLowestPriceSuccessSubject.asObservable();
+      fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.mepGrid = <any>{
@@ -388,38 +327,123 @@ describe('PriceResultsComponent', () => {
           },
         },
       };
-      component.onSelectLowestPrice();
-      fixture.detectChanges();
-      component.onSelectLowestPrice();
-      fixture.detectChanges();
-
-      expect(selectLowestPriceSpy).toHaveBeenCalledTimes(1);
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
     });
 
-    it('should refresh the grid and emit new selection count when select lowest price is successfully processed', () => {
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      const priceSelectedCountSpy = spyOn(component.priceSelectedCount$, 'next');
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
-      const selectLowestPriceSuccessSubject = new Subject<any>();
-      distributorPricingFacade.isSelectLowestPriceSuccess$ = selectLowestPriceSuccessSubject.asObservable();
+    it('should not select lowest price when operation is in progress', () => {
+      mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      fixture.detectChanges();
+      mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
       fixture.detectChanges();
 
-      component.gridOptions.toolbarOptions.items[0].itemClicked({});
-      component.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            refresh() {},
-          },
-        },
-      };
-      const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-      selectLowestPriceSuccessSubject.next({ payload: 123 });
+      expect(distributorPricingFacade.selectLowestPrice).toHaveBeenCalledTimes(1);
+    });
 
-      expect(selectLowestPriceSpy).toHaveBeenCalled();
-      expect(gridRefreshSpy).toHaveBeenCalled();
-      expect(priceSelectedCountSpy).toHaveBeenCalledWith(123);
+    it('should refresh grid after select lowest price success', () => {
+      mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      fixture.detectChanges();
+
+      isSelectLowestPriceSuccessSubject.next({});
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should set selected and total available price items count after select lowest price success', () => {
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'getSelectedPriceItemsCount').and.returnValue(
+        of(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 0, selectedPriceItemsCount: 0 })
+      );
+      mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      fixture.detectChanges();
+
+      isSelectLowestPriceSuccessSubject.next({});
+
+      expect(distributorPricingService.getSelectedPriceItemsCount).toHaveBeenCalled();
+    });
+
+    describe('Selected price items count', () => {
+      it('should not show the count details if available price items is zero', () => {
+        const spanSeletedPriceItemsCount = fixture.debugElement.query(By.css('#selectedPriceCount'));
+
+        expect(spanSeletedPriceItemsCount).toBeNull();
+      });
+
+      it('should show the count details after select lower price success', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.returnValue('translation');
+        const distributorPricingService = TestBed.inject(DistributorPricingService);
+        spyOn(distributorPricingService, 'getSelectedPriceItemsCount').and.returnValue(
+          of(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 })
+        );
+        mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+        fixture.detectChanges();
+
+        isSelectLowestPriceSuccessSubject.next({});
+        fixture.detectChanges();
+
+        const spanSeletedPriceItemsCount = fixture.debugElement.query(By.css('#selectedPriceCount'))
+          .nativeElement as HTMLSpanElement;
+        expect(spanSeletedPriceItemsCount.innerText).toEqual('1 translation 3 translation ');
+      });
+    });
+
+    describe('Apply Selections', () => {
+      const selectedPriceItemsCountSubject = new Subject<SelectedPriceItemsCountDetails>();
+      beforeEach(() => {
+        const distributorPricingService = TestBed.inject(DistributorPricingService);
+        spyOn(distributorPricingService, 'getSelectedPriceItemsCount').and.returnValue(
+          selectedPriceItemsCountSubject.asObservable()
+        );
+        mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+        fixture.detectChanges();
+
+        isSelectLowestPriceSuccessSubject.next({});
+        fixture.detectChanges();
+      });
+
+      it('should disable apply selections button if no price items selected', () => {
+        selectedPriceItemsCountSubject.next({ availablePriceItemsCount: 3, selectedPriceItemsCount: 0 });
+        fixture.detectChanges();
+
+        const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
+          .nativeElement as HTMLButtonElement;
+        expect(btnApplySelections.disabled).toBeTruthy();
+      });
+
+      it('should enable apply selections button if no price items selected', () => {
+        selectedPriceItemsCountSubject.next({ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
+        fixture.detectChanges();
+
+        const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
+          .nativeElement as HTMLButtonElement;
+        expect(btnApplySelections.disabled).toBeFalsy();
+      });
+
+      it('should apply selected price items on button click', () => {
+        spyOn(distributorPricingFacade, 'applyPricingSelections');
+        selectedPriceItemsCountSubject.next({ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
+        fixture.detectChanges();
+
+        const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
+          .nativeElement as HTMLButtonElement;
+        btnApplySelections.click();
+
+        expect(distributorPricingFacade.applyPricingSelections).toHaveBeenCalled();
+      });
+
+      it('should navigate initial route when apply pricing selections got success', () => {
+        const router = TestBed.inject(Router);
+        spyOn(router, 'navigate');
+        distributorPricingFacade.isApplyPricingSelectionsSuccess$ = of(<any>{});
+        selectedPriceItemsCountSubject.next({ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
+        fixture.detectChanges();
+
+        const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
+          .nativeElement as HTMLButtonElement;
+        btnApplySelections.click();
+
+        expect(router.navigate).toHaveBeenCalledWith(['route1']);
+      });
     });
   });
 
@@ -506,95 +530,6 @@ describe('PriceResultsComponent', () => {
       });
 
       expect(result.visible).toEqual(false);
-    });
-  });
-
-  describe('Selected Items Count', () => {
-    it('should not display on intial load', () => {
-      fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'));
-      expect(spanSelectedPriceCount).toBeNull();
-    });
-
-    it('should display when grid load with distributor price', () => {
-      let pricingStatusComponent: PricingStatusComponent;
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const distributorPricingService = TestBed.inject(DistributorPricingService);
-      const translocoService = TestBed.inject(TranslocoService);
-
-      distributorPricingFacade.correlationId$ = of('correlation-Id');
-      spyOn(distributorPricingService, 'getPriceAvailableItemsCount')
-        .withArgs('correlation-Id')
-        .and.returnValue(of(10));
-
-      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translation');
-
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.priceSelectedCount$.next(1);
-      component.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            refresh: jasmine.createSpy('refresh'),
-          },
-        },
-      };
-      pricingStatusComponent = fixture.debugElement
-        .query(By.directive(PricingStatusComponent))
-        .injector.get(PricingStatusComponent);
-
-      pricingStatusComponent.hidden.emit(true);
-      fixture.detectChanges();
-
-      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'))
-        .nativeElement as HTMLSpanElement;
-      expect(spanSelectedPriceCount.innerHTML).toEqual(' 1 translation 10 translation ');
-    });
-
-    it('should display updated values with price selected count change', () => {
-      let pricingStatusComponent: PricingStatusComponent;
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const distributorPricingService = TestBed.inject(DistributorPricingService);
-      const translocoService = TestBed.inject(TranslocoService);
-
-      distributorPricingFacade.correlationId$ = of('correlation-Id');
-      spyOn(distributorPricingService, 'getPriceAvailableItemsCount')
-        .withArgs('correlation-Id')
-        .and.returnValue(of(10));
-
-      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translation');
-
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            refresh: jasmine.createSpy('refresh'),
-          },
-        },
-      };
-      pricingStatusComponent = fixture.debugElement
-        .query(By.directive(PricingStatusComponent))
-        .injector.get(PricingStatusComponent);
-
-      pricingStatusComponent.hidden.emit(true);
-      fixture.detectChanges();
-
-      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'))
-        .nativeElement as HTMLSpanElement;
-      expect(spanSelectedPriceCount.innerHTML).toEqual(' 0 translation 10 translation ');
-
-      component.priceSelectedCount$.next(1);
-      fixture.detectChanges();
-
-      expect(spanSelectedPriceCount.innerHTML).toEqual(' 1 translation 10 translation ');
     });
   });
 

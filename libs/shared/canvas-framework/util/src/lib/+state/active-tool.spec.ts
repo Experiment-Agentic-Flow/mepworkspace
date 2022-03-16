@@ -1,4 +1,4 @@
-import {CIRCLE_STYLES} from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import ActiveTool, { CanvasTool } from './active-tool';
 import { ActiveCanvasService } from './active.canvas.service';
@@ -224,6 +224,18 @@ describe('ActiveTool', () => {
       ActiveTool.properties.linePattern = { name: 'Solid', strokeDashArray: null };
       ActiveTool.changeProperties({});
       expect(ActiveTool.properties.linePattern).toEqual({ name: 'Solid', strokeDashArray: null });
+    });
+
+    it('should set symbolPointId if given', () => {
+      ActiveTool.properties.symbolPointId = undefined;
+      ActiveTool.changeProperties({ symbolPointId: 'test' });
+      expect(ActiveTool.properties.symbolPointId).toEqual('test');
+    });
+
+    it('should NOT set symbolPointId if NOT given', () => {
+      ActiveTool.properties.symbolPointId = 'old-id';
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.symbolPointId).toEqual('old-id');
     });
   });
 

@@ -39,10 +39,7 @@ export class ValveMapper extends DefaultMapper {
       ComponentPropertyPathConstants.diameter1DescriptionPath,
       true,
       true,
-      this.filterManager.dataService.getAllPropertyValues(
-        this.filterManager.filterProperties,
-        ComponentPropertyPathConstants.diameter1DescriptionPath
-      ),
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
       diametersSortingFunction,
       this.getDiameterGroupName,
       this.getDiameterDisplayName
@@ -68,7 +65,7 @@ export class ValveMapper extends DefaultMapper {
       DetailProperties.specification,
       DetailProperties.articleNumber,
       DetailProperties.diameter,
-      DetailProperties.pressureStage
+      DetailProperties.pressureStage,
     ];
     return listMap;
   }
@@ -79,16 +76,15 @@ export class ValveMapper extends DefaultMapper {
       DetailProperties.manufacturer,
       DetailProperties.specification,
       DetailProperties.type,
-      DetailProperties.diameter,
-      DetailProperties.portToPort,
-      DetailProperties.connectionType,
-      DetailProperties.controlType,
       DetailProperties.articleNumber,
       DetailProperties.gtin,
       DetailProperties.etim,
+      DetailProperties.diameter,
+      DetailProperties.portToPort,
+      DetailProperties.connectionType,
       DetailProperties.pressureStage,
       DetailProperties.temperatureRange,
-      DetailProperties.mdpAt
+      DetailProperties.mdpAt,
     ];
     return detailsMap;
   }

@@ -21,6 +21,8 @@ describe('Annotations Selectors', () => {
         },
         multiPageRunProperties: null,
         isMultiPageRunPropertiesLoading: false,
+        isCloneAndUnlinkAnnotationsComplete: true,
+        isCloneAndUnlinkAnnotationsError: false
       } as AnnotationsState
     };
   });
@@ -44,6 +46,17 @@ describe('Annotations Selectors', () => {
     it("getIsAnnotationGroupDeletedSuccess() should return isAnnotationGroupDeleted value", () => {
       const result = annotationsQuery.getIsAnnotationGroupDeleted(storeState);
       expect(result).toBe(true);
+    });
+
+    it("getDrawingCompareMatrix() should return current drawing compare matrix value", () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          currentDrawingCompareMatrix: { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 }
+        }
+      };
+      const result = annotationsQuery.getDrawingCompareMatrix(storeState);
+      expect(result).toEqual({ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 })
     });
 
     it("getIsAnnotationGroupError() should return the isAnnotationGroupError value", () => {
@@ -88,6 +101,16 @@ describe('Annotations Selectors', () => {
 
       expect(result).toBe(storeState.annotations.annotationGroups)
       expect(result.length).toEqual(1);
+    });
+
+    it('getIsCloneAndUnlinkAnnotationsComplete() should return isCloneAndUnlinkAnnotationsComplete value', () => {
+      const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete(storeState);
+      expect(result).toBe(true);
+    });
+
+    it('getIsCloneAndUnlinkAnnotationsError() should return isCloneAndUnlinkAnnotationsError value', () => {
+      const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsError(storeState);
+      expect(result).toBe(false);
     });
   });
 
@@ -311,7 +334,7 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('should return true when current annotation group is not a multirun annotation', () => {
+    it('should return false when current annotation group is not a multirun annotation', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
@@ -320,6 +343,23 @@ describe('Annotations Selectors', () => {
             id: '123',
             user: { id: 'id', name: 'test' },
             annotations: [],
+          }],
+        }
+      }
+
+      const result = annotationsQuery.getIsMultiPageRunAnnotationSelected(storeState);
+      expect(result).toEqual(false);
+    });
+
+    it('should return false when current annotation group is falsy', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: '456',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: '123',
+            user: { id: 'id', name: 'test' },
+            annotations: []
           }],
         }
       }
@@ -1078,4 +1118,79 @@ describe('Annotations Selectors', () => {
       expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual([]);
     });
   })
+
+  describe('getselectedAnnotationSegmentDetails', () => {
+    it('should return details if selected annotation is defined and counted value is true', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.line,
+                  counted: true,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsQuery.getselectedAnnotationSegmentDetails(storeState);
+      expect(result.annotation).toBeDefined();
+      expect(result.includeInLength).toBeFalsy();
+    });
+
+    it('should return true if selected annotation is defined but not line type', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.circle,
+                  counted: true,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsQuery.getselectedAnnotationSegmentDetails(storeState);
+      expect(result.annotation).toBeUndefined();
+      expect(result.includeInLength).toBeTruthy();
+    });
+
+    it('should return undefined if selected annotation is undefined', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-2',
+              annotations: [],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsQuery.getselectedAnnotationSegmentDetails(storeState);
+      expect(result).toBeUndefined();
+    });
+  });
 });

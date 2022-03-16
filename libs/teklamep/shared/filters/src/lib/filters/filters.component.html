@@ -1,7 +1,7 @@
 <div class="filters-container" *transloco="let t">
   <div class="label-area">
     <div>{{ t('filters.label') }}</div>
-    <button class="reset-filters-button" (click)="resetFilters()" [disabled]="disableResetButton()">
+    <button class="reset-filters-button" id="resetButton" (click)="resetFilters()" [disabled]="disableResetButton()">
       Reset filters
     </button>
   </div>
@@ -15,6 +15,14 @@
         (selected)="selectionChangeFilter($event, filter)"
       ></mep-dropdown>
     </div>
-    <div *ngIf="filter.filterType === filterType.Slider"><mep-slider></mep-slider></div>
+    <div *ngIf="filter.filterType === filterType.Slider">
+      <mep-slider
+        [data]="filter.data"
+        [filterData]="filter"
+        [resetFiltersSubject]="resetFiltersSubject"
+        [filterDisabled]="disabledFilters"
+        (selection)="selectionChangeFilter($event, filter)"
+      ></mep-slider>
+    </div>
   </div>
 </div>

@@ -62,8 +62,6 @@ export class UserConfig {
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
 
-    this.useTopazV3 = params.searchParams.get(useTopazV3) === 'true';
-
     if (window[this.inputObjectName]) {
       this.accessToken = window[this.inputObjectName][accessTokenWPF]
         ? window[this.inputObjectName][accessTokenWPF]
@@ -79,8 +77,9 @@ export class UserConfig {
 
       this.useTopazV3 = window[this.inputObjectName][useTopazV3]
         ? window[this.inputObjectName][useTopazV3] :
-        false;
-    } else {
+        true;
+    } else {   
+      this.useTopazV3 = params.searchParams.get(useTopazV3) ? params.searchParams.get(useTopazV3) === 'true' : true;
       this.resultBoundObjectName = undefined;
       this.accessToken = this.e2etoken ? this.e2etoken : undefined;
       if(this.UseTopazV3){
