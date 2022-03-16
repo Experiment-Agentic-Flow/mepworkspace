@@ -1,51 +1,107 @@
+@Projects
 Feature: ProjectsFeature
 
-@ignore
 Scenario: Create Project
-	Given Estimator is in projects page
-	When Estimator click create project,enter valid data and click on create button
-	Then Project is created and estimate overview page is displayed for the project
-  And Project details are displayed in project overview page grid
-  Examples:
-  | Name      |
-  | Project1  |
+	Given the user for <regionIndustry> has logged in
+	When the user clicks on Create Project button and enters Project Name and clicks on Create button
+  Then Project is created and displayed in project overview page grid
+ Examples:
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
 
 Scenario: Cancel Create Project
-  Given Estimator is in projects page
-	When Estimator click create project,enter valid data and click on cancel button
-	Then Project is not created and remains in project overview page
+ Given the user for <regionIndustry> has logged in
+	When the user clicks on Create Project button and enters Project Name and clicks on Cancel button
+	Then Project is not created
   Examples:
-  | Name      |
-  | Project2  |
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
 
 Scenario: Open Project
-  Given Estimator created a project
+  Given the user for <regionIndustry> has logged in
 	When Estimator double click on the project in the grid
 	Then Project is opened and estimate overview page is displayed for the project
   Examples:
-  | Name      |
-  | Project3  |
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
 
 Scenario: Edit Project
-	Given Estimator created a project
-	When Estimator click on the project in the grid and click on edit icon
-  And Update data in the fields and click on save button
+	 Given the user for <regionIndustry> has logged in
+	When Estimator click on the project and click on edit icon and update data in the fields and click on save button
 	Then Updated project details are displayed in project overview page grid
+  Examples:
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
 
 Scenario: Cancel edit Project
-	Given Estimator created a project
-	When Estimator click on the project in the grid and click on edit icon
-  And Update data in the fields and click on cancel button
+	 Given the user for <regionIndustry> has logged in
+	When Estimator click on the project and click on edit icon and update data in the fields and click on cancel button
 	Then Updated project details are not displayed in project overview page grid
+  Examples:
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
 
 Scenario: Delete Project
-	Given Estimator created a project
-	When Estimator click on the project in the grid and click on delete icon
-  And Click Yes,Delete button in the prompt
+	 Given the user for <regionIndustry> has logged in
+	When Estimator click on the project and click on delete icon and click Yes,Delete button in the prompt
 	Then Project is deleted and project details are not displayed in project overview page grid
+  Examples:
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
 
 Scenario: Cancel delete Project
-	Given Estimator created a project
-	When Estimator click on the project in the grid and click on delete icon
-  And Click cancel in the prompt
+	 Given the user for <regionIndustry> has logged in
+	When mator click on the project and click on delete icon and click Cancel button in the prompt
 	Then Project is not deleted and project details are displayed in project overview page grid
+  Examples:
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
