@@ -1,3 +1,4 @@
+import { ItemMeasureType } from './../../../../../../../data-models/estimate-models/src/lib/models/content/item-measure-type.enum';
 import { AssemblyLengthCountDetailsComponent } from './assembly-length-count-details.component';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
 import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
@@ -157,24 +158,23 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.dataSource).toEqual(inputAssemblyItems);
   });
 
-  it('should recalculate the assembly item total as the the overall assembly quantity is changed', () => {
+  it('should recalculate the assembly item total based on the measureType', () => {
     fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
     component = fixture.componentInstance;
-    component.assemblyQuantity = 0;
-    component.assemblyItems = [];
+    component.lengthQuantity = 5;
+    component.countQuantity = 2;
     component.deselectRow = of(false);
     fixture.detectChanges();
     component.assemblyItems = <any>[
-      { itemDescription: 'item-a', quantity: 10 },
-      { itemDescription: 'item-a', quantity: 20 },
+      { id:'1', itemDescription: 'item-a', quantity: 10, measureType: ItemMeasureType.Length, assemblyItemFrequency: 2 },
+      { id:'2', itemDescription: 'item-b', quantity: 50, measureType: ItemMeasureType.Count, assemblyItemFrequency: 5 },
     ];
     component.ngOnChanges({
       assemblyItems: new SimpleChange([], component.assemblyItems, true),
     });
 
-    component.assemblyQuantity = 2;
     component.ngOnChanges({
-      assemblyQuantity: new SimpleChange(0, component.assemblyQuantity, true),
+      assemblyQuantity: new SimpleChange(0, component.lengthQuantity, true),
     });
     const calculateTotal = component.gridOptions.columns.find((c) => c.dataField === 'total').calculateCellValue;
 
@@ -183,20 +183,20 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       rowTotals.push(calculateTotal(assemblyItemRow));
     });
 
-    expect(rowTotals[0]).toEqual(20);
-    expect(rowTotals[1]).toEqual(40);
+    expect(rowTotals[0]).toEqual(25);
+    expect(rowTotals[1]).toEqual(20);
   });
 
-  it('should calculate the assembly item total as 0 whne there is no assembly quantity defined', () => {
+  it('should calculate the assembly item total as 0 when there is no quantity defined', () => {
     fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
     component = fixture.componentInstance;
-    component.assemblyQuantity = 0;
-    component.assemblyItems = [];
+    component.lengthQuantity = 0;
+    component.countQuantity = 0;
     component.deselectRow = of(false);
     fixture.detectChanges();
     component.assemblyItems = <any>[
-      { itemDescription: 'item-a', quantity: 10 },
-      { itemDescription: 'item-a', quantity: 20 },
+      { id:'1', itemDescription: 'item-a', quantity: 0, measureType: ItemMeasureType.Length, assemblyItemFrequency: 2 },
+      { id:'2', itemDescription: 'item-b', quantity: 0, measureType: ItemMeasureType.Count, assemblyItemFrequency: 5 },
     ];
     component.ngOnChanges({
       assemblyItems: new SimpleChange([], component.assemblyItems, true),
