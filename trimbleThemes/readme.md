@@ -8,11 +8,11 @@ That is to say, the applications in monorepo can reuse or override the style of 
 
 ## Structure
 
-![image](docs/trimbleThemeStructure.png "trimbleThemeStructure")
+![image](docs/assets/readme/trimbleThemeStructure.png "trimbleThemeStructure")
 
 For the moment, the general theme file is placed inside the trimbleThemes/hcui folder, as this style is used only in the hcui application. In the future, if another application in the monorepo wants to share styling, the entire structure can be moved out of hcui into a shared or common folder.
 
-![image](docs/trimbleThemeStructureVSCode.png "trimbleThemeStructureVSCode")
+![image](docs/assets/readme/trimbleThemeStructureVSCode.png "trimbleThemeStructureVSCode")
 
 ## Implementation
 
@@ -22,13 +22,13 @@ The files containing code inside this structure are, at the time of writing, **t
 
 In the hcui application, generally, the icons are displayed using an <code> \<i></code> element contained inside an anchor or button. The following <code>@mixin</code> can be used on wrappers over the icon.
 
-![image](docs/wrapperMixin.png "wrapperMixin")
+![image](docs/assets/readme/wrapperMixin.png "wrapperMixin")
 
 Firstly, the default style of a trimble icon was defined and after that it was added code specific to every state a wrapper can have: active, hover, disabled and focus.
 
 There is also a parameterized SCSS <code>@mixin</code> used to style the icons that are not defined in the trimble icons library. The <code>svg-icon</code> component is used to display these icons. The following parameterized <code>@mixin</code> applies the required color on it as it is done on the <code>\<i></code> element.
 
-![image](docs/parameterizedMixin.png "wrapperMixin")
+![image](docs/assets/readme/parameterizedMixin.png "wrapperMixin")
 
 ### Theme file
 
@@ -67,15 +67,15 @@ Once the application level theme file is imported in the SCSS file of the takeof
 
 **takeoff-toolbar.component.scss**
 
-![image](docs/trimbleIconAnchorClass.png "trimbleIconAnchorClass")
+![image](docs/assets/readme/trimbleIconAnchorClass.png "trimbleIconAnchorClass")
 
 **takeoff-toolbar.component.scss**
 
-![image](docs/toolbarAnchor.png "toolbarAnchor")
+![image](docs/assets/readme/toolbarAnchor.png "toolbarAnchor")
 
 The result of applying these styles can be seen in the picture below:
 
-![image](docs/toolbar.png "toolbar")
+![image](docs/assets/readme/toolbar.png "toolbar")
 
 
 
