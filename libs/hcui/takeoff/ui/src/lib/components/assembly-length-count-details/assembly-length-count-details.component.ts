@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter, ViewChild } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -20,6 +20,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
+  @Input() countQuantity: number = 0;
+  @Input() lengthQuantity: number = 0;
   @Input() deselectRow: Observable<boolean>;
   @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
   @Output() addItemClicked = new EventEmitter<void>();
@@ -127,7 +129,10 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
     }).calculateCellValue = (data) => {
-      return data.quantity * (this.assemblyQuantity || 0);
+      if (data.measureType === ItemMeasureType.Length) {
+        return this.lengthQuantity * data.quantity / data.assemblyItemFrequency;
+      }
+      return this.countQuantity * data.quantity / data.assemblyItemFrequency;
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
