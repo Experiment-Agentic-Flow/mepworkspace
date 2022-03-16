@@ -47,6 +47,15 @@ export class DebugToolsPanelComponent {
     });
   }
 
+  setDrawingActive() {
+    this.stateService.handleDebugMessage({
+      action: 'setDrawingActive',
+      actionParams: {
+        drawingId: this.drawingId,
+      },
+    });
+  }
+
   updateAccessToken() {
     this.stateService.handleDebugMessage({
       action: 'updateAccessToken',
