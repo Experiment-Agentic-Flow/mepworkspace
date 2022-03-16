@@ -76,6 +76,7 @@ export class PumpMapper extends DefaultMapper {
       DetailProperties.manufacturer,
       DetailProperties.specification,
       DetailProperties.type,
+      DetailProperties.articleNumber,
       DetailProperties.gtin,
       DetailProperties.etim,
       DetailProperties.incomingDiameter,
@@ -86,7 +87,6 @@ export class PumpMapper extends DefaultMapper {
       DetailProperties.nominalVolumeFlowRate,
       DetailProperties.dischargeHeadAtNominalFlowRate,
       DetailProperties.temperatureRange,
-      DetailProperties.mdpAt,
       DetailProperties.motorPower,
     ];
     return detailsMap;

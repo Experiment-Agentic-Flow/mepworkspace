@@ -1,10 +1,9 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-
-import { Product, inchesDataBaseExtension } from '@hcworkspace/teklamep/productselector/util';
-
 export class EntityListMocks {
+  private static inchesDataBaseExtension = "''";
+
   private static get type() {
     return 'Thermostatic regulating valve';
   }
@@ -239,7 +238,7 @@ export class EntityListMocks {
   }
 
   static get expectedResultForComponentResultsWithData() {
-    return new Array<Product>({
+    return new Array<any>({
       category: 'BALANCINGVALVE',
       manufacturerId: this.manufacturerId2,
       manufacturerName: '-',
@@ -282,7 +281,7 @@ export class EntityListMocks {
         attributeSets: {
           item: {
             data: {
-              name: `Thermostatic regulating valveTA-Therm, with measuring nipple 3/4${inchesDataBaseExtension}-3/4${inchesDataBaseExtension}`,
+              name: `Thermostatic regulating valveTA-Therm, with measuring nipple 3/4${this.inchesDataBaseExtension}-3/4${this.inchesDataBaseExtension}`,
               manufacturer: this.manufacturerId3,
               productLine: this.productLineId,
               sheet: 'e07f56da-ebfe-4aef-9b7e-6821006e2b9f',
@@ -297,7 +296,7 @@ export class EntityListMocks {
               minimumMediumTemperature: 0,
               pressureStage: 10,
               diameter1: 26.9,
-              diameter1Description: `3/4${inchesDataBaseExtension}`,
+              diameter1Description: `3/4${this.inchesDataBaseExtension}`,
               articleProviderName: this.manufacturerName,
               gtin: '7318793784001',
               manufacturerArtNo: this.articleNumber,
@@ -326,7 +325,7 @@ export class EntityListMocks {
         attributeSets: {
           item: {
             data: {
-              name: `Pressure regulator, Inside thread 20-80 kPaSTAP 1 1/2${inchesDataBaseExtension}-1 1/2${inchesDataBaseExtension}`,
+              name: `Pressure regulator, Inside thread 20-80 kPaSTAP 1 1/2${this.inchesDataBaseExtension}-1 1/2${this.inchesDataBaseExtension}`,
               manufacturer: this.manufacturerId,
               productLine: this.productLineId,
               sheet: '6db4e024-f0c8-40e8-b2c8-8d6e584edb26',
@@ -340,7 +339,7 @@ export class EntityListMocks {
               minimumMediumTemperature: 0,
               pressureStage: 16,
               diameter1: 48.3,
-              diameter1Description: `1 1/2${inchesDataBaseExtension}`,
+              diameter1Description: `1 1/2${this.inchesDataBaseExtension}`,
               gtin: '7318793623904',
               manufacturerArtNo: '52 265-040',
               manufacturerUrl:
@@ -358,8 +357,7 @@ export class EntityListMocks {
         },
         binaries: {
           modelGeometryTrimBim: {
-            url:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim',
+            url: 'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim',
           },
         },
       },
@@ -367,7 +365,7 @@ export class EntityListMocks {
   }
 
   static get expectedResultForManufacturerQueryResult() {
-    return new Array<Product>(
+    return new Array<any>(
       {
         category: 'VALVE',
         manufacturerId: this.manufacturerId3,
@@ -375,7 +373,7 @@ export class EntityListMocks {
         productLineId: '',
         id: this.productId,
         name: '',
-        diameter1Description: `3/4${inchesDataBaseExtension}`,
+        diameter1Description: `3/4${this.inchesDataBaseExtension}`,
         diameter1DisplayingValue: '3/4 in',
         diameter1: '26.9',
         diameter2Description: 'unknown',
@@ -409,7 +407,7 @@ export class EntityListMocks {
         productLineId: '',
         id: 'be57ec39-dfc1-47da-90bc-c2c16eb84116',
         name: '',
-        diameter1Description: `1 1/2${inchesDataBaseExtension}`,
+        diameter1Description: `1 1/2${this.inchesDataBaseExtension}`,
         diameter1DisplayingValue: '1 1/2 in',
         diameter1: '48.3',
         diameter2Description: 'unknown',

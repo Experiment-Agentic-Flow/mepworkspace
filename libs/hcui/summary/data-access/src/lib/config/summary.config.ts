@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 
 @Injectable()
 export class SummaryDataAccessConfig {
@@ -6,4 +6,5 @@ export class SummaryDataAccessConfig {
   summaryV2_URI: string;
   pricingUpdateURI: string;
   estimateLineItemURI: string;
+  contentProcurementManagerURI: string;
 }
