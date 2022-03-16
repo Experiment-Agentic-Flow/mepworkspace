@@ -488,12 +488,16 @@ export default class Calculate {
     }
     // if rotated 90 or -270, top left value found in bottom left
     const rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
-    if (rotatedValues.includes(imgRotation)) {
+    if (rotatedValues.includes(imgRotation) 
+    //Allow for drawing compare by checking images rotated more than 45 but less than 90
+    || (imgRotation > 45 && imgRotation < 90)) {
       return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
     }
     // if rotated -90 or 270, top left value found in top right
     const negatedValues = rotatedValues.map((val) => -val);
-    if (negatedValues.includes(imgRotation)) {
+    if (negatedValues.includes(imgRotation)
+    //Allow for drawing compare by checking images rotated more than -45 but less than -90 
+    || (imgRotation > -45 && imgRotation < -90)) {
       return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
     }
     // default
