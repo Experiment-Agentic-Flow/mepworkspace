@@ -429,9 +429,9 @@ describe('TakeoffAddAssemblyComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       component.onCancelButtonClicked();
-  
+
       expect(component.isOpen).toBeFalsy();
     });
 
@@ -441,11 +441,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       const countControlStub = new FormControl('count', []);
       countControlStub.setValue = jasmine.createSpy('setValue');
       spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
-  
+
       fixture.detectChanges();
       component.onCountEdited(3);
-  
+
       expect(countControlStub.setValue).toHaveBeenCalledWith(3);
+      expect(component.countQuantity).toEqual(3);
     });
 
     it('should update the item length value when changed', () => {
@@ -454,11 +455,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       const lengthControlStub = new FormControl('length', []);
       lengthControlStub.setValue = jasmine.createSpy('setValue');
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
-  
+
       fixture.detectChanges();
       component.onLengthEdited(3);
-  
+
       expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
+      expect(component.lengthQuantity).toEqual(3);
     });
 
     it('commit button should be disabled if form is invalid', () => {
@@ -554,7 +556,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         invalid: false,
         valueChanges: valueSubject,
       };
-      
+
       fixture.detectChanges();
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
