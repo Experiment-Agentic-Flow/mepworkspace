@@ -53,6 +53,14 @@ describe('SelectProjectComponent', () => {
     expect(dialogRefSpy).toHaveBeenCalled();
   });
 
+  it('should close request connection dialog when the user submits the form', () => {
+    const dialogRefSpy = spyOn(dialogRefStub, 'close');
+
+    component.onSubmitForm();
+
+    expect(dialogRefSpy).toHaveBeenCalled();
+  });
+
   it('should translate the title', () => {
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.translate = jasmine
