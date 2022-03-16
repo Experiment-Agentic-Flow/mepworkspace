@@ -77,6 +77,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
   },
   logRocketKey: 'nrtgow/truest',
+  termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',

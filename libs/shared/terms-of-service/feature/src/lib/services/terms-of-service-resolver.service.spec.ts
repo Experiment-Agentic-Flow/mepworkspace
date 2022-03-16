@@ -39,11 +39,14 @@ describe('Terms Of Service Resolver Service', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should load terms by sku', () => {
-    const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: 'sku' }));
+  it('should load terms by sku with getTermsByCommonTag set to true when the parameter is not set on route', () => {
+    const sku = 'sku';
+    const getTermsByCommonTag = true;
 
-    const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService').and.callFake(() => {});
+    const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: sku }));
+
+    const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService');
 
     actions$ = hot('b', { b: loadTermsSuccess });
 
@@ -54,7 +57,33 @@ describe('Terms Of Service Resolver Service', () => {
     subject = TestBed.inject(TermsOfServiceResolverService);
 
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(termsOfServiceFacadeSpy).toHaveBeenCalled();
+    expect(termsOfServiceFacadeSpy).toHaveBeenCalledWith(sku, getTermsByCommonTag);
+  });
+
+  it('should load terms by sku with the value of getTermsByCommonTag set from route', () => {
+    const sku = 'sku';
+    const getTermsByCommonTag = false;
+    const route = <any>{
+      data: {
+        getTermsByCommonTag: getTermsByCommonTag
+      }
+    };
+
+    const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: sku }));
+
+    const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService');
+
+    actions$ = hot('b', { b: loadTermsSuccess });
+
+    spyOnProperty(termsOfServiceFacade, 'isTermsLoaded$').and.returnValue(hot('-cd', { c: false, d: true }));
+
+    const expected$ = hot('--(e|)', { e: true });
+
+    subject = TestBed.inject(TermsOfServiceResolverService);
+
+    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    expect(termsOfServiceFacadeSpy).toHaveBeenCalledWith(sku, getTermsByCommonTag);
   });
 
   it('should emit an error if there is an error loading terms', () => {
