@@ -11,7 +11,7 @@ import {
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
-import { SeparatorMapper } from './separator-mapper';
+import { AccessoriesMapper } from './accessories-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 import * as mocks from '../test.mocks';
 
@@ -24,11 +24,11 @@ describe('RadiatorMapper', () => {
     { select: () => {} } as any
   );
   let manager: FilterManager;
-  let mapper: SeparatorMapper;
+  let mapper: AccessoriesMapper;
 
   beforeEach(() => {
     manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
-    mapper = new SeparatorMapper(manager);
+    mapper = new AccessoriesMapper(manager);
   });
 
   it('getListMap', () => {

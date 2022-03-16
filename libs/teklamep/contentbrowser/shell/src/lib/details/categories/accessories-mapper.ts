@@ -7,7 +7,7 @@ import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
 import { DetailProperties } from './properties/detail-properties';
 
-export class SeparatorMapper extends DefaultMapper {
+export class AccessoriesMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
     super(filterManager);
   }
@@ -18,8 +18,8 @@ export class SeparatorMapper extends DefaultMapper {
       DetailProperties.productSeries,
       DetailProperties.specification,
       DetailProperties.articleNumber,
-      DetailProperties.diameter
-      // TODO: to be added
+      DetailProperties.diameter,
+      DetailProperties.pressureStage
     ];
     return listMap;
   }

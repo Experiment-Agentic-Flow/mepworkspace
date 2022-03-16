@@ -19,7 +19,7 @@ export class RadiatorMapper extends DefaultMapper {
       DetailProperties.lengthXHeight,
       DetailProperties.subcategory,
       DetailProperties.type,
-      DetailProperties.power
+      DetailProperties.heatingPower
     ];
     return listMap;
   }
