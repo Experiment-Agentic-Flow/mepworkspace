@@ -1,0 +1,31 @@
+using MEP.automation.core;
+using MEP.automation.core.Pages;
+using OpenQA.Selenium;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MEP.automation.project.Pages
+{
+  class EditProjectPopUpPage : BasePageModel
+  {
+    private IWebElement _name => WebDriver.FindElement(By.Id("projectName"));
+    private IWebElement _saveButton => WebDriver.FindElement(By.Id("btnCreateProject"));
+    private IWebElement _cancelButton => WebDriver.FindElement(By.Id("btnCancelProject"));
+    public EditProjectPopUpPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    {
+    }
+    public void EnterProjectName(string ProjectName)
+    {
+      ActionsHelper.SendKeys(_name, ProjectName);
+    }
+    public void ClickSaveButton()
+    {
+      ActionsHelper.Click(_saveButton);
+    }
+    public void ClickCancelButton()
+    {
+      ActionsHelper.Click(_cancelButton);
+    }
+  }
+}
