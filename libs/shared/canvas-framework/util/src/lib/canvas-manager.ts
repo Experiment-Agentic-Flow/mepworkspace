@@ -531,7 +531,11 @@ export class CanvasManager {
     let derivedImgWidth = image.width * image.scaleX;
     let derivedImgHeight = image.height * image.scaleY;
     // looking for values like 90, 270, 450, 630, etc
-    if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
+   
+    if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0 
+      //Allow for where a drawing has been rotated in drawing compare so assume 
+      //if greater than 45 rotation and less then 90 then it should be landscape
+      || (imgAbsRotation % 90 > 45 && imgAbsRotation % 90 < 90)) {
       // transpose width and height
       derivedImgWidth = image.height * image.scaleY;
       derivedImgHeight = image.width * image.scaleX;
