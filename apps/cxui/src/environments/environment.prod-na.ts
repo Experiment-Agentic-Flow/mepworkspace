@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -24,7 +25,9 @@ export const environment: IEnvironment = {
   redirectUrl: '',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
+  termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpaasUrl: '',
   type: 'prod',
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}]
 };

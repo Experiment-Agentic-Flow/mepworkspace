@@ -48,4 +48,8 @@ export class DrawingListModel {
   get hasAnnotations() {
     return this.drawing.hasAnnotations;
   }
+
+  get transformMatrix() {
+    return this.drawing.transformMatrix;
+  }
 }

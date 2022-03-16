@@ -29,9 +29,6 @@
     <mep-grid [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled"> </mep-grid>
   </div>
 
-  <mep-pricing-status
-    [statusHeading]="t('priceReceivingHeader')"
-    [statusMessage]="t('priceReceivingMessage')"
-    (hidden)="onPricingStatusHidden($event)"
+  <mep-pricing-status (hidden)="onPricingStatusHidden($event)"
   ></mep-pricing-status>
 </div>

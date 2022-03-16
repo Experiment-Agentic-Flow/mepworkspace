@@ -215,17 +215,20 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     }
   };
 
-  onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
-    removedNode.isSelected = false; //set as false, so the checkbox is removed
+  onSelectedNodeRemoval(removedNodeId: string) {
+    const removedNode = this.selectedNodesExtended.find((node) => node.id === removedNodeId);
+    if (removedNode) {
+      removedNode.isSelected = false; //set as false, so the checkbox is removed
 
-    const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
-    if (removedNodeIndex >= 0) {
-      this.selectedNodesExtended.splice(removedNodeIndex, 1);
+      const removedNodeIndex = this.selectedNodesExtended.findIndex((node) => node.id === removedNode.id);
+      if (removedNodeIndex >= 0) {
+        this.selectedNodesExtended.splice(removedNodeIndex, 1);
 
-      //update the selected values keys
-      this.dxDropdownBox.value = this.getSelectedNodeKeys();
+        //update the selected values keys
+        this.dxDropdownBox.value = this.getSelectedNodeKeys();
+      }
+      this.removeWbsFormControls(removedNode);
     }
-    this.removeWbsFormControls(removedNode);
   }
 
   onCloseManageWbsSliderClicked() {

@@ -19,7 +19,7 @@ import {
 import { environment } from '../environments/environment';
 import { httpLoader } from './transloco.loader';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
-import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/content-service';
 
 @NgModule({
   declarations: [AppComponent],

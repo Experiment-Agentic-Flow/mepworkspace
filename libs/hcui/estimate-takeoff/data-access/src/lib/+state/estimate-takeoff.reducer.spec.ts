@@ -389,7 +389,7 @@ describe('EstimateTakeoff Reducer', () => {
       const expectedLineItem = {
         quantity: 1,
         children: [
-          { id: '123', quantity: 1, quantityManuallyChanged: true },
+          { id: '123', quantity: 1 },
           { id: '1234', quantity: 3 },
         ],
         catalog: Catalog.Custom,
@@ -614,5 +614,17 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBeDefined();
     expect(result.isEstimateItemCreated).toBe(false);
     expect(result.isEstimateItemError).toBe(false);
+  });
+
+  describe('updateSelectedAssemblyQuantities', () => {
+    it('should set the specified length and count quantities on the currently selected line item', () => {
+      const action = EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: 6, assemblyCount: 7 });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.assemblyCount).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem.assemblyLength).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem.assemblyCount).toEqual(7);
+      expect(updatedState.selectedEstimateLineItem.assemblyLength).toEqual(6);
+    });
   });
 });
