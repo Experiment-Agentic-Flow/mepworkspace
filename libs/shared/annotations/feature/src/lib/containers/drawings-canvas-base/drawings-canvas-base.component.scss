@@ -105,3 +105,8 @@
     height: 38px;
   }
 }
+
+:host ::ng-deep #physicalDrawingInfographic {
+  position: relative;
+  top: 23%;
+}
