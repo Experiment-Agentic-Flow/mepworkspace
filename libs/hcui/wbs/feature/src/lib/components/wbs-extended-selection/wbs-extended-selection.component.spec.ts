@@ -1127,7 +1127,7 @@ describe('WbsExtendedSelectionComponent', () => {
         .query(By.directive(WbsSelectedTagsViewComponent))
         .injector.get(WbsSelectedTagsViewComponent);
 
-      selectedTagsViewComponent.itemRemoved.emit(removedNodeEvent);
+      selectedTagsViewComponent.itemRemoved.emit(removedNodeEvent.id);
       fixture.detectChanges();
 
       expect(component.selectedNodesExtended.length).toEqual(itemsLength - 1);
@@ -1195,7 +1195,7 @@ describe('WbsExtendedSelectionComponent', () => {
         id: node1Id,
       };
 
-      component.onSelectedNodeRemoval(removedNode);
+      component.onSelectedNodeRemoval(removedNode.id);
 
       expect(component.selectedNodesExtended.length).toEqual(itemsLength - 1);
       const selectedKeys = component.selectedNodesExtended.map((item) => item.id);
@@ -1260,7 +1260,7 @@ describe('WbsExtendedSelectionComponent', () => {
         id: 'differentNodeID',
       };
 
-      component.onSelectedNodeRemoval(removedNode);
+      component.onSelectedNodeRemoval(removedNode.id);
 
       //selectedNodes list is the same, no node removed
       expect(component.selectedNodesExtended.length).toEqual(itemsLength);
@@ -1293,7 +1293,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
       const removedNode = selectedNodes[0];
 
-      component.onSelectedNodeRemoval(removedNode);
+      component.onSelectedNodeRemoval(removedNode.id);
 
       const expectedControls = {
         WorkBreakdown3: selectedNodes[1],
@@ -1329,7 +1329,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
       const removedNode = selectedNodes[1];
 
-      component.onSelectedNodeRemoval(removedNode);
+      component.onSelectedNodeRemoval(removedNode.id);
 
       const expectedControls = {
         WorkBreakdown2: selectedNodes[0],
