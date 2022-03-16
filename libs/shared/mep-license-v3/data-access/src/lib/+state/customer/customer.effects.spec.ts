@@ -56,8 +56,7 @@ describe('CustomerEffects', () => {
           sku: 'sku-product-2'
         },
       ];
-
-      const action = CustomerActions.LoadCustomer;
+      const action = CustomerActions.LoadCustomer()
       const outcome = CustomerActions.LoadCustomerSuccess({ customers: moqCustomers });
 
       actions$ = hot('-a', { a: action });

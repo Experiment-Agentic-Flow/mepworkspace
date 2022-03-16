@@ -4,7 +4,7 @@
 import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { SearchFilterCategory } from './models/search-filter-category';
-import { FilterProperties } from './models/filter-properties';
+import { FilterProperties, FilterValueType } from './models/filter-properties';
 import {
   ComponentBodyFilter,
   ContentService,
@@ -456,7 +456,12 @@ export class ContentDataService {
                 filterProperties.additionalFilters.every((additionalFilter) =>
                   additionalFilter.hasValue()
                     ? Array.isArray(additionalFilter.value)
-                      ? additionalFilter.value.includes(this.getProperty(item, additionalFilter.propertyPath))
+                      ? additionalFilter.valuesType === FilterValueType.Range
+                        ? Number(this.getProperty(item, additionalFilter.propertyPath)) >=
+                            Number(additionalFilter.value[0]) &&
+                          Number(this.getProperty(item, additionalFilter.propertyPath)) <=
+                            Number(additionalFilter.value[1])
+                        : additionalFilter.value.includes(this.getProperty(item, additionalFilter.propertyPath))
                       : additionalFilter.value === this.getProperty(item, additionalFilter.propertyPath)
                     : true
                 )

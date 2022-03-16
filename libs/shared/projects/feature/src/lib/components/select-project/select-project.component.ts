@@ -33,10 +33,12 @@ export class SelectProjectComponent implements OnInit {
     });
   }
 
-  onSubmitForm() {}
+  onSubmitForm() {
+    this.dialogRef.close({ projectId: this.selectedProject?.id });
+  }
 
   onCancelForm() {
-    this.dialogRef.close();
+    this.dialogRef.close(undefined);
   }
 
   ngOnDestroy(): void {

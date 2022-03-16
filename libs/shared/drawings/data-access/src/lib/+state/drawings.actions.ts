@@ -234,7 +234,7 @@ export class SwapDrawings implements Action {
 
 export class SwapDrawingsSuccess implements Action {
   readonly type = DrawingsActionTypes.SwapDrawingsSuccess;
-  constructor(public drawings: any) { }
+  constructor() { }
 }
 
 export class SwapDrawingsError implements Action {

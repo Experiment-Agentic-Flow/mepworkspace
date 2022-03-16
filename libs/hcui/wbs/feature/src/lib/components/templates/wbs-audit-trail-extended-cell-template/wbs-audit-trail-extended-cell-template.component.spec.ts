@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
-import { EstimateLineItem, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
 
 describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
@@ -25,7 +25,7 @@ describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('getWbsTagData should return the node name using cell data and the tree color from loadCellLookupData', () => {
+  it('getNodeName should return the node name using cell data', () => {
     const wbs3Tag = 'wbs3';
     const cellData = {
       column: {
@@ -37,17 +37,33 @@ describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
         id: '100',
       },
     };
-    const cellLookupData = { color: '#FFBE00' };
-    const expectedResult = <WbsNodeExtended>{
-      color: cellLookupData.color,
-      nodeName: cellData.data[cellData.column.dataField],
+
+    const expectedResult = cellData.data[cellData.column.dataField];
+
+    const result = component.getNodeName(cellData);
+
+    expect(result).toEqual(expectedResult);
+  });
+
+  it('getColor should return the tree color from loadCellLookupData', () => {
+    const wbsColor = '#FFBE00';
+    const cellData = {
+      column: {
+        dataField: 'workBreakdown3',
+      },
+      data: <EstimateLineItem>{
+        workBreakdown3: 'wbs3',
+        workBreakdown2: 'system',
+        id: '100',
+      },
     };
+    const cellLookupData = { color: wbsColor };
 
     spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
 
-    const result = component.getWbsTagData(cellData);
+    const result = component.getColor(cellData);
 
-    expect(result).toEqual(expectedResult);
+    expect(result).toEqual(wbsColor);
     expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalledWith(cellData);
   });
 });

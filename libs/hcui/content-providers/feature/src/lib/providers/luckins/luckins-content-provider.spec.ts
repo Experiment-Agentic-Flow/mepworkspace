@@ -199,6 +199,7 @@ describe('LuckinsContentProvider', () => {
             {
               priceUnit: 'M',
               priceQuantity: 100,
+              laborQuantity: 100,
               harrisonPriceData: 200,
               stdLaborHours: 1.5,
             },
@@ -225,6 +226,8 @@ describe('LuckinsContentProvider', () => {
         manufacturerName: 'manufacturer',
         materialName: 'material',
         measureType: ItemMeasureType.Length,
+        laborQuantity: 100,
+        priceQuantity: 100,
         priceLaborUnit: 100,
         priceLaborUnitMeasure: 'M',
         size: 'size',
@@ -245,7 +248,7 @@ describe('LuckinsContentProvider', () => {
           sizesString: ['size'],
           sizes: [
             {
-              priceUnit: 'M',
+              priceUnit: 'M'
             },
           ],
           quantityIs: '0',
@@ -270,6 +273,8 @@ describe('LuckinsContentProvider', () => {
         manufacturerName: 'manufacturer',
         materialName: 'material',
         measureType: ItemMeasureType.Length,
+        priceQuantity: 1,
+        laborQuantity: 1,
         priceLaborUnit: 1,
         priceLaborUnitMeasure: 'M',
         size: 'size',

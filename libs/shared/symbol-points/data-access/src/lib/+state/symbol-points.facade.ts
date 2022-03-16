@@ -8,7 +8,7 @@ import * as symbolPointsActions from './symbol-points.actions';
 export class SymbolPointsFacade {
   allSymbolPoints$ = this.store.select(symbolPointsQuery.getSymbolPoints);
   loadSymbolPointsStatus$ = this.store.select(symbolPointsQuery.getSymbolPointsLoaded);
-  
+  selectedSymbolPoints$ = this.store.select(symbolPointsQuery.getSelectedSymbolPoints);
   selectedSymbolPointIds$ = this.store.select(symbolPointsQuery.getSelectedSymbolPointIds);
   LoadSelectedSymbolPointIds$ = this.store.select(symbolPointsQuery.getSelectedSymbolPointIdsStatus);
 

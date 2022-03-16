@@ -12,7 +12,7 @@ import { using } from 'jasmine-test-cases';
 import { EntityListMocks } from '@hcworkspace/teklamep/shared/entity-list';
 import { EntityState } from '../+state/content-browser.reducer';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
+import { AdditionalFilter, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { BehaviorSubject, of } from 'rxjs';
@@ -30,6 +30,7 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { CbSliderFilter } from '../models/content-browser-filters';
 import { FloorFCUMapper } from './categories/floorFCU-mapper';
 import { RadiatorMapper } from './categories/radiator-mapper';
+import * as mocks from './test.mocks';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -49,26 +50,7 @@ describe('DetailsComponent', () => {
       isViewCreated: false,
     },
   };
-  const mockedFilterProperties: FilterProperties = {
-    manufacturers: ['mockedManufacturer'],
-    discipline: 'mockedDiscipline',
-    componentGroup: 'mockedGroup',
-    productType: 'mockedProductType',
-    additionalFilters: [
-      new AdditionalFilter(
-        'additionalFilter',
-        'additionalFilterProperty',
-        { path: 'somePath', contributorName: null },
-        'someValue'
-      ),
-      new AdditionalFilter(
-        'additionalFilter2',
-        'additionalFilterProperty2',
-        { path: 'somePath2', contributorName: null },
-        ['someValue1', 'someValue2']
-      ),
-    ],
-  };
+
   const dataSourceMock = [
     {
       data: undefined,
@@ -89,7 +71,12 @@ describe('DetailsComponent', () => {
       isStabiProperty: true,
     },
   ];
-  const filterManager = new FilterManager(new FilterData(), service, mockedFilterProperties, contentBrowserFacade);
+  const filterManager = new FilterManager(
+    new FilterData(),
+    service,
+    mocks.mockedFilterProperties,
+    contentBrowserFacade
+  );
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [DetailsComponent],
@@ -164,7 +151,7 @@ describe('DetailsComponent', () => {
   it('initializeFilters', () => {
     const valveMapper = new ValveMapper(null);
     spyOn(valveMapper, 'createCategoryFilters').and.callFake(() => {});
-    const testFilters = { ...mockedFilterProperties, manufacturers: [] };
+    const testFilters = { ...mocks.mockedFilterProperties, manufacturers: [] };
     component.filterProperties = testFilters;
     const facadeSpy = spyOn(contentBrowserFacade, 'createView').and.callFake(() => {});
     spyOn(component as any, 'createCategoryMapper').and.returnValue(valveMapper);
@@ -238,7 +225,7 @@ describe('DetailsComponent', () => {
     },
   ].forEach((args) => {
     it('createCategoryMapper', () => {
-      component.filterProperties = { ...mockedFilterProperties, productType: args.productType };
+      component.filterProperties = { ...mocks.mockedFilterProperties, productType: args.productType };
       component.filterManager = filterManager;
 
       const result = (component as any).createCategoryMapper();
@@ -257,7 +244,7 @@ describe('DetailsComponent', () => {
             EntityListMocks.parsedValve,
             EntityListMocks.parsedValve,
           ],
-          usedFilters: mockedFilterProperties,
+          usedFilters: mocks.mockedFilterProperties,
         },
         {
           entitiesResulted: [
@@ -288,7 +275,7 @@ describe('DetailsComponent', () => {
     .it('loadCallback', async (data, expectedResult) => {
       component.viewCreationEmitter.complete();
       component.firstTimeEdit = false;
-      component.filterProperties = mockedFilterProperties;
+      component.filterProperties = mocks.mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
       const result = await component.loadCallback();
       expect(result).toEqual(expectedResult);
@@ -309,7 +296,7 @@ describe('DetailsComponent', () => {
       isNextPage: true,
     };
     component.firstTimeEdit = false;
-    component.filterProperties = mockedFilterProperties;
+    component.filterProperties = mocks.mockedFilterProperties;
     spyOn(component.viewCreationEmitter, 'toPromise').and.returnValue(Promise.resolve());
     spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
     const result = await component.loadCallback();
@@ -321,7 +308,7 @@ describe('DetailsComponent', () => {
     {
       data: {
         data: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
-        usedFilters: mockedFilterProperties,
+        usedFilters: mocks.mockedFilterProperties,
       },
       expectedResult: {
         entitiesResulted: [
@@ -339,7 +326,7 @@ describe('DetailsComponent', () => {
           { ...EntityListMocks.parsedValve, componentId: 'id1' },
           { ...EntityListMocks.parsedValve, componentId: 'id1' },
         ],
-        usedFilters: mockedFilterProperties,
+        usedFilters: mocks.mockedFilterProperties,
       },
       expectedResult: {
         entitiesResulted: [
@@ -354,7 +341,7 @@ describe('DetailsComponent', () => {
     {
       data: {
         data: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
-        usedFilters: mockedFilterProperties,
+        usedFilters: mocks.mockedFilterProperties,
       },
       expectedResult: {
         entitiesResulted: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
@@ -369,7 +356,7 @@ describe('DetailsComponent', () => {
       component.pageSize = args.pagesize;
       component.firstTimeEdit = true;
       component.editProduct = args.editEntity;
-      component.filterProperties = mockedFilterProperties;
+      component.filterProperties = mocks.mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(args.data));
       const result = await component.loadCallback();
       expect(result).toEqual(args.expectedResult);
@@ -511,12 +498,20 @@ describe('DetailsComponent', () => {
         },
         0,
         0,
+      ],
+      [
+        {
+          selection: undefined,
+          filter: dataSourceMock[2],
+        },
+        1,
+        1,
       ]
     )
     .it('updateFilters', (event, updateAvailableFilterDataCalls, facadeUpdateFiltersCallTimes) => {
       component.filterManager = filterManager;
       component.filterProperties = {
-        ...mockedFilterProperties,
+        ...mocks.mockedFilterProperties,
         additionalFilters: [
           new AdditionalFilter(
             PropertyConstants.diameter1Description,
@@ -543,10 +538,10 @@ describe('DetailsComponent', () => {
     component.filterManager = filterManager;
     const event = {
       selection: [{ name: 'diameter1' }, { name: 'diameter2' }],
-      filter: new CbSliderFilter("TEST", ComponentPropertyPathConstants.diameter1DescriptionPath),
+      filter: new CbSliderFilter('TEST', ComponentPropertyPathConstants.diameter1DescriptionPath),
     };
     component.filterProperties = {
-      ...mockedFilterProperties,
+      ...mocks.mockedFilterProperties,
       additionalFilters: [
         new AdditionalFilter(
           PropertyConstants.diameter1Description,
