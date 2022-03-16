@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EstimateLineItem, CANVAS_CALLBACK, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, CANVAS_CALLBACK, ItemMeasureType, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
@@ -33,11 +33,14 @@ describe('GraphicalTakeoffComponent', () => {
         currentLineItemQuantity$: EMPTY,
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
+        featureLengthCountAssemblies$: EMPTY,
+        currentAnnotationQuantities$: EMPTY,
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
         createAnnotationGroup: () => {},
         resetCurrentTakeoff: () => {},
         updateSelectedLineItemQuantity: () => {},
+        updateSelectedAssemblyQuantities: () => {},
       });
 
       const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -662,12 +665,16 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('Canvas quantity change', () => {
       let canvasQuantityChangeSubject: BehaviorSubject<number>;
+      let canvasAssemblyQuantitiesChangeSubject: BehaviorSubject<any>;
       let takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs;
 
       beforeEach(() => {
         canvasQuantityChangeSubject = new BehaviorSubject(undefined);
+        canvasAssemblyQuantitiesChangeSubject = new BehaviorSubject(undefined);
+
         const stateService = TestBed.inject(StateService);
         stateService.currentLineItemQuantity$ = canvasQuantityChangeSubject.asObservable();
+        stateService.currentAnnotationQuantities$ = canvasAssemblyQuantitiesChangeSubject.asObservable();
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -701,6 +708,70 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(true);
       }));
 
+      [
+        {
+          assemblyType: AssemblyType.Count,
+          countedLength: 6,
+          countedCount: 7,
+          expected: {
+            countedLength: 6,
+            countedCount: 7,
+          }
+        },
+        {
+          assemblyType: AssemblyType.Count,
+          countedLength: 0,
+          countedCount: 7,
+          expected: {
+            countedLength: undefined,
+            countedCount: 7,
+          }
+        },
+        {
+          assemblyType: AssemblyType.Count,
+          countedLength: 6,
+          countedCount: 0,
+          expected: {
+            countedLength: 6,
+            countedCount: undefined,
+          }
+        },
+        {
+          assemblyType: AssemblyType.Length,
+          countedLength: 6,
+          countedCount: 7,
+          expected: {
+            countedLength: 6,
+            countedCount: undefined,
+          }
+        }
+      ].forEach((testcase) => {
+        it('should update assembly canvas quantity on selected line item and make count and length quantities fields readonly', fakeAsync(() => {
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'updateSelectedAssemblyQuantities');
+          takeoffAddItemComponentReadyEventArgs = {
+            estimateLineItem: <EstimateLineItem>{ id: '1', assemblyType: testcase.assemblyType },
+            api: {
+              commit: () => {},
+              cancel: () => {},
+              clearItemQuantity: () => {},
+            },
+          };
+          component.featureLengthCountAssemblies = true;
+          const takeoffBottomPanelComponent = fixture.debugElement
+            .query(By.directive(TakeoffBottomPanelComponent))
+            .injector.get(TakeoffBottomPanelComponent);
+          takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+          tick(0);
+
+          canvasAssemblyQuantitiesChangeSubject.next(testcase);
+
+          expect(stateService.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(
+            testcase.countedLength,
+            testcase.countedCount
+          );
+        }));
+      });
 
       it('should update canvas quantity on selected line item using component edit quantity and make quantity field readonly', fakeAsync(() => {
         spyOn(component, 'setQuantityFieldAsReadOnly');
@@ -962,5 +1033,16 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
     });
+  });
+
+  it('should set featureLengthCountAssemblies from StateService', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureLengthCountAssemblies$ = of(false);
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.featureLengthCountAssemblies).toEqual(false);
   });
 });
