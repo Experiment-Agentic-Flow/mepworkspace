@@ -1418,6 +1418,26 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(true);
     });
 
+    it('should disable get prices button if all the selected items are custom items in the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+      });
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should enable get prices button if atleast one non custom item selected in the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1 }, { id: 1, catalog: 'Custom' }],
+      });
+
+      expect(emit).toEqual(false);
+    });
+
     it('should show disabled tooltip text of get prices button if no row selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
@@ -1425,6 +1445,28 @@ describe('SummaryGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
+    });
+
+    it('should show disabled tooltip text of get prices button if only custom items are selected from the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+      });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
+    });
+
+    it('should show enabled tooltip text of get prices button if there is atleast one non custom item row selected in the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1 }, { id: 2, catalog: 'Custom' }],
+      });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
     });
 
     it('should show enabled tooltip text of get prices button if there is a row selected in the grid', () => {

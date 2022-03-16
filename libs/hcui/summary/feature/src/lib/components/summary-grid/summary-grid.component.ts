@@ -100,7 +100,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   isBusy = false;
   newQuoteModel: MantaEmailRequestModel;
   isQuotePanelVisible = false;
-  selectedRows$ = new BehaviorSubject<EstimateLineItem[]>([]);
+  selectedRows$ = new BehaviorSubject<any[]>([]);
 
   hideNotifications$: Observable<boolean>;
   hideGetPriceButton$: Observable<boolean>;
@@ -783,7 +783,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.selectedRows$.asObservable(),
     ]).pipe(
       map(([isTrialCustomer, rows]) => {
-        return !(!isTrialCustomer && rows.length > 0);
+        return !(!isTrialCustomer && rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
       }),
       takeUntil(this.unsubscribe$)
     );
@@ -796,7 +796,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.translocoService.translate(
           isTrialCustomer
             ? 'newSummary.pricing.getPriceTrialUserTooltip'
-            : rows.length > 0
+            : rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
             ? 'newSummary.pricing.getPrice'
             : 'newSummary.pricing.selectToGetPrice'
         );
