@@ -98,7 +98,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   isBusy = false;
   newQuoteModel: MantaEmailRequestModel;
   isQuotePanelVisible = false;
-  selectedRows$ = new BehaviorSubject<any[]>([]);
+  selectedRows$ = new BehaviorSubject<EstimateLineItem[]>([]);
 
   hideNotifications$: Observable<boolean>;
   hideGetPriceButton$: Observable<boolean>;
@@ -584,7 +584,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
       this.estimateId,
-      <PricingItem[]>this.selectedRows$.value.map(this.mapDistributorPricingItem)
+      <PricingItem[]>(
+        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+      )
     );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$
