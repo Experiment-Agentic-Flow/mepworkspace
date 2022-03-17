@@ -208,11 +208,13 @@ describe('CanvasManager', () => {
         getGroupByObject: [],
         getObjectGroup: [],
         getAllCountedTakeoffByGroupTypes: [],
+        getObjectsByTakeoffId: []
       },
     };
 
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
+    spyOn(Selector, 'getObjectsByTakeoffId').and.callFake(() => spyResults.Selector.getObjectsByTakeoffId);
 
     spies = {
       fabric: {
@@ -234,7 +236,9 @@ describe('CanvasManager', () => {
 
       return { fromObject: spies.fabric.util.getKlass[type].fromObject };
     });
+
     spyOn(window, 'setTimeout');
+
     canvasManager = TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },

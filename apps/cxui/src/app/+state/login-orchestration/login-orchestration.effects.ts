@@ -109,7 +109,7 @@ export class LoginOrchestrationEffects {
       ofType(LicenseActionTypes.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return TermsActions.getAcceptanceTermsStatus(customer.sku);
+        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
       })
     )
   );

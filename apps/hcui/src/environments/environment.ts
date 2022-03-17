@@ -79,6 +79,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
   },
   logRocketKey: 'nrtgow/truest',
+  termsCommonTag: 'MEP-COMMON',
 
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
