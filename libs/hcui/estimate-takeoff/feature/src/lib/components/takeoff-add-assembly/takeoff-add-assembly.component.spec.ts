@@ -446,6 +446,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCountEdited(3);
 
       expect(countControlStub.setValue).toHaveBeenCalledWith(3);
+      expect(component.countQuantity).toEqual(3);
     });
 
     it('should update the item length value when changed', () => {
@@ -459,6 +460,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onLengthEdited(3);
 
       expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
+      expect(component.countQuantity).toEqual(3);
     });
 
     it('commit button should be disabled if form is invalid', () => {

@@ -207,26 +207,26 @@ describe('LengthCountAssemblyComponent', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       const valueChangedArgs = { value: null, previousValue: 123 };
       component.count.setValue = jasmine.createSpy('setValue');
       component.onCountValueChanged(valueChangedArgs);
-  
+
       expect(component.count.setValue).toHaveBeenCalledWith(undefined);
     });
-  
+
     it('should change countNumericRepresentation when count input value is changed', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const valueChangedArgs = { value: 123 };
-  
+
       component.onCountValueChanged(valueChangedArgs);
-  
+
       expect(component.countNumericRepresentation).toEqual(123);
     });
-  
+
     it('should emit the count changed value when changes were by the user', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
@@ -237,12 +237,12 @@ describe('LengthCountAssemblyComponent', () => {
         event: {}, // Set when value change is due to user event
       };
       const emitQuantitiesValuesSpy = spyOn(component, 'emitQuantitiesValues');
-  
+
       component.onCountValueChanged(valueChangedArgs);
       expect(emitQuantitiesValuesSpy).toHaveBeenCalled();
     });
-  
-    it('should NOT emit the count value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
+
+    it('should emit the count value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -252,9 +252,9 @@ describe('LengthCountAssemblyComponent', () => {
         event: null,
       };
       const emitQuantitiesValuesSpy = spyOn(component, 'emitQuantitiesValues');
-  
+
       component.onCountValueChanged(valueChangedArgs);
-      expect(emitQuantitiesValuesSpy).not.toHaveBeenCalled();
+      expect(emitQuantitiesValuesSpy).toHaveBeenCalled();
     });
   });
 
@@ -267,22 +267,22 @@ describe('LengthCountAssemblyComponent', () => {
       const valueChangedArgs = { value: null, previousValue: 123 };
       component.length.setValue = jasmine.createSpy('setValue');
       component.onLengthValueChanged(valueChangedArgs);
-  
+
       expect(component.length.setValue).toHaveBeenCalledWith(undefined);
     });
-  
+
     it('should change lengthNumericRepresentation when length input value is changed', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const valueChangedArgs = { value: 123 };
-  
+
       component.onLengthValueChanged(valueChangedArgs);
-  
+
       expect(component.lengthNumericRepresentation).toEqual(123);
     });
-  
+
     it('should emit the length changed value when changes were by the user', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
@@ -293,12 +293,12 @@ describe('LengthCountAssemblyComponent', () => {
         event: {}, // Set when value change is due to user event
       };
       const emitQuantitiesValuesSpy = spyOn(component, 'emitQuantitiesValues');
-  
+
       component.onLengthValueChanged(valueChangedArgs);
       expect(emitQuantitiesValuesSpy).toHaveBeenCalled();
     });
-  
-    it('should NOT emit the length value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
+
+    it('should emit the length value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -308,12 +308,12 @@ describe('LengthCountAssemblyComponent', () => {
         event: null,
       };
       const emitQuantitiesValuesSpy = spyOn(component, 'emitQuantitiesValues');
-  
+
       component.onLengthValueChanged(valueChangedArgs);
-      expect(emitQuantitiesValuesSpy).not.toHaveBeenCalled();
+      expect(emitQuantitiesValuesSpy).toHaveBeenCalled();
     });
   });
-  
+
   it('should return equalsZero error when control value is zero', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
