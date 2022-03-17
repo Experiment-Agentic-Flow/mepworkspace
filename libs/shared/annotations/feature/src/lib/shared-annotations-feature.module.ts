@@ -38,6 +38,7 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { ManualAlignToastComponent } from './components/manual-align-toast/manual-align-toast.component';
 import { AnnotationSplitToastComponent } from './components/annotation-split-toast/annotation-split-toast.component';
 import { AlignmentSuccessToastComponent } from './components/alignment-success-toast/alignment-success-toast.component';
+import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 @NgModule({
@@ -87,7 +88,8 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     MultiPageRunToastComponent,
     DebugToolsPanelComponent,
     ManualAlignToastComponent,
-    AnnotationSplitToastComponent
+    AnnotationSplitToastComponent,
+    LinkTakeoffToastComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

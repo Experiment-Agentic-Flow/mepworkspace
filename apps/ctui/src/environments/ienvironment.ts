@@ -24,6 +24,7 @@ export interface IEnvironment {
   readonly aptrinsicKey: string;
   readonly termsURI: string;
   readonly licenseFeatures: Array<Feature>;
+  readonly termsCommonTag: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -50,4 +51,5 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey = null;
   termsURI = null;
   licenseFeatures = null;
+  termsCommonTag = null;
 }
