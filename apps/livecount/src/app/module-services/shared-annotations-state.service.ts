@@ -47,6 +47,7 @@ export class SharedAnnotationStateService extends StateService {
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
+  isDrawingsLoaded$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -149,6 +150,7 @@ export class SharedAnnotationStateService extends StateService {
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
         map(scale => scale?.scaleType === ScaleType.NoScale));
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
+    this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   }
 
   public setScaleOnDrawing(scale, activeDrawing): void {

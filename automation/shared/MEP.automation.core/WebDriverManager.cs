@@ -45,6 +45,7 @@ namespace MEP.automation.core
       if (!WebDrivers.ContainsKey(featureDriverKey))
       {
         var webDriver = new ChromeDriver();
+        webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
         webDriver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(300);
         webDriver.Navigate().GoToUrl(env.BaseUrl);
         WebDrivers.TryAdd(featureDriverKey, webDriver);
