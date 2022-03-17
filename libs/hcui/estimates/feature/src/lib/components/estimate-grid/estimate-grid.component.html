@@ -19,6 +19,7 @@
 
     <ng-template #showNoItems>
         <mep-toolbar
+        *ngIf="isCreateJobsFeatureEnabled"
         id="estimatesActionToolBar"
         [toolbarItems]="toolbarItems"
         [toolbarHeight]="50"
