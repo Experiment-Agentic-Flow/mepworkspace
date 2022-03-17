@@ -615,4 +615,16 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result.isEstimateItemCreated).toBe(false);
     expect(result.isEstimateItemError).toBe(false);
   });
+
+  describe('updateSelectedAssemblyQuantities', () => {
+    it('should set the specified length and count quantities on the currently selected line item', () => {
+      const action = EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: 6, assemblyCount: 7 });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.assemblyCount).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem.assemblyLength).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem.assemblyCount).toEqual(7);
+      expect(updatedState.selectedEstimateLineItem.assemblyLength).toEqual(6);
+    });
+  });
 });

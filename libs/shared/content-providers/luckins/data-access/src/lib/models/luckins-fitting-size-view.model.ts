@@ -13,5 +13,6 @@ export interface LuckinsFittingSizeViewModel {
   decSizes: LuckinsFittingDataDecimalSizeViewModel[];
   harrisonPriceData?: number;
   priceUnit: string;
-  priceQuantity?: number
+  priceQuantity?: number;
+  laborQuantity?: number;
 }
