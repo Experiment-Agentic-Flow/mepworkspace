@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 
 namespace MEP.automation.project.Pages
 {
@@ -19,6 +20,7 @@ namespace MEP.automation.project.Pages
     {
       WaitHelper.WaitUntilElementIsVisible(By.Id("modalSubmit"));
       ActionsHelper.Click(YesDeleteButtonInModelDialog);
+      Thread.Sleep(12000);
     }
     public void ClickCancelButtonInPrompt()
     {

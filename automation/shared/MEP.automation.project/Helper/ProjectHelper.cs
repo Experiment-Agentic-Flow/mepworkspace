@@ -5,6 +5,7 @@ using MEP.automation.project.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
+using System.Threading;
 
 namespace MEP.automation.project.Helper
 {
@@ -65,7 +66,6 @@ namespace MEP.automation.project.Helper
       projectsPage.ClickOnProjectName(ProjectName);
       projectsPage.ClickDeleteIcon();
       deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
-      WaitHelper.WaitUntilElementToBeClickable(projectsPage.CreateProjectButton);
     }
     public void CancelDeleteProject(string ProjectName)
     {
