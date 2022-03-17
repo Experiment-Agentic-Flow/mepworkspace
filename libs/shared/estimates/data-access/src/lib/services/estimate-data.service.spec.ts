@@ -1,11 +1,12 @@
-import { Currency } from '@hcworkspace/utils-common';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { EstimateDataService } from './estimate-data.service';
-import { EstimatesConfig } from '../config/estimates.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed, inject } from '@angular/core/testing';
+import { inject, TestBed } from '@angular/core/testing';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DRAFT, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
+import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Currency } from '@hcworkspace/utils-common';
 import { Estimate } from 'libs/shared/estimates/model/src/lib/models/estimate';
-import { DRAFT } from '@hcworkspace/shared/estimates/model';
+import { EstimatesConfig } from '../config/estimates.config';
+import { EstimateDataService } from './estimate-data.service';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
@@ -107,6 +108,53 @@ describe('EstimateDataService', () => {
     });
   });
 
+  describe('getEstimateOfAnyCustomer', () => {
+    it('should still call getOfAnyCustomer if no license features are specified', (done) => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.licenseFeatures = undefined;
+
+      const httpTestController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(EstimateDataService);
+      subject.getEstimateOfAnyCustomer('test-estimate-id').subscribe((e) => {
+        expect(e).toEqual({ id: 'test-estimate-id', customerId: 'test-customer-id' } as EstimateWithCustomerId);
+        done();
+      });
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/estimate/getOfAnyCustomer/test-estimate-id',
+        method: 'POST',
+      });
+      expect(req.request.body).toEqual({ licenseTypeByCoreFeatures: {} });
+      req.flush({ id: 'test-estimate-id', customerId: 'test-customer-id' } as EstimateWithCustomerId);
+    });
+
+    it('should call getOfAnyCustomer endpoint with specified license features are specified', (done) => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.licenseFeatures = [
+        { coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
+        { coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
+      ];
+
+      const httpTestController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(EstimateDataService);
+      subject.getEstimateOfAnyCustomer('test-estimate-id').subscribe((e) => {
+        expect(e).toEqual({ id: 'test-estimate-id', customerId: 'test-customer-id' } as EstimateWithCustomerId);
+        done();
+      });
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/estimate/getOfAnyCustomer/test-estimate-id',
+        method: 'POST',
+      });
+      expect(req.request.body).toEqual({
+        licenseTypeByCoreFeatures: { 'FEA-MEP-CORE': 'EmsNamed', 'FEA-LC-CORE-POOL': 'EmsPooled' },
+      });
+      req.flush({ id: 'test-estimate-id', customerId: 'test-customer-id' } as EstimateWithCustomerId);
+    });
+  });
+
   describe('createEstimate', () => {
     it('should create estimate and make a httpClient POST request with correct URL', () => {
       config.estimateDataURI = 'http://service/estimatedata/estimate';
@@ -126,24 +174,6 @@ describe('EstimateDataService', () => {
       expect(emissions[0]).toEqual({ id: 'estimate-id' });
       expect(req.request.method).toEqual('POST');
       expect(req.request.url).toEqual(config.estimateDataURI, null);
-    });
-
-    it('should make a httpClient POST request with "No-Toast-On-Error" in headers', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
-      const subject = TestBed.inject(EstimateDataService);
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const emissions = [];
-      subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/estimate',
-        method: 'POST',
-      });
-
-      httpTestController.verify();
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should make a httpClient POST request with "X-Application" in headers', () => {
