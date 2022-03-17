@@ -37,8 +37,7 @@ import {
   resetDrawingCompareMatrix,
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsError,
-  cloneAndUnlinkAnnotationsSuccess,
-  automaticallyAlignDrawingsError
+  cloneAndUnlinkAnnotationsSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -418,13 +417,6 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         currentDrawingCompareMatrix: matrix
-      };
-      break;
-    }
-    case automaticallyAlignDrawingsError.type:{
-      state = {
-        ...state,
-        currentDrawingCompareMatrix: null
       };
       break;
     }
