@@ -118,6 +118,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .subscribe((lineItem) => {
         this.componentReady.emit({
           estimateLineItem: lineItem,
+          api: {
+            commit: null,
+            cancel: null,
+            clearItemQuantity: this.clearAssemblyQuantities.bind(this),
+          }
         });
       });
 
@@ -241,6 +246,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       laborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
+  }
+
+  private clearAssemblyQuantities() {
+    this.lengthCountAssembly?.resetForm();
   }
 
   private isCountControlInvalid() {

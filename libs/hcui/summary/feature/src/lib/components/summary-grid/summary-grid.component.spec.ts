@@ -10,6 +10,7 @@ import {
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
+  ProcurementService,
   QuoteCreateRequestModel,
   SummaryDataAccessConfig,
   SummaryFacade,
@@ -122,6 +123,7 @@ describe('SummaryGridComponent', () => {
       const toastServiceStub = MockService(ToastService);
 
       const dialogServiceStub = <any>{ open() {} };
+      const procurementServiceStub = { publishItemsForContentProcurement() {} };
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -146,6 +148,7 @@ describe('SummaryGridComponent', () => {
           { provide: ToastService, useFactory: () => toastServiceStub },
           { provide: NotificationService, useFactory: () => notificationServiceStub },
           { provide: DialogService, useFactory: () => dialogServiceStub },
+          { provide: ProcurementService, useFactory: () => procurementServiceStub },
         ],
       })
         .overrideComponent(SummaryGridComponent, {
@@ -1357,6 +1360,7 @@ describe('SummaryGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
+      stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
       stateService.isTrialCustomer$ = isTrialCustomerSubject.asObservable();
       fixture = TestBed.createComponent(SummaryGridComponent);
@@ -1414,6 +1418,26 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(true);
     });
 
+    it('should disable get prices button if all the selected items are custom items in the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+      });
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should enable get prices button if atleast one non custom item selected in the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1 }, { id: 1, catalog: 'Custom' }],
+      });
+
+      expect(emit).toEqual(false);
+    });
+
     it('should show disabled tooltip text of get prices button if no row selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
@@ -1421,6 +1445,28 @@ describe('SummaryGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
+    });
+
+    it('should show disabled tooltip text of get prices button if only custom items are selected from the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+      });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
+    });
+
+    it('should show enabled tooltip text of get prices button if there is atleast one non custom item row selected in the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1 }, { id: 2, catalog: 'Custom' }],
+      });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
     });
 
     it('should show enabled tooltip text of get prices button if there is a row selected in the grid', () => {
@@ -1505,10 +1551,6 @@ describe('SummaryGridComponent', () => {
             item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
             expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
           },
-          {
-            item: { catalogNumber: 'custom-001', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
-            expected: { identifier: 'custom-001', source: IdentifierSource.CATALOGNUMBER },
-          },
         ].forEach((testCase) => {
           it(`should map the correct identifier and source properties based on the catalog item originated'${testCase.item.catalog}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
@@ -1529,6 +1571,39 @@ describe('SummaryGridComponent', () => {
 
             expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
           });
+        });
+
+        it(`custom items should be omitted from publishing for distributor pricing`, () => {
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'publishItemsForDistributorPricing');
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { itemId: 'item-id1', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+              { itemId: 'item-id2', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+            jasmine.anything(),
+            jasmine.anything(),
+            [
+              jasmine.objectContaining({
+                identifier: 'item-id1',
+              }),
+            ]
+          );
+          expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalledWith(
+            jasmine.anything(),
+            jasmine.anything(),
+            [
+              jasmine.objectContaining({
+                identifier: 'item-id2',
+              }),
+            ]
+          );
         });
 
         it(`should default the the identifier and source for items that originate from an unmapped catalog`, () => {
