@@ -14,16 +14,19 @@
   color: $col_white;
   font-size: 16px;
   display: flex;
+  align-items: center;
+  justify-items: center;
 }
 .settings-body {
   background-color: $col_white;
   padding: 25px;
 }
 
-#goBack{
+#goBack {
   margin-left: 30px;
   font-size: 13px;
   cursor: pointer;
+  margin-top: 2px;
 .ticons-chevron_left {
    vertical-align: bottom;
    font-size: 20px;
