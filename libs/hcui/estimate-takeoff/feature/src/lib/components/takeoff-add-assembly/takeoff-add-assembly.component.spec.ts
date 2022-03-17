@@ -460,7 +460,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onLengthEdited(3);
 
       expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
-      expect(component.countQuantity).toEqual(3);
+      expect(component.lengthQuantity).toEqual(3);
     });
 
     it('commit button should be disabled if form is invalid', () => {
