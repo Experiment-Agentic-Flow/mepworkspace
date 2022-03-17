@@ -54,7 +54,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
       this.getMatrixAsString(this.drawingCompareConfig.originalDrawing.transformMatrix),
-      (-this.getRotation(this.drawingCompareConfig.originalDrawing)).toString()     
+      (-this.drawingCompareConfig.originalDrawing.rotation).toString()     
     );
 
     this.annotationsFacade.drawingCompareMatrix$.pipe(
@@ -67,17 +67,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     });
   }
 
-  private getRotation(drawing){
-    const rotation = drawing.rotation % 360;
-    if (rotation === 270 ){
-      return -90;
-    }
-    else if(rotation === -270){
-      return 90;
-    }
-    return rotation;
-  }
-
+ 
   getMatrixAsString(transformMatrix: TransformMatrix){
     
     if (!transformMatrix){
