@@ -1,7 +1,6 @@
-import { ItemMeasureType } from './../../../../../../../data-models/estimate-models/src/lib/models/content/item-measure-type.enum';
 import { AssemblyLengthCountDetailsComponent } from './assembly-length-count-details.component';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
-import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

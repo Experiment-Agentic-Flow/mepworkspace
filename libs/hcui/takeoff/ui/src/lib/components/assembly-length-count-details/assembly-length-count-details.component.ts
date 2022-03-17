@@ -19,8 +19,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
-  @Input() countQuantity: number = 0;
-  @Input() lengthQuantity: number = 0;
+  @Input() countQuantity = 0;
+  @Input() lengthQuantity = 0;
   @Input() deselectRow: Observable<boolean>;
   @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
   @Output() addItemClicked = new EventEmitter<void>();
