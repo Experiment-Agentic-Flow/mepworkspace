@@ -24,7 +24,9 @@
   "linkTakeoff": {
     "cancel": "[Cancel]",
     "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
-    "linkToEstimating": "[Link to Estimating]"
+    "linkToEstimating": "[Link to Estimating]",
+    "linkExistingTakeoffAnnotationToast": "[Place new annotations or click Link Existing Annotations to link an existing annotation to your item.]",
+    "linkToEstimatingToast": "[Select an existing takeoff annotation, then click Link to Estimating.]"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
@@ -122,7 +124,8 @@
     "firstManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
     "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
     "next": "Weiter",
-    "old": "ALT"
+    "old": "ALT",
+    "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

@@ -9,8 +9,6 @@
   },
   "priceResultsPage": {
     "priceResults": "Pricing Results",
-    "priceReceivingHeader": "Running Pricing",
-    "priceReceivingMessage": "Getting supplier pricing may take a few minutes",
     "applySelections": "Apply Selections",
     "applySelectionsTooltip": "Apply Selections",
     "applySelectionsDisabledTooltip": "To apply selections, select prices first",
@@ -27,5 +25,11 @@
     "acceptedPrice": "Accepted Price",
     "budget": "Budget",
     "lowestPrice": "Lowest Price"
+  },
+  "pricingStatus": {
+    "priceReceivingHeader": "Running Pricing",
+    "priceReceivingMessage": "Getting supplier pricing may take a few minutes",
+    "updatingPricingHeader": "Updating Pricing",
+    "updatingPricingMessage": "Updating item supplier and price from your selection"
   }
 }

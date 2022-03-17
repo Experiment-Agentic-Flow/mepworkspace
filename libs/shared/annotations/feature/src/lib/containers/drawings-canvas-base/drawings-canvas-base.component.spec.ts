@@ -50,6 +50,7 @@ import { AnnotationSplitToastComponent } from '../../components/annotation-split
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -289,6 +290,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.activeTool$ = new BehaviorSubject("");
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+    activeCanvasService.nextTakeoff$ = EMPTY;
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -341,7 +343,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(MultiPageRunToastComponent),
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(HoverPanelComponent),
-        MockComponent(AnnotationSplitToastComponent)
+        MockComponent(AnnotationSplitToastComponent),
+        MockComponent(LinkTakeoffToastComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -541,7 +544,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
-
     describe('activeCanvasService.activeTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
         const canvasService = TestBed.inject(ActiveCanvasService);
@@ -584,10 +586,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should show the AutoCount toaster if the active tool is AutoCount for secondary search', () => {
         component.isAutoCountToasterShown = false;
 
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+        const activeCanvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
-        canvasService.activeTool$.next(TOOLS.autoCount);
+        activeCanvasService.activeTool$.next(TOOLS.autoCount);
 
         expect(component.isAutoCountToasterShown).toBeTruthy();
         expect(component.autoCountToastContent).toEqual('en.autoCount.toast.toastContentDefineSecondarySearchArea');
@@ -4470,6 +4472,51 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.hasVisibleAnnotations).toEqual(false);
       });
+    });
+  });
+
+  describe('next Takeoff', () => {
+    it('should display linkExistingTakeoff toaster', () => {
+      expect(component.isLinkTakeoffToastShown).toEqual(false);
+
+      activeCanvasService.nextTakeoff$ = of({
+        takeoffId: 'takeoffId',
+        isLinkToEstimatingStep: false,
+        toolName: 'toolName',
+      });
+
+      component.startSubscriptions();
+
+      expect(component.isLinkTakeoffToastShown).toBeTruthy();
+      expect(component.linkTakeoffToastContent).toEqual(
+        'en.sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast'
+      );
+    });
+
+    it('should display linkToEstimating toaster', () => {
+      expect(component.isLinkTakeoffToastShown).toEqual(false);
+
+      activeCanvasService.nextTakeoff$ = of({
+        takeoffId: 'takeoffId',
+        isLinkToEstimatingStep: true,
+        toolName: 'toolName',
+      });
+
+      component.startSubscriptions();
+
+      expect(component.isLinkTakeoffToastShown).toBeTruthy();
+      expect(component.linkTakeoffToastContent).toEqual('en.sharedAnnotations.linkTakeoff.linkToEstimatingToast');
+    });
+
+    it('should hide linkTakeoff toaster when next takeoff model is undefined', () => {
+      component.isLinkTakeoffToastShown = true;
+
+      activeCanvasService.nextTakeoff$ = of(null);
+
+      component.startSubscriptions();
+
+      expect(component.isLinkTakeoffToastShown).toBeFalsy();
+      expect(component.linkTakeoffToastContent).toEqual(undefined);
     });
   });
 });

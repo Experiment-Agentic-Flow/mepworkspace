@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EstimateLineItem, CANVAS_CALLBACK, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, CANVAS_CALLBACK, ItemMeasureType, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
@@ -16,6 +16,7 @@ import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimat
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -24,18 +25,22 @@ describe('GraphicalTakeoffComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const navigationFacadeStub = MockService(NavigationFacade);
-
+      const toastServiceStub = MockService(ToastService);
+      
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
         isAnnotationGroupUpdated$: EMPTY,
         currentLineItemQuantity$: EMPTY,
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
+        featureLengthCountAssemblies$: EMPTY,
+        currentAnnotationQuantities$: EMPTY,
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
         createAnnotationGroup: () => {},
         resetCurrentTakeoff: () => {},
         updateSelectedLineItemQuantity: () => {},
+        updateSelectedAssemblyQuantities: () => {},
       });
 
       const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -61,6 +66,7 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
           { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+          { provide: ToastService, useFactory: () => toastServiceStub }
         ],
       }).compileComponents();
     })
@@ -659,12 +665,16 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('Canvas quantity change', () => {
       let canvasQuantityChangeSubject: BehaviorSubject<number>;
+      let canvasAssemblyQuantitiesChangeSubject: BehaviorSubject<any>;
       let takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs;
 
       beforeEach(() => {
         canvasQuantityChangeSubject = new BehaviorSubject(undefined);
+        canvasAssemblyQuantitiesChangeSubject = new BehaviorSubject(undefined);
+
         const stateService = TestBed.inject(StateService);
         stateService.currentLineItemQuantity$ = canvasQuantityChangeSubject.asObservable();
+        stateService.currentAnnotationQuantities$ = canvasAssemblyQuantitiesChangeSubject.asObservable();
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -698,6 +708,70 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(true);
       }));
 
+      [
+        {
+          assemblyType: AssemblyType.Count,
+          countedLength: 6,
+          countedCount: 7,
+          expected: {
+            countedLength: 6,
+            countedCount: 7,
+          }
+        },
+        {
+          assemblyType: AssemblyType.Count,
+          countedLength: 0,
+          countedCount: 7,
+          expected: {
+            countedLength: undefined,
+            countedCount: 7,
+          }
+        },
+        {
+          assemblyType: AssemblyType.Count,
+          countedLength: 6,
+          countedCount: 0,
+          expected: {
+            countedLength: 6,
+            countedCount: undefined,
+          }
+        },
+        {
+          assemblyType: AssemblyType.Length,
+          countedLength: 6,
+          countedCount: 7,
+          expected: {
+            countedLength: 6,
+            countedCount: undefined,
+          }
+        }
+      ].forEach((testcase) => {
+        it('should update assembly canvas quantity on selected line item and make count and length quantities fields readonly', fakeAsync(() => {
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'updateSelectedAssemblyQuantities');
+          takeoffAddItemComponentReadyEventArgs = {
+            estimateLineItem: <EstimateLineItem>{ id: '1', assemblyType: testcase.assemblyType },
+            api: {
+              commit: () => {},
+              cancel: () => {},
+              clearItemQuantity: () => {},
+            },
+          };
+          component.featureLengthCountAssemblies = true;
+          const takeoffBottomPanelComponent = fixture.debugElement
+            .query(By.directive(TakeoffBottomPanelComponent))
+            .injector.get(TakeoffBottomPanelComponent);
+          takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+          tick(0);
+
+          canvasAssemblyQuantitiesChangeSubject.next(testcase);
+
+          expect(stateService.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(
+            testcase.countedLength,
+            testcase.countedCount
+          );
+        }));
+      });
 
       it('should update canvas quantity on selected line item using component edit quantity and make quantity field readonly', fakeAsync(() => {
         spyOn(component, 'setQuantityFieldAsReadOnly');
@@ -868,17 +942,44 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onDeactivateDrawingCompareMode()', () => {
-    it('should deactivate drawing compare mode, reset the drawings to use, and show the nav sidebar', () => {
+    it('should always set drawing compare mode to false, reset the drawings to use, and show the nav sidebar', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
       spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
-      component.onDeactivateDrawingCompareMode();
+      component.onDeactivateDrawingCompareMode(null);
 
       expect(component.isDrawingCompareMode).toBe(false);
       expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+    });
+
+    it('should show a success message and hide the bottom panel if drawing compare is complete', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isBottomPanelOpen = true;
+
+      component.onDeactivateDrawingCompareMode('woohoo!');
+
+      expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
+      expect(component.isBottomPanelOpen).toBe(false);
+    });
+
+    it('should not show a success message or hide the bottom panel if drawing compare is not complete (canceled)', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isBottomPanelOpen = true;
+
+      component.onDeactivateDrawingCompareMode(null);
+
+      expect(toastService.success).not.toHaveBeenCalled();
+      expect(component.isBottomPanelOpen).toBe(true);
     });
   });
 
@@ -932,5 +1033,16 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
     });
+  });
+
+  it('should set featureLengthCountAssemblies from StateService', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureLengthCountAssemblies$ = of(false);
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.featureLengthCountAssemblies).toEqual(false);
   });
 });
