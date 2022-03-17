@@ -58,7 +58,7 @@ describe('TermsOfServiceEffects', () => {
         minorVersion: 0,
         productSku: 'sku'
       };
-      actions$ = hot('a', { a: TermsActions.getTermsOfService('sku') });
+      actions$ = hot('a', { a: TermsActions.getTermsOfService('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'getTermsOfService').and.returnValue(of(terms));
@@ -69,7 +69,7 @@ describe('TermsOfServiceEffects', () => {
     });
 
     it('should emit termsError when an error occurs', () => {
-      actions$ = hot('a', { a: TermsActions.getTermsOfService('sku') });
+      actions$ = hot('a', { a: TermsActions.getTermsOfService('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'getTermsOfService').and.returnValue(cold('#', {}, 'error!'));
@@ -141,7 +141,7 @@ describe('TermsOfServiceEffects', () => {
 
   describe('acceptanceTermsStatus$', () => {
     it('should return userHasAcceptedTerms action when the latest terms are already accepted', () => {
-      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') });
+      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(of(true));
@@ -152,7 +152,7 @@ describe('TermsOfServiceEffects', () => {
     });
 
     it('should return userNeedsToAcceptTerms action when the latest terms are not accepted', () => {
-      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') });
+      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(of(false));
@@ -163,7 +163,7 @@ describe('TermsOfServiceEffects', () => {
     });
 
     it('should emit termsError when an error occurs', () => {
-      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus(<any>{}) });
+      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus(<any>{}, true) });
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(cold('#', {}, 'error!'));
