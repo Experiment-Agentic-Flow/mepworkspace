@@ -1055,7 +1055,6 @@ describe('CanvasManager', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
-
       spyOn(Calculate, "imageIsLandscape").and.returnValue(false);
 
       const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
