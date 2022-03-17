@@ -11,7 +11,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.company", ".
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.project", "..\..\shared\MEP.automation.project\MEP.automation.project.csproj", "{072F39F8-1589-4F81-B3F4-0916DABCFAD5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MEP.automation.core", "..\..\shared\MEP.automation.core\MEP.automation.core.csproj", "{AFBD401D-FF76-4D8F-95EB-B3876D930D5E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.core", "..\..\shared\MEP.automation.core\MEP.automation.core.csproj", "{AFBD401D-FF76-4D8F-95EB-B3876D930D5E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

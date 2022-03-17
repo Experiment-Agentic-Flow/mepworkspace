@@ -1,0 +1,21 @@
+{
+  "bidDateTime": "12/12/2022",
+  "status": {
+    "won": "Won",
+    "lost": "Lost",
+    "draft": "Draft",
+    "submitted": "Submitted"
+  },
+  "contentLanguage": {
+    "french": "French (Switzerland)",
+    "german": "German (Switzerland)"
+  },
+  "laborUnits": {
+    "TrimbleLabor": "Trimble Labor",
+    "McaaLabor": "MCAA Labor"
+  },
+  "measurementUnits": {
+    "ImperialUnit": "Imperial (feet, inches)",
+    "MetricUnit": "Metric (centimeters, meters)"
+  }
+}
