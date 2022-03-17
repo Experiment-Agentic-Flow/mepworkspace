@@ -50,7 +50,7 @@ describe('LoginEffects', () => {
   const customerFacadeStub = <any>{
     sku$: EMPTY,
     get customer$() {
-      return of({id:'test', licenseType: 1});
+      return of({id:'test', licenseType: 1, sku: 'sku22'});
     },
   };
 
@@ -288,6 +288,14 @@ describe('LoginEffects', () => {
 
       expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(hot('-'));
     });
+  });
+
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
+    actions$ = hot('a', { a: CustomerSelected(<any>{}) });
+
+    expect(effects.customerSelected$).toBeObservable(
+      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
+    );
   });
 
   function expectNavigatedTo(path: string) {
