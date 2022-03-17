@@ -6,7 +6,7 @@ export const termsError = createAction('[TermsOfService] Terms Error', (payload:
   payload
 }));
 
-export const getTermsOfService = createAction('[TermsOfService] Get Terms Of Service', (sku: string) => ({ sku }));
+export const getTermsOfService = createAction('[TermsOfService] Get Terms Of Service', (sku: string, getByTag: boolean) => ({ sku, getByTag }));
 
 export const loadTermsSuccess = createAction('[TermsOfService] Load Terms Success', (payload: Terms) => ({ payload }));
 
@@ -14,7 +14,7 @@ export const acceptTermsOfService = createAction('[TermsOfService] Accept Terms 
   payload
 }));
 export const acceptedTermsSuccess = createAction('[TermsOfService] Accepted Terms Success');
-export const getAcceptanceTermsStatus = createAction('[TermsOfService] Get Acceptance Terms Status', (sku: string) => ({ sku }));
+export const getAcceptanceTermsStatus = createAction('[TermsOfService] Get Acceptance Terms Status', (sku: string, getByTag: boolean) => ({ sku, getByTag }));
 export const userNeedsToAcceptTerms = createAction('[TermsOfService] User Needs To Accept Terms');
 export const userHasAcceptedTerms = createAction('[TermsOfService] User Has Accepted Terms');
 

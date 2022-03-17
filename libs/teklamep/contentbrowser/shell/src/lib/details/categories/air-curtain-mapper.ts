@@ -39,10 +39,10 @@ export class AirCurtainMapper extends DefaultMapper {
       DetailProperties.diameter,
       DetailProperties.maximumCoolingPower,
       DetailProperties.maximumHeatingPower,
+      DetailProperties.hydronicResistance,
       DetailProperties.maximumSoundLevel,
       DetailProperties.maximumAirVolume,
       DetailProperties.maximumMountingHeight,
-      DetailProperties.electricalPowerConsumption
     ];
     return detailsMap;
   }
