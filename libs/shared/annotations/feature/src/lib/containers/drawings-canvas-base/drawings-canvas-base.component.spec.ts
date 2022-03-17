@@ -51,6 +51,7 @@ import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
+import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -222,6 +223,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           },
           order: 200,
         },
+        imagePath: 'mock-image-path',
       }),
       editDrawingScale() { },
       selectDrawing() { },
@@ -344,7 +346,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(HoverPanelComponent),
         MockComponent(AnnotationSplitToastComponent),
-        MockComponent(LinkTakeoffToastComponent)
+        MockComponent(LinkTakeoffToastComponent),
+        MockComponent(MepInfographicComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -1051,7 +1054,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should open the popup and set the list of drawings for drawing compare after fetching drawings with annotations', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
         drawingsFacade.allDrawings$ = <any>of([
-          { id: 'a1', isDigitalDrawing: true }, 
+          { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
         ]);
@@ -1083,7 +1086,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should NOT open the popup nor set the list of drawings for drawing compare if fetching drawings with annotations fails', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         drawingsFacade.allDrawings$ = <any>of([
-          { id: 'a1', isDigitalDrawing: true }, 
+          { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
         ]);
@@ -3248,7 +3251,7 @@ describe('DrawingsCanvasBaseComponent', () => {
               showUnlinked: othersChecked,
               showLinked: othersChecked
             };
-            spyOnProperty(component, 'hasVisibleAnnotations','get').and.returnValue(hasVisibleAnnotations); 
+            spyOnProperty(component, 'hasVisibleAnnotations','get').and.returnValue(hasVisibleAnnotations);
 
             const result = component.checkFiltersInUse();
 
@@ -3368,7 +3371,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
           { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
           { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
-          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },          
+          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
           { id: '5', annotations: [{ hidden: false }] },
           { id: '6', annotations: [{ hidden: true }] },
           { id: '7', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: true }] },
@@ -4022,7 +4025,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isSplitToastShown = true;
 
       component.onSplitModeCancelled();
-      
+
       expect(component.isSplitToastShown).toBe(false);
       expect(canvasManager.cancelSplit).toHaveBeenCalled();
     });
@@ -4093,7 +4096,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
         annotations: []
       });
-      
+
       const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
       component.quantityEventData = fakeEvent.data;
       component.annotationGroups = [];
