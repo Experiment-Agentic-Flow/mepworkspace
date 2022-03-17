@@ -5,6 +5,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { mockBomItemData } from './bom-grid-data.mock';
 import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
 import { BomGridConfig } from './configuration/bom-grid.config';
 
@@ -37,5 +38,6 @@ export class BomGridComponent implements OnInit {
       showCheckBoxesMode: 'always',
       allowSelectAll: true,
     });
+    this.gridOptions.dataSource = mockBomItemData;
   }
 }

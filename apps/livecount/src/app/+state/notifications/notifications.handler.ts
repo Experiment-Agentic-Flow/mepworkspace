@@ -88,6 +88,14 @@ export class NotificationsHandler {
         this.setAnnotationsVisibility(drawingWithTakeOffIds, false);
         break;
       }
+      case NOTIFICATION_COMMANDS.unlinkTakeoff: {
+        const takeoffId = message.actionParams.takeoffId,
+          groupId = message.actionParams.measurementId;
+
+        this.canvasManager.cancelRun(!Boolean(this.activeCanvasService.nextTakeoff?.takeoffId));
+        this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
