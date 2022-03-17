@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { AnnotationGroup, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -224,4 +224,24 @@ describe('AnnotationsService', () => {
     });
   });
 
+  describe('unlinkTakeoffs', () => {
+    it('should call the annotations service with takeoffId and groupId', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [{ takeoffId: 'takeoffId', groupId: 'groupId' }];
+
+      const expected = { unlinkTakeoffs: [...unlinkTakeoffIds] };
+
+      subject.unlinkTakeoffs(unlinkTakeoffIds).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/unlink-takeoffs');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(expected);
+    });
+  });
 });

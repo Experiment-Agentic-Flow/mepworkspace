@@ -1,11 +1,5 @@
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCommand,
-  COMMAND,
-  Scale,
-  TOOL_CATEGORY,
-  TOOL_TYPE
-} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND, Scale, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
@@ -17,7 +11,13 @@ import { AnnotationsEffects } from './annotations.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, CrudOperation, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  CrudOperation,
+  TakeOffIdsByDrawingId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -25,28 +25,23 @@ import { StateService } from '../application-services/state.service';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
 
-  let annotationsService: AnnotationsService = <any>{
-    saveAnnotationGroup(group) { },
-    loadAnnotationsForDrawing(drawingId) { },
-    deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) { },
-    saveNonTakeoffAnnotationGroup() { },
-    deleteAnnotationGroupById() { },
-    updateAnnotationsOnScaleChange() { },
-    getDrawingsWithAnnotations(estimateId) { },
-    saveAnnotationGroups(annotationGroups) { },
-    getMultiPageRunProperties(estimateid, multiPageId) {},
-    setAnnotationsVisibilityByTakeoffId(payload){},
-    cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) {},
-  };
+  let annotationsService: AnnotationsService;
 
   const drawingCompareService: DrawingCompareService = <any>{
-    manuallyAlignDrawings(points: Array<{key: string,value: number}>) {},
-    automaticallyAlignDrawings(image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null) {}
-  }
+    manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {},
+    automaticallyAlignDrawings(
+      image1Url: string,
+      image2Url: string,
+      features: number,
+      percent: number,
+      baseMatrix: string = null
+    ) {},
+  };
 
   const annotationsFacade = {
     currentAnnotation$: of(<AnnotationGroup>{}),
@@ -54,7 +49,7 @@ describe('AnnotationEffects', () => {
   };
 
   const logsFacade: LogsFacade = <any>{
-    saveLog() { },
+    saveLog() {},
   };
 
   const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand', 'buildSimpleCommand']);
@@ -67,7 +62,7 @@ describe('AnnotationEffects', () => {
     category: TOOL_CATEGORY.singleUseCommand,
     name: 'name',
     cssIcon: 'icon',
-    enabled: true
+    enabled: true,
   };
   const mockStyle = {
     lineColor: '',
@@ -80,7 +75,7 @@ describe('AnnotationEffects', () => {
     highlighterWidth: '',
     pointText: '',
     id: '',
-  }
+  };
   const mockStartRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
     type: TOOL_TYPE.simple,
@@ -90,8 +85,8 @@ describe('AnnotationEffects', () => {
     name: 'name',
     cssIcon: 'icon',
     enabled: true,
-    tool: { style: mockStyle }
-  }
+    tool: { style: mockStyle },
+  };
 
   const mockEndRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
@@ -101,13 +96,13 @@ describe('AnnotationEffects', () => {
     category: TOOL_CATEGORY.singleUseCommand,
     name: 'name',
     cssIcon: 'icon',
-    enabled: true
+    enabled: true,
   };
 
   const drawingFacadeStub = {
     isDrawingSwapComplete$: of(),
     isDrawingSwapError$: of(),
-  }
+  };
 
   const stylesFacadeStub = {
     styles$: of(),
@@ -122,13 +117,15 @@ describe('AnnotationEffects', () => {
       highlighterWidth: '3',
       pointText: '',
       id: '123',
-    })
-  }
+    }),
+  };
   beforeEach(() => {
     const stateServiceStub = {
       userId$: of(''),
-      userName$: of('')
+      userName$: of(''),
     };
+
+    annotationsService = MockService(AnnotationsService);
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
@@ -146,7 +143,6 @@ describe('AnnotationEffects', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
-
   });
 
   it('should be created', () => {
@@ -156,26 +152,29 @@ describe('AnnotationEffects', () => {
 
   describe('loadAnnotationsForDrawing$', () => {
     it('should call loadAnnotationsForDrawing and dispatch loadDrawingAnnotationsSuccess() action when service result is valid', () => {
-      const annotationGroup: AnnotationGroup[] = [{
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'line-item-id',
-        measureType: 'count',
-        annotations: [<any>{
+      const annotationGroup: AnnotationGroup[] = [
+        {
           id: 'id',
-          linePattern: 'pattern',
-          stroke: '',
-          type: "triangle",
-          version: 1,
-          left: 240.67,
-          top: 115.68,
-          width: 20,
-          height: 20,
-          fill: "#A51D25"
-        }
-        ]
-      }];
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'line-item-id',
+          measureType: 'count',
+          annotations: [
+            <any>{
+              id: 'id',
+              linePattern: 'pattern',
+              stroke: '',
+              type: 'triangle',
+              version: 1,
+              left: 240.67,
+              top: 115.68,
+              width: 20,
+              height: 20,
+              fill: '#A51D25',
+            },
+          ],
+        },
+      ];
 
       actions$ = hot('a', { a: AnnotationsActions.loadDrawingAnnotations('drawingId') });
 
@@ -185,40 +184,49 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.loadAnnotationsForDrawing$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotationsSuccess(annotationGroup) }));
+      expect(annotationsEffects.loadAnnotationsForDrawing$).toBeObservable(
+        hot('a', { a: AnnotationsActions.loadDrawingAnnotationsSuccess(annotationGroup) })
+      );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call loadAnnotationsForDrawing() method and dispatch loadDrawingAnnotationsError when the service errors', () => {
-      const annotationGroup: AnnotationGroup[] = <any>[{
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'line-item-id',
-        measureType: 'count',
-        annotations: [{
+      const annotationGroup: AnnotationGroup[] = <any>[
+        {
           id: 'id',
-          linePattern: 'pattern',
-          stroke: '',
-          type: "triangle",
-          version: '1',
-          left: '240.67',
-          top: '115.68',
-          width: 20,
-          height: 20,
-          fill: "#A51D25"
-        }
-        ]
-      }];
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'line-item-id',
+          measureType: 'count',
+          annotations: [
+            {
+              id: 'id',
+              linePattern: 'pattern',
+              stroke: '',
+              type: 'triangle',
+              version: '1',
+              left: '240.67',
+              top: '115.68',
+              width: 20,
+              height: 20,
+              fill: '#A51D25',
+            },
+          ],
+        },
+      ];
 
       actions$ = hot('a', { a: AnnotationsActions.loadDrawingAnnotations('drawingId') });
       annotationsService = TestBed.inject(AnnotationsService);
 
-      const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(throwError("Load annotations error"));
+      const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(
+        throwError('Load annotations error')
+      );
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.loadAnnotationsForDrawing$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotationsError() }));
+      expect(annotationsEffects.loadAnnotationsForDrawing$).toBeObservable(
+        hot('a', { a: AnnotationsActions.loadDrawingAnnotationsError() })
+      );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -226,14 +234,17 @@ describe('AnnotationEffects', () => {
 
   describe('deleteAnnotationGroupByEstimateLineItemId$', () => {
     it('should call deleteAnnotationGroupByEstimateLineItemId and dispatch deleteAnnotationGroupByEstimateLineItemIdSuccess() action when service result is valid', () => {
-
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId') });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(of(true));
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(
+        of(true)
+      );
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('lineItemId') }));
+      expect(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('lineItemId') })
+      );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -241,17 +252,20 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId') });
       annotationsService = TestBed.inject(AnnotationsService);
 
-      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(throwError("Delete annotations error"));
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId').and.returnValue(
+        throwError('Delete annotations error')
+      );
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() }));
+      expect(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() })
+      );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('saveAnnotationGroups$', () => {
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action and success toast when service result is valid and is actionType is Split', () => {
-
       const annotationGroupSaveObjects = [
         {
           annotationGroup: {
@@ -260,10 +274,10 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }]
+            annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.split
+          actionType: ActionType.split,
         },
         {
           annotationGroup: {
@@ -272,20 +286,25 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }]
+            annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.split
-        }
-      ]
+          actionType: ActionType.split,
+        },
+      ];
 
-
-      const expected =
-        [
-          { annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.split },
-          { annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.split },
-        ]
-
+      const expected = [
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -295,13 +314,14 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action and success toast when service result is valid and is actionType is merge', () => {
-
       const annotationGroupSaveObjects = [
         {
           annotationGroup: {
@@ -310,10 +330,10 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }]
+            annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.merge
+          actionType: ActionType.merge,
         },
         {
           annotationGroup: {
@@ -322,20 +342,25 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }]
+            annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.merge
-        }
-      ]
+          actionType: ActionType.merge,
+        },
+      ];
 
-
-      const expected =
-        [
-          { annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.merge },
-          { annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.merge },
-        ]
-
+      const expected = [
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.merge,
+        },
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.merge,
+        },
+      ];
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -345,13 +370,14 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid and actionType is not split or merge', () => {
-
       const annotationGroupSaveObjects = [
         {
           annotationGroup: {
@@ -360,10 +386,10 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }]
+            annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.addPoint
+          actionType: ActionType.addPoint,
         },
         {
           annotationGroup: {
@@ -372,20 +398,25 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }]
+            annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.addPoint
-        }
-      ]
+          actionType: ActionType.addPoint,
+        },
+      ];
 
-
-      const expected =
-        [
-          { annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.addPoint },
-          { annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.addPoint },
-        ]
-
+      const expected = [
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.addPoint,
+        },
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.addPoint,
+        },
+      ];
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -395,24 +426,18 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
       expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', () => {
+      const annotationGroupSaveObjects = [];
 
-      const annotationGroupSaveObjects = [
-
-      ]
-
-
-      const expected =
-        [
-
-        ]
-
+      const expected = [];
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -422,14 +447,15 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
       expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
-
       const annotationGroupSaveObjects = [
         {
           annotationGroup: {
@@ -438,10 +464,10 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }]
+            annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.split
+          actionType: ActionType.split,
         },
         {
           annotationGroup: {
@@ -450,18 +476,25 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }]
+            annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.split
-        }
-      ]
+          actionType: ActionType.split,
+        },
+      ];
 
-      const expected =
-        [
-          { annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: 'abc42', name: 'weasley' } }, crudOperation: CrudOperation.save, actionType: ActionType.split },
-          { annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: 'abc42', name: 'weasley' } }, crudOperation: CrudOperation.save, actionType: ActionType.split },
-        ]
+      const expected = [
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.userId$ = of('abc42');
@@ -473,11 +506,12 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) })
+      );
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
-
       const annotationGroups = [
         {
           annotationGroup: {
@@ -486,14 +520,14 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }],
+            annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
-              name: 'potter'
-            }
+              name: 'potter',
+            },
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.split
+          actionType: ActionType.split,
         },
         {
           annotationGroup: {
@@ -502,16 +536,16 @@ describe('AnnotationEffects', () => {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations: [<any>{ id: "test" }],
+            annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
-              name: 'potter'
-            }
+              name: 'potter',
+            },
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.split
-        }
-      ]
+          actionType: ActionType.split,
+        },
+      ];
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.userId$ = of('abc42');
@@ -523,7 +557,9 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(annotationGroups) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(annotationGroups) })
+      );
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError and dispatch an error toast when the service errors and actiontype is split', () => {
@@ -531,30 +567,32 @@ describe('AnnotationEffects', () => {
         {
           annotationGroup: {
             id: 'test',
-            user: { id: '', name: '' }
+            user: { id: '', name: '' },
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.split
+          actionType: ActionType.split,
         },
         {
           annotationGroup: {
             id: 'test1',
-            user: { id: '', name: '' }
+            user: { id: '', name: '' },
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.split
-        }
-      ]
+          actionType: ActionType.split,
+        },
+      ];
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError("save error"));
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
       const toastService = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
     });
@@ -564,30 +602,32 @@ describe('AnnotationEffects', () => {
         {
           annotationGroup: {
             id: 'test',
-            user: { id: '', name: '' }
+            user: { id: '', name: '' },
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.merge
+          actionType: ActionType.merge,
         },
         {
           annotationGroup: {
             id: 'test1',
-            user: { id: '', name: '' }
+            user: { id: '', name: '' },
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.merge
-        }
-      ]
+          actionType: ActionType.merge,
+        },
+      ];
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError("save error"));
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
       const toastService = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
     });
@@ -597,49 +637,51 @@ describe('AnnotationEffects', () => {
         {
           annotationGroup: {
             id: 'test',
-            user: { id: '', name: '' }
+            user: { id: '', name: '' },
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.addPoint
+          actionType: ActionType.addPoint,
         },
         {
           annotationGroup: {
             id: 'test1',
-            user: { id: '', name: '' }
+            user: { id: '', name: '' },
           },
           crudOperation: CrudOperation.save,
-          actionType: ActionType.addPoint
-        }
-      ]
+          actionType: ActionType.addPoint,
+        },
+      ];
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError("save error"));
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
       const toastService = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
       expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', () => {
-      const expected = <any>[
-
-      ]
+      const expected = <any>[];
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError("save error"));
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
       const toastService = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
       expect(toastSpy).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
@@ -654,13 +696,13 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations: [<any>{ id: "test" }]
+        annotations: [<any>{ id: 'test' }],
       };
 
       const expected = {
         ...annotationGroup,
-        user: { id: '', name: '' }
-      }
+        user: { id: '', name: '' },
+      };
 
       actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -668,7 +710,9 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(expected) }));
+      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(expected) })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
     });
 
@@ -679,16 +723,16 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations: [<any>{ id: "test" }]
+        annotations: [<any>{ id: 'test' }],
       };
 
       const expected = {
         ...annotationGroup,
         user: {
           id: 'abc42',
-          name: 'weasley'
-        }
-      }
+          name: 'weasley',
+        },
+      };
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.userId$ = of('abc42');
@@ -700,7 +744,9 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(expected) }));
+      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(expected) })
+      );
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
@@ -710,11 +756,11 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations: [<any>{ id: "test" }],
+        annotations: [<any>{ id: 'test' }],
         user: {
           id: 'def43',
-          name: 'potter'
-        }
+          name: 'potter',
+        },
       };
 
       const stateServiceStub = TestBed.inject(StateService);
@@ -727,29 +773,33 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(annotationGroup) }));
+      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(annotationGroup) })
+      );
     });
 
     it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsError when the service errors', () => {
       const expected = <any>{
         id: 'test',
-        user: { id: '', name: '' }
-      }
+        user: { id: '', name: '' },
+      };
 
       actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(throwError("save error"));
+      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(
+        throwError('save error')
+      );
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsError() }));
+      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsError() })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
     });
   });
 
-
   describe('createAnnotationGroup$', () => {
-
     it('should start the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockStartRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.createAnnotationGroup({}) });
@@ -760,11 +810,9 @@ describe('AnnotationEffects', () => {
         hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockStartRunCommand) })
       );
     });
-
   });
 
   describe('cancelTakeoff$', () => {
-
     it('should cancel the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
@@ -800,8 +848,8 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.endRun$).toBeObservable(
         hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockEndRunCommand) })
       );
-    })
-  })
+    });
+  });
 
   describe('updateAnnotationGroup$', () => {
     it('should call saveAnnotationGroup() and dispatch updateAnnotationGroupSuccess action when service result is valid', () => {
@@ -811,13 +859,13 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations: <any>[{ id: "test" }],
+        annotations: <any>[{ id: 'test' }],
       };
 
       const expected = {
         ...annotationGroup,
-        user: { id: '', name: '' }
-      }
+        user: { id: '', name: '' },
+      };
 
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -825,7 +873,9 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(expected) }));
+      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(expected) })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
     });
 
@@ -836,16 +886,16 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations: [<any>{ id: "test" }]
+        annotations: [<any>{ id: 'test' }],
       };
 
       const expected = {
         ...annotationGroup,
         user: {
           id: 'abc42',
-          name: 'weasley'
-        }
-      }
+          name: 'weasley',
+        },
+      };
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.userId$ = of('abc42');
@@ -857,7 +907,9 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(expected) }));
+      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(expected) })
+      );
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
@@ -867,11 +919,11 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations: [<any>{ id: "test" }],
+        annotations: [<any>{ id: 'test' }],
         user: {
           id: 'def43',
-          name: 'potter'
-        }
+          name: 'potter',
+        },
       };
 
       const stateServiceStub = TestBed.inject(StateService);
@@ -884,84 +936,103 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(annotationGroup) }));
+      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(annotationGroup) })
+      );
     });
 
     it('should call saveAnnotationGroup() and dispatch annotationsError when the service errors', () => {
       const expected = <any>{
         id: 'test',
-        user: { id: '', name: '' }
-      }
+        user: { id: '', name: '' },
+      };
 
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError("save error"));
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(throwError('save error'));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.annotationsError() }));
+      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(
+        hot('a', { a: AnnotationsActions.annotationsError() })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
     });
   });
 
   describe('deleteAnnotationGroupById$', () => {
     it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdSuccess action when service result is valid', () => {
-
-      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("groupid_489783") });
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('groupid_489783') });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(of(null));
       const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, "success");
+      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess("groupid_489783") }));
-      expect(serviceSpy).toHaveBeenCalledWith("groupid_489783");
+      expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess('groupid_489783') })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('groupid_489783');
     });
 
     it('should display a successful toast message when service result is valid', () => {
-
-      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("successtest") });
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('successtest') });
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(of(null));
-      const toastSpy = spyOn(toastService, "success");
+      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess("successtest") }));
-      expect(toastSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
+      expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess('successtest') })
+      );
+      expect(toastSpy).toHaveBeenCalledWith(
+        translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'),
+        'success'
+      );
     });
 
     it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdError when the service errors', () => {
-      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("test") });
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('test') });
       annotationsService = TestBed.inject(AnnotationsService);
       const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, "error");
+      const toastSpy = spyOn(toastService, 'error');
 
-      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(throwError("save error"));
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(
+        throwError('save error')
+      );
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() }));
-      expect(serviceSpy).toHaveBeenCalledWith("test");
+      expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('test');
       expect(toastSpy).toHaveBeenCalled();
     });
 
     it('should display an error toast message when the service errors', () => {
-
-      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById("errortest") });
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('errortest') });
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
-      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(throwError("save error"));
-      const toastSpy = spyOn(toastService, "error");
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(
+        throwError('save error')
+      );
+      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() }));
-      expect(toastSpy).toHaveBeenCalledWith(translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
+      expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() })
+      );
+      expect(toastSpy).toHaveBeenCalledWith(
+        translocoService.translate('estimateTakeoff.deleteItem.failureDelete'),
+        'error'
+      );
     });
   });
 
@@ -976,7 +1047,9 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationsForScaleChange$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationScaleSuccess(mockDrawingId, mockMultiplier) }));
+      expect(annotationsEffects.updateAnnotationsForScaleChange$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateAnnotationScaleSuccess(mockDrawingId, mockMultiplier) })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
     });
 
@@ -984,15 +1057,19 @@ describe('AnnotationEffects', () => {
       const mockDrawingId = 'drawing-id';
       const mockMultiplier = 0.5;
       const toastService = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastService, "error");
+      const toastSpy = spyOn(toastService, 'error');
 
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(throwError("update error"));
+      const serviceSpy = spyOn(annotationsService, 'updateAnnotationsOnScaleChange').and.returnValue(
+        throwError('update error')
+      );
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationsForScaleChange$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationScaleFailure({ message: null }) }));
+      expect(annotationsEffects.updateAnnotationsForScaleChange$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateAnnotationScaleFailure({ message: null }) })
+      );
       expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
       expect(toastSpy).toHaveBeenCalled();
     });
@@ -1005,7 +1082,9 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationScaleSuccess(mockDrawingId, 2) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationsScaleSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotations(mockDrawingId) }));
+      expect(annotationsEffects.updateAnnotationsScaleSuccess$).toBeObservable(
+        hot('a', { a: AnnotationsActions.loadDrawingAnnotations(mockDrawingId) })
+      );
     });
   });
 
@@ -1013,7 +1092,14 @@ describe('AnnotationEffects', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = <any>{ id: 'style1', lineColor: 'lineColor', fillColor: 'fillColor', strokeWidth: 1, linePattern: 0, transparency: 50 };
+      const mockStyle = <any>{
+        id: 'style1',
+        lineColor: 'lineColor',
+        fillColor: 'fillColor',
+        strokeWidth: 1,
+        linePattern: 0,
+        transparency: 50,
+      };
       const mockCommand = <any>{
         command: 'updateObjectStyle',
         commandArgs: {
@@ -1028,14 +1114,16 @@ describe('AnnotationEffects', () => {
           styleId: 'style1',
           opacity: 0.5,
         },
-        executeImmediately: true
-      }
+        executeImmediately: true,
+      };
       stylesFacade.styles$ = of(<any>[mockStyle]);
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged('style1') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationStyleChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+      expect(annotationsEffects.annotationStyleChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
     });
   });
 
@@ -1167,7 +1255,7 @@ describe('AnnotationEffects', () => {
     it('should dispatch action when selectedAnnotationGroup is null', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const text = 'test';
-      const selectedAnnotationIds = ['test-1', 'test-2']
+      const selectedAnnotationIds = ['test-1', 'test-2'];
       const mockCommand = <any>{
         command: 'updateObjectPointText',
         commandArgs: {
@@ -1200,14 +1288,16 @@ describe('AnnotationEffects', () => {
           counted: true,
           id: 'test-1',
         },
-        executeImmediately: true
-      }
+        executeImmediately: true,
+      };
       annotationFacade.selectedAnnotationId$ = of('test-1');
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.includeInCount(true) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.includeInCountChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+      expect(annotationsEffects.includeInCountChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
     });
   });
 
@@ -1243,13 +1333,15 @@ describe('AnnotationEffects', () => {
           groupId: 'group1',
           layerId: '1',
         },
-        executeImmediately: true
-      }
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
+        executeImmediately: true,
+      };
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('id') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationLayerChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+      expect(annotationsEffects.annotationLayerChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
     });
   });
 
@@ -1275,13 +1367,16 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
       );
     });
-
   });
 
   describe('setSelectedAnnotation$', () => {
     it('should dispatch loadMultiPageRunProperties action when an annotation is multipagerun', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id', estimateId: 'estimate-id', multiPageId: 'multi-page-id' });
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{
+        id: 'group-id',
+        estimateId: 'estimate-id',
+        multiPageId: 'multi-page-id',
+      });
       annotationFacade.isMultiPageRunAnnotationSelected$ = of(true);
 
       actions$ = hot('a', { a: AnnotationsActions.setSelectedAnnotation('annotation-id') });
@@ -1297,7 +1392,7 @@ describe('AnnotationEffects', () => {
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(of(<any>{}));
 
-      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id','multi-page-id') });
+      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
         hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesSuccess(<any>{}) })
@@ -1307,9 +1402,11 @@ describe('AnnotationEffects', () => {
 
     it('should dispatch loadMultiPageRunPropertiesError action on getMultiPageRunProperties failure', () => {
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(throwError("Get MultiPageRunProperties error"));
+      const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(
+        throwError('Get MultiPageRunProperties error')
+      );
 
-      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id','multi-page-id') });
+      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
         hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesError() })
@@ -1387,26 +1484,30 @@ describe('AnnotationEffects', () => {
       expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings');
     });
   });
-    
+
   describe('manualAlignDrawings$', () => {
     it('should dispatch manuallyAlignDrawingsSuccess action on manuallyAlignDrawings success', () => {
       const drawingCompareService = TestBed.inject(DrawingCompareService);
-      const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(of(<any>[1, 2, 3,4, 5, 6]));
+      const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(
+        of(<any>[1, 2, 3, 4, 5, 6])
+      );
 
-      actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5,6,7,8] ) });
+      actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5, 6, 7, 8]) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
-        hot('a', { a: AnnotationsActions.manuallyAlignDrawingsSuccess(<any>[1, 2, 3,4, 5, 6]) })
+        hot('a', { a: AnnotationsActions.manuallyAlignDrawingsSuccess(<any>[1, 2, 3, 4, 5, 6]) })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch manuallyAlignDrawingsError action on manuallyAlignDrawings failure', () => {
-       const drawingCompareService = TestBed.inject(DrawingCompareService);
-      const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(throwError("Manual align error"));
+      const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(
+        throwError('Manual align error')
+      );
 
-      actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5,6,7,8] ) });
+      actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5, 6, 7, 8]) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
@@ -1419,20 +1520,24 @@ describe('AnnotationEffects', () => {
   describe('automaticAlignDrawings$', () => {
     it('should dispatch automaticallyAlignDrawingsSuccess action on automaticallyAlignDrawings success', () => {
       const drawingCompareService = TestBed.inject(DrawingCompareService);
-      const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(of(<any>[1, 2, 3,4, 5, 6]));
+      const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(
+        of(<any>[1, 2, 3, 4, 5, 6])
+      );
 
       actions$ = hot('a', { a: AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.automaticAlignDrawings$).toBeObservable(
-        hot('a', { a: AnnotationsActions.automaticallyAlignDrawingsSuccess(<any>[1, 2, 3,4, 5, 6]) })
+        hot('a', { a: AnnotationsActions.automaticallyAlignDrawingsSuccess(<any>[1, 2, 3, 4, 5, 6]) })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch automaticallyAlignDrawingsError action on automaticallyAlignDrawings failure', () => {
-       const drawingCompareService = TestBed.inject(DrawingCompareService);
-      const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(throwError("Automatic align error"));
+      const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(
+        throwError('Automatic align error')
+      );
 
       actions$ = hot('a', { a: AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
@@ -1445,7 +1550,7 @@ describe('AnnotationEffects', () => {
   });
 
   describe('cloneAndUnlinkAnnotations$', () => {
-    describe('when drawingSwapSuccess$ is true', () => { 
+    describe('when drawingSwapSuccess$ is true', () => {
       it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsSuccess when service result is valid', () => {
         const drawingFacadeStub = TestBed.inject(DrawingsFacade);
         drawingFacadeStub.isDrawingSwapComplete$ = of(true);
@@ -1454,11 +1559,13 @@ describe('AnnotationEffects', () => {
         const revisedDrawingId = 'revisedId';
         annotationsService = TestBed.inject(AnnotationsService);
         const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(of(null));
-        
+
         actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
-  
+
         const annotationsEffects = TestBed.inject(AnnotationsEffects);
-        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() }));
+        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(
+          hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() })
+        );
         expect(serviceSpy).toHaveBeenCalledWith(originalDrawingId, revisedDrawingId);
       });
 
@@ -1469,15 +1576,18 @@ describe('AnnotationEffects', () => {
         const originalDrawingId = 'originalId';
         const revisedDrawingId = 'revisedId';
         annotationsService = TestBed.inject(AnnotationsService);
-        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(throwError('clone unlink error'));
+        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(
+          throwError('clone unlink error')
+        );
 
         actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
 
         const annotationsEffects = TestBed.inject(AnnotationsEffects);
-        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsError() }));
+        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(
+          hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsError() })
+        );
         expect(serviceSpy).toHaveBeenCalledWith(originalDrawingId, revisedDrawingId);
       });
-
     });
 
     describe('when drawingSwapSuccess$ is false', () => {
@@ -1489,7 +1599,7 @@ describe('AnnotationEffects', () => {
         const revisedDrawingId = 'revisedId';
         annotationsService = TestBed.inject(AnnotationsService);
         const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations');
-  
+
         actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
 
         const annotationsEffects = TestBed.inject(AnnotationsEffects);
@@ -1498,7 +1608,55 @@ describe('AnnotationEffects', () => {
       });
     });
   });
+
+  describe('unlinkTakeoff$', () => {
+    it('should dispatch unlinkTakeoffsSuccess action on success', () => {
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
+        { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
+      ];
+
+      const payload = {
+        unlinkTakeoffIds: unlinkTakeoffIds,
+      };
+
+      const expectedUnlinkTakeoffIds: UnlinkTakeoffId[] = [...unlinkTakeoffIds];
+
+      const expectedPayload = {
+        unlinkTakeoffIds: expectedUnlinkTakeoffIds,
+      };
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'unlinkTakeoffs').and.returnValue(of(expectedUnlinkTakeoffIds));
+
+      actions$ = hot('a', { a: AnnotationsActions.unlinkTakeoffs(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.unlinkTakeoff$).toBeObservable(
+        hot('a', { a: AnnotationsActions.unlinkTakeoffsSuccess(expectedPayload) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch unlinkTakeoffsError action on failure', () => {
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'unlinkTakeoffs').and.returnValue(throwError('error'));
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
+        { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
+      ];
+
+      const payload = {
+        unlinkTakeoffIds: unlinkTakeoffIds,
+      };
+      actions$ = hot('a', { a: AnnotationsActions.unlinkTakeoffs(payload) });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.unlinkTakeoff$).toBeObservable(
+        hot('a', { a: AnnotationsActions.unlinkTakeoffsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
-
-
-
