@@ -57,6 +57,10 @@ export class NotificationEffects {
 
             console.debug('%c ReceiveMessageToUser', 'background: #222; color: pink', message);
 
+            // This SignalR callback is not handled by Zone, so we need to use ngZone.run() to make
+            // the asynchronous operation callback in the Angular zone and trigger change detection
+            // automatically (without this there are warnings on route changes).
+            // see: https://angular.io/guide/zone#ngzone-run-and-runoutsideofangular
             this.ngZone.run(() => {
               this.notificationsHandler.handle(message);
             });
