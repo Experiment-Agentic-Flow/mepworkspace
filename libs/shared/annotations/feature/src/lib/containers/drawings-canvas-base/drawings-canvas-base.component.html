@@ -289,3 +289,8 @@
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>
+
+<mep-link-takeoff-toast
+  [isShown]="isLinkTakeoffToastShown"
+  [content]="linkTakeoffToastContent">
+</mep-link-takeoff-toast>

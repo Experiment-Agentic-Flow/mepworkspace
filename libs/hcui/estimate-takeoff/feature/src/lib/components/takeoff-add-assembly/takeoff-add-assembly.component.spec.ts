@@ -585,5 +585,36 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     expect(updateAssemblyItemSpy).toHaveBeenCalledTimes(1);
     expect(updateAssemblyItemSpy).toHaveBeenCalledWith(assemblyItem);
-  })
+  });
+
+  describe('ComponentReadyEvent', () => {
+    it('should provide the current line item to the consumer', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const componentReadySpy = spyOn(component.componentReady, 'emit');
+      fixture.detectChanges();
+
+      const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
+      expect(componentReadyEventArgs.estimateLineItem).toEqual(<EstimateLineItem>{ id: '1' });
+    });
+
+    it('should provide an interface to the consumer that allows takeoff quantity to be cleared', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const componentReadySpy = spyOn(component.componentReady, 'emit');
+      fixture.detectChanges();
+      component.lengthCountAssembly = <any>{ resetForm: jasmine.createSpy('resetForm') };
+      const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
+
+      componentReadyEventArgs.api.clearItemQuantity();
+
+      expect(component.lengthCountAssembly.resetForm).toHaveBeenCalled();
+    });
+  });
 });

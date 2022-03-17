@@ -25,6 +25,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://dev-cxui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
+  termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
   type: 'dev',

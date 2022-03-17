@@ -47,7 +47,8 @@ export interface IEnvironment {
     drawingCompareURI: string;
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
-  }
+  },
+  readonly termsCommonTag: string;
 }
 
 interface IEnvironmentFeatures {
@@ -127,4 +128,5 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   drawingCompareSettings = null;
   licenseFeatures = null;
+  termsCommonTag = null;
 }
