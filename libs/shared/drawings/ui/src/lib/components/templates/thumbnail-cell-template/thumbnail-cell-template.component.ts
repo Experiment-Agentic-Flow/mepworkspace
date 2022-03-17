@@ -6,5 +6,5 @@ import { Component } from '@angular/core';
   styleUrls: ['./thumbnail-cell-template.component.scss']
 })
 export class ThumbnailCellTemplateComponent {
-  physicalDrawingImage = 'assets/estimation/images/physical-drawing.svg';
+  physicalDrawingImage = 'assets/estimation/images/physical-drawing-grey.svg';
 }

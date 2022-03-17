@@ -11,6 +11,7 @@
       [ngStyle]="{ transform: 'rotate(' + cell.data.rotation + 'deg)' }"
       [ngClass]="cell.data.rotation % 180 == 0 ? 'img-fluid' : 'h-100'"
     />
+    <span class="physical-drawing-text" *ngIf="!cell.data.imagePath && !cell.data.isConverting">{{'drawings.physicalDrawing' | transloco}}</span>
     <i *ngIf="!cell.data.isConverting" class="ticons ticons-launch thumbnail-expand"></i>
   </div>
 </div>
