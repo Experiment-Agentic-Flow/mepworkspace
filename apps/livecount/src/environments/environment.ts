@@ -96,4 +96,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/livecount2local',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI:'https://dev-services.trimbleplatform.ninja/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };

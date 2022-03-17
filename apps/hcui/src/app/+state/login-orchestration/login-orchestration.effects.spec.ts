@@ -362,13 +362,15 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerClaimAdded action', () => {
+  it('should dispatch TermsActions.getAcceptanceTermsStatus with sku and getByTag payload on CustomerClaimAdded action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const sku = 'sku';
+    const getByTag = true;
 
-    actions$ = hot('a', { a: new CustomerClaimAdded('sku') });
+    actions$ = hot('a', { a: new CustomerClaimAdded(sku) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') })
+      hot('a', { a: TermsActions.getAcceptanceTermsStatus(sku, getByTag) })
     );
   });
 

@@ -97,7 +97,7 @@ export class LoginEffects {
       ofType(CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return TermsActions.getAcceptanceTermsStatus(customer.sku);
+        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
       })
     )
   );
