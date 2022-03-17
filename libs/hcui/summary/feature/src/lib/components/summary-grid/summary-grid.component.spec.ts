@@ -265,7 +265,7 @@ describe('SummaryGridComponent', () => {
       expect(mepGrid.isLoadPanelDisabled).toEqual(true);
     });
 
-    it('Should enabled column picker', () => {
+    it('should enable column picker', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();

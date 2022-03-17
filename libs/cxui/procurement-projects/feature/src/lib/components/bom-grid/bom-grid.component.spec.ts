@@ -55,5 +55,13 @@ describe('BomGridComponent', () => {
       expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
     });
+
+    it('should enable column picker', () => {
+      const fixture = TestBed.createComponent(BomGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTruthy();
+    });
   });
 });
