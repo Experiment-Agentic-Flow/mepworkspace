@@ -49,7 +49,7 @@
 
 <ng-container *ngIf="isDrawingCompareMode">
   <mep-compare-drawings-base
-    (deactivateDrawingCompareMode)="onDeactivateDrawingCompareMode()"
+    (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
     [drawingCompareConfig]="drawingCompareConfig"
   ></mep-compare-drawings-base>
 </ng-container>
