@@ -531,11 +531,9 @@ export class CanvasManager {
     let derivedImgWidth = image.width * image.scaleX;
     let derivedImgHeight = image.height * image.scaleY;
     // looking for values like 90, 270, 450, 630, etc
-   
+    //Allow for where a drawing has been rotated in drawing compare so assume 
     if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0 
-      //Allow for where a drawing has been rotated in drawing compare so assume 
-      //if greater than 45 rotation and less then 90 then it should be landscape
-      || (imgAbsRotation % 90 > 45 && imgAbsRotation % 90 < 90)) {
+      || Calculate.imageIsLandscape(image.aCoords)) {
       // transpose width and height
       derivedImgWidth = image.height * image.scaleY;
       derivedImgHeight = image.width * image.scaleX;
@@ -753,11 +751,6 @@ export class CanvasManager {
     });
 
     return enlivenedObjects;
-  }
-
-  rotateDrawing(drawing: any) {
-    if (!drawing.rotation) drawing.rotation = 0;
-    this.setBackgroundImage(drawing.imagePath, drawing.rotation);
   }
 
   toggleShadows(state: boolean) {
