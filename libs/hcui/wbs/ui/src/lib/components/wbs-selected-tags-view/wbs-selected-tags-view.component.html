@@ -1,3 +1,15 @@
 <div *ngFor="let item of items">
-  <mep-wbs-chip id="wbsChip" [selectedItem]="item" (chipRemoved)="onTagRemoval($event)"></mep-wbs-chip>
+  <div id="wbsContainer" *ngIf="item">
+    <div class="tree-name" *transloco="let t; read: 'workBreakdownStructure.treeNames'">
+      {{ t(item.treeName) }}
+    </div>
+    <mep-chip
+      [id]="item.id"
+      [text]="item.nodeName"
+      [showClearButton]="true"
+      [color]="item.color"
+      [backgroundColor]="white"
+      (clearButtonClicked)="onTagRemoval($event)"
+    ></mep-chip>
+  </div>
 </div>
