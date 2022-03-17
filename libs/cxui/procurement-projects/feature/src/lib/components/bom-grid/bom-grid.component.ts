@@ -38,6 +38,8 @@ export class BomGridComponent implements OnInit {
       showCheckBoxesMode: 'always',
       allowSelectAll: true,
     });
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.dataSource = mockBomItemData;
   }
 }
