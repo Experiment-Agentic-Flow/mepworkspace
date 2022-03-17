@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -277,6 +277,19 @@ export const cloneAndUnlinkAnnotationsError = createAction(
   '[Annotations] Clone And Unlink Annotations Error'
 );
 
+export const unlinkTakeoffs = createAction(
+  '[Annotations] Unlink Takeoffs',
+  (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
+);
+export const unlinkTakeoffsSuccess = createAction(
+  '[Annotations] Unlink Takeoffs Success',
+  (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
+);
+
+export const unlinkTakeoffsError = createAction(
+  '[Annotations] Unlink Takeoffs Error',
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -324,7 +337,7 @@ const allAnnotationActions = union({
   loadMultiPageRunProperties,
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
-  setAnnotationsVisibilityByTakeoffId, 
+  setAnnotationsVisibilityByTakeoffId,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setAnnotationsVisibilityByTakeoffIdError,
   manuallyAlignDrawings,
@@ -336,7 +349,10 @@ const allAnnotationActions = union({
   automaticallyAlignDrawingsError,
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsSuccess,
-  cloneAndUnlinkAnnotationsError
+  cloneAndUnlinkAnnotationsError,
+  unlinkTakeoffs,
+  unlinkTakeoffsSuccess,
+  unlinkTakeoffsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
