@@ -155,32 +155,11 @@ describe('Calculate', () => {
   });
 
   describe('getCanvasCoordsFromPatternCoords', () => {
-    let calcCoords;
-    beforeEach(() => {
-      const imgCoordinates = <any>{
-        tl: {
-          x: 10,
-          y: 20,
-        },
-        br: {
-          x: 30,
-          y: 40,
-        },
-        bl: {
-          x: 50,
-          y: 60,
-        },
-        tr: {
-          x: 70,
-          y: 80,
-        },
-      };
-      calcCoords = jasmine.createSpy('calcCoords').and.returnValue(imgCoordinates);
-    });
-
     it('should calculate canvas top and left coordinates from pattern if origin is center and drawing is not rotated', () => {
+      spyOn(Calculate,"determineTopLeft").and.returnValue({x:10,y:20})
+      
       const backgroundImage = {
-        calcCoords,
+        calcCoords: () => {return {}},
         left: 150,
         top: 75,
         width: 4032,
@@ -197,8 +176,10 @@ describe('Calculate', () => {
     });
 
     it('should calculate canvas top and left coordinates from pattern if origin is center and drawing is rotated with 90 degrees', () => {
+      spyOn(Calculate,"determineTopLeft").and.returnValue({x:50,y:60})
+      
       const backgroundImage = {
-        calcCoords,
+        calcCoords: () => {return {}},
         left: 150,
         top: 75,
         width: 4032,
@@ -208,15 +189,17 @@ describe('Calculate', () => {
         angle: 90,
       } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
+     
       const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
 
       expect(result).toEqual({ x: 2057.4, y: -1273.6 });
     });
 
     it('should calculate canvas top and left coordinates from pattern if origin is not center', () => {
+      spyOn(Calculate,"determineTopLeft").and.returnValue({x:10,y:20})
+      
       const backgroundImage = {
-        calcCoords,
+        calcCoords: () => {return {}},
         left: 150,
         top: 75,
         width: 4032,
@@ -235,32 +218,11 @@ describe('Calculate', () => {
   });
 
   describe('getPatternCoordsFromCanvasCoords', () => {
-    let calcCoords;
-    beforeEach(() => {
-      const imgCoordinates = <any>{
-        tl: {
-          x: 10,
-          y: 20,
-        },
-        br: {
-          x: 30,
-          y: 40,
-        },
-        bl: {
-          x: 50,
-          y: 60,
-        },
-        tr: {
-          x: 70,
-          y: 80,
-        },
-      };
-      calcCoords = jasmine.createSpy('calcCoords').and.returnValue(imgCoordinates);
-    });
-
     it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is not rotated', () => {
+      spyOn(Calculate,"determineTopLeft").and.returnValue({x:10,y:20})
+      
       const backgroundImage = {
-        calcCoords,
+        calcCoords: () => {return {}},
         left: 150,
         top: 75,
         width: 4032,
@@ -277,8 +239,10 @@ describe('Calculate', () => {
     });
 
     it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is rotated with 90 degrees', () => {
+      spyOn(Calculate,"determineTopLeft").and.returnValue({x:50,y:60})
+      
       const backgroundImage = {
-        calcCoords,
+        calcCoords: () => {return {}},
         left: 150,
         top: 75,
         width: 4032,
@@ -295,8 +259,10 @@ describe('Calculate', () => {
     });
 
     it('should calculate pattern top and left coordinates form canvas coords if origin is not center', () => {
+      spyOn(Calculate,"determineTopLeft").and.returnValue({x:10,y:20})
+      
       const backgroundImage = {
-        calcCoords,
+        calcCoords: () => {return {}},
         left: 150,
         top: 75,
         width: 4032,
@@ -357,62 +323,95 @@ describe('Calculate', () => {
   });
 
   describe('determineTopLeft', () => {
-    let imgCoordinates;
-    beforeEach(() => {
-      imgCoordinates = <any>{
+    it('should return x and y coordinantes that have both a negative x and y value', () => {
+      const imgCoordinates = <any>{
         tl: {
           x: 10,
-          y: 20,
+          y: -20,
         },
         br: {
           x: 30,
           y: 40,
         },
         bl: {
-          x: 50,
-          y: 60,
+          x: -50,
+          y: -60,
         },
         tr: {
-          x: 70,
+          x: -70,
           y: 80,
         },
       };
+
+      const coords = Calculate.determineTopLeft(imgCoordinates);
+      expect(coords.x).toEqual(imgCoordinates.bl.x);
+      expect(coords.y).toEqual(imgCoordinates.bl.y);
+    });
+  });
+
+  describe('imageIsLandscape', () => {
+    it('should return true if the average abosolute x value is greater than the average absolute y value', () => {
+      const imgCoordinates = <any>{
+        tl: {
+          x: -100,
+          y: 20,
+        },
+        br: {
+          x: -20,
+          y: 100,
+        },
+        bl: {
+          x: -50,
+          y: 40,
+        },
+        tr: {
+          x: -70,
+          y: 60,
+        },
+      };
+
+      const isLandscape = Calculate.imageIsLandscape(imgCoordinates);
+      expect(isLandscape).toEqual(true);      
     });
 
-    [0, 360].forEach((value) => {
-      it(`should return top left position if rotation is ${value}`, () => {
-        const coords = Calculate.determineTopLeft(imgCoordinates, value, value);
-        expect(coords.x).toEqual(imgCoordinates.tl.x);
-        expect(coords.y).toEqual(imgCoordinates.tl.y);
-      });
+    it('should return false if the average abosolute x value is less than the average absolute y value', () => {
+      const imgCoordinates = <any>{
+        tl: {
+          x: -100,
+          y: 20,
+        },
+        br: {
+          x: -20,
+          y: 100,
+        },
+        bl: {
+          x: 40,
+          y: -50,
+        },
+        tr: {
+          x: 60,
+          y: -60,
+        },
+      };
+
+      const isLandscape = Calculate.imageIsLandscape(imgCoordinates);
+      expect(isLandscape).toEqual(false);      
     });
 
-    it(`should return bottom right position if rotation is 180`, () => {
-      const coords = Calculate.determineTopLeft(imgCoordinates, 180, 180);
-      expect(coords.x).toEqual(imgCoordinates.br.x);
-      expect(coords.y).toEqual(imgCoordinates.br.y);
-    });
+    it('should return false if the average abosolute x value is equal to the average absolute y value', () => {
+      const imgCoordinates = <any>{
+        tl: {
+          x: 100,
+          y: 100,
+        },
+        br: {
+          x: 100,
+          y: 100,
+        }       
+      };
 
-    [90, 450, 810, 1170, -270, -630, -990, -1350].forEach((value) => {
-      it(`should return bottom left position if rotation is ${value}`, () => {
-        const coords = Calculate.determineTopLeft(imgCoordinates, value, value);
-        expect(coords.x).toEqual(imgCoordinates.bl.x);
-        expect(coords.y).toEqual(imgCoordinates.bl.y);
-      });
-    });
-
-    [-90, 270].forEach((value) => {
-      it(`should return top right position if rotation is ${value}`, () => {
-        const coords = Calculate.determineTopLeft(imgCoordinates, value, value);
-        expect(coords.x).toEqual(imgCoordinates.tr.x);
-        expect(coords.y).toEqual(imgCoordinates.tr.y);
-      });
-    });
-
-    it(`should return top left position if rotation is not multiple of 90`, () => {
-      const coords = Calculate.determineTopLeft(imgCoordinates, 15, 15);
-      expect(coords.x).toEqual(imgCoordinates.tl.x);
-      expect(coords.y).toEqual(imgCoordinates.tl.y);
+      const isLandscape = Calculate.imageIsLandscape(imgCoordinates);
+      expect(isLandscape).toEqual(false);      
     });
   });
 });

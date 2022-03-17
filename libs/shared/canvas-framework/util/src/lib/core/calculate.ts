@@ -467,7 +467,7 @@ export default class Calculate {
     const imgCoordinates = image.calcCoords(true);
     const imgRotation = image.angle;
     const imgAbsRotation = Math.abs(imgRotation);
-    const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+    const imgTopLeftPosition = this.determineTopLeft(imgCoordinates);
 
     if (this.is90DegreesRotation(imgAbsRotation)) {
       // transpose width and height
@@ -477,7 +477,7 @@ export default class Calculate {
     }
   }
 
-  public static determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
+  public static determineTopLeft(imgCoordinates: any) {
     //top left is always a value with both x and y being a negative number
     const aCoords: any = Object.values(imgCoordinates);  
     
@@ -513,7 +513,7 @@ export default class Calculate {
   }
 
   //Determine if an image is landscape or potrait by seeing if the x access is longer than the y access
-  static imageIsLandscape(imgCoordinates){
+  public static imageIsLandscape(imgCoordinates){
     const aCoords: any = Object.values(imgCoordinates);
     let averageX = 0;
     let averageY = 0;

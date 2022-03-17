@@ -524,16 +524,15 @@ export class CanvasManager {
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
     ActiveCanvas.setZoom(1);
 
-    const imgRotation = image.angle;
-    const imgAbsRotation = Math.abs(imgRotation);
+     // passing true argument returns absolute coordinates (aCoords)
+     const imgCoordinates = image.calcCoords(true);
 
     // use derived values for img width and height in case image has rotation value
     let derivedImgWidth = image.width * image.scaleX;
     let derivedImgHeight = image.height * image.scaleY;
-    // looking for values like 90, 270, 450, 630, etc
-    //Allow for where a drawing has been rotated in drawing compare so assume 
-    if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0 
-      || Calculate.imageIsLandscape(image.aCoords)) {
+    
+    //Allow for images that have been rotated so the image is in landscape mode
+    if (Calculate.imageIsLandscape(imgCoordinates)) {
       // transpose width and height
       derivedImgWidth = image.height * image.scaleY;
       derivedImgHeight = image.width * image.scaleX;
@@ -541,14 +540,8 @@ export class CanvasManager {
     const zoom = this.determineZoom(derivedImgHeight, derivedImgWidth, viewport, 1);
 
     if (centerDrawing) {
-      // get coordinates of top-left corner of background image (drawing) on the canvas then pan the viewport to there
-      // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
-
-      // passing true argument returns absolute coordinates (aCoords)
-      const imgCoordinates = image.calcCoords(true);
-
       // top-left of the drawing is actually found in different location names depending on rotation
-      const imgTopLeftPosition = Calculate.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+      const imgTopLeftPosition = Calculate.determineTopLeft(imgCoordinates);
 
       const zoomedViewPortWidth = viewport.width / zoom;
       const zoomedTakeoffListWidth = absoluteOffsetX / zoom; // the list of items that have been taken-off on left side in old graphical takeoff

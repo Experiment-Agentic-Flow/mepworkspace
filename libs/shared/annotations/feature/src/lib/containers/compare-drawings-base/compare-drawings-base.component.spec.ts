@@ -124,7 +124,8 @@ describe('CompareDrawingsBaseComponent', () => {
       };
       component.drawingCompareConfig = {
         originalDrawing: {
-          pngPath: 'original'
+          pngPath: 'original',
+          rotation: -270
         } as any,
         revisedDrawing: {
           pngPath: 'revised'
@@ -133,7 +134,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
       component.ngOnInit();
 
-      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2);
+      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2,null,"270");
     });
   });
 

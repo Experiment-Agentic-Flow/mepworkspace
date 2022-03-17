@@ -877,8 +877,8 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
 
-      facade.automaticallyAlignDrawings('a', 'b', 1, 2);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2));
+      facade.automaticallyAlignDrawings('a', 'b', 1, 2,"[1,2,3,4,5]","-90");
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2,"[1,2,3,4,5]","-90"));
     })
   });
 

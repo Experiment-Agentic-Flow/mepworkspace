@@ -1055,6 +1055,9 @@ describe('CanvasManager', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
+
+      spyOn(Calculate, "imageIsLandscape").and.returnValue(false);
+
       const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
         expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
         (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
@@ -1115,8 +1118,7 @@ describe('CanvasManager', () => {
       
     });
 
-    
-    it(`should set image height to image Width and image width to image height if drawing is rotated `, () => {
+    it(`should set image height to image Width and image width to image height if drawing is landscape `, () => {
       const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
         expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
         (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
@@ -1128,8 +1130,9 @@ describe('CanvasManager', () => {
         };
       });
 
+      spyOn(Calculate,"imageIsLandscape").and.returnValue(true);
       
-      const mockImage = { calcCoords, angle: -90, width: 1728, height: 2304, scaleX: 1, scaleY: 1 } as any as fabric.Image;
+      const mockImage = { calcCoords, angle: 0, width: 1728, height: 2304, scaleX: 1, scaleY: 1 } as any as fabric.Image;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1516);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(856);
 
@@ -2849,12 +2852,12 @@ describe('CanvasManager', () => {
     it('should use provided drawings and transform values to fetch, configure, and add images to canvas', fakeAsync(() => {
       const drawingsConfig = <any>{
         originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
-        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg', rotation: -270 },
       };
 
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
-      const originalImageConfig = new OriginalImageConfig(75, 150, drawingsConfig.originalDrawing.imagePath);
+      const originalImageConfig = new OriginalImageConfig(75, 150, drawingsConfig.originalDrawing.imagePath, drawingsConfig.originalDrawing.rotation);
       const revisedImageConfig = new RevisedImageConfig(
         75,
         150,
