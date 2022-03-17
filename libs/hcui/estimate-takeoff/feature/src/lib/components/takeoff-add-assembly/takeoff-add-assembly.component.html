@@ -63,8 +63,8 @@
 
         <mep-assembly-length-count-details
           [assemblyItems]="estimateLineItem?.children"
-          [countQuantity]="lengthCountAssembly?.lengthCountForm?.controls['count']?.value"
-          [lengthQuantity]="lengthCountAssembly?.lengthCountForm?.controls['length']?.value"
+          [countQuantity]="countQuantity"
+          [lengthQuantity]="lengthQuantity"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"

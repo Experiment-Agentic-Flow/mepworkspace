@@ -74,9 +74,7 @@ export class LengthCountAssemblyComponent implements OnInit {
     }
     this.countNumericRepresentation = e.value;
 
-    if (e.event) {
-      this.emitQuantitiesValues();
-    }
+    this.emitQuantitiesValues();
   }
 
   onLengthValueChanged(e) {
@@ -85,9 +83,7 @@ export class LengthCountAssemblyComponent implements OnInit {
     }
     this.lengthNumericRepresentation = e.value;
 
-    if (e.event) {
-      this.emitQuantitiesValues();
-    }
+    this.emitQuantitiesValues();
   }
 
   private updateVisibilityForLengthAndCount(assemblyType) {
