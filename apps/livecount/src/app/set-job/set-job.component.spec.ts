@@ -88,7 +88,7 @@ describe('SetJobComponent', () => {
 
     describe('if the job with that id has a customer assigned', () => {
       beforeEach(() => {
-        (estimateDataService.getEstimateOfAnyCustomer as jasmine.Spy).and.returnValue(
+        (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(
           of({ id: 'test-job-id', customerId: 'test-customer-id' } as EstimateWithCustomerId)
         );
       });

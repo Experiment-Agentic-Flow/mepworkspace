@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
@@ -29,16 +29,15 @@ export class EstimateDataService {
    * authorization claims), or any of the customers that the authorized users has a license to (based on
    * configured license features).
    */
-  getEstimateOfAnyCustomer(id: string) {
-    const licenseTypeByCoreFeatures = {} as { [coreFeature: string]: string };
+  getEstimateForUsersCustomers(id: string) {
+    let params = new HttpParams();
     this.env.licenseFeatures?.forEach((feature) => {
-      licenseTypeByCoreFeatures[feature.coreFeature] = LicenseType[feature.licenseType];
+      params = params.set(`licenseTypeByCoreFeatures[${feature.coreFeature}]`, LicenseType[feature.licenseType]);
     });
-    return this.httpClient.post<EstimateWithCustomerId>(
-      this.env.estimateDataURI + `/getOfAnyCustomer/${id}`,
-      { licenseTypeByCoreFeatures },
-      this.requestOptions
-    );
+    return this.httpClient.get<EstimateWithCustomerId>(this.env.estimateDataURI + `/getForUsersCustomers/${id}`, {
+      params,
+      ...this.requestOptions,
+    });
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
