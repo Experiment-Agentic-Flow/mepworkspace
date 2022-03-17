@@ -29,7 +29,7 @@ export class SetJobComponent implements OnInit, OnDestroy {
 
     this.activatedRoute.paramMap.pipe(takeUntil(this.unsubscribe)).subscribe((params) => {
       const id = params.get('id');
-      this.estimateDataService.getEstimateOfAnyCustomer(id).subscribe((estimate) => {
+      this.estimateDataService.getEstimateForUsersCustomers(id).subscribe((estimate) => {
         if (!estimate) {
           return;
         }

@@ -1,3 +1,4 @@
+import { HttpParams } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -108,28 +109,27 @@ describe('EstimateDataService', () => {
     });
   });
 
-  describe('getEstimateOfAnyCustomer', () => {
-    it('should still call getOfAnyCustomer if no license features are specified', (done) => {
+  describe('getEstimateForUsersCustomers', () => {
+    it('should still call getForUsersCustomers if no license features are specified', (done) => {
       config.estimateDataURI = 'http://service/estimatedata/estimate';
       config.licenseFeatures = undefined;
 
       const httpTestController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(EstimateDataService);
-      subject.getEstimateOfAnyCustomer('test-estimate-id').subscribe((e) => {
+      subject.getEstimateForUsersCustomers('test-estimate-id').subscribe((e) => {
         expect(e).toEqual({ id: 'test-estimate-id', customerId: 'test-customer-id' } as EstimateWithCustomerId);
         done();
       });
 
       const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/estimate/getOfAnyCustomer/test-estimate-id',
-        method: 'POST',
+        url: 'http://service/estimatedata/estimate/getForUsersCustomers/test-estimate-id',
+        method: 'GET',
       });
-      expect(req.request.body).toEqual({ licenseTypeByCoreFeatures: {} });
       req.flush({ id: 'test-estimate-id', customerId: 'test-customer-id' } as EstimateWithCustomerId);
     });
 
-    it('should call getOfAnyCustomer endpoint with specified license features are specified', (done) => {
+    it('should call getForUsersCustomers endpoint with specified license features are specified', (done) => {
       config.estimateDataURI = 'http://service/estimatedata/estimate';
       config.licenseFeatures = [
         { coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
@@ -139,18 +139,18 @@ describe('EstimateDataService', () => {
       const httpTestController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(EstimateDataService);
-      subject.getEstimateOfAnyCustomer('test-estimate-id').subscribe((e) => {
+      subject.getEstimateForUsersCustomers('test-estimate-id').subscribe((e) => {
         expect(e).toEqual({ id: 'test-estimate-id', customerId: 'test-customer-id' } as EstimateWithCustomerId);
         done();
       });
 
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/estimate/getOfAnyCustomer/test-estimate-id',
-        method: 'POST',
+      const req = httpTestController.expectOne((r) => {
+        return (
+          r.method === 'GET' && r.url === 'http://service/estimatedata/estimate/getForUsersCustomers/test-estimate-id'
+        );
       });
-      expect(req.request.body).toEqual({
-        licenseTypeByCoreFeatures: { 'FEA-MEP-CORE': 'EmsNamed', 'FEA-LC-CORE-POOL': 'EmsPooled' },
-      });
+      expect(req.request.params.get('licenseTypeByCoreFeatures[FEA-MEP-CORE]')).toEqual('EmsNamed');
+      expect(req.request.params.get('licenseTypeByCoreFeatures[FEA-LC-CORE-POOL]')).toEqual('EmsPooled');
       req.flush({ id: 'test-estimate-id', customerId: 'test-customer-id' } as EstimateWithCustomerId);
     });
   });
@@ -234,7 +234,7 @@ describe('EstimateDataService', () => {
 
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const estimateId: string = 'estimateId';      
+      const estimateId: string = 'estimateId';
 
       const result = service.deleteEstimate(estimateId);
       expect(result).toBeTruthy();
@@ -306,7 +306,7 @@ describe('EstimateDataService', () => {
         industry: DiscriminatorIndustry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
-        isModelBased: false
+        isModelBased: false,
       };
 
       config.estimateDataURI = 'http://service/estimatedata/estimate';
@@ -345,7 +345,7 @@ describe('EstimateDataService', () => {
         industry: DiscriminatorIndustry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
-        isModelBased: false
+        isModelBased: false,
       };
 
       config.estimateDataURI = 'http://service/estimatedata/estimate';
