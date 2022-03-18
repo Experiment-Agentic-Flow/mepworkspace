@@ -162,6 +162,20 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('isLoadDrawingsWithAnnotationsSuccess$', () => {
+    it('should provide the success status of the process to fetch drawings with annotations', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let result;
+      subject.isLoadDrawingsWithAnnotationsSuccess$.subscribe((complete) => (result = complete));
+
+      expect(result).toEqual(true);
+    });
+  });
+
   describe('isDrawingSwapComplete$', () => {
     it('should provide the completion status of the drawing compare swap drawings process', () => {
       const store = TestBed.inject(MockStore);
@@ -410,9 +424,9 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.swapDrawings('orig_1234', "rev_5647", "orig_OLD");
+      subject.swapDrawings('orig_1234', "rev_5647", "orig_OLD", {a:1,b:2,c:3,d:4,tx:5,ty:6});
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SwapDrawings('orig_1234', "rev_5647", "orig_OLD"));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SwapDrawings('orig_1234', "rev_5647", "orig_OLD",{a:1,b:2,c:3,d:4,tx:5,ty:6}));
     });
   });
 

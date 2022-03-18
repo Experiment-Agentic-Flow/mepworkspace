@@ -1,6 +1,6 @@
 import { AssemblyLengthCountDetailsComponent } from './assembly-length-count-details.component';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
-import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -117,6 +117,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
     expect(component.gridOptions.allowColumnReordering).toEqual(false);
     expect(component.gridOptions.onRowUpdated).toBeDefined();
+    expect(component.gridOptions.onRowUpdating).toBeDefined();
     expect(component.gridOptions.onSelectionChanged).toBeDefined();
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
@@ -156,24 +157,23 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.dataSource).toEqual(inputAssemblyItems);
   });
 
-  it('should recalculate the assembly item total as the the overall assembly quantity is changed', () => {
+  it('should recalculate the assembly item total based on the measureType', () => {
     fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
     component = fixture.componentInstance;
-    component.assemblyQuantity = 0;
-    component.assemblyItems = [];
+    component.lengthQuantity = 5;
+    component.countQuantity = 2;
     component.deselectRow = of(false);
     fixture.detectChanges();
     component.assemblyItems = <any>[
-      { itemDescription: 'item-a', quantity: 10 },
-      { itemDescription: 'item-a', quantity: 20 },
+      { id:'1', itemDescription: 'item-a', quantity: 10, measureType: ItemMeasureType.Length, assemblyItemFrequency: 2 },
+      { id:'2', itemDescription: 'item-b', quantity: 50, measureType: ItemMeasureType.Count, assemblyItemFrequency: 5 },
     ];
     component.ngOnChanges({
       assemblyItems: new SimpleChange([], component.assemblyItems, true),
     });
 
-    component.assemblyQuantity = 2;
     component.ngOnChanges({
-      assemblyQuantity: new SimpleChange(0, component.assemblyQuantity, true),
+      assemblyQuantity: new SimpleChange(0, component.lengthQuantity, true),
     });
     const calculateTotal = component.gridOptions.columns.find((c) => c.dataField === 'total').calculateCellValue;
 
@@ -182,20 +182,20 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       rowTotals.push(calculateTotal(assemblyItemRow));
     });
 
-    expect(rowTotals[0]).toEqual(20);
-    expect(rowTotals[1]).toEqual(40);
+    expect(rowTotals[0]).toEqual(25);
+    expect(rowTotals[1]).toEqual(20);
   });
 
-  it('should calculate the assembly item total as 0 whne there is no assembly quantity defined', () => {
+  it('should calculate the assembly item total as 0 when there is no quantity defined', () => {
     fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
     component = fixture.componentInstance;
-    component.assemblyQuantity = 0;
-    component.assemblyItems = [];
+    component.lengthQuantity = undefined;
+    component.countQuantity = undefined;
     component.deselectRow = of(false);
     fixture.detectChanges();
     component.assemblyItems = <any>[
-      { itemDescription: 'item-a', quantity: 10 },
-      { itemDescription: 'item-a', quantity: 20 },
+      { id:'1', itemDescription: 'item-a', quantity: 0, measureType: ItemMeasureType.Length, assemblyItemFrequency: 2 },
+      { id:'2', itemDescription: 'item-b', quantity: 0, measureType: ItemMeasureType.Count, assemblyItemFrequency: 5 },
     ];
     component.ngOnChanges({
       assemblyItems: new SimpleChange([], component.assemblyItems, true),
@@ -258,7 +258,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const event = {
+    const event = <any>{
       toolbarOptions: {
         elementAttr: null,
       },
@@ -280,7 +280,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(expected).toEqual(true);
     });
@@ -295,7 +295,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toEqual(false);
     });
@@ -310,7 +310,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toEqual(true);
     });
@@ -326,7 +326,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.deleteAssemblyItem');
     });
@@ -342,7 +342,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.selectRowToDelete');
     });
@@ -358,7 +358,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.listCannotBeEmpty');
     });
@@ -371,7 +371,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       fixture.detectChanges();
 
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
       spyOn(component, 'deleteAssembly');
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
@@ -465,6 +465,39 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       configuredAddAction.itemClicked(undefined);
 
       expect(addItemClickedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should emit assemblyItemChanged', () => {
+      const event = {
+        data: {},
+      };
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const spyAssemblyItemChanged = spyOn(component.assemblyItemChanged, 'emit');
+
+      component.onRowUpdated(event);
+
+      expect(spyAssemblyItemChanged).toHaveBeenCalledWith(event.data);
+      expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onRowUpdating', () => {
+    it("should set quantityManuallyChanged as true on event's oldData", () => {
+      const event = <any>{ newData: { quantity: 5 }, oldData: {} };
+      component.onRowUpdating(event);
+
+      expect((<any>event).oldData.quantityManuallyChanged).toBe(true);
+    });
+
+    it("should set assemblyItemFrequencyManuallyChanged as true on event's oldData", () => {
+      const event = { newData: { assemblyItemFrequency: 10 }, oldData: {} };
+      component.onRowUpdating(event);
+
+      expect((<any>event).oldData.assemblyItemFrequencyManuallyChanged).toBe(true);
     });
   });
 });

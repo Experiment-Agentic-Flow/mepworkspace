@@ -1,6 +1,5 @@
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import Config from '../config/config';
 import Constants from '../config/constants';
 import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import CallbackHandler from '../core/callback-handler';
@@ -82,7 +81,7 @@ export default class HighlighterLineTool extends AnnotationTool {
     if (e.which === Constants.KEY_CODES.Enter) {
       this.endRun();
     } else if (e.which === Constants.KEY_CODES.Escape) {
-      this.cancelRun();
+      this.cancelRun({ isExternal: true });
     }
   }
 
@@ -105,7 +104,7 @@ export default class HighlighterLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  cancelRun() {
+  cancelRun(args: { isExternal?: boolean }) {
     this.canvas.remove(...this.objectsToSave);
     this.canvas.requestRenderAll();
 
@@ -114,7 +113,7 @@ export default class HighlighterLineTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
       type: 'notify',
-      data: { external: true },
+      data: { isExternal: args.isExternal },
     });
   }
 

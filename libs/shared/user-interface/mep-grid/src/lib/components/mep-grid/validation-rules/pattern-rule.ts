@@ -1,4 +1,4 @@
-import { PatternRule } from 'devextreme/ui/validation_engine';
+import { PatternRule } from 'devextreme/ui/validation_rules';
 
 export const defaultPatternRule: PatternRule = {
   type: 'pattern'

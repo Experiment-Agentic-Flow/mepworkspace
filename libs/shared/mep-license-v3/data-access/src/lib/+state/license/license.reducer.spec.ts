@@ -21,7 +21,7 @@ describe('License Reducer', () => {
   describe('license reducer', () => {
     it('loadLicense should set loaded to false', () => {
       storeState.license.loaded = true;
-      const action = LicenseActions.loadLicense({ customerId: 'test' });
+      const action = LicenseActions.loadLicense({ customerId: 'test',licenseType:1 });
 
       const newState: LicenseState = reducer(storeState, action);
 
@@ -31,7 +31,7 @@ describe('License Reducer', () => {
 
     it('loadLicense should set error to null', () => {
       storeState.license.error = 'test';
-      const action = LicenseActions.loadLicense({ customerId: 'test' });
+      const action = LicenseActions.loadLicense({ customerId: 'test', licenseType:1  });
 
       const newState: LicenseState = reducer(storeState, action);
 
