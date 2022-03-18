@@ -42,6 +42,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
   assemblyType$: Observable<AssemblyType>;
+  countQuantity = 0;
+  lengthQuantity = 0;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -205,11 +207,13 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   onCountEdited(count: number) {
+    this.countQuantity = count;
     this.countControl.setValue(count);
     this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthControl.value, count);
   }
 
   onLengthEdited(length: number) {
+    this.lengthQuantity = length;
     this.lengthControl.setValue(length);
     this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(length, this.countControl.value);
   }
