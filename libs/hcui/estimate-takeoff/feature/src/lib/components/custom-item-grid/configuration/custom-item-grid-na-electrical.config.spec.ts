@@ -49,8 +49,8 @@ describe('CustomItemGridNaElectricalConfig', () => {
       'unitPrice',
       'labor',
       'priceLaborUnit',
-      'priceUnit',
-      'laborUnit',
+      'priceQuantity',
+      'laborQuantity',
     ];
     const config = TestBed.inject(CustomItemGridNaElectricalConfig);
 
