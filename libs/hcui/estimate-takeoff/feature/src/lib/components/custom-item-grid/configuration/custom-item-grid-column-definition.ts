@@ -155,7 +155,7 @@ export class CustomItemGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'priceQuantity',
-      caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
+      caption: this.translocoService.translate('estimateTakeoff.grid.priceQuantity'),
       visible: this.isSplitPriceAndLaborUnitEnabled,
     });
   }
@@ -163,7 +163,7 @@ export class CustomItemGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'laborQuantity',
-      caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
+      caption: this.translocoService.translate('estimateTakeoff.grid.laborQuantity'),
       visible: this.isSplitPriceAndLaborUnitEnabled,
     });
   }
