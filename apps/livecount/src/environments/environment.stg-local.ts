@@ -79,4 +79,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/livecountnextstg',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };

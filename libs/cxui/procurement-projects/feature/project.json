@@ -19,7 +19,8 @@
       "options": {
         "main": "libs/cxui/procurement-projects/feature/src/test.ts",
         "tsConfig": "libs/cxui/procurement-projects/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/cxui/procurement-projects/feature/karma.conf.js"
+        "karmaConfig": "libs/cxui/procurement-projects/feature/karma.conf.js",
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
       "outputs": ["testreports/cxui-procurement-projects-feature"]
     }
