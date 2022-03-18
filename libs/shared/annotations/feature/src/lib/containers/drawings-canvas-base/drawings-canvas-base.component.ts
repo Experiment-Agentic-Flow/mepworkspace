@@ -521,7 +521,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
     });
-   
+
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
         this.isLinkTakeoffToastShown = true;
@@ -651,7 +651,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return !this.activeDrawing?.isDigitalDrawing;
   }
   get isPhysicalDrawing() {
-    return !this.activeDrawing?.imagePath;
+    return !(this.activeDrawing?.imagePath || this.activeDrawing?.pngPath);
   }
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;

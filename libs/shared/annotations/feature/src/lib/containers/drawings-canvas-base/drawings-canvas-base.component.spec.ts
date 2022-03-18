@@ -224,6 +224,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           order: 200,
         },
         imagePath: 'mock-image-path',
+        pngPath: 'mock-png-path',
       }),
       editDrawingScale() { },
       selectDrawing() { },
