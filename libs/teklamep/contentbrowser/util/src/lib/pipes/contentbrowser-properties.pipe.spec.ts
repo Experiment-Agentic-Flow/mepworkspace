@@ -32,6 +32,8 @@ describe('ContentbrowserPropertiesPipe', () => {
     minimumMediumTemperature: '0',
     maximumMediumTemperature: '100',
     connectionType: '1',
+    dischargeHead: '40',
+    dischargeHeadAtNominalFlowRate: '20',
     length: '25',
     width: '20',
     height: '15',
@@ -44,6 +46,7 @@ describe('ContentbrowserPropertiesPipe', () => {
     diameter2DescriptionDN: 'DN12',
     diameter2DescriptionIN: "12''",
     maximumPressureDifference: '100',
+    maximumDifferentialPressureAt20C:'150'
   };
 
   const mockedCatalog = {
@@ -189,17 +192,20 @@ describe('ContentbrowserPropertiesPipe', () => {
       expect(result).toEqual(expectedReturnValue);
     });
 
-  using
-    .cases([noPropValue, unknown], [mockedProduct['maximumPressureDifference'], '100 bar'])
-    .it('should return the correct maximum medium temperature', (mockedReturnProperty, expectedReturnValue) => {
+    using
+    .cases(
+      [noPropValue, ComponentPropertyPathConstants.maximumPressureDifferencePath, unknown], 
+      [noPropValue, ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath, unknown],
+      [mockedProduct['maximumPressureDifference'], ComponentPropertyPathConstants.maximumPressureDifferencePath, '100 bar'],
+      [mockedProduct['maximumDifferentialPressureAt20C'], ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath, '150 bar'])
+    .it('should return the correct maximum differential pressure at 20 C', (mockedReturnProperty, componentPropertyPath, expectedReturnValue) => {
       const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
         mockedReturnProperty
       );
-      const path = ComponentPropertyPathConstants.maximumPressureDifferencePath;
+ 
+      const result = pipe.transform(mockedCatalog, componentPropertyPath.path);
 
-      const result = pipe.transform(mockedCatalog, path.path);
-
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, componentPropertyPath);
       expect(result).toEqual(expectedReturnValue);
     });
 
@@ -232,7 +238,7 @@ describe('ContentbrowserPropertiesPipe', () => {
       expect(result).toEqual(expectedReturnValue);
     });
 
-    using
+  using
     .cases(
       [{length: noPropValue, height: noPropValue, width: noPropValue}, unknown + ' x ' + unknown + ' x ' +unknown],
       [mockedProduct, mockedProduct.length + ' x ' + mockedProduct.width + ' x ' + mockedProduct.height])
@@ -254,6 +260,29 @@ describe('ContentbrowserPropertiesPipe', () => {
       expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productLengthPath);
       expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productHeightPath);
       expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productWidthPath);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  using
+    .cases(
+      [{dischargeHead: mockedProduct.dischargeHead, dischargeHeadAtNominalFlowRate: noPropValue }, '40'],
+      [{dischargeHead: noPropValue, dischargeHeadAtNominalFlowRate: mockedProduct.dischargeHeadAtNominalFlowRate }, '20',])
+    .it('should return the correct discharge head length value', (mockedReturnProperty, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
+      .withArgs(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadPath).and.returnValue(
+        mockedReturnProperty.dischargeHead
+      )
+      .withArgs(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath).and.returnValue(
+        mockedReturnProperty.dischargeHeadAtNominalFlowRate
+      );
+
+      const path = PropertyConstants.dischargeHead;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledTimes(2);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadPath);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath);
       expect(result).toEqual(expectedReturnValue);
     });
 });

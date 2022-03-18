@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-summary-wbs-grouping-template',
@@ -15,7 +15,7 @@ export class SummaryWbsGroupingTemplateComponent extends BaseCellTemplateCompone
     super();
   }
 
-  getTreeColor = (rowData: { displayValue?: any; data?: any; component?: dxDataGrid; column?: dxDataGridColumn; }) => {
+  getTreeColor = (rowData: { displayValue?: any; data?: any; component?: dxDataGrid; column?: Column; }) => {
     const { color } = super.loadCellLookupData(rowData);
 
     if (!color || !rowData.displayValue) {

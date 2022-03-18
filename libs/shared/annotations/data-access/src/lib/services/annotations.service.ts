@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -81,5 +81,14 @@ export class AnnotationsService {
   cloneAndUnlinkAnnotations(newDrawingId: string, oldDrawingId: string) {
     const body = { newDrawingId, oldDrawingId };
     return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/cloned-unlinked-annotations`, body);
+  }
+
+  unlinkTakeoffs(unlinkTakeoffs: UnlinkTakeoffId[]) {
+    const body = { unlinkTakeoffs };
+
+    return this.httpClient.post(
+      `${this.annotationsConfig.annotationsURI}/annotations/unlink-takeoffs`,
+      body
+    );
   }
 }

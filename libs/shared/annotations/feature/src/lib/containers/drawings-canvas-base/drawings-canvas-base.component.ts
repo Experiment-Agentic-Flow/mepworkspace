@@ -42,7 +42,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -121,6 +121,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   keyboardShortcuts: KeyboardShortcuts;
   public navBindings;
 
+  isLinkTakeoffToastShown = false;
+  linkTakeoffToastContent: string;
+
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length !== 0), distinctUntilChanged());
@@ -168,7 +171,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   isDrawingCompareListDialogVisible = false;
-  drawingCompareList$: Observable<Drawing[]>;
+  drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
@@ -519,6 +522,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = shortcuts;
     });
    
+    this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
+      if (nextTakeoff) {
+        this.isLinkTakeoffToastShown = true;
+        this.linkTakeoffToastContent = this.translocoService.translate('sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast');
+
+        if (nextTakeoff.isLinkToEstimatingStep) {
+          this.linkTakeoffToastContent = this.translocoService.translate('sharedAnnotations.linkTakeoff.linkToEstimatingToast');
+        }
+      } else {
+        this.isLinkTakeoffToastShown = false;
+      }
+    });
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -1273,9 +1288,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onSplitModeCancelled(): void {
     this.isSplitToastShown = false;
-    // ToDO: Implement cancel split functionality
-    // this.annotationSplitProcessor.cancelSplit();
-  }
+    this.canvasManager.cancelSplit();
+  } 
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
@@ -1503,10 +1517,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   showDrawingComparePopup() {
-    this.isDrawingCompareListDialogVisible = true;
-    this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(
-      map((drawings) => drawings?.filter((drawing) => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id))
-    );
+
+    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
+
+    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$.pipe(
+      filter((isSuccess) => isSuccess),
+      withLatestFrom(this.drawingsFacade.allDrawings$),
+      take(1)
+    )
+    .subscribe(([isSuccess, allDrawings]) => {
+      this.isDrawingCompareListDialogVisible = true;
+      this.drawingCompareList = allDrawings?.filter(d => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
+    });
   }
 
   onDrawingSelectedToCompare(e: Drawing) {

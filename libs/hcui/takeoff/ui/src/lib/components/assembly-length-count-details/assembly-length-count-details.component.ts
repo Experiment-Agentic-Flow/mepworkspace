@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter, ViewChild } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -19,10 +19,12 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
-  @Input() assemblyQuantity: number;
+  @Input() countQuantity = 0;
+  @Input() lengthQuantity = 0;
   @Input() deselectRow: Observable<boolean>;
   @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
   @Output() addItemClicked = new EventEmitter<void>();
+  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -69,15 +71,20 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
     if (changes.assemblyItems) {
       this.gridOptions.dataSource = changes.assemblyItems.currentValue;
-    } else if (changes.assemblyQuantity && this.gridOptions.dataSource) {
-      this.gridOptions.dataSource = (<any[]>this.gridOptions.dataSource).map((row) => ({
-        ...row,
-      }));
     }
   }
 
   onRowUpdated = (event) => {
-    event.data.quantityManuallyChanged = true;
+    this.assemblyItemChanged.emit(event.data);
+  };
+
+  onRowUpdating = (event) => {
+    if(event.newData.quantity){
+      event.oldData.quantityManuallyChanged = true;
+    }
+    if(event.newData.assemblyItemFrequency){
+      event.oldData.assemblyItemFrequencyManuallyChanged = true;
+    }
   };
 
 
@@ -117,10 +124,11 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
     }).calculateCellValue = (data) => {
-      return data.quantity * (this.assemblyQuantity || 0);
+      return this.calculateTotal(data);
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
 
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.toolbarOptions.visible = true;
@@ -162,6 +170,14 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
+  }
+
+
+  calculateTotal(data: EstimateLineItem) {
+    if (data.measureType.toLowerCase() === ItemMeasureType.Length) {
+      return (this.lengthQuantity || 0) * data.quantity / data.assemblyItemFrequency;
+    }
+    return (this.countQuantity || 0) * data.quantity / data.assemblyItemFrequency;
   }
 
   onToolbarPreparing = (event) => {

@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
+import { Feature } from '@hcworkspace/shared/mep-license-v3/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -24,9 +25,11 @@ export interface IEnvironment {
   readonly redirectUrl: string;
   readonly regionLocales: LocalesRecord;
   readonly showToasts: boolean;
+  readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly tpaasUrl: string;
   readonly type: string;
+  readonly licenseFeatures: Array<Feature>;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -54,7 +57,9 @@ export class IEnvironmentTest implements IEnvironment {
   redirectUrl = null;
   regionLocales = null;
   showToasts = null;
+  termsCommonTag = null;
   termsURI = null;
   tpaasUrl = null;
   type = null;
+  licenseFeatures = null;
 }

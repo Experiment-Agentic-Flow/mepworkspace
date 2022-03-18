@@ -22,4 +22,14 @@ export interface Drawing {
   isNoDrawing: boolean;
   status: StatusType;
   hasAnnotations: boolean;
+  transformMatrix?: TransformMatrix;
+}
+
+export class TransformMatrix {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  tx: number;
+  ty: number;
 }

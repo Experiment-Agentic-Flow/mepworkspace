@@ -1,4 +1,9 @@
-import { Annotation, AnnotationGroup, CrudOperation, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  CrudOperation,
+  MultiPageRunProperties,
+} from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
@@ -37,11 +42,13 @@ import {
   resetDrawingCompareMatrix,
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsError,
-  cloneAndUnlinkAnnotationsSuccess
+  cloneAndUnlinkAnnotationsSuccess,
+  unlinkTakeoffsSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import * as _ from 'lodash';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -58,10 +65,10 @@ export interface AnnotationsState {
   multiPageRunProperties: MultiPageRunProperties;
   isMultiPageRunPropertiesLoading: boolean;
   annotationsSaved: {
-    annotationGroupIds: string[],
-    correlationId: string,
-  }
-  currentDrawingCompareMatrix: any;
+    annotationGroupIds: string[];
+    correlationId: string;
+  };
+  currentDrawingCompareMatrix: TransformMatrix;
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
 }
@@ -81,18 +88,21 @@ export const initialState: AnnotationsState = {
   isMultiPageRunPropertiesLoading: false,
   annotationsSaved: {
     annotationGroupIds: [],
-    correlationId: ''
+    correlationId: '',
   },
   currentDrawingCompareMatrix: null,
   isCloneAndUnlinkAnnotationsComplete: false,
-  isCloneAndUnlinkAnnotationsError: false
+  isCloneAndUnlinkAnnotationsError: false,
 };
 
 export interface AnnotationsPartialState {
   readonly [ANNOTATIONS_FEATURE_KEY]: AnnotationsState;
 }
 
-export function annotationsReducer(state: AnnotationsState = initialState, action: AnnotationActionsUnion): AnnotationsState {
+export function annotationsReducer(
+  state: AnnotationsState = initialState,
+  action: AnnotationActionsUnion
+): AnnotationsState {
   switch (action.type) {
     case createAnnotationGroup.type: {
       const newAnnotationGroup: AnnotationGroup = {
@@ -360,8 +370,10 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       const updatedGroups = [...state.annotationGroups];
       let isCanvasRefreshEnabled = state.isCanvasRefreshEnabled;
       action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
-        const annotationsVisibilityChangedForCurrentDrawing =
-        updatedGroups.some(group => group.drawingId === takeOffIdsByDrawingId.drawingId);
+        const annotationsVisibilityChangedForCurrentDrawing = updatedGroups.some(
+          (group) => group.drawingId === takeOffIdsByDrawingId.drawingId
+        );
+
         if (annotationsVisibilityChangedForCurrentDrawing) {
           takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
             const updateAnnotationGroups = updatedGroups.filter((group) => takeoffId === group.estimateLineItemId);
@@ -375,54 +387,52 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
               const existingIndex = updatedGroups.findIndex((existingGroup) => existingGroup.id === group.id);
               updatedGroups[existingIndex] = updatedGroup;
             });
-          })
+          });
         }
       });
       state = {
         ...state,
         annotationGroups: updatedGroups,
-        isCanvasRefreshEnabled: isCanvasRefreshEnabled, 
+        isCanvasRefreshEnabled: isCanvasRefreshEnabled,
       };
       break;
     }
-    case manuallyAlignDrawingsSuccess.type:{
-
-      const [a,b,tx,c,d,ty] = action.matrix;
+    case manuallyAlignDrawingsSuccess.type: {
+      const [a, b, tx, c, d, ty] = action.matrix;
       const matrix = {
         a: a,
         b: b,
         c: c,
         d: d,
-        tx:tx,
-        ty: ty
+        tx: tx,
+        ty: ty,
       };
       state = {
         ...state,
-        currentDrawingCompareMatrix: matrix
+        currentDrawingCompareMatrix: matrix,
       };
       break;
     }
-    case automaticallyAlignDrawingsSuccess.type:{
-
-      const [a,b,tx,c,d,ty] = action.matrix;
+    case automaticallyAlignDrawingsSuccess.type: {
+      const [a, b, tx, c, d, ty] = action.matrix;
       const matrix = {
         a: a,
         b: c,
         c: b,
         d: d,
-        tx:tx,
-        ty: ty
+        tx: tx,
+        ty: ty,
       };
       state = {
         ...state,
-        currentDrawingCompareMatrix: matrix
+        currentDrawingCompareMatrix: matrix,
       };
       break;
     }
     case resetDrawingCompareMatrix.type: {
       state = {
         ...state,
-        currentDrawingCompareMatrix: null
+        currentDrawingCompareMatrix: null,
       };
       break;
     }
@@ -431,7 +441,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         isCloneAndUnlinkAnnotationsComplete: false,
-        isCloneAndUnlinkAnnotationsError: false
+        isCloneAndUnlinkAnnotationsError: false,
       };
       break;
     }
@@ -445,7 +455,40 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case cloneAndUnlinkAnnotationsError.type: {
       state = {
         ...state,
-        isCloneAndUnlinkAnnotationsError: true
+        isCloneAndUnlinkAnnotationsError: true,
+      };
+      break;
+    }
+    case unlinkTakeoffsSuccess.type: {
+      const annotationsGroups = [...state.annotationGroups];
+
+      annotationsGroups.forEach((annotationGroup) => {
+        action.unlinkTakeoffIds.forEach((unlink) => {
+          if (annotationGroup.estimateLineItemId !== unlink.takeoffId) {
+            return;
+          }
+
+          if (unlink.groupId && annotationGroup.id !== unlink.groupId) {
+            return;
+          }
+
+          const annotationGroupClone = _.cloneDeep(annotationGroup);
+          annotationGroupClone.estimateLineItemId = null;
+
+          annotationGroupClone.annotations.forEach((annotation) => {
+            annotation.takeoffId = null;
+          });
+
+          const existingIndex = annotationsGroups.findIndex(
+            (existingGroup) => existingGroup.id === annotationGroupClone.id
+          );
+          annotationsGroups[existingIndex] = annotationGroupClone;
+        });
+      });
+
+      state = {
+        ...state,
+        annotationGroups: annotationsGroups,
       };
       break;
     }

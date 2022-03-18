@@ -1,4 +1,4 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { inject, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateGridColumnDefinition } from './estimate-grid-column-definition';
 
@@ -16,51 +16,6 @@ describe('EstimateGridColumnDefinition', () => {
   it('should create', inject([EstimateGridColumnDefinition], (service: EstimateGridColumnDefinition) => {
     expect(service).toBeTruthy();
   }));
-
-  it('should format date', () => {
-    const component = TestBed.inject(EstimateGridColumnDefinition);
-
-    const expectedDate = '09/24/2020';
-    const date = new Date(2020, 8, 24);
-
-    const result = component.getDateFormatter(false).formatter(date);
-    expect(result).toEqual(expectedDate);
-  });
-  it('should format date with time', () => {
-    const component = TestBed.inject(EstimateGridColumnDefinition);
-
-    const expectedDate = '09/24/2020, 08:20 AM';
-    const date = new Date(2020, 8, 24,8,20,30);
-
-    const result = component.getDateFormatter(true).formatter(date);
-    expect(result).toEqual(expectedDate);
-  });
-
-  it('should return date if date is valid while parsing it', () => {
-    const component = TestBed.inject(EstimateGridColumnDefinition);
-
-    const date = new Date(2020, 8, 24);
-    spyOn(component.dateFns, 'parse').and.returnValues(date);
-    spyOn(component.dateFns, 'isValid').and.returnValues(true);
-    spyOn(component.dateFns, 'toDate').and.callThrough();
-
-    const result = component.getDateFormatter(false).parser(date);
-
-    expect(result).toEqual(date);
-  });
-
-  it('should return empty string if date is not valid while parsing it', () => {
-    const component = TestBed.inject(EstimateGridColumnDefinition);
-
-    const date = 'invalid date';
-    spyOn(component.dateFns, 'parse').and.returnValues(date);
-    spyOn(component.dateFns, 'isValid').and.returnValues(false);
-    spyOn(component.dateFns, 'toDate').and.callThrough();
-
-    const result = component.getDateFormatter(false).parser(date);
-
-    expect(result).toEqual('');
-  });
 
   const cases = [
     {
