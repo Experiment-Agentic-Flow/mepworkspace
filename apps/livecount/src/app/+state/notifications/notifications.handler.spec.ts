@@ -623,5 +623,18 @@ describe('NotificationsHandler', () => {
         });
       });
     });
+
+    describe('selectTakeoff', () => {
+      it('should select annotations by takeoffId', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.selectTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+          },
+        });
+
+        expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('test-takeoffId', true);
+      });
+    });
   });
 });
