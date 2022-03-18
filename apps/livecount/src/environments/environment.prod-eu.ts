@@ -84,4 +84,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/livecountnextprod',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };
