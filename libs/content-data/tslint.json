@@ -1,7 +1,0 @@
-{
-  "extends": "../../tslint.json",
-  "rules": {
-    "directive-selector": [true, "attribute", "mep", "camelCase"],
-    "component-selector": [true, "element", "mep", "kebab-case"]
-  }
-}
