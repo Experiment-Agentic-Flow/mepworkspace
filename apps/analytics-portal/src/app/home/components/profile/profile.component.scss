@@ -1,0 +1,26 @@
+.modal-header {
+  i.modus-icon {
+    position: relative;
+    margin-right: 4px;
+    top: 2px;
+  }
+}
+
+form {
+  margin-top: 16px;
+}
+
+.modal-progress {
+  height: 300px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+
+  .progress-container {
+    p {
+      padding-top: 16px;
+    }
+  }
+}

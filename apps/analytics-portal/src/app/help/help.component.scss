@@ -1,0 +1,40 @@
+$OneUp: 375px;
+$TwoUp: 663px;
+$ThreeUp: 951px;
+$FourUp: 1239px;
+
+:host {
+  width: 100%;
+
+  .modus-content {
+    padding: 8px;
+
+    .cards-container {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 1230px;
+
+      .card {
+        margin: 8px;
+        min-width: 250px;
+
+        @media only screen and (min-width: $OneUp) {
+          width: 100%;
+        }
+
+        @media only screen and (min-width: $TwoUp) {
+          width: 47%;
+        }
+
+        @media only screen and (min-width: $ThreeUp) {
+          width: 31%;
+        }
+
+        @media only screen and (min-width: $FourUp) {
+          min-width: 272px;
+          width: 23%;
+        }
+      }
+    }
+  }
+}

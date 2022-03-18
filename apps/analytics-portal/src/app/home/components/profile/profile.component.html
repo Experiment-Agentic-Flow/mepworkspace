@@ -1,0 +1,60 @@
+<div class="modal-header">
+  <i class="modus-icon material-icons">person</i>
+  <h5 class="modal-title" id="exampleModalLabel">My Profile</h5>
+  <button type="button" class="close" aria-label="Close" (click)="close()">
+    <span aria-hidden="true">×</span>
+  </button>
+</div>
+<div class="busy" *ngIf="busyMessage">
+  <div class="modal-progress">
+    <div class="progress-container">
+      <div>
+        <img
+          src="../../../assets/images/loader2.gif"
+          width="90"
+          height="75"
+          alt="Loading Animation"
+        />
+      </div>
+      <p class="card-caption">{{ busyMessage }}</p>
+    </div>
+  </div>
+</div>
+<div *ngIf="!busyMessage" class="modal-body">
+  <h4>{{ user.firstName + " " + user.lastName }}</h4>
+  <div class="body-text">{{ user.email }}</div>
+  <div class="body-text">{{ user.customerCName }}</div>
+  <form [formGroup]="form">
+    <div class="form-group">
+      <label for="JobTitle">Job Title</label>
+      <input
+        formControlName="jobTitle"
+        class="form-control"
+        id="JobTitle"
+        placeholder="Job Title"
+      />
+    </div>
+    <div class="form-group">
+      <label for="Phone">Phone Number</label>
+      <input
+        formControlName="phoneNumber"
+        class="form-control"
+        id="Phone"
+        placeholder="Phone"
+      />
+    </div>
+  </form>
+</div>
+<div class="modal-footer" *ngIf="!busyMessage">
+  <button type="button" class="btn btn-outline-dark" (click)="close()">
+    Close
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary"
+    (click)="save()"
+    [disabled]="form.invalid || !isDirty()"
+  >
+    Save changes
+  </button>
+</div>

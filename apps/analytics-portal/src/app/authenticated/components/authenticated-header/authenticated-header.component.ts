@@ -1,0 +1,59 @@
+/*
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
+
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { ProfileComponent } from 'src/app/home/components/profile/profile.component';
+import { IdentityService } from 'src/app/services/identity.service';
+import { ModalService, ModalSize } from 'src/app/services/modal.service';
+
+@Component({
+  selector: 'app-authenticated-header',
+  templateUrl: './authenticated-header.component.html',
+  styleUrls: ['./authenticated-header.component.scss']
+})
+export class AuthenticatedHeaderComponent implements OnInit {
+  @Output() sidebarOpenEvent = new EventEmitter<boolean>();
+  @Input() isSidebarOpen: boolean;
+  public bsModalRef: BsModalRef;
+
+  constructor(public identityService: IdentityService, public modalService: ModalService) { }
+
+  ngOnInit(): void {
+  }
+
+  public logout(): void {
+    sessionStorage.removeItem('customer_name');
+    sessionStorage.removeItem('customer_id');
+    sessionStorage.removeItem('role_choice');
+    this.identityService.logout();
+  }
+
+  public openModalProfile(): void {
+    this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.small);
+
+    this.bsModalRef.content.closeEvent.subscribe(() => {
+      this.modalService.hide(this.bsModalRef);
+    });
+  }
+
+  public toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+    this.sidebarOpenEvent.emit(this.isSidebarOpen);
+  }
+}

@@ -1,0 +1,16 @@
+export enum ClassicUploadSection {
+  breakdown = 13,
+  directLabor = 2,
+  equipment = 9,
+  extension = 1,
+  finalPricing = 11,
+  generalExpenses = 8,
+  incidentalLabor = 3,
+  indirectLabor = 6,
+  jobInfo = 0,
+  keyIndicators = 12,
+  laborEscalation = 5,
+  laborFactoring = 4,
+  quotedMaterials = 10,
+  subcontractors = 7,
+}

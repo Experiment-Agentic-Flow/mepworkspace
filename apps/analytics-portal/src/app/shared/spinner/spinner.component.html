@@ -1,0 +1,28 @@
+<div class="modal-progress">
+  <div class="progress-container">
+    <div *ngIf="spinnerMode == 0">
+      <!-- SpinnerMode.standard -->
+      <img
+        src="../../../assets/images/loader2.gif"
+        width="90"
+        height="75"
+        alt="Loading Animation"
+      />
+    </div>
+    <div *ngIf="spinnerMode == 1">
+      <!-- SpinnerMode.profitAi -->
+      <section class="profitAiWrapper">
+        <div class="profitAiSpinner">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+      </section>
+    </div>
+    <p class="card-caption">{{ loadingText }}</p>
+  </div>
+</div>

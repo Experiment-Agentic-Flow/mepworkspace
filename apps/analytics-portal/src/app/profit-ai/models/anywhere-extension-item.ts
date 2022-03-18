@@ -1,0 +1,35 @@
+export class AnywhereExtensionItem {
+  public attributes = '';
+  public itemDescription = '';
+  public qty = '';
+  public shopQty = '';
+  public priceU = '';
+  public price = '';
+  public disc = '';
+  public cost = '';
+  public vendorPrice = '';
+  public costAdjPercent = '';
+  public netCost = '';
+  public totalMatDollars = '';
+  public matCond = '';
+  public laborU = '';
+  public fieldLabor = '';
+  public fieldLaborAdjPercent = '';
+  public totalFieldLabor = '';
+  public shopLabor = '';
+  public totalShopLabor = '';
+  public totalLabor = '';
+  public laborCond = '';
+  public vendor = '';
+  public priceCode = '';
+  public manufacturer = '';
+  public catalogNumber = '';
+  public costCode1 = '';
+  public costCode2 = '';
+  public costCode3 = '';
+  public costCode4 = '';
+  public costCode5 = '';
+  public costCode6 = '';
+  public costCode7 = '';
+  public costCode8 = '';
+}

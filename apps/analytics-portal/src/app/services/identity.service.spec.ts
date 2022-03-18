@@ -1,0 +1,211 @@
+import { HttpClient } from '@angular/common/http';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import { MockUserService } from 'src/testing/mocks/mock-user.service';
+import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
+import { UserViewModel } from '../models/user-view-model';
+
+import { IdentityService } from './identity.service';
+import { StateService } from './state.service';
+import { StorageService } from './storage.service';
+import { UserService } from './user.service';
+
+const mockHttpClient = {
+  post: () => of({}),
+  get: () => of({}),
+  put: () => of({})
+};
+
+const mockStateService = {
+  setAccessToken: () => { },
+  setTokenTimeout: () => { },
+  setIdToken: () => { },
+  setIsAuthenticated: () => { },
+  setHasValidToken: () => { },
+  setCurrentUser: () => { },
+  refreshNotifications: () => { },
+  setProfitAiEligibility: () => { },
+  accessToken: 'testAccessToken',
+  currentUser: new UserViewModel()
+};
+
+const mockRouter = {
+  navigateByUrl: () => { }
+};
+
+const mockStorageService = {
+  setRedirectUrl: () => { },
+  getRedirectUrl: () => 'http://localhost:4200/home'
+};
+
+describe('IdentityService', () => {
+  let service: IdentityService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [IdentityService,
+        { provide: UserService, useClass: MockUserService }
+      ]
+    });
+    TestBed.overrideProvider(StateService, { useValue: mockStateService });
+    TestBed.overrideProvider(StorageService, { useValue: mockStorageService });
+    TestBed.overrideProvider(HttpClient, { useValue: mockHttpClient });
+    TestBed.overrideProvider(Router, { useValue: mockRouter });
+
+    service = TestBed.inject(IdentityService);
+    service.navigate = () => { };
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should set the redirect Url on call to navigateToTIDLogin', () => {
+    const setRedirectUrlSpy = spyOn(service.storageService, 'setRedirectUrl');
+    service.navigateToTIDLogin('testFinalRoute');
+
+    expect(setRedirectUrlSpy).toHaveBeenCalledWith('testFinalRoute');
+  });
+
+  it('should send a correct post to the authentication route upon calling exchangeAuthCode', () => {
+    const testExchangeModel = new AuthExchangeResponseModel();
+    testExchangeModel.accessToken = 'testAccessToken';
+    const postSpy = spyOn(service.http, 'post').and.returnValue(new BehaviorSubject(testExchangeModel));
+
+    service.exchangeAuthCode('testAuthCode');
+
+    // eslint-disable-next-line max-len
+    expect(postSpy).toHaveBeenCalledWith(`${environment.authenticationUrl}/authentications/v3/Authentication/testAuthCode/${environment.productId}`, {});
+  });
+
+  it('should set expected stateService values when calling initializeUser', () => {
+    const testExchangeModel = new AuthExchangeResponseModel();
+    testExchangeModel.accessToken = 'testAccessToken';
+    const setIdTokenSpy = spyOn(service.stateService, 'setIdToken');
+    const setIsAuthenticatedSpy = spyOn(service.stateService, 'setIsAuthenticated');
+    const setHasValidTokenSpy = spyOn(service.stateService, 'setHasValidToken');
+    const refreshNotificationsSpy = spyOn(service.stateService, 'refreshNotifications');
+    const setProfitAiEligibilitySpy = spyOn(service.stateService, 'setProfitAiEligibility');
+    const setTokenTimeoutSpy = spyOn(service.stateService, 'setTokenTimeout');
+
+    service.initializeUser(testExchangeModel);
+
+    expect(setIsAuthenticatedSpy).toHaveBeenCalledWith(true);
+    expect(setHasValidTokenSpy).toHaveBeenCalledWith(true);
+    expect(setIdTokenSpy).toHaveBeenCalled();
+    expect(refreshNotificationsSpy).toHaveBeenCalled();
+    expect(setProfitAiEligibilitySpy).toHaveBeenCalled();
+    expect(setTokenTimeoutSpy).toHaveBeenCalled();
+  });
+
+  it('should send a correct post to the authentication route upon calling refreshAccessToken', () => {
+    const testExchangeModel = new AuthExchangeResponseModel();
+    testExchangeModel.accessToken = 'testAccessToken';
+    const postSpy = spyOn(service.http, 'post').and.returnValue(of(testExchangeModel));
+    const setAccessTokenSpy = spyOn(service.stateService, 'setAccessToken');
+    const setIsAuthenticatedSpy = spyOn(service.stateService, 'setIsAuthenticated');
+    const setHasValidTokenSpy = spyOn(service.stateService, 'setHasValidToken');
+
+    service.refreshAcessToken();
+
+    // eslint-disable-next-line max-len
+    expect(postSpy).toHaveBeenCalledWith(`${environment.authenticationUrl}/authentications/v3/Authentication/refresh/testAccessToken`, {});
+    expect(setAccessTokenSpy).toHaveBeenCalledWith('testAccessToken');
+    expect(setIsAuthenticatedSpy).toHaveBeenCalledWith(true);
+    expect(setHasValidTokenSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call logout', () => {
+    service.logout();
+  });
+
+  it('should call incrementLoginCountAndDateForUser when calling setUser with an existing user', async () => {
+    const spy = spyOn(service, 'incrementLoginCountAndDateForUser');
+    const testExchangeModel = new AuthExchangeResponseModel();
+    testExchangeModel.accessToken = 'testAccessToken';
+
+    await service.setUser(testExchangeModel);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call stateService.setCurrentUser when calling setUser with an existing user', async () => {
+    const spy = spyOn(service.stateService, 'setCurrentUser');
+    const testExchangeModel = new AuthExchangeResponseModel();
+    testExchangeModel.accessToken = 'testAccessToken';
+
+    await service.setUser(testExchangeModel);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call userService.postUserViewModel when calling createNewUser', async () => {
+    const spy = spyOn(service.userService, 'postUserViewModel');
+    const testExchangeModel = new AuthExchangeResponseModel();
+    testExchangeModel.accessToken = 'testAccessToken';
+
+    service.createNewUser(testExchangeModel);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return a first and last name when calling getFirstAndLastNameFromString with a space in the name', async () => {
+    const result = service.getFirstAndLastNameFromString('Ty Hockett');
+    expect(result).toBeTruthy();
+    expect(result.firstName).toBeTruthy();
+    expect(result.lastName).toBeTruthy();
+    expect(result.firstName).toEqual('Ty');
+    expect(result.lastName).toEqual('Hockett');
+  });
+
+  it('should return a first and last name when calling getFirstAndLastNameFromString with multiple spaces in the name', async () => {
+    const result = service.getFirstAndLastNameFromString('Ty Hockett Jr');
+    expect(result).toBeTruthy();
+    expect(result.firstName).toBeTruthy();
+    expect(result.lastName).toBeTruthy();
+    expect(result.firstName).toEqual('Ty');
+    expect(result.lastName).toEqual('Hockett Jr');
+  });
+
+  it('should return an empty first and last name when calling getFirstAndLastNameFromString with a null name', async () => {
+    const result = service.getFirstAndLastNameFromString(null);
+    expect(result).toBeTruthy();
+    expect(result.firstName).toEqual('');
+    expect(result.lastName).toEqual('');
+  });
+
+  it('should return an empty first and last name when calling getFirstAndLastNameFromString with a whitespace name', async () => {
+    const result = service.getFirstAndLastNameFromString('     ');
+    expect(result).toBeTruthy();
+    expect(result.firstName).toEqual('');
+    expect(result.lastName).toEqual('');
+  });
+
+  it('should the callback function when calling refreshAcessToken with a callback function', async () => {
+    const test = {
+      callback: () => { }
+    };
+
+    const spy = spyOn(test, 'callback');
+    service.refreshAcessToken(test.callback);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call createNewUser when calling handleUserNotFound', async () => {
+    const testExchangeModel = new AuthExchangeResponseModel();
+    testExchangeModel.accessToken = 'testAccessToken';
+    const spy = spyOn(service, 'createNewUser').and.returnValue(of(new UserViewModel()));
+    service.handleUserNotFound(testExchangeModel);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call errorService.navigateToErrorPage when calling handleUserServiceError', async () => {
+    const spy = spyOn(service.errorService, 'navigateToErrorPage');
+    service.handleUserServiceError();
+    expect(spy).toHaveBeenCalled();
+  });
+});

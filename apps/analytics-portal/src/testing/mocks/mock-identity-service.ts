@@ -1,0 +1,62 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { AuthExchangeResponseModel } from 'src/app/models/auth-exchange-response-model.model';
+import { UserViewModel } from 'src/app/models/user-view-model';
+import { MockFactory } from '../mock-factory';
+import { MockErrorService } from './mock-error.service';
+import { MockStateService } from './mock-state.service';
+import { MockStorageService } from './mock-storage.service';
+import { MockUserService } from './mock-user.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class MockIdentityService {
+  constructor() { }
+
+  public navigateToTIDLogin(finalRoute: string): void {
+  }
+
+  public navigate(url: string): void {
+  }
+
+  public exchangeAuthCode(authCode: string): Observable<AuthExchangeResponseModel> {
+    return of(new AuthExchangeResponseModel());
+  }
+
+  public async setUser(res: AuthExchangeResponseModel): Promise<void> {
+  }
+
+  public async initializeUser(res: AuthExchangeResponseModel): Promise<void> {
+  }
+
+  public handleUserNotFound(response: AuthExchangeResponseModel): void {
+  }
+
+  public handleUserServiceError(): void {
+  }
+
+  public createNewUser(res: AuthExchangeResponseModel): Observable<UserViewModel> {
+    return of(MockFactory.getMockUserManufacturer());
+  }
+
+  public getFirstAndLastNameFromString(name: string): any {
+    const user = MockFactory.getMockUserManufacturer();
+
+    return {
+      firstName: user.firstName,
+      lastName: user.lastName
+    };
+  }
+
+  public incrementLoginCountAndDateForUser(user: UserViewModel): void {
+  }
+
+  public refreshAcessToken(callback: any = null): void {
+  }
+
+  public logout(): void {
+  }
+}
