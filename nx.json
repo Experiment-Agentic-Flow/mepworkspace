@@ -1,8 +1,7 @@
 {
   "npmScope": "hcworkspace",
   "implicitDependencies": {
-    "package.json": "*",
-    "tslint.json": "*"
+    "package.json": "*"
   },
   "tasksRunnerOptions": {
     "default": {
