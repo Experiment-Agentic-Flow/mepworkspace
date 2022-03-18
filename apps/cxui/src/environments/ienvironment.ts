@@ -25,6 +25,7 @@ export interface IEnvironment {
   readonly redirectUrl: string;
   readonly regionLocales: LocalesRecord;
   readonly showToasts: boolean;
+  readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly tpaasUrl: string;
   readonly type: string;
@@ -56,6 +57,7 @@ export class IEnvironmentTest implements IEnvironment {
   redirectUrl = null;
   regionLocales = null;
   showToasts = null;
+  termsCommonTag = null;
   termsURI = null;
   tpaasUrl = null;
   type = null;
