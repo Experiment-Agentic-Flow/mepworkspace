@@ -36,9 +36,9 @@ describe('TermsOfServiceFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
-    subject.getTermsOfService('sku');
+    subject.getTermsOfService('sku', true);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(TermsActions.getTermsOfService('sku'));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(TermsActions.getTermsOfService('sku', true));
   });
 
   it('should return the current terms of service download url', () => {
@@ -142,8 +142,8 @@ describe('TermsOfServiceFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
-    subject.getAcceptanceTermsStatus('sku');
+    subject.getAcceptanceTermsStatus('sku', true);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(TermsActions.getAcceptanceTermsStatus('sku'));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(TermsActions.getAcceptanceTermsStatus('sku', true));
   });
 });

@@ -532,6 +532,19 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('setDrawingActive', () => {
+      it('should update access token', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: {
+            drawingId: 'test-drawingId',
+          },
+        });
+
+        expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('test-drawingId');
+      });
+    });
+
     describe('softDeleteTakeoffsOnDrawings', () => {
       it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
         notificationsHandler.handle({
@@ -573,6 +586,41 @@ describe('NotificationsHandler', () => {
           },
         });
         expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('unlinkTakeoff', () => {
+      it('should clear annotation takeoff', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+          actionParams: {
+            takeoffId: 'takeoffId',
+            measurementId: 'groupId',
+          },
+        });
+
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
+      });
+
+      ['next_takeoffId', null].forEach((takeoffId) => {
+        it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
+          spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+            isLinkToEstimatingStep: false,
+            takeoffId: takeoffId,
+            toolName: '',
+          });
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+            actionParams: {
+              takeoffId: 'takeoffId',
+              measurementId: 'groupId',
+            },
+          });
+
+          expect(canvasManager.cancelRun).toHaveBeenCalledWith(!Boolean(takeoffId));
+        });
       });
     });
   });
