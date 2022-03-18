@@ -26,6 +26,12 @@ export const createLineItemSuccess = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
+export const createAssembly = createAction('[EstimateTakeoff] Create Assembly', props<{ item: EstimateLineItem }>());
+export const createAssemblySuccess = createAction(
+  '[EstimateTakeoff] Create Assembly Success',
+  props<{ item: EstimateLineItem }>()
+);
+
 export const deleteAssemblyItem = createAction(
   '[EstimateTakeoff] Deleting an Assembly Item',
   props<{ assemblyItem: EstimateLineItem }>()
@@ -125,6 +131,8 @@ const estimateTakeoffActions = union({
   clearSelectedLineItem,
   createLineItem,
   createLineItemSuccess,
+  createAssembly,
+  createAssemblySuccess,
   deleteAssemblyItem,
   deleteLineItem,
   deleteLineItemSuccess,

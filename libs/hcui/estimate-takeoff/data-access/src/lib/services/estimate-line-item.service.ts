@@ -44,6 +44,10 @@ export class EstimateLineItemService {
     private store: Store<EstimateTakeoffPartialState>
   ) {}
 
+  createAssembly(assembly: EstimateLineItem) {
+    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
+  }
+
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
@@ -51,7 +55,7 @@ export class EstimateLineItemService {
     return this.httpClient.post<EstimateLineItem>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
       formData
-      );
+    );
   }
 
   calculateAssemblyPriceLabor(
@@ -82,10 +86,7 @@ export class EstimateLineItemService {
     formData.append('key', estimateLineItemId);
     formData.append('values', JSON.stringify({ quantity: quantityNum }));
 
-    return this.httpClient.put(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      formData
-    );
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
   }
 
   replaceEstimateLineItem(requestData) {
@@ -101,10 +102,7 @@ export class EstimateLineItemService {
       substituteItem: requestData.selectedLineItem,
     };
 
-    return this.httpClient.put(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`,
-      request
-    );
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`, request);
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
@@ -275,7 +273,7 @@ export class EstimateLineItemService {
       unitPrice: contentItem.unitPrice,
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
-      assemblyItemFrequency : 1,
+      assemblyItemFrequency: 1,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,
