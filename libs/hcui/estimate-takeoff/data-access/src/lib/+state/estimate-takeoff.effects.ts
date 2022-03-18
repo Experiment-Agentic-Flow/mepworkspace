@@ -113,7 +113,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  // filter pe FF
   calculateLengthCountAssemblyPriceLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(

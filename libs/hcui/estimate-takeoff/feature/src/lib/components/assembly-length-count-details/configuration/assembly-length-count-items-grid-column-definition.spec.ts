@@ -1,5 +1,4 @@
-import { AssemblyQuantityCellTemplateComponent } from './../../assembly-details/templates/assembly-quantity-cell-template.component';
-import { AssemblyItemFrequencyCellTemplateComponent } from './../../assembly-details/templates/assembly-item-frequency-template.component';
+import { AssemblyItemFrequencyCellTemplateComponent, AssemblyQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { AssemblyLengthCountItemsGridDefinition } from './assembly-length-count-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
