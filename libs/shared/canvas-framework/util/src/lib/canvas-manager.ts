@@ -1765,20 +1765,25 @@ export class CanvasManager {
     }
   }
 
-  selectAllObjectsByTakeoffId(takeoffIds: any[], isExternal: boolean) {
+  selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
-    var allTakeoff: any[] = [];
-    for (var i = 0; i < takeoffIds.length; i++) {
-      const group = this.utilities.selectObjectsByTakeoff(takeoffIds[i]);
+    let allTakeoffs: any[] = [];
 
-      allTakeoff = allTakeoff.concat(group);
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: allTakeoff, isExternal: isExternal },
+    takeoffIds.forEach((takeoffId) => {
+      const group = this.utilities.selectObjectsByTakeoff(takeoffId);
+
+      allTakeoffs = allTakeoffs.concat(group);
     });
+
+    if (allTakeoffs.length > 0) {
+      ActiveCanvas.canvas.requestRenderAll();
+
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.objectsSelectedCallBack,
+        type: 'notify',
+        data: { group: allTakeoffs, isExternal: isExternal },
+      });
+    }
   }
 
   getObjectsByTakeoffId(takeoffId: string) {
