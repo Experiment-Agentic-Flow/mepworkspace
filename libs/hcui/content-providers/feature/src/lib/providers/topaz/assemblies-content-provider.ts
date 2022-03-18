@@ -121,8 +121,8 @@ export class AssembliesContentProvider implements ContentProvider {
           laborQuantity: 1,
           priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
           priceLaborUnitMeasure: '',
-          unitPrice: component.traser?.column3Price || 0,
-          laborHours: component.accubid?.labor || 0,
+          unitPrice: component.traser?.column3Price || component.pricing?.list || 0,
+          laborHours: component.accubid?.labor || component.labor?.value || 0,
           catalog: Catalog.Assemblies,
           assemblyItemFrequency: component.frequency
         }
