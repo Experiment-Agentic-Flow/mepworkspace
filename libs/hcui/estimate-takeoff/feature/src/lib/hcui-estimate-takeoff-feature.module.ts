@@ -43,6 +43,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { AssemblyLengthCountDetailsComponent } from './components/assembly-length-count-details/assembly-length-count-details.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -158,6 +159,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     ReplaceSizeCellTemplateComponent,
     TakeoffAddAssemblyComponent,
     CountLengthCellTemplateComponent,
+    AssemblyLengthCountDetailsComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory, {
     provide: TRANSLOCO_SCOPE,
@@ -175,6 +177,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
+    AssemblyLengthCountDetailsComponent,
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {
