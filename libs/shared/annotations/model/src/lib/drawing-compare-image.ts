@@ -40,7 +40,11 @@ export class OriginalImageConfig extends ImageConfig {
     super(top, left, url, transformMatrix);
     this.options.name = ImageName.original;
     this.options.opacity = 1;
-    this.options.angle = rotation;
+
+    if (rotation !== 0){
+      this.options.angle = rotation;
+    }
+   
   }
 }
 
