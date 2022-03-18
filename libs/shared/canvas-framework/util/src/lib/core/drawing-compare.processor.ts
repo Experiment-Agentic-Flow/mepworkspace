@@ -13,7 +13,8 @@ export class DrawingCompareProcessor {
 
   configureImages(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix): ImageConfig[] {
     const center = this.getCanvasCenter();
-    const originalImageConfig = new OriginalImageConfig(center.top, center.left, drawings.originalDrawing.imagePath, drawings.originalDrawing.transformMatrix,drawings.originalDrawing.rotation || 0);
+    const originalImageConfig = new OriginalImageConfig(
+      center.top, center.left, drawings.originalDrawing.imagePath, drawings.originalDrawing.transformMatrix,drawings.originalDrawing.rotation || 0);
     const revisedImageConfig = new RevisedImageConfig(center.top, center.left, drawings.revisedDrawing.imagePath, transformMatrix);
     return [originalImageConfig, revisedImageConfig];
   }
