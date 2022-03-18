@@ -154,7 +154,7 @@ export class CustomItemGridColumnDefinition {
   get priceUnit(): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
-      dataField: 'priceUnit',
+      dataField: 'priceQuantity',
       caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
       visible: this.isSplitPriceAndLaborUnitEnabled,
     });
@@ -162,7 +162,7 @@ export class CustomItemGridColumnDefinition {
   get laborUnit(): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
-      dataField: 'laborUnit',
+      dataField: 'laborQuantity',
       caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
       visible: this.isSplitPriceAndLaborUnitEnabled,
     });

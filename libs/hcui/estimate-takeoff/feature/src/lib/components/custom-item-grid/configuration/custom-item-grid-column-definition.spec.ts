@@ -129,8 +129,8 @@ describe('CustomItemGridColumnDefinition', () => {
         },
       },
 
-      { propertyName: 'priceUnit', expected: { dataField: 'priceUnit', alignment: 'right' } },
-      { propertyName: 'laborUnit', expected: { dataField: 'laborUnit', alignment: 'right' } },
+      { propertyName: 'priceUnit', expected: { dataField: 'priceQuantity', alignment: 'right' } },
+      { propertyName: 'laborUnit', expected: { dataField: 'laborQuantity', alignment: 'right' } },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
