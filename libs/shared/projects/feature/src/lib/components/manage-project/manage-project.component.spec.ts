@@ -2,14 +2,16 @@ import { getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ManageProjectService, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+
+import { StateService } from '../../application-services/state.service';
 import { ManageProjectComponent } from './manage-project.component';
 
 describe('ManageProjectComponent', () => {
@@ -22,6 +24,7 @@ describe('ManageProjectComponent', () => {
       connectLicenseId$: of('LIC_123456'),
       projectStatus$: of(),
       selectedProjectUsers$: of([]),
+      selectedProject$: of(<any>{ id: 'test' }),
       createProject() {},
       editProject() {},
       loadUsersForProject() {},
@@ -37,6 +40,33 @@ describe('ManageProjectComponent', () => {
         },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: FormBuilder, useFactory: () => formBuilder },
+        {
+          provide: ManageProjectService,
+          useFactory: () =>
+            MockService(ManageProjectService, {
+              createProjectForm() {
+                return new FormBuilder().group({
+                  id: [],
+                  projectName: [],
+                  projectDescription: [],
+                  startDate: [],
+                  endDate: [],
+                  projectUsers: [],
+                });
+              },
+              getProjectFromForm() {
+                return <any>{};
+              },
+              patchFormValue() {},
+            }),
+        },
+        {
+          provide: StateService,
+          useFactory: () =>
+            MockService(StateService, {
+              userId$: of('userId'),
+            }),
+        },
       ],
     }).compileComponents();
   });
@@ -44,13 +74,99 @@ describe('ManageProjectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ManageProjectComponent);
     component = fixture.componentInstance;
-    component.projectData = <any>{ id: 'asdf1' };
     component.projectForm = <any>{ reset() {} };
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit()', () => {
+    it('should create the project form', () => {
+      const manageProjectService = TestBed.inject(ManageProjectService);
+      const createProjectFormSpy = spyOn(manageProjectService, 'createProjectForm');
+
+      const fixture = TestBed.createComponent(ManageProjectComponent);
+      fixture.detectChanges();
+
+      expect(createProjectFormSpy).toHaveBeenCalled();
+    });
+
+    it('should set the selected project', () => {
+      const project = <any>{
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate',
+        currentUserRole: 'TEST_ADMIN',
+      };
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProject$ = of(project);
+
+      const fixture = TestBed.createComponent(ManageProjectComponent);
+      const component = fixture.componentInstance;
+      component.isNewProject = true;
+      fixture.detectChanges();
+
+      expect(component.selectedProject).toEqual(project);
+    });
+
+    it('should set the selected project and set edit values if it is not a new project', () => {
+      const project = <any>{
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate',
+        currentUserRole: 'TEST_ADMIN',
+      };
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProject$ = of(project);
+
+      const fixture = TestBed.createComponent(ManageProjectComponent);
+      const component = fixture.componentInstance;
+      component.isNewProject = false;
+      const setEditValuesSpy = spyOn(component, 'setEditValues');
+      fixture.detectChanges();
+
+      expect(component.selectedProject).toEqual(project);
+      expect(setEditValuesSpy).toHaveBeenCalled();
+    });
+
+    it('should set the selected project users', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectUsers$ = of([{ company: { id: 'test' } }]);
+
+      const fixture = TestBed.createComponent(ManageProjectComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.selectedProjectUsers).toEqual([{ company: { id: 'test' } }]);
+    });
+
+    it('should set the selected project users to an empty array when users are undefined in state', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectUsers$ = of(undefined);
+
+      const fixture = TestBed.createComponent(ManageProjectComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.selectedProjectUsers).toEqual([]);
+    });
+
+    it('should set current user id from state', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.userId$ = of('userId');
+
+      fixture.detectChanges();
+
+      expect(component.currentUserId).toEqual('userId');
+    });
   });
 
   describe('onShown()', () => {
@@ -82,6 +198,7 @@ describe('ManageProjectComponent', () => {
   describe('onShowing()', () => {
     it('should load user data for project and set edit values if isNewProject is false', () => {
       component.isNewProject = false;
+      component.selectedProject = <any>{ id: 'test' };
       const editSpy = spyOn(component, 'setEditValues');
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
       const loadSpy = spyOn(projectsFacadeStub, 'loadUsersForProject');
@@ -90,7 +207,7 @@ describe('ManageProjectComponent', () => {
       fixture.detectChanges();
 
       expect(editSpy).toHaveBeenCalled();
-      expect(loadSpy).toHaveBeenCalledWith('asdf1');
+      expect(loadSpy).toHaveBeenCalledWith('test');
     });
 
     it('should not load user data or set edit values if isNewProject is true', () => {
@@ -108,137 +225,16 @@ describe('ManageProjectComponent', () => {
   });
 
   describe('setEditValues', () => {
-    it('should set relevant form fields with projectData', () => {
-      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      projectsFacadeStub.selectedProjectUsers$ = of(<any>[{}]);
-      fixture.detectChanges();
+    it('should get users for view and patch the form values', () => {
+      const manageProjectService = TestBed.inject(ManageProjectService);
+      const patchFormValueSpy = spyOn(manageProjectService, 'patchFormValue');
 
-      const initFormValue = {
-        id: '1234',
-        projectName: '',
-        projectDescription: '',
-        startDate: '',
-        endDate: '',
-        projectUsers: [],
-      };
-      component.projectForm.setValue(initFormValue);
-
-      component.projectData = {
-        id: 'testId',
-        name: 'testName',
-        description: 'testDescription',
-        startDate: 'testStartDate',
-        endDate: 'testEndDate',
-      } as ProjectModel;
-
-      spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
+      const getUsersForViewSpy = spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
 
       component.setEditValues();
-      fixture.detectChanges();
 
-      expect(component.projectForm.value.id).toEqual('testId');
-      expect(component.projectForm.value.projectName).toEqual('testName');
-      expect(component.projectForm.value.projectDescription).toEqual('testDescription');
-      expect(component.projectForm.value.startDate).toEqual('testStartDate');
-      expect(component.projectForm.value.endDate).toEqual('testEndDate');
-    });
-
-    it('should set relevant form fields with nothing if projectData is undefined', () => {
-      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      projectsFacadeStub.selectedProjectUsers$ = of(<any>[{}]);
-      fixture.detectChanges();
-
-      const initFormValue = {
-        id: '',
-        projectName: '',
-        projectDescription: '',
-        startDate: '',
-        endDate: '',
-        projectUsers: [],
-      };
-      component.projectForm.setValue(initFormValue);
-
-      component.projectData = undefined;
-
-      spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
-
-      component.setEditValues();
-      fixture.detectChanges();
-
-      expect(component.projectForm.value.id).toBeFalsy();
-      expect(component.projectForm.value.projectName).toBeFalsy();
-      expect(component.projectForm.value.projectDescription).toBeFalsy();
-      expect(component.projectForm.value.startDate).toBeFalsy();
-      expect(component.projectForm.value.endDate).toBeFalsy();
-    });
-
-    it('should use the connect project users to set selectedProjectUsers and projectUsers in the form data', () => {
-      const expectedProjectUsers = <any>[
-        { email: 'scoobydoo@aol.com', tiduuid: 'asdf1' },
-        { email: 'willywonka@gmail.com', tiduuid: 'qwerty1' },
-      ];
-      const expectedEmails = ['scoobydoo@gmail.com', 'willywonka@gmail.com'];
-      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      projectsFacadeStub.selectedProjectUsers$ = of(expectedProjectUsers);
-      fixture.detectChanges();
-
-      const initFormValue = {
-        id: '',
-        projectName: '',
-        projectDescription: '',
-        startDate: '',
-        endDate: '',
-        projectUsers: [],
-      };
-      component.projectForm.setValue(initFormValue);
-
-      const getSpy = spyOn(component, 'getUsersForView').and.returnValue(expectedEmails);
-      component.projectData = {
-        id: 'testId',
-        name: 'testName',
-        description: 'testDescription',
-        startDate: 'testStartDate',
-        endDate: 'testEndDate',
-      } as ProjectModel;
-
-      component.setEditValues();
-      fixture.detectChanges();
-
-      expect(getSpy).toHaveBeenCalledWith(expectedProjectUsers);
-      expect(component.selectedProjectUsers).toEqual(expectedProjectUsers);
-      expect(component.projectForm.value.projectUsers).toEqual(expectedEmails);
-    });
-
-    it('should use empty array if the connect project users value is falsy', () => {
-      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      projectsFacadeStub.selectedProjectUsers$ = of(undefined);
-      fixture.detectChanges();
-
-      const initFormValue = {
-        id: '',
-        projectName: '',
-        projectDescription: '',
-        startDate: '',
-        endDate: '',
-        projectUsers: [],
-      };
-      component.projectForm.setValue(initFormValue);
-
-      const getSpy = spyOn(component, 'getUsersForView').and.returnValue([]);
-      component.projectData = {
-        id: 'testId',
-        name: 'testName',
-        description: 'testDescription',
-        startDate: 'testStartDate',
-        endDate: 'testEndDate',
-      } as ProjectModel;
-
-      component.setEditValues();
-      fixture.detectChanges();
-
-      expect(getSpy).toHaveBeenCalledWith([]);
-      expect(component.selectedProjectUsers.length).toBe(0);
-      expect(component.projectForm.value.projectUsers.length).toBe(0);
+      expect(patchFormValueSpy).toHaveBeenCalled();
+      expect(getUsersForViewSpy).toHaveBeenCalled();
     });
   });
 
@@ -263,31 +259,6 @@ describe('ManageProjectComponent', () => {
     });
   });
 
-  describe('whitespaceValidator()', () => {
-    [
-      { control: null, expected: { whitespace: true } },
-      { control: { value: null }, expected: { whitespace: true } },
-      { control: { value: '   ' }, expected: { whitespace: true } },
-      { control: { value: '' }, expected: { whitespace: true } },
-    ].forEach(({ control, expected }) => {
-      it(`should return an error when project name is falsy or whitespace`, () => {
-        const mockControl = <any>control;
-        const result = component.whitespaceValidator(mockControl);
-        expect(result).toEqual(expected);
-      });
-    });
-
-    [
-      { control: { value: 'asdf' }, expected: null },
-      { control: { value: '   asdf    qwerty    ' }, expected: null },
-    ].forEach(({ control, expected }) => {
-      it(`should return null when project name is valid`, () => {
-        const mockControl = <any>control;
-        const result = component.whitespaceValidator(mockControl);
-        expect(result).toBe(expected);
-      });
-    });
-  });
   describe('onSubmit()', () => {
     it('should be called when create button is clicked', () => {
       const submitSpy = spyOn(component, 'onSubmit');
@@ -302,8 +273,10 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should be called on enter key', () => {
+      const manageProjectService = TestBed.inject(ManageProjectService);
+      spyOn(manageProjectService, 'createProjectForm').and.callThrough();
+
       const submitSpy = spyOn(component, 'onSubmit');
-      component.projectForm.setErrors({ whitespace: true });
       component.isPopUpVisible = true;
       fixture.detectChanges();
 
@@ -319,7 +292,6 @@ describe('ManageProjectComponent', () => {
       component.projectForm = <any>{ invalid: true };
       component.isFormSubmitted = false;
       spyOn(component, 'closePopUp');
-      spyOn(component, 'getProject');
 
       component.onSubmit({});
 
@@ -341,7 +313,8 @@ describe('ManageProjectComponent', () => {
         component.isNewProject = true;
         component.emailInput = <any>{ reset() {} };
 
-        const getProjectSpy = spyOn(component, 'getProject').and.returnValue(mockProject);
+        const manageProjectService = TestBed.inject(ManageProjectService);
+        const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
         const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
         spyOn(component, 'closePopUp').and.returnValue();
 
@@ -362,21 +335,12 @@ describe('ManageProjectComponent', () => {
 
         component.onSubmit({});
 
-        expect(getProjectSpy).toHaveBeenCalledWith('LIC_123456');
+        expect(getProjectSpy).toHaveBeenCalled();
         expect(addUserSpy).toHaveBeenCalledWith(true);
         expect(createProjectSpy).toHaveBeenCalledWith(expectedSaveConfig);
       });
 
       it('should get the data from the project form then call editProject. isNewProject=false', () => {
-        component.projectData = {
-          id: 'testId',
-          name: 'testName',
-          description: 'testDescription',
-          startDate: 'testStartDate',
-          endDate: 'testEndDate',
-          currentUserRole: 'TEST_ADMIN',
-        } as ProjectModel;
-
         const mockProject = {
           id: 'testId',
           name: 'testName',
@@ -388,8 +352,17 @@ describe('ManageProjectComponent', () => {
         const mockUsersToAdd = <any>[{ email: 'test@com', role: 'ADMIN' }];
         const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'ADMIN' }];
         component.isNewProject = false;
+        component.selectedProject = {
+          id: 'testId',
+          name: 'testName',
+          description: 'testDescription',
+          startDate: 'testStartDate',
+          endDate: 'testEndDate',
+          currentUserRole: 'TEST_ADMIN',
+        } as ProjectModel;
 
-        const getProjectSpy = spyOn(component, 'getProject').and.returnValue(mockProject);
+        const manageProjectService = TestBed.inject(ManageProjectService);
+        const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
         const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
         const removeUserSpy = spyOn(component, 'getUsersToRemove').and.returnValue(mockUsersToRemove);
         spyOn(component, 'closePopUp').and.returnValue();
@@ -411,7 +384,7 @@ describe('ManageProjectComponent', () => {
 
         component.onSubmit({});
 
-        expect(getProjectSpy).toHaveBeenCalledWith(null);
+        expect(getProjectSpy).toHaveBeenCalled();
         expect(addUserSpy).toHaveBeenCalledWith(false);
         expect(removeUserSpy).toHaveBeenCalled();
         expect(editProjectSpy).toHaveBeenCalledWith(expectedSaveConfig);
@@ -420,7 +393,8 @@ describe('ManageProjectComponent', () => {
       describe('handle submit result: project status success or error', () => {
         [ProjectStatus.CreateProjectSuccess, ProjectStatus.EditProjectSuccess].forEach((projStatus) => {
           it(`should hide spinner, close popup, and set form submitted to true if project status is ${ProjectStatus[projStatus]}`, () => {
-            spyOn(component, 'getProject');
+            const manageProjectService = TestBed.inject(ManageProjectService);
+            spyOn(manageProjectService, 'getProjectFromForm');
             spyOn(component, 'getUsersToAdd');
             spyOn(component, 'getUsersToRemove');
             const closeSpy = spyOn(component, 'closePopUp');
@@ -434,6 +408,7 @@ describe('ManageProjectComponent', () => {
             component.projectForm = <any>{ invalid: false, reset() {} };
             component.isFormSubmitted = true;
             component.showSpinner = true;
+            component.selectedProject = <any>{ currentUserRole: 'test' };
 
             component.onSubmit({});
 
@@ -445,7 +420,8 @@ describe('ManageProjectComponent', () => {
 
         [ProjectStatus.CreateProjectFailed, ProjectStatus.EditProjectFailed].forEach((projStatus) => {
           it(`should hide spinner but leave popup open and form status unsubmitted if project status is ${ProjectStatus[projStatus]}`, () => {
-            spyOn(component, 'getProject');
+            const manageProjectService = TestBed.inject(ManageProjectService);
+            spyOn(manageProjectService, 'getProjectFromForm');
             spyOn(component, 'getUsersToAdd');
             spyOn(component, 'getUsersToRemove');
             const closeSpy = spyOn(component, 'closePopUp');
@@ -459,6 +435,7 @@ describe('ManageProjectComponent', () => {
             component.projectForm = <any>{ invalid: false, reset() {} };
             component.isFormSubmitted = true;
             component.showSpinner = true;
+            component.selectedProject = <any>{ currentUserRole: 'test' };
 
             component.onSubmit({});
 
@@ -469,7 +446,8 @@ describe('ManageProjectComponent', () => {
         });
 
         it(`should NOT hide spinner or close popup or set form submitted value if project status is not a sucess or failed status`, () => {
-          spyOn(component, 'getProject');
+          const manageProjectService = TestBed.inject(ManageProjectService);
+          spyOn(manageProjectService, 'getProjectFromForm');
           spyOn(component, 'getUsersToAdd');
           spyOn(component, 'getUsersToRemove');
           const closeSpy = spyOn(component, 'closePopUp');
@@ -483,6 +461,7 @@ describe('ManageProjectComponent', () => {
           component.projectForm = <any>{ invalid: false, reset() {} };
           component.isFormSubmitted = true;
           component.showSpinner = true;
+          component.selectedProject = <any>{ currentUserRole: 'test' };
 
           component.onSubmit({});
 
@@ -534,65 +513,6 @@ describe('ManageProjectComponent', () => {
       const manageProjects = fixture.debugElement.query(By.css('#projectPopupContent'));
       expect(manageProjects).toBeFalsy();
       expect(component.closePopUp).toHaveBeenCalled();
-    });
-  });
-
-  describe('getProject()', () => {
-    it('should return a project based on the project form values and the licenseId passed in', () => {
-      component.projectForm = <any>{
-        reset() {},
-        value: {
-          id: '123456',
-          projectName: 'Test Project',
-          projectDescription: 'Test Description',
-          endDate: '12/02/2021',
-          startDate: '1/02/2021',
-        },
-      };
-
-      const project = component.getProject('LIC_1234');
-
-      expect(project).toEqual({
-        id: '123456',
-        name: 'Test Project',
-        description: 'Test Description',
-        endDate: '12/02/2021',
-        startDate: '1/02/2021',
-        licenseId: 'LIC_1234',
-      });
-    });
-
-    it('should set the currentUserRole to the value in the ProjectData', () => {
-      component.projectData = {
-        id: 'testId',
-        name: 'testName',
-        description: 'testDescription',
-        startDate: 'testStartDate',
-        endDate: 'testEndDate',
-        currentUserRole: 'TEST_ADMIN',
-      } as ProjectModel;
-
-      component.projectForm = <any>{
-        reset() {},
-        value: {
-          id: '123456',
-          projectName: 'Test Project',
-          projectDescription: 'Test Description',
-          endDate: '12/02/2021',
-          startDate: '1/02/2021',
-        },
-      };
-
-      const project = component.getProject('LIC_1234');
-
-      expect(project).toEqual({
-        id: '123456',
-        name: 'Test Project',
-        description: 'Test Description',
-        endDate: '12/02/2021',
-        startDate: '1/02/2021',
-        licenseId: 'LIC_1234',
-      });
     });
   });
 
