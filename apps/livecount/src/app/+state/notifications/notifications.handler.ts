@@ -92,8 +92,8 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
-        const takeoffId = message.actionParams.takeoffId;
-        this.canvasManager.selectObjectsByTakeoffId(takeoffId, true);
+        const takeoffId: string[] = message.actionParams.takeoffId;
+        this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
         break;
       }
       default: {
