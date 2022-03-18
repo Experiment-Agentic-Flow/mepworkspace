@@ -7,6 +7,7 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'mep-assembly-length-count-details',
@@ -36,7 +37,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog,
+    private assemblyCalculationService: AssemblyCalculationService
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -124,7 +126,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
     }).calculateCellValue = (data) => {
-      return this.calculateTotal(data);
+      return this.assemblyCalculationService.calculateTotal(data, this.lengthQuantity, this.countQuantity);
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -170,14 +172,6 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
-  }
-
-
-  calculateTotal(data: EstimateLineItem) {
-    if (data.measureType.toLowerCase() === ItemMeasureType.Length) {
-      return (this.lengthQuantity || 0) * data.quantity / data.assemblyItemFrequency;
-    }
-    return (this.countQuantity || 0) * data.quantity / data.assemblyItemFrequency;
   }
 
   onToolbarPreparing = (event) => {
