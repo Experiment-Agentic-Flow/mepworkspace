@@ -22,16 +22,14 @@ export class DrawingCompareService {
     return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareURI}/manual`,{params:parameters});
   }
 
-  automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix = null, rotation = null) {
+  automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix = null, rotation) {
     let paramString = `?image1=${image1Url}&image2=${image2Url}&features=${features}&percent=${percent}`;
 
     if(baseMatrix) {
       paramString += `&matrix=${baseMatrix}`;
     }
-
-    if(rotation) {
-      paramString += `&rotation=${rotation}`;
-    }
+    
+    paramString += `&rotation=${rotation}`;
 
     return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareURI}/auto${paramString}`);
   }
