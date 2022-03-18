@@ -615,4 +615,40 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.lengthCountAssembly.resetForm).toHaveBeenCalled();
     });
   });
+
+  it('onCountEdited should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    const countControlStub = new FormControl(7, []);
+    const lengthControlStub = new FormControl(5, []);
+    countControlStub.setValue = jasmine.createSpy('setValue');
+    spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
+    spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
+
+    fixture.detectChanges();
+    component.onCountEdited(3);
+
+    expect(countControlStub.setValue).toHaveBeenCalledWith(3);
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(5, 3);
+  });
+
+  it('onLengthEdited should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    const countControlStub = new FormControl(7, []);
+    const lengthControlStub = new FormControl(5, []);
+    lengthControlStub.setValue = jasmine.createSpy('setValue');
+    spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
+    spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
+
+    fixture.detectChanges();
+    component.onLengthEdited(3);
+
+    expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(3, 7);
+  });
 });

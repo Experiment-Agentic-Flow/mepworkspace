@@ -206,10 +206,12 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onCountEdited(count: number) {
     this.countControl.setValue(count);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthControl.value, count);
   }
 
   onLengthEdited(length: number) {
     this.lengthControl.setValue(length);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(length, this.countControl.value);
   }
 
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {

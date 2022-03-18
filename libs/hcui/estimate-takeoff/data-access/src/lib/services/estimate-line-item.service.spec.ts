@@ -25,6 +25,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { using } from 'jasmine-test-cases';
+import { AssemblyCalculationService } from './assembly-calculation.service';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
@@ -44,6 +45,7 @@ describe('EstimateLineItemService', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: AssemblyCalculationService, useFactory: () => MockService(AssemblyCalculationService) },
         provideMockStore(),
       ],
     });
@@ -536,6 +538,54 @@ describe('EstimateLineItemService', () => {
       };
       let resultResponse: any;
       subject.calculateAssemblyPriceLabor(3, estimateLineItem).subscribe((result) => (resultResponse = result));
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+      );
+      const expectedResult = <any>{};
+      request.flush(expectedResult);
+
+      expect(resultResponse).toBeDefined();
+    });
+  });
+
+  describe('calculateLengthCountAssemblyPriceLabor', () => {
+    it('should make an API request to calculate price/labor information with the specified assembly line item details', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const estimateLineItem: EstimateLineItem = <any>{
+        children: [
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+        ],
+      };
+      subject.calculateLengthCountAssemblyPriceLabor(estimateLineItem).subscribe();
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+      );
+      expect(request.request.method).toEqual('POST');
+    });
+
+    it('should return the calculated price/labor information for the specified assembly line item', () => {
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const estimateLineItem: EstimateLineItem = <any>{
+        children: [
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+        ],
+      };
+      let resultResponse: any;
+      subject.calculateLengthCountAssemblyPriceLabor(estimateLineItem).subscribe((result) => (resultResponse = result));
 
       const request = httpTestingController.expectOne(
         'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'

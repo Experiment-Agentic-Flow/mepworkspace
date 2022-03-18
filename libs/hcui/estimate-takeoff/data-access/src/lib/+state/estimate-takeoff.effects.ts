@@ -89,7 +89,12 @@ export class EstimateTakeoffEffects {
         EstimateTakeoffActions.addAssemblyItem
       ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
-      filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
+      filter(
+        ([action, selectedEstimateLineItem]) =>
+          selectedEstimateLineItem.isAssembly &&
+          selectedEstimateLineItem.assemblyCount == null &&
+          selectedEstimateLineItem.assemblyLength == null
+      ),
       switchMap(([action, selectedEstimateLineItem]) => {
         return this.estimateItemService
           .calculateAssemblyPriceLabor(selectedEstimateLineItem.quantity, selectedEstimateLineItem)
@@ -104,6 +109,37 @@ export class EstimateTakeoffEffects {
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
           );
+      })
+    )
+  );
+
+  // filter pe FF
+  calculateLengthCountAssemblyPriceLabor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        EstimateTakeoffActions.updateSelectedAssemblyQuantities,
+        EstimateTakeoffActions.updateAssemblyItem,
+        EstimateTakeoffActions.deleteAssemblyItem,
+        EstimateTakeoffActions.addAssemblyItem
+      ),
+      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
+      filter(
+        ([action, selectedEstimateLineItem]) =>
+          selectedEstimateLineItem.isAssembly &&
+          (selectedEstimateLineItem.assemblyCount != null || selectedEstimateLineItem.assemblyLength != null)
+      ),
+      switchMap(([action, selectedEstimateLineItem]) => {
+        return this.estimateItemService.calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem).pipe(
+          map((response) => {
+            return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
+          }),
+          catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+            );
+            return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+          })
+        );
       })
     )
   );
