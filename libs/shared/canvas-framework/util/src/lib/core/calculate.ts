@@ -512,8 +512,8 @@ export default class Calculate {
     return { x, y };
   }
 
-  //Determine if an image is landscape or potrait by seeing if the x access is longer than the y access
-  public static imageIsLandscape(imgCoordinates){
+  //Determine if an image has been rotated so that its height is now its width and visa versa
+  public static transposeWidthAndHeight(imgCoordinates, imageHeight, imageWidth){
     const aCoords: any = Object.values(imgCoordinates);
     let averageX = 0;
     let averageY = 0;
@@ -523,7 +523,14 @@ export default class Calculate {
       averageY = averageY + Math.abs(point.y);
     });
 
+    //drawing was originally landscape so determine if the height is now greater than the width
+    if (imageWidth > imageHeight){
+      return averageY > averageX;
+    }
+
+    //drawing was originally potrait so determine if the width is now greater than the height
     return averageX > averageY;
+    
   }
 
 

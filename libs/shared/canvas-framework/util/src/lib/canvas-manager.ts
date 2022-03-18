@@ -531,8 +531,8 @@ export class CanvasManager {
     let derivedImgWidth = image.width * image.scaleX;
     let derivedImgHeight = image.height * image.scaleY;
     
-    //Allow for images that have been rotated so the image is in landscape mode
-    if (Calculate.imageIsLandscape(imgCoordinates)) {
+    //Allow for images that have been rotated around 90 degrees or -90
+    if (Calculate.transposeWidthAndHeight(imgCoordinates, image.height, image.width)) {
       // transpose width and height
       derivedImgWidth = image.height * image.scaleY;
       derivedImgHeight = image.width * image.scaleX;
