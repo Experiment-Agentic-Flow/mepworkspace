@@ -1,5 +1,5 @@
 import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, EstimateLineItem, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
@@ -9,6 +9,7 @@ import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -25,15 +26,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   addAssemblyForm: FormGroup;
   currencySymbol: string;
-  estimateLineItem: EstimateLineItem;
+  estimateLineItem: EstimateLineItem; //rename to assemblyItem?
   isImperialMeasurement: boolean;
   isServerSideCalculationsEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
   isAssemblyItemSearchVisible = false;
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
-  isFormSubmitted = false;
-  isFormInvalid$;
+  isFormInvalid$: Observable<boolean>;
   assemblyType: AssemblyType;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
@@ -60,6 +60,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
+    private takeoffWbsService: TakeoffWbsBuilderService,
     private formBuilder: FormBuilder,
     private stateService: StateService
   ) {}
@@ -121,8 +122,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.componentReady.emit({
           estimateLineItem: lineItem,
           api: {
-            commit: null,
-            cancel: null,
+            commit: this.onCommitButtonClicked.bind(this), //check this
+            cancel: this.clearAssemblyQuantities.bind(this),
             clearItemQuantity: this.clearAssemblyQuantities.bind(this),
           }
         });
@@ -160,6 +161,26 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     const trimmedDescription = this.assemblyDescriptionControl.value.trim();
     this.assemblyDescriptionControl.setValue(trimmedDescription);
     this.estimateTakeoffFacade.updateSelectedLineItemDescription(trimmedDescription);
+  }
+
+  onCommitButtonClicked(){
+    debugger
+    if(this.addAssemblyForm.invalid || this.isCountControlInvalid() || this.isLengthControlInvalid()){
+      return; //todo?
+    }
+
+    this.showBusy = true;
+    this.estimateLineItem.origin = Origin.Manual;
+   
+    let wbsNodes: WbsNodeExtended[] = [];
+    if (this.addAssemblyForm.value.workBreakdowns != null) {
+      wbsNodes = Object.values(this.addAssemblyForm.value.workBreakdowns);
+    }
+    this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
+
+    this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
+    //this.takeoffCommitted.emit();
+    //this.isFormSubmitted = false;
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
