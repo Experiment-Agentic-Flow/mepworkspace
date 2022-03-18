@@ -1055,7 +1055,7 @@ describe('CanvasManager', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
-      spyOn(Calculate, "imageIsLandscape").and.returnValue(false);
+      spyOn(Calculate, "transposeWidthAndHeight").and.returnValue(false);
 
       const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
         expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
@@ -1129,7 +1129,7 @@ describe('CanvasManager', () => {
         };
       });
 
-      spyOn(Calculate,"imageIsLandscape").and.returnValue(true);
+      spyOn(Calculate,"transposeWidthAndHeight").and.returnValue(true);
       
       const mockImage = { calcCoords, angle: 0, width: 1728, height: 2304, scaleX: 1, scaleY: 1 } as any as fabric.Image;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1516);

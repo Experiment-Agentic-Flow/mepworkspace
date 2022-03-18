@@ -349,69 +349,104 @@ describe('Calculate', () => {
     });
   });
 
-  describe('imageIsLandscape', () => {
-    it('should return true if the average abosolute x value is greater than the average absolute y value', () => {
-      const imgCoordinates = <any>{
-        tl: {
-          x: -100,
-          y: 20,
-        },
-        br: {
-          x: -20,
-          y: 100,
-        },
-        bl: {
-          x: -50,
-          y: 40,
-        },
-        tr: {
-          x: -70,
-          y: 60,
-        },
-      };
+  describe('transposeWidthAndHeight', () => {
+    describe('drawing originally potrait', () => {
+      it('should return true if the average absolute x value is greater than the average absolute y value and the drawing height is greater than the width', () => {
+        const imgCoordinates = <any>{
+          tl: {
+            x: -100,
+            y: 20,
+          },
+          br: {
+            x: -20,
+            y: 100,
+          },
+          bl: {
+            x: -50,
+            y: 40,
+          },
+          tr: {
+            x: -70,
+            y: 60,
+          },
+        };
+  
+        const isLandscape = Calculate.transposeWidthAndHeight(imgCoordinates,1000,500);
+        expect(isLandscape).toEqual(true);      
+      });
 
-      const isLandscape = Calculate.imageIsLandscape(imgCoordinates);
-      expect(isLandscape).toEqual(true);      
-    });
+      it('should return false if the average absolute y value is greater than the average absolute x value and the drawing height is greater than the width', () => {
+        const imgCoordinates = <any>{
+          tl: {
+            y: -100,
+            x: 20,
+          },
+          br: {
+            y: -20,
+            x: 100,
+          },
+          bl: {
+            y: -50,
+            x: 40,
+          },
+          tr: {
+            y: -70,
+            x: 60,
+          },
+        };
 
-    it('should return false if the average abosolute x value is less than the average absolute y value', () => {
-      const imgCoordinates = <any>{
-        tl: {
-          x: -100,
-          y: 20,
-        },
-        br: {
-          x: -20,
-          y: 100,
-        },
-        bl: {
-          x: 40,
-          y: -50,
-        },
-        tr: {
-          x: 60,
-          y: -60,
-        },
-      };
+        const isLandscape = Calculate.transposeWidthAndHeight(imgCoordinates,1000,500);
+        expect(isLandscape).toEqual(false);      
+      });
+    })
+    describe('drawing originally landscape', () => {
+      it('should return false if the average absolute x value is greater than the average absolute y value and the drawing width is greater than the height', () => {
+        const imgCoordinates = <any>{
+          tl: {
+            x: -100,
+            y: 20,
+          },
+          br: {
+            x: -20,
+            y: 100,
+          },
+          bl: {
+            x: -50,
+            y: 40,
+          },
+          tr: {
+            x: -70,
+            y: 60,
+          },
+        };
+  
+        const isLandscape = Calculate.transposeWidthAndHeight(imgCoordinates,500,1000);
+        expect(isLandscape).toEqual(false);      
+      });
 
-      const isLandscape = Calculate.imageIsLandscape(imgCoordinates);
-      expect(isLandscape).toEqual(false);      
-    });
+      it('should return true if the average absolute y value is greater than the average absolute x value and the drawing width is greater than the height', () => {
+        const imgCoordinates = <any>{
+          tl: {
+            y: -100,
+            x: 20,
+          },
+          br: {
+            y: -20,
+            x: 100,
+          },
+          bl: {
+            y: -50,
+            x: 40,
+          },
+          tr: {
+            y: -70,
+            x: 60,
+          },
+        };
 
-    it('should return false if the average abosolute x value is equal to the average absolute y value', () => {
-      const imgCoordinates = <any>{
-        tl: {
-          x: 100,
-          y: 100,
-        },
-        br: {
-          x: 100,
-          y: 100,
-        }       
-      };
-
-      const isLandscape = Calculate.imageIsLandscape(imgCoordinates);
-      expect(isLandscape).toEqual(false);      
+        const isLandscape = Calculate.transposeWidthAndHeight(imgCoordinates,500,1000);
+        expect(isLandscape).toEqual(true);      
+      });
     });
   });
 });
