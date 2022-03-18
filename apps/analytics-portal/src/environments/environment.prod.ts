@@ -1,0 +1,94 @@
+/*
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
+
+export const environment = {
+  // General App Settings
+  appName: 'Construction Analytics',
+  appId: '5efa5b67-64b4-46c7-bbed-d9680ddbe12a',
+  production: true,
+  debug: false,
+  newRelicScriptPath: 'assets/scripts/newRelicProdScript.js',
+  gainsightScriptPath: 'assets/scripts/gainsightProdScript.js',
+  showAuthDebug: false,
+  tosVersion: '2',
+  warningBeforeLogoutLengthInMilliseconds: 300000,
+  defaultRouterPath: '/reports',
+
+  // Authentication
+  // eslint-disable-next-line max-len
+  authenticationUrl: 'https://services.trimbleplatform.com',
+  tidUrl: 'https://id.trimble.com',
+  clientId: 'eaf38405-9dcf-4105-b141-b809c633d7e4',
+  productId: 'dacebbfd-92e5-4f8a-a476-5d7b42f4b7de',
+  tidAppName: 'Construction_Analytics_Portal_Prod',
+  postLogoutRedirectUri: 'https://constructionanalytics.trimble.com',
+  oidcIssuer: 'https://identity.trimble.com',
+  oidcRedirectUri: 'https://constructionanalytics.trimble.com/session',
+  oidcClientId: '_e5RVCj725HPxRViZ74fmQGffZAa',
+  oidcScope: 'openid',
+  sessionUrl: 'https://api-usw2.trimblepaas.com/mep_authorizaion-v1.0',
+  logoutUrl:
+    // eslint-disable-next-line max-len
+    'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fconstructionanalytics.trimble.com%2Flogin',
+
+  // Feature override flags
+  showProfitAiFeature: true,
+  showContactsFeature: false,
+
+  // Web Service Urls
+  reportServiceUrl: 'https://analyticsreportservice.mepdevelopment.net/',
+  notificationServiceUrl: 'https://analyticsnotificationservice.trimbleplatform.net/',
+  userServiceUrl: 'https://analyticsuserservice.trimbleplatform.net/',
+  customerListUrl: 'https://services.trimbleplatform.com/licenses/Customer/list',
+  profitEstimationServiceUrl: 'https://analyticsprofitestimationservice.trimbleplatform.net/',
+
+  // Reports
+  workspaceId: '1d614fce-ed75-44c5-b8cc-bb37bece8575',
+
+  // Version URLs
+  portalVersionUrl: 'https://constructionanalytics.trimble.com/version.json',
+  notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
+  userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
+  reportsVersionUrl: 'https://analyticsreportservice.mepdevelopment.net/Service/Health',
+  estimationVersionUrl: 'https://analyticsprofitestimationservice.trimbleplatform.net/Service/Health',
+
+  // Email Settings
+  emailApiUrl: 'https://analyticscoreservice.mepdevelopment.net/Email',
+  emailFromAddress: 'noreply@trimble.com',
+  emailToAddress: 'analytics@trimble.com',
+  supportEmailAddress: 'analytics@trimble.com',
+
+  // 3rd Party Keys
+  gainsightTagKey: 'AP-M7YDAYZDRIWI-2',
+  googleAnalyticsKey: 'UA-164176717-1',
+  logRocketKey: '60xrnx/trimble-analytics-prod',
+
+  // Report IDs for Home Components
+
+  homeReportIds: {
+    manufacturer: {
+      ads: '1b8866c7-edce-499f-b488-b7dcfe235b51',
+      downloads: '767eaa89-261d-4198-8f60-4ca850b2b5aa',
+      marketShare: '4cf88c12-6452-45a7-83b5-f04887204b83',
+      quoteLosses: '895ab7c6-151c-4e91-bde7-3285de24a8c9',
+      quoteWins: 'aeb0956e-1361-4652-a013-c74f297c556f',
+      score: '1950fb93-819b-49fd-961f-9bcd777725ee',
+      search: 'f626ca68-c4ba-4cf6-b535-c07e816246e6',
+    }
+  }
+};

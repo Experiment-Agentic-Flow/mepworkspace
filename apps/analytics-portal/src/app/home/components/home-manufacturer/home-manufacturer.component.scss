@@ -1,0 +1,45 @@
+@import "../../../../modus-colors";
+
+$BreakPoint: 1239px;
+
+.modus-content {
+  padding: 8px;
+
+  .widgets-container {
+    display: flex;
+    flex-wrap: wrap;
+
+    .report-container {
+      min-width: 250px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      background-color: white;
+      border: 1px solid $col_gray_light;
+      border-top-width: 0;
+      border-left-width: 0;
+
+      @media only screen and (min-width: $BreakPoint) {
+        flex-basis: 50%;
+      }
+
+      > div.report {
+        background-image: url(../../../../assets/images/loader2.gif);
+        background-repeat: no-repeat;
+        background-position: 51% 57%;
+        background-size: 42px 35px;
+        flex-basis: 100%;
+        aspect-ratio: 16 / 9;
+      }
+
+      > div.title {
+        display: flex;
+        padding-bottom: 8px;
+        > div.card-text {
+          flex-basis: 100%;
+        }
+      }
+    }
+  }
+}

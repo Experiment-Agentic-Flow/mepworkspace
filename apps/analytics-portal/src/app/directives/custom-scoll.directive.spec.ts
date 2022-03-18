@@ -1,0 +1,57 @@
+// tslint:disable
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, Injectable, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { By } from '@angular/platform-browser';
+
+import { ElementRef } from '@angular/core';
+import { CustomScrollDirective } from './custom-scroll.directive';
+
+@Injectable()
+class MockElementRef {
+  nativeElement = {};
+}
+
+@Component({
+  template: `
+  <div appCustomScroll  ></div>
+  `
+})
+class DirectiveTestComponent {
+
+}
+
+describe('CustomScrollDirective', () => {
+  let fixture: ComponentFixture<DirectiveTestComponent>;
+  let component: DirectiveTestComponent;
+  let directiveEl;
+  let directive;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      declarations: [CustomScrollDirective, DirectiveTestComponent],
+      providers: [
+        { provide: ElementRef, useClass: MockElementRef }
+      ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+    }).compileComponents();
+    fixture = TestBed.createComponent(DirectiveTestComponent);
+    component = fixture.componentInstance;
+    directiveEl = fixture.debugElement.query(By.directive(CustomScrollDirective));
+    directive = directiveEl.injector.get(CustomScrollDirective);
+  });
+
+  it('should run a directive', async () => {
+    expect(component).toBeTruthy();
+    expect(directive).toBeTruthy();
+  });
+
+  it('should run #onScrollEvent()', async () => {
+    directive.eleRef = directive.eleRef || {};
+    directive.eleRef.nativeElement = {
+      scrollTop: {},
+      offsetHeight: {},
+      scrollHeight: {}
+    };
+    directive.onScrollEvent({});
+  });
+});

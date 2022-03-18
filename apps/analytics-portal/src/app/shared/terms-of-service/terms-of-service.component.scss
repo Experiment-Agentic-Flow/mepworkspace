@@ -1,0 +1,60 @@
+@import "../../../modus-colors";
+
+:host {
+  width: 100%;
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex-direction: column;
+  height: 100%;
+  min-height: 400px;
+
+  img {
+    margin-bottom: 12px;
+  }
+}
+
+.tos {
+  display: flex;
+  flex-direction: column;
+
+  .modal-header {
+    i.modus-icon {
+      position: relative;
+      margin-right: 4px;
+      top: 2px;
+    }
+  }
+
+  .modal-body {
+    .tos-content {
+      background-color: #fff;
+      border: 1px solid $col_gray_3;
+      text-align: justify;
+      padding: 24px;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      max-height: 72vh;
+
+      p {
+        font-size: 0.85rem;
+      }
+    }
+
+    .tos-buttons {
+      display: flex;
+      margin-top: 16px;
+      align-items: flex-end;
+      justify-content: flex-end;
+
+      button {
+        margin-left: 0.5rem;
+        width: 120px;
+      }
+    }
+  }
+}

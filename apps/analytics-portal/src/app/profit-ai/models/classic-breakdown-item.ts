@@ -1,0 +1,34 @@
+export class ClassicBreakdownItem {
+  public area = '';
+  public dbMaterial = '';
+  public dbMtlDollarsArea = '';
+  public definedAdj = '';
+  public directHrs = '';
+  public directHrsArea = '';
+  public directLaborDollars = '';
+  public equipment = '';
+  public generalExpenses = '';
+  public incLaborDollars = '';
+  public incLaborHrs = '';
+  public indHrsArea = '';
+  public indirectHrs = '';
+  public indirectLaborDollars = '';
+  public job = '';
+  public laborDollarsArea = '';
+  public laborEscDollars = '';
+  public laborFacDollars = '';
+  public laborFacHrs = '';
+  public markup = '';
+  public overhead = '';
+  public qtdMaterial = '';
+  public qtdMatExt = '';
+  public qtdMtlDollarsArea = '';
+  public subs = '';
+  public total = '';
+  public totalDollarsArea = '';
+  public totalHrs = '';
+  public totalHrsArea = '';
+  public totalLaborDollars = '';
+  public totalMaterial = '';
+  public totalMtlDollarsArea = '';
+}

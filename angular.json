@@ -3,6 +3,7 @@
   "version": 2,
   "newProjectRoot": "",
   "projects": {
+    "analytics-portal": "apps/analytics-portal",
     "application-settings": "libs/application-settings",
     "content-data": "libs/content-data",
     "contentbrowser": "apps/contentbrowser",

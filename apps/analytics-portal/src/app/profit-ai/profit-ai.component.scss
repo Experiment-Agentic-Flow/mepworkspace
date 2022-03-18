@@ -1,0 +1,147 @@
+@import "../../modus-colors";
+
+:host {
+  width: 100%;
+}
+.modus-toolbar {
+  background-color: #26351a;
+
+  h4 {
+    margin: auto 0;
+    padding: 8px 16px;
+    color: #fff;
+  }
+
+  button {
+    margin-left: 8px;
+  }
+}
+
+.feature-container {
+  background-color: $col_gray_1;
+
+  .feature-content {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+
+    .display-4 {
+      font-size: calc(1rem + 2vw);
+    }
+
+    p {
+      margin: 12px 0 0 0;
+      font-size: 1rem;
+    }
+  }
+}
+
+.profit-ai-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  padding-top: 24px;
+  display: flex;
+
+  @media screen and (max-width: 1000px) {
+    display: block;
+  }
+
+  .form-container {
+    padding-bottom: 32px;
+    flex-basis: 40%;
+
+    form {
+      width: 100%;
+
+      .form-group.file-input {
+        width: 100%;
+
+        input {
+          width: 100%;
+        }
+      }
+
+      button {
+        margin-right: 8px;
+      }
+    }
+
+    form.historical-form {
+      padding-top: 32px;
+    }
+  }
+
+  .instructions-container {
+    ol.instructions {
+      background-color: $col_gray_1;
+      padding-top: 12px;
+      padding-bottom: 12px;
+
+      ol.alpha {
+        list-style-type: lower-alpha;
+      }
+
+      img#classic1 {
+        width: 100%;
+        max-width: 391px;
+        margin: 8px;
+        margin-left: -24px;
+      }
+
+      img#anywhere2 {
+        width: 100%;
+        max-width: 447px;
+        margin: 8px;
+        margin-left: -44px;
+      }
+    }
+  }
+}
+
+.power-bi-container {
+  height: calc(100vh - 128px);
+  width: 100%;
+  padding: 0px;
+
+  .error-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 800px;
+
+    .error {
+      text-align: center;
+
+      .error-title {
+        display: inline-block;
+
+        .error-icon {
+          height: 48px;
+          position: relative;
+          top: -12px;
+          padding-right: 15px;
+        }
+
+        .error-title-text {
+          font-size: 48px;
+          font-weight: 400;
+        }
+
+        .whoops {
+          font-size: 48px;
+          font-weight: 600;
+          padding-right: 8px;
+        }
+      }
+
+      .error-desc {
+        font-size: 24px;
+        font-weight: 400;
+        padding-top: 10px;
+      }
+    }
+  }
+}

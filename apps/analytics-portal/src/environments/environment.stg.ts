@@ -1,0 +1,99 @@
+/*
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
+
+// The file contents for the current environment will overwrite these during build.
+// The build system defaults to the dev environment which uses `environment.ts`, but if you do
+// `ng build --env=prod` then `environment.prod.ts` will be used instead.
+// The list of which env maps to which file can be found in `.angular-cli.json`.
+
+export const environment = {
+  // General App Settings
+  appName: 'Construction Analytics',
+  appId: '5efa5b67-64b4-46c7-bbed-d9680ddbe12a',
+  production: true,
+  debug: false,
+  newRelicScriptPath: 'assets/scripts/newRelicStgScript.js',
+  gainsightScriptPath: 'assets/scripts/gainsightStgScript.js',
+  showAuthDebug: false,
+  tosVersion: '2',
+  warningBeforeLogoutLengthInMilliseconds: 300000,
+  defaultRouterPath: '/reports',
+
+  // Authentication
+  // eslint-disable-next-line max-len
+  authenticationUrl: 'https://stg-services.trimbleplatform.ninja',
+  tidUrl: 'https://stage.id.trimblecloud.com',
+  clientId: '54d08a42-08a4-45b4-bf97-d9bcaf9cf04c',
+  productId: 'b228eb1a-dd9d-4400-ae4d-951cc2e2206d',
+  tidAppName: 'Construction_Analytics_Portal_Stg',
+  postLogoutRedirectUri: 'https://stg-analyticsportal.mepdevelopment.net',
+  oidcIssuer: 'https://identity-stg.trimble.com',
+  oidcRedirectUri: 'https://stg-analyticsportal.mepdevelopment.net/session',
+  oidcClientId: 'aKqn1i6xtdq6VOwruLJHp2x5vdUa',
+  oidcScope: 'openid',
+  sessionUrl: 'https://api-stg-usw2.trimblepaas.com/mep_authorization_stg-v1.0',
+  logoutUrl:
+    // eslint-disable-next-line max-len
+    'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fstg-analyticsportal.mepdevelopment.net%2Flogin',
+
+  // Feature override flags
+  showProfitAiFeature: true,
+  showContactsFeature: false,
+
+  // Web Service Urls
+  reportServiceUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/',
+  notificationServiceUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/',
+  userServiceUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/',
+  customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
+  profitEstimationServiceUrl: 'https://stg-analyticsprofitestimationservice.mepdevelopment.net/',
+
+  // Reports
+  workspaceId: 'c4a3c242-21bf-40bc-a4a4-8b84f1fae70b',
+
+  // Version URLs
+  portalVersionUrl: 'https://stg-analyticsportal.mepdevelopment.net/version.json',
+  notificationVersionUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/Service/Health',
+  userVersionUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/Service/Health',
+  estimationVersionUrl: 'https://stg-analyticsprofitestimationservice.mepdevelopment.net/Service/Health',
+
+  // Email Settings
+  emailApiUrl: 'https://stg-analyticscoreservice.mepdevelopment.net/Email',
+  emailFromAddress: 'noreply@trimble.com',
+  emailToAddress: 'analytics-testing-ug@trimble.com',
+  supportEmailAddress: 'analytics@trimble.com',
+
+  // 3rd Party Keys
+  gainsightTagKey: 'AP-M7YDAYZDRIWI-2-2',
+  googleAnalyticsKey: 'UA-164176717-2',
+  logRocketKey: '60xrnx/trimble-analytics-stage',
+
+  // Report IDs for Home Components
+
+  homeReportIds: {
+    manufacturer: {
+      ads: 'c80a56a7-e409-4942-b5e7-2547b906c894',
+      downloads: '4b22fbf4-0b96-4259-bec8-71e868845364',
+      marketShare: 'b2391270-8ded-4316-a235-e1a672610f55',
+      quoteLosses: '4b03a11b-6b3a-4e3c-89bb-b6374c57124b',
+      quoteWins: 'efeb88bd-222a-41ba-82b1-aec7bfe85577',
+      score: '0fa4accc-ad35-48dc-9d27-5712a1a2ff60',
+      search: '003e47c4-8ba3-423a-9a7e-6de28d25f799',
+    }
+  }
+};

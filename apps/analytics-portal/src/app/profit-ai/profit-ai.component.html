@@ -1,0 +1,169 @@
+<div class="modus-content-rows">
+  <div class="modus-toolbar">
+    <h4>ProfitAI</h4>
+    <div class="buttons-container" [hidden]="!showPowerBiReport">
+      <button class="btn btn-text-tertiary" (click)="toggleShowPowerBiReport()">
+        <i class="modus-icon material-icons left-icon">arrow_back</i>Back
+      </button>
+      <button class="btn btn-text-tertiary" (click)="printReport()">
+        <i class="modus-icon material-icons left-icon">print</i>Print
+      </button>
+    </div>
+  </div>
+  <div class="feature-container" [hidden]="showPowerBiReport">
+    <div class="feature-content">
+      <div class="display-4">
+        ProfitAI Helps You Ensure Project Profitability!
+      </div>
+      <p>
+        ProfitAI leverages artificial intelligence and your historical project
+        data to predict the profitability of a project that you may bid on.
+        Using this tool as a step in the estimating process helps you to bid
+        with accuracy and confidence! Export your estimate from your estimating
+        solution and import here to see your results for each project bid.
+      </p>
+      <p>
+        <strong>Supported estimating tools:</strong> Accubid Classic,
+        Enterprise, and Anywhere
+      </p>
+    </div>
+  </div>
+  <div class="profit-ai-container" [hidden]="showPowerBiReport">
+    <div class="form-container">
+      <form class="upload-form">
+        <h1>Accubid File Import</h1>
+        <p>Select an exported Estimate from Accubid.</p>
+        <div class="form-group file-input">
+          <input
+            type="file"
+            #fileImportInput
+            name="File Upload"
+            id="csvFileUpload"
+            accept=".csv"
+          />
+        </div>
+        <div class="form-group">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="sendEstimate()"
+          >
+            Send Estimate
+          </button>
+          <button
+            type="reset"
+            class="btn btn-outline-secondary"
+            (click)="startOver()"
+          >
+            Start Over
+          </button>
+        </div>
+        <div class="form-group">
+          {{ feedback }}
+        </div>
+      </form>
+      <form class="historical-form">
+        <h1>Historical ProfitAI Results</h1>
+        <p>Review your previous ProfitAI analyses.</p>
+        <div class="form-group">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="viewHistory()"
+          >
+            View History
+          </button>
+        </div>
+      </form>
+    </div>
+    <div class="instructions-container">
+      <h2>Accubid Export Instructions</h2>
+      <p>Select your version of Accubid for export instructions.</p>
+      <div>
+        <tabset class="nav-tabs-sm">
+          <tab heading="Classic">
+            <ol class="instructions">
+              <li>Open Estimate</li>
+              <li>Go to the Job pull down menu and select 'Export'</li>
+              <li>
+                In the export screen, select the following options:
+                <div>
+                  <img
+                    src="/assets/images/AccubidClassicExportDialog.png"
+                    id="classic1"
+                    alt="Accubid Classic Screenshot"
+                  />
+                </div>
+              </li>
+              <ol class="alpha">
+                <li>Export to: CSV</li>
+                <li>Use Style: Default</li>
+              </ol>
+              <li>
+                Click 'Select All' and all options below (export headings,
+                export totals, filter blank lines)
+              </li>
+              <li>Click 'OK'</li>
+            </ol>
+          </tab>
+          <tab heading="Anywhere/Enterprise">
+            <ol class="instructions">
+              <li>Open Estimate</li>
+              <li>
+                Go to Exports on Navigation bar. Right click and select New.
+                <div>
+                  <img
+                    src="/assets/images/AccubidAnywhereNavigationBar.png"
+                    id="anywhere1"
+                    alt="Accubid Anywhere Screenshot"
+                  />
+                </div>
+              </li>
+              <li>Fill out New export fields</li>
+              <ol class="alpha">
+                <li>Give Export a relevant name. eg: AccubidExport</li>
+                <li>Select CSV in Type</li>
+                <li>
+                  In export pop up select all and click OK
+                  <div>
+                    <img
+                      src="/assets/images/AccubidAnywhereExportDialog.png"
+                      id="anywhere2"
+                      alt="Accubid Anywhere Screenshot"
+                    />
+                  </div>
+                </li>
+                <li>Select Save to Hard Drive to create a physical file</li>
+              </ol>
+              <li>Click 'OK'</li>
+            </ol>
+          </tab>
+        </tabset>
+      </div>
+    </div>
+  </div>
+  <div
+    class="power-bi-container"
+    #powerBiElement
+    id="powerBiElement"
+    [hidden]="!showPowerBiReport"
+  >
+    <div *ngIf="showPowerBiError" class="error-container">
+      <div class="error">
+        <div class="error-title">
+          <img
+            src="/assets/images/analytics-icon.svg"
+            class="error-icon"
+            alt="Construction Analytics Icon"
+          />
+          <span class="whoops">Whoops!</span>&nbsp;
+          <span class="error-title-text">Something Went Wrong.</span>
+        </div>
+        <div class="error-desc">
+          Please refresh your browser or contact our friendly
+          <a href="mailto:{{ supportEmailAddress }}">customer support</a>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
