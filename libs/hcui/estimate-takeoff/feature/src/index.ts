@@ -12,3 +12,4 @@ export * from './lib/components/takeoff-add-item/takeoff-add-item.component';
 export * from './lib/components/takeoff-add-item/takeoff-add-item-event-args.model';
 export * from './lib/components/takeoff-search/takeoff-search.component';
 export * from './lib/components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
+export * from './lib/components/assembly-length-count-details/assembly-length-count-details.component';
