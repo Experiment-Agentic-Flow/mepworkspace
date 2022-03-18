@@ -369,7 +369,7 @@ describe('DrawingGridComponent', () => {
       drawingsFacade.allDrawings$ = <any>(
         of([
           { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', scaleId: 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-3', scaleId: 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false, imagePath: 'mock-image-path', pngPath: 'mock-png-path' }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
@@ -623,7 +623,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true, imagePath: 'mock-path' }]);
+    drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true, imagePath: 'mock-image-path', pngPath: 'mock-png-path' }]);
 
     spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.oldScales = [];
@@ -716,6 +716,23 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.disabled).toBe(true);
+    });
+
+    it('should not disable scale selection when a drawing contain image and png paths', () => {
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'scaleId',
+        editorOptions: { searchEnabled: true, disabled: false },
+        row: { data: { hasAnnotations: false, scale: { scaleType: ScaleType.NoScale, id: "test123" }, imagePath: 'mock-image-path', pngPath: 'mock-png-path' } }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.disabled).toBe(false);
     });
 
     it('should assign calibrated scale for scaleId dataField when row editing ', () => {
@@ -977,7 +994,7 @@ describe('DrawingGridComponent', () => {
 
     it('toggles the dialog when selected drawings contain annotations', () => {
       spyOn(component, 'toggleDialog');
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
+      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true, imagePath: 'mock-image-path', pngPath: 'mock-png-path' }];
       component.setScaleOnSelectedDrawings({ itemData: { scale: {} } }, ['drawing-id-1']);
       fixture.detectChanges();
       expect(component.toggleDialog).toHaveBeenCalledWith(true)
@@ -986,7 +1003,7 @@ describe('DrawingGridComponent', () => {
     it('calls editMultipleDrawingsScale on the drawingsFacade', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       spyOn(drawingsFacade, 'editMultipleDrawingsScale');
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false }];
+      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false, imagePath: 'mock-image-path', pngPath: 'mock-png-path' }];
       component.setScaleOnSelectedDrawings({ itemData: { scale: <any>{ id: 'scale-id' } } }, ['drawing-id-1']);
       fixture.detectChanges();
       expect(drawingsFacade.editMultipleDrawingsScale).toHaveBeenCalled();
