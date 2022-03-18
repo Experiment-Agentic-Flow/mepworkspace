@@ -629,11 +629,11 @@ describe('NotificationsHandler', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,
           actionParams: {
-            takeoffId: 'test-takeoffId',
+            takeoffId: ['test-takeoffId1', 'test-takeoffId2'],
           },
         });
 
-        expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('test-takeoffId', true);
+        expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['test-takeoffId1', 'test-takeoffId2'], true);
       });
     });
   });
