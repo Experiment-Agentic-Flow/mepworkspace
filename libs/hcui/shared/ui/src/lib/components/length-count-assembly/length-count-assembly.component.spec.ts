@@ -242,7 +242,7 @@ describe('LengthCountAssemblyComponent', () => {
       expect(emitQuantitiesValuesSpy).toHaveBeenCalled();
     });
 
-    it('should NOT emit the count value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
+    it('should emit the count value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -254,7 +254,7 @@ describe('LengthCountAssemblyComponent', () => {
       const emitQuantitiesValuesSpy = spyOn(component, 'emitQuantitiesValues');
 
       component.onCountValueChanged(valueChangedArgs);
-      expect(emitQuantitiesValuesSpy).not.toHaveBeenCalled();
+      expect(emitQuantitiesValuesSpy).toHaveBeenCalled();
     });
 
     it('should blank the count field by default when the value is 0', () => {
@@ -309,7 +309,7 @@ describe('LengthCountAssemblyComponent', () => {
       expect(emitQuantitiesValuesSpy).toHaveBeenCalled();
     });
 
-    it('should NOT emit the length value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
+    it('should emit the length value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -321,7 +321,7 @@ describe('LengthCountAssemblyComponent', () => {
       const emitQuantitiesValuesSpy = spyOn(component, 'emitQuantitiesValues');
 
       component.onLengthValueChanged(valueChangedArgs);
-      expect(emitQuantitiesValuesSpy).not.toHaveBeenCalled();
+      expect(emitQuantitiesValuesSpy).toHaveBeenCalled();
     });
 
     it('should blank the length field by default when the value is 0', () => {
