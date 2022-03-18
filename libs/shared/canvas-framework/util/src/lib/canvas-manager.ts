@@ -1755,12 +1755,14 @@ export class CanvasManager {
     ActiveCanvas.canvas.discardActiveObject();
     const group = this.utilities.selectObjectsByTakeoff(takeoffId);
 
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: group, isExternal: isExternal },
-    });
+    if (group && group.length > 0) {
+      ActiveCanvas.canvas.requestRenderAll();
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.objectsSelectedCallBack,
+        type: 'notify',
+        data: { group: group, isExternal: isExternal },
+      });
+    }
   }
 
   selectAllObjectsByTakeoffId(takeoffIds: any[], isExternal: boolean) {
