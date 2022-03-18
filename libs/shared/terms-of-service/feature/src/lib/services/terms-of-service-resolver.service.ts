@@ -10,13 +10,15 @@ export class TermsOfServiceResolverService implements Resolve<boolean> {
   constructor(private termsOfServiceFacade: TermsOfServiceFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+    //if the application still uses the sku to get the terms of service, set a getTermsByCommonTag property to false on the route
+    const getTermsByTag = <boolean>route.data?.getTermsByCommonTag ?? true;
     this.termsOfServiceFacade.sku$
       .pipe(
         filter(sku => sku != null),
         take(1)
       )
       .subscribe((sku) => {
-        this.termsOfServiceFacade.getTermsOfService(sku);
+        this.termsOfServiceFacade.getTermsOfService(sku, getTermsByTag);
       });
 
     const success$ = this.actions$.pipe(

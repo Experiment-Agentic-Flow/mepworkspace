@@ -8,13 +8,13 @@ import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 })
 export class WbsSelectedTagsViewComponent implements OnInit {
   @Input() items: WbsNodeExtended[];
-  @Output() itemRemoved = new EventEmitter<WbsNodeExtended>();
+  @Output() itemRemoved = new EventEmitter<string>();
 
   constructor() {}
 
   ngOnInit(): void {}
 
-  onTagRemoval(removedTag: WbsNodeExtended) {
-    this.itemRemoved.emit(removedTag);
+  onTagRemoval(removedTagId: string) {
+    this.itemRemoved.emit(removedTagId);
   }
 }

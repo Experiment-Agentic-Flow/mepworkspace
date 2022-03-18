@@ -13,7 +13,7 @@ export class DrawingCompareProcessor {
 
   configureImages(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix): ImageConfig[] {
     const center = this.getCanvasCenter();
-    const originalImageConfig = new OriginalImageConfig(center.top, center.left, drawings.originalDrawing.imagePath, drawings.originalDrawing.rotation || 0);
+    const originalImageConfig = new OriginalImageConfig(center.top, center.left, drawings.originalDrawing.imagePath, drawings.originalDrawing.transformMatrix,drawings.originalDrawing.rotation || 0);
     const revisedImageConfig = new RevisedImageConfig(center.top, center.left, drawings.revisedDrawing.imagePath, transformMatrix);
     return [originalImageConfig, revisedImageConfig];
   }
@@ -21,10 +21,10 @@ export class DrawingCompareProcessor {
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
     const image = new fabric.Image();
 
-    // Apply transform values to revised image. Do this before setting image options because:
+    // Apply transform values to passed image. Do this before setting image options because:
     // The transformation from eCog leaves us with incorrect offset (values in top and left)
     // In setOptions() we set the "normal" values for left and top which corrects for this
-    if (imageConfig.transformMatrix && imageConfig.options.name === ImageName.revised) {
+    if (imageConfig.transformMatrix) {
       const { a, b, c, d, tx, ty } = imageConfig.transformMatrix;
       (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
     }

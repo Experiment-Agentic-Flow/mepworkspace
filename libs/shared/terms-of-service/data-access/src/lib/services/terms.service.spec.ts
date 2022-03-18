@@ -10,22 +10,23 @@ describe('TermsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TermsService, { provide: TermsConfig, useFactory: () => config }]
+      providers: [TermsService, { provide: TermsConfig, useFactory: () => config }],
     });
   });
 
   it('should get latest terms by sku', () => {
     config.termsURI = 'https://TermsOfServiceTest';
+
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     const service: TermsService = TestBed.inject(TermsService);
     const languageSpy = spyOn(service, '_getBrowserCultureLang').and.returnValue('en-US');
     const PRODUCT_SKU = 'sku';
     const emissions = [];
-    service.getTermsOfService(PRODUCT_SKU).subscribe(e => emissions.push(e));
+    service.getTermsOfService(PRODUCT_SKU, false).subscribe((e) => emissions.push(e));
 
     const req = httpTestController.expectOne({
       url: config.termsURI + `/terms/${PRODUCT_SKU}/en-US`,
-      method: 'GET'
+      method: 'GET',
     });
 
     const terms: Terms = {
@@ -34,7 +35,38 @@ describe('TermsService', () => {
       language: 'en-US',
       majorVersion: 0,
       minorVersion: 0,
-      productSku: 'sku'
+      productSku: PRODUCT_SKU,
+    };
+    req.flush(terms);
+
+    expect(emissions[0]).toEqual(terms);
+    expect(languageSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should get latest terms by termsTag', () => {
+    config.termsURI = 'https://TermsOfServiceTest';
+    config.termsCommonTag = 'termsCommonTag';
+
+    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const service: TermsService = TestBed.inject(TermsService);
+    const languageSpy = spyOn(service, '_getBrowserCultureLang').and.returnValue('en-US');
+    const PRODUCT_SKU = 'sku';
+    const termsTag = 'termsCommonTag';
+    const emissions = [];
+    service.getTermsOfService(PRODUCT_SKU, true).subscribe((e) => emissions.push(e));
+
+    const req = httpTestController.expectOne({
+      url: config.termsURI + `/terms/${termsTag}/en-US`,
+      method: 'GET',
+    });
+
+    const terms: Terms = {
+      downloadUrl: 'downloadUrl',
+      id: 'id',
+      language: 'en-US',
+      majorVersion: 0,
+      minorVersion: 0,
+      productSku: PRODUCT_SKU,
     };
     req.flush(terms);
 
@@ -61,23 +93,50 @@ describe('TermsService', () => {
     expect(emissions[0]).toEqual(<any>{});
   });
 
-  it('should call the /status GET endpoint with sku on getAcceptanceTermsStatus()', () => {
+  it('should call the /status GET endpoint with sku on getAcceptanceTermsStatus() when getByTag is false', () => {
     config.termsURI = 'https://TermsOfServiceTest';
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     const service: TermsService = TestBed.inject(TermsService);
     const emissions = [];
     const sku = 'sku';
-    service.getAcceptanceTermsStatus(sku).subscribe(e => emissions.push(e));
+    service.getAcceptanceTermsStatus(sku, false).subscribe((e) => emissions.push(e));
+
+    const expectedUrl = `${config.termsURI}/terms/status/${sku}`;
 
     const req = httpTestController.expectOne({
-      url: config.termsURI + '/terms/status/' + sku,
-      method: 'GET'
+      url: expectedUrl,
+      method: 'GET',
     });
 
     req.event(new HttpResponse<boolean>({ body: false }));
 
     expect(req.request.method).toEqual('GET');
-    expect(req.request.url).toEqual(config.termsURI + '/terms/status/' + sku);
+    expect(req.request.url).toEqual(expectedUrl);
+    expect(emissions[0]).toEqual(false);
+  });
+
+  it('should call the /status GET endpoint with sku amd termsCommonTag on getAcceptanceTermsStatus() when getByTag is true', () => {
+    const termsCommonTag = 'termsCommonTag';
+    config.termsURI = 'https://TermsOfServiceTest';
+    config.termsCommonTag = termsCommonTag;
+
+    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const service: TermsService = TestBed.inject(TermsService);
+    const emissions = [];
+    const sku = 'sku';
+    service.getAcceptanceTermsStatus(sku, true).subscribe((e) => emissions.push(e));
+
+    const expectedUrl = `${config.termsURI}/terms/status/${sku}/${termsCommonTag}`;
+
+    const req = httpTestController.expectOne({
+      url: expectedUrl,
+      method: 'GET',
+    });
+
+    req.event(new HttpResponse<boolean>({ body: false }));
+
+    expect(req.request.method).toEqual('GET');
+    expect(req.request.url).toEqual(expectedUrl);
     expect(emissions[0]).toEqual(false);
   });
 });

@@ -20,6 +20,7 @@ export const environment: IEnvironment = {
   redirectUrl: '',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
+  termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpassUrl: '',
   type: 'prod',

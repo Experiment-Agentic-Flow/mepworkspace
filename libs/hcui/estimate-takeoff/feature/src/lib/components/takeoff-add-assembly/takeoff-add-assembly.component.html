@@ -50,6 +50,8 @@
 
         <mep-length-count-assembly
         [isImperialMeasurement]="isImperialMeasurement"
+        [countValue]="estimateLineItem?.assemblyCount"
+        [lengthValue]="estimateLineItem?.assemblyLength"
         (countEdited)="onCountEdited($event)"
         (lengthEdited)="onLengthEdited($event)"
         [assemblyType]="assemblyType$ | async"
@@ -63,7 +65,8 @@
 
         <mep-assembly-length-count-details
           [assemblyItems]="estimateLineItem?.children"
-          [assemblyQuantity]="priceLaborQuantity?.quantity"
+          [countQuantity]="countQuantity"
+          [lengthQuantity]="lengthQuantity"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"
