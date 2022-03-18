@@ -53,7 +53,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.drawingCompareConfig.revisedDrawing.pngPath,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
-      null,
+      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix),
       -this.drawingCompareConfig.originalDrawing.rotation    
     );
 
@@ -65,6 +65,24 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, matrix);
       this.currentMatrix = matrix;
     });
+  }
+
+  getBaseMatrix(matrix: TransformMatrix): string {
+    if(!matrix) {
+      return null;
+    }
+    // return the matrix in the specific order needed by the service
+    return [
+      matrix.a,
+      matrix.c,
+      matrix.tx,
+      matrix.b,
+      matrix.d,
+      matrix.ty,
+      0,
+      0,
+      1
+    ].join(',');
   }
 
   onCancelDrawingCompareMode() {

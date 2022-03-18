@@ -42,6 +42,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
   assemblyType$: Observable<AssemblyType>;
+  countQuantity = 0;
+  lengthQuantity = 0;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -118,6 +120,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .subscribe((lineItem) => {
         this.componentReady.emit({
           estimateLineItem: lineItem,
+          api: {
+            commit: null,
+            cancel: null,
+            clearItemQuantity: this.clearAssemblyQuantities.bind(this),
+          }
         });
       });
 
@@ -200,10 +207,12 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   onCountEdited(count: number) {
+    this.countQuantity = count;
     this.countControl.setValue(count);
   }
 
   onLengthEdited(length: number) {
+    this.lengthQuantity = length;
     this.lengthControl.setValue(length);
   }
 
@@ -241,6 +250,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       laborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
+  }
+
+  private clearAssemblyQuantities() {
+    this.lengthCountAssembly?.resetForm();
   }
 
   private isCountControlInvalid() {

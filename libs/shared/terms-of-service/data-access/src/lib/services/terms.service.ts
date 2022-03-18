@@ -12,16 +12,24 @@ export class TermsService {
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
-  getTermsOfService(sku: string): Observable<Terms> {
+  getTermsOfService(sku: string, getByTag: boolean): Observable<Terms> {
     const language = this._getBrowserCultureLang();
-    return this.httpClient.get<Terms>(this.config.termsURI + '/terms/' + sku + '/' + language);
+    let termsIdentifier = sku;
+    if (getByTag) {
+      termsIdentifier = this.config.termsCommonTag;
+    }
+    return this.httpClient.get<Terms>(this.config.termsURI + '/terms/' + termsIdentifier + '/' + language);
   }
 
   acceptTermsOfService(acceptedTerms: AcceptedTerms): Observable<any> {
     return this.httpClient.put<any>(this.config.termsURI + '/terms/accepted', acceptedTerms);
   }
 
-  getAcceptanceTermsStatus(sku: string): Observable<boolean> {
-    return this.httpClient.get<boolean>(this.config.termsURI + '/terms/status/' + sku);
+  getAcceptanceTermsStatus(sku: string, getByTag: boolean): Observable<boolean> {
+    let url = `${this.config.termsURI}/terms/status/${sku}`;
+    if (getByTag) {
+      url = `${url}/${this.config.termsCommonTag}`;
+    }
+    return this.httpClient.get<boolean>(url);
   }
 }

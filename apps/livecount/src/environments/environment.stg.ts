@@ -6,9 +6,9 @@ export const environment: IEnvironment = {
   envType: 'stg',
   applicationId: 'livecount-next',
   production: false,
-  productId: '255791cc-b7d4-46d2-acf1-e57e6b8925e4',  
+  productId: '255791cc-b7d4-46d2-acf1-e57e6b8925e4',
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
-  redirectUrl: 'https://stg-livecountapp.trimbleplatform.ninja/login',  
+  redirectUrl: 'https://stg-livecountapp.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
@@ -83,4 +83,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/livecountnextstg',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };

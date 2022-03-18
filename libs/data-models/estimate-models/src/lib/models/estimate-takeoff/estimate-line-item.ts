@@ -8,6 +8,8 @@ export interface EstimateLineItem {
   annotationGroupId?: string;
   annotationId?: string;
   assemblyItemFrequency?: number;
+  assemblyCount?: number;
+  assemblyLength?: number;
   assemblyType?: AssemblyType;
   attachments?: number;
   catalog: Catalog;

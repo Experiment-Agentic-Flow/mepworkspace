@@ -255,7 +255,12 @@
     "pricing": {
       "getPrice": "Preise erhalten",
       "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
-      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
+      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
+      "getPriceTrialUserTooltip": "Die Funktion \"Preise ermitteln\" ist für Testnutzer nicht verfügbar"
+    },
+    "contentProcurement": {
+      "publishItemsSuccessMessage": "Artikel erfolgreich an Supplier Xchange gesendet",
+      "publishItemsFailedMessage": "Artikel konnten nicht an Supplier Xchanche gesendet werden"
     }
   },
   "error": {

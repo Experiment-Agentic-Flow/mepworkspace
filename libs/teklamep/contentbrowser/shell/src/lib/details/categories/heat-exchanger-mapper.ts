@@ -37,8 +37,9 @@ export class HeatExchangerMapper extends DefaultMapper {
       DetailProperties.objectHeight,
       DetailProperties.diameter,
       DetailProperties.numberOfPlates,
+      DetailProperties.heatingCapacity,
       DetailProperties.pressureStage,
-      DetailProperties.mdpAt,
+      DetailProperties.mdpAt20C,
       DetailProperties.maximumSupplyTemperature,
       DetailProperties.maximumOperatingPressure
     ];

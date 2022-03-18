@@ -337,6 +337,7 @@ export class CanvasManager {
     ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
     ActiveCanvas.canvas.stateful = false;
+    ActiveRun.valid = options.runValid;
 
     //events
     this.objectEventsHandler.bindObjectEvents();
@@ -989,32 +990,6 @@ export class CanvasManager {
 
       objectsToSave.push(object);
     }
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
-  }
-
-  clearAnnotationTakeoffId(takeoffId: string, groupId: string) {
-    var objects = Selector.getObjectsByTakeoffId(takeoffId);
-
-    var objectsToSave = [];
-
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (groupId === undefined || groupId.toLowerCase() === objects[obj].groupId.toLowerCase() || groupId === '') {
-          objects[obj].set({
-            takeoffId: '',
-            locked: false,
-          });
-
-          this.utilities.setObjectSpecialStyle(objects[obj]);
-
-          objectsToSave.push(objects[obj]);
-        }
-      }
-    }
-
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();

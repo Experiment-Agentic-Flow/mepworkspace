@@ -32,14 +32,13 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.articleNumber,
       DetailProperties.gtin,
       DetailProperties.etim,
+      DetailProperties.objectHeight,
       DetailProperties.diameter,
       DetailProperties.volume,
       DetailProperties.maximumOperatingPressure,
-      DetailProperties.finalOperatingPressure,
       DetailProperties.finalPressure,
       DetailProperties.prePressure,
       DetailProperties.maxMediumTemperature,
-      DetailProperties.connectionVoltage
     ];
     return detailsMap;
   }
