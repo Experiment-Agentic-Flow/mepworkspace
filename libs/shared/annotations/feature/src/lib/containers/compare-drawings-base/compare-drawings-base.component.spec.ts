@@ -134,7 +134,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
       component.ngOnInit();
 
-      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2,null,"270");
+      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2,null,270);
     });
   });
 

@@ -478,18 +478,10 @@ export default class Calculate {
   }
 
   public static determineTopLeft(imgCoordinates: any) {
-    //top left is always a value with both x and y being a negative number
+     //top left is always a value with both x and y being a negative number
     const aCoords: any = Object.values(imgCoordinates);  
-    
-    let topLeft = { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
-
-    aCoords.forEach(point => {
-      if (point.x < 0 && point.y < 0){
-        topLeft = point;
-      }
-    });
-
-    return topLeft;
+    const topLeft = aCoords.find(point => point.x < 0 && point.y < 0);
+    return topLeft ?? imgCoordinates.tl;
   }
 
   public static is90DegreesRotation(rotation: number): boolean {

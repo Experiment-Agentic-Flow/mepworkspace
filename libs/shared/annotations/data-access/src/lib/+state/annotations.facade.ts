@@ -226,7 +226,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.manuallyAlignDrawings(points));
   }
 
-  automaticallyAlignDrawings(image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null, rotation: string = null){
+  automaticallyAlignDrawings(image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null, rotation: number = 0){
     this.store.dispatch(AnnotationActions.automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix, rotation));
   }
 
