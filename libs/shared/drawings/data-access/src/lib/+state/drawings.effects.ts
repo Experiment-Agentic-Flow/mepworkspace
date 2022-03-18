@@ -61,8 +61,8 @@ import {
   LowPriorityRefreshDrawings,
   SwapDrawings,
   SwapDrawingsSuccess,
-  SwapDrawingsError,  
-  
+  SwapDrawingsError,
+
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -121,7 +121,7 @@ export class DrawingsEffects implements OnInitEffects {
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((data) => {
             data = data.map((d) => {
-              d.isDigitalDrawing = true;
+              d.isDigitalDrawing = Boolean(d.imagePath);
               return d;
             });
 
@@ -281,7 +281,7 @@ export class DrawingsEffects implements OnInitEffects {
     })
   ));
 
- 
+
 
   swapDrawings$ = createEffect(() => this.actions$.pipe(
     ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),
