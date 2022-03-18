@@ -24,9 +24,10 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
   ProjectsConfig,
-  ProjectsService
+  ProjectsService,
+  ManageProjectService
 } from '@hcworkspace/shared/projects/data-access';
-import { CxuiProcurementProjectsDataAccessModule, ProcurementProjectsService } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { CxuiProcurementProjectsDataAccessModule, ManageProcurementProjectService, ProcurementProjectsService } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { StateService as ProjectFeatureStateServiceInterface } from '@hcworkspace/cxui/procurement-projects/feature';
 
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
@@ -104,6 +105,10 @@ import { ApierrorComponent } from './apierror/apierror.component';
     {
       provide: ProjectsService,
       useExisting: ProcurementProjectsService,
+    },
+    {
+      provide: ManageProjectService,
+      useExisting: ManageProcurementProjectService
     },
   ],
   imports: [
