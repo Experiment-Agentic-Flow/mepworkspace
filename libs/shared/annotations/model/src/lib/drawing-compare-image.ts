@@ -5,8 +5,15 @@ export class ImageConfig {
   url?: string;
   color?: string;
   transformMatrix?: TransformMatrix;
-  options: ImageOptions;
-  image?: fabric.Image
+  options = new ImageOptions();
+  image?: fabric.Image;
+
+  constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix) {
+    this.transformMatrix = transformMatrix;
+    this.url = url;
+    this.options.top = top;
+    this.options.left = left;
+  }
 }
 
 export class ImageOptions {
@@ -25,31 +32,21 @@ export enum ImageName {
 }
 
 
-export class OriginalImageConfig implements ImageConfig {
-  url?: string;
+export class OriginalImageConfig extends ImageConfig {
   color = '#A10000';
-  options = new ImageOptions();
 
-  constructor(top: number, left: number, url: string) {
-    this.url = url;
-    this.options.top = top;
-    this.options.left = left;
+  constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix) {
+    super(top, left, url, transformMatrix);
     this.options.name = ImageName.original;
     this.options.opacity = 1;
   }
 }
 
-export class RevisedImageConfig implements ImageConfig {
-  url?: string;
+export class RevisedImageConfig extends ImageConfig {
   color = '#012394';
-  transformMatrix?: TransformMatrix;
-  options = new ImageOptions();
 
   constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix) {
-    this.transformMatrix = transformMatrix;
-    this.url = url;
-    this.options.top = top;
-    this.options.left = left;
+    super(top, left, url, transformMatrix);
     this.options.name = ImageName.revised;
     this.options.opacity = 0.65;
   }
