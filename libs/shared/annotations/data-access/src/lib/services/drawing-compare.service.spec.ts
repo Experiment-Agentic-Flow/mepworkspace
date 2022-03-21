@@ -66,7 +66,7 @@ describe('DrawingCompareService', () => {
 
       subject.automaticallyAlignDrawings('url1', 'url2', 1, 2, 'a',270).subscribe();
 
-      const request = httpTestingController.expectOne(uri + '/auto?image1=url1&image2=url2&features=1&percent=2&matrix=a&rotation=270');
+      const request = httpTestingController.expectOne(uri + '/auto?image1=url1&image2=url2&features=1&percent=2&rotation=270&matrix=a');
       expect(request.request.method).toEqual('GET');
     });
 
@@ -78,7 +78,7 @@ describe('DrawingCompareService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
 
-      subject.automaticallyAlignDrawings('url1', 'url2', 1, 2, null,"-270").subscribe();
+      subject.automaticallyAlignDrawings('url1', 'url2', 1, 2, null,-270).subscribe();
 
       const request = httpTestingController.expectOne(uri + '/auto?image1=url1&image2=url2&features=1&percent=2&rotation=-270');
       expect(request.request.method).toEqual('GET');
