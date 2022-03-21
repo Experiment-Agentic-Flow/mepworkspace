@@ -161,7 +161,9 @@ export class LoginOrchestrationEffects {
 
   loadSettings$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    map(() => new LoadCompanySettings())
+    mergeMap(() => {
+      return [new LoadCompanySettings(), WbsActions.loadWbsReferenceData()];
+    })
   ));
 
   selectRegion$ = createEffect(() => this.actions$.pipe(
@@ -191,13 +193,6 @@ export class LoginOrchestrationEffects {
 
   featureFlagsByGroupSuccess$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    map(() => {
-      return WbsActions.loadWbsReferenceData();
-    })
-  ));
-
-  loadWbsReferenceDataSuccess$ = createEffect(() => this.actions$.pipe(
-    ofType(WbsActions.loadWbsReferenceDataSuccess),
     map(() => {
       return OrchestrationActions.doWorkBehindFeatureFlag();
     })

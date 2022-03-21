@@ -347,18 +347,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_FeatureFlag: true }) });
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
-    });
-  });
-
-  describe('loadWbsReferenceDataSuccess$', () => {
-    it('should dispatch doWorkBehindFeatureFlag action', () => {
-      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess(<any>{}) });
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.loadWbsReferenceDataSuccess$).toBeObservable(
-        hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() })
-      );
+      expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() }));
     });
   });
 
@@ -374,12 +363,14 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action', () => {
+  it('should dispatch LoadCompanySettings and loadWbsReferenceData on InitialFeatureFlagSuccess actions', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
 
-    expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
+    expect(subject.loadSettings$).toBeObservable(
+      hot('(ab)', { a: new LoadCompanySettings(), b: WbsActions.loadWbsReferenceData() })
+    );
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
