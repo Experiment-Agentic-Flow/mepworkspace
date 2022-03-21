@@ -662,13 +662,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
+    //cancel merge and split if another annotation tool is selected
+    if (command.category === TOOL_CATEGORY.annotations){
+      this.cancelMerge();
+      this.cancelSplit();
+    }
+
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
-
-      //cancel merge and split
-      this.cancelMerge();
-      this.cancelSplit();
     }
     this.processCommand(command);
 
