@@ -195,8 +195,8 @@ describe('SharedAnnotationStateService', () => {
 
     expect(facadeSpy).toHaveBeenCalled();
   });
-  
-  it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => { 
+
+  it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => {
     const subject = TestBed.inject(SharedAnnotationStateService);
     subject.canDeleteLinkedAnnotations();
 
@@ -458,6 +458,7 @@ describe('SharedAnnotationStateService', () => {
   it('should get keyboardShortcuts from SharedUserSettingsFacade', () => {
     const result = [];
     const keyboardShortcuts = {
+      [KEY_BINDING_ACTION.fitToWindow]:'ctrl+0',
       [KEY_BINDING_ACTION.pan]: 'ctrl',
       [KEY_BINDING_ACTION.select]: 's',
       [KEY_BINDING_ACTION.count]: '1',
@@ -481,7 +482,7 @@ describe('SharedAnnotationStateService', () => {
 
   describe('Swap Drawings', () => {
     it('Should call drawingsFacade.swapDrawings', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
 
       const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
       const subject = TestBed.inject(SharedAnnotationStateService);

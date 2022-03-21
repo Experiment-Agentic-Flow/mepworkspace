@@ -246,7 +246,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.navBindings = {
       'pan': this.getDefaultKeybindings()[KEY_BINDING_ACTION.pan],
-      'select': this.getDefaultKeybindings()[KEY_BINDING_ACTION.select]
+      'select': this.getDefaultKeybindings()[KEY_BINDING_ACTION.select],
+      'fitToWindow':this.getDefaultKeybindings()[KEY_BINDING_ACTION.fitToWindow]
     };
   }
   getScalesData() {
@@ -389,7 +390,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
-      .subscribe((isCanvasRefreshEnabled) => 
+      .subscribe((isCanvasRefreshEnabled) =>
           this.canvasRefreshEnabled = isCanvasRefreshEnabled
       );
 
@@ -514,11 +515,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
-    
+
       this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
     });
-   
+
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -1094,7 +1095,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         estimateLineItemId: objects[0].takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId: this.selectedSubJob?.id,
-        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1]?.rawShape).totalIsoLength : null, 
+        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1]?.rawShape).totalIsoLength : null,
       } as AnnotationGroup;
     }
     return annotationGroup;
@@ -1145,6 +1146,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     bindings[KEY_BINDING_ACTION.polar] = this.keyboardShortcuts.polar;
     bindings[KEY_BINDING_ACTION.copy] = this.keyboardShortcuts.copy;
     bindings[KEY_BINDING_ACTION.paste] = this.keyboardShortcuts.paste;
+    bindings[KEY_BINDING_ACTION.fitToWindow] = this.keyboardShortcuts.fitToWindow;
     bindings[KEY_BINDING_ACTION.adder] = 'Space';
     return bindings;
   }
@@ -1274,7 +1276,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onSplitModeCancelled(): void {
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
-  } 
+  }
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
@@ -1490,7 +1492,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
     }
-    //check if search results belong to the active drawing. It is enough to check the first one    
+    //check if search results belong to the active drawing. It is enough to check the first one
     if (this.activeDrawing?.pngPath !== this.activeDrawingSearches[0].url) {
       return;
     }

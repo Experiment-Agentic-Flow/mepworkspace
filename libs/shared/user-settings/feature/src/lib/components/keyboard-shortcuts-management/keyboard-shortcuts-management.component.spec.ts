@@ -12,7 +12,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     let component: KeyboardShortcutsManagementComponent;
     let fixture: ComponentFixture<KeyboardShortcutsManagementComponent>;
 
-    const keyboardShortcuts = <any>{
+  const keyboardShortcuts = <any>{
         [KEY_BINDING_ACTION.pan]: 'p',
         [KEY_BINDING_ACTION.select]: 's',
         [KEY_BINDING_ACTION.count]: 'c',
@@ -24,7 +24,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.polar]: 'ctrl',
         [KEY_BINDING_ACTION.undo]: 'esc',
         [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-        [KEY_BINDING_ACTION.paste]: ''
+        [KEY_BINDING_ACTION.paste]: '',
+        [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0'
     }
     const sharedUserSettingsFacadeStub = {
         keyboardShortcuts$: of(keyboardShortcuts)
@@ -175,7 +176,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         it('should call restoreToDefaults', () => {
             const readKeyboardShortcutsSpy = spyOn(component, 'readKeyboardShortcuts');
             component.restoreToDefaults();
-            
+
             expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
         });
     });

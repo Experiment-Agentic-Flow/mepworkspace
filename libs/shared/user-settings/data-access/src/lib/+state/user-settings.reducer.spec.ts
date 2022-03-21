@@ -19,7 +19,8 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
     [KEY_BINDING_ACTION.polar]: 'ctrl',
     [KEY_BINDING_ACTION.undo]: 'esc',
     [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-    [KEY_BINDING_ACTION.paste]: ''
+    [KEY_BINDING_ACTION.paste]: '',
+    [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0'
   }
   const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings, keyboardShortcuts: KeyboardShortcuts } = {
     canvasSettings: {
