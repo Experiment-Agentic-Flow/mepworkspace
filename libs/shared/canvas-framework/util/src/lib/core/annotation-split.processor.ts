@@ -1,7 +1,7 @@
 import { AnnotationObjectInfo, ObjectUtils } from "@hcworkspace/shared/annotations/util";
 import DataSerializer from "./data-serializer";
 import Utilities from "./utilities";
-import { Injectable } from "@angular/core";
+import { Injectable, OnDestroy } from "@angular/core";
 import Connection from "./connection";
 import { ActionType } from "@hcworkspace/shared/annotations/model";
 import { AttachPoint } from "../models/attach-point";
@@ -9,24 +9,28 @@ import { AnnotationAddPointProcessor } from "./annotation-add-point.processor";
 import CallbackHandler from "./callback-handler";
 import Constants from "../config/constants";
 import PendingSelectionManager from "./pending-selection.manager";
-import { take } from "rxjs/operators";
+import { take, takeUntil } from "rxjs/operators";
 import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from "@hcworkspace/data-models/estimate-models";
-import { Subscription } from "rxjs";
+import { Subject, Subscription } from "rxjs";
+import { ToastService } from "@hcworkspace/utils-common";
+import { TranslocoService } from "@ngneat/transloco";
 @Injectable({
     providedIn: 'root',
 })
-export class AnnotationSplitProcessor {
+export class AnnotationSplitProcessor implements OnDestroy{
 
   subscription: Subscription;
+  private unsubscribe = new Subject();
 
   constructor(
       private dataSerializer: DataSerializer,
       private utilities: Utilities,
       private annotationObjectInfo: AnnotationObjectInfo,
       private annotationAddPointProcessor: AnnotationAddPointProcessor,
-      private pendingSelectionManager: PendingSelectionManager
+      private pendingSelectionManager: PendingSelectionManager,
+      private toastService: ToastService,
+      private translocoService: TranslocoService,
   ) { }
-
 
   splitAnnotationGroup(event: any) {    
     if (!event){
@@ -76,14 +80,21 @@ export class AnnotationSplitProcessor {
     
 
   activateSplitMode(selectedObject, selectedAnnotationGroup): void {
-    this.subscription = this.pendingSelectionManager.annotationsSelected$.pipe(take(1)).subscribe((selections) => {      
-      this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);      
+    this.subscription = this.pendingSelectionManager.annotationsSelected$.pipe(takeUntil(this.unsubscribe)).subscribe((selections) => {      
+      if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId){
+        this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
+      }
+      else if (selections.firstItemSelected.id === selections.secondItemSelected.id){
+        this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitSelectADifferentPoint'));
+      }
+      else{
+        this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);      
+      }
     });
     this.pendingSelectionManager.startSelection(selectedObject);
   }
 
   splitConnectedLineAtACirclePoint(circleToSplitFrom,selectedAnnotationGroup ){
-    
     //Split into 2 annotation groups
     const indexOfCircleToSplitFrom = selectedAnnotationGroup.indexOf(circleToSplitFrom);
 
@@ -264,5 +275,10 @@ export class AnnotationSplitProcessor {
   deactivateSplitMode() {
     this.pendingSelectionManager.cancelSelection();
     this.subscription?.unsubscribe();
+    this.unsubscribe.next();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

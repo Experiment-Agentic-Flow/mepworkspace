@@ -381,8 +381,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
-        this.isMergeToastShown = false;
-        this.isSplitToastShown = false;
+      
         this.updateAnnotationFilterCategories();
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
@@ -666,6 +665,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
+
+      //cancel merge and split
+      this.cancelMerge();
+      this.cancelSplit();
     }
     this.processCommand(command);
 
@@ -1205,6 +1208,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
     this.cancelMerge();
+    this.cancelSplit();
   }
 
   onAutoCountPanelCancelled(): void {
@@ -1287,9 +1291,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onSplitModeCancelled(): void {
+   this.cancelSplit();
+  } 
+
+  cancelSplit(){
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
-  } 
+  }
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
@@ -1364,6 +1372,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
     this.cancelMerge();
+    this.cancelSplit();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
     const objects = filteredAnnotationGroups
