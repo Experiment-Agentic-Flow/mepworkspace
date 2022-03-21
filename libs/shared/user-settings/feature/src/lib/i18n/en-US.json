@@ -73,6 +73,7 @@
     "undo": "Undo",
     "copy": "Copy",
     "paste": "Paste",
+    "fitToWindow": "Fit to Window",
     "previous": "Previous",
     "save": "Save",
     "cancel": "Cancel",

@@ -165,7 +165,8 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
       [KEY_BINDING_ACTION.polar]: 'ctrl',
       [KEY_BINDING_ACTION.undo]: 'esc',
       [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v',
+      [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0'
     };
     const result = userSettingsQuery.getKeyboardShortcuts(storeState);
 
