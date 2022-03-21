@@ -19,10 +19,19 @@
         "polyfills": "apps/livecountcustomelements/src/polyfills.ts",
         "tsConfig": "apps/livecountcustomelements/tsconfig.app.json",
         "aot": false,
-        "assets": ["apps/livecountcustomelements/src/assets"],
-        "styles": ["apps/livecountcustomelements/src/styles.scss"],
+        "assets": [
+          "apps/livecountcustomelements/src/assets"
+        ],
+        "styles": [
+          "apps/livecountcustomelements/src/styles.scss"
+        ],
         "scripts": [],
-        "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"],
+        "allowedCommonJsDependencies": [
+          "devextreme",
+          "devextreme-angular",
+          "jquery",
+          "flat"
+        ],
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,
@@ -116,7 +125,9 @@
           ]
         }
       },
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -137,13 +148,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "apps/livecountcustomelements/tsconfig.app.json",
-          "apps/livecountcustomelements/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!apps/livecountcustomelements/**/*"]
+        "lintFilePatterns": [
+          "apps/livecountcustomelements/**/*.ts",
+          "apps/livecountcustomelements/**/*.html"
+        ]
       }
     },
     "test": {
@@ -157,8 +167,12 @@
         "scripts": [],
         "assets": []
       },
-      "outputs": ["testreports/livecountcustomelements"]
+      "outputs": [
+        "testreports/livecountcustomelements"
+      ]
     }
   },
-  "tags": ["custom-elements"]
+  "tags": [
+    "custom-elements"
+  ]
 }

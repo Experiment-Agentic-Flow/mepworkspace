@@ -5,10 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/shared/contacts/ui/tsconfig.lib.json", "libs/shared/contacts/ui/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/shared/contacts/ui/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/contacts/ui/**/*.ts",
+          "libs/shared/contacts/ui/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/shared/contacts/ui/tsconfig.spec.json",
         "karmaConfig": "libs/shared/contacts/ui/karma.conf.js"
       },
-      "outputs": ["testreports/shared-contacts-ui"]
+      "outputs": [
+        "testreports/shared-contacts-ui"
+      ]
     }
   },
   "generators": {
@@ -26,5 +30,8 @@
       "styleext": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:ui"]
+  "tags": [
+    "scope:hcui",
+    "type:ui"
+  ]
 }

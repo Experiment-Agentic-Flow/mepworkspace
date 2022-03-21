@@ -74,7 +74,9 @@
           "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/hcui/src/styles"]
+          "includePaths": [
+            "apps/hcui/src/styles"
+          ]
         },
         "allowedCommonJsDependencies": [
           "devextreme",
@@ -343,7 +345,9 @@
           "buildOptimizer": true
         }
       },
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -385,20 +389,31 @@
         "polyfills": "apps/hcui/src/polyfills.ts",
         "tsConfig": "apps/hcui/tsconfig.spec.json",
         "karmaConfig": "apps/hcui/karma.conf.js",
-        "styles": ["apps/hcui/src/styles.scss"],
+        "styles": [
+          "apps/hcui/src/styles.scss"
+        ],
         "scripts": [],
-        "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
+        "assets": [
+          "apps/hcui/src/favicon.ico",
+          "apps/hcui/src/assets"
+        ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/hcui/src/styles"]
+          "includePaths": [
+            "apps/hcui/src/styles"
+          ]
         }
       },
-      "outputs": ["testreports/hcui"]
+      "outputs": [
+        "testreports/hcui"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/hcui/tsconfig.app.json", "apps/hcui/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "apps/hcui//**/*.ts",
+          "apps/hcui//**/*.html"
+        ]
       }
     }
   },
