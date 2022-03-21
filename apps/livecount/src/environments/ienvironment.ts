@@ -49,6 +49,7 @@ export interface IEnvironment {
     drawingCompareFeaturePercent: number;
   },
   readonly termsCommonTag: string;
+  readonly lmpURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -129,4 +130,5 @@ export class IEnvironmentTest implements IEnvironment {
   drawingCompareSettings = null;
   licenseFeatures = null;
   termsCommonTag = null;
+  lmpURI = null;
 }
