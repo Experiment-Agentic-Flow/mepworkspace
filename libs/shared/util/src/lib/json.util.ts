@@ -9,7 +9,7 @@ export const convertNestedJsonToFlat = data => {
             if (l === 0) result[prop] = [];
         } else {
             let isEmpty = true;
-            // tslint:disable-next-line: forin
+            // eslint-disable-next-line guard-for-in
             for (const p in cur) {
                 isEmpty = false;
                 recurse(cur[p], prop ? prop + '.' + p : p);

@@ -120,7 +120,7 @@ describe('Aptrinsic Service', () => {
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
 
-      // tslint:disable-next-line: deprecation
+      // eslint-disable-next-line import/no-deprecated
       spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false });
       const pageElement = { appendChild: jasmine.createSpy('appendChild') };
       spyOn(document, 'getElementsByTagName').and.returnValue(<any>[pageElement]);

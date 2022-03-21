@@ -17,14 +17,23 @@
         "main": "apps/hangers/src/main.ts",
         "polyfills": "apps/hangers/src/polyfills.ts",
         "tsConfig": "apps/hangers/tsconfig.app.json",
-        "assets": ["apps/hangers/src/favicon.ico", "apps/hangers/src/assets", "apps/hangers/src/index"],
+        "assets": [
+          "apps/hangers/src/favicon.ico",
+          "apps/hangers/src/assets",
+          "apps/hangers/src/index"
+        ],
         "styles": [
           "apps/hangers/src/styles.scss",
           "node_modules/devextreme/dist/css/dx.common.css",
           "node_modules/devextreme/dist/css/dx.light.css"
         ],
         "scripts": [],
-        "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"],
+        "allowedCommonJsDependencies": [
+          "devextreme",
+          "devextreme-angular",
+          "jquery",
+          "flat"
+        ],
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,
@@ -220,7 +229,9 @@
           ]
         }
       },
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -259,10 +270,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/hangers/tsconfig.app.json", "apps/hangers/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!apps/hangers/**/*"]
+        "lintFilePatterns": [
+          "apps/hangers/**/*.ts",
+          "apps/hangers/**/*.html"
+        ]
       }
     },
     "test": {
@@ -276,7 +289,9 @@
         "scripts": [],
         "assets": []
       },
-      "outputs": ["testreports/hangers"]
+      "outputs": [
+        "testreports/hangers"
+      ]
     }
   },
   "tags": []

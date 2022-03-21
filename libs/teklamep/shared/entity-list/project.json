@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/teklamep/shared/entity-list/tsconfig.lib.json",
-          "libs/teklamep/shared/entity-list/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/entity-list/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/shared/entity-list/**/*.ts",
+          "libs/teklamep/shared/entity-list/**/*.html"
+        ]
       }
     },
     "test": {
@@ -20,9 +19,14 @@
         "main": "libs/teklamep/shared/entity-list/src/test.ts",
         "tsConfig": "libs/teklamep/shared/entity-list/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/entity-list/karma.conf.js",
-        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
       },
-      "outputs": ["testreports/teklamep-shared-entity-list"]
+      "outputs": [
+        "testreports/teklamep-shared-entity-list"
+      ]
     }
   },
   "generators": {
