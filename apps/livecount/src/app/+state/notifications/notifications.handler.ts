@@ -21,8 +21,8 @@ import { NotificationMessage } from './models/notification-message';
 })
 export class NotificationsHandler {
   constructor(
-    private annotationsFacade: AnnotationsFacade,
     private activeCanvasService: ActiveCanvasService,
+    private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -73,6 +73,11 @@ export class NotificationsHandler {
         this.drawingsFacade.selectDrawing(drawingId);
         break;
       }
+      case NOTIFICATION_COMMANDS.setJobActive: {
+        const { id } = message.actionParams;
+        this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
+        break;
+      }
       case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
@@ -81,6 +86,14 @@ export class NotificationsHandler {
         const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = message.actionParams;
 
         this.setAnnotationsVisibility(drawingWithTakeOffIds, false);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.unlinkTakeoff: {
+        const takeoffId = message.actionParams.takeoffId,
+          groupId = message.actionParams.measurementId;
+
+        this.canvasManager.cancelRun(!Boolean(this.activeCanvasService.nextTakeoff?.takeoffId));
+        this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
       default: {
