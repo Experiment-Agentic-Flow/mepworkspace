@@ -17,7 +17,7 @@ Scenario: Create Project
 		| USMech         |
 
 Scenario: Cancel Create Project
- Given the user for <regionIndustry> has logged in
+  Given the user for <regionIndustry> has logged in
 	When the user clicks on Create Project button and enters Project Name and clicks on Cancel button
 	Then Project is not created
   Examples:
@@ -47,7 +47,7 @@ Scenario: Open Project
 		| USMech         |
 
 Scenario: Edit Project
-	 Given the user for <regionIndustry> has logged in
+	Given the user for <regionIndustry> has logged in
 	When Estimator click on the project and click on edit icon and update data in the fields and click on save button
 	Then Updated project details are displayed in project overview page grid
   Examples:
@@ -62,7 +62,7 @@ Scenario: Edit Project
 		| USMech         |
 
 Scenario: Cancel edit Project
-	 Given the user for <regionIndustry> has logged in
+	Given the user for <regionIndustry> has logged in
 	When Estimator click on the project and click on edit icon and update data in the fields and click on cancel button
 	Then Updated project details are not displayed in project overview page grid
   Examples:
@@ -77,7 +77,7 @@ Scenario: Cancel edit Project
 		| USMech         |
 
 Scenario: Delete Project
-	 Given the user for <regionIndustry> has logged in
+	Given the user for <regionIndustry> has logged in
 	When Estimator click on the project and click on delete icon and click Yes,Delete button in the prompt
 	Then Project is deleted and project details are not displayed in project overview page grid
   Examples:
@@ -92,7 +92,7 @@ Scenario: Delete Project
 		| USMech         |
 
 Scenario: Cancel delete Project
-	 Given the user for <regionIndustry> has logged in
+	Given the user for <regionIndustry> has logged in
 	When mator click on the project and click on delete icon and click Cancel button in the prompt
 	Then Project is not deleted and project details are displayed in project overview page grid
   Examples:

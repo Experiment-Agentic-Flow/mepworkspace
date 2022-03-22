@@ -27,5 +27,9 @@ namespace MEP.automation.core.Helper
     {
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementIsVisible(locator));
     }
+    public void WaitUntilElementIsInvisible(By locator)
+    {
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.InvisibilityOfElementLocated(locator));
+    }
   }
 }

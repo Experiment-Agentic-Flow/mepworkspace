@@ -32,6 +32,11 @@ namespace MEP.automation.project.Pages
     {
       return WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']")).Displayed;
     }
+
+    public int IsProjectNotDisplayedInGrid(string projectName)
+    {
+      return WebDriver.FindElements(By.CssSelector("div[title='" + projectName + "']")).Count;
+    }
     public void ClickProjectsLink()
     {
       NavigationHelper.ClickOnNavigationLink(ProjectsLink);

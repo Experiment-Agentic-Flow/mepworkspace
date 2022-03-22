@@ -20,7 +20,6 @@ namespace MEP.automation.project.Pages
     {
       WaitHelper.WaitUntilElementIsVisible(By.Id("modalSubmit"));
       ActionsHelper.Click(YesDeleteButtonInModelDialog);
-      Thread.Sleep(12000);
     }
     public void ClickCancelButtonInPrompt()
     {

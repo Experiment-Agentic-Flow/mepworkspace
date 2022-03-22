@@ -2,10 +2,12 @@ using hcui_e2e.Helper;
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
+using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -117,8 +119,9 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Project is deleted and project details are not displayed in project overview page grid")]
     public void ThenProjectIsDeletedAndProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
-      bool value = _projectsPage.IsProjectDisplayedInGrid(DeleteProjectName);
-      Assert.False(value);
+      Thread.Sleep(3000);
+      int value = _projectsPage.IsProjectNotDisplayedInGrid(DeleteProjectName);
+      value.ShouldBe(0);
     }
 
     [When(@"mator click on the project and click on delete icon and click Cancel button in the prompt")]
