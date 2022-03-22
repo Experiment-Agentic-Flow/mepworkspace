@@ -1,3 +1,4 @@
+import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Style } from '@hcworkspace/data-models/estimate-models';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
@@ -58,7 +59,9 @@ describe('NotificationEffects', () => {
   });
 
   describe('hubUnstarted$', () => {
-    it('should start hub and handle "ReceiveMessageToUser" events', () => {
+    it('should start hub and handle "ReceiveMessageToUser" events within an Angular zone', () => {
+      const ngZone = TestBed.inject(NgZone);
+      const ngZoneRunSpy = spyOn(ngZone, 'run');
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'ReceiveMessageToUser') {
@@ -98,6 +101,8 @@ describe('NotificationEffects', () => {
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
+      expect(notificationsHandler.handle).not.toHaveBeenCalled();
+      ngZoneRunSpy.calls.mostRecent().args[0](); // notificationsHandler.handle should be called within zone
       expect(notificationsHandler.handle).toHaveBeenCalledWith({
         action: NOTIFICATION_COMMANDS.setDrawingActive,
         actionParams: { drawingId: 'fake-drawingId' },
