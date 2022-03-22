@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/cxui/procurement-projects/model';
 
 @Component({
@@ -8,7 +8,13 @@ import { ProcurementProject } from '@hcworkspace/cxui/procurement-projects/model
 })
 export class ProjectDetailsComponent implements OnInit {
   @Input() projectDetails: ProcurementProject;
+  @Output() editProjectClicked = new EventEmitter();
+
   constructor() {}
 
   ngOnInit(): void {}
+
+  onEditClicked() {
+    this.editProjectClicked.emit();
+  }
 }
