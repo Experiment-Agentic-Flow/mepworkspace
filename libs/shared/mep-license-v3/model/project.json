@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/mep-license-v3/model/tsconfig.lib.json",
-          "libs/shared/mep-license-v3/model/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/mep-license-v3/model/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/mep-license-v3/model/**/*.ts",
+          "libs/shared/mep-license-v3/model/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/shared/mep-license-v3/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/mep-license-v3/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-mep-license-v3-model"]
+      "outputs": [
+        "testreports/shared-mep-license-v3-model"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:model"]
+  "tags": [
+    "scope:shared",
+    "type:model"
+  ]
 }
