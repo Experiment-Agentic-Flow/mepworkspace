@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -8,7 +8,7 @@ import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 import { EstimatesResolverService } from './estimates-resolver.service';
 import { Router } from '@angular/router';
-import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
+import { EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 
 describe('Estimates Resolver Service', () => {
   let subject: EstimatesResolverService;
