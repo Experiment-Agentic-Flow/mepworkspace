@@ -66,6 +66,8 @@ describe('styles Reducer', () => {
       const result: StylesState = reducer(initialState, action);
 
       expect(result.popupVisible).toBeTruthy();
+      expect(result.layerIdForNewStyle).toBe(null);
+      expect(result.layerNameForNewStyle).toBe(null);
     });
 
     it('should set popupVisible to false', () => {
@@ -73,6 +75,28 @@ describe('styles Reducer', () => {
       const result: StylesState = reducer(initialState, action);
 
       expect(result.popupVisible).toBeFalsy();
+      expect(result.layerIdForNewStyle).toBe(null);
+      expect(result.layerNameForNewStyle).toBe(null);
+    });
+  });
+
+  describe('toggleCreateStyleForLayerDialog', () => {
+    it('should set popupVisible to true, layerId and layerName for new style', () => {
+      const action = stylesActions.toggleCreateStyleForLayerDialog({ layerId: 'layer-id', layerName: 'layer-name', toggleDialog: true });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result.popupVisible).toBeTruthy();
+      expect(result.layerIdForNewStyle).toEqual('layer-id');
+      expect(result.layerNameForNewStyle).toEqual('layer-name');
+    });
+
+    it('should set popupVisible to false', () => {
+      const action = stylesActions.toggleCreateStyleForLayerDialog({ layerId: 'layer-id', layerName: 'layer-name', toggleDialog: false });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.layerIdForNewStyle).toEqual('layer-id');
+      expect(result.layerNameForNewStyle).toEqual('layer-name');
     });
   });
 
@@ -103,6 +127,32 @@ describe('styles Reducer', () => {
   describe('createStylesError', () => {
     it('should set isStyleSaving to false', () => {
       const action = stylesActions.createStyleError();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual([]);
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
+  describe('createStyleForNewLayerSuccess', () => {
+    it('should set styles payload and isStyleSaving to true, reset layerId and layerName', () => {
+      const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
+      const action = stylesActions.createStyleForNewLayerSuccess({ style: mockPayload, layerId: 'layer-id', layerName: 'layer-name' });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual([mockPayload]);
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+      expect(result.layerIdForNewStyle).toBe(null);
+      expect(result.layerNameForNewStyle).toBe(null);
+    });
+  });
+
+  describe('createStyleForNewLayerError', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.createStyleForNewLayerError();
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();

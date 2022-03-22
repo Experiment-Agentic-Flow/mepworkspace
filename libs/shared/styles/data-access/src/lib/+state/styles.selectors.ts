@@ -16,6 +16,8 @@ const getActiveStyle = createSelector(getStylesState, (state) => {
 const getActiveStyleId = createSelector(getActiveStyle, style => style.id);
 const getSelectedStyleId = createSelector(getStylesState, (state) => state.selectedStyleId);
 const menuItemDisabled = createSelector(getSelectedStyleId, (selectedStyleId) => selectedStyleId === null);
+const getLayerIdForNewStyle = createSelector(getStylesState, (state => state.layerIdForNewStyle));
+const getLayerNameForNewStyle = createSelector(getStylesState, (state => state.layerNameForNewStyle));
 
 export const stylesQuery = {
   getStyles,
@@ -25,7 +27,9 @@ export const stylesQuery = {
   getActiveStyle,
   menuItemDisabled,
   getActiveStyleId,
-  getSelectedStyleId
+  getSelectedStyleId,
+  getLayerIdForNewStyle,
+  getLayerNameForNewStyle
 };
 
 const transparencyToOpacity  = (transparency: number) =>

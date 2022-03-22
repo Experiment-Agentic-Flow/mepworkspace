@@ -175,4 +175,25 @@ describe('Styles Selectors', () => {
     expect(result).toEqual(true);
   });
 
+  it('getLayerIdForNewStyle() should return the layer id for the newly created style', () => {
+    storeState = {
+      styles: {
+        styles: [...storeState.styles],
+        layerIdForNewStyle: 'layer-id'
+      }
+    };
+    const result = stylesQuery.getLayerIdForNewStyle(storeState);
+    expect(result).toEqual('layer-id');
+  });
+
+  it('getLayerNameForNewStyle() should return the layer id for the newly created style', () => {
+    storeState = {
+      styles: {
+        styles: [...storeState.styles],
+        layerNameForNewStyle: 'layer-name'
+      }
+    };
+    const result = stylesQuery.getLayerNameForNewStyle(storeState);
+    expect(result).toEqual('layer-name');
+  });
 });

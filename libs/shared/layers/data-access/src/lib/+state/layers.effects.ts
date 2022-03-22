@@ -293,4 +293,45 @@ export class LayersEffects {
       })
     )
   );
+
+  editStyleForLayer$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.setLayerStyle),
+      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
+      switchMap(([action, forestId, treeId]) => {
+
+        const nodeToCreate: LayerNode = <LayerNode>{
+          forestId: forestId,
+          treeId: treeId,
+          id: action.layerId,
+          nodeName: action.layerName,
+          metadata: <LayerMetadata>{
+            styleReferenceId: action.styleId
+          }
+        };
+        return this.organizerService.editNode(nodeToCreate).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const resultNode: LayerNode = <LayerNode>{
+                forestId: result.data.forestId,
+                treeId: result.data.treeId,
+                id: result.data.id,
+                nodeName: result.data.name,
+                metadata: nodeToCreate.metadata
+              };
+              return LayersActions.setLayerStyleSuccess({ layerId: resultNode.id, styleId: resultNode.metadata.styleReferenceId });
+            } else {
+              const statusText = result.response.statusText;
+              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              return LayersActions.setLayerStyleFailure({ error: statusText });
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(LayersActions.setLayerStyleFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }

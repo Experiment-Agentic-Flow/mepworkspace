@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
+import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import {
@@ -113,6 +115,24 @@ export class NotificationEffects {
             actionParams: { drawingId },
           })
         );
+      })
+    )
+  );
+
+  setNewLayerStyle$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(createStyleForNewLayerSuccess),
+      mergeMap(({ style, layerId, layerName }) => {
+        return of(setLayerStyle({ styleId: style.id, layerId, layerName }));
+      })
+    )
+  );
+
+  setActiveStyleForNewLayer = createEffect(() =>
+    this.actions$.pipe(
+      ofType(setLayerStyleSuccess),
+      mergeMap(({ styleId }) => {
+        return of(setActiveStyle({ styleId }));
       })
     )
   );
