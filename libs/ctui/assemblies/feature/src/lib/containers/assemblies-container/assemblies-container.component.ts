@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Assemblie } from '@hcworkspace/ctui/assemblies/model';
 
 @Component({
   selector: 'mep-assemblies-container',
@@ -7,9 +8,15 @@ import { Component, OnInit } from '@angular/core';
 })
 export class AssembliesContainerComponent implements OnInit {
 
+  selectedFolderItem :Assemblie;
+
   constructor() { }
 
   ngOnInit() {
+  }
+
+  selectedFolder(item: any) {
+     this.selectedFolderItem = item;
   }
 
 }

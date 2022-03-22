@@ -18,6 +18,7 @@
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
       "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
       "@hcworkspace/ctui/assemblies/feature": ["libs/ctui/assemblies/feature/src/index.ts"],
+      "@hcworkspace/ctui/assemblies/model": ["libs/ctui/assemblies/model/src/index.ts"],
       "@hcworkspace/cxui/procurement-projects/data-access": ["libs/cxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/cxui/procurement-projects/feature": ["libs/cxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/cxui/procurement-projects/model": ["libs/cxui/procurement-projects/model/src/index.ts"],
