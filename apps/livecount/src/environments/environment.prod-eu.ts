@@ -77,6 +77,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
+    pinnedViews: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
