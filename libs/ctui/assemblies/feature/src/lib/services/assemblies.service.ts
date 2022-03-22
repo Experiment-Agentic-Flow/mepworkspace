@@ -1,291 +1,294 @@
-import { Injectable } from '@angular/core';
+import { AssembliesConfig } from './assemblies.config';
+import { Inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 
 export interface AssemblyFolder {
-  ID: Number;
-  ParentID: Number;
+  Id: Number;
+  ParentId: Number;
   AssemblyFolderName: String;
+  HasItems?: boolean;
 }
-
 const assembliesFolders: AssemblyFolder[] = [
   {
-    ID: 1,
-    ParentID: -1,
+    Id: 1,
+    ParentId: -1,
     AssemblyFolderName:
       'Assemblies Head Folder looooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong',
+    HasItems: true
   },
   {
-    ID: 2,
-    ParentID: 1,
+    Id: 2,
+    ParentId: 1,
     AssemblyFolderName: 'Spec Driven Assemblies',
   },
   {
-    ID: 3,
-    ParentID: 1,
+    Id: 3,
+    ParentId: 1,
     AssemblyFolderName: 'Non-Spec Driven Assemblies',
   },
   {
-    ID: 4,
-    ParentID: 1,
+    Id: 4,
+    ParentId: 1,
     AssemblyFolderName: 'Custom Assemblies',
   },
   {
-    ID: 5,
-    ParentID: 1,
+    Id: 5,
+    ParentId: 1,
     AssemblyFolderName: 'Other Assemblies',
   },
   {
-    ID: 6,
-    ParentID: 3,
+    Id: 6,
+    ParentId: 3,
     AssemblyFolderName: 'Carbon',
   },
   {
-    ID: 7,
-    ParentID: 5,
+    Id: 7,
+    ParentId: 5,
     AssemblyFolderName: 'Emergency',
   },
   {
-    ID: 8,
-    ParentID: 4,
+    Id: 8,
+    ParentId: 4,
     AssemblyFolderName: 'Equipment',
   },
   {
-    ID: 9,
-    ParentID: 3,
+    Id: 9,
+    ParentId: 3,
     AssemblyFolderName: 'Bronze',
   },
   {
-    ID: 10,
-    ParentID: 2,
+    Id: 10,
+    ParentId: 2,
     AssemblyFolderName: 'LED',
   },
   {
-    ID: 11,
-    ParentID: 5,
+    Id: 11,
+    ParentId: 5,
     AssemblyFolderName: 'Cables',
   },
   {
-    ID: 12,
-    ParentID: 8,
+    Id: 12,
+    ParentId: 8,
     AssemblyFolderName: 'Equipment 1',
   },
   {
-    ID: 13,
-    ParentID: 10,
+    Id: 13,
+    ParentId: 10,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 36,
-    ParentID: 13,
+    Id: 36,
+    ParentId: 13,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 37,
-    ParentID: 36,
+    Id: 37,
+    ParentId: 36,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 38,
-    ParentID: 37,
+    Id: 38,
+    ParentId: 37,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 39,
-    ParentID: 38,
+    Id: 39,
+    ParentId: 38,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 40,
-    ParentID: 39,
+    Id: 40,
+    ParentId: 39,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 41,
-    ParentID: 40,
+    Id: 41,
+    ParentId: 40,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 42,
-    ParentID: 41,
+    Id: 42,
+    ParentId: 41,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 43,
-    ParentID: 42,
+    Id: 43,
+    ParentId: 42,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 44,
-    ParentID: 43,
+    Id: 44,
+    ParentId: 43,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 45,
-    ParentID: 44,
+    Id: 45,
+    ParentId: 44,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 46,
-    ParentID: 45,
+    Id: 46,
+    ParentId: 45,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 47,
-    ParentID: 46,
+    Id: 47,
+    ParentId: 46,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 48,
-    ParentID: 47,
+    Id: 48,
+    ParentId: 47,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 49,
-    ParentID: 48,
+    Id: 49,
+    ParentId: 48,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 50,
-    ParentID: 49,
+    Id: 50,
+    ParentId: 49,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 51,
-    ParentID: 50,
+    Id: 51,
+    ParentId: 50,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 52,
-    ParentID: 51,
+    Id: 52,
+    ParentId: 51,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 53,
-    ParentID: 52,
+    Id: 53,
+    ParentId: 52,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 54,
-    ParentID: 53,
+    Id: 54,
+    ParentId: 53,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 55,
-    ParentID: 54,
+    Id: 55,
+    ParentId: 54,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 56,
-    ParentID: 55,
+    Id: 56,
+    ParentId: 55,
     AssemblyFolderName: 'Modular Surface Assemblies',
   },
   {
-    ID: 14,
-    ParentID: 10,
+    Id: 14,
+    ParentId: 10,
     AssemblyFolderName: 'Linear Surface',
   },
   {
-    ID: 15,
-    ParentID: 10,
+    Id: 15,
+    ParentId: 10,
     AssemblyFolderName: 'Linear Recessed',
   },
   {
-    ID: 16,
-    ParentID: 10,
+    Id: 16,
+    ParentId: 10,
     AssemblyFolderName: 'Outdoor',
   },
   {
-    ID: 17,
-    ParentID: 9,
+    Id: 17,
+    ParentId: 9,
     AssemblyFolderName: 'Bronze 1',
   },
   {
-    ID: 18,
-    ParentID: 9,
+    Id: 18,
+    ParentId: 9,
     AssemblyFolderName: 'Bronze 2',
   },
   {
-    ID: 19,
-    ParentID: 9,
+    Id: 19,
+    ParentId: 9,
     AssemblyFolderName: 'Bronze 3',
   },
   {
-    ID: 20,
-    ParentID: 8,
+    Id: 20,
+    ParentId: 8,
     AssemblyFolderName: 'Equipment 2',
   },
   {
-    ID: 21,
-    ParentID: 6,
+    Id: 21,
+    ParentId: 6,
     AssemblyFolderName: ' Carbon 1',
   },
   {
-    ID: 22,
-    ParentID: 6,
+    Id: 22,
+    ParentId: 6,
     AssemblyFolderName: 'Carbon 2',
   },
   {
-    ID: 23,
-    ParentID: 6,
+    Id: 23,
+    ParentId: 6,
     AssemblyFolderName: 'Carbon 3',
   },
   {
-    ID: 24,
-    ParentID: 6,
+    Id: 24,
+    ParentId: 6,
     AssemblyFolderName: 'Carbon 4',
   },
   {
-    ID: 25,
-    ParentID: 6,
+    Id: 25,
+    ParentId: 6,
     AssemblyFolderName: 'Carbon 5',
   },
   {
-    ID: 26,
-    ParentID: 5,
+    Id: 26,
+    ParentId: 5,
     AssemblyFolderName: 'Supports',
   },
   {
-    ID: 27,
-    ParentID: 5,
+    Id: 27,
+    ParentId: 5,
     AssemblyFolderName: 'Wiring Devices',
   },
   {
-    ID: 28,
-    ParentID: 6,
+    Id: 28,
+    ParentId: 6,
     AssemblyFolderName: 'Carbon Steel',
   },
   {
-    ID: 29,
-    ParentID: 28,
+    Id: 29,
+    ParentId: 28,
     AssemblyFolderName: 'CS 1',
   },
   {
-    ID: 30,
-    ParentID: 5,
+    Id: 30,
+    ParentId: 5,
     AssemblyFolderName: 'Special Wiring Devices',
   },
   {
-    ID: 31,
-    ParentID: 7,
+    Id: 31,
+    ParentId: 7,
     AssemblyFolderName: 'Emergency Folder 1',
   },
   {
-    ID: 32,
-    ParentID: 31,
+    Id: 32,
+    ParentId: 31,
     AssemblyFolderName: 'Emergency Folder 2',
   },
   {
-    ID: 33,
-    ParentID: 32,
+    Id: 33,
+    ParentId: 32,
     AssemblyFolderName: 'Emergency Folder 3',
   },
   {
-    ID: 34,
-    ParentID: 33,
+    Id: 34,
+    ParentId: 33,
     AssemblyFolderName: 'Emergency Folder 4',
   },
   {
-    ID: 35,
-    ParentID: 34,
+    Id: 35,
+    ParentId: 34,
     AssemblyFolderName: 'Emergency Folder 5',
   },
 ];
@@ -294,7 +297,20 @@ const assembliesFolders: AssemblyFolder[] = [
   providedIn: 'root',
 })
 export class AssembliesService {
-  getAssembliesFolders(): AssemblyFolder[] {
-    return assembliesFolders;
+  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) { }
+
+  getAssembliesForFolder0(parentId): AssemblyFolder[] {
+    if (parentId === -1) {
+      return this.getFirstLevelAssembliesFolder();
+    }
+    return assembliesFolders.filter(item => item.ParentId == parentId);
+  }
+
+  getFirstLevelAssembliesFolder(): AssemblyFolder[] {
+    return assembliesFolders.filter(item => item.ParentId == -1);
+  }
+
+  getAssembliesForFolder(parentId: string) {
+    return this.httpClient.get<AssemblyFolder[]>(`${this.projectConfig.customAssemblyURI}/folders/${parentId}`);
   }
 }

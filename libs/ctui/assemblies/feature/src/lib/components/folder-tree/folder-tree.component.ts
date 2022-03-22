@@ -7,11 +7,24 @@ import { AssembliesService, AssemblyFolder } from '../../services/assemblies.ser
   styleUrls: ['./folder-tree.component.scss'],
 })
 export class FolderTreeComponent implements OnInit {
-  assembliesFoldersDataSource: AssemblyFolder[];
+  assembliesFoldersDataSource: any = {};
 
   constructor(service: AssembliesService) {
-    this.assembliesFoldersDataSource = service.getAssembliesFolders();
+    this.assembliesFoldersDataSource = {
+      key: "Id",
+      load(loadOptions) {
+        if (loadOptions.parentIds) {
+          return service.getAssembliesForFolder(loadOptions.parentIds[0]);
+        }
+      },
+      byKey: function (key) {
+        return service.getAssembliesForFolder(key);
+      },
+      onLoadError: (error) => {
+        console.log(error.message);
+      }
+    };
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 }
