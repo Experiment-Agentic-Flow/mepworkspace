@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -43,6 +43,7 @@ export class NotificationEffects {
   constructor(
     private actions$: Actions<HubAction>,
     private mepAuthenticationFacade: MepAuthenticateFacade,
+    private ngZone: NgZone,
     private notificationsHandler: NotificationsHandler,
     private notificationsSender: NotificationsSender,
     private store: Store<any>
@@ -56,7 +57,15 @@ export class NotificationEffects {
           map((strMessage: string) => {
             const message = JSON.parse(strMessage) as NotificationMessage;
 
-            this.notificationsHandler.handle(message);
+            console.debug('%c ReceiveMessageToUser', 'background: #222; color: pink', message);
+
+            // This SignalR callback is not handled by Zone, so we need to use ngZone.run() to make
+            // the asynchronous operation callback in the Angular zone and trigger change detection
+            // automatically (without this there are warnings on route changes).
+            // see: https://angular.io/guide/zone#ngzone-run-and-runoutsideofangular
+            this.ngZone.run(() => {
+              this.notificationsHandler.handle(message);
+            });
 
             return NotificationsActions.receivedMessage(message);
           })
@@ -143,6 +152,8 @@ export class NotificationEffects {
         ofType(NotificationsActions.sendMessage),
         withLatestFrom(this.mepAuthenticationFacade.userId$),
         mergeMap(([message, userId]) => {
+          console.debug('%c SendMessageToUser', 'background: #222; color: cyan', message);
+
           const { hubName, url } = notificationsSettings;
           const hub = ngrxSignalr.findHub(hubName, url);
           if (!hub) {
