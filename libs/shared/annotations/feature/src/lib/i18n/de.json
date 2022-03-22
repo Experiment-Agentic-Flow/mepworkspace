@@ -10,6 +10,10 @@
     "unlinked": "Unverknüpft",
     "unknown": "Unbekannt"
   },
+  "views": {
+    "views": "Ansichten",
+    "filters": "Filter"
+  },
   "adderElevationPane": {
     "adder": "Addierer",
     "commit": "Verpflichten",

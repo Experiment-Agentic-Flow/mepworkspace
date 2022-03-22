@@ -10,6 +10,10 @@
     "unlinked": "Dissocié",
     "unknown": "Inconnu"
   },
+  "views": {
+    "views": "Vues",
+    "filters": "Filtres"
+  },
   "adderElevationPane": {
     "adder": "Additionneur",
     "commit": "Valider",
