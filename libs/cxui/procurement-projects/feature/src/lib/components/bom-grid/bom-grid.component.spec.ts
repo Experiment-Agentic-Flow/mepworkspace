@@ -11,6 +11,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('BomGridComponent', () => {
   let component: BomGridComponent;
@@ -25,7 +26,8 @@ describe('BomGridComponent', () => {
     });
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [BomGridComponent, MockComponent(MEPGridComponent)],
+
+      declarations: [BomGridComponent, MockComponent(MEPGridComponent), MockComponent(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => routerStub },
@@ -296,6 +298,37 @@ describe('BomGridComponent', () => {
 
         expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
       });
+    });
+
+    it('should show spinner while clicking get prices button', () => {
+      fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [
+          { itemId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+        ],
+      });
+      getPricesToolbarItem.itemClicked({});
+      fixture.detectChanges();
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBeTruthy();
+    });
+
+    it('should not show busy spinner if publish items for distributor pricing is success', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
+      fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [
+          { itemId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+        ],
+      });
+      getPricesToolbarItem.itemClicked({});
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBeFalsy();
     });
   });
 });

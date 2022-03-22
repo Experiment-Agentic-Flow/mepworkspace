@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
@@ -39,8 +39,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private router: Router,
     private stateService: StateService,
-    private toastService: ToastService,
-    private cd: ChangeDetectorRef
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -103,7 +102,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
 
   private onGetPricesClicked() {
     this.isBusy = true;
-    this.cd.markForCheck();
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
       this.selectedRows$.value[0].bomId, //Should be replaced with selected bom id from state
