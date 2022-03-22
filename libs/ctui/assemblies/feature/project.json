@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/ctui/assemblies/feature/tsconfig.lib.json",
-          "libs/ctui/assemblies/feature/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/ctui/assemblies/feature/**/*"]
+        "lintFilePatterns": [
+          "libs/ctui/assemblies/feature/**/*.ts",
+          "libs/ctui/assemblies/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/ctui/assemblies/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ctui/assemblies/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ctui-assemblies-feature"]
+      "outputs": [
+        "testreports/ctui-assemblies-feature"
+      ]
     }
   },
   "generators": {
@@ -29,6 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:ctui", "type:feature"]
+  "tags": [
+    "scope:ctui",
+    "type:feature"
+  ]
 }
-

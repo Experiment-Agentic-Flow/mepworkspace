@@ -545,6 +545,19 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('setJobActive', () => {
+      it('should update access token', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: 'test-jobId',
+          },
+        });
+
+        expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], { replaceUrl: true });
+      });
+    });
+
     describe('softDeleteTakeoffsOnDrawings', () => {
       it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
         notificationsHandler.handle({
@@ -586,6 +599,41 @@ describe('NotificationsHandler', () => {
           },
         });
         expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('unlinkTakeoff', () => {
+      it('should clear annotation takeoff', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+          actionParams: {
+            takeoffId: 'takeoffId',
+            measurementId: 'groupId',
+          },
+        });
+
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
+      });
+
+      ['next_takeoffId', null].forEach((takeoffId) => {
+        it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
+          spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+            isLinkToEstimatingStep: false,
+            takeoffId: takeoffId,
+            toolName: '',
+          });
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+            actionParams: {
+              takeoffId: 'takeoffId',
+              measurementId: 'groupId',
+            },
+          });
+
+          expect(canvasManager.cancelRun).toHaveBeenCalledWith(!Boolean(takeoffId));
+        });
       });
     });
   });
