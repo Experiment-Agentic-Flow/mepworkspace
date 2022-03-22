@@ -1,19 +1,36 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
 import { BomGridComponent } from './bom-grid.component';
+import { StateService } from '../../application-services/state.service';
+import { EMPTY, of } from 'rxjs';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ToastService } from '@hcworkspace/utils-common';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 describe('BomGridComponent', () => {
   let component: BomGridComponent;
   let fixture: ComponentFixture<BomGridComponent>;
 
   beforeEach(async () => {
+    const routerStub = MockService(Router);
+    const stateServiceStub = MockService(StateService, {
+      isPublishItemsForDistributorPricingSuccess$: EMPTY,
+      isPublishItemsForDistributorPricingFailure$: EMPTY,
+      publishItemsForDistributorPricing() {},
+    });
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [BomGridComponent, MockComponent(MEPGridComponent)],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Router, useFactory: () => routerStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -54,6 +71,231 @@ describe('BomGridComponent', () => {
       expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
       expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
+    });
+  });
+
+  describe('Get Supplier Prices', () => {
+    let fixture: ComponentFixture<BomGridComponent>;
+    let getPricesToolbarItem: MEPToolbarItem;
+
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+
+      fixture = TestBed.createComponent(BomGridComponent);
+      fixture.detectChanges();
+      getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bom-get-supplier-prices'
+      );
+    });
+
+    it('should disable get prices button if no row selected from the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should not disable get prices button if there is a row selected in the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should disable get prices button if all the selected items are custom items in the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+      });
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should enable get prices button if atleast one non custom item selected in the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1 }, { id: 1, catalog: 'Custom' }],
+      });
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show disabled tooltip text of get prices button if no row selected from the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
+      );
+    });
+
+    it('should show disabled tooltip text of get prices button if only custom items are selected from the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+      });
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
+      );
+    });
+
+    it('should show enabled tooltip text of get prices button if there is atleast one non custom item row selected in the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1 }, { id: 2, catalog: 'Custom' }],
+      });
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.pricing.getPrice'
+      );
+    });
+
+    it('should show enabled tooltip text of get prices button if there is a row selected in the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.pricing.getPrice'
+      );
+    });
+
+    it('should navigate to pricing screen if publish items for distributor pricing is success', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1, bomId: '123' }],
+      });
+      getPricesToolbarItem.itemClicked({});
+
+      expect(router.navigate).toHaveBeenCalledWith(['/pricing']);
+    });
+
+    it('should show error toast if publish items for distributor pricing is failure', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('procurementProjects.projectDetails.bomGrid.pricing.getPriceRequestFailedMessage')
+        .and.returnValue('error');
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: 1, bomId: '123' }],
+      });
+      getPricesToolbarItem.itemClicked({});
+
+      expect(toastService.error).toHaveBeenCalledWith('error');
+    });
+
+    it(`custom items should be omitted from publishing for distributor pricing`, () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'publishItemsForDistributorPricing');
+      fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [
+          { itemId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+          { itemId: 'item-id2', bomId: '123', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
+        ],
+      });
+
+      // Act
+      getPricesToolbarItem.itemClicked({});
+
+      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+        jasmine.anything(),
+        jasmine.anything(),
+        [
+          jasmine.objectContaining({
+            identifier: 'item-id1',
+          }),
+        ]
+      );
+      expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalledWith(
+        jasmine.anything(),
+        jasmine.anything(),
+        [
+          jasmine.objectContaining({
+            identifier: 'item-id2',
+          }),
+        ]
+      );
+    });
+
+    it(`should default the the identifier and source for items that originate from an unmapped catalog`, () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
+        jasmine.anything(),
+        jasmine.anything(),
+        jasmine.arrayContaining([
+          jasmine.objectContaining({
+            identifier: 'item-id',
+            source: IdentifierSource.TOPAZID,
+          }),
+        ])
+      );
+      fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [
+          { itemId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+        ],
+      });
+
+      // Act
+      getPricesToolbarItem.itemClicked({});
+
+      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
+    });
+
+    const cases = [
+      {
+        item: { itemId: 'bd-001', bomId: '123', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
+      },
+      {
+        item: { itemId: 'assembly-001', bomId: '123', catalog: Catalog.Assemblies, priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'assembly-001', source: IdentifierSource.TOPAZID },
+      },
+      {
+        item: { itemId: 'luckins-001', bomId: '123', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { itemId: 'topaz-001', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
+      },
+    ].forEach((testCase) => {
+      it(`should map the correct identifier and source properties based on the catalog item originated'${testCase.item.catalog}' when publishing`, () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
+          jasmine.anything(),
+          jasmine.anything(),
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              identifier: testCase.expected.identifier,
+              source: testCase.expected.source,
+            }),
+          ])
+        );
+        fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
+
+        // Act
+        getPricesToolbarItem.itemClicked({});
+
+        expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
+      });
     });
   });
 });

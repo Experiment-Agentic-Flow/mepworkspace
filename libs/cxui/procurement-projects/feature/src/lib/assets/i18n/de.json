@@ -41,7 +41,12 @@
       "requiredQuantity": "Erforderliche Menge",
       "orderedQuantity": "Bestellte Menge",
       "outstandingQuantity": "Ausstehende Menge",
-      "Order#": "Bestellnr."
+      "Order#": "Bestellnr.",
+      "pricing": {
+        "getPrice": "Preise erhalten",
+        "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+        "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
+      }
     }
   },
   "projects": "Projekte",

@@ -1,3 +1,9 @@
-<div id="bomGridContainer" class="mep-grid mep-grid-compact">
+<div
+  id="bomGridContainer"
+  class="mep-grid mep-grid-compact"
+  [mepSpinner]="isBusy"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
   <mep-grid #bomGrid id="bomGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
