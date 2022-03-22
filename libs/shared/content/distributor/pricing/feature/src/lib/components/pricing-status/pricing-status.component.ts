@@ -1,9 +1,7 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import {
-  DistributorPricingFacade,
-} from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { PricingStatusService } from '../../services/pricing-status.service';
@@ -16,34 +14,11 @@ import { PricingStatusService } from '../../services/pricing-status.service';
 export class PricingStatusComponent implements OnInit, OnDestroy {
   statusHeading = '';
   statusMessage = '';
+  
+  isVisible$: Observable<boolean>;
   @Output() hidden = new EventEmitter<boolean>();
 
-  isVisible$: Observable<boolean>;
-
-  // Messages displayed for a status can also be configured internally
-  private pricingStatuses = [
-    {
-      status: PricingStatuses.DistributorPricesRequested,
-      translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
-    },
-    {
-      status: PricingStatuses.DistributorPricesReceived,
-      translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
-      isSuccess: true,
-      isHide: true,
-    },
-    {
-      status: PricingStatuses.AcceptedItemPricesPublished,
-      translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
-    },
-    {
-      status: PricingStatuses.ItemPriceUpdatesApplied,
-      translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
-      isFinal: true,
-      isSuccess: true,
-      isHide: true,
-    },
-  ];
+  private readonly pricingStatuses;
   private isVisibleSubject = new BehaviorSubject(false);
   private unsubscribe$ = new Subject();
 
@@ -51,7 +26,9 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
     private pricingStatusService: PricingStatusService,
     private translocoService: TranslocoService,
     private distributorPricingFacade: DistributorPricingFacade
-  ) {}
+  ) {
+    this.pricingStatuses = this.setupStatuses();
+  }
 
   ngOnInit() {
     this.isVisible$ = this.isVisibleSubject.asObservable();
@@ -87,6 +64,46 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
   private hideStatus(isSuccess: boolean) {
     this.isVisibleSubject.next(false);
     this.hidden.emit(isSuccess);
+  }
+
+  private setupStatuses() {
+    return [
+      {
+        status: PricingStatuses.DistributorPricesRequested,
+        translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
+      },
+      {
+        status: PricingStatuses.DistributorPricesReceived,
+        translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
+        isSuccess: true,
+        isHide: true,
+      },
+      {
+        status: PricingStatuses.AcceptedItemPricesPublished,
+        translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
+      },
+      {
+        status: PricingStatuses.ItemPriceUpdatesApplied,
+        translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
+        isFinal: true,
+        isSuccess: true,
+        isHide: true,
+      },
+      {
+        status: PricingStatuses.ItemPriceUpdatesExpired,
+        translation: { headerKey: '', messageKey: '' },
+        isFinal: true,
+        isSuccess: false,
+        isHide: true,
+      },
+      {
+        status: PricingStatuses.ItemPriceUpdatesFailed,
+        translation: { headerKey: '', messageKey: '' },
+        isFinal: true,
+        isSuccess: false,
+        isHide: true,
+      },
+    ];
   }
 
   ngOnDestroy() {

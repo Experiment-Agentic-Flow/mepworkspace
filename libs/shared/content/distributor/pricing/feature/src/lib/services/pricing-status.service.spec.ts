@@ -1,6 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   DistributorPricingFacade,
+  DistributorPricingService,
   DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
@@ -11,7 +12,8 @@ import { PricingStatusService } from './pricing-status.service';
 
 describe('PricingStatusService', () => {
   beforeEach(() => {
-    const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+    const pricingServiceStub = MockService(DistributorPricingService);
+    const pricingFacadeStub = MockService(DistributorPricingFacade, {
       correlationId$: EMPTY,
     });
     const distributorPricingSignalrBuilderServiceStub = MockService(DistributorPricingSignalrBuilderService, {
@@ -31,7 +33,8 @@ describe('PricingStatusService', () => {
     TestBed.configureTestingModule({
       providers: [
         PricingStatusService,
-        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+        { provide: DistributorPricingService, useFactory: () => pricingServiceStub },        
+        { provide: DistributorPricingFacade, useFactory: () => pricingFacadeStub },
         {
           provide: DistributorPricingSignalrBuilderService,
           useFactory: () => distributorPricingSignalrBuilderServiceStub,
@@ -107,6 +110,18 @@ describe('PricingStatusService', () => {
         tick();
 
         expect(emit).toBeUndefined();
+      }));
+
+      it(`should request the latest status after a connection has been established`, fakeAsync(() => {
+        const pricingService = TestBed.inject(DistributorPricingService);
+        pricingService.notifyDistributorPricingStatus = jasmine.createSpy('notifyDistributorPricingStatus');
+
+        TestBed.inject(PricingStatusService);
+
+        correlationIdSubject.next('1');
+        tick();
+        
+        expect(pricingService.notifyDistributorPricingStatus).toHaveBeenCalledTimes(1);
       }));
     });
   });
