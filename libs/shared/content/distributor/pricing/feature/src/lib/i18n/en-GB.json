@@ -5,9 +5,7 @@
     "pickDistributors": "Pick Suppliers",
     "cancel": "Cancel",
     "getPricesTooltip": "Get Prices",
-    "getPricesDisableTooltip": "To get prices, select suppliers first",
-    "priceReceivingHeader": "Running Pricing",
-    "priceReceivingMessage": "Getting supplier pricing may take a few minutes"
+    "getPricesDisableTooltip": "To get prices, select suppliers first"
   },
   "priceResultsPage": {
     "priceResults": "Pricing Results",
@@ -27,5 +25,11 @@
     "acceptedPrice": "Accepted Price",
     "budget": "Budget",
     "lowestPrice": "Lowest Price"
+  },
+  "pricingStatus": {
+    "priceReceivingHeader": "Running Pricing",
+    "priceReceivingMessage": "Getting supplier pricing may take a few minutes",
+    "updatingPricingHeader": "Updating Pricing",
+    "updatingPricingMessage": "Updating item supplier and price from your selection"
   }
 }

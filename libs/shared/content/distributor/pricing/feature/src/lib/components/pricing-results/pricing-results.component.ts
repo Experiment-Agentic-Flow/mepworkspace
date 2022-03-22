@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { Column } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
@@ -176,7 +176,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     return summaryConfig;
   }
 
-  private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
+  private showCellNotification = (cell: { data?: any; column?: Column }) => {
     const notification = createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: 'assets/shared/images/lowest-price.svg',

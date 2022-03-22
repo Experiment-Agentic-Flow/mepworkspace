@@ -27,6 +27,11 @@ import { DefaultMapper } from './categories/default-mapper';
 import { FloorFCUMapper } from './categories/floorFCU-mapper';
 import { RadiatorMapper } from './categories/radiator-mapper';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ExpansionTankMapper } from './categories/expansion-tank-mapper';
+import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
+import { AccessoriesMapper } from './categories/accessories-mapper';
+import { AirCurtainMapper } from './categories/air-curtain-mapper';
+import { ManifoldMapper } from './categories/manifold-mapper';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -136,20 +141,38 @@ export class DetailsComponent implements OnInit {
   }
 
   private createCategoryMapper(): ICategoryMapper {
+    const productType = this.filterProperties.productType.toLocaleUpperCase();
+    
     switch (true) {
-      case this.filterProperties.productType.toLocaleUpperCase().includes('VALVE'): {
+      case productType.includes('VALVE'): {
         return new ValveMapper(this.filterManager);
       }
-      case this.filterProperties.productType.toLocaleUpperCase().includes('PUMP'): {
+      case productType.includes('PUMP'): {
         return new PumpMapper(this.filterManager);
       }
-      case this.filterProperties.productType.toLocaleUpperCase().includes('FLOOR FCU'): {
+      case productType.includes('FLOOR FCU'): {
         return new FloorFCUMapper(this.filterManager);
       }
-      case this.filterProperties.productType.toLocaleUpperCase().includes('RADIATOR'): {
+      case productType.includes('RADIATOR'): {
         return new RadiatorMapper(this.filterManager);
       }
-
+      case productType.includes('EXPANSION TANK'): {
+        return new ExpansionTankMapper(this.filterManager);
+      }
+      case productType.includes('HEAT EXCHANGER'): {
+        return new HeatExchangerMapper(this.filterManager);
+      }
+      case productType.includes('FILTER - DRIER'):
+      case productType.includes('FLOW METER'):
+      case productType.includes('METER IN PIPE'): {
+        return new AccessoriesMapper(this.filterManager);
+      }
+      case productType.includes('MANIFOLD'): {
+        return new ManifoldMapper(this.filterManager);
+      }
+      case productType.includes('AIR CURTAIN'): {
+        return new AirCurtainMapper(this.filterManager);
+      }
       default:
         return new DefaultMapper(this.filterManager);
     }
@@ -230,27 +253,33 @@ export class DetailsComponent implements OnInit {
   }
 
   updateFilters(event: { selection: any | any[]; filter: CbDropdownFilter | CbSliderFilter }) {
-    const selection = !event.selection
-      ? undefined
-      : Array.isArray(event.selection)
-      ? event.selection.map((item) => item.originalName)
-      : event.selection.originalName;
     const filter = event.filter;
-
     if (!filter) {
       return;
     }
 
-    const updated = this.filterManager.tryUpdateMainFilters(this.filterProperties, filter.propertyPath.path, selection);
+    const selectedValue = !event.selection
+      ? undefined
+      : Array.isArray(event.selection)
+      ? filter instanceof CbSliderFilter
+        ? event.selection
+        : event.selection.map((item) => item.originalName)
+      : event.selection.originalName;
+
+    const updated = this.filterManager.tryUpdateMainFilters(
+      this.filterProperties,
+      filter.propertyPath.path,
+      selectedValue
+    );
 
     if (!updated) {
       this.filterProperties.additionalFilters.find(
         (additionalFilter) => additionalFilter.propertyPath.path === filter.propertyPath.path
-      ).value = selection;
+      ).value = selectedValue;
     }
 
     if (ContentDataService.components.haveloaded) {
-      this.filterManager.updateAvailableFilterData(selection, filter);
+      this.filterManager.updateAvailableFilterData(selectedValue, filter);
     }
     this.contentBrowserFacade.updateFilters(this.filterProperties);
   }

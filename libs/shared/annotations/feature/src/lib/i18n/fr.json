@@ -23,7 +23,10 @@
   },
   "linkTakeoff": {
     "cancel": "[Cancel]",
-    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]"
+    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
+    "linkToEstimating": "[Link to Estimating]",
+    "linkExistingTakeoffAnnotationToast": "[Place new annotations or click Link Existing Takeoff Annotation to link an existing annotation to your item.]",
+    "linkToEstimatingToast": "[Select an existing takeoff annotation, then click Link to Estimating.]"
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
@@ -121,7 +124,8 @@
     "firstManualAlignToastMsg": "Dessin 1: Placez deux points sur le dessin à utiliser comme emplacements de référence pour l'alignement du dessin",
     "secondManualAlignToastMsg": "Dessin 2: Sélectionnez les 2 mêmes points sur le dessin à utiliser comme emplacements de référence pour l'alignement",
     "next": "Suivant",
-    "old": "ANCIEN"
+    "old": "ANCIEN",
+    "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",

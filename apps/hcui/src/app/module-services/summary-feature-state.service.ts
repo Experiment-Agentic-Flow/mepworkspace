@@ -20,6 +20,7 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
@@ -58,6 +59,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
+  isTrialCustomer$: Observable<boolean>;
 
   constructor(
     hcuiEstimatesFacade: HcuiEstimatesFacade,
@@ -119,6 +121,14 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
+    this.isTrialCustomer$ = customerFacade.sku$.pipe(
+      take(1),
+      map((selectedCustomerSku) => {
+        return environment.productSKUs.filter((productSKU) => productSKU.sku === selectedCustomerSku).length === 0
+          ? true
+          : false;
+      })
+    );
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

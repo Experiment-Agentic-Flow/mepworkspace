@@ -8,7 +8,7 @@
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
-    [isFooterHidden]="true"
+    [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [showMepBusy]="showBusy"
     mepBusySize="medium"
@@ -50,6 +50,11 @@
 
         <mep-length-count-assembly
         [isImperialMeasurement]="isImperialMeasurement"
+        [countValue]="estimateLineItem?.assemblyCount"
+        [lengthValue]="estimateLineItem?.assemblyLength"
+        (countEdited)="onCountEdited($event)"
+        (lengthEdited)="onLengthEdited($event)"
+        [assemblyType]="assemblyType$ | async"
         ></mep-length-count-assembly>
 
         <mep-wbs-extended-selection
@@ -60,10 +65,12 @@
 
         <mep-assembly-length-count-details
           [assemblyItems]="estimateLineItem?.children"
-          [assemblyQuantity]="priceLaborQuantity?.quantity"
+          [countQuantity]="countQuantity"
+          [lengthQuantity]="lengthQuantity"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"
+          (assemblyItemChanged)="onAssemblyItemChanged($event)"
         ></mep-assembly-length-count-details>
 
         <div *ngIf="isServerSideCalculationsEnabled">
@@ -82,13 +89,31 @@
             [currencySymbol]="currencySymbol"
             [showPriceLaborUnitColumn]="false"
             [isTotalsCalculationsEnabled]="false"
+            [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled$ | async"
             [editable]="false"
           ></mep-pricing-labor>
         </div>
       </form>
     </ng-template>
 
-    <ng-template #panelFooter> </ng-template>
+    <ng-template #panelFooter>
+      <button
+        id="cancelButton"
+        type="button"
+        class="theme-button-secondary cancel-button"
+        (click)="onCancelButtonClicked()"
+      >
+        {{ t('cancel') }}
+      </button>
+      <button
+        id="submitButton"
+        type="button"
+        class="theme-button-primary submit-button"
+        [disabled]="isFormInvalid$ | async"
+      >
+        {{ t('commit') }}
+      </button>
+    </ng-template>
   </mep-slider-panel>
 
   <mep-takeoff-assembly-item-search

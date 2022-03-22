@@ -4,7 +4,6 @@ import { DrawingListComponent } from './drawing-list.component';
 import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
-import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
@@ -12,13 +11,11 @@ import { of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { DrawingListModel } from '../../models/drawing-list.model';
 
-const originalAlertDialog = dialog.alert;
-const originalCustomDialog = dialog.custom;
 
 describe('DrawingListComponent', () => {
 
     @Component({
-        // tslint:disable-next-line:component-selector
+        // eslint-disable-next-line @angular-eslint/component-selector
         selector: 'dx-load-indicator',
         template: ''
     })
@@ -27,7 +24,7 @@ describe('DrawingListComponent', () => {
     }
 
     @Component({
-        // tslint:disable-next-line:component-selector
+        // eslint-disable-next-line @angular-eslint/component-selector
         selector: 'dxo-item-dragging',
         template: ''
     })
@@ -36,7 +33,7 @@ describe('DrawingListComponent', () => {
     }
 
     @Directive({
-        // tslint:disable-next-line:directive-selector
+        // eslint-disable-next-line @angular-eslint/directive-selector
         selector: '[dxTemplate]',
     })
     class DxTemplateStubDirective {
@@ -44,7 +41,7 @@ describe('DrawingListComponent', () => {
     }
 
     @Directive({
-        // tslint:disable-next-line:directive-selector
+        // eslint-disable-next-line @angular-eslint/directive-selector
         selector: 'mep-drawings-list-item',
     })
     class DrawingListItemStubDirective {
@@ -82,9 +79,6 @@ describe('DrawingListComponent', () => {
             enableMultiSelection$: of(true),
             enableReordering$: of(true),
         };
-
-        (dialog as any).alert = originalAlertDialog;
-        (dialog as any).custom = originalCustomDialog;
 
         TestBed.configureTestingModule({
             imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule, TranslocoTestingModule],
@@ -188,7 +182,7 @@ describe('DrawingListComponent', () => {
 
             //Assert
             expect(dxListStub.dataSource).toBeDefined();
-            expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ getter: "isConverting", desc: false });
+            expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ selector: "isConverting", desc: false });
         });
 
         it('should not replace the currently editing drawing when the drawing input receives new drawings', () => {
@@ -225,7 +219,7 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
-            const alertSpy = (dialog as any).alert = jasmine.createSpy('alert');
+            const alertSpy = (subject.dialogFns.alert = jasmine.createSpy('alert'));
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
             flush();
@@ -241,8 +235,8 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
-            (dialog as any).alert = jasmine.createSpy('alert').and.returnValue(<any>Promise.resolve());
-            const customSpy = (dialog as any).custom = jasmine.createSpy('custom');
+            (subject.dialogFns.alert = jasmine.createSpy('alert')).and.returnValue(<any>Promise.resolve());
+            const customSpy = (subject.dialogFns.custom = jasmine.createSpy('custom'));
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
             flush();
@@ -254,7 +248,7 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(true);
 
-            const alertSpy = (dialog as any).alert = jasmine.createSpy('alert');
+            const alertSpy = (subject.dialogFns.alert = jasmine.createSpy('alert'));
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
             flush();
@@ -266,13 +260,13 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(true);
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
-            const confirmSpy = (dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
-              return {
-                show: () => {
-                  return Promise.resolve(true);
-                },
-              };
-            });
+            const confirmSpy = (subject.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+                return {
+                  show: () => {
+                    return Promise.resolve(true);
+                  },
+                };
+              }));
 
             subject.deleteDrawing(drawingModel);
             flush();
@@ -283,7 +277,13 @@ describe('DrawingListComponent', () => {
         it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', fakeAsync(() => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(true);
-            (dialog as any).custom = jasmine.createSpy('custom').and.returnValue({ show() { return Promise.resolve(true); } });
+            subject.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+                return {
+                  show: () => {
+                    return Promise.resolve(true);
+                  },
+                };
+              });
             const drawingsFacade = TestBed.inject(DrawingsFacade);
             const deleteDrawingSpy = spyOn(drawingsFacade, 'deleteDrawing');
 
@@ -296,7 +296,13 @@ describe('DrawingListComponent', () => {
         it('should not call deleteDrawing if the user decides not to delete a drawing', fakeAsync(() => {
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
 
-            (dialog as any).custom = jasmine.createSpy('custom').and.returnValue({ show() { return Promise.resolve(false); } });
+            subject.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+                return {
+                  show: () => {
+                    return Promise.resolve(false);
+                  },
+                };
+              });
             const drawingFacadeStub = TestBed.inject(DrawingsFacade);
 
             const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
