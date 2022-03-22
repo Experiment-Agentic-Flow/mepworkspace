@@ -14,7 +14,9 @@ import CallbackHandler from './callback-handler';
 import Constants from '../config/constants';
 import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import PendingSelectionManager from './pending-selection.manager';
-import { Subject, Subscription } from 'rxjs';
+import { of, Subject, Subscription } from 'rxjs';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('AnnotationSplitProcessor', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
@@ -24,6 +26,7 @@ describe('AnnotationSplitProcessor', () => {
   let connection: Connection;
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
   let pendingSelectionManager: PendingSelectionManager;
+  let toastService: ToastService;
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
@@ -35,12 +38,16 @@ describe('AnnotationSplitProcessor', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
 
+    toastService = MockService(ToastService);
+
     pendingSelectionManager = MockService(PendingSelectionManager);
     spyOnAllFunctions(pendingSelectionManager);
     pendingSelectionManager.annotationsSelected$ = new Subject();
 
     annotationSplitProcessor = TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: DataSerializer,
           useValue: dataSerializer,
@@ -64,6 +71,10 @@ describe('AnnotationSplitProcessor', () => {
         { 
           provide: PendingSelectionManager,
           useValue: pendingSelectionManager 
+        },
+        { 
+          provide: ToastService,
+          useValue: toastService 
         }
       ],
     }).inject(AnnotationSplitProcessor);
@@ -144,6 +155,63 @@ describe('AnnotationSplitProcessor', () => {
       annotationSplitProcessor.splitAnnotationGroup(event);
 
       expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+    });
+
+    describe('pendingSelectionManager.annotationsSelected$', () => {
+      it('should show a toast warning message is the firstItemSelected has a different group id to the second item selected', () => {
+        const toastMock = TestBed.inject(ToastService);
+        const toastSpy = spyOn(toastMock, 'warning');
+        const subject = new Subject<any>();
+        
+        pendingSelectionManager.annotationsSelected$ = subject;
+        annotationSplitProcessor.activateSplitMode({},{});
+        
+        subject.next({
+          firstItemSelected:{groupId: "12345"},
+          secondItemSelected:{groupId: "78910"}
+        });
+        
+        expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+      });
+
+      it('should show a toast warning message is the firstItemSelected point is the same as the second point selected', () => {
+        const toastMock = TestBed.inject(ToastService);
+        const toastSpy = spyOn(toastMock, 'warning');
+        const subject = new Subject<any>();
+        
+        pendingSelectionManager.annotationsSelected$ = subject;
+        annotationSplitProcessor.activateSplitMode({},{});
+        
+        subject.next({
+          firstItemSelected:{groupId: "12345", id: "78910"},
+          secondItemSelected:{groupId: "12345", id: "78910"}
+        });
+        
+        expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
+      });
+
+      it('should call splitLinkedLengthConnectedLineAtACirclePoint if the groupId is the same and the point selected is different', () => {
+        const toastMock = TestBed.inject(ToastService);
+        const toastSpy = spyOn(toastMock, 'warning');
+        spyOn(annotationSplitProcessor,"splitLinkedLengthConnectedLineAtACirclePoint");
+        const subject = new Subject<any>();
+        
+        pendingSelectionManager.annotationsSelected$ = subject;
+        annotationSplitProcessor.activateSplitMode({},{groupId: "test"});
+        
+        subject.next({
+          firstItemSelected:{groupId: "12345", id: "78910"},
+          secondItemSelected:{groupId: "12345", id: "4567"}
+        });
+        
+        expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
+        expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+
+        expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith({
+          firstItemSelected:{groupId: "12345", id: "78910"},
+          secondItemSelected:{groupId: "12345", id: "4567"}
+        },{groupId: "test"});
+      });
     });
 
     describe('activateSplitMode()', () => {
@@ -574,6 +642,16 @@ describe('AnnotationSplitProcessor', () => {
 
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
+    });
+  });
+
+  describe('NgOnDestroy', () => {
+    it('should call next on unsubscribe to terminate subscriptions', () => {
+      const subSpy = spyOn(annotationSplitProcessor.unsubscribe, 'next');
+
+      annotationSplitProcessor.ngOnDestroy();
+
+      expect(subSpy).toHaveBeenCalled();
     });
   });
 });

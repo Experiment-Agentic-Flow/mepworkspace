@@ -931,6 +931,26 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onToolSelected(toolsProvider['drawingCompare']);
         expect(component.showDrawingComparePopup).toHaveBeenCalled();
       });
+
+      it('should call cancel merge and split if tool category is annotations', () => {
+        spyOn(component, 'cancelMerge');
+        spyOn(component, 'cancelSplit');
+        
+        component.onToolSelected( <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations });
+        
+        expect(component.cancelMerge).toHaveBeenCalled();
+        expect(component.cancelSplit).toHaveBeenCalled();
+      });
+
+      it('should not call cancel merge and split if tool category is not annotations', () => {
+        spyOn(component, 'cancelMerge');
+        spyOn(component, 'cancelSplit');
+        
+        component.onToolSelected( <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.views });
+        
+        expect(component.cancelMerge).not.toHaveBeenCalled();
+        expect(component.cancelSplit).not.toHaveBeenCalled();
+      });
     });
 
     describe('processCommand', () => {
@@ -2710,17 +2730,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
-      component.annotationFilterState = new AnnotationFilterState();
-      component.isMergeToastShown = true;
-      component.isSplitToastShown = true;
+      component.annotationFilterState = new AnnotationFilterState();     
 
       component.ngOnInit();
 
       expect(component.annotationGroups).toEqual(groups);
       expect(updateSpy).toHaveBeenCalled();
-      expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
-      expect(component.isMergeToastShown).toEqual(false);
-      expect(component.isSplitToastShown).toEqual(false);
+      expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });      
     });
 
     it('should set default annotation filter state if a drawing change occurred', () => {
@@ -3311,7 +3327,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('onAnnotationFilterChange', () => {
-      it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress', () => {
+      it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel any splits or merges in progress', () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
         const mockObject2 = { ...mockObject, id: 'foo43' };
         const mockCanvasObjects = [mockObject, mockObject2];
@@ -3326,6 +3342,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
         const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
         spyOn(component, "cancelMerge");
+        spyOn(component, "cancelSplit");
         component.drawingChanged = true;
 
         component.onAnnotationFilterChange(filterChangeEvent);
@@ -3336,6 +3353,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.drawingChanged).toBe(false);
         expect(component.annotationFiltersInUse).toBe(false);
         expect(component.cancelMerge).toHaveBeenCalled();
+        expect(component.cancelSplit).toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
@@ -4017,16 +4035,26 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onSplitModeCancelled', () => {
-    it('should set isSplitToastShown to false', () => {
-
-      component.isSplitToastShown = true;
+    it('should call cancelSplit', () => {
+      spyOn(component, "cancelSplit");
 
       component.onSplitModeCancelled();
-      
-      expect(component.isSplitToastShown).toBe(false);
-      expect(canvasManager.cancelSplit).toHaveBeenCalled();
+
+      expect(component.cancelSplit).toHaveBeenCalled();
     });
   });
+
+  describe('cancelSplit', () => {
+    it('should set isSplitToastShown to false and call cancelSplit on the canvasManager', () => {
+      component.isSplitToastShown = true;
+
+      component.cancelSplit();
+
+      expect(canvasManager.cancelSplit).toHaveBeenCalled();
+      expect(component.isSplitToastShown).toBe(false);
+    });
+  });
+
 
   it('should remove review annotations when change drawing', () => {
     const stateService = TestBed.inject(StateService);
@@ -4375,12 +4403,14 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should set alive to false and cancel any pending Merges', () => {
+    it('should set alive to false and cancel any pending Merges and splits', () => {
       component.alive = true;
       spyOn(component, "cancelMerge");
+      spyOn(component, "cancelSplit");
       component.ngOnDestroy();
 
       expect(component.cancelMerge).toHaveBeenCalled();
+      expect(component.cancelSplit).toHaveBeenCalled();
       expect(component.alive).toEqual(false);
     });
   });

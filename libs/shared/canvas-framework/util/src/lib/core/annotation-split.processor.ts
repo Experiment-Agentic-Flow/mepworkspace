@@ -20,7 +20,7 @@ import { TranslocoService } from "@ngneat/transloco";
 export class AnnotationSplitProcessor implements OnDestroy{
 
   subscription: Subscription;
-  private unsubscribe = new Subject();
+  unsubscribe = new Subject();
 
   constructor(
       private dataSerializer: DataSerializer,
