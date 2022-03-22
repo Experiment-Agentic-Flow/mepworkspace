@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter, ViewChild } from '@angular/core';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -26,6 +26,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
   @Output() addItemClicked = new EventEmitter<void>();
   @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
+  @Output() assemblyTypeChanged = new EventEmitter<AssemblyType>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -73,6 +74,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
     if (changes.assemblyItems) {
       this.gridOptions.dataSource = changes.assemblyItems.currentValue;
+      const assemblyType = this.getAssemblyType(changes.assemblyItems.currentValue);
+      this.assemblyTypeChanged.emit(assemblyType);
     }
   }
 
@@ -81,18 +84,17 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   };
 
   onRowUpdating = (event) => {
-    if(event.newData.quantity){
+    if (event.newData.quantity) {
       event.oldData.quantityManuallyChanged = true;
     }
-    if(event.newData.assemblyItemFrequency){
+    if (event.newData.assemblyItemFrequency) {
       event.oldData.assemblyItemFrequencyManuallyChanged = true;
     }
   };
 
-
   deleteAssembly(estimateLineItem: EstimateLineItem) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
-    deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.deleteItemClicked.emit(estimateLineItem);
         this.mepGrid?.dxGrid?.instance.deselectAll();
@@ -177,4 +179,23 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   onToolbarPreparing = (event) => {
     event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
   };
+
+  private getAssemblyType(assemblyItems: EstimateLineItem[]) {
+    const countItem = assemblyItems.find(
+      (item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Count
+    );
+    const lenghtItem = assemblyItems.find(
+      (item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Length
+    );
+
+    if (countItem && lenghtItem) {
+      return AssemblyType.LengthAndCount;
+    } else {
+      if (countItem) {
+        return AssemblyType.Count;
+      } else {
+        return AssemblyType.Length;
+      }
+    }
+  }
 }

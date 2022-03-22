@@ -5,10 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/hangers/data-access/tsconfig.lib.json", "libs/hangers/data-access/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/hangers/data-access/**/*"]
+        "lintFilePatterns": [
+          "libs/hangers/data-access/**/*.ts",
+          "libs/hangers/data-access/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hangers/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hangers-data-access"]
+      "outputs": [
+        "testreports/hangers-data-access"
+      ]
     }
   },
   "generators": {

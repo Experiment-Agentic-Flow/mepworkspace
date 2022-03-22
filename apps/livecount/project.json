@@ -65,9 +65,14 @@
           "node_modules/ngx-extended-pdf-viewer/assets/viewer.js"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/livecount/src/styles"]
+          "includePaths": [
+            "apps/livecount/src/styles"
+          ]
         },
-        "allowedCommonJsDependencies": ["devextreme", "flat"],
+        "allowedCommonJsDependencies": [
+          "devextreme",
+          "flat"
+        ],
         "aot": false,
         "vendorChunk": true,
         "extractLicenses": false,
@@ -164,7 +169,9 @@
           "buildOptimizer": true
         }
       },
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -201,19 +208,30 @@
         "tsConfig": "apps/livecount/tsconfig.spec.json",
         "karmaConfig": "apps/livecount/karma.conf.js",
         "styles": [],
-        "scripts": ["node_modules/jquery/dist/jquery.js"],
+        "scripts": [
+          "node_modules/jquery/dist/jquery.js"
+        ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/livecount/src/styles"]
+          "includePaths": [
+            "apps/livecount/src/styles"
+          ]
         },
-        "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
+        "assets": [
+          "apps/livecount/src/favicon.ico",
+          "apps/livecount/src/assets"
+        ]
       },
-      "outputs": ["testreports/livecount"]
+      "outputs": [
+        "testreports/livecount"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/livecount/tsconfig.app.json", "apps/livecount/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "apps/livecount/**/*.ts",
+          "apps/livecount/**/*.html"
+        ]
       }
     }
   },
