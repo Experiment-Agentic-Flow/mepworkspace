@@ -125,7 +125,12 @@
     "secondManualAlignToastMsg": "Drawing 2: Select the same 2 points on the drawing to use as reference locations for alignment",
     "next": "Next",
     "old": "OLD",
-    "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing"
+    "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing",
+    "scaleChangeNotificationToast": {
+      "toastContent": "The new drawing's scale is different than the original drawing's scale and it has been updated to match the scale of the original drawing.\n Review and update the scale on the new drawing after the annotations have been copied to it.",
+      "okButton": "OK",
+      "cancelButton": "Cancel"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",

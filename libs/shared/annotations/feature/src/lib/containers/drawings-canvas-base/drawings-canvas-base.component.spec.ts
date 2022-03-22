@@ -51,6 +51,7 @@ import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
+import { ScaleChangeNotificationToastComponent } from '../../components/scale-change-notification-toast/scale-change-notification-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -344,7 +345,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(HoverPanelComponent),
         MockComponent(AnnotationSplitToastComponent),
-        MockComponent(LinkTakeoffToastComponent)
+        MockComponent(LinkTakeoffToastComponent),
+        MockComponent(ScaleChangeNotificationToastComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -4125,6 +4127,16 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isDrawingCompareListDialogVisible).toBe(false);
     });
 
+    it('should not start drawing compare process, if scales of original and revised drawing are not equal and toaster to be shown', () => {
+      spyOn(component, 'startDrawingCompare');
+      component.activeDrawing = <any>{ id: 'abc', scaleId: '123' };
+      component.revisedDrawingForCompare = <any>{ id: 'def', scaleId: '456' };
+      component.compareDrawings();
+
+      expect(component.showScaleChangeNotificationToast).toBeTruthy()
+      expect(component.startDrawingCompare).not.toHaveBeenCalled();
+    });
+
     it('should emit the drawings config if original and revised drawing are selected', () => {
       spyOn(component.activateDrawingCompareMode, 'emit');
       component.activeDrawing = <any>{ id: 'abc' };
@@ -4155,6 +4167,36 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(component.activateDrawingCompareMode.emit).not.toHaveBeenCalled();
         });
       });
+  });
+
+  describe('onScaleChangeNotificationOk', () => {
+    it('should close the toaster and set the revisedDrawingForCompare value to undefined', () => {
+      component.onScaleChangeNotificationOk();
+      expect(component.showScaleChangeNotificationToast).toBeFalsy();
+      expect(component.revisedDrawingForCompare).toBeUndefined();
+    });
+
+    it('should start the drawing compare process', () => {
+      spyOn(component, 'startDrawingCompare')
+      component.onScaleChangeNotificationOk();
+      expect(component.startDrawingCompare).toHaveBeenCalled()
+    });
+  });
+
+  describe('onScaleChangeNotificationCancelled', () => {
+
+    it('should bring back the drawings list pop up and close the toaster by resetting the revisedDrawingForCompare value to undefined', () => {
+      const childComponentSpy = jasmine.createSpyObj("DrawingsCanvasBaseComponent", [
+        "clearRowSelection",
+      ]);
+      component.compareDrawingsListComponent = childComponentSpy;
+      component.onScaleChangeNotificationCancelled();
+
+      expect(component.isDrawingCompareListDialogVisible).toBeTruthy();
+      expect(component.showScaleChangeNotificationToast).toBeFalsy();
+      expect(component.revisedDrawingForCompare).toBeUndefined();
+      expect(childComponentSpy.clearRowSelection).toHaveBeenCalled();
+    });
   });
 
   describe('updateAnnotationReviewCallback', () => {
