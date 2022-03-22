@@ -10,10 +10,12 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { CanvasSettings, PolarSettings, SegmentLengths, VerticalLengths, PointTexts, verticalLength } from '@hcworkspace/shared/user-settings/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
+import { Location } from '@angular/common';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
   let fixture: ComponentFixture<SettingsManagementComponent>;
+  let location;
   @Component({ selector: 'mep-user-settings', template: '' })
   class MockUserSettingsManagementComponent {
     @Input() userSettingsViewModel;
@@ -71,6 +73,9 @@ describe('SettingsManagementComponent', () => {
       return of(true);
     }
   };
+  const locationStub = {
+    back: jasmine.createSpy('back')
+  }
 
   beforeEach(async () => {
     const sharedSettingsFacadeStub = <any>{
@@ -92,7 +97,8 @@ describe('SettingsManagementComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Location, useValue: locationStub}
       ]
     })
       .compileComponents();
@@ -102,6 +108,7 @@ describe('SettingsManagementComponent', () => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
     component.selectedTabIndex = 0;
+    location = fixture.debugElement.injector.get(Location);
     fixture.detectChanges();
   });
 
@@ -178,6 +185,13 @@ describe('SettingsManagementComponent', () => {
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
       expect(component.saveSettings).toHaveBeenCalled();
+    });
+  });
+
+  describe('goBack()', () => {
+    it('should go back', () => {
+      component.goBack();
+      expect(location.back).toHaveBeenCalled();
     });
   });
 
