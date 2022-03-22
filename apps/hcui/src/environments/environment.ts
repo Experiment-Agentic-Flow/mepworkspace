@@ -194,6 +194,7 @@ export const environment: IEnvironment = {
   },
   get featureFlagURI() {
     return 'https://dev-services.trimbleplatform.ninja/featureflags';
+    //return 'http://localhost:29798/featureflags';
   },
   get ipServiceURI() {
     return 'https://api.ipify.org?format=json';
