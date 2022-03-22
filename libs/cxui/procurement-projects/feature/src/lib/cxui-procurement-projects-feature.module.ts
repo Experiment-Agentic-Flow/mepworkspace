@@ -1,26 +1,32 @@
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
+import { BomGridComponent } from './components/bom-grid/bom-grid.component';
+import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
+import {
+  ManageProcurementProjectComponent,
+} from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
+import {
+  ProjectDistributorsGridComponent,
+} from './components/project-distributors-grid/project-distributors-grid.component';
+import { BomListComponent } from './containers/projects/bom-list/bom-list.component';
+import { BomComponent } from './containers/projects/bom/bom.component';
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BomListComponent } from './containers/projects/bom-list/bom-list.component';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
+import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
 import { ProjectsResolverService } from './services/projects-resolver.service';
-import { BomComponent } from './containers/projects/bom/bom.component';
-import { BomGridComponent } from './components/bom-grid/bom-grid.component';
-import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 export const projectRoutes: Route[] = [
   {
@@ -51,6 +57,7 @@ export const projectRoutes: Route[] = [
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
+    resolve: { ProjectDetailsResolverService }
   },
 ];
 @NgModule({
