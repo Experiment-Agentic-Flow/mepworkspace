@@ -545,6 +545,19 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('setJobActive', () => {
+      it('should update access token', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: 'test-jobId',
+          },
+        });
+
+        expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], { replaceUrl: true });
+      });
+    });
+
     describe('softDeleteTakeoffsOnDrawings', () => {
       it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
         notificationsHandler.handle({
