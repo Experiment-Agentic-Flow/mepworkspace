@@ -17,7 +17,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
   export class UniqueDrawingNameValidatorDirective implements AsyncValidator {
 
-    // tslint:disable-next-line: no-input-rename
+    // eslint-disable-next-line @angular-eslint/no-input-rename
     @Input('mepUniqueDrawingName') originalName: string;
     constructor(private drawingsFacade: DrawingsFacade) {
     }

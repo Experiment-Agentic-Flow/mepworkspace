@@ -327,7 +327,7 @@ export class DataAccessMsdsService implements IContentService {
       url += ')';
     }
     return url;
-    // tslint:disable-next-line: semicolon
+    // eslint-disable-next-line @typescript-eslint/semi, @typescript-eslint/member-delimiter-style
   };
 
   // -----------------------------valve-----------------------------------------------
