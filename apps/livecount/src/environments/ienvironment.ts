@@ -84,6 +84,7 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   subJobs: boolean;
   selectionOutline: boolean;
+  pinnedViews: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
