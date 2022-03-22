@@ -19,6 +19,10 @@
     <SpecFlowObsoleteCodeBehindFiles Remove="Common\**" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Remove="Helper\Contacts\Contacts.json" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
@@ -47,6 +51,9 @@
 
   <ItemGroup>
     <None Update="AppExecutionEnv.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Contacts.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="DefaultEnv.json">

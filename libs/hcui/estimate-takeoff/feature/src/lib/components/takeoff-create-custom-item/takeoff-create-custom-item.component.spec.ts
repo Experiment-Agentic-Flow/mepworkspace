@@ -513,6 +513,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
           labor: { labor: 1, totalLabor: 100 },
           price: { price: 2, totalPrice: 200 },
           priceLaborUnit: 1,
+          priceUnit: 1,
+          laborUnit: 1,
           quantity: 100,
           priceLaborUnitDisplayValue: '1',
         };

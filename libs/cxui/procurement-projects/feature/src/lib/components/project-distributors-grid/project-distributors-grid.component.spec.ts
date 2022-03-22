@@ -129,22 +129,21 @@ describe('ProjectDistributorsGridComponent', () => {
           relationshipId: 'testId',
         },
       ] as MyDistributor[];
-      component.mepGrid = <any>{
+
+      fixture.detectChanges();
+      fixture.componentInstance.mepGrid =  <any>{
         dxGrid: {
           instance: { deselectAll() {} },
         },
       };
 
-      fixture.detectChanges();
-
       component.selectedDistributor = testDistributor[0];
-      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const confirmSpy = (component.dialogType.custom = jasmine.createSpy('custom').and.callFake(() => {
         return { show: () => Promise.resolve(true) };
       }));
 
       component.deleteDistributor(testDistributor[0]);
       expect(confirmSpy).toHaveBeenCalled();
-
     });
 
     it('should not display confirmation if distributor  is not selected ', () => {
@@ -165,7 +164,7 @@ describe('ProjectDistributorsGridComponent', () => {
       fixture.detectChanges();
 
       component.selectedDistributor = null;
-      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const confirmSpy = (component.dialogType.custom = jasmine.createSpy('custom').and.callFake(() => {
         return { show: () => Promise.resolve(true) };
       }));
 
@@ -191,7 +190,7 @@ describe('ProjectDistributorsGridComponent', () => {
       fixture.detectChanges();
 
       component.selectedDistributor = testDistributor[0];
-      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const confirmSpy = (component.dialogType.custom = jasmine.createSpy('custom').and.callFake(() => {
         return { show: () => Promise.resolve(false) };
       }));
 
@@ -217,7 +216,7 @@ describe('ProjectDistributorsGridComponent', () => {
       fixture.detectChanges();
 
       component.selectedDistributor = testDistributor[0];
-      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const confirmSpy = (component.dialogType.custom = jasmine.createSpy('custom').and.callFake(() => {
         return { show: () => Promise.resolve(true) };
       }));
       spyOn(component, 'showDeleteConfirmationDialog').and.returnValue(null);

@@ -2,6 +2,7 @@ import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } f
 import { custom } from 'devextreme/ui/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({
   selector: 'mep-system-update',
@@ -39,6 +40,8 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
     this.isHovering = false;
   }
+
+  dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit() {
     this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
@@ -137,7 +140,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   removeSystemForEstimate() {
-    const result = custom({
+    const result = this.dialogFns.custom({
       title: this.translation.translate('systems.removeSystemTitle'),
       messageHtml: this.translation.translate('systems.removeSystemQuestion'),
       buttons: [

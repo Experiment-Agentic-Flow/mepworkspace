@@ -71,6 +71,8 @@ export class BuildingDataContentProvider implements ContentProvider {
           itemDescription: itemDetails.longDescription,
           manufacturerName: itemDetails.manufacturerName,
           measureType: this.mapMeasureType(itemDetails),
+          priceQuantity: 1,
+          laborQuantity: 1,
           priceLaborUnit: 1,
           priceLaborUnitMeasure: this.mapPriceLaborUnitMeasure(itemDetails),
           size: this.mapSize(itemDetails),

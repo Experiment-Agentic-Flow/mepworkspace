@@ -72,7 +72,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id }) })
+      hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }) })
     );
   });
 
@@ -197,7 +197,7 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action', () => {
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
     const customer = <any>{ id: '1234', sku: 'sku22' };
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
@@ -207,7 +207,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: LicenseActionTypes.CustomerSelected(customer) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22') })
+      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );
   });
 });

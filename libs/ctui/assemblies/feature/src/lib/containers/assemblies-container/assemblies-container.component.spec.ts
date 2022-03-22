@@ -1,20 +1,20 @@
-/* tslint:disable:no-unused-variable */
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { DebugElement } from '@angular/core';
-
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesContainerComponent } from './assemblies-container.component';
+
 
 describe('AssembliesContainerComponent', () => {
   let component: AssembliesContainerComponent;
   let fixture: ComponentFixture<AssembliesContainerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [ AssembliesContainerComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AssembliesContainerComponent);

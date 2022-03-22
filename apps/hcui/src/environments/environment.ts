@@ -79,6 +79,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
   },
   logRocketKey: 'nrtgow/truest',
+  termsCommonTag: 'MEP-COMMON',
 
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
@@ -172,8 +173,8 @@ export const environment: IEnvironment = {
     return {
       drawingCompareURI: 'http://localhost:6601/api',
       drawingCompareFeatureCount: 5000,
-      drawingCompareFeaturePercent: 40
-    }
+      drawingCompareFeaturePercent: 40,
+    };
   },
   get estimateLineItemURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
@@ -289,5 +290,9 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "http://localhost:50291/wbsreferencedata";
-  }
+  },
+  get contentProcurementManagerURI() {
+    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom';
+    //return 'http://localhost:39417/contentprocurementmanager/bom';
+  },
 };

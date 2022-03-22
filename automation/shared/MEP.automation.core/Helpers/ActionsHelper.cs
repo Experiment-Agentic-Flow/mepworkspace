@@ -1,5 +1,6 @@
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System.Collections.Generic;
 
 namespace MEP.automation.core.Helper
 {
@@ -35,6 +36,52 @@ namespace MEP.automation.core.Helper
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(elementName).DoubleClick(elementName).Perform();
+    }
+
+    public string ReturnText(IWebElement elementName, By locator)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator);
+      return elementName.Text;
+    }
+
+    public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, int maxWaitMs)
+    {
+      try
+      {        
+        _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        return elementNames.Count;
+      }
+      catch (System.Exception)
+      {
+
+        return 0;
+      }      
+    }
+
+    public bool IsElementInvisible(By locator, int maxWaitMs)
+    {
+      try
+      {
+        _waitHelper.WaitUntilElementIsInvisible(locator, maxWaitMs);
+        return true;
+      }
+      catch (System.Exception)
+      {
+        return false;
+      }      
+    }
+
+    public bool IsElementVisible(By locator, int maxWaitMs)
+    {
+      try
+      {
+        _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        return true;
+      }
+      catch (System.Exception)
+      {
+        return false;
+      }
     }
   }
 }

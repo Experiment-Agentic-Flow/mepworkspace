@@ -2,7 +2,7 @@ import { Component, Input, EventEmitter, Output } from "@angular/core";
 import { BehaviorSubject} from "rxjs";
 
 @Component({
-// tslint:disable-next-line: component-selector
+// eslint-disable-next-line @angular-eslint/component-selector
   selector: 'trimble-info-box',
   templateUrl: './trimble-info-box.component.html',
   styleUrls: ['./trimble-info-box.component.scss']

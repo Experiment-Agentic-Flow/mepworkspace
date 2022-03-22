@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature } from '@hcworkspace/shared/mep-license-v3/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -41,11 +42,13 @@ export interface IEnvironment {
   readonly logRocketKey: string;
   readonly aptrinsicKey: string;
   readonly termsURI: string;
+  readonly licenseFeatures: Array<Feature>;
   readonly drawingCompareSettings: {
     drawingCompareURI: string;
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
-  }
+  },
+  readonly termsCommonTag: string;
 }
 
 interface IEnvironmentFeatures {
@@ -124,4 +127,6 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey = null;
   termsURI = null;
   drawingCompareSettings = null;
+  licenseFeatures = null;
+  termsCommonTag = null;
 }

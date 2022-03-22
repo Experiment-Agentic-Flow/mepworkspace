@@ -60,6 +60,8 @@ export class TakeoffContentService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       origin: Origin.Manual,
+      priceQuantity: contentItem.priceQuantity || 1,
+      laborQuantity: contentItem.laborQuantity || 1,
       priceLaborUnit: contentItem.priceLaborUnit || 1,
       priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
         ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
