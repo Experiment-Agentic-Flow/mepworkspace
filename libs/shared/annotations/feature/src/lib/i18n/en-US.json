@@ -10,6 +10,10 @@
     "unlinked": "Unlinked",
     "unknown": "Unknown"
   },
+  "views": {
+    "views": "Views",
+    "filters": "Filters"
+  },
   "adderElevationPane": {
     "adder": "Adder",
     "elevation": "Elevation",
