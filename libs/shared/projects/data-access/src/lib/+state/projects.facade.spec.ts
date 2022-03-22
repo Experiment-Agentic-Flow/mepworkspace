@@ -15,6 +15,7 @@ describe('ProjectsFacade', () => {
     selectedProjectId: undefined,
     connectLicenseId: '',
     selectedProjectUsers: undefined,
+    selectedProject: undefined
   };
 
   let store: MockStore<ProjectsPartialState>;

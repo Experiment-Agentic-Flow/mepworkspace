@@ -1,6 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { FormGroup } from '@angular/forms';
+import { ManageProjectService, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import {
   ProjectModel,
   ProjectStatus,
@@ -14,6 +14,8 @@ import { EmailInputComponent } from '@hcworkspace/shared/ui';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
+import { StateService } from '../../application-services/state.service';
+
 @Component({
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
@@ -25,8 +27,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
-  @Input() projectData: ProjectModel;
-  @Input() currentUserId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
   unsubscribe = new Subject();
@@ -34,17 +34,31 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   isFormSubmitted: boolean = false;
   showSpinner = false;
   selectedProjectUsers: UserDetailsResponse[] = [];
+  selectedProject: ProjectModel;
+  currentUserId: string;
 
-  constructor(private formBuilder: FormBuilder, private projectsFacade: ProjectsFacade) {}
+  constructor(
+    private projectsFacade: ProjectsFacade,
+    private manageProjectService: ManageProjectService,
+    private stateService: StateService
+  ) {}
 
   ngOnInit() {
-    this.projectForm = this.formBuilder.group({
-      id: [],
-      projectName: ['', [this.whitespaceValidator]],
-      projectDescription: [],
-      startDate: [],
-      endDate: [],
-      projectUsers: [],
+    this.projectForm = this.manageProjectService.createProjectForm();
+
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
+      this.selectedProject = <any>project;
+      if (!this.isNewProject) {
+        this.setEditValues();
+      }
+    });
+
+    this.projectsFacade.selectedProjectUsers$.pipe(takeUntil(this.unsubscribe)).subscribe((projectUsers) => {
+      this.selectedProjectUsers = projectUsers ?? [];
+    });
+
+    this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
+      this.currentUserId = userId;
     });
   }
 
@@ -52,12 +66,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     const nameControl = this.projectForm.get('projectName');
     return nameControl.invalid && this.isFormSubmitted;
   }
-
-  whitespaceValidator = (control: AbstractControl) => {
-    const value = control?.value?.toString() || '';
-    const isEmpty = value.trim() === '';
-    return isEmpty ? { whitespace: true } : null;
-  };
 
   onSubmit(event) {
     this.isFormSubmitted = true;
@@ -70,17 +78,17 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     if (this.isNewProject) {
       this.projectsFacade.connectLicenseId$.pipe(takeUntil(this.unsubscribe)).subscribe((licenseId) => {
         const config: SaveProjectConfig = {
-          project: this.getProject(licenseId),
+          project: this.manageProjectService.getProjectFromForm(licenseId, this.projectForm),
           usersToAdd: this.getUsersToAdd(true),
         };
         this.projectsFacade.createProject(config);
       });
     } else {
       const config: SaveProjectConfig = {
-        project: this.getProject(null),
+        project: this.manageProjectService.getProjectFromForm(null, this.projectForm),
         usersToAdd: this.getUsersToAdd(false),
         usersToRemove: this.getUsersToRemove(),
-        currentUserRole: this.projectData.currentUserRole,
+        currentUserRole: this.selectedProject.currentUserRole,
       };
       this.projectsFacade.editProject(config);
     }
@@ -96,17 +104,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     });
   }
 
-  getProject(licenseId) {
-    return {
-      id: this.projectForm.value.id,
-      name: this.projectForm.value.projectName,
-      description: this.projectForm.value.projectDescription,
-      startDate: this.projectForm.value.startDate,
-      endDate: this.projectForm.value.endDate,
-      licenseId: licenseId,
-    };
-  }
-
   closePopUp() {
     this.close.emit(false);
     this.projectForm.reset();
@@ -115,25 +112,13 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   }
 
   setEditValues() {
-    this.projectsFacade.selectedProjectUsers$.pipe(takeUntil(this.unsubscribe)).subscribe((projectUsers) => {
-      projectUsers = projectUsers ?? [];
-      this.selectedProjectUsers = projectUsers;
-      const userEmails = this.getUsersForView(projectUsers);
-
-      this.projectForm.patchValue({
-        id: this.projectData?.id,
-        projectName: this.projectData?.name ?? '',
-        projectDescription: this.projectData?.description ?? '',
-        startDate: this.projectData?.startDate ?? null,
-        endDate: this.projectData?.endDate ?? null,
-        projectUsers: userEmails,
-      });
-    });
+    const userEmails = this.getUsersForView(this.selectedProjectUsers);
+    this.manageProjectService.patchFormValue(this.projectForm, this.selectedProject, userEmails);
   }
 
   onShowing() {
     if (!this.isNewProject) {
-      this.projectsFacade.loadUsersForProject(this.projectData.id);
+      this.projectsFacade.loadUsersForProject(this.selectedProject.id);
       this.setEditValues();
     }
   }

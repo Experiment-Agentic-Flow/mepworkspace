@@ -26,11 +26,5 @@
 </div>
 
 <div id="manageProjectContainer">
-  <mep-manage-project
-    (close)="onCloseManageProjectPopup()"
-    [isPopUpVisible]="isManageProjectPopUpVisible"
-    [isNewProject]="isNewProject"
-    [projectData]="selectedProject"
-    [currentUserId]="currentUserId"
-  ></mep-manage-project>
+  <ng-content select="[manageProjectComponent]"></ng-content>
 </div>
