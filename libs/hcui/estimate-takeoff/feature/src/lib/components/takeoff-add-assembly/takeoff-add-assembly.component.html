@@ -49,12 +49,12 @@
         </div>
 
         <mep-length-count-assembly
+          [assemblyType]="assemblyType$ | async"
           [isImperialMeasurement]="isImperialMeasurement"
           [countValue]="estimateLineItem?.assemblyCount"
           [lengthValue]="estimateLineItem?.assemblyLength"
           (countEdited)="onCountEdited($event)"
-          (lengthEdited)="onLengthEdited($event)"
-          [assemblyType]="assemblyType$ | async"
+          (lengthEdited)="onLengthEdited($event)"          
         ></mep-length-count-assembly>
 
         <mep-wbs-extended-selection #wbsExtendedSelection [form]="addAssemblyForm"> </mep-wbs-extended-selection>

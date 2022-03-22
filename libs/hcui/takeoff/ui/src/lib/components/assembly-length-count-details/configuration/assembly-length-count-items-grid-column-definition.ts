@@ -62,9 +62,9 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('takeoffUi.assemblyDetails.howMany'),
-    dataField: 'quantity',
+    dataField: 'assemblyItemHowMany',
     customCellTemplate: {
-      templateName: 'assemblyquantitycelltemplate',
+      templateName: 'assemblyquantitycelltemplate', //rename?
       component: AssemblyQuantityCellTemplateComponent,
     },
     width: '15%',
@@ -99,7 +99,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
   });
 
-  total = createColumnOptions({
+  totalQuantity = createColumnOptions({
     alignment: 'right',
     allowEditing: false,
     allowResizing: false,
@@ -107,7 +107,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('takeoffUi.assemblyDetails.quantity'),
     cellTemplate: 'precisionOneCell',
-    dataField: 'total',
+    dataField: 'quantity',
     width: '12%',
   });
 
