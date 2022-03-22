@@ -3,13 +3,11 @@
  */
 
 import {
-  AdditionalFilter,
   ContentDataService,
-  dnUnit,
   FilterProperties,
-  FilterValueType,
+  dnUnit,
   inchUnit,
-  mmUnit,
+  mmUnit
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
@@ -50,6 +48,8 @@ describe('ValveMapper', () => {
       spyOn(mapper as any, 'createManufacturersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createSubcategoryFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createPressureStageFilter').and.callFake(() => {});
       spyOn(manager.dataService, 'getAllComponents');
 
       mapper.createCategoryFilters();
@@ -57,6 +57,8 @@ describe('ValveMapper', () => {
       expect((mapper as any).createManufacturersFilter).toHaveBeenCalledTimes(args.createManufacturersFilterCallTimes);
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createDiametersFilter).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createSubcategoryFilter).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createPressureStageFilter).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -102,6 +104,64 @@ describe('ValveMapper', () => {
   ].forEach((args) => {
     it('getDiameterDisplayName', () => {
       const name = (mapper as any).getDiameterDisplayName(args.itemName);
+
+      expect(name).toEqual(args.expectedDisplayName);
+    });
+  });
+
+  it('createSubcategoryFilter', () => {
+    const testFilterProperties: FilterProperties = {
+      productType: '',
+      componentGroup: '',
+      discipline: '',
+      manufacturers: [],
+      additionalFilters: [],
+    };
+    const testFilterData = new FilterData();
+    (manager as any).filterData = testFilterData;
+    (manager as any).filterProperties = testFilterProperties;
+    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
+    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
+
+    (mapper as any).createSubcategoryFilter();
+
+    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
+    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
+    expect(testFilterProperties.additionalFilters.length).toEqual(1);
+    expect(testFilterData.dataSource.length).toEqual(1);
+  });
+
+  it('createPressureStageFilter', () => {
+    const testFilterProperties: FilterProperties = {
+      productType: '',
+      componentGroup: '',
+      discipline: '',
+      manufacturers: [],
+      additionalFilters: [],
+    };
+    const testFilterData = new FilterData();
+    (manager as any).filterData = testFilterData;
+    (manager as any).filterProperties = testFilterProperties;
+    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
+    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
+
+    (mapper as any).createPressureStageFilter();
+
+    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
+    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
+    expect(testFilterProperties.additionalFilters.length).toEqual(1);
+    expect(testFilterData.dataSource.length).toEqual(1);
+  });
+
+  [
+    { itemName: '6', expectedDisplayName: 'PN 6' },
+    { itemName: '9', expectedDisplayName: 'PN 9' },
+    { itemName: '10', expectedDisplayName: 'PN 10' },
+  ].forEach((args) => {
+    it('getPressureStageDisplayName', () => {
+      const name = (mapper as any).getPressureStageDisplayName(args.itemName);
 
       expect(name).toEqual(args.expectedDisplayName);
     });

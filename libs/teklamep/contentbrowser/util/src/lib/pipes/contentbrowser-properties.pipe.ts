@@ -30,6 +30,11 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     return util.displayMilimetersDiameters(diameterDescription);
   }
 
+  private setDisplayPressureStage(pressureStage: string) {
+
+    return util.displayPNPressureStage(pressureStage);
+  }
+
   transform(value: any, path: string): any {
     if (path.includes(PropertyConstants.controlType)) {
       const controlType = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.controlTypePath);
@@ -79,14 +84,14 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
         : this.unknown;
     }
 
-    if (path.includes(PropertyConstants.pressureStage)) {
-      const pressureStage = this.contentDataService.getProperty(
-        value,
-        ComponentPropertyPathConstants.pressureStagePath
-      );
-      return pressureStage !== this.noPropValue ? `PN ${pressureStage}` : this.unknown;
-    }
-
+     if (path.includes(PropertyConstants.pressureStage)) {
+       const pressureStage = this.contentDataService.getProperty(
+         value,
+         ComponentPropertyPathConstants.pressureStagePath
+       );
+       return pressureStage !== this.noPropValue ? this.setDisplayPressureStage(pressureStage) : this.unknown;
+     }
+    
     if (path.includes(PropertyConstants.diameter2Description)) {
       const diameterDescription = this.contentDataService.getProperty(
         value,
