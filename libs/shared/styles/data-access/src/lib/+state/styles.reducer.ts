@@ -11,6 +11,8 @@ export interface StylesState {
   isStyleSaving: boolean,
   selectedStyleId: string,
   activeStyleId: string;
+  layerIdForNewStyle: string;
+  layerNameForNewStyle: string;
 }
 
 export const initialState: StylesState = {
@@ -20,7 +22,9 @@ export const initialState: StylesState = {
   popupVisible: false,
   isStyleSaving: false,
   selectedStyleId: null,
-  activeStyleId: 'default'
+  activeStyleId: 'default',
+  layerIdForNewStyle: null,
+  layerNameForNewStyle: null
 };
 
 export interface StylesPartialState {
@@ -63,7 +67,18 @@ const stylesReducer = createReducer(
   on(stylesActions.toggleCreateStyleDialog, (state, action) => {
     return {
       ...state,
-      popupVisible: action.payload
+      popupVisible: action.payload,
+      layerIdForNewStyle: null,
+      layerNameForNewStyle: null
+    }
+  }),
+
+  on(stylesActions.toggleCreateStyleForLayerDialog, (state, action) => {
+    return {
+      ...state,
+      popupVisible: action.toggleDialog,
+      layerIdForNewStyle: action.layerId,
+      layerNameForNewStyle: action.layerName
     }
   }),
 
@@ -84,6 +99,24 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createStyleError, (state) => {
+    return {
+      ...state,
+      isStyleSaving: false
+    };
+  }),
+
+  on(stylesActions.createStyleForNewLayerSuccess, (state, action) => {
+    return {
+      ...state,
+      styles: [ ...state.styles, action.style],
+      popupVisible: false,
+      isStyleSaving: false,
+      layerIdForNewStyle: null,
+      layerNameForNewStyle: null
+    };
+  }),
+
+  on(stylesActions.createStyleForNewLayerError, (state) => {
     return {
       ...state,
       isStyleSaving: false

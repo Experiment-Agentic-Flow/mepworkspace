@@ -49,6 +49,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -169,6 +170,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
+  isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
+  isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
+
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   isDrawingCompareListDialogVisible = false;
   drawingCompareList: Drawing[];
@@ -213,7 +217,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private stylesFacade: StylesFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -1598,5 +1603,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.onSelectedDrawingChanged(drawing);
         }
       });
+  }
+  
+  onCreateStyleCanceled() {
+    this.stylesFacade.toggleCreateStyleDialog(false);
   }
 }

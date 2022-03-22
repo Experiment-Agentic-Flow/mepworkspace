@@ -51,6 +51,7 @@ import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -63,6 +64,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
+  let stylesFacade: StylesFacade;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -316,6 +318,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     estimatesFacade = MockService(EstimatesFacade);
     estimatesFacade.selectedSubJob$ = of();
 
+    stylesFacade = MockService(StylesFacade);
+    stylesFacade.toggleCreateStyleDialog = () => {};
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -360,7 +365,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade }
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: StylesFacade, useFactory: () => stylesFacade },
       ]
     }).compileComponents();
 
@@ -4517,6 +4523,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.isLinkTakeoffToastShown).toBeFalsy();
       expect(component.linkTakeoffToastContent).toEqual(undefined);
+    });
+  });
+
+  describe('create style modal', () => {
+    it('should hide the modal on onCreateStyleCanceled', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'toggleCreateStyleDialog');
+      fixture.detectChanges();
+      component.onCreateStyleCanceled();
+      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
     });
   });
 });
