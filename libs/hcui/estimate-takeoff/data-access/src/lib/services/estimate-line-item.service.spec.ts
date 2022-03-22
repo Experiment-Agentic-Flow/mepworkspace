@@ -551,27 +551,8 @@ describe('EstimateLineItemService', () => {
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API request to calculate price/labor information with the specified assembly line item details', () => {
-      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const estimateLineItem: EstimateLineItem = <any>{
-        children: [
-          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
-          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
-        ],
-      };
-      subject.calculateLengthCountAssemblyPriceLabor(estimateLineItem).subscribe();
-
-      const request = httpTestingController.expectOne(
-        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
-      );
-      expect(request.request.method).toEqual('POST');
-    });
-
-    it('should return the calculated price/labor information for the specified assembly line item', () => {
+      const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
+      const calculateTotalSpy = spyOn(assemblyCalculationService, 'calculateTotal');
       const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
       config.estimateLineItemURI = 'http://estimatelineitem.service';
 
@@ -594,6 +575,9 @@ describe('EstimateLineItemService', () => {
       request.flush(expectedResult);
 
       expect(resultResponse).toBeDefined();
+
+      expect(request.request.method).toEqual('POST');
+      expect(calculateTotalSpy).toHaveBeenCalledTimes(estimateLineItem.children.length);
     });
   });
 

@@ -177,7 +177,6 @@ export const estimateTakeoffRoutes = (menuType) => [
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
-    AssemblyLengthCountDetailsComponent,
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {

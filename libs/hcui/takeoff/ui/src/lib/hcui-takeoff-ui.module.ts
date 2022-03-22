@@ -5,7 +5,7 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -14,7 +14,6 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffAuditTrailAttachmentsComponent } from './components/takeoff-audit-trail-attachments/takeoff-audit-trail-attachments.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembly-details/templates/assembly-item-frequency-template.component';
 
 @NgModule({
@@ -32,16 +31,6 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
     HcuiWbsFeatureModule,
     SharedUserInterfaceMepSliderPanelModule
   ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader
-      },
-      multi: true
-    }
-  ],
   declarations: [
     AssemblyDetailsComponent,
     TakeoffAuditTrailAttachmentsComponent,
@@ -55,7 +44,4 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
     AssemblyItemFrequencyCellTemplateComponent,
   ],
 })
-export class HcuiTakeoffUiModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }}
+export class HcuiTakeoffUiModule {}

@@ -52,7 +52,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     if (this.userId) {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
-    this.assemblyDetailsHeading = this.translocoService.translate('takeoffUi.assemblyDetails.header');
+    this.assemblyDetailsHeading = this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.header');
 
     if (this.deselectRow) {
       this.deselectRow
@@ -118,7 +118,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   private setupGridOptions() {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = this.translocoService.translate('takeoffUi.assemblyDetails.noItems');
+    this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.noItems');
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
@@ -143,9 +143,9 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
             map((rows) =>
               rows?.length > 0
                 ? (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
-                  ? this.translocoService.translate('takeoffUi.assemblyDetails.deleteAssemblyItem')
-                  : this.translocoService.translate('takeoffUi.assemblyDetails.listCannotBeEmpty')
-                : this.translocoService.translate('takeoffUi.assemblyDetails.selectRowToDelete')
+                  ? this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.deleteAssemblyItem')
+                  : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.listCannotBeEmpty')
+                : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.selectRowToDelete')
             )
           ),
         disableItem$: this.selectedRows
@@ -162,7 +162,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
       },
       {
         ...defaultAddToolbarItem,
-        tooltipText: this.translocoService.translate('takeoffUi.assemblyDetails.addAssemblyItem'),
+        tooltipText: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.addAssemblyItem'),
         itemClicked: (action: MEPToolbarItem) => {
           this.addItemClicked.emit();
         },

@@ -1,5 +1,17 @@
 {
   "assemblyDetails": {
+    "header": "Détails de l'assemblage",
+    "noItems": "Aucun article d'assemblage trouvé",
+    "deleteAssemblyItem": "Supprimer un article d'assemblage",
+    "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+    "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "addAssemblyItem": "Ajouter un article d'assemblage",
+    "description": "Description de l'assemblage",
+    "size": "Dimension",
+    "base": "Base",
+    "howMany": "Combien",
+    "howOften": "Fréquence",
+    "quantity": "Quantité",
     "count": "Nombre",
     "length": "Longueur"
   }
