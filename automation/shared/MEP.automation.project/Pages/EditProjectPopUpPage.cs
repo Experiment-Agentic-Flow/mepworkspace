@@ -4,6 +4,7 @@ using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 
 namespace MEP.automation.project.Pages
 {
@@ -12,6 +13,7 @@ namespace MEP.automation.project.Pages
     private IWebElement _name => WebDriver.FindElement(By.Id("projectName"));
     private IWebElement _saveButton => WebDriver.FindElement(By.Id("btnCreateProject"));
     private IWebElement _cancelButton => WebDriver.FindElement(By.Id("btnCancelProject"));
+    private IWebElement _editProjectPopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
     public EditProjectPopUpPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }

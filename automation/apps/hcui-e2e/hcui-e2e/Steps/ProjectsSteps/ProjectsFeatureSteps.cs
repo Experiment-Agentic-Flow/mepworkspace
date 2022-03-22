@@ -23,7 +23,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public string CancelCreateProjectName = "CancelCreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string EditProjectName1 = "EditProject1" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string EditProjectName2 = "EditProject2" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string EditProjectName2;
     public string CancelEditProjectName1 = "EditProject1" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelEditProjectName2 = "EditProject2" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string DeleteProjectName = "DeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
@@ -81,6 +81,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [When(@"Estimator click on the project and click on edit icon and update data in the fields and click on save button")]
     public void WhenEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
     {
+       EditProjectName2 = "New Name" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
       _projectHelper.CreateProject(EditProjectName1);
       _projectsPage.ClickProjectsLink();
       _projectHelper.EditProject(EditProjectName1, EditProjectName2);
@@ -119,7 +120,6 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Project is deleted and project details are not displayed in project overview page grid")]
     public void ThenProjectIsDeletedAndProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
-      Thread.Sleep(3000);
       int value = _projectsPage.IsProjectNotDisplayedInGrid(DeleteProjectName);
       value.ShouldBe(0);
     }
