@@ -5,7 +5,7 @@
 export class FiltersLabelsConstants {
   static Manufacturers = 'manufacturers';
   static ProductSeries = 'productSeries';
-  static Diameters = 'diameters';
+  static Diameters = 'diameter';
   static PressureStage = 'pressureStage';
   static DischargeHead = 'dischargeHead';
   static Subcategory = 'subcategory';
