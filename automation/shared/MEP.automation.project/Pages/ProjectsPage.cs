@@ -28,9 +28,23 @@ namespace MEP.automation.project.Pages
       ActionsHelper.Click(CreateProjectButton);
     }
 
-    public bool IsProjectDisplayedInGrid(string projectName)
+    /*public bool IsProjectDisplayedInGrid(string projectName)
     {
       return WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']")).Displayed;
+    }*/
+
+    public bool IsProjectDisplayedInGrid(string projectName)
+    {
+      bool isDisplayed;
+      try
+      {
+        isDisplayed = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']")).Displayed;
+      }
+      catch
+      {
+        isDisplayed = false;
+      }
+      return isDisplayed;
     }
 
     public int IsProjectNotDisplayedInGrid(string projectName)

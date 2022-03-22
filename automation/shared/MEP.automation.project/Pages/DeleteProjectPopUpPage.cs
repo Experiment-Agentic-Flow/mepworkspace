@@ -13,13 +13,18 @@ namespace MEP.automation.project.Pages
   {
     public IWebElement YesDeleteButtonInModelDialog => WebDriver.FindElement(By.Id("modalSubmit"));
     public IWebElement CancelButtonInModelDialog => WebDriver.FindElement(By.Id("modalCancel"));
+    public CreateProjectPopUpPage _createProjectPopUpPage;
+    public WebDriverManager _webDriverManager;
     public DeleteProjectPopUpPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
+      _webDriverManager = WebDriverManager;
     }
     public void ClickYesDeleteButtonInPrompt()
     {
+      _createProjectPopUpPage = new CreateProjectPopUpPage(_webDriverManager);
       WaitHelper.WaitUntilElementIsVisible(By.Id("modalSubmit"));
       ActionsHelper.Click(YesDeleteButtonInModelDialog);
+      WaitHelper.WaitUntilElementToBeClickable(_createProjectPopUpPage._createButton);
     }
     public void ClickCancelButtonInPrompt()
     {

@@ -30,7 +30,7 @@ namespace MEP.automation.project.Helper
       projectsPage.ClickCreateProjectButton();
       createProjectPopUpPage.EnterProjectName(ProjectName);
       createProjectPopUpPage.ClickCreateButton();
-      WaitHelper.WaitUntilUrlContains("estimates", 300);
+      WaitHelper.WaitUntilUrlContains("estimates", 600);
     }
     public void CancelCreateProject(string ProjectName)
     {
@@ -46,8 +46,10 @@ namespace MEP.automation.project.Helper
       EditProjectPopUpPage editProjectPopUpPage = new EditProjectPopUpPage(_webDriverManager);
       projectsPage.ClickOnProjectName(ProjectName);
       projectsPage.ClickEditIcon();
+      Thread.Sleep(1000);
       editProjectPopUpPage.EnterProjectName(newProjectName);
       editProjectPopUpPage.ClickSaveButton();
+      WaitHelper.WaitUntilElementIsInvisible(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"), 600);
     }
     public void CancelEditProject(string ProjectName,string newProjectName)
     {
