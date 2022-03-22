@@ -1,7 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
-import { CardModel, ProcurementProject, ProcurementProjectResponse } from '@hcworkspace/cxui/procurement-projects/model';
+import {
+  CardModel,
+  ProcurementProject,
+  ProcurementProjectResponse,
+} from '@hcworkspace/cxui/procurement-projects/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -13,21 +16,12 @@ import { takeUntil } from 'rxjs/operators';
 export class LandingPageComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
-  projectId = null;
   cardModel: CardModel;
   projectDetails: ProcurementProject;
 
-  constructor(private route: ActivatedRoute, private projectsFacade: CxuiProjectsFacade) {}
+  constructor(private projectsFacade: CxuiProjectsFacade) {}
 
   ngOnInit() {
-    this.route.paramMap.pipe(takeUntil(this.unsubscribe$)).subscribe((pMap) => {
-      this.projectId = pMap.get('projectId');
-    });
-
-    if (this.projectId) {
-      this.projectsFacade.selectProject(this.projectId);
-    }
-
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
       if (selectedProject) {
         this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);

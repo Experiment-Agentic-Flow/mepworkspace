@@ -41,16 +41,9 @@ describe('LandingPageComponent', () => {
         selectProject() {},
       });
 
-      const activatedRouteMock = <any>{
-        paramMap: of({
-          get() {},
-        }),
-      };
-
       TestBed.configureTestingModule({
         declarations: [LandingPageComponent, MockComponent(ProjectDetailsComponent), MockComponent(CardComponent)],
         providers: [
-          { provide: ActivatedRoute, useValue: activatedRouteMock },
           {
             provide: CxuiProjectsFacade,
             useFactory: () => projectsFacadeStub,
@@ -71,28 +64,7 @@ describe('LandingPageComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should get paramMap from route', () => {
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of({
-        get(param) {
-          return 'test';
-        },
-      });
-
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.projectId).toBe('test');
-    });
-
-    it('should set projectDetails for current project from route ', () => {
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of({
-        get(param) {
-          return 'test123';
-        },
-      });
+    it('should set projectDetails for current project from state', () => {
       const projectsFacadeSub = TestBed.inject(CxuiProjectsFacade);
 
       spyOn(projectsFacadeSub, 'selectProject');
@@ -105,18 +77,11 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.projectId).toBe('test123');
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).toHaveBeenCalledWith(currentProject);
     });
 
     it('should not call mapToProjectDetails when selected project is null', () => {
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of({
-        get(param) {
-          return 'test123';
-        },
-      });
       const projectsFacadeSub = TestBed.inject(CxuiProjectsFacade);
 
       spyOn(projectsFacadeSub, 'selectProject');
@@ -129,7 +94,6 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.projectId).toBe('test123');
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).not.toHaveBeenCalled();
     });
@@ -167,7 +131,7 @@ describe('LandingPageComponent', () => {
         ...currentProject,
         modifiedBy: undefined,
         address: undefined,
-        createdBy: undefined
+        createdBy: undefined,
       };
 
       const procurementProject: ProcurementProject = {
@@ -198,7 +162,7 @@ describe('LandingPageComponent', () => {
         modifiedBy: undefined,
         address: undefined,
         createdBy: undefined,
-        procurement: undefined
+        procurement: undefined,
       };
 
       const procurementProject: ProcurementProject = {
@@ -217,7 +181,7 @@ describe('LandingPageComponent', () => {
           projectManager: '',
           internalProjectId: '',
           accountProjectId: '',
-          suppliers: []
+          suppliers: [],
         },
       };
 
