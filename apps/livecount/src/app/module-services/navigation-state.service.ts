@@ -39,9 +39,16 @@ export class NavigationStateService implements StateService {
       })
     );
 
-    this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
-      filter(([menuType, isLoaded]) => menuType && isLoaded),
-      switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
+    this.menuOptions$ = combineLatest([
+      this.navigationFacade.menuType$,
+      this.navigationFacade.isMenuTypeLoaded$,
+      this.isAuthenticated$,
+    ]).pipe(
+      filter(([menuType, isLoaded, isAuthenticated]) => menuType && isLoaded && isAuthenticated),
+      switchMap(([menuType, isLoaded, isAuthenticated]) => {
+        console.log('isAuthenticated ' + isAuthenticated);
+        return this.menuConfigFactory.getMenuOptions(menuType);
+      })
     );
   }
 
