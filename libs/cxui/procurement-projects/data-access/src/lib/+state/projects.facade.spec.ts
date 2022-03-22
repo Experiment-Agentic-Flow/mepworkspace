@@ -1,10 +1,11 @@
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { TestBed } from '@angular/core/testing';
 import { BomModel } from '@hcworkspace/cxui/procurement-projects/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
-import * as ProjectsActions from './projects.actions';
+import * as CxuiProjectsActions from './projects.actions';
 import { CxuiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
@@ -59,7 +60,7 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(CxuiProjectsFacade);
       subject.loadProjectDistributors([]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjectDistributors([]));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CxuiProjectsActions.loadProjectDistributors([]));
     });
   });
 
@@ -71,7 +72,7 @@ describe('ProjectsFacade', () => {
 
       subject.loadBoms();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadBoms());
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CxuiProjectsActions.loadBoms());
     });
 
     it('should return list of boms', () => {
@@ -117,7 +118,18 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(CxuiProjectsFacade);
       subject.deleteProjectDistributor('relationshipId');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProjectDistributor('relationshipId'));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CxuiProjectsActions.deleteProjectDistributor('relationshipId'));
+    });
+  });
+
+  describe('getProject', () => {
+    it('should dispatch an action to getProject', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(CxuiProjectsFacade);
+      subject.getProject('projectId');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.getProject('projectId'));
     });
   });
 });

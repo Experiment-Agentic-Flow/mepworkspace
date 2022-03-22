@@ -1,8 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { CardModel, ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import {
+  CardModel,
+  ProcurementProject,
+  ProcurementProjectResponse,
+} from '@hcworkspace/cxui/procurement-projects/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -12,27 +14,18 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./landing-page.component.scss'],
 })
 export class LandingPageComponent implements OnInit, OnDestroy {
-
   private readonly unsubscribe$ = new Subject<void>();
 
-  projectId = null;
   cardModel: CardModel;
-  projectDetails: ProjectDetailsModel;
+  projectDetails: ProcurementProject;
+  isManageProjectPopUpVisible: boolean;
 
-  constructor(private route: ActivatedRoute, private projectsFacade: CxuiProjectsFacade) {}
+  constructor(private projectsFacade: CxuiProjectsFacade) {}
 
   ngOnInit() {
-    this.route.paramMap.pipe(takeUntil(this.unsubscribe$)).subscribe((pMap) => {
-      this.projectId = pMap.get('projectId');
-    });
-
-    if (this.projectId) {
-      this.projectsFacade.selectProject(this.projectId);
-    }
-
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
       if (selectedProject) {
-        this.mapToProjectDetails(selectedProject);
+        this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
       }
     });
 
@@ -44,16 +37,35 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     };
   }
 
-  mapToProjectDetails(currentProjectDetails: ProjectResponse) {
+  mapToProjectDetails(currentProjectDetails: ProcurementProjectResponse) {
     this.projectDetails = {
       id: currentProjectDetails.id,
       name: currentProjectDetails.name,
+      description: currentProjectDetails.description,
       startDate: currentProjectDetails.startDate,
+      endDate: currentProjectDetails.endDate,
+      licenseId: currentProjectDetails.license.id,
       completionDate: currentProjectDetails.endDate,
       createdOn: currentProjectDetails.createdOn,
       createdBy: `${currentProjectDetails.createdBy?.firstName} ${currentProjectDetails.createdBy?.lastName}`,
       address: currentProjectDetails.address?.text,
+      procurement: {
+        estimator: currentProjectDetails.procurement?.estimator ?? '',
+        projectManager: currentProjectDetails.procurement?.projectManager ?? '',
+        internalProjectId: currentProjectDetails.procurement?.internalProjectId ?? '',
+        accountProjectId: currentProjectDetails.procurement?.accountProjectId ?? '',
+        suppliers: currentProjectDetails.procurement?.suppliers ?? [],
+      },
     };
+  }
+
+  onCloseManageProjectPopup() {
+    this.isManageProjectPopUpVisible = false;
+    this.projectsFacade.clearSelectedProjectUsers();
+  }
+
+  onEditProjectClicked() {
+    this.isManageProjectPopUpVisible = true;
   }
 
   ngOnDestroy(): void {
