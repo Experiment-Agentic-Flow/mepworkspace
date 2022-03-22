@@ -56,7 +56,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
       this.deselectRow
         .pipe(
           takeUntil(this.unsubscribe$),
-          filter((shouldDeslectRow) => shouldDeslectRow)
+          filter((shouldDeselectRow) => shouldDeselectRow)
         )
         .subscribe(() => {
           this.mepGrid?.dxGrid?.instance.deselectAll();
@@ -109,7 +109,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
       this.columnDefinitions.base,
       this.columnDefinitions.howMany,
       this.columnDefinitions.howOften,
-      this.columnDefinitions.total,
+      this.columnDefinitions.totalQuantity,
     ];
   }
 
@@ -122,9 +122,9 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.allowColumnReordering = false;
 
     this.gridOptions.columns.find((column) => {
-      return column.dataField === this.columnDefinitions.total.dataField;
+      return column.dataField === this.columnDefinitions.totalQuantity.dataField;
     }).calculateCellValue = (data) => {
-      return this.calculateTotal(data);
+      return this.calculateComponentTotalQuantity(data);
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -173,11 +173,13 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   }
 
 
-  calculateTotal(data: EstimateLineItem) {
-    if (data.measureType.toLowerCase() === ItemMeasureType.Length) {
-      return (this.lengthQuantity || 0) * data.quantity / data.assemblyItemFrequency;
+  calculateComponentTotalQuantity(data: EstimateLineItem) {
+    if (data.measureType.toLowerCase() === ItemMeasureType.Length) {      
+      data.quantity = (this.lengthQuantity || 0) * data.assemblyItemHowMany / data.assemblyItemFrequency;
+      return data.quantity;
     }
-    return (this.countQuantity || 0) * data.quantity / data.assemblyItemFrequency;
+    data.quantity = (this.countQuantity || 0) * data.assemblyItemHowMany / data.assemblyItemFrequency;
+    return data.quantity;
   }
 
   onToolbarPreparing = (event) => {

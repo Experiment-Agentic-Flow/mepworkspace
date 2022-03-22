@@ -170,6 +170,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
+
   onAddAssemblyItemClicked() {
     this.isAssemblyItemSearchVisible = true;
   }
@@ -185,27 +186,32 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   onCommitButtonClicked() {
-    this.isFormSubmitted = true;
+    try {
+      this.isFormSubmitted = true;
 
-    if (this.addAssemblyForm.invalid || this.isCountControlInvalid() || this.isLengthControlInvalid()) {
-      return; //todo?
+      if (this.addAssemblyForm.invalid || this.isCountControlInvalid() || this.isLengthControlInvalid()) {
+        return; 
+      }
+
+      this.showBusy = true;
+      this.estimateLineItem.origin = Origin.Manual;
+      this.estimateLineItem.assemblyCount = this.countQuantity;
+      this.estimateLineItem.assemblyLength = this.lengthQuantity;
+
+      let wbsNodes: WbsNodeExtended[] = [];
+      if (this.addAssemblyForm.value.workBreakdowns != null) {
+        wbsNodes = Object.values(this.addAssemblyForm.value.workBreakdowns);
+      }
+      this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
+
+      this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
+
+      this.startAssemblyCommitSuccessStream(); //move nginit?
+      this.startAssemblyCommitFailureStream();
+    } catch (error) {
+      //show failed toast?
+      this.showBusy = false;
     }
-
-    this.showBusy = true;
-    this.estimateLineItem.origin = Origin.Manual;
-    this.estimateLineItem.assemblyCount = this.countQuantity;
-    this.estimateLineItem.assemblyLength = this.lengthQuantity;
-
-    let wbsNodes: WbsNodeExtended[] = [];
-    if (this.addAssemblyForm.value.workBreakdowns != null) {
-      wbsNodes = Object.values(this.addAssemblyForm.value.workBreakdowns);
-    }
-    this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
-
-    this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
-
-    this.startAssemblyCommitSuccessStream();
-    this.startAssemblyCommitFailureStream();
   }
 
   onCountEdited(count: number) {
