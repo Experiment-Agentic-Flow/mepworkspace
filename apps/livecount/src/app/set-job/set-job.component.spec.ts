@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap } from '@angular/router';
-import { EstimateDataService } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
@@ -18,6 +18,7 @@ describe('SetJobComponent', () => {
   let customerFacade: CustomerFacade;
   let estimateDataService: EstimateDataService;
   let licenseFacade: LicenseFacade;
+  let estimatesFacade: EstimatesFacade;
 
   beforeEach(async () => {
     activatedRoute = MockService(ActivatedRoute);
@@ -36,6 +37,9 @@ describe('SetJobComponent', () => {
     licenseFacade = MockService(LicenseFacade);
     licenseFacade.license$ = NEVER;
     spyOnAllFunctions(licenseFacade);
+
+    estimatesFacade = MockService(EstimatesFacade);
+    spyOnAllFunctions(estimatesFacade);
 
     await TestBed.configureTestingModule({
       imports: [],
@@ -56,6 +60,10 @@ describe('SetJobComponent', () => {
         {
           provide: LicenseFacade,
           useValue: licenseFacade,
+        },
+        {
+          provide: EstimatesFacade,
+          useValue: estimatesFacade,
         },
       ],
     }).compileComponents();
@@ -148,6 +156,23 @@ describe('SetJobComponent', () => {
           expect(licenseFacade.sameCustomerSelection).not.toHaveBeenCalled();
           expect(licenseFacade.newCustomerSelection).toHaveBeenCalled();
         });
+      });
+    });
+
+    describe('set actve job', () => {
+      it('should select next estimate if job was found', () => {
+        const estimate = { id: 'test-job-id', customerId: 'test-customer-id' } as EstimateWithCustomerId;
+        (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(of(estimate));
+
+        initComponent();
+        expect(estimatesFacade.selectNextEstimate).toHaveBeenCalledWith(estimate);
+      });
+
+      it('should not select next estimate if job was not found', () => {
+        (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(of(null));
+
+        initComponent();
+        expect(estimatesFacade.selectNextEstimate).not.toHaveBeenCalled();
       });
     });
   });
