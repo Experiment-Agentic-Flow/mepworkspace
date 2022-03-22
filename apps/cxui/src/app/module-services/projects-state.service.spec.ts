@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -18,12 +20,16 @@ describe('Service: ProjectsSharedStateService', () => {
       loadMyDistributors() {},
       myDistributors$: EMPTY,
     });
+    const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+      publishPricingItems: () => {},
+    });
 
     TestBed.configureTestingModule({
       providers: [
         ProjectsStateService,
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
+        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
       ],
     });
   });
@@ -87,5 +93,16 @@ describe('Service: ProjectsSharedStateService', () => {
       subject.myDistributors$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(null);
     });
+  });
+
+  it('should publish items for getting distributor pricing', () => {
+    const pricingItems = [<PricingItem>{ identifier: '1' }, <PricingItem>{ identifier: '2' }];
+    const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+    spyOn(distributorPricingFacade, 'publishPricingItems');
+
+    const subject = TestBed.inject(ProjectsStateService);
+    subject.publishItemsForDistributorPricing('mep', 'mob-id-1', pricingItems);
+
+    expect(distributorPricingFacade.publishPricingItems).toHaveBeenCalledWith('mep', 'mob-id-1', pricingItems);
   });
 });

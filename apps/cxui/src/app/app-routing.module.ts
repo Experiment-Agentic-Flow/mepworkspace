@@ -58,6 +58,17 @@ const routes: Routes = [
     },
   },
   {
+    path: 'pricing',
+    loadChildren: () =>
+      import('@hcworkspace/shared/content/distributor/pricing/feature').then(
+        (m) => m.SharedContentDistributorPricingFeatureModule
+      ),
+    data: {
+      menuType:  menuType.home,
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],

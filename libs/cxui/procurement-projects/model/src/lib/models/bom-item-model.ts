@@ -1,4 +1,7 @@
 export interface BomItemModel {
+  bomId: string;
+  itemId: string;
+  catalog: string;
   manufacturer: string;
   catalogNumber: string;
   itemDescription: string;
@@ -9,4 +12,5 @@ export interface BomItemModel {
   supplierPrice: number;
   lastUpdatedDate: Date;
   requiredQuantity: number;
+  sizeString: string;
 }
