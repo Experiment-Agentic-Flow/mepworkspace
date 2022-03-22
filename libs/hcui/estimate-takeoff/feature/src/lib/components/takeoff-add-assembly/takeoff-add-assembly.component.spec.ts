@@ -1,7 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -616,6 +616,23 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(component.lengthCountAssembly.resetForm).toHaveBeenCalled();
     });
+  });
+
+  it('onAssemblyTypeChanged should change the assembly type', () => {
+    const selectedLineItem: EstimateLineItem = <any>{ assemblyType: AssemblyType.Count };
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onAssemblyTypeChanged(AssemblyType.LengthAndCount);
+
+    const resultData = [];
+    component.assemblyType$.subscribe(d => resultData.push(d));
+
+    expect(resultData[0]).toEqual(AssemblyType.LengthAndCount);
   });
 
   it('onCountEdited should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {

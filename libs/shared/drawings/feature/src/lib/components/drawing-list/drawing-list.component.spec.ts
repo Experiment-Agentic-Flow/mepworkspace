@@ -15,7 +15,7 @@ import { DrawingListModel } from '../../models/drawing-list.model';
 describe('DrawingListComponent', () => {
 
     @Component({
-        // tslint:disable-next-line:component-selector
+        // eslint-disable-next-line @angular-eslint/component-selector
         selector: 'dx-load-indicator',
         template: ''
     })
@@ -24,7 +24,7 @@ describe('DrawingListComponent', () => {
     }
 
     @Component({
-        // tslint:disable-next-line:component-selector
+        // eslint-disable-next-line @angular-eslint/component-selector
         selector: 'dxo-item-dragging',
         template: ''
     })
@@ -33,7 +33,7 @@ describe('DrawingListComponent', () => {
     }
 
     @Directive({
-        // tslint:disable-next-line:directive-selector
+        // eslint-disable-next-line @angular-eslint/directive-selector
         selector: '[dxTemplate]',
     })
     class DxTemplateStubDirective {
@@ -41,7 +41,7 @@ describe('DrawingListComponent', () => {
     }
 
     @Directive({
-        // tslint:disable-next-line:directive-selector
+        // eslint-disable-next-line @angular-eslint/directive-selector
         selector: 'mep-drawings-list-item',
     })
     class DrawingListItemStubDirective {
