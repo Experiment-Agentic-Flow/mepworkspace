@@ -36,12 +36,8 @@ export class HeatExchangerMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productLengthPath),
       numericalSortingFunction,
       undefined,
-      this.getLengthDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getLengthDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createHeightFilter() {
@@ -56,12 +52,8 @@ export class HeatExchangerMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
       numericalSortingFunction,
       undefined,
-      this.getHeightDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getHeightDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createWidthFilter() {
@@ -76,12 +68,8 @@ export class HeatExchangerMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productWidthPath),
       numericalSortingFunction,
       undefined,
-      this.getWidthDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getWidthDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createPowerSlider() {
@@ -101,7 +89,7 @@ export class HeatExchangerMapper extends DefaultMapper {
       DetailProperties.lengthXWidthXHeight,
       DetailProperties.articleNumber,
       DetailProperties.numberOfPlates,
-      DetailProperties.power
+      DetailProperties.power,
     ];
     return listMap;
   }
@@ -123,7 +111,7 @@ export class HeatExchangerMapper extends DefaultMapper {
       DetailProperties.pressureStage,
       DetailProperties.mdpAt20C,
       DetailProperties.maximumSupplyTemperature,
-      DetailProperties.maximumOperatingPressure
+      DetailProperties.maximumOperatingPressure,
     ];
     return detailsMap;
   }

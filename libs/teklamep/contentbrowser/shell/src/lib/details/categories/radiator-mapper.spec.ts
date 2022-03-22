@@ -124,18 +124,6 @@ describe('RadiatorMapper', () => {
     expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  [
-    { itemName: '240', expectedDisplayName: '240 mm' },
-    { itemName: '600', expectedDisplayName: '600 mm' },
-    { itemName: '1080', expectedDisplayName: '1080 mm' },
-  ].forEach((args) => {
-    it('getLengthDisplayName', () => {
-      const name = (mapper as any).getLengthDisplayName(args.itemName);
-
-      expect(name).toEqual(args.expectedDisplayName);
-    });
-  });
-
   it('createHeightFilter', () => {
     const testFilterProperties: FilterProperties = {
       productType: '',
@@ -157,18 +145,6 @@ describe('RadiatorMapper', () => {
     expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
     expect(testFilterProperties.additionalFilters.length).toEqual(1);
     expect(testFilterData.dataSource.length).toEqual(1);
-  });
-
-  [
-    { itemName: '300', expectedDisplayName: '300 mm' },
-    { itemName: '600', expectedDisplayName: '600 mm' },
-    { itemName: '1000', expectedDisplayName: '1000 mm' },
-  ].forEach((args) => {
-    it('getHeightDisplayName', () => {
-      const name = (mapper as any).getHeightDisplayName(args.itemName);
-
-      expect(name).toEqual(args.expectedDisplayName);
-    });
   });
 
   it('createHeatingPowerAt20C7565Slider', () => {

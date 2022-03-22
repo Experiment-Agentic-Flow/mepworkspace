@@ -4,13 +4,8 @@
 
 import {
   numericalSortingFunction,
-  displayDnDiameters,
-  displayInchesDiameters,
-  displayMilimetersDiameters,
-  inchesDataBaseExtension,
-  dnUnit,
-  inchUnit,
-  mmUnit
+  getDiameterDisplayName,
+  getDiameterGroupName
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -27,12 +22,12 @@ export class ManifoldMapper extends DefaultMapper {
 
   createCategoryFilters(): void {
     super.createCategoryFilters();
-    this.createNrOfOutletsFilter();
+    this.createNumberOfOutletsFilter();
     this.createMainDiameterFilter();
     this.createOutletDiameterFilter();
   }
 
-  private createNrOfOutletsFilter() {
+  private createNumberOfOutletsFilter() {
     this.filterManager.createDropdownFilter(
       FilterType.SearchDropdown,
       FiltersLabelsConstants.NrOfOutlets,
@@ -57,19 +52,9 @@ export class ManifoldMapper extends DefaultMapper {
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.mainDiameterPath),
       numericalSortingFunction,
-      this.getMainDiameterGroupName,
-      this.getMainDiameterDisplayName
+      getDiameterGroupName,
+      getDiameterDisplayName
     );
-  }
-  private getMainDiameterGroupName(itemName: string) {
-    return itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
-  }
-  private getMainDiameterDisplayName(itemName: string) {
-    return itemName.includes(dnUnit)
-      ? displayDnDiameters(itemName)
-      : itemName.includes(inchesDataBaseExtension)
-      ? displayInchesDiameters(itemName)
-      : displayMilimetersDiameters(itemName);
   }
 
   private createOutletDiameterFilter() {
@@ -83,20 +68,9 @@ export class ManifoldMapper extends DefaultMapper {
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.outletDiameterPath),
       numericalSortingFunction,
-      this.getOutletDiameterGroupName,
-      this.getOutletDiameterDisplayName
+      getDiameterGroupName,
+      getDiameterDisplayName
     );
-  }
-  private getOutletDiameterGroupName(itemName: string) {
-    return itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
-  }
-
-  private getOutletDiameterDisplayName(itemName: string) {
-    return itemName.includes(dnUnit)
-      ? displayDnDiameters(itemName)
-      : itemName.includes(inchesDataBaseExtension)
-      ? displayInchesDiameters(itemName)
-      : displayMilimetersDiameters(itemName);
   }
 
   getListMap(): DetailProperty[] {
@@ -106,7 +80,7 @@ export class ManifoldMapper extends DefaultMapper {
       DetailProperties.lengthXHeight,
       DetailProperties.numberOfOutlets,
       DetailProperties.mainDiameter,
-      DetailProperties.outletDiameter
+      DetailProperties.outletDiameter,
     ];
     return listMap;
   }
@@ -124,7 +98,7 @@ export class ManifoldMapper extends DefaultMapper {
       DetailProperties.mainDiameter,
       DetailProperties.outletDiameter,
       DetailProperties.numberOfOutlets,
-      DetailProperties.maximumOperatingPressure
+      DetailProperties.maximumOperatingPressure,
     ];
     return detailsMap;
   }

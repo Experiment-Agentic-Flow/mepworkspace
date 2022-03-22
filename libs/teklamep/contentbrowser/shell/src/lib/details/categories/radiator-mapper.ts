@@ -69,12 +69,8 @@ export class RadiatorMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productLengthPath),
       numericalSortingFunction,
       undefined,
-      this.getLengthDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getLengthDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createHeightFilter() {
@@ -89,12 +85,8 @@ export class RadiatorMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
       numericalSortingFunction,
       undefined,
-      this.getHeightDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getHeightDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createHeatingPowerAt20C7565Slider() {

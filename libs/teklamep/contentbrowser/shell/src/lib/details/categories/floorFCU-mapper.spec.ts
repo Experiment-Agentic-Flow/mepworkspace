@@ -78,18 +78,6 @@ describe('FloorFCUMapperMapper', () => {
     expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  [
-    { itemName: '840', expectedDisplayName: '840 mm' },
-    { itemName: '1000', expectedDisplayName: '1000 mm' },
-    { itemName: '1800', expectedDisplayName: '1800 mm' },
-  ].forEach((args) => {
-    it('getLengthDisplayName', () => {
-      const name = (mapper as any).getLengthDisplayName(args.itemName);
-
-      expect(name).toEqual(args.expectedDisplayName);
-    });
-  });
-
   it('createHeightFilter', () => {
     const testFilterProperties: FilterProperties = {
       productType: '',
@@ -113,17 +101,6 @@ describe('FloorFCUMapperMapper', () => {
     expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  [
-    { itemName: '252', expectedDisplayName: '252 mm' },
-    { itemName: '607', expectedDisplayName: '607 mm' },
-  ].forEach((args) => {
-    it('getHeightDisplayName', () => {
-      const name = (mapper as any).getHeightDisplayName(args.itemName);
-
-      expect(name).toEqual(args.expectedDisplayName);
-    });
-  });
-
   it('createWidthFilter', () => {
     const testFilterProperties: FilterProperties = {
       productType: '',
@@ -145,17 +122,6 @@ describe('FloorFCUMapperMapper', () => {
     expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
     expect(testFilterProperties.additionalFilters.length).toEqual(1);
     expect(testFilterData.dataSource.length).toEqual(1);
-  });
-
-  [
-    { itemName: '252', expectedDisplayName: '252 mm' },
-    { itemName: '607', expectedDisplayName: '607 mm' },
-  ].forEach((args) => {
-    it('getWidthDisplayName', () => {
-      const name = (mapper as any).getWidthDisplayName(args.itemName);
-
-      expect(name).toEqual(args.expectedDisplayName);
-    });
   });
 
   it('createCoolingPowerAt20C712Slider', () => {

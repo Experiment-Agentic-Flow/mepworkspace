@@ -76,18 +76,6 @@ describe('HeatExchangerMapper', () => {
     expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  [
-    { itemName: '74', expectedDisplayName: '74 mm' },
-    { itemName: '330', expectedDisplayName: '330 mm' },
-    { itemName: '610', expectedDisplayName: '610 mm' },
-  ].forEach((args) => {
-    it('getLengthDisplayName', () => {
-      const name = (mapper as any).getLengthDisplayName(args.itemName);
-
-      expect(name).toEqual(args.expectedDisplayName);
-    });
-  });
-
   it('createHeightFilter', () => {
     const testFilterProperties: FilterProperties = {
       productType: '',
@@ -111,18 +99,6 @@ describe('HeatExchangerMapper', () => {
     expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  [
-    { itemName: '704', expectedDisplayName: '704 mm' },
-    { itemName: '990', expectedDisplayName: '990 mm' },
-    { itemName: '2882', expectedDisplayName: '2882 mm' },
-  ].forEach((args) => {
-    it('getHeightDisplayName', () => {
-      const name = (mapper as any).getHeightDisplayName(args.itemName);
-
-      expect(name).toEqual(args.expectedDisplayName);
-    });
-  });
-
   it('createWidthFilter', () => {
     const testFilterProperties: FilterProperties = {
       productType: '',
@@ -144,18 +120,6 @@ describe('HeatExchangerMapper', () => {
     expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
     expect(testFilterProperties.additionalFilters.length).toEqual(1);
     expect(testFilterData.dataSource.length).toEqual(1);
-  });
-
-  [
-    { itemName: '258', expectedDisplayName: '258 mm' },
-    { itemName: '400', expectedDisplayName: '400 mm' },
-    { itemName: '505', expectedDisplayName: '505 mm' },
-  ].forEach((args) => {
-    it('getWidthDisplayName', () => {
-      const name = (mapper as any).getWidthDisplayName(args.itemName);
-
-      expect(name).toEqual(args.expectedDisplayName);
-    });
   });
 
   it('createPowerSlider', () => {

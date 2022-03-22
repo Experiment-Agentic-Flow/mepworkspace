@@ -4,13 +4,9 @@
 
 import {
   numericalSortingFunction,
-  displayDnDiameters,
-  displayInchesDiameters,
   displayMilimetersDiameters,
-  inchesDataBaseExtension,
-  dnUnit,
-  inchUnit,
-  mmUnit
+  getDiameterGroupName,
+  getDiameterDisplayName
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -43,21 +39,9 @@ export class ExpansionTankMapper extends DefaultMapper {
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
       numericalSortingFunction,
-      this.getDiameterGroupName,
-      this.getDiameterDisplayName
+      getDiameterGroupName,
+      getDiameterDisplayName
     );
-  }
-
-  private getDiameterGroupName(itemName: string) {
-    return itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
-  }
-
-  private getDiameterDisplayName(itemName: string) {
-    return itemName.includes(dnUnit)
-      ? displayDnDiameters(itemName)
-      : itemName.includes(inchesDataBaseExtension)
-      ? displayInchesDiameters(itemName)
-      : displayMilimetersDiameters(itemName);
   }
 
   private createHeightFilter() {
@@ -72,12 +56,8 @@ export class ExpansionTankMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
       numericalSortingFunction,
       undefined,
-      this.getHeightDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getHeightDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createVolumeSlider() {
