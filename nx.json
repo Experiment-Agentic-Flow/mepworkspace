@@ -35,12 +35,15 @@
       "styleext": "scss"
     },
     "@nrwl/angular:application": {
+      "linter": "none",
       "unitTestRunner": "karma",
       "e2eTestRunner": "protractor"
     },
     "@nrwl/angular:library": {
+      "linter": "none",
       "unitTestRunner": "karma"
-    }
+    },
+    "@nrwl/angular:component": {}
   },
   "targetDependencies": {
     "build": [

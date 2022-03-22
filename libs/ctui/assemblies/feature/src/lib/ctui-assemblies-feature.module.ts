@@ -10,6 +10,7 @@ import { FolderTreeComponent } from './components/folder-tree/folder-tree.compon
 import { AssembliesContainerComponent } from './containers/assemblies-container/assemblies-container.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { CtuiAssembliesModelModule } from '@hcworkspace/ctui/assemblies/model';
 
 @NgModule({
   imports: [
@@ -20,6 +21,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     TranslocoLocaleModule.init(),
     SharedUserInterfaceMepGridModule,
     SharedUiModule,
+    CtuiAssembliesModelModule
   ],
   declarations: [FolderTreeComponent, AssembliesComponent, AssembliesContainerComponent],
   providers: [

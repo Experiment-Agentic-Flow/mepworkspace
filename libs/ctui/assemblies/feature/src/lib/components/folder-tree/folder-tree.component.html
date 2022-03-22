@@ -5,7 +5,10 @@
   keyExpr="ID"
   parentIdExpr="ParentID"
   [showColumnHeaders]="false"
+  (onSelectionChanged)="onSelectionChanged($event)"
+
 >
+  <dxo-selection mode="single"></dxo-selection>
   <dxi-column dataField="ID" [visible]="false"></dxi-column>
   <dxi-column dataField="ParentID" [visible]="false"></dxi-column>
   <dxi-column dataField="AssemblyFolderName"></dxi-column>
