@@ -59,9 +59,16 @@
           "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/contentbrowser/src/styles"]
+          "includePaths": [
+            "apps/contentbrowser/src/styles"
+          ]
         },
-        "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"],
+        "allowedCommonJsDependencies": [
+          "devextreme",
+          "devextreme-angular",
+          "jquery",
+          "flat"
+        ],
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,
@@ -233,7 +240,9 @@
           ]
         }
       },
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -269,10 +278,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/contentbrowser/tsconfig.app.json", "apps/contentbrowser/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "apps/contentbrowser/**/*.ts",
+          "apps/contentbrowser/**/*.html"
+        ]
       }
     },
     "test": {
@@ -285,9 +296,14 @@
         "styles": [],
         "scripts": [],
         "assets": [],
-        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
       },
-      "outputs": ["testreports/contentbrowser"]
+      "outputs": [
+        "testreports/contentbrowser"
+      ]
     }
   },
   "tags": []

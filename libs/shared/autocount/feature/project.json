@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/autocount/feature/tsconfig.lib.json",
-          "libs/shared/autocount/feature/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/autocount/feature/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/autocount/feature/**/*.ts",
+          "libs/shared/autocount/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/shared/autocount/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/autocount/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-autocount-feature"]
+      "outputs": [
+        "testreports/shared-autocount-feature"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:feature"]
+  "tags": [
+    "scope:shared",
+    "type:feature"
+  ]
 }

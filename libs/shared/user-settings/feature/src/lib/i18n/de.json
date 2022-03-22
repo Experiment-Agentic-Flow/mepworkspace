@@ -1,6 +1,7 @@
 {
   "settings": "Einstellungen",
   "scales": "Massstäbe",
+  "goBack": "Zurückgehen",
   "performance": "Leistung",
   "canvasSettings": {
     "userSettings": "Benutzereinstellungen",
