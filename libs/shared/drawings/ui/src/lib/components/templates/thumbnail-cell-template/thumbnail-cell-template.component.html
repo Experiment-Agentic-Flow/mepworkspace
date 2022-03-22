@@ -7,10 +7,20 @@
     <img
       *ngIf="!cell.data.isConverting"
       class="thumbnail-path"
-      [src]="cell.data.imagePath && cell.data.pngPath ? cell.data.thumbnailPath : physicalDrawingImage"
+      [src]="cell.data.imagePath || cell.data.pngPath ? cell.data.thumbnailPath : physicalDrawingImage"
       [ngStyle]="getTransformationStyle(cell.data)"
       [ngClass]="[cell.data.rotation % 180 == 0 ? 'img-fluid' : 'h-100', cell.data.transformMatrix ? 'transform-matrix-applied' : '' ]"
       />
+
+      <!-- <img
+      *ngIf="!cell.data.isConverting && (cell.data.imagePath || cell.data.pngPath)"
+      class="thumbnail-path"
+      [src]="cell.data.thumbnailPath"
+      [ngStyle]="getTransformationStyle(cell.data)"
+      [ngClass]="[cell.data.rotation % 180 == 0 ? 'img-fluid' : 'h-100', cell.data.transformMatrix ? 'transform-matrix-applied' : '' ]"
+      /> -->
+
+      <!-- <svg-icon class="physical-drawing-svg-icon" [src]="physicalDrawingImage"></svg-icon> -->
     <span class="physical-drawing-text" *ngIf="!(cell.data.imagePath || cell.data.pngPath) && !cell.data.isConverting">{{'drawings.physicalDrawing' | transloco}}</span>
     <i *ngIf="!cell.data.isConverting" class="ticons ticons-launch thumbnail-expand"></i>
   </div>

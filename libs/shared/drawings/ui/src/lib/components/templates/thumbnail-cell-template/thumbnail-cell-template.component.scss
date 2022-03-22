@@ -5,6 +5,8 @@
     max-width: 100%;
     height: 73px;
     margin: -15px 0;
+    --fill: #{$col_trimble_gray};
+    --stroke: #{$col_trimble_gray};
 }
 
 .thumbnail-body {
