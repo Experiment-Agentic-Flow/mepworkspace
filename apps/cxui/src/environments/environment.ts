@@ -15,7 +15,7 @@ export const environment: IEnvironment = {
   consumerKey: '39ae41e4-03ef-45b0-bf58-367f9f69db1d',
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects/project
-  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags', //'http://localhost:29798/featureflags';
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
