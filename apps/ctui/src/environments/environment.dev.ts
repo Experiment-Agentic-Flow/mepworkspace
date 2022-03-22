@@ -9,6 +9,7 @@ export const environment: IEnvironment = {
   aptrinsicKey: '',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  customAssemblyURI: 'https://dev-services.trimbleplatform.ninja/customassembly',
   clientIdQ: '&client_id=',
   consumerKey: 'e7e64ec7-9d98-4532-939f-2c55bb494135',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
