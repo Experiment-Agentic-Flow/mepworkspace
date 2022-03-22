@@ -6,6 +6,7 @@ export const environment: IEnvironment = {
   applicationHome: 'welcome',
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
+  customAssemblyURI: 'https://services.trimbleplatform.com/customassembly',
   aptrinsicKey: '',
   authenticationURI: '',
   authorizationURI: '',
