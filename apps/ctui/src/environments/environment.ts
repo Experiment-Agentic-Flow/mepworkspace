@@ -12,7 +12,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'afe7527a-f0ca-423a-811e-6ea70e998386',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3', //'http://localhost:29798/featureflags';
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   loggerURI: '',
   productId: '8221bb8d-bcff-4da3-8953-9db62ae19859',
