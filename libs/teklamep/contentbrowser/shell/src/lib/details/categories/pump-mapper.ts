@@ -4,14 +4,9 @@
 
 import {
   numericalSortingFunction,
-  displayDnDiameters,
-  displayInchesDiameters,
-  displayMilimetersDiameters,
   displayPNPressureStage,
-  inchesDataBaseExtension,
-  dnUnit,
-  inchUnit,
-  mmUnit,
+  getDiameterGroupName,
+  getDiameterDisplayName
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import {
   ComponentPropertyPathConstants,
@@ -48,21 +43,9 @@ export class PumpMapper extends DefaultMapper {
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
       numericalSortingFunction,
-      this.getDiameterGroupName,
-      this.getDiameterDisplayName
+      getDiameterGroupName,
+      getDiameterDisplayName
     );
-  }
-
-  private getDiameterGroupName(itemName: string) {
-    return itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
-  }
-
-  private getDiameterDisplayName(itemName: string) {
-    return itemName.includes(dnUnit)
-      ? displayDnDiameters(itemName)
-      : itemName.includes(inchesDataBaseExtension)
-      ? displayInchesDiameters(itemName)
-      : displayMilimetersDiameters(itemName);
   }
 
   private createPressureStageFilter() {
@@ -77,12 +60,8 @@ export class PumpMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.pressureStagePath),
       numericalSortingFunction,
       undefined,
-      this.getPressureStageDisplayName
+      displayPNPressureStage
     );
-  }
-
-  private getPressureStageDisplayName(itemName: string) {
-    return displayPNPressureStage(itemName);
   }
 
   private createDischargeHeadSlider() {

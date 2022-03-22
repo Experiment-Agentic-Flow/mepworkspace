@@ -5,14 +5,9 @@
 import {
   numericalSortingFunction,
   sortAlphabeticallyWithNumbersFunction,
-  displayDnDiameters,
-  displayInchesDiameters,
-  displayMilimetersDiameters,
   displayPNPressureStage,
-  inchesDataBaseExtension,
-  dnUnit,
-  inchUnit,
-  mmUnit
+  getDiameterDisplayName,
+  getDiameterGroupName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
@@ -45,21 +40,9 @@ export class ValveMapper extends DefaultMapper {
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
       numericalSortingFunction,
-      this.getDiameterGroupName,
-      this.getDiameterDisplayName
+      getDiameterGroupName,
+      getDiameterDisplayName
     );
-  }
-
-  private getDiameterGroupName(itemName: string) {
-    return itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
-  }
-
-  private getDiameterDisplayName(itemName: string) {
-    return itemName.includes(dnUnit)
-      ? displayDnDiameters(itemName)
-      : itemName.includes(inchesDataBaseExtension)
-      ? displayInchesDiameters(itemName)
-      : displayMilimetersDiameters(itemName);
   }
 
   private createSubcategoryFilter() {
@@ -88,12 +71,8 @@ export class ValveMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.pressureStagePath),
       numericalSortingFunction,
       undefined,
-      this.getPressureStageDisplayName
+      displayPNPressureStage
     );
-    }
-
-  private getPressureStageDisplayName(itemName: string) {
-    return displayPNPressureStage(itemName);
   }
 
   getListMap(): DetailProperty[] {

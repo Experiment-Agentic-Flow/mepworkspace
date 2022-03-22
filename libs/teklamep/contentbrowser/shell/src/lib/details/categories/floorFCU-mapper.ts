@@ -37,12 +37,8 @@ export class FloorFCUMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productLengthPath),
       numericalSortingFunction,
       undefined,
-      this.getLengthDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getLengthDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createHeightFilter() {
@@ -57,12 +53,8 @@ export class FloorFCUMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
       numericalSortingFunction,
       undefined,
-      this.getHeightDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getHeightDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createWidthFilter() {
@@ -77,12 +69,8 @@ export class FloorFCUMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productWidthPath),
       numericalSortingFunction,
       undefined,
-      this.getWidthDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getWidthDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createCoolingPowerAt20C712Slider() {
@@ -94,6 +82,7 @@ export class FloorFCUMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.coolingPowerPath)
     );
   }
+  
   private createHeatingPowerAt20C7560MediumSlider() {
     this.filterManager.createSliderFilter(
       FiltersLabelsConstants.HeatingPowerAt20C7560,
@@ -111,7 +100,7 @@ export class FloorFCUMapper extends DefaultMapper {
       DetailProperties.lengthXWidthXHeight,
       DetailProperties.articleNumber,
       DetailProperties.coolingPowerAt20C712,
-      DetailProperties.heatingPowerAt20C7560
+      DetailProperties.heatingPowerAt20C7560,
     ];
     return listMap;
   }

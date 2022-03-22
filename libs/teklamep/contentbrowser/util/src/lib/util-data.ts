@@ -25,3 +25,13 @@ export const displayMilimetersDiameters = (value: string) => `${value}${mmExtens
 export const displayDifferentialPressureUnit = (value: string) => `${value}${barUnitExtension}`;
 
 export const displayPNPressureStage = (value: string) => `${pnExtension}${value}`;
+
+export const getDiameterGroupName = (itemName: string) =>
+  itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
+
+export const getDiameterDisplayName = (itemName: string) =>
+  itemName.includes(dnUnit)
+    ? displayDnDiameters(itemName)
+    : itemName.includes(inchesDataBaseExtension)
+    ? displayInchesDiameters(itemName)
+    : displayMilimetersDiameters(itemName);

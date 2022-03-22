@@ -37,12 +37,8 @@ export class AirCurtainMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productLengthPath),
       numericalSortingFunction,
       undefined,
-      this.getLengthDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getLengthDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createHeightFilter() {
@@ -57,12 +53,8 @@ export class AirCurtainMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
       numericalSortingFunction,
       undefined,
-      this.getHeightDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getHeightDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createWidthFilter() {
@@ -77,12 +69,8 @@ export class AirCurtainMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productWidthPath),
       numericalSortingFunction,
       undefined,
-      this.getWidthDisplayName
+      displayMilimetersDiameters
     );
-  }
-
-  private getWidthDisplayName(itemName: string) {
-    return displayMilimetersDiameters(itemName);
   }
 
   private createHeatingCapacitySlider() {
