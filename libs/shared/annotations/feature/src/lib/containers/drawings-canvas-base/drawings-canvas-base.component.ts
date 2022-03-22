@@ -49,6 +49,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
+import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -173,6 +174,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isDrawingCompareListDialogVisible = false;
   drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
+  showScaleChangeNotificationToast = false;
+  @ViewChild(CompareDrawingsListComponent) compareDrawingsListComponent: CompareDrawingsListComponent;
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
@@ -1539,14 +1542,35 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
-    this.revisedDrawingForCompare = undefined;
   }
 
   compareDrawings() {
-    this.isDrawingCompareListDialogVisible = false;
+    if (this.activeDrawing && this.revisedDrawingForCompare) { 
+      this.isDrawingCompareListDialogVisible = false;
+      if (this.activeDrawing.scaleId !== this.revisedDrawingForCompare.scaleId) {
+        this.showScaleChangeNotificationToast = true;
+        return;
+      }
 
-    // Emit to switch to drawing compare canvas view with drawings to compare
-    if (this.activeDrawing && this.revisedDrawingForCompare) {
+      this.startDrawingCompare();
+    } 
+  }
+
+  onScaleChangeNotificationOk(): void {
+    this.showScaleChangeNotificationToast = false;
+    this.startDrawingCompare();
+    this.revisedDrawingForCompare = undefined;
+  }
+
+  onScaleChangeNotificationCancelled(): void {
+    this.isDrawingCompareListDialogVisible = true;
+    this.showScaleChangeNotificationToast = false;
+    this.revisedDrawingForCompare = undefined;
+    this.compareDrawingsListComponent.clearRowSelection();
+  }
+
+  startDrawingCompare(): void {
+    if (this.activeDrawing && this.revisedDrawingForCompare) { 
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare

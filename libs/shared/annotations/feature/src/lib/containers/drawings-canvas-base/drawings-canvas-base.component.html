@@ -294,3 +294,9 @@
   [isShown]="isLinkTakeoffToastShown"
   [content]="linkTakeoffToastContent">
 </mep-link-takeoff-toast>
+
+<mep-scale-change-notification-toast
+  [isShown]="showScaleChangeNotificationToast"
+  (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"
+  (scaleChangeNotificationCancelled)="onScaleChangeNotificationCancelled()"
+></mep-scale-change-notification-toast>
