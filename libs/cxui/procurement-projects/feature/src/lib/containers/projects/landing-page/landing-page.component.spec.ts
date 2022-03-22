@@ -190,4 +190,32 @@ describe('LandingPageComponent', () => {
       expect(component.projectDetails).toEqual(procurementProject);
     });
   });
+
+  describe('onCloseManageProjectPopup', () => {
+    it('should set the hide the edit dialog and clear the project users', () => {
+      const projectsFacadeSub = TestBed.inject(CxuiProjectsFacade);
+      const clearSelectedProjectUsersSpy = spyOn(projectsFacadeSub, 'clearSelectedProjectUsers');
+
+      const fixture = TestBed.createComponent(LandingPageComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onCloseManageProjectPopup();
+
+      expect(component.isManageProjectPopUpVisible).toEqual(false);
+      expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditProjectClicked', () => {
+    it('should show the edit dialog', () => {
+      const fixture = TestBed.createComponent(LandingPageComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onEditProjectClicked();
+
+      expect(component.isManageProjectPopUpVisible).toEqual(true);
+    });
+  });
 });

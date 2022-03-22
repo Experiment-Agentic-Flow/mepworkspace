@@ -115,6 +115,7 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: 'project2' }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectSuccess);
+      expect(newState.selectedProject).toEqual(<any>{ name: 'project2' });
     });
 
     it('editProjectError - should set the ProjectStatus to EditProjectFailed', () => {
