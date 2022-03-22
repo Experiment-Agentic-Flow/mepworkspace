@@ -1,61 +1,62 @@
-import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
-import { TermsStateService } from './module-services/terms-state.service';
-import { termsConfig } from './module-configs/terms.config';
-import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { featureFlagsConfig } from './module-configs/feature-flags.config';
-import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { loggerConfig } from './module-configs/logger.config';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { AppComponent } from './app.component';
-import { RouterModule } from '@angular/router';
-import { FlexLayoutModule } from '@angular/flex-layout';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { TranslocoModule } from '@ngneat/transloco';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { NgModule } from '@angular/core';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { BrowserModule } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
+import { AssembliesConfig, CtuiAssembliesFeatureModule } from '@hcworkspace/ctui/assemblies/feature';
 import { LoggerModule } from '@hcworkspace/logger';
-import { TranslocoRootModule } from './transloco-root.module';
-import { AppRoutingModule } from './app-routing.module';
-import { StoreModule } from '@ngrx/store';
-import * as env from '../environments/environment';
-import { EffectsModule } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
-  SharedFeatureFlagsDataAccessModule,
+  SharedFeatureFlagsDataAccessModule
 } from '@hcworkspace/shared/feature-flags/data-access';
+import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
-  SharedNavigationFeatureModule,
+  SharedNavigationFeatureModule
 } from '@hcworkspace/shared/navigation/feature';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import { navigationConfig } from './module-configs/navigation.config';
-import { NavigationStateService } from './module-services/navigation-state.service';
-import { gainsightConfig } from './module-configs/gainsight.config';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { HttpInterceptService } from './services/httpintercept.service';
-import { metaReducers, reducers } from './+state/app.reducer';
-import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
-import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
-
 import {
   SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface,
+  StateService as TermsStateServiceInterface
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { DataPersistence } from '@nrwl/angular';
+import * as env from '../environments/environment';
+import { metaReducers, reducers } from './+state/app.reducer';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
-import { CtuiAssembliesFeatureModule } from '@hcworkspace/ctui/assemblies/feature';
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { assembliesConfig } from './module-configs/assemblies.config';
+import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import { gainsightConfig } from './module-configs/gainsight.config';
+import { loggerConfig } from './module-configs/logger.config';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { navigationConfig } from './module-configs/navigation.config';
+import { termsConfig } from './module-configs/terms.config';
+import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
+import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
+import { NavigationStateService } from './module-services/navigation-state.service';
+import { TermsStateService } from './module-services/terms-state.service';
+import { HttpInterceptService } from './services/httpintercept.service';
+import { TranslocoRootModule } from './transloco-root.module';
+
 
 @NgModule({
   declarations: [AppComponent, ApierrorComponent],
@@ -112,7 +113,11 @@ import { CtuiAssembliesFeatureModule } from '@hcworkspace/ctui/assemblies/featur
       useValue: gainsightConfig,
     },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    {
+      provide: AssembliesConfig,
+      useValue: assembliesConfig,
+    },
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }
