@@ -1,7 +1,23 @@
 <div id="projectDetailsContainer" *ngIf="projectDetails" fxFlexFill>
   <div id="projectDetailsPanel" fxFlexFill *transloco="let t; read: 'procurementProjects'">
     <div class="projectAtributes">
-      <h2 class="title">{{ projectDetails.name }}</h2>
+      <div fxLayout="row" fxFlexFill fxLayoutAlign="none">
+        <div fxFlex="90">
+          <h2 class="title">{{ projectDetails.name }}</h2>
+        </div>
+        <div fxFlex>
+          <div class="editProjectDetailsButtonContainer">
+            <button
+            id="editProjectDetailsButton"
+            type="button"
+            class="t-input-icon t-input-icon-new ticons ticons-edit action-icon"
+            (click)="onEditClicked()"
+          ></button>
+          </div>
+
+        </div>
+      </div>
+
       <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
         <div fxFlex="42">
           <label class="label-text">{{ t('projectDetails.startDate') }}</label>
@@ -32,6 +48,38 @@
         </div>
         <div fxFlex>
           <label>{{ projectDetails.createdBy }}</label>
+        </div>
+      </div>
+      <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+        <div fxFlex="42">
+          <label class="label-text">{{ t('internalProjectId') }}</label>
+        </div>
+        <div fxFlex>
+          <label>{{ projectDetails.procurement?.internalProjectId }}</label>
+        </div>
+      </div>
+      <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+        <div fxFlex="42">
+          <label class="label-text">{{ t('accountProjectId') }}</label>
+        </div>
+        <div fxFlex>
+          <label>{{ projectDetails.procurement?.accountProjectId }}</label>
+        </div>
+      </div>
+      <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+        <div fxFlex="42">
+          <label class="label-text">{{ t('estimator') }}</label>
+        </div>
+        <div fxFlex>
+          <label>{{ projectDetails.procurement?.estimator }}</label>
+        </div>
+      </div>
+      <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+        <div fxFlex="42">
+          <label class="label-text">{{ t('projectManager') }}</label>
+        </div>
+        <div fxFlex>
+          <label>{{ projectDetails.procurement?.projectManager }}</label>
         </div>
       </div>
     </div>

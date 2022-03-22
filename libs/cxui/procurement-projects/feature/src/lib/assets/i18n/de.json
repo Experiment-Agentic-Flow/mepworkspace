@@ -45,5 +45,9 @@
     }
   },
   "projects": "Projekte",
-  "bomList": "Stückliste"
+  "bomList": "Stückliste",
+  "estimator": "Kalkulator",
+  "projectManager": "Projektleiter",
+  "internalProjectId": "Interne Projekt-ID",
+  "accountProjectId": "Buchhaltung Projekt-ID"
 }
