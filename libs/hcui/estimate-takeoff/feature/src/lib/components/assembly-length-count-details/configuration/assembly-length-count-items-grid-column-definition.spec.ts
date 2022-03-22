@@ -192,10 +192,10 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
       ];
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = (text) => {
-        if (text === 'takeoffUi.assemblyDetails.count') {
+        if (text === 'estimateTakeoffFeature.assemblyDetails.count') {
           return <any>'Count';
         }
-        if (text === 'takeoffUi.assemblyDetails.length') {
+        if (text === 'estimateTakeoffFeature.assemblyDetails.length') {
           return <any>'Length';
         }
       };

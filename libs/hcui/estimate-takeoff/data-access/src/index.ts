@@ -13,3 +13,5 @@ export * from './lib/services/assembly-calculation.service';
 
 export * from './lib/models/filter-options';
 export * from './lib/models/request-options';
+
+export * from './lib/application-services/state.service';

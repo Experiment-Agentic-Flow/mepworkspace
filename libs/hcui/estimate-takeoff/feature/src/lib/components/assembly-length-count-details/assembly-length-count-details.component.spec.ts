@@ -11,6 +11,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;
@@ -24,6 +25,12 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     howOften: { dataField: 'howOften' },
     total: { dataField: 'total' },
   };
+
+  const assemblyCalculationServiceStub = MockService(AssemblyCalculationService, {
+    calculateTotal() {
+      return undefined;
+    },
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -40,6 +47,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: AssemblyCalculationService, useValue: assemblyCalculationServiceStub },
       ],
     }).compileComponents();
   });
@@ -98,7 +106,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   it('should configure gridOptions', () => {
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate').and.callFake((key) => {
-      if (key === 'takeoffUi.assemblyDetails.noItems') {
+      if (key === 'estimateTakeoffFeature.assemblyDetails.noItems') {
         return <any>'No assembly items found.';
       }
 
@@ -158,6 +166,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   });
 
   it('should recalculate the assembly item total based on the measureType', () => {
+    const assemblyCalculationService:AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
+    spyOn(assemblyCalculationService, 'calculateTotal').and.returnValues(25, 20);
     fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
     component = fixture.componentInstance;
     component.lengthQuantity = 5;
@@ -187,6 +197,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   });
 
   it('should calculate the assembly item total as 0 when there is no quantity defined', () => {
+    const assemblyCalculationService:AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
+    spyOn(assemblyCalculationService, 'calculateTotal').and.returnValues(0, 0);
     fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
     component = fixture.componentInstance;
     component.lengthQuantity = undefined;
@@ -328,7 +340,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
-      expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.deleteAssemblyItem');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.assemblyDetails.deleteAssemblyItem');
     });
 
     it('should provide a translated tooltip of selectRowToDelete while list has more than one item and no row is selected', () => {
@@ -344,7 +356,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
-      expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.selectRowToDelete');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.assemblyDetails.selectRowToDelete');
     });
 
     it('should provide a translated tooltip of listCannotBeEmpty while list has only one item and any row is selected', () => {
@@ -360,7 +372,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
-      expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.listCannotBeEmpty');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.assemblyDetails.listCannotBeEmpty');
     });
 
     it('should call deleteAssembly() on the delete assembly button click', () => {
@@ -440,7 +452,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       translocoService.translate = jasmine.createSpy('translate').and.callThrough();
       translocoService.translate = jasmine
         .createSpy('translate')
-        .and.callFake((key) => (key === 'takeoffUi.assemblyDetails.addAssemblyItem' ? 'translated' : ''));
+        .and.callFake((key) => (key === 'estimateTakeoffFeature.assemblyDetails.addAssemblyItem' ? 'translated' : ''));
 
       fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       component = fixture.componentInstance;

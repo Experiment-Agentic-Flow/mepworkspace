@@ -18,7 +18,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'itemDescription',
-    caption: this.translocoService.translate('takeoffUi.assemblyDetails.description'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.description'),
     width: '34%',
   });
 
@@ -29,7 +29,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'sizeString',
-    caption: this.translocoService.translate('takeoffUi.assemblyDetails.size'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.size'),
     width: '12%',
   });
 
@@ -39,7 +39,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('takeoffUi.assemblyDetails.base'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.base'),
     dataField: 'measureType',
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     width: '12%',
@@ -60,7 +60,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('takeoffUi.assemblyDetails.howMany'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.howMany'),
     dataField: 'quantity',
     customCellTemplate: {
       templateName: 'assemblyquantitycelltemplate',
@@ -82,7 +82,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('takeoffUi.assemblyDetails.howOften'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.howOften'),
     dataField: 'assemblyItemFrequency',
     customCellTemplate: {
       templateName: 'assemblyitemfrequencycelltemplate',
@@ -104,7 +104,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('takeoffUi.assemblyDetails.quantity'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.quantity'),
     cellTemplate: 'precisionOneCell',
     dataField: 'total',
     width: '12%',
@@ -118,19 +118,19 @@ export class AssemblyLengthCountItemsGridDefinition {
 
   baseCalculateDisplayValue(lineItem) {
     return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
-          ? this.translocoService.translate('takeoffUi.assemblyDetails.count')
-          : this.translocoService.translate('takeoffUi.assemblyDetails.length');
+          ? this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.count')
+          : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.length');
   }
 
   getBaseValues = () => {
     return [
       {
         baseKey: ItemMeasureType.Count,
-        baseTranslation: this.translocoService.translate('takeoffUi.assemblyDetails.count'),
+        baseTranslation: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.count'),
       },
       {
         baseKey: ItemMeasureType.Length,
-        baseTranslation: this.translocoService.translate('takeoffUi.assemblyDetails.length'),
+        baseTranslation: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.length'),
       },
     ];
   };
