@@ -11,7 +11,7 @@ import { mepAuthenticateQuery } from './mep-authenticate.selectors';
 })
 export class MepAuthenticateFacade {
   isAuthenticated$ = this.store.select(mepAuthenticateQuery.getAuthenticated);
-  canLogout$ = this.store.select(mepAuthenticateQuery.getCanLogout);
+  hasIdToken$ = this.store.select(mepAuthenticateQuery.hasIdToken);
   userName$ = this.store.select(mepAuthenticateQuery.getUserName);
   userEmail$ = this.store.select(mepAuthenticateQuery.getUserEmail);
   userId$ = this.store.select(mepAuthenticateQuery.getUserId);
