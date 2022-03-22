@@ -1,11 +1,13 @@
+import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
+import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+
 import { ProjectsComponent } from './containers/projects/projects.component';
 
 @NgModule({
-  imports: [SharedProjectsFeatureModule, SharedUiModule, HcuiEstimatesFeatureModule],
+  imports: [CommonModule, SharedProjectsFeatureModule, SharedUiModule, HcuiEstimatesFeatureModule],
   declarations: [ProjectsComponent],
 })
 export class HcuiProjectsFeatureModule {}

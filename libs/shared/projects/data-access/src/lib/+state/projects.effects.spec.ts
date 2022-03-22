@@ -615,4 +615,31 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(ProjectsActions.loadUsersForProjectFailure({errorMessage: 'error'}));
     });
   });
+
+  describe('loadProject$', () => {
+    it('should get the project and dispatch a getProjectSucess action', () => {
+      const mockProject1 = { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] } };
+      const service = TestBed.inject(ProjectsService);
+      service.getProject = jasmine.createSpy('getProject').and.returnValue(of(mockProject1));
+
+      let result;
+      effects.getProject$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.getProject('proj1'));
+
+      expect(service.getProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.getProjectSuccess({project: <any>mockProject1}));
+    });
+
+    it('should dispatch loadProjectsError action when error is thrown', () => {
+      const service = TestBed.inject(ProjectsService);
+      service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError('error'));
+
+      let result;
+      effects.getProject$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.getProject('proj1'));
+
+      expect(service.getProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.getProjectFailure({ errorMessage: 'error' }));
+    });
+  });
 });

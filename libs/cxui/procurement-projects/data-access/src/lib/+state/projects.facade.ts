@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
 import * as CxuiProjectsActions from './projects.actions';
-import * as ProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 
@@ -17,12 +16,18 @@ export class CxuiProjectsFacade extends ProjectsFacade {
   boms$ = this.store.select(projectsQuery.getBoms);
 
   loadProjectDistributors(distributors: MyDistributor[]) {
-    this.store.dispatch(ProjectsActions.loadProjectDistributors(distributors));
+    this.store.dispatch(CxuiProjectsActions.loadProjectDistributors(distributors));
   }
+
   deleteProjectDistributor(relationshipId: string) {
-    this.store.dispatch(ProjectsActions.deleteProjectDistributor(relationshipId));
+    this.store.dispatch(CxuiProjectsActions.deleteProjectDistributor(relationshipId));
   }
+
   loadBoms() {
     this.store.dispatch(CxuiProjectsActions.loadBoms());
+  }
+
+  getProject(projectId: string) {
+    this.store.dispatch(ProjectsActions.getProject(projectId));
   }
 }
