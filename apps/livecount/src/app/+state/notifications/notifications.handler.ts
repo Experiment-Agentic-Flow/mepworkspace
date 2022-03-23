@@ -11,6 +11,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { ObjectEventsProcessor } from 'libs/shared/canvas-framework/util/src/lib/events/object-events.processor';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
@@ -28,6 +29,7 @@ export class NotificationsHandler {
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
+    private objectEventsProcessor: ObjectEventsProcessor,
     private router: Router,
     private stylesFacade: StylesFacade,
     private toolsProvider: ToolsProvider
@@ -93,6 +95,10 @@ export class NotificationsHandler {
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
         const takeoffId: string[] = message.actionParams.takeoffId;
+
+        this.objectEventsProcessor.onSelectionCleared();
+        this.canvasManager.clearSelection();
+        
         this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
         break;
       }

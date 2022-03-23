@@ -11,6 +11,7 @@ import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access'
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ObjectEventsProcessor } from 'libs/shared/canvas-framework/util/src/lib/events/object-events.processor';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
@@ -25,6 +26,7 @@ describe('NotificationsHandler', () => {
   let estimatesFacade: EstimatesFacade;
   let layersFacade: LayersFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
+  let objectEventsProcessor: ObjectEventsProcessor;
   let notificationsHandler: NotificationsHandler;
   let router: Router;
   let stylesFacade: StylesFacade;
@@ -54,6 +56,9 @@ describe('NotificationsHandler', () => {
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade);
     spyOnAllFunctions(mepAuthenticateFacade);
+
+    objectEventsProcessor = MockService(ObjectEventsProcessor);
+    spyOnAllFunctions(objectEventsProcessor);
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.styles$ = NEVER;
@@ -92,6 +97,10 @@ describe('NotificationsHandler', () => {
         {
           provide: MepAuthenticateFacade,
           useValue: mepAuthenticateFacade,
+        },
+        {
+          provide: ObjectEventsProcessor,
+          useValue: objectEventsProcessor,
         },
         {
           provide: StylesFacade,
@@ -633,6 +642,8 @@ describe('NotificationsHandler', () => {
           },
         });
 
+        expect(objectEventsProcessor.onSelectionCleared).toHaveBeenCalled();
+        expect(canvasManager.clearSelection).toHaveBeenCalled();
         expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['test-takeoffId1', 'test-takeoffId2'], true);
       });
     });
