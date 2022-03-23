@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { CoreModule } from '@angular/flex-layout';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
@@ -44,7 +45,7 @@ export class PricingStatusService {
             this.pricingStatusesSubject.next(<PricingStatuses>key);
           });
         });
-        this.pricingService.notifyDistributorPricingStatus(correlationId);
+        this.pricingService.notifyDistributorPricingStatus(correlationId).subscribe();
       })
       .catch(() => {
         this.pricingStatusesSubject.next(undefined);

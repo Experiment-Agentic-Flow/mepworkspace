@@ -114,7 +114,8 @@ describe('PricingStatusService', () => {
 
       it(`should request the latest status after a connection has been established`, fakeAsync(() => {
         const pricingService = TestBed.inject(DistributorPricingService);
-        pricingService.notifyDistributorPricingStatus = jasmine.createSpy('notifyDistributorPricingStatus');
+        const request = new Subject();
+        pricingService.notifyDistributorPricingStatus = jasmine.createSpy('notifyDistributorPricingStatus').and.returnValue(request.asObservable());
 
         TestBed.inject(PricingStatusService);
 
@@ -122,6 +123,7 @@ describe('PricingStatusService', () => {
         tick();
         
         expect(pricingService.notifyDistributorPricingStatus).toHaveBeenCalledTimes(1);
+        expect(request.observers.length).toEqual(1);
       }));
     });
   });
