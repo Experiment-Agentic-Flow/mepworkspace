@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { Assemblie } from '@hcworkspace/ctui/assemblies/model';
-import { AssembliesService, AssemblyFolder } from '../../services/assemblies.service';
+import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
 
 @Component({
   selector: 'mep-folder-tree',
@@ -8,11 +8,25 @@ import { AssembliesService, AssemblyFolder } from '../../services/assemblies.ser
   styleUrls: ['./folder-tree.component.scss'],
 })
 export class FolderTreeComponent implements OnInit {
-  assembliesFoldersDataSource: AssemblyFolder[];
-  @Output() selectedFolder = new EventEmitter<Assemblie>();
+
+  @Output() selectedFolder = new EventEmitter<AssemblyFolder>();
+  assembliesFoldersDataSource: any = {};
 
   constructor(service: AssembliesService) {
-    this.assembliesFoldersDataSource = service.getAssembliesFolders();
+    this.assembliesFoldersDataSource = {
+      key: "Id",
+      load(loadOptions) {
+        if (loadOptions.parentIds) {
+          return service.getAssembliesForFolder(loadOptions.parentIds[0]);
+        }
+      },
+      byKey: function (key) {
+        return service.getAssembliesForFolder(key);
+      },
+      onLoadError: (error) => {
+        console.log(error.message);
+      }
+    };
   }
 
   ngOnInit() {}

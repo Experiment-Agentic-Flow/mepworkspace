@@ -8,6 +8,7 @@
     "contentbrowser": "apps/contentbrowser",
     "contentbrowser-e2e": "apps/contentbrowser-e2e",
     "ctui": "apps/ctui",
+    "ctui-assemblies-data-access": "libs/ctui/assemblies/data-access",
     "ctui-assemblies-feature": "libs/ctui/assemblies/feature",
     "ctui-assemblies-model": "libs/ctui/assemblies/model",
     "ctui-e2e": "apps/ctui-e2e",

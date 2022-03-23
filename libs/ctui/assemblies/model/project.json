@@ -7,14 +7,10 @@
     "lint": {
       "executor": "@angular-devkit/build-angular:tslint",
       "options": {
-        "tsConfig": [
-          "libs/ctui/asemblies/model/tsconfig.lib.json",
-          "libs/ctui/asemblies/model/tsconfig.spec.json"
-        ],
+        "tsConfig": ["libs/ctui/asemblies/model/tsconfig.lib.json", "libs/ctui/asemblies/model/tsconfig.spec.json"],
         "exclude": ["**/node_modules/**", "!libs/ctui/asemblies/model/**/*"]
       }
     },
-
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
@@ -24,7 +20,7 @@
       },
       "outputs": ["testreports/ctui-assemblies-model"]
     }
-    },
+  },
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"

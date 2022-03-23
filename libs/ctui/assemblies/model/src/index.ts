@@ -1,2 +1,3 @@
 export * from './lib/ctui-assemblies-model.module';
-export * from './lib/models/assemblie';
+export * from './lib/models/assembly';
+export * from './lib/models/assembly-folder';

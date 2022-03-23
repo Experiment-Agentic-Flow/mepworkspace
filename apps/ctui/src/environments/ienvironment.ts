@@ -9,6 +9,7 @@ export interface IEnvironment {
   readonly type: string;
   tpassUrl: string;
   redirectUrl: string;
+  customAssemblyURI: string;
   clientIdQ: string;
   consumerKey: string;
   productId: string;
@@ -36,6 +37,7 @@ export class IEnvironmentTest implements IEnvironment {
   applicationId = null;
   tpassUrl = null;
   redirectUrl = null;
+  customAssemblyURI = null;
   clientIdQ = null;
   consumerKey = null;
   productId = null;
