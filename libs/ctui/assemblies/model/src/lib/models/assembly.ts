@@ -1,5 +1,5 @@
-export interface Assemblie {
-  description: string;
+export interface Assembly {
+  assemblyDescription : string;
   createdDate: Date;
   createdBy: string;
   modifiedDate: Date;

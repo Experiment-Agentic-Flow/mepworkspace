@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/ctui/assemblies/data-access",
+  "sourceRoot": "libs/ctui/assemblies/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ctui/assemblies/data-access/tsconfig.lib.json",
+          "libs/ctui/assemblies/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ctui/assemblies/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ctui/assemblies/data-access/src/test.ts",
+        "tsConfig": "libs/ctui/assemblies/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ctui/assemblies/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/ctui-assemblies-data-access"]
+    }
+  },
+
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:ctui", "type:data-access"]
+}
