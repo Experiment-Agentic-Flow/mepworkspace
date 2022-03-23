@@ -127,7 +127,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   deleteStyle() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.confirmationDialog.deleteConfirmation('stylesFeature.style.deleteStyleDescription');
     deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
       if (deleteConfirmed) {
         this.stylesFacade.deleteStyle();
@@ -135,7 +135,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       }
     });
   }
-  
+
   ngOnDestroy() {
     this.alive = false;
   }
