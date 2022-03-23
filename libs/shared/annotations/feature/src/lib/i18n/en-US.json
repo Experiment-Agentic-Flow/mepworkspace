@@ -11,8 +11,7 @@
     "unknown": "Unknown"
   },
   "views": {
-    "views": "Views",
-    "filters": "Filters"
+    "views": "Views"
   },
   "adderElevationPane": {
     "adder": "Adder",
