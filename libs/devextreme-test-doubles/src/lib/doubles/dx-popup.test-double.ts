@@ -47,6 +47,7 @@ export class DxPopupTestDoubleComponent {
   @Input() contentTemplate = 'content';
   @Input() elementAttr;
   @Input() fullScreen;
+  @Input() wrapperAttr
   @Output() onInitialized = new EventEmitter();
   @Output() onShown = new EventEmitter();
   @Output() onHiding = new EventEmitter();
