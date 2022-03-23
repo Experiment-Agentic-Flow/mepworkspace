@@ -16,7 +16,7 @@ import {
   DxListModule,
   DxScrollViewModule,
   DxSelectBoxModule,
-  DxFilterBuilderModule,
+  // DxFilterBuilderModule,
 } from 'devextreme-angular';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -37,7 +37,7 @@ import { GroupItemSelectorComponent } from './components/grouping-selection/grou
     DxContextMenuModule,
     DxCheckBoxModule,
     DxScrollViewModule,
-    DxFilterBuilderModule,
+    // DxFilterBuilderModule,
     SharedUserInterfaceMepInfographicModule,
   ],
   declarations: [

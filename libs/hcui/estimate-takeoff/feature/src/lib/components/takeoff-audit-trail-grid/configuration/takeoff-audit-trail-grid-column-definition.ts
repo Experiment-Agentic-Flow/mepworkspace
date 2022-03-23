@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AssemblyType, Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -401,18 +401,18 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   }
 
   countFilterExpression() {
-    // The this keyword refers to the field's configuration
+    // 'this' keyword refers to the field's configuration
     const field = this as any;
 
-    // Append to the default filter the count condition
+    // Append the the measureType=count condition to the default filter
     return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']];
   }
 
   lengthFilterExpression() {
-    // The this keyword refers to the field's configuration
+    // 'this' keyword refers to the field's configuration
     const field = this as any;
 
-    // Append to the default filter the length condition
+    // Append the the measureType=length condition to the default filter
     return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']];
   }
 }
