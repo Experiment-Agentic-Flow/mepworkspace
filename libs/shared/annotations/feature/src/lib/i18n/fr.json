@@ -1,6 +1,6 @@
 {
   "filters": {
-    "annotationFilters": "Filtres d'annotation",
+    "annotationFilters": "Filtres",
     "users": "Utilisateurs",
     "layers": "Calques",
     "layerDefault": "Par défaut",
@@ -11,7 +11,7 @@
     "unknown": "Inconnu"
   },
   "views": {
-    "views": "Vues"
+    "views": "Vues"   
   },
   "adderElevationPane": {
     "adder": "Additionneur",
