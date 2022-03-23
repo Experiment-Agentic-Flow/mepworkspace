@@ -221,10 +221,10 @@ export class AssembliesContentProvider implements ContentProvider {
 
   private setLaborHours(component) {
     let laborHours = 0;
-    if (component.accubid && component.accubid.labor) {
+    if (component.accubid?.labor) {
       laborHours = component.accubid.labor;
     }
-    if (this.isLengthCountAssembliesEnabled && component.labor && component.labor.value) {
+    if (this.isLengthCountAssembliesEnabled && component.labor?.value) {
       laborHours = component.labor.value;
     }
     return laborHours;
