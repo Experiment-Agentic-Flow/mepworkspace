@@ -1,3 +1,6 @@
+import { LaborData } from "./labor-data.model";
+import { PricingData } from "./pricing-data.model";
+
 export interface LengthCountAssemblyComponent {
   componentId: string;
   componentName: string;
@@ -5,8 +8,10 @@ export interface LengthCountAssemblyComponent {
   catalogNumber: string;
   componentGroup: string;
   frequency: number;
+  labor: LaborData;
   manufacturerName: string;
   material: string;
+  pricing: PricingData;
   productClass: string;
   productLine: string;
   productName: string;

@@ -671,7 +671,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
 
     fixture.detectChanges();
-    component.onLengthEdited(3);
+    component.onLengthEdited(expectedLengthValue);
 
     expect(lengthControlStub.setValue).toHaveBeenCalledWith(expectedLengthValue);
     expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
