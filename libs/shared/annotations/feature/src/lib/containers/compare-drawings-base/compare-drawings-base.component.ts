@@ -53,7 +53,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.drawingCompareConfig.revisedDrawing.pngPath,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
-      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix)
+      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix),
+      -this.drawingCompareConfig.originalDrawing.rotation    
     );
 
     this.annotationsFacade.drawingCompareMatrix$.pipe(
