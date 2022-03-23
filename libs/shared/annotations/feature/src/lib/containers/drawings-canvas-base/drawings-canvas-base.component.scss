@@ -105,3 +105,9 @@
     height: 38px;
   }
 }
+
+::ng-deep .scale-change-notification-dialog {
+  & .dx-popup-content {
+    padding: 1rem;
+  }
+}
