@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -149,6 +149,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     ],
     allowSorting: false,
     allowFiltering: true,
+    calculateFilterExpression: this.lengthFilterExpression,
   });
 
   count = createColumnOptions({
@@ -177,6 +178,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     ],
     allowSorting: false,
     allowFiltering: true,
+    calculateFilterExpression: this.countFilterExpression,
   });
 
   quantityCountLength = createColumnOptions({
@@ -396,5 +398,21 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     }
     query.push(['drawingId', '=', matchingDrawingIds[matchingDrawingIds.length - 1]]);
     return query;
+  }
+
+  countFilterExpression() {
+    // The this keyword refers to the field's configuration
+    const field = this as any;
+
+    // Append to the default filter the count condition
+    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']];
+  }
+
+  lengthFilterExpression() {
+    // The this keyword refers to the field's configuration
+    const field = this as any;
+
+    // Append to the default filter the length condition
+    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']];
   }
 }
