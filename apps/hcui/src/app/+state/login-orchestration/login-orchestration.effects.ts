@@ -161,9 +161,7 @@ export class LoginOrchestrationEffects {
 
   loadSettings$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    mergeMap(() => {
-      return [new LoadCompanySettings(), WbsActions.loadWbsReferenceData()];
-    })
+    map(() => new LoadCompanySettings())
   ));
 
   selectRegion$ = createEffect(() => this.actions$.pipe(
@@ -194,7 +192,7 @@ export class LoginOrchestrationEffects {
   featureFlagsByGroupSuccess$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     map(() => {
-      return OrchestrationActions.doWorkBehindFeatureFlag();
+      return WbsActions.loadWbsReferenceData();
     })
   ));
 
@@ -301,7 +299,7 @@ export class LoginOrchestrationEffects {
       WbsActions.setCustomerTrees,
       WbsActions.additionalTreesForForestChecked
     ),
-    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+    map(() => OrchestrationActions.doWorkBehindFeatureFlag())
   ));
 
   sendGainSightInfo$ = createEffect(() => this.actions$.pipe(
