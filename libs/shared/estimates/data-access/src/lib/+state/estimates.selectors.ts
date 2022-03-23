@@ -101,6 +101,8 @@ const getSubJobs = createSelector(getSelectedEstimate, (estimate: Estimate) => {
 
 const getSelectedSubJob =  createSelector(getEstimatesState, (state: EstimatesState) => state.selectedSubJob);
 
+const getNextSelectedEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.nextSelectedEstimate);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -123,5 +125,6 @@ export const estimatesQuery = {
   getActionResultState,
   getIsMetric,
   getSubJobs,
-  getSelectedSubJob
+  getSelectedSubJob,
+  getNextSelectedEstimate,
 };

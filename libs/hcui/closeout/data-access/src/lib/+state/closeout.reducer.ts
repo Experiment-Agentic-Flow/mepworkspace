@@ -13,6 +13,7 @@ import {
   BreakdownPayloadModel,
   LaborHoursBreakdown,
 } from '../models';
+import * as _ from 'lodash';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';
@@ -228,19 +229,20 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateLaborPricingModelUsingLineItemSuccess, (state, action) => {
-    state.finalPricing = {
-      ...state.finalPricing,
-      footerProjectTotal: action.data.projectTotal,
-    };
-    state.finalPricing.laborPricing = {
+    const finalPricing = _.cloneDeep(state.finalPricing);
+
+    finalPricing.footerProjectTotal = action.data.projectTotal;
+    finalPricing.laborPricing = {
       ...state.finalPricing.laborPricing,
       tax: action.data.tax,
       overhead: action.data.overhead,
       markup: action.data.markup,
       total: action.data.total,
     };
+
     return {
       ...state,
+      finalPricing: finalPricing,
       finalLaborUpdated: true,
       isBusy: false,
     };
@@ -253,11 +255,11 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess, (state, action) => {
-    state.finalPricing = {
-      ...state.finalPricing,
-      footerProjectTotal: action.data.projectTotal,
-    };
-    state.finalPricing.rentalEquipmentPricing = {
+    const finalPricing = _.cloneDeep(state.finalPricing);
+
+    finalPricing.footerProjectTotal = action.data.projectTotal;
+
+    finalPricing.rentalEquipmentPricing = {
       ...state.finalPricing.rentalEquipmentPricing,
       adjustment: action.data.adjustment,
       subtotal: action.data.subtotal,
@@ -265,6 +267,7 @@ const reducer = createReducer(
     };
     return {
       ...state,
+      finalPricing: finalPricing,
       rentalEquipmentAdjusted: true,
       isBusy: false,
     };
@@ -276,12 +279,11 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess, (state, action) => {
-    state.finalPricing = {
-      ...state.finalPricing,
-      footerProjectTotal: action.data.projectTotal,
-    };
+    const finalPricing = _.cloneDeep(state.finalPricing);
 
-    state.finalPricing.generalExpensePricing = {
+    finalPricing.footerProjectTotal = action.data.projectTotal;
+
+    finalPricing.generalExpensePricing = {
       ...state.finalPricing.generalExpensePricing,
       adjustment: action.data.adjustment,
       subtotal: action.data.subtotal,
@@ -289,6 +291,7 @@ const reducer = createReducer(
     };
     return {
       ...state,
+      finalPricing: finalPricing,
       generalExpenseAdjusted: true,
       isBusy: false,
     };
@@ -300,12 +303,11 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess, (state, action) => {
-    state.finalPricing = {
-      ...state.finalPricing,
-      footerProjectTotal: action.data.projectTotal,
-    };
+    const finalPricing = _.cloneDeep(state.finalPricing);
 
-    state.finalPricing.subContractorsPricing = {
+    finalPricing.footerProjectTotal = action.data.projectTotal;
+
+    finalPricing.subContractorsPricing = {
       ...state.finalPricing.subContractorsPricing,
       adjustment: action.data.adjustment,
       subtotal: action.data.subtotal,
@@ -313,6 +315,7 @@ const reducer = createReducer(
     };
     return {
       ...state,
+      finalPricing: finalPricing,
       subcontractorAdjusted: true,
       isBusy: false,
     };
@@ -324,15 +327,16 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateTotalsUsingLineItemSuccess, (state, action) => {
-    state.finalPricing = {
-      ...state.finalPricing,
-      footerProjectTotal: action.data.projectTotal,
-      footerTax: action.data.tax,
-      footerMarkup: action.data.markup,
-      footerOverhead: action.data.overhead,
-    };
+    const finalPricing = _.cloneDeep(state.finalPricing);
+
+    finalPricing.footerProjectTotal = action.data.projectTotal;
+    finalPricing.footerTax = action.data.tax;
+    finalPricing.footerMarkup = action.data.markup;
+    finalPricing.footerOverhead = action.data.overhead;
+
     return {
       ...state,
+      finalPricing: finalPricing,
       finalTotalsUpdated: true,
       isBusy: false,
     };
@@ -585,11 +589,11 @@ export function closeoutReducer(
     }
 
     case CloseoutActions.CloseoutActionTypes.RentalEquipmentUpdated: {
-      state.finalPricing = {
-        ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal,
-      };
-      state.finalPricing.rentalEquipmentPricing = {
+
+      const finalPricing = _.cloneDeep(state.finalPricing);
+
+      finalPricing.footerProjectTotal =action.payload.projectTotal;
+      finalPricing.rentalEquipmentPricing = {
         ...state.finalPricing.rentalEquipmentPricing,
         adjustment: action.payload.adjustment,
         subtotal: action.payload.subtotal,
@@ -597,6 +601,7 @@ export function closeoutReducer(
       };
       state = {
         ...state,
+        finalPricing: finalPricing,
         rentalEquipmentAdjusted: true,
         isBusy: false,
       };
@@ -612,19 +617,20 @@ export function closeoutReducer(
     }
 
     case CloseoutActions.CloseoutActionTypes.MaterialPricingUpdated: {
-      state.finalPricing = {
-        ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal,
-      };
-      state.finalPricing.materialPricing = {
+      const finalPricing = _.cloneDeep(state.finalPricing);
+
+      finalPricing.footerProjectTotal = action.payload.projectTotal;
+      finalPricing.materialPricing = {
         ...state.finalPricing.materialPricing,
         tax: action.payload.tax,
         overhead: action.payload.overhead,
         markup: action.payload.markup,
         total: action.payload.total,
       };
+
       state = {
         ...state,
+        finalPricing: finalPricing,
         finalMaterialUpdated: true,
         isBusy: false,
       };
@@ -638,19 +644,20 @@ export function closeoutReducer(
       break;
     }
     case CloseoutActions.CloseoutActionTypes.LaborPricingUpdated: {
-      state.finalPricing = {
-        ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal,
-      };
-      state.finalPricing.laborPricing = {
+      const finalPricing = _.cloneDeep(state.finalPricing);
+
+      finalPricing.footerProjectTotal = action.payload.projectTotal;
+      finalPricing.laborPricing = {
         ...state.finalPricing.laborPricing,
         tax: action.payload.tax,
         overhead: action.payload.overhead,
         markup: action.payload.markup,
         total: action.payload.total,
       };
-      state = {
+
+        state = {
         ...state,
+        finalPricing: finalPricing,
         finalLaborUpdated: true,
         isBusy: false,
       };
@@ -673,15 +680,16 @@ export function closeoutReducer(
       break;
     }
     case CloseoutActions.CloseoutActionTypes.FinalPricingTotalsUpdated: {
-      state.finalPricing = {
-        ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal,
-        footerTax: action.payload.tax,
-        footerMarkup: action.payload.markup,
-        footerOverhead: action.payload.overhead,
-      };
+      const finalPricing = _.cloneDeep(state.finalPricing);
+
+      finalPricing.footerProjectTotal = action.payload.projectTotal;
+      finalPricing.footerTax = action.payload.tax;
+      finalPricing.footerMarkup = action.payload.markup;
+      finalPricing.footerOverhead = action.payload.overhead;
+
       state = {
         ...state,
+        finalPricing :finalPricing,
         finalTotalsUpdated: true,
         isBusy: false,
       };
@@ -689,12 +697,10 @@ export function closeoutReducer(
     }
 
     case CloseoutActions.CloseoutActionTypes.GeneralExpenseUpdated: {
-      state.finalPricing = {
-        ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal,
-      };
+      const finalPricing = _.cloneDeep(state.finalPricing);
 
-      state.finalPricing.generalExpensePricing = {
+      finalPricing.footerProjectTotal= action.payload.projectTotal;
+      finalPricing.generalExpensePricing = {
         ...state.finalPricing.generalExpensePricing,
         adjustment: action.payload.adjustment,
         subtotal: action.payload.subtotal,
@@ -702,6 +708,7 @@ export function closeoutReducer(
       };
       state = {
         ...state,
+        finalPricing: finalPricing,
         generalExpenseAdjusted: true,
         isBusy: false,
       };
@@ -725,12 +732,10 @@ export function closeoutReducer(
     }
 
     case CloseoutActions.CloseoutActionTypes.SubContractorUpdated: {
-      state.finalPricing = {
-        ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal,
-      };
+      const finalPricing = _.cloneDeep(state.finalPricing);
 
-      state.finalPricing.subContractorsPricing = {
+      finalPricing.footerProjectTotal = action.payload.projectTotal;
+      finalPricing.subContractorsPricing = {
         ...state.finalPricing.subContractorsPricing,
         adjustment: action.payload.adjustment,
         subtotal: action.payload.subtotal,
@@ -738,6 +743,7 @@ export function closeoutReducer(
       };
       state = {
         ...state,
+        finalPricing: finalPricing,
         subcontractorAdjusted: true,
         isBusy: false,
       };
