@@ -122,7 +122,7 @@ describe('PricingStatusService', () => {
         correlationIdSubject.next('1');
         tick();
         
-        expect(pricingService.notifyDistributorPricingStatus).toHaveBeenCalledTimes(1);
+        expect(pricingService.notifyDistributorPricingStatus).toHaveBeenCalled();
         expect(request.observers.length).toEqual(1);
       }));
     });
