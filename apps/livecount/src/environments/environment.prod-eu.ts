@@ -45,9 +45,7 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
-  get lmpURI() {
-    return 'https://meplicensing.trimble.com';
-  },
+  lmpURI: 'https://meplicensing.trimble.com',
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
