@@ -1,26 +1,30 @@
 {
-  "_from": "@twebcomponents/tc-emb-api",
-  "_id": "@twebcomponents/tc-emb-api@0.0.10",
+  "_from": "@twebcomponents/tc-emb-api@0.0.15",
+  "_id": "@twebcomponents/tc-emb-api@0.0.15",
   "_inBundle": false,
-  "_integrity": "sha1-lQjfMHExK14oCiXSaOrxPClYzbQ=",
+  "_integrity": "sha512-5ICe4hVrPFvC2Ll1Fn++XZi9F+o9fBE4aEw9c1rbw6nVBHUsCw0XdI70qHolmimELL9ry+yEThHNBft5U5Fe3Q==",
   "_location": "/@twebcomponents/tc-emb-api",
   "_phantomChildren": {},
   "_requested": {
-    "type": "tag",
+    "type": "version",
     "registry": true,
-    "raw": "@twebcomponents/tc-emb-api",
+    "raw": "@twebcomponents/tc-emb-api@0.0.15",
     "name": "@twebcomponents/tc-emb-api",
     "escapedName": "@twebcomponents%2ftc-emb-api",
     "scope": "@twebcomponents",
-    "rawSpec": "",
+    "rawSpec": "0.0.15",
     "saveSpec": null,
-    "fetchSpec": "latest"
+    "fetchSpec": "0.0.15"
   },
   "_requiredBy": [
     "#USER",
     "/"
   ],
-  "_spec": "@twebcomponents/tc-emb-api",
+  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/trimble-web-components-npm/@twebcomponents/tc-emb-api/-/@twebcomponents/tc-emb-api-0.0.15.tgz",
+  "_shasum": "5366e71bb98ef8a78b351631a1646c35dfaf4257",
+  "_spec": "@twebcomponents/tc-emb-api@0.0.15",
+  "_where": "D:\\D\\WORK\\mepworkspace",
+  "author": "",
   "bundleDependencies": false,
   "dependencies": {
     "global": "^4.4.0"
@@ -31,7 +35,7 @@
     "none": "^1.0.0",
     "tslib": "^2.0.3",
     "typedoc": "^0.20.36",
-    "typescript": "^3.9.9"
+    "typescript": "^4.2.4"
   },
   "keywords": [
     "Trimble Connect Embeddable API",
@@ -52,5 +56,5 @@
     "push": "npm run build && npm publish",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "version": "0.0.10"
+  "version": "0.0.15"
 }
