@@ -105,13 +105,13 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.subscription = this.pendingSelectionManager.annotationsSelected$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selections) => {
-        if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId){
-          this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
-        }
-        else if (selections.firstItemSelected.id === selections.secondItemSelected.id){
+        if (selections.firstItemSelected.id === selections.secondItemSelected.id){
           this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitSelectADifferentPoint'));
         }
-        else if(selections.firstItemSelected.groupId === selections.secondItemSelected.groupId) {
+        else if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId){
+          this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
+        }        
+        else {
           this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);
         }
       });
