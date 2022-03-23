@@ -5,8 +5,9 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
 
 @Injectable({ providedIn: 'root' })
@@ -15,6 +16,7 @@ export class NavigationStateService implements StateService {
   userName$: Observable<string>;
   companyName$: Observable<string>;
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
+  myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for cxui or other new apps
@@ -30,14 +32,8 @@ export class NavigationStateService implements StateService {
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.name));
 
-    this.showMyTrimbleAccountMenuLink$ = combineLatest([
-      this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LMP)),
-      this.applicationSettingsFacade.companySettings$,
-    ]).pipe(
-      map(([featureLMP, companySettings]) => {
-        return !(featureLMP && companySettings.region === 'UK');
-      })
-    );
+    this.showMyTrimbleAccountMenuLink$ = of(Boolean(environment.lmpURI));
+    this.myTrimbleAccountURI$ = of(environment.lmpURI);
 
     this.menuOptions$ = combineLatest([
       this.navigationFacade.menuType$,
