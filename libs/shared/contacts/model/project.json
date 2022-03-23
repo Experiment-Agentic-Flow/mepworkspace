@@ -5,10 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/shared/contacts/model/tsconfig.lib.json", "libs/shared/contacts/model/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/shared/contacts/model/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/contacts/model/**/*.ts",
+          "libs/shared/contacts/model/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/shared/contacts/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/contacts/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-contacts-model"]
+      "outputs": [
+        "testreports/shared-contacts-model"
+      ]
     }
   },
   "generators": {
@@ -26,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:model"]
+  "tags": [
+    "scope:shared",
+    "type:model"
+  ]
 }

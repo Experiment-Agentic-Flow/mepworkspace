@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/teklamep/elementselector/util/tsconfig.lib.json",
-          "libs/teklamep/elementselector/util/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/elementselector/util/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/elementselector/util/**/*.ts",
+          "libs/teklamep/elementselector/util/**/*.html"
+        ]
       }
     },
     "test": {
@@ -20,9 +19,14 @@
         "main": "libs/teklamep/elementselector/util/src/test.ts",
         "tsConfig": "libs/teklamep/elementselector/util/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/elementselector/util/karma.conf.js",
-        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
       },
-      "outputs": ["testreports/teklamep-elementselector-util"]
+      "outputs": [
+        "testreports/teklamep-elementselector-util"
+      ]
     }
   },
   "generators": {
