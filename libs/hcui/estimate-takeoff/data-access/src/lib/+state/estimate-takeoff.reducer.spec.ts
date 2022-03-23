@@ -572,6 +572,38 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('createAssembly & createAssemblySuccess', () => {
+    it('should set the isEstimateItemCreated and isEstimateItemError on false when createAssembly()', () => {
+      const action = EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{} });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+
+    it('should clear properties when createAssemblySuccess()', () => {
+      const action = EstimateTakeoffActions.createAssemblySuccess({ assembly: <EstimateLineItem>{} });
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(resultState).toBeDefined();
+
+      expect(resultState.isEstimateItemCreated).toBe(true);
+      expect(resultState.isEstimateItemError).toBe(false);
+      expect(resultState.isLineItemDescriptionUniqueError).toBe(false);
+
+      expect(resultState.selectedEstimateLineItem).toBeUndefined();
+      expect(resultState.lineItemToCreate).toBeUndefined();
+      expect(resultState.availableLineItemSizes).toEqual([]);
+    });
+  });
+
   describe('createLineItemsSuccess', () => {
     it('should clear the currently selected estimate line item', () => {
       const action = EstimateTakeoffActions.createLineItemsSuccess({ lineItems: [<any>{}] });

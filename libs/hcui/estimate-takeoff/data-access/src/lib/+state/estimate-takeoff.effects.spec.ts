@@ -19,6 +19,9 @@ describe('EstimateTakeoffEffects', () => {
       calculateAssemblyPriceLabor() {
         return EMPTY;
       },
+      createAssembly(){
+        return EMPTY;
+      },
       updateEstimateLineItemQuantity() {
         return EMPTY;
       },
@@ -61,6 +64,45 @@ describe('EstimateTakeoffEffects', () => {
   it('should be created', () => {
     const effect = TestBed.inject(EstimateTakeoffEffects);
     expect(effect).toBeTruthy();
+  });
+
+  describe('createAssembly$', () => {
+    it('should call createAssembly() service method and dispatch createAssemblySuccess() action when service result is valid', () => {
+      const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(of(assembly));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'success');
+
+      actions$.next(EstimateTakeoffActions.createAssembly({ assembly }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.createAssembly$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createAssemblySuccess({ assembly }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
+      actions$.next(EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } }));
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: '500 Server error', status: 500 };
+      spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.createAssembly$.subscribe((result) => {
+        expect(createToastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+    });
   });
 
   describe('createEstimateLineItem$', () => {
