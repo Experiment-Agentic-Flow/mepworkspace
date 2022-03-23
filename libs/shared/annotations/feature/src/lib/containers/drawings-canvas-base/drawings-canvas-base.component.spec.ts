@@ -4170,7 +4170,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onScaleChangeNotificationOk', () => {
-    it('should close the popup', () => {
+    it('should close the scale change notification popup', () => {
       component.onScaleChangeNotificationOk();
       expect(component.showScaleChangeNotificationPopUp).toBeFalsy();
     });
