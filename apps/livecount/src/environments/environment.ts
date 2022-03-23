@@ -23,7 +23,10 @@ export const environment: IEnvironment = {
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
+  get estimateDataURI() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
+    // return 'http://localhost:50013/estimatedata/estimate';
+  },
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
@@ -85,6 +88,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
+    pinnedViews: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
