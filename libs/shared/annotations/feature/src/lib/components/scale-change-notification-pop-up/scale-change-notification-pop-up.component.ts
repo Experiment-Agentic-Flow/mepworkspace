@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 @Component({
-  selector: 'mep-scale-change-notification-toast',
-  templateUrl: './scale-change-notification-toast.component.html',
-  styleUrls: ['./scale-change-notification-toast.component.css']
+  selector: 'mep-scale-change-notification-pop-up',
+  templateUrl: './scale-change-notification-pop-up.component.html',
+  styleUrls: ['./scale-change-notification-pop-up.component.css']
 })
-export class ScaleChangeNotificationToastComponent implements OnInit {
+export class ScaleChangeNotificationPopUpComponent implements OnInit {
 
   @Input() isShown: boolean;
 

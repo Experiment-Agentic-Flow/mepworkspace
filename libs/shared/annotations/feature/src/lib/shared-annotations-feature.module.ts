@@ -39,7 +39,7 @@ import { ManualAlignToastComponent } from './components/manual-align-toast/manua
 import { AnnotationSplitToastComponent } from './components/annotation-split-toast/annotation-split-toast.component';
 import { AlignmentSuccessToastComponent } from './components/alignment-success-toast/alignment-success-toast.component';
 import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
-import { ScaleChangeNotificationToastComponent } from './components/scale-change-notification-toast/scale-change-notification-toast.component';
+import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 
 @NgModule({
   imports: [
@@ -89,7 +89,7 @@ import { ScaleChangeNotificationToastComponent } from './components/scale-change
     ManualAlignToastComponent,
     AnnotationSplitToastComponent,
     LinkTakeoffToastComponent,
-    ScaleChangeNotificationToastComponent
+    ScaleChangeNotificationPopUpComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

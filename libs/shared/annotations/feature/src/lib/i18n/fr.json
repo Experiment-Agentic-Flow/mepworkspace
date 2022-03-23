@@ -127,7 +127,7 @@
     "old": "ANCIEN",
     "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé",
     "scaleChangeNotificationToast": {
-      "toastContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original.\n Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
+      "popUpContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original. Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
       "okButton": "OK",
       "cancelButton": "Annuler"
     }

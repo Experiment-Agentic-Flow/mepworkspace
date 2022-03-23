@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ScaleChangeNotificationPopUpComponent } from './scale-change-notification-pop-up.component';
 
-import { ScaleChangeNotificationToastComponent } from './scale-change-notification-toast.component';
 
-describe('ScaleChangeNotificationToastComponent', () => {
-  let component: ScaleChangeNotificationToastComponent;
-  let fixture: ComponentFixture<ScaleChangeNotificationToastComponent>;
+describe('ScaleChangeNotificationPopUpComponent', () => {
+  let component: ScaleChangeNotificationPopUpComponent;
+  let fixture: ComponentFixture<ScaleChangeNotificationPopUpComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ScaleChangeNotificationToastComponent ]
+      declarations: [ ScaleChangeNotificationPopUpComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ScaleChangeNotificationToastComponent);
+    fixture = TestBed.createComponent(ScaleChangeNotificationPopUpComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
