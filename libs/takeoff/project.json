@@ -12,15 +12,21 @@
         "karmaConfig": "libs/takeoff/karma.conf.js",
         "sourceMap": true
       },
-      "outputs": ["testreports/takeoff"]
+      "outputs": [
+        "testreports/takeoff"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/takeoff/tsconfig.lib.json", "libs/takeoff/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/takeoff/**/*.ts",
+          "libs/takeoff/**/*.html"
+        ]
       }
     }
   },
-  "tags": ["scope:legacy"]
+  "tags": [
+    "scope:legacy"
+  ]
 }

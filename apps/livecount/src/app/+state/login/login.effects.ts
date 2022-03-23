@@ -1,34 +1,36 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { GetSession, LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/utils-common';
-
-// TODO: these libraries shared with hcui are not in a shared scope
+import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import {
+  GetSession,
+  LogoutSuccess,
+  MepAuthenticateActionTypes,
+  MepCredentialService,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import {
   ClearCustomerState,
-  NoCustomerAvailable,
+  clearLicenseState,
   CustomerFacade,
   CustomerSelected,
-  newCustomerSelection,
-  loadInitialFeatureFlags,
-  clearLicenseState,
-  loadLicenseSuccess,
   loadFeatureFlagsFailure,
+  loadInitialFeatureFlags,
+  loadLicense,
+  loadLicenseSuccess,
+  newCustomerSelection,
+  NoCustomerAvailable,
   sameCustomerSelection,
-  loadLicense
 } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { ROUTE_PATHS } from './../../app.constants';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import * as OrchestrationActions from '../orchestration.actions';
-import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import * as OrchestrationActions from '../orchestration.actions';
+import { ROUTE_PATHS } from './../../app.constants';
 
 @Injectable()
 export class LoginEffects {
@@ -41,7 +43,6 @@ export class LoginEffects {
     private mepCredentialService: MepCredentialService,
     private drawingFacade: DrawingsFacade,
     private customerFacade: CustomerFacade,
-    private toastService: ToastService,
     private estimatesFacade: EstimatesFacade,
   ) { }
 
@@ -96,7 +97,7 @@ export class LoginEffects {
       ofType(CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return TermsActions.getAcceptanceTermsStatus(customer.sku);
+        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
       })
     )
   );
@@ -106,7 +107,7 @@ export class LoginEffects {
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return loadLicense({ customerId: customer.id });
+        return loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
       })
     )
   );
@@ -152,7 +153,6 @@ export class LoginEffects {
   ), { dispatch: false });
 
   // Select drawing on navigation to graphical-takeoff (avoid the error related to activeDrawing attribute on canvas not set)
-
   selectDrawingGraphicalTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
@@ -178,7 +178,6 @@ export class LoginEffects {
 
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);
-    this.toastService.info('Welcome to LiveCount!');
   }
 
   private navigateToRegion() {

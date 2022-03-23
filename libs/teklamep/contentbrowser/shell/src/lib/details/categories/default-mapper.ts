@@ -60,10 +60,10 @@ export class DefaultMapper implements ICategoryMapper {
     const listMap: DetailProperty[] = [
       DetailProperties.manufacturer,
       DetailProperties.productSeries,
-      DetailProperties.lengthXWidthXHeight,
+      DetailProperties.diameter,
       DetailProperties.articleNumber,
       DetailProperties.type,
-      DetailProperties.diameter,
+      DetailProperties.gtin
     ];
     return listMap;
   }
@@ -76,9 +76,6 @@ export class DefaultMapper implements ICategoryMapper {
       DetailProperties.articleNumber,
       DetailProperties.gtin,
       DetailProperties.etim,
-      DetailProperties.objectLength,
-      DetailProperties.objectWidth,
-      DetailProperties.objectHeight,
       DetailProperties.diameter,
     ];
     return detailsMap;

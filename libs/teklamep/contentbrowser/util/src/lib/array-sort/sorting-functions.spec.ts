@@ -5,11 +5,20 @@
 import * as SortingFunctions from './sorting-functions';
 
 describe('SortingFunctions', () => {
-  it('diametersSortingFunction', () => {
+  it('numericalSortingFunction', () => {
     const testArray = ['1 1/2"', 'DN1', 'Dn 1.2', '1 3/4 inchies', ' 7++', 'ab', '2 Dn '];
     const expectedArray = ['ab', 'DN1', 'Dn 1.2', '1 1/2"', '1 3/4 inchies', '2 Dn ', ' 7++'];
 
-    const result = SortingFunctions.diametersSortingFunction(testArray);
+    const result = SortingFunctions.numericalSortingFunction(testArray);
+
+    expect(result).toEqual(expectedArray);
+  });
+
+  it('numericalSortingFunction - numbers', () => {
+    const testArray = [1, 4, 2, 6];
+    const expectedArray = [1, 2, 4, 6];
+
+    const result = SortingFunctions.numericalSortingFunction(testArray);
 
     expect(result).toEqual(expectedArray);
   });

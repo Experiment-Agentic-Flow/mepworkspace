@@ -1,19 +1,26 @@
 {
   "npmScope": "hcworkspace",
   "implicitDependencies": {
-    "package.json": "*",
-    "tslint.json": "*"
+    "package.json": "*"
   },
   "tasksRunnerOptions": {
     "default": {
       "options": {
-        "cacheableOperations": ["build", "lint", "test"],
+        "cacheableOperations": [
+          "build",
+          "lint",
+          "test"
+        ],
         "cacheDirectory": "tmp/nx"
       }
     },
     "cicd": {
       "options": {
-        "cacheableOperations": ["build", "lint", "test"],
+        "cacheableOperations": [
+          "build",
+          "lint",
+          "test"
+        ],
         "cacheDirectory": "/tmp/nx"
       }
     }
@@ -26,7 +33,7 @@
       "typescriptMismatch": false,
       "versionMismatch": false
     },
-    "defaultCollection": "@nrwl/angular",
+    "defaultCollection": "@angular-eslint/schematics",
     "analytics": false
   },
   "defaultProject": "hcui",

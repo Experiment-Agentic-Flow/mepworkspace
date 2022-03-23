@@ -12,7 +12,7 @@ describe('NotificationsFacade', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [NotificationsFacade, provideMockStore({ })],
+      providers: [NotificationsFacade, provideMockStore({})],
     });
 
     store = TestBed.inject(Store) as MockStore<typeof signalrReducer>;
@@ -21,21 +21,5 @@ describe('NotificationsFacade', () => {
   it('should be created', () => {
     const subject = TestBed.inject(NotificationsFacade);
     expect(subject).toBeTruthy();
-  });
-
-  it('notificationsActions$ should return the signalR hubstatus provided by selector from store', () => {
-    const notificationsActions: SignalRHubState = "unstarted";
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === notificationsQuery.notificationsConnectionStatus) {
-        return of(notificationsActions);
-      }
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(NotificationsFacade);
-    const emits = [];
-    subject.notificationsStatus$.subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(notificationsActions);
   });
 });
