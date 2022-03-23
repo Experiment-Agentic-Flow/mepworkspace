@@ -10,6 +10,8 @@ import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/h
 import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -17,7 +19,7 @@ import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.ser
   styleUrls: ['./takeoff-add-assembly.component.scss'],
 })
 export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild(LengthCountAssemblyComponent) lengthCountAssembly: LengthCountAssemblyComponent;
+  @ViewChild(LengthCountAssemblyComponent) lengthCountAssemblyForm: LengthCountAssemblyComponent;
 
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
@@ -50,17 +52,19 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   get countControl() {
-    return this.lengthCountAssembly?.lengthCountForm?.get('count');
+    return this.lengthCountAssemblyForm?.lengthCountForm?.get('count');
   }
 
   get lengthControl() {
-    return this.lengthCountAssembly?.lengthCountForm?.get('length');
+    return this.lengthCountAssemblyForm?.lengthCountForm?.get('length');
   }
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private takeoffWbsService: TakeoffWbsBuilderService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private stateService: StateService
   ) {}
@@ -121,7 +125,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.componentReady.emit({
           estimateLineItem: lineItem,
           api: {
-            commit: this.onCommitButtonClicked.bind(this), //check this
+            commit: this.onCommitButtonClicked.bind(this), 
             cancel: this.clearAssemblyQuantities.bind(this),
             clearItemQuantity: this.clearAssemblyQuantities.bind(this),
           },
@@ -149,7 +153,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       map((item) => item.assemblyType)
     );
 
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;    
   }
 
   ngAfterViewInit() {
@@ -190,7 +194,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.isFormSubmitted = true;
 
       if (this.addAssemblyForm.invalid || this.isCountControlInvalid() || this.isLengthControlInvalid()) {
-        return; 
+        return;
       }
 
       this.showBusy = true;
@@ -205,18 +209,18 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
       this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
-
-      this.startAssemblyCommitSuccessStream(); //move nginit?
+      this.startAssemblyCommitSuccessStream();
       this.startAssemblyCommitFailureStream();
+
     } catch (error) {
-      //show failed toast?
       this.showBusy = false;
+      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert')); 
     }
   }
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.countControl.setValue(count);
+    this.countControl?.setValue(count);
   }
 
   onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
@@ -225,7 +229,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.lengthControl.setValue(length);
+    this.lengthControl?.setValue(length);
   }
 
   onPanelClosed() {
@@ -296,7 +300,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   private clearAssemblyQuantities() {
-    this.lengthCountAssembly?.resetForm();
+    this.lengthCountAssemblyForm?.resetForm();
   }
 
   private isCountControlInvalid() {
