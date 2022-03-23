@@ -1,6 +1,6 @@
 {
   "filters": {
-    "annotationFilters": "Anmerkungsfilter",
+    "annotationFilters": "Filter",
     "users": "Benutzer",
     "layers": "Ebenen",
     "layerDefault": "Standard",
