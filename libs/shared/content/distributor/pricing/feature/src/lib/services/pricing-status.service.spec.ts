@@ -123,7 +123,7 @@ describe('PricingStatusService', () => {
         tick();
         
         expect(pricingService.notifyDistributorPricingStatus).toHaveBeenCalled();
-        expect(request.observers.length).toEqual(1);
+        expect(request.observers.length).toBeGreaterThanOrEqual(1);
       }));
     });
   });
