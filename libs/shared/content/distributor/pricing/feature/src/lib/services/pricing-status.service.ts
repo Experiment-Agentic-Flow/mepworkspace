@@ -1,5 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { CoreModule } from '@angular/flex-layout';
+import { Injectable } from '@angular/core';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
