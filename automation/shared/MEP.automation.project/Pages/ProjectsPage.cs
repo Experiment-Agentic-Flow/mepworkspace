@@ -28,11 +28,6 @@ namespace MEP.automation.project.Pages
       ActionsHelper.Click(CreateProjectButton);
     }
 
-    /*public bool IsProjectDisplayedInGrid(string projectName)
-    {
-      return WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']")).Displayed;
-    }*/
-
     public bool IsProjectDisplayedInGrid(string projectName)
     {
       bool isDisplayed;
@@ -47,9 +42,9 @@ namespace MEP.automation.project.Pages
       return isDisplayed;
     }
 
-    public int IsProjectNotDisplayedInGrid(string projectName)
+    public int ReturnNumberOfProjects()
     {
-      return WebDriver.FindElements(By.CssSelector("div[title='" + projectName + "']")).Count;
+      return WebDriver.FindElements(By.CssSelector("div[data-test-field=name]")).Count;
     }
     public void ClickProjectsLink()
     {
@@ -74,6 +69,10 @@ namespace MEP.automation.project.Pages
     public void ClickDeleteIcon()
     {
       ActionsHelper.Click(DeleteIcon);
+    }
+    public IWebElement returnElement(string projectName)
+    {
+      return WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
     }
   }
 }

@@ -22,12 +22,13 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public string CreateProjectName = "CreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelCreateProjectName = "CancelCreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string EditProjectName1 = "EditProject1" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string EditProjectName2;
-    public string CancelEditProjectName1 = "EditProject1" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string CancelEditProjectName2 = "EditProject2" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string EditProjectName1 = "EditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string EditProjectName2 = "NewEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string CancelEditProjectName1 = "CancelEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string CancelEditProjectName2 = "NewCancelEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string DeleteProjectName = "DeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelDeleteProjectName = "CancelDeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    int NoOfProjectsBeforeDeletion,NoOfProjectsAfterDeletion;
     public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, EstimatesPage estimatesPage)
     {
       _projectHelper = projectHelper;
@@ -81,7 +82,6 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [When(@"Estimator click on the project and click on edit icon and update data in the fields and click on save button")]
     public void WhenEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
     {
-       EditProjectName2 = "New Name" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
       _projectHelper.CreateProject(EditProjectName1);
       _projectsPage.ClickProjectsLink();
       _projectHelper.EditProject(EditProjectName1, EditProjectName2);
@@ -114,14 +114,17 @@ namespace hcui_e2e.Steps.ProjectsSteps
     {
       _projectHelper.CreateProject(DeleteProjectName);
       _projectsPage.ClickProjectsLink();
+      NoOfProjectsBeforeDeletion = _projectsPage.ReturnNumberOfProjects();
       _projectHelper.DeleteProject(DeleteProjectName);
     }
 
     [Then(@"Project is deleted and project details are not displayed in project overview page grid")]
     public void ThenProjectIsDeletedAndProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
-      int value = _projectsPage.IsProjectNotDisplayedInGrid(DeleteProjectName);
-      value.ShouldBe(0);
+      NoOfProjectsAfterDeletion = _projectsPage.ReturnNumberOfProjects();
+      NoOfProjectsAfterDeletion.ShouldBe(NoOfProjectsBeforeDeletion-1);
+      //bool value = _projectsPage.IsProjectDisplayedInGrid(CancelEditProjectName1);
+      //Assert.False(value);
     }
 
     [When(@"mator click on the project and click on delete icon and click Cancel button in the prompt")]
