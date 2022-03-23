@@ -17,11 +17,8 @@ export class FolderTreeComponent implements OnInit {
       key: "Id",
       load(loadOptions) {
         if (loadOptions.parentIds) {
-          return service.getAssembliesForFolder(loadOptions.parentIds[0]);
+          return service.getAssembliesForFolder(loadOptions.parentIds[loadOptions.parentIds.length-1]).toPromise();
         }
-      },
-      byKey: function (key) {
-        return service.getAssembliesForFolder(key);
       },
       onLoadError: (error) => {
         console.log(error.message);
