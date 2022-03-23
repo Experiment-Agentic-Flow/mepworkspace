@@ -133,7 +133,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       component: CountLengthCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
       createCustomRule({
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
@@ -162,7 +162,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       component: CountLengthCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
       createCustomRule({
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
