@@ -9,12 +9,8 @@ import { take, takeUntil } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class MenuJobsConfig {
+  constructor(private menuDefinition: MenuDefinition, private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
-  //menuOptions$: Observable<MenuOptions>;
-  constructor(private menuDefinition: MenuDefinition, private mepAuthenticateFacade: MepAuthenticateFacade) {
-    //this.getMenuItems();
-  }
-  
   public getMenuItems(): Observable<MenuOptions> {
     let isStandaloneBrowserApp = false;
     this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)).subscribe((hasIdToken) => {

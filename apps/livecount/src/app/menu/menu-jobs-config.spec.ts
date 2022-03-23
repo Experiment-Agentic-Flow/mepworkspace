@@ -55,7 +55,8 @@ describe('MenuJobsConfig', () => {
     const subject = TestBed.inject(MenuJobsConfig);
 
     const emissions = [];
-    subject.menuOptions$.subscribe((opt: MenuOptions) => {
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
       emissions.push(opt);
     });
     expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
@@ -70,7 +71,8 @@ describe('MenuJobsConfig', () => {
     const subject = TestBed.inject(MenuJobsConfig);
 
     const emissions = [];
-    subject.menuOptions$.subscribe((opt: MenuOptions) => {
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
       emissions.push(opt);
     });
 
