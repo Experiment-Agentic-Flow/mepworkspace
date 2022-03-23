@@ -49,6 +49,7 @@ export interface IEnvironment {
     drawingCompareFeaturePercent: number;
   },
   readonly termsCommonTag: string;
+  readonly lmpURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -84,6 +85,7 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   subJobs: boolean;
   selectionOutline: boolean;
+  pinnedViews: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -129,4 +131,5 @@ export class IEnvironmentTest implements IEnvironment {
   drawingCompareSettings = null;
   licenseFeatures = null;
   termsCommonTag = null;
+  lmpURI = null;
 }
