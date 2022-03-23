@@ -24,7 +24,6 @@ namespace MEP.automation.project.Pages
       _createProjectPopUpPage = new CreateProjectPopUpPage(_webDriverManager);
       WaitHelper.WaitUntilElementIsVisible(By.Id("modalSubmit"));
       ActionsHelper.Click(YesDeleteButtonInModelDialog);
-      WaitHelper.WaitUntilElementToBeClickable(_createProjectPopUpPage._createButton);
     }
     public void ClickCancelButtonInPrompt()
     {

@@ -68,6 +68,7 @@ namespace MEP.automation.project.Helper
       projectsPage.ClickOnProjectName(ProjectName);
       projectsPage.ClickDeleteIcon();
       deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
+      WaitHelper.WaitUntilElementStalenessOf(projectsPage.returnElement(ProjectName));
     }
     public void CancelDeleteProject(string ProjectName)
     {
