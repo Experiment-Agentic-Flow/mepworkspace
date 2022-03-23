@@ -4,8 +4,9 @@ export interface ItemLibrarySearchResultsViewModel {
   description: string;
   price: number;
   pricePer: string;
+  priceQuantity: number;
   labor: number;
-  laborPer: string;
+  laborQuantity: number;
   sizeString: string;
   material: string;
   itemType: string;
