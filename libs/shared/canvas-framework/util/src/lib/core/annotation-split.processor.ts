@@ -1,117 +1,142 @@
-import { AnnotationObjectInfo, ObjectUtils } from "@hcworkspace/shared/annotations/util";
-import DataSerializer from "./data-serializer";
-import Utilities from "./utilities";
-import { Injectable, OnDestroy } from "@angular/core";
-import Connection from "./connection";
-import { ActionType } from "@hcworkspace/shared/annotations/model";
-import { AttachPoint } from "../models/attach-point";
-import { AnnotationAddPointProcessor } from "./annotation-add-point.processor";
-import CallbackHandler from "./callback-handler";
-import Constants from "../config/constants";
-import PendingSelectionManager from "./pending-selection.manager";
-import { take, takeUntil } from "rxjs/operators";
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from "@hcworkspace/data-models/estimate-models";
-import { Subject, Subscription } from "rxjs";
-import { ToastService } from "@hcworkspace/utils-common";
-import { TranslocoService } from "@ngneat/transloco";
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import DataSerializer from './data-serializer';
+import Utilities from './utilities';
+import { Injectable, OnDestroy } from '@angular/core';
+import Connection from './connection';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
+import { AttachPoint } from '../models/attach-point';
+import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
+import CallbackHandler from './callback-handler';
+import Constants from '../config/constants';
+import PendingSelectionManager from './pending-selection.manager';
+import { takeUntil } from 'rxjs/operators';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { Subject, Subscription } from 'rxjs';
+import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
-export class AnnotationSplitProcessor implements OnDestroy{
-
+export class AnnotationSplitProcessor implements OnDestroy {
   subscription: Subscription;
+  temporaryPoint;
+
   unsubscribe = new Subject();
 
   constructor(
-      private dataSerializer: DataSerializer,
-      private utilities: Utilities,
-      private annotationObjectInfo: AnnotationObjectInfo,
-      private annotationAddPointProcessor: AnnotationAddPointProcessor,
-      private pendingSelectionManager: PendingSelectionManager,
-      private toastService: ToastService,
-      private translocoService: TranslocoService,
-  ) { }
+    private dataSerializer: DataSerializer,
+    private utilities: Utilities,
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationAddPointProcessor: AnnotationAddPointProcessor,
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private pendingSelectionManager: PendingSelectionManager,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+  ) {}
 
-  splitAnnotationGroup(event: any) {    
-    if (!event){
+  splitAnnotationGroup(event: any) {
+    if (!event) {
       return;
     }
-    
+
     const selectedObject = event.selectedObject;
-    if (!selectedObject){
+    if (!selectedObject) {
       return;
     }
 
-    
     const selectedAnnotationGroup = event.group;
-    if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1){
+    if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1) {
       return;
     }
-    
-    if (selectedAnnotationGroup.length >= 5 
-      && Boolean(selectedAnnotationGroup[0].takeoffId) 
-      && selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine) {
+
+    if (
+      selectedAnnotationGroup.length >= 3 &&
+      Boolean(selectedAnnotationGroup[0].takeoffId) &&
+      selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine
+    ) {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.activateSplitModeCallback,
         type: 'notify',
       });
-  
-      this.activateSplitMode(selectedObject, selectedAnnotationGroup);
+
+      if (selectedObject.type === CANVAS_OBJECT_TYPE.line) {
+        const ids = selectedAnnotationGroup.map(x => x.id);
+        // Add new potential split point to line
+        const newGroup = this.annotationAddPointProcessor.addPointToLine(
+          selectedAnnotationGroup,
+          selectedObject,
+          event.canvasClickPoint,
+          false
+        );
+
+        // Re-select the annotation group. This is required for the temporary point to display.
+        this.utilities.clearSelection();
+        this.utilities.selectObjectsByGroup(selectedObject.groupId);
+        const newPoint = newGroup.filter(x => !ids.includes(x.id) && x.type === CANVAS_OBJECT_TYPE.circle)[0];
+        this.temporaryPoint = newPoint;
+        this.activateSplitMode(newPoint, newGroup);
+      } else if (
+        selectedAnnotationGroup.length >= 5 &&
+        selectedObject.type === CANVAS_OBJECT_TYPE.circle
+      ) {
+        this.activateSplitMode(selectedObject, selectedAnnotationGroup);
+      }
     } else {
       if (selectedObject.groupType === 'connectedLine') {
         if (selectedObject.type === 'line') {
           const clickLocation = event.canvasClickPoint;
           this.splitConnectedLineAtPointOnLine(selectedObject, selectedAnnotationGroup, clickLocation);
-        }
-        else {
+        } else {
           this.splitConnectedLineAtACirclePoint(selectedObject, selectedAnnotationGroup);
         }
-      }
-      else {
+      } else {
         const objectsToSplit = event.objects;
-        if (!objectsToSplit || objectsToSplit.length < 1){
+        if (!objectsToSplit || objectsToSplit.length < 1) {
           return;
         }
-  
+
         this.splitPointGroup(objectsToSplit, selectedAnnotationGroup);
       }
     }
   }
-    
 
   activateSplitMode(selectedObject, selectedAnnotationGroup): void {
-    this.subscription = this.pendingSelectionManager.annotationsSelected$.pipe(takeUntil(this.unsubscribe)).subscribe((selections) => {      
-      if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId){
-        this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
-      }
-      else if (selections.firstItemSelected.id === selections.secondItemSelected.id){
-        this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitSelectADifferentPoint'));
-      }
-      else{
-        this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);      
-      }
-    });
+    this.subscription = this.pendingSelectionManager.annotationsSelected$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selections) => {
+        if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId){
+          this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
+        }
+        else if (selections.firstItemSelected.id === selections.secondItemSelected.id){
+          this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitSelectADifferentPoint'));
+        }
+        else if(selections.firstItemSelected.groupId === selections.secondItemSelected.groupId) {
+          this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);
+        }
+      });
     this.pendingSelectionManager.startSelection(selectedObject);
   }
 
-  splitConnectedLineAtACirclePoint(circleToSplitFrom,selectedAnnotationGroup ){
+  splitConnectedLineAtACirclePoint(circleToSplitFrom, selectedAnnotationGroup) {
     //Split into 2 annotation groups
     const indexOfCircleToSplitFrom = selectedAnnotationGroup.indexOf(circleToSplitFrom);
 
     const newGroupId = ObjectUtils.generateGuid();
-    const newGroup = selectedAnnotationGroup.splice(0,indexOfCircleToSplitFrom)
+    const newGroup = selectedAnnotationGroup.splice(0, indexOfCircleToSplitFrom);
 
-    newGroup.forEach(obj => {
+    newGroup.forEach((obj) => {
       this.setNewGroupProperties(obj, newGroupId);
     });
 
-    selectedAnnotationGroup.forEach( (obj, index) => {
+    selectedAnnotationGroup.forEach((obj, index) => {
       obj.ordinal = index + 1; // Fix ordinals for split groups
     });
 
-    const line = newGroup[newGroup.length - 1].type === CANVAS_OBJECT_TYPE.line 
-                  ? newGroup[newGroup.length - 1] 
-                  : newGroup[newGroup.length - 2];
+    const line =
+      newGroup[newGroup.length - 1].type === CANVAS_OBJECT_TYPE.line
+        ? newGroup[newGroup.length - 1]
+        : newGroup[newGroup.length - 2];
 
     //Create new circle
     const newCircle = this.utilities.cloneDistinct(circleToSplitFrom);
@@ -123,57 +148,73 @@ export class AnnotationSplitProcessor implements OnDestroy{
 
     //disconnect new circle from line after split
     const lineAfterSplit = selectedAnnotationGroup[1];
-    Connection.disconnect(newCircle,lineAfterSplit.id);
+    Connection.disconnect(newCircle, lineAfterSplit.id);
 
     //disconnect existing circle from line
-    Connection.disconnect(circleToSplitFrom,line.id);
+    Connection.disconnect(circleToSplitFrom, line.id);
 
-    const saveObjects = [{group: selectedAnnotationGroup, crudOperation: 'save'},{group: newGroup, crudOperation: 'save'}];
+    const saveObjects = [
+      { group: selectedAnnotationGroup, crudOperation: 'save' },
+      { group: newGroup, crudOperation: 'save' },
+    ];
 
     //change that lines length to handle the point that was added
-    if (newGroup.length > 0){
-      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
+    if (newGroup.length > 0) {
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.split,
+      });
     }
-
   }
 
   splitPointGroup(objectsToSplit, selectedAnnotationGroup) {
     const newGroupId = ObjectUtils.generateGuid();
     const newGroup = [];
 
-    if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1){
+    if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1) {
       return;
     }
-   
-    selectedAnnotationGroup.forEach(obj => {
+
+    selectedAnnotationGroup.forEach((obj) => {
       if (!objectsToSplit.includes(obj)) {
-          this.setNewGroupProperties(obj, newGroupId);
-          newGroup.push(obj);
+        this.setNewGroupProperties(obj, newGroupId);
+        newGroup.push(obj);
       }
     });
 
-    const saveObjects = [{group: objectsToSplit, crudOperation: 'save'},{group: newGroup, crudOperation: 'save'}];
+    const saveObjects = [
+      { group: objectsToSplit, crudOperation: 'save' },
+      { group: newGroup, crudOperation: 'save' },
+    ];
 
     //Only save if there is both an original group that was split and a new group that denotes what anootations were split
-    if (newGroup.length > 0){
-      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split});
+    if (newGroup.length > 0) {
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.split,
+      });
     }
   }
 
-  splitLinkedLengthConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup){
-
+  splitLinkedLengthConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup) {
     //Split into 2 annotation groups
     const circleToSplitFrom = selectedObjects.firstItemSelected;
     const indexOfCircleToSplitFrom = selectedAnnotationGroup.indexOf(circleToSplitFrom);
 
     let groupOne = selectedAnnotationGroup.slice(0, indexOfCircleToSplitFrom);
-    let groupTwo = selectedAnnotationGroup.slice(indexOfCircleToSplitFrom+1, selectedAnnotationGroup.length);
+    let groupTwo = selectedAnnotationGroup.slice(indexOfCircleToSplitFrom + 1, selectedAnnotationGroup.length);
 
     const newGroupId = ObjectUtils.generateGuid();
 
     const newCircle = this.utilities.cloneDistinct(circleToSplitFrom);
     let line;
-    if (groupOne.some(el => el.id === selectedObjects.secondItemSelected.id)) {
+    if (groupOne.some((el) => el.id === selectedObjects.secondItemSelected.id)) {
       // add a selected point object to end of first group
       // add a point to second group
       // delete takeOffId in second group
@@ -209,24 +250,34 @@ export class AnnotationSplitProcessor implements OnDestroy{
       //add a circle to the end of the line before the point to split.
       this.addCircleToLine(line, newCircle, AttachPoint.end);
 
-
       Connection.disconnect(newCircle, groupTwo[1].id);
       Connection.disconnect(groupTwo[0], line.id);
     }
 
-    const saveObjects = [{group: groupOne, crudOperation: 'save'},{group: groupTwo, crudOperation: 'save'}];
-   
-    this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
+    this.updateOrdinalValues(groupOne);
+    this.updateOrdinalValues(groupTwo);
 
+    const saveObjects = [
+      { group: groupOne, crudOperation: 'save' },
+      { group: groupTwo, crudOperation: 'save' },
+    ];
+
+    this.dataSerializer.saveAnnotationGroups([...saveObjects], {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.split,
+    });
   }
 
-  addCircleToLine(line, newCircle: any, attachPoint){
+  addCircleToLine(line, newCircle: any, attachPoint) {
     const newCircleLocation = this.findLocationOnLineCloseToCircle(line, newCircle, attachPoint);
 
     newCircle.set({
       ordinal: line.ordinal + 1,
       top: newCircleLocation.y,
-      left: newCircleLocation.x
+      left: newCircleLocation.x,
     });
 
     this.utilities.connectLineToCircle(line, newCircle, attachPoint);
@@ -241,7 +292,7 @@ export class AnnotationSplitProcessor implements OnDestroy{
     const lerpForDesired = desiredDistance / line.rawLength;
 
     // if the line is too short to fit a circle in the desired location, then it goes in the middle
-    const lerpRatio = Math.min(lerpForDesired, .5);
+    const lerpRatio = Math.min(lerpForDesired, 0.5);
 
     let start, end;
 
@@ -252,7 +303,7 @@ export class AnnotationSplitProcessor implements OnDestroy{
       start = new fabric.Point(line.x1, line.y1);
       end = new fabric.Point(line.x2, line.y2);
     }
-    
+
     return start.lerp(end, lerpRatio);
   }
 
@@ -262,9 +313,19 @@ export class AnnotationSplitProcessor implements OnDestroy{
     this.utilities.setObjectSpecialStyle(obj);
   }
 
+  private updateOrdinalValues(group: any[]) {
+    group.forEach((value, index) => {
+      value.ordinal = index + 1;
+    });
+  }
+
   splitConnectedLineAtPointOnLine(line, annotationGroup, clickLocation) {
-    
-    const groupWithNewPoint = this.annotationAddPointProcessor.addPointToLine(annotationGroup, line, clickLocation, false);
+    const groupWithNewPoint = this.annotationAddPointProcessor.addPointToLine(
+      annotationGroup,
+      line,
+      clickLocation,
+      false
+    );
 
     const lineIndex = groupWithNewPoint.indexOf(line);
     const circleToSplitFrom = groupWithNewPoint[lineIndex + 1];
@@ -275,10 +336,15 @@ export class AnnotationSplitProcessor implements OnDestroy{
   deactivateSplitMode() {
     this.pendingSelectionManager.cancelSelection();
     this.subscription?.unsubscribe();
-    this.unsubscribe.next();
+    // remove potential split point on cancel
+    if(this.temporaryPoint) {
+      this.annotationDeleteProcessor.deleteObject(this.temporaryPoint);
+      this.utilities.clearSelection();
+      this.utilities.selectObjectsByGroup(this.temporaryPoint.groupId);
+    }
   }
 
-  ngOnDestroy(): void {
+  ngOnDestroy() {
     this.unsubscribe.next();
   }
 }
