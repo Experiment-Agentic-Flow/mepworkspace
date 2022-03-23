@@ -6,7 +6,7 @@ import { MenuJobsConfig } from './menu-jobs-config';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { of } from 'rxjs';
 
-fdescribe('MenuJobsConfig', () => {
+describe('MenuJobsConfig', () => {
   let mepAuthenticateFacade;
 
   const menuDefinitionStub = {

@@ -44,9 +44,8 @@ export class NavigationStateService implements StateService {
       this.navigationFacade.isMenuTypeLoaded$,
       this.isAuthenticated$,
     ]).pipe(
-      filter(([menuType, isLoaded, isAuthenticated]) => menuType && isLoaded && isAuthenticated),
-      switchMap(([menuType, isLoaded, isAuthenticated]) => {
-        console.log('isAuthenticated ' + isAuthenticated);
+      filter(([menuType, isLoaded, isAuthenticated]) => menuType && isLoaded && isAuthenticated),   
+      switchMap(([menuType]) => {
         return this.menuConfigFactory.getMenuOptions(menuType);
       })
     );

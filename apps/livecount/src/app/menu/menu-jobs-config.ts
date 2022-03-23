@@ -10,13 +10,12 @@ import { take, takeUntil } from 'rxjs/operators';
 })
 export class MenuJobsConfig {
 
- // readonly unsubscribe = new Subject();
-  menuOptions$: Observable<MenuOptions>;
+  //menuOptions$: Observable<MenuOptions>;
   constructor(private menuDefinition: MenuDefinition, private mepAuthenticateFacade: MepAuthenticateFacade) {
-    this.getMenuItems();
+    //this.getMenuItems();
   }
-
-  private getMenuItems() {
+  
+  public getMenuItems(): Observable<MenuOptions> {
     let isStandaloneBrowserApp = false;
     this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)).subscribe((hasIdToken) => {
       isStandaloneBrowserApp = hasIdToken;
@@ -34,6 +33,6 @@ export class MenuJobsConfig {
       menuTop: menuTopItems,
       menuBottom: menuBottomItems,
     };
-    this.menuOptions$ = of(menuOptions);
+    return of(menuOptions);
   }
 }
