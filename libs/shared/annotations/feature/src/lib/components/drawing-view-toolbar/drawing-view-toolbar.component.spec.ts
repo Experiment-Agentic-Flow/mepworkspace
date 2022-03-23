@@ -151,7 +151,7 @@ describe('DrawingViewToolbarComponent', () => {
 
       fixture.detectChanges();
 
-      const filterButton = fixture.debugElement.query(By.css("#filterAnnotations"))
+      const filterButton = fixture.debugElement.query(By.css("#filterAnnotations"));
       
       expect(filterButton).not.toBeUndefined();
     })
@@ -163,17 +163,17 @@ describe('DrawingViewToolbarComponent', () => {
 
       fixture.detectChanges();
 
-      const filterButton = fixture.debugElement.query(By.css("#views"))
+      const filterButton = fixture.debugElement.query(By.css("#views"));
       
       expect(filterButton).toBeNull();
     })
 
     it('should show the filter button if TruEst_LC_Filters is true', ()=>{      
-      component.featureFlagData$ =  of(<any>[{TruEst_LC_PinnedViews: true}])
+      component.featureFlagData$ =  of(<any>[{TruEst_LC_PinnedViews: true}]);
 
       fixture.detectChanges();
 
-      const filterButton = fixture.debugElement.query(By.css("#views"))
+      const filterButton = fixture.debugElement.query(By.css("#views"));
       
       expect(filterButton).not.toBeUndefined();
     })
@@ -183,7 +183,7 @@ describe('DrawingViewToolbarComponent', () => {
     it('should toggle the viewsActive state and emit a viewsSelected event and set filterActive to false', () => {
       const emitSpy = spyOn(component.viewsSelected, 'emit');
       component.filterActive = true;
-      component.viewsActive = true
+      component.viewsActive = true;
 
       component.onViewsSelected();
 
@@ -197,7 +197,7 @@ describe('DrawingViewToolbarComponent', () => {
     it('should toggle the filterActive state and emit a filterSelected event and set viewsActive to false', () => {
       const emitSpy = spyOn(component.filterSelected, 'emit');
       component.filterActive = true;
-      component.viewsActive = true
+      component.viewsActive = true;
 
       component.onFilterSelected();
       
@@ -211,7 +211,7 @@ describe('DrawingViewToolbarComponent', () => {
     it('should toggle the filterActive state and emit a filterSelected event and set viewsActive to false', () => {
       const emitSpy = spyOn(component.filterSelected, 'emit');
       component.filterActive = true;
-      component.viewsActive = true
+      component.viewsActive = true;
 
       component.onFilterSelected();
       
@@ -224,7 +224,7 @@ describe('DrawingViewToolbarComponent', () => {
   describe('deselectFiltersAndViews', () => {
     it('should deselect both the filter and view button', () => {    
       component.filterActive = true;
-      component.viewsActive = true
+      component.viewsActive = true;
 
       component.deselectFiltersAndViews();
       

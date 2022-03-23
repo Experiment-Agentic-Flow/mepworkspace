@@ -23,7 +23,7 @@ export class DrawingViewToolbarComponent implements OnInit {
 
   navigationTools: CanvasCommand[];
   filterActive = false;
-  viewsActive = false
+  viewsActive = false;
   featureFlagData$ = this.stateService.featureFlagData$;
 
   constructor(
