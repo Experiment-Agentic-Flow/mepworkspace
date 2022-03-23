@@ -26,7 +26,7 @@ describe('DrawingCompareService', () => {
   });
 
   describe('manuallyAlignDrawings', () => {
-    it('should save an annotationGroup', () => {
+    it('should call the specified URI with the manually chosen points', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/drawingcompare';
       config.drawingCompareSettings.drawingCompareURI = uri;
