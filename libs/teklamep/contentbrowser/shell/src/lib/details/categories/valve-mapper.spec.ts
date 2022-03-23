@@ -3,18 +3,15 @@
  */
 
 import {
-  AdditionalFilter,
   ContentDataService,
-  dnUnit,
-  FilterProperties,
-  inchUnit,
-  mmUnit,
+  FilterProperties
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 import { ValveMapper } from './valve-mapper';
+import * as mocks from '../test.mocks';
 
 describe('ValveMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -27,29 +24,8 @@ describe('ValveMapper', () => {
   let manager: FilterManager;
   let mapper: ValveMapper;
 
-  const mockedFilterProperties: FilterProperties = {
-    manufacturers: ['mockedManufacturer'],
-    discipline: 'mockedDiscipline',
-    componentGroup: 'mockedGroup',
-    productType: 'mockedProductType',
-    additionalFilters: [
-      new AdditionalFilter(
-        'additionalFilter',
-        'additionalFilterProperty',
-        { path: 'somePath', contributorName: null },
-        'someValue'
-      ),
-      new AdditionalFilter(
-        'additionalFilter2',
-        'additionalFilterProperty2',
-        { path: 'somePath2', contributorName: null },
-        ['someValue1', 'someValue2']
-      ),
-    ],
-  };
-
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
     mapper = new ValveMapper(manager);
   });
 
@@ -69,6 +45,8 @@ describe('ValveMapper', () => {
       spyOn(mapper as any, 'createManufacturersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createSubcategoryFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createPressureStageFilter').and.callFake(() => {});
       spyOn(manager.dataService, 'getAllComponents');
 
       mapper.createCategoryFilters();
@@ -76,6 +54,8 @@ describe('ValveMapper', () => {
       expect((mapper as any).createManufacturersFilter).toHaveBeenCalledTimes(args.createManufacturersFilterCallTimes);
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createDiametersFilter).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createSubcategoryFilter).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createPressureStageFilter).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -102,28 +82,50 @@ describe('ValveMapper', () => {
     expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  [
-    { itemName: '50DN', expectedGroup: dnUnit },
-    { itemName: "50''", expectedGroup: inchUnit },
-    { itemName: '20', expectedGroup: mmUnit },
-  ].forEach((args) => {
-    it('getDiameterGroupName', () => {
-      const group = (mapper as any).getDiameterGroupName(args.itemName);
+  it('createSubcategoryFilter', () => {
+    const testFilterProperties: FilterProperties = {
+      productType: '',
+      componentGroup: '',
+      discipline: '',
+      manufacturers: [],
+      additionalFilters: [],
+    };
+    const testFilterData = new FilterData();
+    (manager as any).filterData = testFilterData;
+    (manager as any).filterProperties = testFilterProperties;
+    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
+    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
 
-      expect(group).toEqual(args.expectedGroup);
-    });
+    (mapper as any).createSubcategoryFilter();
+
+    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
+    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
+    expect(testFilterProperties.additionalFilters.length).toEqual(1);
+    expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  [
-    { itemName: '50 DN', expectedDisplayName: '50 DN' },
-    { itemName: "50''", expectedDisplayName: '50 in' },
-    { itemName: '20', expectedDisplayName: '20 mm' },
-  ].forEach((args) => {
-    it('getDiameterDisplayName', () => {
-      const name = (mapper as any).getDiameterDisplayName(args.itemName);
+  it('createPressureStageFilter', () => {
+    const testFilterProperties: FilterProperties = {
+      productType: '',
+      componentGroup: '',
+      discipline: '',
+      manufacturers: [],
+      additionalFilters: [],
+    };
+    const testFilterData = new FilterData();
+    (manager as any).filterData = testFilterData;
+    (manager as any).filterProperties = testFilterProperties;
+    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
+    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
 
-      expect(name).toEqual(args.expectedDisplayName);
-    });
+    (mapper as any).createPressureStageFilter();
+
+    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
+    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
+    expect(testFilterProperties.additionalFilters.length).toEqual(1);
+    expect(testFilterData.dataSource.length).toEqual(1);
   });
 
   it('getListMap', () => {

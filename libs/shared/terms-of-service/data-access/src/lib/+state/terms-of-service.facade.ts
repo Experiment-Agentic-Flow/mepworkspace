@@ -16,16 +16,16 @@ export class TermsOfServiceFacade {
 
   constructor(private store: Store<TermsPartialState>, private stateService: StateService) {}
 
-  getTermsOfService(sku: string) {
-    this.store.dispatch(TermsActions.getTermsOfService(sku));
+  getTermsOfService(sku: string, getByTag: boolean) {
+    this.store.dispatch(TermsActions.getTermsOfService(sku, getByTag));
   }
 
   acceptTermsOfService(acceptedTerms: AcceptedTerms) {
     this.store.dispatch(TermsActions.acceptTermsOfService(acceptedTerms));
   }
 
-  getAcceptanceTermsStatus(sku: string) {
-    this.store.dispatch(TermsActions.getAcceptanceTermsStatus(sku));
+  getAcceptanceTermsStatus(sku: string, getByTag: boolean) {
+    this.store.dispatch(TermsActions.getAcceptanceTermsStatus(sku, getByTag));
   }
 
   logout() {

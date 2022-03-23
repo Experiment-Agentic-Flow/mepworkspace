@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export const diametersSortingFunction = (array: any[]): any[] => {
+export const numericalSortingFunction = (array: any[]): any[] => {
   const trySolveEquation = (string: string): number => {
     const equationElements = string.match(/\d+([\/.]\d+)?/g);
     let equationResult = 0;
@@ -18,7 +18,7 @@ export const diametersSortingFunction = (array: any[]): any[] => {
   };
   return array.sort((firstElement, secondElement) => {
     try {
-      const result = trySolveEquation(firstElement) - trySolveEquation(secondElement);
+      const result = trySolveEquation(firstElement.toString()) - trySolveEquation(secondElement.toString());
       return result;
     } catch {
       return -1;

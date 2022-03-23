@@ -24,6 +24,7 @@ import {
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
+  ProcurementService,
   QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
@@ -61,6 +62,7 @@ import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -102,6 +104,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   hideNotifications$: Observable<boolean>;
   hideGetPriceButton$: Observable<boolean>;
+  disableGetPriceButton$: Observable<boolean>;
+  tooltipTextGetPriceButton$: Observable<string>;
   private missingLaborItemsFiltered$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
     map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingLaborHeading') : ''))
   );
@@ -125,7 +129,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   );
   hideNotificationsFilteredLabel$ = this.notificationFilteredLabel$.pipe(map((filteredLabel) => !filteredLabel));
 
-  private estimateId: string;
+  private estimate: Estimate;
   private applicationId = 'mep'; // Need to inject this as a token
   private unsubscribe$ = new Subject();
   private priceUpdateItems: { [key: string]: boolean } = {};
@@ -147,11 +151,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private toastService: ToastService,
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
-    private dialog: DialogService
+    private dialog: DialogService,
+    private procurementService: ProcurementService
   ) {
-    this.stateService.selectedEstimateId$
+    this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((estimateId) => (this.estimateId = estimateId));
+      .subscribe((estimate) => (this.estimate = estimate));
 
     this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
   }
@@ -161,19 +166,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       startWith([]),
       map((notifications) => notifications.length === 0)
     );
-
-    this.hideGetPriceButton$ = combineLatest([this.stateService.contentViewType$, this.supplierPricingEnabled$]).pipe(
-      map(([viewType, isSupplierPricingEnabled]) => {
-        switch (viewType) {
-          case ContentViewType.NAElectrical:
-            return !isSupplierPricingEnabled;
-          default:
-            return true;
-        }
-      }),
-      takeUntil(this.unsubscribe$)
-    );
-
+    this.setupGetPriceButtonOptions();
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.setupGridOptions();
@@ -529,7 +522,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        disableItem$: this.disableGetPriceButton$,
         hideItem$: this.hideGetPriceButton$,
         id: 'summary-get-supplier-prices',
         itemClicked: () => {
@@ -537,13 +530,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         },
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate('newSummary.pricing.getPrice'),
-        tooltipText$: this.selectedRows$.asObservable().pipe(
-          map((rows) => {
-            return this.translocoService.translate(
-              rows.length > 0 ? 'newSummary.pricing.getPrice' : 'newSummary.pricing.selectToGetPrice'
-            );
-          })
-        ),
+        tooltipText$: this.tooltipTextGetPriceButton$,
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -571,10 +558,32 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   onSendToProcurementClicked() {
-    this.dialog.open(SelectProjectComponent, {
+    const dialog = this.dialog.open(SelectProjectComponent, {
       width: 350,
       closeButton: false,
       enableClose: false,
+    });
+    dialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.toggleBusySpinner(true);
+
+        this.procurementService
+          .publishItemsForContentProcurement(dialogResult.projectId, this.estimate.id, this.estimate.name)
+          .subscribe(
+            (res) => {
+              this.toastService.success(
+                this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')
+              );
+              this.toggleBusySpinner(false);
+            },
+            (err) => {
+              this.toastService.error(
+                this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
+              );
+              this.toggleBusySpinner(false);
+            }
+          );
+      }
     });
   }
 
@@ -583,8 +592,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
-      this.estimateId,
-      <PricingItem[]>this.selectedRows$.value.map(this.mapDistributorPricingItem)
+      this.estimate?.id,
+      <PricingItem[]>(
+        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+      )
     );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$
@@ -752,5 +763,45 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         });
       this.mepGrid.dxGrid.instance.endUpdate();
     }
+  }
+
+  private setupGetPriceButtonOptions() {
+    this.hideGetPriceButton$ = combineLatest([this.stateService.contentViewType$, this.supplierPricingEnabled$]).pipe(
+      map(([viewType, isSupplierPricingEnabled]) => {
+        switch (viewType) {
+          case ContentViewType.NAElectrical:
+            return !isSupplierPricingEnabled;
+          default:
+            return true;
+        }
+      }),
+      takeUntil(this.unsubscribe$)
+    );
+
+    this.disableGetPriceButton$ = combineLatest([
+      this.stateService.isTrialCustomer$,
+      this.selectedRows$.asObservable(),
+    ]).pipe(
+      map(([isTrialCustomer, rows]) => {
+        return !(!isTrialCustomer && rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
+      }),
+      takeUntil(this.unsubscribe$)
+    );
+
+    this.tooltipTextGetPriceButton$ = combineLatest([
+      this.stateService.isTrialCustomer$,
+      this.selectedRows$.asObservable(),
+    ]).pipe(
+      map(([isTrialCustomer, rows]) => {
+        return this.translocoService.translate(
+          isTrialCustomer
+            ? 'newSummary.pricing.getPriceTrialUserTooltip'
+            : rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+            ? 'newSummary.pricing.getPrice'
+            : 'newSummary.pricing.selectToGetPrice'
+        );
+      }),
+      takeUntil(this.unsubscribe$)
+    );
   }
 }

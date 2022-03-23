@@ -43,10 +43,10 @@ export interface IEnvironment {
   readonly drawingScalesURI: string;
   readonly drawingsURI: string;
   readonly drawingCompareSettings: {
-    drawingCompareURI: string,
-    drawingCompareFeatureCount: number,
-    drawingCompareFeaturePercent: number
-  },
+    drawingCompareURI: string;
+    drawingCompareFeatureCount: number;
+    drawingCompareFeaturePercent: number;
+  };
   readonly estimateDataURI: string;
   readonly estimateLineItemURI: string;
   readonly estimateURI: string;
@@ -73,6 +73,7 @@ export interface IEnvironment {
   readonly summaryV2_URI: string;
   readonly systemURI: string;
   readonly takeoffV2_URI: string;
+  readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssemblyURI: string;
@@ -80,6 +81,7 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
+  readonly contentProcurementManagerURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -112,6 +114,7 @@ interface IEnvironmentFeatures {
   detachedWindows: boolean;
   debugTools: boolean;
   selectionOutline: boolean;
+  pinnedViews: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -183,6 +186,7 @@ export class IEnvironmentTest implements IEnvironment {
   summaryV2_URI = null;
   systemURI = null;
   takeoffV2_URI = null;
+  termsCommonTag = null;
   termsURI = null;
   toolsURI = null;
   topazAssemblyURI = null;
@@ -191,4 +195,5 @@ export class IEnvironmentTest implements IEnvironment {
   trimbleEcom = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
+  contentProcurementManagerURI = null;
 }

@@ -340,6 +340,61 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('currentAnnotationQuantities$', () => {
+    it('should return undefined if currentAnnotation is null', (done) => {
+      const group = null as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentAnnotationQuantities$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+
+    it('should return undefined if currentAnnotation is not linked', (done) => {
+      const group = {
+        estimateLineItemId: null,
+        annotations: [],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentAnnotationQuantities$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+
+    it('should return undefined if currentAnnotation has no annotations', (done) => {
+      const group = {
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: null,
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentAnnotationQuantities$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+
+    it('should return counted length and counted count', (done) => {
+      const group = {
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentAnnotationQuantities$.subscribe((result) => {
+        expect(result).toEqual({countedLength: 12.3456789, countedCount: 3});
+        done();
+      });
+    });
+  });
+
   describe('annotationType$', () => {
     it('should return current annotation Type', () => {
       const mockStore = TestBed.inject(Store);
@@ -877,8 +932,17 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
 
+      facade.automaticallyAlignDrawings('a', 'b', 1, 2,"[1,2,3,4,5]",-90);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2,"[1,2,3,4,5]",-90));
+    })
+
+    it('should dispatch a automaticallyAlignDrawings action and set the matrix and rotation to default values if not set', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
       facade.automaticallyAlignDrawings('a', 'b', 1, 2);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2,null,0));
     })
   });
 
@@ -902,6 +966,20 @@ describe('AnnotationsFacade', () => {
       subject.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
 
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId'));
+    });
+  });
+
+  describe('unlinkTakeoffs', () => {
+    it('should dispatch an action to unlink takeoff annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.unlinkTakeoffs([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.unlinkTakeoffs({ unlinkTakeoffIds: [{ takeoffId: 'takeoffId', groupId: 'groupId' }] })
+      );
     });
   });
 });

@@ -20,7 +20,7 @@ export class TermsOfServiceEffects {
     this.actions$.pipe(
       ofType(TermsActions.getTermsOfService),
       switchMap(action =>
-        this.termsService.getTermsOfService(action.sku).pipe(
+        this.termsService.getTermsOfService(action.sku, action.getByTag).pipe(
           map(result => {
             return TermsActions.loadTermsSuccess(result);
           }),
@@ -59,7 +59,7 @@ export class TermsOfServiceEffects {
     this.actions$.pipe(
       ofType(TermsActions.getAcceptanceTermsStatus),
       switchMap(action =>
-        this.termsService.getAcceptanceTermsStatus(action.sku).pipe(
+        this.termsService.getAcceptanceTermsStatus(action.sku, action.getByTag).pipe(
           map((result) => {
             if (result) {
               return TermsActions.userHasAcceptedTerms();

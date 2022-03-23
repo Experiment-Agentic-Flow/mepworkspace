@@ -23,7 +23,6 @@ import { ElementSelectorEffects } from './+state/elementselector-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
 import { PropertiesTableComponent } from './properties-table/properties-table.component';
 import { TreeViewComponent } from './tree-view/tree-view.component';
-import { TeklamepSharedDataAccessMsdsModule } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { UtilsService, TeklamepElementselectorUtilModule } from '@hcworkspace/teklamep/elementselector/util';
@@ -50,7 +49,6 @@ import { TeklamepSharedContentServiceModule } from '@hcworkspace/teklamep/shared
     StoreModule.forFeature('EditComponent', reducerEditComponent),
     StoreModule.forFeature('SelectedItem', reducerSelectedItem),
     EffectsModule.forRoot([ElementSelectorEffects]),
-    TeklamepSharedDataAccessMsdsModule,
     TeklamepElementselectorGainsightModule,
     TeklamepSharedContentServiceModule,
     HttpClientModule,

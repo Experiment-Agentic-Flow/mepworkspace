@@ -3,14 +3,11 @@
  */
 
 import {
-  diametersSortingFunction,
-  displayDnDiameters,
-  displayInchesDiameters,
-  displayMilimetersDiameters,
-  dnUnit,
-  inchesDataBaseExtension,
-  inchUnit,
-  mmUnit,
+  numericalSortingFunction,
+  sortAlphabeticallyWithNumbersFunction,
+  displayPNPressureStage,
+  getDiameterDisplayName,
+  getDiameterGroupName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
@@ -27,7 +24,9 @@ export class ValveMapper extends DefaultMapper {
 
   createCategoryFilters(): void {
     super.createCategoryFilters();
+    this.createSubcategoryFilter();
     this.createDiametersFilter();
+    this.createPressureStageFilter();
   }
 
   private createDiametersFilter() {
@@ -40,22 +39,40 @@ export class ValveMapper extends DefaultMapper {
       true,
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
-      diametersSortingFunction,
-      this.getDiameterGroupName,
-      this.getDiameterDisplayName
+      numericalSortingFunction,
+      getDiameterGroupName,
+      getDiameterDisplayName
     );
   }
 
-  private getDiameterGroupName(itemName: string) {
-    return itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
+  private createSubcategoryFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.Subcategory,
+      PropertyConstants.subcategory,
+      PropertyConstants.stabiFilterSubcategory,
+      ComponentPropertyPathConstants.subcategoryPath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.subcategoryPath),
+      sortAlphabeticallyWithNumbersFunction
+    );
   }
 
-  private getDiameterDisplayName(itemName: string) {
-    return itemName.includes(dnUnit)
-      ? displayDnDiameters(itemName)
-      : itemName.includes(inchesDataBaseExtension)
-      ? displayInchesDiameters(itemName)
-      : displayMilimetersDiameters(itemName);
+  private createPressureStageFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.PressureStage,
+      PropertyConstants.pressureStage,
+      PropertyConstants.stabiFilterPressureStage,
+      ComponentPropertyPathConstants.pressureStagePath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.pressureStagePath),
+      numericalSortingFunction,
+      undefined,
+      displayPNPressureStage
+    );
   }
 
   getListMap(): DetailProperty[] {
@@ -76,13 +93,12 @@ export class ValveMapper extends DefaultMapper {
       DetailProperties.manufacturer,
       DetailProperties.specification,
       DetailProperties.type,
-      DetailProperties.diameter,
-      DetailProperties.portToPort,
-      DetailProperties.connectionType,
-      DetailProperties.controlType,
       DetailProperties.articleNumber,
       DetailProperties.gtin,
       DetailProperties.etim,
+      DetailProperties.diameter,
+      DetailProperties.portToPort,
+      DetailProperties.connectionType,
       DetailProperties.pressureStage,
       DetailProperties.temperatureRange,
       DetailProperties.mdpAt,

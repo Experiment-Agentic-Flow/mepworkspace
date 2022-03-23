@@ -2,12 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { ManifoldMapper } from './manifold-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
+import * as mocks from '../test.mocks';
 
 describe('ManifoldMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -20,30 +21,103 @@ describe('ManifoldMapper', () => {
   let manager: FilterManager;
   let mapper: ManifoldMapper;
 
-  const mockedFilterProperties: FilterProperties = {
-    manufacturers: ['mockedManufacturer'],
-    discipline: 'mockedDiscipline',
-    componentGroup: 'mockedGroup',
-    productType: 'mockedProductType',
-    additionalFilters: [
-      new AdditionalFilter(
-        'additionalFilter',
-        'additionalFilterProperty',
-        { path: 'somePath', contributorName: null },
-        'someValue'
-      ),
-      new AdditionalFilter(
-        'additionalFilter2',
-        'additionalFilterProperty2',
-        { path: 'somePath2', contributorName: null },
-        ['someValue1', 'someValue2']
-      ),
-    ],
-  };
-
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
     mapper = new ManifoldMapper(manager);
+  });
+
+  [{ manufacturers: ['manufacturer'], createManufacturersFilterCallTimes: 0 }].forEach((args) => {
+    it('createCategoryFilters', () => {
+      const testFilterProperties: FilterProperties = {
+        productType: '',
+        componentGroup: '',
+        discipline: '',
+        manufacturers: args.manufacturers,
+        additionalFilters: [],
+      };
+      (manager as any).filterProperties = testFilterProperties;
+      spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createNumberOfOutletsFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createMainDiameterFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createOutletDiameterFilter').and.callFake(() => {});
+      spyOn(manager.dataService, 'getAllComponents');
+
+      mapper.createCategoryFilters();
+
+      expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createNumberOfOutletsFilter).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createMainDiameterFilter).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createOutletDiameterFilter).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('createNumberOfOutletsFilter', () => {
+    const testFilterProperties: FilterProperties = {
+      productType: '',
+      componentGroup: '',
+      discipline: '',
+      manufacturers: [],
+      additionalFilters: [],
+    };
+    const testFilterData = new FilterData();
+    (manager as any).filterData = testFilterData;
+    (manager as any).filterProperties = testFilterProperties;
+    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
+    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
+
+    (mapper as any).createNumberOfOutletsFilter();
+
+    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
+    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
+    expect(testFilterProperties.additionalFilters.length).toEqual(1);
+    expect(testFilterData.dataSource.length).toEqual(1);
+  });
+
+  it('createMainDiameterFilter', () => {
+    const testFilterProperties: FilterProperties = {
+      productType: '',
+      componentGroup: '',
+      discipline: '',
+      manufacturers: [],
+      additionalFilters: [],
+    };
+    const testFilterData = new FilterData();
+    (manager as any).filterData = testFilterData;
+    (manager as any).filterProperties = testFilterProperties;
+    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
+    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
+
+    (mapper as any).createMainDiameterFilter();
+
+    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
+    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
+    expect(testFilterProperties.additionalFilters.length).toEqual(1);
+    expect(testFilterData.dataSource.length).toEqual(1);
+  });
+
+  it('createOutletDiameterFilter', () => {
+    const testFilterProperties: FilterProperties = {
+      productType: '',
+      componentGroup: '',
+      discipline: '',
+      manufacturers: [],
+      additionalFilters: [],
+    };
+    const testFilterData = new FilterData();
+    (manager as any).filterData = testFilterData;
+    (manager as any).filterProperties = testFilterProperties;
+    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
+    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
+
+    (mapper as any).createOutletDiameterFilter();
+
+    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
+    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
+    expect(testFilterProperties.additionalFilters.length).toEqual(1);
+    expect(testFilterData.dataSource.length).toEqual(1);
   });
 
   it('getListMap', () => {
