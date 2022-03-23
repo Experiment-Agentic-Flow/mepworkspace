@@ -1524,13 +1524,14 @@ describe('AnnotationEffects', () => {
         of(<any>[1, 2, 3, 4, 5, 6])
       );
 
-      actions$ = hot('a', { a: AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2) });
+      actions$ = hot('a', { a: AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2,"[1,2,3,4,5]",90) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.automaticAlignDrawings$).toBeObservable(
         hot('a', { a: AnnotationsActions.automaticallyAlignDrawingsSuccess(<any>[1, 2, 3, 4, 5, 6]) })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith('a', 'b', 1, 2,"[1,2,3,4,5]",90);
     });
 
     it('should dispatch automaticallyAlignDrawingsError action on automaticallyAlignDrawings failure', () => {

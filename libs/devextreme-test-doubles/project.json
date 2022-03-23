@@ -10,20 +10,27 @@
         "main": "libs/devextreme-test-doubles/src/test.ts",
         "tsConfig": "libs/devextreme-test-doubles/tsconfig.spec.json",
         "karmaConfig": "libs/devextreme-test-doubles/karma.conf.js",
-        "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
+        "codeCoverageExclude": [
+          "**/*.test-double.ts",
+          "**/*.test-double.ts"
+        ]
       },
-      "outputs": ["testreports/devextreme-test-doubles"]
+      "outputs": [
+        "testreports/devextreme-test-doubles"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/devextreme-test-doubles/tsconfig.lib.json",
-          "libs/devextreme-test-doubles/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/devextreme-test-doubles/**/*.ts",
+          "libs/devextreme-test-doubles/**/*.html"
+        ]
       }
     }
   },
-  "tags": ["scope:shared", "type:util"]
+  "tags": [
+    "scope:shared",
+    "type:util"
+  ]
 }
