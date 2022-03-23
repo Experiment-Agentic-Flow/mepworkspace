@@ -28,7 +28,8 @@ describe('MenuHomeConfig', () => {
     it('should get the home menu with Jobs', () => {
         const subject = TestBed.inject(MenuHomeConfig);
         const emissions = [];
-        subject.menuOptions$.subscribe((v) => {
+        const menuOptions = subject.getMenuItems();
+        menuOptions.subscribe((v) => {
             emissions.push(v);
         });
 
@@ -39,7 +40,8 @@ describe('MenuHomeConfig', () => {
     it('should get the home menu with settings', () => {
         const subject = TestBed.inject(MenuHomeConfig);
         const emissions = [];
-        subject.menuOptions$.subscribe((v) => {
+        const menuOptions = subject.getMenuItems();
+        menuOptions.subscribe((v) => {
             emissions.push(v);
         });
 

@@ -14,7 +14,7 @@ export class MenuConfigFactory {
   getMenuOptions(viewType: string): Observable<MenuOptions> {
     switch (viewType) {
       case menuType.home:
-        return this.menuHomeConfig.menuOptions$;
+        return this.menuHomeConfig.getMenuItems();
       case menuType.jobs:
         return this.menuJobsConfig.getMenuItems();
     }
