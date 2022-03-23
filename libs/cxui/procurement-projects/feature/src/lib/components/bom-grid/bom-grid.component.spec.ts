@@ -116,7 +116,7 @@ describe('BomGridComponent', () => {
       expect(emit).toEqual(true);
     });
 
-    it('should enable get prices button if atleast one non custom item selected in the grid', () => {
+    it('should enable get prices button if at least one non custom item selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
@@ -150,7 +150,7 @@ describe('BomGridComponent', () => {
       );
     });
 
-    it('should show enabled tooltip text of get prices button if there is atleast one non custom item row selected in the grid', () => {
+    it('should show enabled tooltip text of get prices button if there is at least one non custom item row selected in the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
