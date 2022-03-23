@@ -43,7 +43,8 @@ export interface IEnvironment {
   readonly drawingScalesURI: string;
   readonly drawingsURI: string;
   readonly drawingCompareSettings: {
-    drawingCompareURI: string;
+    drawingCompareAutoURI: string;
+    drawingCompareManualURI: string;
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };

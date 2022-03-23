@@ -6,7 +6,8 @@ import { DrawingCompareService } from './drawing-compare.service';
 describe('DrawingCompareService', () => {
   const config: AnnotationsConfig = <any>{
     drawingCompareSettings: {
-      drawingCompareURI: ''
+      drawingCompareManualURI: '',
+      drawingCompareAutoURI: ''
     }
   };
 
@@ -29,7 +30,7 @@ describe('DrawingCompareService', () => {
     it('should save an annotationGroup', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/drawingcompare';
-      config.drawingCompareSettings.drawingCompareURI = uri;
+      config.drawingCompareSettings.drawingCompareManualURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
@@ -45,7 +46,7 @@ describe('DrawingCompareService', () => {
     it('should call the specified URI', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/drawingcompare';
-      config.drawingCompareSettings.drawingCompareURI = uri;
+      config.drawingCompareSettings.drawingCompareAutoURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
@@ -59,7 +60,7 @@ describe('DrawingCompareService', () => {
     it('should call the specified URI with a matrix', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/drawingcompare';
-      config.drawingCompareSettings.drawingCompareURI = uri;
+      config.drawingCompareSettings.drawingCompareAutoURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
@@ -73,7 +74,7 @@ describe('DrawingCompareService', () => {
     it('should call the specified URI with a rotation', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/drawingcompare';
-      config.drawingCompareSettings.drawingCompareURI = uri;
+      config.drawingCompareSettings.drawingCompareAutoURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
