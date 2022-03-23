@@ -79,14 +79,14 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
         : this.unknown;
     }
 
-    if (path.includes(PropertyConstants.pressureStage)) {
-      const pressureStage = this.contentDataService.getProperty(
-        value,
-        ComponentPropertyPathConstants.pressureStagePath
-      );
-      return pressureStage !== this.noPropValue ? `PN ${pressureStage}` : this.unknown;
-    }
-
+     if (path.includes(PropertyConstants.pressureStage)) {
+       const pressureStage = this.contentDataService.getProperty(
+         value,
+         ComponentPropertyPathConstants.pressureStagePath
+       );
+       return pressureStage !== this.noPropValue ? util.displayPNPressureStage(pressureStage) : this.unknown;
+     }
+    
     if (path.includes(PropertyConstants.diameter2Description)) {
       const diameterDescription = this.contentDataService.getProperty(
         value,
