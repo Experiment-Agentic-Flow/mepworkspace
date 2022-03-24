@@ -24,9 +24,10 @@ export const environment: IEnvironment = {
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: '',
+    drawingCompareManualURI: '',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40,
+    drawingCompareFeaturePercent: 40
   },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
@@ -45,9 +46,7 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
-  get lmpURI() {
-    return 'https://meplicensing.trimble.com';
-  },
+  lmpURI: 'https://meplicensing.trimble.com',
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
