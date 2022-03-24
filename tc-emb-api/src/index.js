@@ -19,6 +19,7 @@ const messageEvent = (e) => {
             projectId: constantValues.projectId,
             rootId: constantValues.rootId,
             folderId: constantValues.folderId,
+            projectFeatures: constantValues.projectFeatures,
         }, "*");
     }
     else if (e.data && e.data.action && e.data.action.includes("TC_")) {
@@ -78,15 +79,33 @@ const iframeCommunicator = (data) => {
     }
     else if (data.action === "RQ_CHANGE_FOLDER") {
         constantValues.folderId = data.folderId;
+        if (element && element.contentWindow) {
+            const message = { action: "RQ_CHANGE_FOLDER", folderId: data.folderId };
+            element.contentWindow.postMessage(message, "*");
+            return;
+        }
     }
     if (constantValues) {
-        element.src = `https://${getEnivornment(constantValues.env)}.connect.trimble.com/projects/${constantValues.projectId}/data/folder/${constantValues.folderId}?isEmbedded=true`;
+        element.src = embedRedirection(constantValues);
     }
 };
-exports.destroyListeners = () => {
+const destroyListeners = () => {
     if (element && element.contentWindow)
         element.contentWindow.postMessage({ action: "DESTROY_EMBED" }, "*");
     window.removeEventListener("message", messageEvent);
+};
+exports.destroyListeners = destroyListeners;
+const embedRedirection = (embedDetails) => {
+    const filemgmtSrc = `https://${getEnivornment(embedDetails.env)}.connect.trimble.com/projects/${embedDetails.projectId}
+  /data/folder/${embedDetails.folderId}?isEmbedded=true`;
+    switch (embedDetails.embed) {
+        case "filemgmt":
+            return filemgmtSrc;
+        case "projects":
+            return `https://${getEnivornment(embedDetails.env)}.connect.trimble.com/projects?isEmbedded=true`;
+        default:
+            return filemgmtSrc;
+    }
 };
 /**
  * Responsible for initializing the iframe in the particular target element. It returns a communicator in both success and failure cases for the integrator to re-initiate the component
@@ -94,7 +113,7 @@ exports.destroyListeners = () => {
  * @param target Type: HTMLElement. Target is need to show package where to embed the required component.
  * @returns Returns a promise with communicator function in it. The Communicator Function accepts only data of the interface IEmbedAcceptEvent
  */
-exports.ConnectEmbed = (props, target) => {
+const ConnectEmbed = (props, target) => {
     let canContinueEmbed = true;
     if (!target)
         canContinueEmbed = false;
@@ -130,7 +149,7 @@ exports.ConnectEmbed = (props, target) => {
             props.dimensions && props.dimensions.height
                 ? props.dimensions.height
                 : "700px";
-        iframeElement.src = `https://${getEnivornment(props.env)}.connect.trimble.com/projects/${props.projectId}/data/folder/${props.folderId}?isEmbedded=true`;
+        iframeElement.src = embedRedirection(props);
         iframeElement.setAttribute("sandbox", `allow-scripts allow-modals allow-forms allow-same-origin allow-popups`);
         target.innerHTML = "";
         target.appendChild(iframeElement);
@@ -146,3 +165,4 @@ exports.ConnectEmbed = (props, target) => {
         communicator: iframeCommunicator,
     });
 };
+exports.ConnectEmbed = ConnectEmbed;
