@@ -1,3 +1,3 @@
-module.exports = function(prop) {
-  return 'a{b:'+prop+'}';
-}
+module.exports = function (prop) {
+  return 'a{b:' + prop + '}';
+};

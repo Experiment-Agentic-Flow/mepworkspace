@@ -1,7 +1,7 @@
 import { UserInformationWrapper } from './user-information-wrapper';
 
 describe('UserInformationWrapper', () => {
-    it('should create an instance', () => {
-        expect(new UserInformationWrapper()).toBeTruthy();
-    });
+  it('should create an instance', () => {
+    expect(new UserInformationWrapper()).toBeTruthy();
+  });
 });

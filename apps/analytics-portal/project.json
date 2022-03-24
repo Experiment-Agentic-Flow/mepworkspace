@@ -163,10 +163,7 @@
           "src/testing/mocks/mock-user.service.ts",
           "src/testing/mocks/mock-release-notes.service.ts"
         ],
-        "assets": [
-          "apps/analytics-portal/src/favicon.ico",
-          "apps/analytics-portal/src/assets"
-        ],
+        "assets": ["apps/analytics-portal/src/favicon.ico", "apps/analytics-portal/src/assets"],
         "styles": [
           "./node_modules/bootstrap/dist/css/bootstrap.min.css",
           "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
@@ -179,10 +176,7 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"],
-        "tsConfig": [
-          "apps/analytics-portal/tsconfig.app.json",
-          "apps/analytics-portal/tsconfig.spec.json"
-        ]
+        "tsConfig": ["apps/analytics-portal/tsconfig.app.json", "apps/analytics-portal/tsconfig.spec.json"]
       }
     }
   }

@@ -20,7 +20,7 @@ describe('SubscriptionsComponent', () => {
     notificationId: '1',
     isSubscribed: true,
     frequency: 'daily',
-    notificationName: 'test'
+    notificationName: 'test',
   } as SubscriptionModel;
 
   beforeEach(async () => {
@@ -29,10 +29,9 @@ describe('SubscriptionsComponent', () => {
       imports: [FormsModule],
       providers: [
         { provide: SubscriptionsService, useClass: MockSubscriptionService },
-        { provide: StateService, useClass: MockStateService }
-      ]
-    })
-      .compileComponents();
+        { provide: StateService, useClass: MockStateService },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {

@@ -6,10 +6,10 @@ import { EstimateRequest } from '../models/estimate-request';
 import { InterpreterMode } from '../models/interpreter-mode';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AccubidAnywhereService {
-  constructor() { }
+  constructor() {}
 
   public getEstimateRequest(payload: AnywhereUpload, customerId: number) {
     const result = new EstimateRequest();
@@ -24,18 +24,17 @@ export class AccubidAnywhereService {
     result.payloadType = InterpreterMode[InterpreterMode.accubidAnywhere];
     result.jobLocation = '';
 
-    const startDate = moment(payload.info.datesAndDuration.startDate,
-      ['MM/DD/YYYY', 'M/DD/YYYY']).format('YYYY-MM-DD'); // TODO: this needs to be validated with veiwpoint team
+    const startDate = moment(payload.info.datesAndDuration.startDate, ['MM/DD/YYYY', 'M/DD/YYYY']).format('YYYY-MM-DD'); // TODO: this needs to be validated with veiwpoint team
     result.startDate = startDate === 'Invalid date' ? '' : startDate;
 
     return result;
   }
 
   public checkDefinedAndReturnValue(payload, description) {
-    if (!payload.finalPrice.filter(x => x.description === description)[0]) {
+    if (!payload.finalPrice.filter((x) => x.description === description)[0]) {
       throw new Error(`Row with description ${description} does not exist in final price section`);
     } else {
-      return payload.finalPrice.filter(x => x.description === description)[0].modifiedDollars;
+      return payload.finalPrice.filter((x) => x.description === description)[0].modifiedDollars;
     }
   }
 
@@ -49,7 +48,7 @@ export class AccubidAnywhereService {
     result = value.split(' ');
 
     const out = [];
-    result = result.forEach(element => {
+    result = result.forEach((element) => {
       out.push(element[0]?.toUpperCase() + element.substring(1));
     });
     result = out.join('');
@@ -93,7 +92,7 @@ export class AccubidAnywhereService {
   }
 
   public checkEmptyRow(row: Array<string>) {
-    return row.every(e => e === '');
+    return row.every((e) => e === '');
   }
 
   public parseAccubidAnywhereCsvSection(array: Array<Array<string>>, sectionStartIndex: number) {

@@ -7,9 +7,8 @@ describe('ContactInformationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ContactInformationComponent]
-    })
-      .compileComponents();
+      declarations: [ContactInformationComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

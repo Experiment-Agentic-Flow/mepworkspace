@@ -5,13 +5,13 @@ import { Observable, throwError } from 'rxjs';
 import { LogService } from './log.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 
 // Excluded from code coverage since calling these methods will cause the test runner to fail the build
 export class ErrorService {
   public errorMessage: string = null;
-  constructor(public router: Router) { }
+  constructor(public router: Router) {}
 
   public static handleHttpErrorResponse(errorResponse: HttpErrorResponse): Observable<never> {
     const logService = new LogService();
@@ -21,9 +21,7 @@ export class ErrorService {
       logService.writeLine([`${errorResponse.url} returned an error`, errorResponse.error]);
     }
 
-    return throwError(
-      errorResponse.error ? errorResponse.error : 'An unknown error occured'
-    );
+    return throwError(errorResponse.error ? errorResponse.error : 'An unknown error occured');
   }
 
   public navigateToErrorPage(additionalErrorInformation: string = null): void {

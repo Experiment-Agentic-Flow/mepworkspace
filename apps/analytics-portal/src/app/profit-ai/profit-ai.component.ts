@@ -27,9 +27,8 @@ import { ProfitProfileRequest } from './models/profit-profile-request';
 @Component({
   selector: 'app-profit-ai',
   templateUrl: './profit-ai.component.html',
-  styleUrls: ['./profit-ai.component.scss']
+  styleUrls: ['./profit-ai.component.scss'],
 })
-
 export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('fileImportInput') fileImportInput: any;
   @ViewChild('powerBiElement', { read: ElementRef }) powerBiElement: ElementRef;
@@ -49,8 +48,8 @@ export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
   public isBusy = false;
 
   private readonly errorPostEstimateFailed = 'An error occurred while sending the Estimate. Please try again later.';
-  private readonly errorUnrecognizedFile = 'The file wasn\'t recognized as an Accubid export. ' +
-    'Please review the instructions and try again.';
+  private readonly errorUnrecognizedFile =
+    "The file wasn't recognized as an Accubid export. " + 'Please review the instructions and try again.';
   private readonly progressText = 'Crunching lots of numbers! Give us just a second!';
   private readonly progressMode = SpinnerMode.profitAi;
 
@@ -61,18 +60,17 @@ export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
     public ngxCsvParser: NgxCsvParser,
     public classicService: AccubidClassicService,
     public profitEstimationService: ProfitEstimationService,
-    public modalService: ModalService) {
+    public modalService: ModalService
+  ) {
     this.user = stateService.currentUser;
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
-  ngAfterViewInit(): void {
-  }
+  ngAfterViewInit(): void {}
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 
   public viewHistory(): void {
@@ -92,11 +90,14 @@ export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isBusy = true;
 
     this.subscriptions.push(
-      this.ngxCsvParser.parse(file, { header: false, delimiter: ',' })
-        .pipe().subscribe({
+      this.ngxCsvParser
+        .parse(file, { header: false, delimiter: ',' })
+        .pipe()
+        .subscribe({
           next: (result: Array<Array<string>>) => this.handleUpload(result, file),
-          error: (error: NgxCSVParserError) => this.handleError(error.message)
-        }));
+          error: (error: NgxCSVParserError) => this.handleError(error.message),
+        })
+    );
   }
 
   public handleUpload(array: Array<Array<string>>, file?: File): void {
@@ -146,7 +147,7 @@ export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
   public parseAccubidClassicUpload(array: any[]): ClassicUpload {
     const result = new ClassicUpload();
     let section: ClassicUploadSection = null;
-    array.forEach(row => {
+    array.forEach((row) => {
       const rowSection = this.classicService.getClassicUploadSection(row[0], section);
       if (section !== rowSection) {
         section = rowSection;
@@ -162,33 +163,41 @@ export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
     // Enforcing a maximum string length for jobDescription
     estimateRequest.jobDescription = estimateRequest.jobDescription?.substring(0, 400);
 
-    this.subscriptions.push(this.profitEstimationService.postEstimate(estimateRequest)
-      .subscribe((postEstimateResponse: PostEstimateResponse) => {
-        const profitProfileRequest = new ProfitProfileRequest();
+    this.subscriptions.push(
+      this.profitEstimationService.postEstimate(estimateRequest).subscribe(
+        (postEstimateResponse: PostEstimateResponse) => {
+          const profitProfileRequest = new ProfitProfileRequest();
 
-        profitProfileRequest.estimateId = postEstimateResponse.estimateId;
-        profitProfileRequest.uploadDate = postEstimateResponse.uploadDate;
-        profitProfileRequest.uuid = this.user.userId;
-        profitProfileRequest.email = this.user.email;
+          profitProfileRequest.estimateId = postEstimateResponse.estimateId;
+          profitProfileRequest.uploadDate = postEstimateResponse.uploadDate;
+          profitProfileRequest.uuid = this.user.userId;
+          profitProfileRequest.email = this.user.email;
 
-        this.handlePostEstimateResponse(profitProfileRequest);
-      }, (error: HttpErrorResponse) => {
-        this.handleError(this.errorPostEstimateFailed);
-        ErrorService.handleHttpErrorResponse(error);
-      }));
+          this.handlePostEstimateResponse(profitProfileRequest);
+        },
+        (error: HttpErrorResponse) => {
+          this.handleError(this.errorPostEstimateFailed);
+          ErrorService.handleHttpErrorResponse(error);
+        }
+      )
+    );
   }
 
   public handlePostEstimateResponse(postEstimateResponse: ProfitProfileRequest) {
     this.estimateId = postEstimateResponse.estimateId;
-    this.subscriptions.push(this.profitEstimationService.postProfitProfile(postEstimateResponse)
-      .subscribe(() => {
-        this.embedProfitAiReport(() => {
-          this.stateService.hideModalProgress();
-        });
-      }, (error: HttpErrorResponse) => {
-        this.handleError(error.error);
-        ErrorService.handleHttpErrorResponse(error);
-      }));
+    this.subscriptions.push(
+      this.profitEstimationService.postProfitProfile(postEstimateResponse).subscribe(
+        () => {
+          this.embedProfitAiReport(() => {
+            this.stateService.hideModalProgress();
+          });
+        },
+        (error: HttpErrorResponse) => {
+          this.handleError(error.error);
+          ErrorService.handleHttpErrorResponse(error);
+        }
+      )
+    );
   }
 
   public handleError(error: string): void {
@@ -218,16 +227,20 @@ export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
     this.bsModalRef = this.modalService.show(EstimateRequestValidatorComponent, ModalSize.medium);
     this.bsModalRef.content.initForm(viewModel);
 
-    this.subscriptions.push(this.bsModalRef.content.closeEvent.subscribe(() => {
-      this.closeModal();
-    }));
+    this.subscriptions.push(
+      this.bsModalRef.content.closeEvent.subscribe(() => {
+        this.closeModal();
+      })
+    );
 
-    this.subscriptions.push(this.bsModalRef.content.validationEvent.subscribe((estimateRequest: EstimateRequest) => {
-      this.closeModal();
-      this.stateService.showModalProgress(this.progressText, this.progressMode);
-      this.postEstimate(estimateRequest);
-      this.isBusy = true;
-    }));
+    this.subscriptions.push(
+      this.bsModalRef.content.validationEvent.subscribe((estimateRequest: EstimateRequest) => {
+        this.closeModal();
+        this.stateService.showModalProgress(this.progressText, this.progressMode);
+        this.postEstimate(estimateRequest);
+        this.isBusy = true;
+      })
+    );
   }
 
   public closeModal(): void {
@@ -235,39 +248,43 @@ export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   public embedProfitAiReport(callback: any = null): void {
-    this.subscriptions.push(this.reportsService
-      .getProfitAiReport(this.estimateId)
-      .pipe(take(1))
-      .subscribe(
-        (embedReport: EmbedReportViewModel) => {
-          this.embedPowerBiReport(embedReport);
-          if (callback) {
-            callback();
+    this.subscriptions.push(
+      this.reportsService
+        .getProfitAiReport(this.estimateId)
+        .pipe(take(1))
+        .subscribe(
+          (embedReport: EmbedReportViewModel) => {
+            this.embedPowerBiReport(embedReport);
+            if (callback) {
+              callback();
+            }
+          },
+          (error) => {
+            this.handleError(error.CustomerId[0]);
+            ErrorService.handleHttpErrorResponse(error);
           }
-        },
-        (error) => {
-          this.handleError(error.CustomerId[0]);
-          ErrorService.handleHttpErrorResponse(error);
-        }
-      ));
+        )
+    );
   }
 
   public embedProfitAiHistoryReport(callback: any = null): void {
-    this.subscriptions.push(this.reportsService
-      .getProfitAiHistoryReport(this.user.customerCTidv1)
-      .pipe(take(1))
-      .subscribe(
-        (embedReport: EmbedReportViewModel) => {
-          this.embedPowerBiReport(embedReport);
-          if (callback) {
-            callback();
+    this.subscriptions.push(
+      this.reportsService
+        .getProfitAiHistoryReport(this.user.customerCTidv1)
+        .pipe(take(1))
+        .subscribe(
+          (embedReport: EmbedReportViewModel) => {
+            this.embedPowerBiReport(embedReport);
+            if (callback) {
+              callback();
+            }
+          },
+          (error) => {
+            this.handleError(error.CustomerId[0]);
+            ErrorService.handleHttpErrorResponse(error);
           }
-        },
-        (error) => {
-          this.handleError(error.CustomerId[0]);
-          ErrorService.handleHttpErrorResponse(error);
-        }
-      ));
+        )
+    );
   }
 
   public embedPowerBiReport(embedReport: EmbedReportViewModel): void {
@@ -290,7 +307,7 @@ export class ProfitAiComponent implements OnInit, AfterViewInit, OnDestroy {
         layoutType: this.reportLayoutType,
         navContentPaneEnabled: false,
         filterPaneEnabled: false,
-      }
+      },
     };
 
     this.powerBiEmbed = this.reportsService.embedReportInHtmlElement(this.powerBiElement.nativeElement, config);

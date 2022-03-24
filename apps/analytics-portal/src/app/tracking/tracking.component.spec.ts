@@ -15,19 +15,25 @@ class OneviewPermittedDirective {
   @Input() oneviewPermitted;
 }
 
-@Pipe({name: 'translate'})
+@Pipe({ name: 'translate' })
 class TranslatePipe implements PipeTransform {
-  transform(value) { return value; }
+  transform(value) {
+    return value;
+  }
 }
 
-@Pipe({name: 'phoneNumber'})
+@Pipe({ name: 'phoneNumber' })
 class PhoneNumberPipe implements PipeTransform {
-  transform(value) { return value; }
+  transform(value) {
+    return value;
+  }
 }
 
-@Pipe({name: 'safeHtml'})
+@Pipe({ name: 'safeHtml' })
 class SafeHtmlPipe implements PipeTransform {
-  transform(value) { return value; }
+  transform(value) {
+    return value;
+  }
 }
 
 class MockAuthService {
@@ -51,19 +57,13 @@ describe('TrackingComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [ FormsModule, ReactiveFormsModule, HttpClientTestingModule,
-        ModalModule.forRoot(), RouterTestingModule ],
-      declarations: [
-        TrackingComponent,
-        TranslatePipe, PhoneNumberPipe, SafeHtmlPipe,
-        OneviewPermittedDirective
-      ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA ],
-      providers: [ BsModalService, BsModalRef
-      ]
-    }).overrideComponent(TrackingComponent, {
-
-    }).compileComponents();
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, ModalModule.forRoot(), RouterTestingModule],
+      declarations: [TrackingComponent, TranslatePipe, PhoneNumberPipe, SafeHtmlPipe, OneviewPermittedDirective],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+      providers: [BsModalService, BsModalRef],
+    })
+      .overrideComponent(TrackingComponent, {})
+      .compileComponents();
     fixture = TestBed.createComponent(TrackingComponent);
     component = fixture.debugElement.componentInstance;
   });
@@ -78,7 +78,7 @@ describe('TrackingComponent', () => {
   // }));
 
   afterEach(() => {
-    component.ngOnDestroy = () => { };
+    component.ngOnDestroy = () => {};
     fixture.destroy();
   });
 
@@ -87,7 +87,7 @@ describe('TrackingComponent', () => {
   // }));
 
   afterEach(() => {
-    component.ngOnDestroy = () => { };
+    component.ngOnDestroy = () => {};
     fixture.destroy();
   });
 
@@ -145,5 +145,4 @@ describe('TrackingComponent', () => {
     component.insertGoogleAnalytics();
     expect(component.insertGoogleAnalytics).toHaveBeenCalled();
   });
-
 });

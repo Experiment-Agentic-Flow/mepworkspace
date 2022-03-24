@@ -11,9 +11,8 @@ describe('ErrorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ErrorComponent],
-      imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
-    })
-      .compileComponents();
+      imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
+    }).compileComponents();
   });
 
   beforeEach(() => {

@@ -19,7 +19,6 @@ describe('AccubidAnywhereService', () => {
   });
 
   it('should parse an array with all required fields', () => {
-
     const parsedOutput = service.parseAccubidAnywhereUpload(accubidAnywhereAllFieldsArray);
 
     expect(JSON.stringify(parsedOutput)).toEqual(JSON.stringify(accubidAnywhereAllFieldsPayload));

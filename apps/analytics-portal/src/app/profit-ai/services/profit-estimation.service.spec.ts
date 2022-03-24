@@ -8,9 +8,9 @@ import { ProfitProfileRequest } from '../models/profit-profile-request';
 
 @Injectable()
 class MockHttpClient {
-  get() { }
-  put() { }
-  post() { }
+  get() {}
+  put() {}
+  post() {}
 }
 
 describe('ProfitEstimationService', () => {
@@ -20,9 +20,7 @@ describe('ProfitEstimationService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [
-        { provide: HttpClient, useClass: MockHttpClient },
-      ]
+      providers: [{ provide: HttpClient, useClass: MockHttpClient }],
     });
     service = TestBed.inject(ProfitEstimationService);
     http = TestBed.inject(HttpClient);

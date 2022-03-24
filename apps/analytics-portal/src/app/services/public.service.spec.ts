@@ -37,5 +37,4 @@ describe('PublicService', () => {
     service.setShowDistributorFeature(false);
     expect(service.showDistributorFeature).toEqual(false);
   });
-
 });

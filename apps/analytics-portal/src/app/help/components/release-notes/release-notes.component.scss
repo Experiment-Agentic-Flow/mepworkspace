@@ -1,52 +1,48 @@
- 
-  img {
-    width: 50%;
-    border: 15px solid #525659;
-    border-bottom: 0;
-    border-radius: 5px;
-  }
+img {
+  width: 50%;
+  border: 15px solid #525659;
+  border-bottom: 0;
+  border-radius: 5px;
+}
 
-  .card-body {
-    text-align: center;
-  }
+.card-body {
+  text-align: center;
+}
 
-  #codeCollapseOne {
-    text-align: center;
-  }
-  
-  .release-notes-row {
-    width: auto;
-    margin-bottom: 20px;
-    text-align: center;
-  }
-  
-  .thumbnail-img {
-    margin-bottom: 10px;
-    margin-top: 10px;
-  }
+#codeCollapseOne {
+  text-align: center;
+}
 
-  
-  .card-header{
-    display: flex;
-    justify-content: center;
-  }
-  
-  .card-header:focus{
-    outline: 0;
-  }
-  
-  .accordion{
-    width: 60%;
-    margin-left: 20%;
+.release-notes-row {
+  width: auto;
+  margin-bottom: 20px;
+  text-align: center;
+}
 
-  }
+.thumbnail-img {
+  margin-bottom: 10px;
+  margin-top: 10px;
+}
 
-  h6 {
-    max-width: 80%;
-  }
+.card-header {
+  display: flex;
+  justify-content: center;
+}
 
-  h3 {
-    padding: 20px;
-    text-align: center;
-  }
+.card-header:focus {
+  outline: 0;
+}
 
+.accordion {
+  width: 60%;
+  margin-left: 20%;
+}
+
+h6 {
+  max-width: 80%;
+}
+
+h3 {
+  padding: 20px;
+  text-align: center;
+}

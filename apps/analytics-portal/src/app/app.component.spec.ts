@@ -15,18 +15,13 @@ describe('AppComponent', () => {
   let router: Router;
 
   beforeEach(() => {
-    class MockAuthService { };
-    class MockStateService { };
+    class MockAuthService {}
+    class MockStateService {}
 
     TestBed.configureTestingModule({
-      declarations: [
-        AppComponent,
-      ],
-      providers: [
-        { provide: StateService, asClass: MockStateService },
-        BsModalService
-      ],
-      imports: [AppModule, RouterTestingModule.withRoutes([])]
+      declarations: [AppComponent],
+      providers: [{ provide: StateService, asClass: MockStateService }, BsModalService],
+      imports: [AppModule, RouterTestingModule.withRoutes([])],
     });
 
     fixture = TestBed.createComponent(AppComponent);
@@ -49,12 +44,14 @@ describe('AppComponent', () => {
   });
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
-    component.subscriptions.push(of('test').subscribe(() => {
-      component.ngOnDestroy();
-      component.subscriptions.forEach((s: Subscription) => {
-        expect(s.closed).toEqual(true);
-      });
-    }));
+    component.subscriptions.push(
+      of('test').subscribe(() => {
+        component.ngOnDestroy();
+        component.subscriptions.forEach((s: Subscription) => {
+          expect(s.closed).toEqual(true);
+        });
+      })
+    );
   });
 
   it('should toggle isSidebarOpen when calling setIsSidebarOpen', () => {

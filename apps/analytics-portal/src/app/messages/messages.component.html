@@ -6,11 +6,7 @@
     <div class="panel-body">
       <div class="scroll-container p-2">
         <ul class="list-group">
-          <li
-            class="list-group-item"
-            *ngFor="let item of items | async"
-            (click)="selectItem(item)"
-          >
+          <li class="list-group-item" *ngFor="let item of items | async" (click)="selectItem(item)">
             <i class="modus-icon material-icons">sms</i>
             <div [class.unread]="!item.isRead">
               <div class="body-text">{{ item.label }}</div>
@@ -41,11 +37,7 @@
         </div>
       </div>
       <div class="content-body">
-        <div
-          class="sms"
-          *ngFor="let sms of messages"
-          [class.fromMe]="sms.fromMe"
-        >
+        <div class="sms" *ngFor="let sms of messages" [class.fromMe]="sms.fromMe">
           <div role="bubble">
             {{ sms.message }}
           </div>

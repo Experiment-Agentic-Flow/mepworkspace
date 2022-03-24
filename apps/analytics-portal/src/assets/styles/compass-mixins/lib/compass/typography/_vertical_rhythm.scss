@@ -1,4 +1,4 @@
-@import "../layout/grid-background";
+@import '../layout/grid-background';
 
 // The base font size.
 $base-font-size: 16px !default;
@@ -41,7 +41,7 @@ $base-half-leader: $base-leader / 2;
 
 // True if a number has a relative unit.
 @function relative-unit($number) {
-  @return unit($number) == "%" or unit($number) == "em" or unit($number) == "rem"
+  @return unit($number) == '%' or unit($number) == 'em' or unit($number) == 'rem';
 }
 
 // True if a number has an absolute unit.
@@ -109,11 +109,7 @@ $base-half-leader: $base-leader / 2;
 }
 
 // Calculate rhythm units.
-@function rhythm(
-  $lines: 1,
-  $font-size: $base-font-size,
-  $offset: 0
-) {
+@function rhythm($lines: 1, $font-size: $base-font-size, $offset: 0) {
   @if not($relative-font-sizing) and $font-size != $base-font-size {
     @warn "$relative-font-sizing is false but a relative font size was passed to the rhythm function";
   }
@@ -127,9 +123,11 @@ $base-half-leader: $base-leader / 2;
 
 // Calculate the minimum multiple of rhythm units needed to contain the font-size.
 @function lines-for-font-size($font-size) {
-  $lines: if($round-to-nearest-half-line,
-              ceil(2 * $font-size / $base-line-height) / 2,
-              ceil($font-size / $base-line-height));
+  $lines: if(
+    $round-to-nearest-half-line,
+    ceil(2 * $font-size / $base-line-height) / 2,
+    ceil($font-size / $base-line-height)
+  );
   @if $lines * $base-line-height - $font-size < $min-line-padding * 2 {
     $lines: $lines + if($round-to-nearest-half-line, 0.5, 1);
   }
@@ -176,7 +174,13 @@ $base-half-leader: $base-leader / 2;
 
 // Apply a border and whitespace to any side without destroying the vertical
 // rhythm. The whitespace must be greater than the width of the border.
-@mixin apply-side-rhythm-border($side, $width: 1px, $lines: 1, $font-size: $base-font-size, $border-style: $default-rhythm-border-style) {
+@mixin apply-side-rhythm-border(
+  $side,
+  $width: 1px,
+  $lines: 1,
+  $font-size: $base-font-size,
+  $border-style: $default-rhythm-border-style
+) {
   @if not($relative-font-sizing) and $font-size != $base-font-size {
     @warn "$relative-font-sizing is false but a relative font size was passed to apply-side-rhythm-border";
   }
@@ -186,29 +190,49 @@ $base-half-leader: $base-leader / 2;
 }
 
 // Apply borders and whitespace equally to all sides.
-@mixin rhythm-borders($width: 1px, $lines: 1, $font-size: $base-font-size, $border-style: $default-rhythm-border-style) {
+@mixin rhythm-borders(
+  $width: 1px,
+  $lines: 1,
+  $font-size: $base-font-size,
+  $border-style: $default-rhythm-border-style
+) {
   @if not($relative-font-sizing) and $font-size != $base-font-size {
     @warn "$relative-font-sizing is false but a relative font size was passed to rhythm-borders";
   }
   border: {
     style: $border-style;
     width: $font-unit * $width / $font-size;
-  };
+  }
   padding: rhythm($lines, $font-size, $offset: $width);
 }
 
 // Apply a leading border.
-@mixin leading-border($width: 1px, $lines: 1, $font-size: $base-font-size, $border-style: $default-rhythm-border-style) {
+@mixin leading-border(
+  $width: 1px,
+  $lines: 1,
+  $font-size: $base-font-size,
+  $border-style: $default-rhythm-border-style
+) {
   @include apply-side-rhythm-border(top, $width, $lines, $font-size, $border-style);
 }
 
 // Apply a trailing border.
-@mixin trailing-border($width: 1px, $lines: 1, $font-size: $base-font-size, $border-style: $default-rhythm-border-style) {
+@mixin trailing-border(
+  $width: 1px,
+  $lines: 1,
+  $font-size: $base-font-size,
+  $border-style: $default-rhythm-border-style
+) {
   @include apply-side-rhythm-border(bottom, $width, $lines, $font-size, $border-style);
 }
 
 // Apply both leading and trailing borders.
-@mixin horizontal-borders($width: 1px, $lines: 1, $font-size: $base-font-size, $border-style: $default-rhythm-border-style) {
+@mixin horizontal-borders(
+  $width: 1px,
+  $lines: 1,
+  $font-size: $base-font-size,
+  $border-style: $default-rhythm-border-style
+) {
   @include leading-border($width, $lines, $font-size, $border-style);
   @include trailing-border($width, $lines, $font-size, $border-style);
 }

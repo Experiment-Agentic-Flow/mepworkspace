@@ -18,10 +18,47 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicJobInfoItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
-      '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
-      '31', '32', '33', '34', '35', '36', '37', '38', '39'];
+    const array = [
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
+      '31',
+      '32',
+      '33',
+      '34',
+      '35',
+      '36',
+      '37',
+      '38',
+      '39',
+    ];
 
     const result = service.getClassicJobInfoItem(array);
 
@@ -66,10 +103,46 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicJobInfoItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
-      '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
-      '31', '32', '33', '34', '35', '36', '37', '38'];
+    const array = [
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
+      '31',
+      '32',
+      '33',
+      '34',
+      '35',
+      '36',
+      '37',
+      '38',
+    ];
 
     const result = service.getClassicJobInfoItem(array);
 
@@ -77,10 +150,43 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicExtensionItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
-      '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
-      '31', '32', '33', '34', '35'];
+    const array = [
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
+      '31',
+      '32',
+      '33',
+      '34',
+      '35',
+    ];
 
     const result = service.getClassicExtensionItem(array);
 
@@ -122,10 +228,42 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicExtensionItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
-      '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
-      '31', '32', '33', '34'];
+    const array = [
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
+      '31',
+      '32',
+      '33',
+      '34',
+    ];
 
     const result = service.getClassicExtensionItem(array);
 
@@ -133,10 +271,40 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicBreakdownItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
-      '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
-      '31', '32'];
+    const array = [
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
+      '31',
+      '32',
+    ];
 
     const result = service.getClassicBreakdownItem(array);
 
@@ -175,10 +343,39 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicBreakdownItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
-      '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
-      '31'];
+    const array = [
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
+      '31',
+    ];
 
     const result = service.getClassicBreakdownItem(array);
 
@@ -186,8 +383,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicDirectLaborItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 
     const result = service.getClassicDirectLaborItem(array);
 
@@ -207,8 +403,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicDirectLaborItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
     const result = service.getClassicDirectLaborItem(array);
 
@@ -216,8 +411,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicEquipmentItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
 
     const result = service.getClassicEquipmentItem(array);
 
@@ -238,8 +432,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicEquipmentItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 
     const result = service.getClassicEquipmentItem(array);
 
@@ -271,8 +464,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicGeneralExpensesItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
 
     const result = service.getClassicGeneralExpensesItem(array);
 
@@ -293,8 +485,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicGeneralExpensesItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 
     const result = service.getClassicGeneralExpensesItem(array);
 
@@ -302,8 +493,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicIncidentalLaborItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
     const result = service.getClassicIncidentalLaborItem(array);
 
@@ -322,18 +512,15 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicIncidentalLaborItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
 
     const result = service.getClassicIncidentalLaborItem(array);
 
     expect(result).toBeNull();
   });
 
-
   it('should getClassicIndirectLaborItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 
     const result = service.getClassicIndirectLaborItem(array);
 
@@ -353,8 +540,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicIndirectLaborItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
     const result = service.getClassicIndirectLaborItem(array);
 
@@ -405,8 +591,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicLaborFactoringItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
 
     const result = service.getClassicLaborFactoringItem(array);
 
@@ -427,8 +612,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicLaborFactoringItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 
     const result = service.getClassicLaborFactoringItem(array);
 
@@ -461,8 +645,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should getClassicSubcontractorsItem as expected', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
 
     const result = service.getClassicSubcontractorsItem(array);
 
@@ -483,8 +666,7 @@ describe('AccubidClassicService', () => {
   });
 
   it('should return null from getClassicSubcontractorsItem when input array is too small', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13'];
+    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 
     const result = service.getClassicSubcontractorsItem(array);
 
@@ -562,10 +744,47 @@ describe('AccubidClassicService', () => {
   });
 
   it('should insertData into the proper property of ClassicUpload', () => {
-    const array = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
-      '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
-      '31', '32', '33', '34', '35', '36', '37', '38', '39'];
+    const array = [
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
+      '31',
+      '32',
+      '33',
+      '34',
+      '35',
+      '36',
+      '37',
+      '38',
+      '39',
+    ];
 
     let payload = new ClassicUpload();
     let section = ClassicUploadSection.breakdown;

@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { AboutComponent } from './home/components/about/about.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -123,7 +123,7 @@ import { HomeManufacturerComponent } from './home/components/home-manufacturer/h
     ContactDetailComponent,
     FilterPipe,
     HomeDefaultComponent,
-    HomeManufacturerComponent
+    HomeManufacturerComponent,
   ],
   imports: [
     AccordionModule.forRoot(),
@@ -155,18 +155,18 @@ import { HomeManufacturerComponent } from './home/components/home-manufacturer/h
     HotToastModule.forRoot({
       dismissible: true,
       style: {
-        bottom: '0'
-      }
-    })
+        bottom: '0',
+      },
+    }),
   ],
   providers: [
     BsModalService,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptorService,
-      multi: true
+      multi: true,
     },
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

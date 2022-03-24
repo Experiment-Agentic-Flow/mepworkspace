@@ -4,14 +4,12 @@ import { SubscriptionsService } from '../../../../../../src/app/services/subscri
 @Component({
   selector: 'app-subscription-shell',
   templateUrl: './subscription-shell.component.html',
-  styleUrls: ['./subscription-shell.component.scss']
+  styleUrls: ['./subscription-shell.component.scss'],
 })
 export class SubscriptionShellComponent implements OnInit {
-
-  constructor(private subscriptionsService: SubscriptionsService) { }
+  constructor(private subscriptionsService: SubscriptionsService) {}
 
   ngOnInit(): void {
     this.subscriptionsService.showCloseIcons = false;
   }
-
 }

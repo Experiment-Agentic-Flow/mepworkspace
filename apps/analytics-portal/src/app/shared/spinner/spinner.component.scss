@@ -14,7 +14,7 @@
 
   /* ProfitAi Spinner support */
 
-  @import "../../../assets/styles/compass-mixins/lib/animate";
+  @import '../../../assets/styles/compass-mixins/lib/animate';
 
   $colors: #002d5b #00437b #005f9e #009ad9 #ffa500 #ffbe00 #ffd200 #fff2cc;
   $inner: 28px;
@@ -66,9 +66,7 @@
         &:nth-child(#{$i}) {
           $size: $inner + $i * ($border + $spacing) * 2;
 
-          @include animation-timing-function(
-            cubic-bezier(0.09, 0.3 * $i, 0.12 * $i, 0.03)
-          );
+          @include animation-timing-function(cubic-bezier(0.09, 0.3 * $i, 0.12 * $i, 0.03));
 
           width: $size;
           height: $size / 2;

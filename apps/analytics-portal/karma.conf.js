@@ -11,10 +11,10 @@ module.exports = function (config) {
       require('karma-jasmine-html-reporter'),
       require('karma-junit-reporter'),
       require('karma-coverage-istanbul-reporter'),
-      require('@angular-devkit/build-angular/plugins/karma')
+      require('@angular-devkit/build-angular/plugins/karma'),
     ],
     client: {
-      clearContext: false // leave Jasmine Spec Runner output visible in browser
+      clearContext: false, // leave Jasmine Spec Runner output visible in browser
     },
 
     junitReporter: {
@@ -25,7 +25,7 @@ module.exports = function (config) {
       nameFormatter: undefined,
       classNameFormatter: undefined,
       properties: {},
-      xmlVersion: null
+      xmlVersion: null,
     },
 
     coverageIstanbulReporter: {
@@ -33,8 +33,8 @@ module.exports = function (config) {
       dir: './testreports/analytics-portal/coverage',
       'report-config': {
         html: {
-          subdir: 'html'
-        }
+          subdir: 'html',
+        },
       },
       thresholds: {
         emitWarning: false,
@@ -42,8 +42,8 @@ module.exports = function (config) {
           statements: 75,
           branches: 60,
           lines: 75,
-        }
-      }
+        },
+      },
     },
 
     reporters: ['progress', 'junit', 'kjhtml'],
@@ -55,8 +55,8 @@ module.exports = function (config) {
     autoWatch: false,
     captureTimeout: 50000,
     browserDisconnectTolerance: 1,
-    browserDisconnectTimeout : 100000,
-    browserNoActivityTimeout : 60000,
+    browserDisconnectTimeout: 100000,
+    browserNoActivityTimeout: 60000,
     browsers: ['ChromeHeadless'],
     customLaunchers: {
       ChromeHeadless: {
@@ -67,9 +67,9 @@ module.exports = function (config) {
           '--headless',
           '--disable-gpu',
           '--remote-debugging-port=9222',
-          '--disable-dev-shm-usage'
-        ]
-      }
-    }
+          '--disable-dev-shm-usage',
+        ],
+      },
+    },
   });
 };

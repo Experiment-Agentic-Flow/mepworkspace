@@ -11,14 +11,18 @@
               <ng-template tabHeading class="tab">
                 <i class="modus-icon material-icons tab-icon existing-tab">person</i>
               </ng-template>
-              <div class="form-labels subheading">
-                {{ existingInvitations.length }} Connections
-              </div>
+              <div class="form-labels subheading">{{ existingInvitations.length }} Connections</div>
               <div class="subheading" *ngIf="isManufacturer">
                 <div class="input-with-icon-left">
-                  <input id="contactSearchBar" [(ngModel)]="contactName" [ngModelOptions]="{ standalone: true }"
-                    typeaheadOptionField="nameWithCount" class="form-control" placeholder="Select a Contact..."
-                    autocomplete="off" />
+                  <input
+                    id="contactSearchBar"
+                    [(ngModel)]="contactName"
+                    [ngModelOptions]="{ standalone: true }"
+                    typeaheadOptionField="nameWithCount"
+                    class="form-control"
+                    placeholder="Select a Contact..."
+                    autocomplete="off"
+                  />
                   <div class="input-icon">
                     <i class="modus-icon material-icons">search</i>
                   </div>
@@ -28,37 +32,39 @@
                 </div>
               </div>
               <ul class="list-group">
-                <li class="list-group-item" *ngFor="let item of existingInvitations | pipefilter:contactName"
-                  (click)="revealExistingInvitation(item)">
-                    <i class="modus-icon material-icons" *ngIf="item.inviteStatus === 'ACCEPTED'">person</i>
-                    <i class="modus-icon material-icons" *ngIf="item.inviteStatus === 'PENDING'">schedule</i>
-                    <div>
-                      <div class="body-text">
-                        {{ item.displayName }}
-                      </div>
-                      <div class="card-caption pt-1">{{ item.displayCaption }}</div>
+                <li
+                  class="list-group-item"
+                  *ngFor="let item of existingInvitations | pipefilter: contactName"
+                  (click)="revealExistingInvitation(item)"
+                >
+                  <i class="modus-icon material-icons" *ngIf="item.inviteStatus === 'ACCEPTED'">person</i>
+                  <i class="modus-icon material-icons" *ngIf="item.inviteStatus === 'PENDING'">schedule</i>
+                  <div>
+                    <div class="body-text">
+                      {{ item.displayName }}
                     </div>
+                    <div class="card-caption pt-1">{{ item.displayCaption }}</div>
+                  </div>
                 </li>
               </ul>
             </tab>
             <tab customClass="icon-tab" (selectTab)="setActiveTab('incoming')" *ngIf="showIncomingTab">
               <ng-template tabHeading class="tab">
                 <i class="modus-icon material-icons tab-icon"> email </i>
-                <span class="badge badge-sm badge-pill badge-danger" *ngIf="incomingInvitationCount > 0">{{
-                  incomingInvitationCount }}
+                <span class="badge badge-sm badge-pill badge-danger" *ngIf="incomingInvitationCount > 0"
+                  >{{ incomingInvitationCount }}
                 </span>
               </ng-template>
-              <div class="form-labels subheading">
-                {{ incomingInvitations.length }} Incoming Invitations
-              </div>
+              <div class="form-labels subheading">{{ incomingInvitations.length }} Incoming Invitations</div>
               <ul class="list-group">
-                <li class="list-group-item" *ngFor="let item of incomingInvitations"
-                  (click)="revealIncomingInvitation(item)">
+                <li
+                  class="list-group-item"
+                  *ngFor="let item of incomingInvitations"
+                  (click)="revealIncomingInvitation(item)"
+                >
                   <i class="modus-icon material-icons">email</i>
                   <div>
-                    <div class="body-text">
-                      {{ item.firstName }} {{ item.lastName }}
-                    </div>
+                    <div class="body-text">{{ item.firstName }} {{ item.lastName }}</div>
                     <div class="card-caption pt-1">{{ item.companyName }}</div>
                   </div>
                 </li>
@@ -68,12 +74,13 @@
               <ng-template tabHeading class="tab">
                 <i class="modus-icon material-icons tab-icon">person_add</i>
               </ng-template>
-              <div class="form-labels subheading">
-                {{ suggestedInvitations.length }} Suggested Invitations
-              </div>
+              <div class="form-labels subheading">{{ suggestedInvitations.length }} Suggested Invitations</div>
               <ul class="list-group">
-                <li class="list-group-item" *ngFor="let item of suggestedInvitations"
-                  (click)="revealSuggestedInvitation(item)">
+                <li
+                  class="list-group-item"
+                  *ngFor="let item of suggestedInvitations"
+                  (click)="revealSuggestedInvitation(item)"
+                >
                   <i class="modus-icon material-icons">person_add</i>
                   <div>
                     <div class="body-text">{{ item.companyName }} User</div>
@@ -89,8 +96,14 @@
   <div role="content-container" [class.itemSelected]="showSelectedItem">
     <div class="content-body">
       <div class="content-header" aria-describedby="">
-        <a id="hideSelected" type="button" [class.invisible]="!showSelectedItem" data-dismiss="modal" aria-label="Close"
-          (click)="hideSelected()">
+        <a
+          id="hideSelected"
+          type="button"
+          [class.invisible]="!showSelectedItem"
+          data-dismiss="modal"
+          aria-label="Close"
+          (click)="hideSelected()"
+        >
           <i class="modus-icon material-icons">close</i>
         </a>
       </div>
@@ -100,14 +113,15 @@
           <div>
             <div class="lead-text">Incoming Requests</div>
             <div class="body-text">
-              Incoming connection requests can be viewed by selecting a message
-              from the left panel.
+              Incoming connection requests can be viewed by selecting a message from the left panel.
             </div>
           </div>
         </div>
         <div class="incoming-invitation-detail" *ngIf="showIncomingInvitation">
-          <app-contact-detail [viewModel]="selectedIncomingInvitation"
-            (statusChangeEvent)="handleStatusChangeEvent($event)"></app-contact-detail>
+          <app-contact-detail
+            [viewModel]="selectedIncomingInvitation"
+            (statusChangeEvent)="handleStatusChangeEvent($event)"
+          ></app-contact-detail>
         </div>
       </div>
       <div *ngIf="activeTab === 'existing'">
@@ -116,15 +130,16 @@
           <div>
             <div class="lead-text">Connections<span *ngIf="isManufacturer"> & Pending Connections</span></div>
             <div class="body-text">
-              Connections <span *ngIf="isManufacturer">and Pending Connection </span>details can be viewed by making
-              a selection from the left panel.
+              Connections <span *ngIf="isManufacturer">and Pending Connection </span>details can be viewed by making a
+              selection from the left panel.
             </div>
           </div>
         </div>
         <div *ngIf="showExistingInvitation">
-          <app-contact-detail 
-            (statusChangeEvent)="handleStatusChangeEvent($event)" 
-            [viewModel]="selectedExistingInvitation"></app-contact-detail>
+          <app-contact-detail
+            (statusChangeEvent)="handleStatusChangeEvent($event)"
+            [viewModel]="selectedExistingInvitation"
+          ></app-contact-detail>
         </div>
       </div>
       <div *ngIf="activeTab === 'suggested'">
@@ -133,14 +148,16 @@
           <div>
             <div class="lead-text">Request Connections</div>
             <div class="body-text">
-              Request connections with industry professionals that have
-              interacted with your content on Construction Analytics.
+              Request connections with industry professionals that have interacted with your content on Construction
+              Analytics.
             </div>
           </div>
         </div>
         <div *ngIf="showSuggestedInvitation">
-          <app-suggested-connection-detail [viewModel]="selectedSuggestedInvitation"
-            (statusChangeEvent)="handleStatusChangeEvent($event)"></app-suggested-connection-detail>
+          <app-suggested-connection-detail
+            [viewModel]="selectedSuggestedInvitation"
+            (statusChangeEvent)="handleStatusChangeEvent($event)"
+          ></app-suggested-connection-detail>
         </div>
       </div>
     </div>

@@ -8,11 +8,11 @@ import { MockPublicService } from '../../../../src/testing/mocks/mock-public.ser
 import { PublicService } from '../../../../src/app/services/public.service';
 
 const mockIdentityService = {
-  navigateToTIDLogin: () => {}
+  navigateToTIDLogin: () => {},
 };
 
 const mockRouter = {
-  url: 'testUrl'
+  url: 'testUrl',
 };
 
 const mockPublicService = new MockPublicService();
@@ -24,16 +24,16 @@ describe('UnauthenticatedHeaderComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UnauthenticatedHeaderComponent ],
+      declarations: [UnauthenticatedHeaderComponent],
       providers: [
         { provide: HttpClient, useValue: httpMock },
-        { provide: IdentityService, useValue: mockIdentityService},
-        { provide: Router, useValue: mockRouter},
-        { provide: PublicService, useValue: mockPublicService}
-      ]
+        { provide: IdentityService, useValue: mockIdentityService },
+        { provide: Router, useValue: mockRouter },
+        { provide: PublicService, useValue: mockPublicService },
+      ],
     })
-    .overrideComponent(UnauthenticatedHeaderComponent, {})
-    .compileComponents();
+      .overrideComponent(UnauthenticatedHeaderComponent, {})
+      .compileComponents();
     fixture = TestBed.createComponent(UnauthenticatedHeaderComponent);
     component = fixture.debugElement.componentInstance;
   }));

@@ -18,9 +18,9 @@ describe('HomeComponent', () => {
         declarations: [HomeComponent],
         providers: [
           { provide: CustomerService, useClass: MockCustomerService },
-          { provide: StateService, useClass: MockStateService }
+          { provide: StateService, useClass: MockStateService },
         ],
-        imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+        imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
       }).compileComponents();
     })
   );

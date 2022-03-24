@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -26,7 +26,7 @@ import { environment } from '../../../../environments/environment';
 @Component({
   selector: 'app-authenticated-nav',
   templateUrl: './authenticated-nav.component.html',
-  styleUrls: ['./authenticated-nav.component.scss']
+  styleUrls: ['./authenticated-nav.component.scss'],
 })
 export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
@@ -37,21 +37,22 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
 
   public subscriptions: Subscription[] = [];
 
-  constructor(public stateService: StateService, public customerService: CustomerService) { }
+  constructor(public stateService: StateService, public customerService: CustomerService) {}
 
   ngOnInit(): void {
     const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
-    if (customerRole ===  CustomerRole.contractor || customerRole === CustomerRole.manufacturer) {
+    if (customerRole === CustomerRole.contractor || customerRole === CustomerRole.manufacturer) {
       this.isElligibleCustomerRoleContacts = true;
-    };
+    }
     this.subscriptions.push(
       this.stateService.isProfitAiEligible$.subscribe((isEligible: boolean) => {
         this.showProfitAiFeature = isEligible && environment.showProfitAiFeature;
-      }));
+      })
+    );
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 
   public closeSidebar(): void {

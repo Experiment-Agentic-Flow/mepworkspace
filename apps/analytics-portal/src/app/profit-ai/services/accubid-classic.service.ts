@@ -20,11 +20,10 @@ import { InterpreterMode } from '../models/interpreter-mode';
 import * as moment from 'moment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AccubidClassicService {
-
-  constructor() { }
+  constructor() {}
 
   public getClassicJobInfoItem(array: string[]): ClassicJobInfoItem {
     if (array.length < 39) {
@@ -568,11 +567,19 @@ export class AccubidClassicService {
     const result = new EstimateRequest();
 
     result.customerId = customerId;
-    result.estimatedCost = Number.parseFloat(payload.keyIndicators.filter(x => x.keyIndicators === 'Net Cost')[0]?.value);
-    result.estimatedLaborCost = Number.parseFloat(payload.keyIndicators.filter(x => x.keyIndicators === 'Labor Total')[0]?.value);
-    result.estimatedMaterialCost = Number.parseFloat(payload.keyIndicators.filter(x => x.keyIndicators === 'Material Total')[0]?.value);
+    result.estimatedCost = Number.parseFloat(
+      payload.keyIndicators.filter((x) => x.keyIndicators === 'Net Cost')[0]?.value
+    );
+    result.estimatedLaborCost = Number.parseFloat(
+      payload.keyIndicators.filter((x) => x.keyIndicators === 'Labor Total')[0]?.value
+    );
+    result.estimatedMaterialCost = Number.parseFloat(
+      payload.keyIndicators.filter((x) => x.keyIndicators === 'Material Total')[0]?.value
+    );
     result.jobDescription = payload.jobInfo[0]?.jobName;
-    result.contractAmt = Number.parseFloat(payload.keyIndicators.filter(x => x.keyIndicators === 'Final Price')[0]?.value);
+    result.contractAmt = Number.parseFloat(
+      payload.keyIndicators.filter((x) => x.keyIndicators === 'Final Price')[0]?.value
+    );
     result.payload = JSON.stringify(payload);
     result.payloadType = InterpreterMode[InterpreterMode.accubidClassic];
     result.jobLocation = payload.jobInfo[0]?.jaState;

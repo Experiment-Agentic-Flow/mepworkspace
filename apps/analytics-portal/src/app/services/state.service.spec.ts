@@ -15,57 +15,65 @@ import { NotificationService } from './notification.service';
 import { StateService } from './state.service';
 
 describe('StateService', () => {
-  class MockNotificationService { }
-  class MockMessageService { }
-  class MockModalService { }
+  class MockNotificationService {}
+  class MockMessageService {}
+  class MockModalService {}
 
-  const fakeNotifications: NotificationViewModel[] = [{
-    body: 'body1',
-    displaySentDate: '02/11/1973',
-    displayStatus: NotificationDisplayStatus.unread,
-    isRead: false,
-    notificationLogId: 'notificationLogId1',
-    sentDate: '1973-02-11',
-    shortSubject: 'subject1',
-    subject: 'subject1',
-    userNotificationId: 1
-  } as NotificationViewModel, {
-    body: 'body2',
-    displaySentDate: '02/11/1973',
-    displayStatus: NotificationDisplayStatus.read,
-    isRead: true,
-    notificationLogId: 'notificationLogId2',
-    sentDate: '1973-02-11',
-    shortSubject: 'subject2',
-    subject: 'subject2',
-    userNotificationId: 2
-  } as NotificationViewModel];
+  const fakeNotifications: NotificationViewModel[] = [
+    {
+      body: 'body1',
+      displaySentDate: '02/11/1973',
+      displayStatus: NotificationDisplayStatus.unread,
+      isRead: false,
+      notificationLogId: 'notificationLogId1',
+      sentDate: '1973-02-11',
+      shortSubject: 'subject1',
+      subject: 'subject1',
+      userNotificationId: 1,
+    } as NotificationViewModel,
+    {
+      body: 'body2',
+      displaySentDate: '02/11/1973',
+      displayStatus: NotificationDisplayStatus.read,
+      isRead: true,
+      notificationLogId: 'notificationLogId2',
+      sentDate: '1973-02-11',
+      shortSubject: 'subject2',
+      subject: 'subject2',
+      userNotificationId: 2,
+    } as NotificationViewModel,
+  ];
 
-  const fakeConversations: ConversationViewModel[] = [{
-    conversationId: 999,
-    displaySentDate: '02/11/1973',
-    displayStatus: NotificationDisplayStatus.unread,
-    sentDate: '1973-02-11',
-    label: 'label1',
-    isRead: false
-  } as ConversationViewModel, {
-    conversationId: 998,
-    displaySentDate: '02/11/1973',
-    displayStatus: NotificationDisplayStatus.unread,
-    sentDate: '1973-02-11',
-    label: 'label2',
-    isRead: false
-  } as ConversationViewModel];
+  const fakeConversations: ConversationViewModel[] = [
+    {
+      conversationId: 999,
+      displaySentDate: '02/11/1973',
+      displayStatus: NotificationDisplayStatus.unread,
+      sentDate: '1973-02-11',
+      label: 'label1',
+      isRead: false,
+    } as ConversationViewModel,
+    {
+      conversationId: 998,
+      displaySentDate: '02/11/1973',
+      displayStatus: NotificationDisplayStatus.unread,
+      sentDate: '1973-02-11',
+      label: 'label2',
+      isRead: false,
+    } as ConversationViewModel,
+  ];
 
   let service: StateService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [BsModalService,
+      providers: [
+        BsModalService,
         { provide: ModalService, asClass: MockModalService },
         { provide: NotificationService, asClass: MockNotificationService },
-        { provide: MessageService, asClass: MockMessageService }],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+        { provide: MessageService, asClass: MockMessageService },
+      ],
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
     });
 
     service = TestBed.inject(StateService);
@@ -177,7 +185,7 @@ describe('StateService', () => {
     const conversationId = fakeConversations[0].conversationId;
     service.updateConversationReadStatus(conversationId);
 
-    const actualOutput = service.conversations.filter(x => x.conversationId === conversationId);
+    const actualOutput = service.conversations.filter((x) => x.conversationId === conversationId);
     expect(actualOutput).toBeTruthy();
     expect(actualOutput.length).toEqual(1);
     expect(actualOutput[0].isRead).toEqual(true);
@@ -193,7 +201,7 @@ describe('StateService', () => {
     const conversationId = 123456789;
     service.updateConversationReadStatus(conversationId);
 
-    const actualOutput = service.conversations.filter(x => x.conversationId === conversationId);
+    const actualOutput = service.conversations.filter((x) => x.conversationId === conversationId);
     expect(actualOutput.length).toEqual(0);
   });
 
@@ -206,7 +214,7 @@ describe('StateService', () => {
     const userNotificationId = fakeNotifications[0].userNotificationId;
     service.updateNotificationReadStatus(notificationLogId, userNotificationId);
 
-    const actualOutput = service.notifications.filter(x => x.notificationLogId === notificationLogId);
+    const actualOutput = service.notifications.filter((x) => x.notificationLogId === notificationLogId);
     expect(actualOutput).toBeTruthy();
     expect(actualOutput.length).toEqual(1);
     expect(actualOutput[0].isRead).toEqual(true);
@@ -223,7 +231,7 @@ describe('StateService', () => {
     const userNotificationId = 123456789;
     service.updateNotificationReadStatus(notificationLogId, userNotificationId);
 
-    const actualOutput = service.notifications.filter(x => x.notificationLogId === notificationLogId);
+    const actualOutput = service.notifications.filter((x) => x.notificationLogId === notificationLogId);
     expect(actualOutput.length).toEqual(0);
   });
 

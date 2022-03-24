@@ -12,13 +12,9 @@ class MockElementRef {
 }
 
 @Component({
-  template: `
-  <div appCustomScroll  ></div>
-  `
+  template: ` <div appCustomScroll></div> `,
 })
-class DirectiveTestComponent {
-
-}
+class DirectiveTestComponent {}
 
 describe('CustomScrollDirective', () => {
   let fixture: ComponentFixture<DirectiveTestComponent>;
@@ -29,10 +25,8 @@ describe('CustomScrollDirective', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [CustomScrollDirective, DirectiveTestComponent],
-      providers: [
-        { provide: ElementRef, useClass: MockElementRef }
-      ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      providers: [{ provide: ElementRef, useClass: MockElementRef }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(DirectiveTestComponent);
     component = fixture.componentInstance;
@@ -50,7 +44,7 @@ describe('CustomScrollDirective', () => {
     directive.eleRef.nativeElement = {
       scrollTop: {},
       offsetHeight: {},
-      scrollHeight: {}
+      scrollHeight: {},
     };
     directive.onScrollEvent({});
   });

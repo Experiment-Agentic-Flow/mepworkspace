@@ -40,14 +40,11 @@ describe('AuthInterceptorService', () => {
   let mockHttp: HttpTestingController;
   let mockService: MockDataService;
 
-  const mockErrorHandler = jasmine.createSpyObj(
-    'OAuthResourceServerErrorHandler',
-    ['handleError']
-  );
+  const mockErrorHandler = jasmine.createSpyObj('OAuthResourceServerErrorHandler', ['handleError']);
   mockErrorHandler.handleError.and.returnValue(of(true));
 
   const mockStateService = {
-    accessToken: 'test'
+    accessToken: 'test',
   };
 
   beforeEach(() => {
@@ -62,13 +59,13 @@ describe('AuthInterceptorService', () => {
         {
           provide: HTTP_INTERCEPTORS,
           useClass: AuthInterceptorService,
-          multi: true
+          multi: true,
         },
-        { provide: OAuthResourceServerErrorHandler, useValue: mockErrorHandler }
-      ]
+        { provide: OAuthResourceServerErrorHandler, useValue: mockErrorHandler },
+      ],
     });
 
-    TestBed.overrideProvider(StateService, {useValue: mockStateService});
+    TestBed.overrideProvider(StateService, { useValue: mockStateService });
 
     // mockLogin = TestBed.inject(LoginService);
     mockService = TestBed.inject(MockDataService);
@@ -85,7 +82,7 @@ describe('AuthInterceptorService', () => {
 
   it('should not add authorization headers to local requests', () => {
     mockService.ROOT_URL = '';
-    mockService.getPosts().subscribe(data => {
+    mockService.getPosts().subscribe((data) => {
       expect(data).toBeTruthy();
     });
 
@@ -95,7 +92,7 @@ describe('AuthInterceptorService', () => {
 
   it('should only add authorization headers to requests to the URIs that need it', () => {
     mockService.ROOT_URL = 'http://noAuth';
-    mockService.getPosts().subscribe(data => {
+    mockService.getPosts().subscribe((data) => {
       expect(data).toBeTruthy();
     });
 
@@ -104,7 +101,7 @@ describe('AuthInterceptorService', () => {
   });
 
   it('should add an authorization header', () => {
-    mockService.getPosts().subscribe(data => {
+    mockService.getPosts().subscribe((data) => {
       expect(data).toBeTruthy();
     });
 
@@ -118,19 +115,17 @@ describe('AuthInterceptorService', () => {
   it('should handle errors', () => {
     mockService.getPosts().subscribe(
       () => {},
-      err => {
+      (err) => {
         expect(err).toBeTruthy();
       }
     );
 
     const mockErrorResponse = {
       status: 401,
-      statusText: 'Unauthorized'
+      statusText: 'Unauthorized',
     };
 
-    mockHttp
-      .expectOne(`${mockService.ROOT_URL}/posts`)
-      .flush('fakedata', mockErrorResponse);
+    mockHttp.expectOne(`${mockService.ROOT_URL}/posts`).flush('fakedata', mockErrorResponse);
     expect(mockErrorHandler.handleError).toHaveBeenCalled();
   });
 });

@@ -8,9 +8,8 @@ describe('AuthenticatedFooterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AuthenticatedFooterComponent ]
-    })
-    .compileComponents();
+      declarations: [AuthenticatedFooterComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
