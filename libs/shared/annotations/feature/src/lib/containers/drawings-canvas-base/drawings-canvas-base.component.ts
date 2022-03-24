@@ -119,7 +119,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsometric = false;
   quantityEventData;
   keyboardShortcuts: KeyboardShortcuts;
-  public navBindings;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
@@ -244,11 +243,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
-    this.navBindings = {
-      'pan': this.getDefaultKeybindings()[KEY_BINDING_ACTION.pan],
-      'select': this.getDefaultKeybindings()[KEY_BINDING_ACTION.select],
-      'fitToWindow':this.getDefaultKeybindings()[KEY_BINDING_ACTION.fitToWindow]
-    };
   }
   getScalesData() {
     this.scales$ = combineLatest([

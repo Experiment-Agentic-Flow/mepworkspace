@@ -1,6 +1,6 @@
 import { CanvasStyleProperties, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, PolarSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 import { Observable } from 'rxjs';
 
@@ -49,6 +49,8 @@ export abstract class StateService {
   abstract enableInsertPoint$: Observable<boolean>;
 
   abstract canvasSettings$: Observable<CanvasSettings>;
+
+  abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
 
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;

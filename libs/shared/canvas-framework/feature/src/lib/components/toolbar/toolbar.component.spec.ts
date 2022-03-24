@@ -13,11 +13,13 @@ import { SimpleChange } from '@angular/core';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
   let fixture: ComponentFixture<ToolbarComponent>;
   let activeCanvasService: ActiveCanvasService;
+  let stateService: StateService;
   let selectTool;
   let panTool;
   let annotationTool;
@@ -35,12 +37,15 @@ describe('ToolbarComponent', () => {
       activeCanvasService.polarMode$ = of(false);
       activeCanvasService.pointText$ = of(false);
       activeCanvasService.isCrossHairEnabled$ = of(false);
+      stateService = MockService(StateService);
+      stateService.keyboardShortcuts$ = of();
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
         imports: [DxTooltipModule, HotkeyModule],
         providers: [
           { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { }, hotkeys:[] }) },
           { provide: ActiveCanvasService, useValue: activeCanvasService },
+          { provide: StateService, useValue: stateService },
         ],
       }).compileComponents();
     })
@@ -50,18 +55,6 @@ describe('ToolbarComponent', () => {
     fixture = TestBed.createComponent(ToolbarComponent);
     component = fixture.componentInstance;
     component.orientation = 'vertical';
-    const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = 'p';
-    bindings[KEY_BINDING_ACTION.select] = 's';
-    bindings[KEY_BINDING_ACTION.count] = 'c';
-    bindings[KEY_BINDING_ACTION.length] = 'l';
-    bindings[KEY_BINDING_ACTION.polygon] = 'a';
-    bindings[KEY_BINDING_ACTION.search] = 'f';
-    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
-    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
-    bindings[KEY_BINDING_ACTION.adder] = 'Space';
-    bindings[KEY_BINDING_ACTION.polar] = 'Control';
-    component.keybindings = bindings;
     component.tools = [
       {
         // Select Mode (default)

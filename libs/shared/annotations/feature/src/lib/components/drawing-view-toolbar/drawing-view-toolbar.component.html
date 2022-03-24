@@ -3,7 +3,6 @@
         <canvas-toolbar
             [tools]="navigationTools"
             (toolSelectedEvent)="onToolSelected($event)"
-            [keybindings]="keybindings"
             stackVertical="true"
             >
         </canvas-toolbar>
@@ -17,7 +16,7 @@
                 (click)="onFilterSelected($event)"
                 title="{{ t('annotationFilters') }}"
             >
-                <i class='ticons ticons-filter'></i>    
+                <i class='ticons ticons-filter'></i>
             </button>
             <mep-drawing-rotation
                 iconStyle="trimble"
