@@ -4184,7 +4184,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onScaleChangeNotificationCancelled', () => {
 
-    it('should bring back the drawings list pop up and close the notification pop up', () => {
+    it('should close the notification pop up', () => {
 
       component.onScaleChangeNotificationCancelled();
 
