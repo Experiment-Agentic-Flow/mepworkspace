@@ -1,14 +1,18 @@
-<ng-container *ngIf="!isDrawingCompareMode">
-  <mep-drawings-canvas-base
-    (canvasCallback)="onCanvasCallback($event)"
-    (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
-    (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
-  >
-  </mep-drawings-canvas-base>
-</ng-container>
-<ng-container *ngIf="isDrawingCompareMode">
-  <mep-compare-drawings-base
-    (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
-    [drawingCompareConfig]="drawingCompareConfig"
-  ></mep-compare-drawings-base>
-</ng-container>
+
+<div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
+  <ng-container *ngIf="!isDrawingCompareMode">
+    <mep-drawings-canvas-base
+      (canvasCallback)="onCanvasCallback($event)"
+      (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+      (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
+    >
+    </mep-drawings-canvas-base>
+  </ng-container>
+  <ng-container *ngIf="isDrawingCompareMode">
+    <mep-compare-drawings-base
+      (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
+      (toggleSpinner)="onToggleSpinner($event)"
+      [drawingCompareConfig]="drawingCompareConfig"
+    ></mep-compare-drawings-base>
+  </ng-container>
+</div>
