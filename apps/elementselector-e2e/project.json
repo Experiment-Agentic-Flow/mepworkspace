@@ -25,9 +25,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": "apps/elementselector-e2e/tsconfig.e2e.json"
+        "lintFilePatterns": [
+          "apps/elementselector-e2e/**/*.ts",
+          "apps/elementselector-e2e/**/*.html"
+        ]
       }
     }
   },

@@ -11,13 +11,17 @@
         "tsConfig": "libs/luckinsmodule/tsconfig.spec.json",
         "karmaConfig": "libs/luckinsmodule/karma.conf.js"
       },
-      "outputs": ["testreports/luckinsmodule"]
+      "outputs": [
+        "testreports/luckinsmodule"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/luckinsmodule/tsconfig.lib.json", "libs/luckinsmodule/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/luckinsmodule/**/*.ts",
+          "libs/luckinsmodule/**/*.html"
+        ]
       }
     }
   },
@@ -26,5 +30,7 @@
       "styleext": "scss"
     }
   },
-  "tags": ["scope:legacy"]
+  "tags": [
+    "scope:legacy"
+  ]
 }

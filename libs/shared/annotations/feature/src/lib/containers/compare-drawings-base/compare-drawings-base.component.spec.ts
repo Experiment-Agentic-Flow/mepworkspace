@@ -85,6 +85,13 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
     });
 
+    it('should call getBaseMatrix', () => {
+      const matrixSpy = spyOn(component, 'getBaseMatrix');
+      component.ngOnInit();
+      expect(matrixSpy).toHaveBeenCalledWith(undefined);
+      expect(matrixSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should subscribe to drawingCompareMatrix$ and call loadDrawingsForCompare when the matrix in state changes', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -118,13 +125,15 @@ describe('CompareDrawingsBaseComponent', () => {
       const alignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
       const annotationsConfig = TestBed.inject(AnnotationsConfig);
       annotationsConfig.drawingCompareSettings = {
-        drawingCompareURI: 'test',
+        drawingCompareAutoURI: 'testAuto',
+        drawingCompareManualURI: 'testManual',
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2
       };
       component.drawingCompareConfig = {
         originalDrawing: {
-          pngPath: 'original'
+          pngPath: 'original',
+          rotation: -270
         } as any,
         revisedDrawing: {
           pngPath: 'revised'
@@ -133,7 +142,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
       component.ngOnInit();
 
-      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2);
+      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2,null,270);
     });
   });
 
@@ -144,6 +153,20 @@ describe('CompareDrawingsBaseComponent', () => {
       component.deactivateDrawingCompareMode(true);
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith('en.sharedAnnotations.drawingCompare.completeMsg');
+    });
+  });
+
+  describe('getBaseMatrix()', () => {
+    it('should return null if there is no matrix', () => {
+      const result = component.getBaseMatrix(null);
+      expect(result).toBeNull();
+    });
+
+    it('should return a matrix in the valid order if a matrix is provided', () => {
+      const inputMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const outputMatrix = "1,3,5,2,4,6,0,0,1";
+      const result = component.getBaseMatrix(inputMatrix);
+      expect(result).toBe(outputMatrix);
     });
   });
 
@@ -416,17 +439,17 @@ describe('CompareDrawingsBaseComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isDrawingsLoaded$ = of(false);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
-      
-        component.drawingCompareConfig = <any>{ 
-          originalDrawing: { id: originalDrawingId, name: originalDrawingNewName }, 
-          revisedDrawing: {id: revisedDrawingId , name: 'Revised' } 
+
+        component.drawingCompareConfig = <any>{
+          originalDrawing: { id: originalDrawingId, name: originalDrawingNewName },
+          revisedDrawing: {id: revisedDrawingId , name: 'Revised' }
         };
         component.currentMatrix = currentMatrix;
         const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
         const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
-  
+
         component.onCopyAllAnnotations();
-  
+
         expect(swapDrawingsSpy).not.toHaveBeenCalled();
         expect(cloneUnlinkSpy).not.toHaveBeenCalled();
       });
@@ -436,10 +459,10 @@ describe('CompareDrawingsBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(true);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(true);
-    
-      component.drawingCompareConfig = <any>{ 
-        originalDrawing: { id: 'foo123', name: null }, 
-        revisedDrawing: {id: null , name: 'Revised' } 
+
+      component.drawingCompareConfig = <any>{
+        originalDrawing: { id: 'foo123', name: null },
+        revisedDrawing: {id: null , name: 'Revised' }
       };
       component.currentMatrix = null;
       const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
@@ -461,17 +484,17 @@ describe('CompareDrawingsBaseComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isDrawingsLoaded$ = of(isDrawingsLoaded);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(isCloneAndUnlinkAnnotationsComplete);
-      
-        component.drawingCompareConfig = <any>{ 
-          originalDrawing: { id: null, name: null }, 
-          revisedDrawing: {id: null , name: 'Revised' } 
+
+        component.drawingCompareConfig = <any>{
+          originalDrawing: { id: null, name: null },
+          revisedDrawing: {id: null , name: 'Revised' }
         };
         component.currentMatrix = null;
         const deactivateSpy = spyOn(component, 'deactivateDrawingCompare');
         const selectSpy = spyOn(stateService, 'selectDrawing');
-  
+
         component.onCopyAllAnnotations();
-  
+
         expect(deactivateSpy).not.toHaveBeenCalled();
         expect(selectSpy).not.toHaveBeenCalled();
       });
