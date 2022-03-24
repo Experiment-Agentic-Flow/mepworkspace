@@ -1,12 +1,9 @@
 import { Subject } from 'rxjs';
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
-import {  Assembly, AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
-
+import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { AssembliesRequest } from 'libs/ctui/assemblies/model/src/lib/models/assemblies-request';
-import { takeUntil, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { takeUntil } from 'rxjs/operators';
 import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -16,32 +13,42 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
   styleUrls: ['./assemblies.component.scss'],
   providers: [AssembliesGridConfig, AssembliesGridColumnDefinition],
 })
-export class AssembliesComponent implements OnInit, OnDestroy{
-  private unsubscribe = new Subject();
+export class AssembliesComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+
   gridOptions: MEPGridOptions;
   selectedFolderValue: AssemblyFolder;
-  private requestOptions: AssembliesRequest = {
-    folderId: undefined,
-    authorizationToken: undefined,
-  };
 
   @Input() set selectedFolder(value: AssemblyFolder) {
     this.selectedFolderValue = value;
+
+    if (value == undefined) {
+      this.selectedFolderValue = {
+        Id: '367c8f7c-c32e-4d75-9384-ba24652f56c8',
+        ParentId: '',
+        AssemblyFolderName: '',
+      };
+    }
+    this.setupDataSource(this.selectedFolderValue.Id);
   }
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  constructor(private gridConfig: AssembliesGridConfig, private assembliesService :AssembliesService, private stateService: StateService,) {
+  constructor(
+    private gridConfig: AssembliesGridConfig,
+    private assembliesService: AssembliesService,
+  ) {
     this.setupGridOptions();
-
   }
 
-  ngOnInit() {
+  ngOnInit() {}
 
-    this.stateService.sessionToken$.pipe( takeUntil(this.unsubscribe)).subscribe((x) => {
-      this.requestOptions.folderId =  '367c8f7c-c32e-4d75-9384-ba24652f56c8';//this.selectedFolderValue?.Id;
-      this.requestOptions.authorizationToken = x.accessToken;
-      this.gridOptions.dataSource = this.assembliesService.getAssembliesDataSource(this.requestOptions);
-    });
+  setupDataSource(folderId) {
+    this.assembliesService
+      .getAssembliesGridDataSource(folderId)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((data) => {
+        this.gridOptions.dataSource = data;
+      });
   }
 
   setupGridOptions(): void {
@@ -56,6 +63,6 @@ export class AssembliesComponent implements OnInit, OnDestroy{
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 }

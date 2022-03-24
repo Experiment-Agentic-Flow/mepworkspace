@@ -1,4 +1,3 @@
-import { AssembliesStateService } from './module-services/assemblies-state.service';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -7,9 +6,6 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { AssembliesConfigService, CtuiAssembliesDataAccessModule } from '@hcworkspace/ctui/assemblies/data-access';
 import { CtuiAssembliesFeatureModule } from '@hcworkspace/ctui/assemblies/feature';
-
-import { StateService as AssembliesStateServiceInterface } from '@hcworkspace/ctui/assemblies/feature';
-
 import { LoggerModule } from '@hcworkspace/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
@@ -122,11 +118,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     {
       provide: AssembliesConfigService,
       useValue: assembliesConfig,
-    },
-    {
-      provide: AssembliesStateServiceInterface,
-      useExisting: AssembliesStateService
-    },
+    }
   ],
   bootstrap: [AppComponent],
 })
