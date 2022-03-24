@@ -1,13 +1,12 @@
 import {  TestBed } from '@angular/core/testing';
 import { Pipe, PipeTransform, Injectable, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, Directive, Input, Output } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Observable, of } from 'rxjs';
 import { ReleaseNotesComponent } from './release-notes.component';
-import { ReleaseNotesService } from 'src/app/services/release-notes.service';
-import { UserViewModel } from 'src/app/models/user-view-model';
-import { ReleaseNote } from 'src/app/models/release-note-model';
+import { ReleaseNotesService } from '../../../../../src/app/services/release-notes.service';
+import { UserViewModel } from '../../../../../src/app/models/user-view-model';
+import { ReleaseNote } from '../../../../../src/app/models/release-note-model';
 import { By } from '@angular/platform-browser';
-import { StateService } from 'src/app/services/state.service';
+import { StateService } from '../../../../../src/app/services/state.service';
 
 @Pipe({name: 'translate'})
 class TranslatePipe implements PipeTransform {

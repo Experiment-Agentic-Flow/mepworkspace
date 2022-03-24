@@ -20,7 +20,7 @@ import { Injectable } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../src/environments/environment';
 import { CustomerViewModel } from '../models/customer-view-model';
 import { ErrorService } from './error.service';
 import { CustomerRole } from '../models/customer-role';

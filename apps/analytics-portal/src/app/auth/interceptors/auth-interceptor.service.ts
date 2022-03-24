@@ -21,9 +21,9 @@ import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/c
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { OAuthResourceServerErrorHandler } from 'angular-oauth2-oidc';
-import { environment } from 'src/environments/environment';
-import { LogService } from 'src/app/services/log.service';
-import { StateService } from 'src/app/services/state.service';
+import { environment } from '../../../../src/environments/environment';
+import { LogService } from '../../../../src/app/services/log.service';
+import { StateService } from '../../../../src/app/services/state.service';
 
 @Injectable()
 export class AuthInterceptorService implements HttpInterceptor {

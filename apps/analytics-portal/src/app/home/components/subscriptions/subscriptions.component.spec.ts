@@ -2,11 +2,11 @@ import { HttpResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
-import { SubscriptionModel } from 'src/app/models/subscription-model';
-import { StateService } from 'src/app/services/state.service';
-import { SubscriptionsService } from 'src/app/services/subscriptions.service';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
-import { MockSubscriptionService } from 'src/testing/mocks/mock-subscription.service';
+import { SubscriptionModel } from '../../../../../src/app/models/subscription-model';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { SubscriptionsService } from '../../../../../src/app/services/subscriptions.service';
+import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
+import { MockSubscriptionService } from '../../../../../src/testing/mocks/mock-subscription.service';
 import { SubscriptionsComponent } from './subscriptions.component';
 
 describe('SubscriptionsComponent', () => {

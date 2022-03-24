@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../src/environments/environment';
 import { SubscriptionModel } from '../models/subscription-model';
 import { UpdateSubscriptionsModel } from '../models/update-subscriptions-model';
 

@@ -68,7 +68,7 @@ describe('AppComponent', () => {
     component.showModalRefreshToken();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(RefreshTokenComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(RefreshTokenComponent));
     component.bsModalRef.hide();
   });
 

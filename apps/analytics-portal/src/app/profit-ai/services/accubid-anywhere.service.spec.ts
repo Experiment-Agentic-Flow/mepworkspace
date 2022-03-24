@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import accubidAnywhereAllFieldsArray from 'src/assets/testing/accubid-anywhere-all-fields-array';
-import accubidAnywhereAllFieldsPayload from 'src/assets/testing/accubid-anywhere-all-fields-payload';
+import accubidAnywhereAllFieldsArray from '../../../../src/assets/testing/accubid-anywhere-all-fields-array';
+import accubidAnywhereAllFieldsPayload from '../../../../src/assets/testing/accubid-anywhere-all-fields-payload';
 import { EstimateRequest } from '../models/estimate-request';
 import { InterpreterMode } from '../models/interpreter-mode';
 

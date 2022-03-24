@@ -1,0 +1,189 @@
+{
+  "projectType": "application",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "root": "apps/analytics-portal",
+  "sourceRoot": "apps/analytics-portal/src",
+  "prefix": "app",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/analytics-portal",
+        "index": {
+          "input": "apps/analytics-portal/src/index.html",
+          "output": "index.html"
+        },
+        "main": "apps/analytics-portal/src/main.ts",
+        "polyfills": "apps/analytics-portal/src/polyfills.ts",
+        "tsConfig": "apps/analytics-portal/tsconfig.app.json",
+        "assets": [
+          "apps/analytics-portal/src/favicon.ico",
+          "apps/analytics-portal/src/assets",
+          {
+            "glob": "version.json",
+            "input": "./",
+            "output": "./data/assets/"
+          }
+        ],
+        "styles": [
+          "./node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
+          "apps/analytics-portal/src/styles.scss"
+        ],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "dev": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/analytics-portal/src/environments/environment.ts",
+              "with": "apps/analytics-portal/src/environments/environment.dev.ts"
+            }
+          ]
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/analytics-portal/src/environments/environment.ts",
+              "with": "apps/analytics-portal/src/environments/environment.stg.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/analytics-portal/src/index.stg.html",
+            "output": "index.html"
+          }
+        },
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/analytics-portal/src/environments/environment.ts",
+              "with": "apps/analytics-portal/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "extractCss": true,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "2mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "index": {
+            "input": "apps/analytics-portal/src/index.prod.html",
+            "output": "index.html"
+          }
+        }
+      },
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "analytics-portal:build"
+      },
+      "configurations": {
+        "dev": {
+          "browserTarget": "analytics-portal:build:dev"
+        },
+        "stg": {
+          "browserTarget": "analytics-portal:build:stg"
+        },
+        "production": {
+          "browserTarget": "analytics-portal:build:production"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "analytics-portal:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/analytics-portal/src/test.ts",
+        "polyfills": "apps/analytics-portal/src/polyfills.ts",
+        "tsConfig": "apps/analytics-portal/tsconfig.spec.json",
+        "karmaConfig": "apps/analytics-portal/karma.conf.js",
+        "codeCoverage": true,
+        "codeCoverageExclude": [
+          "src/app/services/error.service.ts",
+          "src/app/messages/messages.component.ts",
+          "src/app/services/message.service.ts",
+          "src/testing/mock-factory.ts",
+          "src/testing/mocks/mock-customer.service.ts",
+          "src/testing/mocks/mock-embed.ts",
+          "src/testing/mocks/mock-embed-configuration.ts",
+          "src/testing/mocks/mock-error.service.ts",
+          "src/testing/mocks/mock-estimate-request.service.ts",
+          "src/testing/mocks/mock-log.service.ts",
+          "src/testing/mocks/mock-message.service.ts",
+          "src/testing/mocks/mock-modal.service.ts",
+          "src/testing/mocks/mock-notification.service.ts",
+          "src/testing/mocks/mock-poweri-service.ts",
+          "src/testing/mocks/mock-profit-estimation.service.ts",
+          "src/testing/mocks/mock-reports.service.ts",
+          "src/testing/mocks/mock-state.service.ts",
+          "src/testing/mocks/mock-storage.service.ts",
+          "src/testing/mocks/mock-string.service.ts",
+          "src/testing/mocks/mock-subscription.service.ts",
+          "src/testing/mocks/mock-user.service.ts",
+          "src/testing/mocks/mock-release-notes.service.ts"
+        ],
+        "assets": [
+          "apps/analytics-portal/src/favicon.ico",
+          "apps/analytics-portal/src/assets"
+        ],
+        "styles": [
+          "./node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
+          "apps/analytics-portal/src/styles.scss"
+        ],
+        "fileReplacements": []
+      }
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"],
+        "tsConfig": [
+          "apps/analytics-portal/tsconfig.app.json",
+          "apps/analytics-portal/tsconfig.spec.json"
+        ]
+      }
+    }
+  }
+}

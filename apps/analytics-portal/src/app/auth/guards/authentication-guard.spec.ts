@@ -1,12 +1,12 @@
 import { TestBed, async } from '@angular/core/testing';
 import { AuthenticationGuard } from './authentication-guard';
 import { Router } from '@angular/router';
-import { UserViewModel } from 'src/app/models/user-view-model';
-import { StateService } from 'src/app/services/state.service';
-import { IdentityService } from 'src/app/services/identity.service';
-import { UserService } from 'src/app/services/user.service';
+import { UserViewModel } from '../../../../src/app/models/user-view-model';
+import { StateService } from '../../../../src/app/services/state.service';
+import { IdentityService } from '../../../../src/app/services/identity.service';
+import { UserService } from '../../../../src/app/services/user.service';
 import { of } from 'rxjs';
-import { MockUserService } from 'src/testing/mocks/mock-user.service';
+import { MockUserService } from '../../../../src/testing/mocks/mock-user.service';
 
 describe('AuthGuard', () => {
     let authenticationGuard: AuthenticationGuard;

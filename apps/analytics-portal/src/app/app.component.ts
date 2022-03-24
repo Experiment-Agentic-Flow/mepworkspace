@@ -24,7 +24,7 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../src/environments/environment';
 import { IdentityService } from './services/identity.service';
 import { ModalService, ModalSize } from './services/modal.service';
 import { StateService } from './services/state.service';

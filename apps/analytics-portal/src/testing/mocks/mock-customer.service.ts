@@ -18,7 +18,7 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { CustomerViewModel } from 'src/app/models/customer-view-model';
+import { CustomerViewModel } from '../../../src/app/models/customer-view-model';
 
 @Injectable({
   providedIn: 'root'

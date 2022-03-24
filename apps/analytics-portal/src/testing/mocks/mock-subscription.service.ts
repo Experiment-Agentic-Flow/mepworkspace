@@ -19,9 +19,7 @@
 import { HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { SubscriptionModel } from 'src/app/models/subscription-model';
-import { UserViewModel } from 'src/app/models/user-view-model';
-import { MockFactory } from '../mock-factory';
+import { SubscriptionModel } from '../../../src/app/models/subscription-model';
 
 @Injectable({
     providedIn: 'root'

@@ -20,7 +20,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../src/environments/environment';
 import { NgxPowerBiService } from 'ngx-powerbi';
 import { IEmbedConfiguration } from 'powerbi-client';
 import { EmbedReportViewModel } from '../models/embed-report-view-model';

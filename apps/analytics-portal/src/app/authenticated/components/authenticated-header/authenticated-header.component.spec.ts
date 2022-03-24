@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
-import { ProfileComponent } from 'src/app/home/components/profile/profile.component';
-import { IdentityService } from 'src/app/services/identity.service';
-import { StateService } from 'src/app/services/state.service';
-import { UserService } from 'src/app/services/user.service';
-import { MockIdentityService } from 'src/testing/mocks/mock-identity-service';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
-import { MockUserService } from 'src/testing/mocks/mock-user.service';
+import { ProfileComponent } from '../../../../../src/app/home/components/profile/profile.component';
+import { IdentityService } from '../../../../../src/app/services/identity.service';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { UserService } from '../../../../../src/app/services/user.service';
+import { MockIdentityService } from '../../../../../src/testing/mocks/mock-identity-service';
+import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
+import { MockUserService } from '../../../../../src/testing/mocks/mock-user.service';
 
 import { AuthenticatedHeaderComponent } from './authenticated-header.component';
 
@@ -57,7 +57,7 @@ describe('AuthenticatedHeaderComponent', () => {
     component.openModalProfile();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(ProfileComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
     component.bsModalRef.content.closeEvent.emit();
   });
 });

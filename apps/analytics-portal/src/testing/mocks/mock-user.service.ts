@@ -18,9 +18,9 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { UserInformationModel } from 'src/app/models/user-information-model';
-import { UserInformationWrapper } from 'src/app/models/user-information-wrapper';
-import { UserViewModel } from 'src/app/models/user-view-model';
+import { UserInformationModel } from '../../../src/app/models/user-information-model';
+import { UserInformationWrapper } from '../../../src/app/models/user-information-wrapper';
+import { UserViewModel } from '../../../src/app/models/user-view-model';
 import { MockFactory } from '../mock-factory';
 
 @Injectable({

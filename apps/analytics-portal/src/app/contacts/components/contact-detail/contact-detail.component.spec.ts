@@ -1,14 +1,12 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
-import { ContactStatus } from 'src/app/models/contact-status';
-import { ContactViewModel } from 'src/app/models/contact-view-model';
-import { ContactService } from 'src/app/services/contact.service';
-import { RandomService } from 'src/app/services/random.service';
-import { StateService } from 'src/app/services/state.service';
-import { MockContactService } from 'src/testing/mocks/mock-contacts-service';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
-import { EventEmitter } from 'stream';
+import { of, throwError } from 'rxjs';
+import { ContactStatus } from '../../../../../src/app/models/contact-status';
+import { ContactViewModel } from '../../../../../src/app/models/contact-view-model';
+import { ContactService } from '../../../../../src/app/services/contact.service';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { MockContactService } from '../../../../../src/testing/mocks/mock-contacts-service';
+import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
 
 import { ContactDetailComponent } from './contact-detail.component';
 

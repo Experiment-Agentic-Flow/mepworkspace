@@ -19,8 +19,8 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Embed } from 'embed';
-import { EmbedReportViewModel } from 'src/app/models/embed-report-view-model';
-import { ReportViewModel } from 'src/app/models/report-view-model';
+import { EmbedReportViewModel } from '../../../src/app/models/embed-report-view-model';
+import { ReportViewModel } from '../../../src/app/models/report-view-model';
 import { MockFactory } from '../mock-factory';
 import { MockEmbed } from './mock-embed';
 import * as models from 'powerbi-models';

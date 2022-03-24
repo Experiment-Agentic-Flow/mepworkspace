@@ -19,12 +19,11 @@
 import { Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { UserViewModel } from 'src/app/models/user-view-model';
-import { ErrorService } from 'src/app/services/error.service';
-import { IdentityService } from 'src/app/services/identity.service';
-import { StateService } from 'src/app/services/state.service';
-import { UserService } from 'src/app/services/user.service';
-import { environment } from 'src/environments/environment';
+import { ErrorService } from '../../../../src/app/services/error.service';
+import { IdentityService } from '../../../../src/app/services/identity.service';
+import { StateService } from '../../../../src/app/services/state.service';
+import { UserService } from '../../../../src/app/services/user.service';
+import { environment } from '../../../../src/environments/environment';
 
 @Component({
   selector: 'app-terms-of-service',

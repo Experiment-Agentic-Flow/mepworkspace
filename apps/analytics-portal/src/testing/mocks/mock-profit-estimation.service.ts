@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { PostEstimateResponse } from 'src/app/profit-ai/models/post-estimate-response';
+import { PostEstimateResponse } from '../../../src/app/profit-ai/models/post-estimate-response';
 
 @Injectable({
   providedIn: 'root'

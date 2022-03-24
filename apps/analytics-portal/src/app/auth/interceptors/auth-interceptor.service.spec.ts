@@ -8,7 +8,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { Injectable } from '@angular/core';
 import { of } from 'rxjs';
 import { OAuthResourceServerErrorHandler, OAuthService, UrlHelperService, OAuthLogger } from 'angular-oauth2-oidc';
-import { StateService } from 'src/app/services/state.service';
+import { StateService } from '../../../../src/app/services/state.service';
 
 class RouterStub {
   navigate(params) {}

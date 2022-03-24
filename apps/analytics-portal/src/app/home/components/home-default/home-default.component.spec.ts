@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
-import { MockCustomerService } from 'src/testing/mocks/mock-customer.service';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
+import { MockCustomerService } from '../../../../../src/testing/mocks/mock-customer.service';
+import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
 import { CustomerService } from '../../../services/customer.service';
 import { ModalService } from '../../../services/modal.service';
 import { StateService } from '../../../services/state.service';
@@ -45,7 +45,7 @@ describe('HomeDefaultComponent', () => {
     component.openModalProfile();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(ProfileComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
     component.closeModal();
   });
 
@@ -53,7 +53,7 @@ describe('HomeDefaultComponent', () => {
     component.openModalTerms();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(TermsOfServiceComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(TermsOfServiceComponent));
     component.closeModal();
   });
 
@@ -61,7 +61,7 @@ describe('HomeDefaultComponent', () => {
     component.openModalSubscriptions();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(SubscriptionsComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(SubscriptionsComponent));
     component.closeModal();
   });
 
@@ -69,7 +69,7 @@ describe('HomeDefaultComponent', () => {
     component.openModalAbout();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(AboutComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(AboutComponent));
     component.closeModal();
   });
 

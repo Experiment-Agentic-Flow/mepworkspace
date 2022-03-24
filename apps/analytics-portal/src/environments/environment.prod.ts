@@ -51,7 +51,7 @@ export const environment = {
   showContactsFeature: false,
 
   // Web Service Urls
-  reportServiceUrl: 'https://analyticsreportservice.mepdevelopment.net/',
+  reportServiceUrl: 'https://analyticsreportservice.trimbleplatform.net/',
   notificationServiceUrl: 'https://analyticsnotificationservice.trimbleplatform.net/',
   userServiceUrl: 'https://analyticsuserservice.trimbleplatform.net/',
   customerListUrl: 'https://services.trimbleplatform.com/licenses/Customer/list',

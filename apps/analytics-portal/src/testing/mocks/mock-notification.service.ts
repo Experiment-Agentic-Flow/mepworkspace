@@ -19,7 +19,7 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { NotificationViewModel } from 'src/app/models/notification-view-model';
+import { NotificationViewModel } from '../../../src/app/models/notification-view-model';
 
 @Injectable({
   providedIn: 'root'

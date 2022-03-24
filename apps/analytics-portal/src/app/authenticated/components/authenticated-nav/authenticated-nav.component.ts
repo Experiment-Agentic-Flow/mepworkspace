@@ -18,9 +18,9 @@
 
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { CustomerRole } from 'src/app/models/customer-role';
-import { CustomerService } from 'src/app/services/customer.service';
-import { StateService } from 'src/app/services/state.service';
+import { CustomerRole } from '../../../../../src/app/models/customer-role';
+import { CustomerService } from '../../../../../src/app/services/customer.service';
+import { StateService } from '../../../../../src/app/services/state.service';
 import { environment } from '../../../../environments/environment';
 
 @Component({

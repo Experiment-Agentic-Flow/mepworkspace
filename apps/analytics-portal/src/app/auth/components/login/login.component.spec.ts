@@ -4,12 +4,12 @@ import { Router, RouterModule } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { ErrorService } from 'src/app/services/error.service';
-import { IdentityService } from 'src/app/services/identity.service';
-import { StateService } from 'src/app/services/state.service';
-import { MockErrorService } from 'src/testing/mocks/mock-error.service';
-import { MockIdentityService } from 'src/testing/mocks/mock-identity-service';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
+import { ErrorService } from '../../../../../src/app/services/error.service';
+import { IdentityService } from '../../../../../src/app/services/identity.service';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { MockErrorService } from '../../../../../src/testing/mocks/mock-error.service';
+import { MockIdentityService } from '../../../../../src/testing/mocks/mock-identity-service';
+import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
 
 import { LoginComponent } from './login.component';
 

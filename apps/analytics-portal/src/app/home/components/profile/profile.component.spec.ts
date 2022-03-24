@@ -19,11 +19,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
-import { StateService } from 'src/app/services/state.service';
-import { UserService } from 'src/app/services/user.service';
-import { MockFactory } from 'src/testing/mock-factory';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
-import { MockUserService } from 'src/testing/mocks/mock-user.service';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { UserService } from '../../../../../src/app/services/user.service';
+import { MockFactory } from '../../../../../src/testing/mock-factory';
+import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
+import { MockUserService } from '../../../../../src/testing/mocks/mock-user.service';
 import { ProfileComponent } from './profile.component';
 
 describe('ProfileComponent', () => {

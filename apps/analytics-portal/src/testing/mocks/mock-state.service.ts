@@ -20,9 +20,9 @@ import { Injectable } from '@angular/core';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { ConversationViewModel } from 'src/app/models/conversation-view-model';
-import { NotificationViewModel } from 'src/app/models/notification-view-model';
-import { UserViewModel } from 'src/app/models/user-view-model';
+import { ConversationViewModel } from '../../../src/app/models/conversation-view-model';
+import { NotificationViewModel } from '../../../src/app/models/notification-view-model';
+import { UserViewModel } from '../../../src/app/models/user-view-model';
 import { MockFactory } from '../mock-factory';
 
 @Injectable({

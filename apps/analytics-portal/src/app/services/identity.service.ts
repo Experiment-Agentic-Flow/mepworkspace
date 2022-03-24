@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import * as moment from 'moment';
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../src/environments/environment';
 import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
 import { ErrorService } from './error.service';
@@ -27,8 +27,16 @@ export class IdentityService {
 
   public navigateToTIDLogin(finalRoute: string) {
     this.storageService.setRedirectUrl(finalRoute);
-    // eslint-disable-next-line max-len
-    this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}`);
+    const url = new URL(window.location.href);
+    const isAutomation = url.searchParams.get('test_automation');
+    if(isAutomation) {
+      // eslint-disable-next-line max-len
+      this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}&identity_provider=trimble_automation`);
+    }
+    else {
+      // eslint-disable-next-line max-len
+      this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}`);
+    }
   }
 
   public navigate(url: string) {

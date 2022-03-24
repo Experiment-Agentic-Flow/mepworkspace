@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { ProfitEstimationService } from './profit-estimation.service';
-import { EstimateRequest } from 'src/app/profit-ai/models/estimate-request';
-import { PostEstimateResponse } from 'src/app/profit-ai/models/post-estimate-response';
+import { EstimateRequest } from '../../../../src/app/profit-ai/models/estimate-request';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ProfitProfileRequest } from '../models/profit-profile-request';

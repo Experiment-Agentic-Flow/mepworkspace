@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HotToastService } from '@ngneat/hot-toast';
-import { MockHotToastService } from 'src/testing/mocks/mock-hot-toast-service';
+import { MockHotToastService } from '../../../src/testing/mocks/mock-hot-toast-service';
 
 import { ToastService } from './toast.service';
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ReleaseNote } from 'src/app/models/release-note-model';
+import { ReleaseNote } from '../../../src/app/models/release-note-model';
 
 const testArray = [
     {

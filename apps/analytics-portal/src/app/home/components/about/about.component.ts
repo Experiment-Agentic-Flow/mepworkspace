@@ -18,8 +18,8 @@
 
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { LogService } from 'src/app/services/log.service';
-import { VersionService } from 'src/app/services/version.service';
+import { LogService } from '../../../../../src/app/services/log.service';
+import { VersionService } from '../../../../../src/app/services/version.service';
 
 @Component({
   selector: 'app-about',
