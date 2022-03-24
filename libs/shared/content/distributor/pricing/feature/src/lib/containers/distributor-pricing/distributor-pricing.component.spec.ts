@@ -230,5 +230,24 @@ describe('DistributorPricingComponent', () => {
       // assert
       expect(router.navigate).not.toHaveBeenCalled();
     });
+
+    it('should NOT navigate the user back to the configured start route when a start route does not exist', () => {
+      const pricingFacade = TestBed.inject(DistributorPricingFacade);
+      pricingFacade.correlationId$ = of(undefined);
+
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of(undefined);
+
+      const router = TestBed.inject(Router);
+      router.navigate = jasmine.createSpy('navigate');
+
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+     
+      // act
+      fixture.detectChanges();
+
+      // assert
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
   });
 });
