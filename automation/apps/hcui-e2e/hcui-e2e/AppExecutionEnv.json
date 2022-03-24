@@ -1,4 +1,4 @@
 //Values can be DefaultEnv/DevEnv/StgEnv/LocaEnv
 {
-  "ExecutionEnvironment": "LocalEnv.json"
+  "ExecutionEnvironment": "DevEnv.json"
 }

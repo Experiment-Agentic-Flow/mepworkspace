@@ -16,14 +16,14 @@ namespace MEP.automation.core
     public static ConcurrentDictionary<string, bool> WebDriverLoginStatus { get; private set; } = new ConcurrentDictionary<string, bool>();
 
     public static readonly ConcurrentDictionary<string, IWebDriver> WebDrivers = new ConcurrentDictionary<string, IWebDriver>();
-    public IWebDriver WebDriver { get; set; }
+    public IWebDriver WebDriver { get; private set; }
     public WebDriverManager()
     {
 
     }
-    public void SetDriverLoggedIn(string featureKey, string driverKey)
+    public void SetDriverLoggedIn(string driverKey)
     {
-      var featureDriverKey = featureKey + driverKey;
+      var featureDriverKey = driverKey;
       if (WebDriverLoginStatus.ContainsKey(featureDriverKey))
       {
         WebDriverLoginStatus[featureDriverKey] = true;
@@ -31,16 +31,16 @@ namespace MEP.automation.core
       else
       {
         // sholdn't be possible, all started drivers should have a status of false.
-        throw new Exception($"Missing driver for { featureKey } with key { driverKey }");
+        throw new Exception($"Missing driver for key { driverKey }");
       }
     }
     public void SwitchWebDriver(string driverKey)
     {
-      this.StartWebDriver(this.FeatureKey, driverKey);
+      this.StartWebDriver(driverKey);
     }
-    public void StartWebDriver(string featureKey, string driverKey)
+    public void StartWebDriver(string driverKey)
     {
-      var featureDriverKey = featureKey + driverKey;
+      var featureDriverKey = driverKey;
       var env = ConfigurationHelper.EnvironmentConfiguration;
       if (!WebDrivers.ContainsKey(featureDriverKey))
       {
@@ -51,7 +51,6 @@ namespace MEP.automation.core
         WebDrivers.TryAdd(featureDriverKey, webDriver);
       }
       ActiveDriverKey = driverKey;
-      FeatureKey = featureKey;
       if (!WebDriverLoginStatus.ContainsKey(featureDriverKey))
       {
         WebDriverLoginStatus.TryAdd(featureDriverKey, false);
@@ -59,31 +58,25 @@ namespace MEP.automation.core
 
       WebDriver = WebDrivers.GetValueOrDefault(featureDriverKey);
     }
-    public bool IsWebDriverLoggedin(string featureKey, string driverKey)
+    public bool IsWebDriverLoggedin(string driverKey)
     {
-      var isLoggedin = WebDriverLoginStatus.GetValueOrDefault(featureKey + driverKey);
+      var isLoggedin = WebDriverLoginStatus.GetValueOrDefault(driverKey);
       return isLoggedin;
     }
-    public void ReleaseWebDrivers(string featureKey)
+    public void ReleaseWebDrivers()
     {
       WebDrivers.Keys.ToList().ForEach(key =>
       {
-        if (key.StartsWith(featureKey))
-        {
           IWebDriver webDriver;
           WebDrivers.Remove(key, out webDriver);
           webDriver.Quit();
           webDriver.Dispose();
-        }
       });
 
       WebDriverLoginStatus.Keys.ToList().ForEach(key =>
       {
-        if (key.StartsWith(featureKey))
-        {
           bool isLoggedIn;
-          WebDriverLoginStatus.Remove(featureKey, out isLoggedIn);
-        }
+          WebDriverLoginStatus.Remove(key, out isLoggedIn);
       });
     }
   }
