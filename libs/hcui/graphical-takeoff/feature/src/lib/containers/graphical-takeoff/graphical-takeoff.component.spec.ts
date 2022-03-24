@@ -7,7 +7,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -17,6 +17,7 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
 import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -60,6 +61,7 @@ describe('GraphicalTakeoffComponent', () => {
           MockComponent(CompareDrawingsBaseComponent),
           MockComponent(TakeoffToolbarComponent),
           MockComponent(TakeoffBottomPanelComponent),
+          MockDirective(SpinnerDirective)
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -926,33 +928,37 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onActivateDrawingCompareMode()', () => {
-    it('should activate drawing compare mode, configure the drawings to use, and hide the nav sidebar', () => {
+    it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
       spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       const drawings = <any>{ originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } };
+      spyOn(component, 'onToggleSpinner');
 
       component.onActivateDrawingCompareMode(drawings);
 
       expect(component.isDrawingCompareMode).toBe(true);
       expect(component.drawingCompareConfig).toEqual(drawings);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
+      expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
   });
 
   describe('onDeactivateDrawingCompareMode()', () => {
-    it('should always set drawing compare mode to false, reset the drawings to use, and show the nav sidebar', () => {
+    it('should always set drawing compare mode to false, reset the drawings to use, show the nav sidebar, and hide the loading spinner', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
       spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      spyOn(component, 'onToggleSpinner');
 
       component.onDeactivateDrawingCompareMode(null);
 
       expect(component.isDrawingCompareMode).toBe(false);
       expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+      expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });
 
     it('should show a success message and hide the bottom panel if drawing compare is complete', () => {
@@ -1045,4 +1051,27 @@ describe('GraphicalTakeoffComponent', () => {
 
     expect(component.featureLengthCountAssemblies).toEqual(false);
   });
+
+  describe('onToggleSpinner()', () => {
+    it('should show the spinner', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isSpinnerVisible = false;
+
+      component.onToggleSpinner(true);
+
+      expect(component.isSpinnerVisible).toBe(true);
+    });
+
+    it('should hide the spinner', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isSpinnerVisible = true;
+
+      component.onToggleSpinner(false);
+
+      expect(component.isSpinnerVisible).toBe(false);
+    });
+  });
+  
 });
