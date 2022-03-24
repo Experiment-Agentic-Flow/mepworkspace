@@ -1,12 +1,13 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{
@@ -17,7 +18,12 @@ describe('LicenseService', () => {
       return  [{coreFeature:'TEST-CORE-FEATURE', licenseType : LicenseType.EmsNamed}]
     }
   };
-
+  const logsFacadeStub : LogsFacade = <any> {
+    get allLogs$() {return;},
+    loadUserLogs() {},
+    saveLog(op, msg) {}
+  }
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -28,6 +34,7 @@ describe('LicenseService', () => {
           provide: MepLicenseConfig,
           useFactory: () => configStub,
         },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub }
       ],
     });
   });
@@ -62,6 +69,18 @@ describe('LicenseService', () => {
       spyOn(service as any, 'getCustomers').and.callThrough();
       service.getCustomers().subscribe(data => {
         expect(data.length).toEqual(2)
+      })
+    });
+
+    it('should return empty list of customers, when there is no license', () => {
+      const service: LicenseService = TestBed.inject(LicenseService);
+      const customers = [{ id: 123, name: 'test', accountId: 'test' }, { id: 124, name: 'test-1', accountId: 'test-1' }];
+
+      let spy = spyOn(service as any, 'getCustomerData').and.returnValue(throwError("error"));
+
+      spyOn(service as any, 'getCustomers').and.callThrough();
+      service.getCustomers().subscribe(data => {
+        expect(data.length).toEqual(0)
       })
     });
   });

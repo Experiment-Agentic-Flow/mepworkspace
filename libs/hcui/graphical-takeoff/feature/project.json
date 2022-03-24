@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/hcui/graphical-takeoff/feature/tsconfig.lib.json",
-          "libs/hcui/graphical-takeoff/feature/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/hcui/graphical-takeoff/feature/**/*"]
+        "lintFilePatterns": [
+          "libs/hcui/graphical-takeoff/feature/**/*.ts",
+          "libs/hcui/graphical-takeoff/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -20,12 +19,18 @@
         "main": "libs/hcui/graphical-takeoff/feature/src/test.ts",
         "tsConfig": "libs/hcui/graphical-takeoff/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/graphical-takeoff/feature/karma.conf.js",
-        "styles": ["apps/hcui/src/styles.scss"],
+        "styles": [
+          "apps/hcui/src/styles.scss"
+        ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/hcui/src/styles"]
+          "includePaths": [
+            "apps/hcui/src/styles"
+          ]
         }
       },
-      "outputs": ["testreports/hcui-graphical-takeoff-feature"]
+      "outputs": [
+        "testreports/hcui-graphical-takeoff-feature"
+      ]
     }
   },
   "generators": {
@@ -33,5 +38,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:feature"]
+  "tags": [
+    "scope:hcui",
+    "type:feature"
+  ]
 }
