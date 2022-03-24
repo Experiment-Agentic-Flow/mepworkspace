@@ -324,7 +324,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .pipe(
         filter((success) => success),
         take(1),
-        takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.resetPanel();
@@ -337,7 +336,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .pipe(
         filter((isError) => isError),
         take(1),
-        takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.showBusy = false;

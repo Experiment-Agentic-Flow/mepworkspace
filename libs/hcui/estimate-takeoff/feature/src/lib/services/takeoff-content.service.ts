@@ -73,7 +73,7 @@ export class TakeoffContentService {
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
       assemblyItemFrequency: contentItem.assemblyItemFrequency,
-      assemblyItemHowMany: contentItem.quantity,
+      assemblyItemQuantity: contentItem.quantity,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,

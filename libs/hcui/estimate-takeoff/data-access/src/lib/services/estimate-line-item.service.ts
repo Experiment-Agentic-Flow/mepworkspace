@@ -274,7 +274,7 @@ export class EstimateLineItemService {
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
       assemblyItemFrequency: 1,
-      assemblyItemHowMany: contentItem.quantity ?? 0,
+      assemblyItemQuantity: contentItem.quantity ?? 0,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,

@@ -174,13 +174,12 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     };
   }
 
-
   calculateComponentTotalQuantity(data: EstimateLineItem) {
-    if (data.measureType.toLowerCase() === ItemMeasureType.Length) {      
-      data.quantity = (this.lengthQuantity || 0) * data.assemblyItemHowMany / data.assemblyItemFrequency;
-      return data.quantity;
+    if (data.measureType.toLowerCase() === ItemMeasureType.Length) {
+      data.quantity = ((this.lengthQuantity || 0) * data.assemblyItemQuantity) / data.assemblyItemFrequency;
+    } else {
+      data.quantity = ((this.countQuantity || 0) * data.assemblyItemQuantity) / data.assemblyItemFrequency;
     }
-    data.quantity = (this.countQuantity || 0) * data.assemblyItemHowMany / data.assemblyItemFrequency;
     return data.quantity;
   }
 
@@ -189,12 +188,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   };
 
   private getAssemblyType(assemblyItems: EstimateLineItem[]) {
-    const countItem = assemblyItems.find(
-      (item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Count
-    );
-    const lenghtItem = assemblyItems.find(
-      (item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Length
-    );
+    const countItem = assemblyItems.find((item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Count);
+    const lenghtItem = assemblyItems.find((item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Length);
 
     if (countItem && lenghtItem) {
       return AssemblyType.LengthAndCount;
