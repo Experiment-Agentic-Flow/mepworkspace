@@ -88,7 +88,6 @@
     "devextreme-angular": "21.2.5",
     "devextreme-aspnet-data-nojquery": "2.8.4",
     "eslint-plugin-import": "^2.22.1",
-    "eslint-plugin-jsdoc": "^30.7.6",
     "eslint-plugin-prefer-arrow": "^1.2.2",
     "exceljs": "1.14.0",
     "fabric": "4.6.0",
