@@ -24,9 +24,10 @@ export const environment: IEnvironment = {
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: '',
+    drawingCompareManualURI: '',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40,
+    drawingCompareFeaturePercent: 40
   },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
