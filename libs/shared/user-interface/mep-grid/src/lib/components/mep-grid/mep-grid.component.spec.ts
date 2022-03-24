@@ -50,7 +50,7 @@ class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'wrapper-component',
   template: `
     <mep-grid>

@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/teklamep/systemmanager/shell/tsconfig.lib.json",
-          "libs/teklamep/systemmanager/shell/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/systemmanager/shell/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/systemmanager/shell/**/*.ts",
+          "libs/teklamep/systemmanager/shell/**/*.html"
+        ]
       }
     },
     "test": {
@@ -20,9 +19,14 @@
         "main": "libs/teklamep/systemmanager/shell/src/test.ts",
         "tsConfig": "libs/teklamep/systemmanager/shell/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/systemmanager/shell/karma.conf.js",
-        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
       },
-      "outputs": ["testreports/teklamep-systemmanager-shell"]
+      "outputs": [
+        "testreports/teklamep-systemmanager-shell"
+      ]
     }
   },
   "generators": {

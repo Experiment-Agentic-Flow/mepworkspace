@@ -1,6 +1,6 @@
 {
   "filters": {
-    "annotationFilters": "Anmerkungsfilter",
+    "annotationFilters": "Filter",
     "users": "Benutzer",
     "layers": "Ebenen",
     "layerDefault": "Standard",
@@ -9,6 +9,9 @@
     "linked": "Verknüpft",
     "unlinked": "Unverknüpft",
     "unknown": "Unbekannt"
+  },
+  "views": {
+    "views": "Ansichten"    
   },
   "adderElevationPane": {
     "adder": "Addierer",
@@ -25,7 +28,7 @@
     "cancel": "[Cancel]",
     "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
     "linkToEstimating": "[Link to Estimating]",
-    "linkExistingTakeoffAnnotationToast": "[Place new annotations or click Link Existing Annotations to link an existing annotation to your item.]",
+    "linkExistingTakeoffAnnotationToast": "[Place new annotations or click Link Existing Takeoff Annotation to link an existing annotation to your item.]",
     "linkToEstimatingToast": "[Select an existing takeoff annotation, then click Link to Estimating.]"
   },
   "annotationDetails": {
