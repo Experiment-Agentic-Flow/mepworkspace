@@ -1,6 +1,6 @@
 {
   "filters": {
-    "annotationFilters": "Anmerkungsfilter",
+    "annotationFilters": "Filter",
     "users": "Benutzer",
     "layers": "Ebenen",
     "layerDefault": "Standard",
@@ -9,6 +9,9 @@
     "linked": "Verknüpft",
     "unlinked": "Unverknüpft",
     "unknown": "Unbekannt"
+  },
+  "views": {
+    "views": "Ansichten"    
   },
   "adderElevationPane": {
     "adder": "Addierer",
