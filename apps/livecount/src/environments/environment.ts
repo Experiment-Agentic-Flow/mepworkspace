@@ -23,13 +23,17 @@ export const environment: IEnvironment = {
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
+  get estimateDataURI() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
+    // return 'http://localhost:50013/estimatedata/estimate';
+  },
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40
+    drawingCompareFeaturePercent: 40,
   },
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   get trimbleConversionURI() {
@@ -49,9 +53,13 @@ export const environment: IEnvironment = {
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed},
-                   <Feature>{coreFeature:'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled}
-],
+  licenseFeatures: [
+    <Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
+  ],
+  get lmpURI() {
+    return 'https://lmp-stg.mepdevelopment.com';
+  },
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
@@ -85,6 +93,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
+    pinnedViews: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
@@ -92,6 +101,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecount2local',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
-  termsURI:'https://dev-services.trimbleplatform.ninja/termsofservices',
-  termsCommonTag: 'MEP-COMMON'
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
+  termsCommonTag: 'MEP-COMMON',
 };

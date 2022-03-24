@@ -17,7 +17,7 @@ describe('DrawingCompareProcessor', () => {
     it('should use provided drawing info to generate image configurations', () => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const drawingsConfig = <any>{
-        originalDrawing: { imagePath: 'blah://location/of/image1.svg', transformMatrix: transformMatrix },
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg', transformMatrix: transformMatrix, rotation: 85  },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       };
       const centerSpy = spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
@@ -33,6 +33,8 @@ describe('DrawingCompareProcessor', () => {
       expect(originalImageConfig.options.name).toBe('original');
       expect(originalImageConfig.options.top).toBe(75);
       expect(originalImageConfig.options.left).toBe(150);
+      expect(originalImageConfig.options.angle).toBe(85);
+
 
       expect(revisedImageConfig.color).toBe('#012394');
       expect(revisedImageConfig.url).toBe(drawingsConfig.revisedDrawing.imagePath);
@@ -41,6 +43,19 @@ describe('DrawingCompareProcessor', () => {
       expect(revisedImageConfig.options.name).toBe('revised');
       expect(revisedImageConfig.options.top).toBe(75);
       expect(revisedImageConfig.options.left).toBe(150);
+    });
+
+    it('should not set angle if rotation is 0', () => {
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg', rotation: 0 },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
+
+      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(drawingsConfig, transformMatrix);
+
+      expect(originalImageConfig.options.angle).toBeUndefined();
     });
   });
 
