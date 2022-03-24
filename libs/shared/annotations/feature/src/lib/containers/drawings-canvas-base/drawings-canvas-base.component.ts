@@ -1566,14 +1566,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   compareDrawings() {
-    if (this.activeDrawing && this.revisedDrawingForCompare) { 
-      if (this.activeDrawing.scaleId !== this.revisedDrawingForCompare.scaleId) {
-        this.showScaleChangeNotificationPopUp = true;
-        return;
-      }
+    if (this.activeDrawing?.scaleId !== this.revisedDrawingForCompare?.scaleId) {
+      this.showScaleChangeNotificationPopUp = true;
+      return;
+    }
 
-      this.startDrawingCompare();
-    } 
+    this.startDrawingCompare();
   }
 
   onScaleChangeNotificationOk(): void {
