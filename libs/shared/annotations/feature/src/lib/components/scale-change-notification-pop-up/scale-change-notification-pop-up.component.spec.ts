@@ -36,7 +36,7 @@ describe('ScaleChangeNotificationPopUpComponent', () => {
   });
 
   describe('onScaleChangeOk', () => {
-    it('should emit scaleChangeNotificationCancelled', () => {
+    it('should emit scaleChangeNotificationOk', () => {
       const okSpy = spyOn(component.scaleChangeNotificationOk, 'emit');
       component.onScaleChangeOk();
       expect(okSpy).toHaveBeenCalled();
