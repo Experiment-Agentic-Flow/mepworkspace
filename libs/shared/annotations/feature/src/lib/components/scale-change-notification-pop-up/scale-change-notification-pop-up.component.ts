@@ -7,7 +7,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 })
 export class ScaleChangeNotificationPopUpComponent implements OnInit {
 
-  @Input() isShown: boolean;
+  @Input() visible: boolean;
 
   @Output() scaleChangeNotificationCancelled = new EventEmitter();
   @Output() scaleChangeNotificationOk = new EventEmitter();
