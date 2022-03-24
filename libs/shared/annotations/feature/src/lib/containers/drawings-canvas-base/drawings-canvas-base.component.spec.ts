@@ -4127,7 +4127,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isDrawingCompareListDialogVisible).toBe(false);
     });
 
-    it('should not start drawing compare process, if scales of original and revised drawing are not equal and toaster to be shown', () => {
+    it('should not start drawing compare process, if scales of original and revised drawing are not equal, and should notify user about changing scale', () => {
       spyOn(component, 'startDrawingCompare');
       component.activeDrawing = <any>{ id: 'abc', scaleId: '123' };
       component.revisedDrawingForCompare = <any>{ id: 'def', scaleId: '456' };
