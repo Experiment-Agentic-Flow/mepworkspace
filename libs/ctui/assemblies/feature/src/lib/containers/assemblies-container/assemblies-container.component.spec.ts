@@ -32,7 +32,9 @@ describe('AssembliesContainerComponent', () => {
      const item ={
       Id: '2',
       ParentId: '1',
-      AssemblyFolderName: 'Emergency Folder 2',
+      FolderName: 'Emergency Folder 2',
+      Path :'path',
+      HasItems: false
     };
 
     component.selectedFolder(item as AssemblyFolder);

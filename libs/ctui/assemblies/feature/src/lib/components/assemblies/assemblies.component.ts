@@ -20,16 +20,11 @@ export class AssembliesComponent implements OnInit, OnDestroy {
   selectedFolderValue: AssemblyFolder;
 
   @Input() set selectedFolder(value: AssemblyFolder) {
-    this.selectedFolderValue = value;
 
-    if (value == undefined) {
-      this.selectedFolderValue = {
-        Id: '367c8f7c-c32e-4d75-9384-ba24652f56c8',
-        ParentId: '',
-        AssemblyFolderName: '',
-      };
+    if(value){
+      this.selectedFolderValue = value;
+      this.setupDataSource(this.selectedFolderValue.Id);
     }
-    this.setupDataSource(this.selectedFolderValue.Id);
   }
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

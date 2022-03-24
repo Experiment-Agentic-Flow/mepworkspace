@@ -66,9 +66,16 @@ describe('AssembliesComponent', () => {
     const item = {
       Id: '2',
       ParentId: '1',
-      AssemblyFolderName: 'Emergency Folder 2',
+      FolderName: 'Emergency Folder 2',
+      Path :'path',
+      HasItems: false
     };
     component.selectedFolder = item;
     expect(component.selectedFolderValue).toEqual(item);
+  });
+
+  it('should not set selectedFolderValue when selectedFolder is undefined ', () => {
+    component.selectedFolder = undefined;
+    expect(component.selectedFolderValue).toEqual(undefined);
   });
 });

@@ -17,11 +17,8 @@ export class FolderTreeComponent implements OnInit {
       key: "Id",
       load(loadOptions) {
         if (loadOptions.parentIds) {
-          return service.getAssembliesForFolder(loadOptions.parentIds[0]);
+          return service.getAssembliesForFolder(loadOptions.parentIds[loadOptions.parentIds.length-1]).toPromise();
         }
-      },
-      byKey: function (key) {
-        return service.getAssembliesForFolder(key);
       },
       onLoadError: (error) => {
         console.log(error.message);
@@ -33,6 +30,6 @@ export class FolderTreeComponent implements OnInit {
 
   onSelectionChanged(e) {
     const item = e.selectedRowsData || [];
-    this.selectedFolder.emit(item);
+    this.selectedFolder.emit(item[0]);
    }
 }
