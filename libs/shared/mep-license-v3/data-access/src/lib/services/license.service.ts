@@ -1,21 +1,26 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { forkJoin, Observable } from 'rxjs';
+import { forkJoin, Observable, of } from 'rxjs';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
-import { map } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LicenseService {
-  constructor(@Inject(MepLicenseConfig) private env: MepLicenseConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(MepLicenseConfig) private env: MepLicenseConfig, private httpClient: HttpClient,
+    private logsFacade: LogsFacade) { }
 
   getCustomers(): Observable<Customer[]> {
     const customers$: Observable<Customer[]>[] = [];
     this.env.features.forEach(feature => {
-      customers$.push(this.getCustomerData(feature))
-    })
+      customers$.push(this.getCustomerData(feature).pipe(catchError(error => {
+        this.logsFacade.saveLog(`Get customer failed: ${error.message}`, 'error');
+        return of([]);
+      })))
+    });
     return forkJoin(customers$).pipe(
       map((customers) => {
         return customers.reduce((a, b) => a.concat(b), []);

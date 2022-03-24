@@ -75,6 +75,7 @@ export const environment: IEnvironment = {
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
+    pinnedViews: false
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -101,9 +102,10 @@ export const environment: IEnvironment = {
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40
+    drawingCompareFeaturePercent: 40,
   },
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',

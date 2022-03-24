@@ -1,6 +1,6 @@
 {
   "filters": {
-    "annotationFilters": "Filtres d'annotation",
+    "annotationFilters": "Filtres",
     "users": "Utilisateurs",
     "layers": "Calques",
     "layerDefault": "Par défaut",
@@ -9,6 +9,9 @@
     "linked": "Associé",
     "unlinked": "Dissocié",
     "unknown": "Inconnu"
+  },
+  "views": {
+    "views": "Vues"   
   },
   "adderElevationPane": {
     "adder": "Additionneur",
@@ -125,7 +128,12 @@
     "secondManualAlignToastMsg": "Dessin 2: Sélectionnez les 2 mêmes points sur le dessin à utiliser comme emplacements de référence pour l'alignement",
     "next": "Suivant",
     "old": "ANCIEN",
-    "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé"
+    "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé",
+    "scaleChangeNotificationMsg": {
+      "popUpContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original. Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
+      "okButton": "OK",
+      "cancelButton": "Annuler"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",

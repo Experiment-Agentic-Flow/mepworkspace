@@ -3,16 +3,16 @@
  */
 
 import {
-  diametersSortingFunction,
-  displayDnDiameters,
-  displayInchesDiameters,
-  displayMilimetersDiameters,
-  dnUnit,
-  inchesDataBaseExtension,
-  inchUnit,
-  mmUnit,
+  numericalSortingFunction,
+  displayPNPressureStage,
+  getDiameterGroupName,
+  getDiameterDisplayName
 } from '@hcworkspace/teklamep/contentbrowser/util';
-import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
+import {
+  ComponentPropertyPathConstants,
+  PropertyConstants,
+  PropertyPath
+} from '@hcworkspace/teklamep/shared/content-service';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
@@ -28,6 +28,8 @@ export class PumpMapper extends DefaultMapper {
   createCategoryFilters(): void {
     super.createCategoryFilters();
     this.createDiametersFilter();
+    this.createPressureStageFilter();
+    this.createDischargeHeadSlider();
   }
 
   private createDiametersFilter() {
@@ -40,22 +42,47 @@ export class PumpMapper extends DefaultMapper {
       true,
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
-      diametersSortingFunction,
-      this.getDiameterGroupName,
-      this.getDiameterDisplayName
+      numericalSortingFunction,
+      getDiameterGroupName,
+      getDiameterDisplayName
     );
   }
 
-  private getDiameterGroupName(itemName: string) {
-    return itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
+  private createPressureStageFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.PressureStage,
+      PropertyConstants.pressureStage,
+      PropertyConstants.stabiFilterPressureStage,
+      ComponentPropertyPathConstants.pressureStagePath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.pressureStagePath),
+      numericalSortingFunction,
+      undefined,
+      displayPNPressureStage
+    );
   }
 
-  private getDiameterDisplayName(itemName: string) {
-    return itemName.includes(dnUnit)
-      ? displayDnDiameters(itemName)
-      : itemName.includes(inchesDataBaseExtension)
-      ? displayInchesDiameters(itemName)
-      : displayMilimetersDiameters(itemName);
+  private createDischargeHeadSlider() {
+    let propertyPath: PropertyPath;
+    let filterPropertyName: string;
+
+    if (this.filterManager.filterProperties.productType.includes('Centrifugal')) {
+      filterPropertyName = PropertyConstants.stabiFilterDischargeHeadAtNominalFlowRate;
+      propertyPath = ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath;
+    } else {
+      filterPropertyName = PropertyConstants.stabiFilterDischargeHead;
+      propertyPath = ComponentPropertyPathConstants.dischargeHeadPath;
+    }
+
+    this.filterManager.createSliderFilter(
+      FiltersLabelsConstants.DischargeHead,
+      PropertyConstants.dischargeHead,
+      filterPropertyName,
+      propertyPath,
+      this.filterManager.dataService.getAllPropertyValues(propertyPath)
+    );
   }
 
   getListMap(): DetailProperty[] {

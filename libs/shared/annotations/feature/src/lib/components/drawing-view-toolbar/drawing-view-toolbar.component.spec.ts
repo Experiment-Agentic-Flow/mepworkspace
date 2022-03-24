@@ -18,7 +18,7 @@ describe('DrawingViewToolbarComponent', () => {
     featureFlagData$: of([
        {TruEst_LC_Filters: true}
     ])
-  }
+  }  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -28,7 +28,7 @@ describe('DrawingViewToolbarComponent', () => {
       declarations: [ 
         DrawingViewToolbarComponent, 
         MockComponent(ToolbarComponent),
-        MockComponent(DrawingRotationComponent)        
+        MockComponent(DrawingRotationComponent)       
       ],
       providers: [
         { provide: ToolsService, useValue: MockService(ToolsService) },
@@ -151,21 +151,85 @@ describe('DrawingViewToolbarComponent', () => {
 
       fixture.detectChanges();
 
-      const filterButton = fixture.debugElement.query(By.css("#filterAnnotations"))
+      const filterButton = fixture.debugElement.query(By.css("#filterAnnotations"));
       
       expect(filterButton).not.toBeUndefined();
     })
   });
 
+  describe('feature flag for views button', () => {
+    it('should not show the views button if TruEst_LC_PinnedViews is false', ()=>{      
+      component.featureFlagData$ =  of(<any>[{TruEst_LC_Filters: false}])
+
+      fixture.detectChanges();
+
+      const filterButton = fixture.debugElement.query(By.css("#views"));
+      
+      expect(filterButton).toBeNull();
+    })
+
+    it('should show the filter button if TruEst_LC_Filters is true', ()=>{      
+      component.featureFlagData$ =  of(<any>[{TruEst_LC_PinnedViews: true}]);
+
+      fixture.detectChanges();
+
+      const filterButton = fixture.debugElement.query(By.css("#views"));
+      
+      expect(filterButton).not.toBeUndefined();
+    })
+  });
+
+  describe('onViewsSelected', () => {
+    it('should toggle the viewsActive state and emit a viewsSelected event and set filterActive to false', () => {
+      const emitSpy = spyOn(component.viewsSelected, 'emit');
+      component.filterActive = true;
+      component.viewsActive = true;
+
+      component.onViewsSelected();
+
+      expect(component.filterActive).toBe(false);
+      expect(component.viewsActive).toBe(false);
+      expect(emitSpy).toHaveBeenCalledWith(false);
+    });
+  });
+
   describe('onFilterSelected', () => {
-    it('should toggle the filterActive state and emit a filterSelected event', () => {
+    it('should toggle the filterActive state and emit a filterSelected event and set viewsActive to false', () => {
       const emitSpy = spyOn(component.filterSelected, 'emit');
       component.filterActive = true;
+      component.viewsActive = true;
 
       component.onFilterSelected();
       
-      expect(component.filterActive).toEqual(false);
+      expect(component.filterActive).toBe(false);
+      expect(component.viewsActive).toBe(false);
       expect(emitSpy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onFilterSelected', () => {
+    it('should toggle the filterActive state and emit a filterSelected event and set viewsActive to false', () => {
+      const emitSpy = spyOn(component.filterSelected, 'emit');
+      component.filterActive = true;
+      component.viewsActive = true;
+
+      component.onFilterSelected();
+      
+      expect(component.filterActive).toBe(false);
+      expect(component.viewsActive).toBe(false);
+      expect(emitSpy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('deselectFiltersAndViews', () => {
+    it('should deselect both the filter and view button', () => {    
+      component.filterActive = true;
+      component.viewsActive = true;
+
+      component.deselectFiltersAndViews();
+      
+      expect(component.filterActive).toBe(false);
+      expect(component.viewsActive).toBe(false);
     });
   });
 
