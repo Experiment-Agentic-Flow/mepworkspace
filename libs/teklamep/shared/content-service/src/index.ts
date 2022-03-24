@@ -20,3 +20,4 @@ export * from './lib/interceptors/cache-interceptor';
 export * from './lib/util/property-constants';
 export * from './lib/util/property-mapping';
 export * from './lib/services/content-service-attributes';
+export * from './lib/set-extend/set-extend';
