@@ -36,7 +36,6 @@ describe('AppComponent', () => {
         ),
       ],
       providers: [
-        { provide: 'msdsApiUrl', useValue: environment.apiUrl },
         { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
         {
           provide: 'trimbleIdentityUrl',

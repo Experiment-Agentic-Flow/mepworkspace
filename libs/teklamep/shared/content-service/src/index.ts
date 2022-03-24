@@ -19,3 +19,4 @@ export * from './lib/interceptors/authorization-interceptor.service';
 export * from './lib/interceptors/cache-interceptor';
 export * from './lib/util/property-constants';
 export * from './lib/util/property-mapping';
+export * from './lib/services/content-service-attributes';
