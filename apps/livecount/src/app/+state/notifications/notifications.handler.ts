@@ -15,14 +15,15 @@ import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
+import { combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class NotificationsHandler {
   constructor(
-    private annotationsFacade: AnnotationsFacade,
     private activeCanvasService: ActiveCanvasService,
+    private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -73,6 +74,19 @@ export class NotificationsHandler {
         this.drawingsFacade.selectDrawing(drawingId);
         break;
       }
+      case NOTIFICATION_COMMANDS.setJobActive: {
+        const { id } = message.actionParams;        
+        combineLatest([this.estimatesFacade.nextSelectedEstimate$, this.estimatesFacade.selectedEstimateId$])
+          .pipe(take(1))
+          .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
+            const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
+            if (!alreadySetJob) {
+              this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
+            }
+          });
+
+        break;
+      }
       case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
@@ -81,6 +95,14 @@ export class NotificationsHandler {
         const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = message.actionParams;
 
         this.setAnnotationsVisibility(drawingWithTakeOffIds, false);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.unlinkTakeoff: {
+        const takeoffId = message.actionParams.takeoffId,
+          groupId = message.actionParams.measurementId;
+
+        this.canvasManager.cancelRun(!Boolean(this.activeCanvasService.nextTakeoff?.takeoffId));
+        this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
       default: {

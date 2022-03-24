@@ -15,7 +15,7 @@ import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, switchMap, take, mapTo } from 'rxjs/operators';
 import { combineLatest, concat, EMPTY, forkJoin, of, throwError } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -529,7 +529,7 @@ export class AnnotationsEffects {
     ofType(AnnotationActions.automaticallyAlignDrawings),
     concatMap(action => {
       return this.drawingCompareService.automaticallyAlignDrawings(action.image1Url,
-        action.image2Url, action.features, action.percent, action.baseMatrix).pipe(
+        action.image2Url, action.features, action.percent, action.baseMatrix, action.rotation).pipe(
         map((matrix: []) => {
           return AnnotationActions.automaticallyAlignDrawingsSuccess(matrix);
         }),
@@ -575,6 +575,23 @@ export class AnnotationsEffects {
           }
         })
       );
+    })
+  ));
+
+  unlinkTakeoff$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.unlinkTakeoffs),
+    concatMap((action) => {      
+      return this.annotationsService
+        .unlinkTakeoffs(action.unlinkTakeoffIds)
+        .pipe(
+          map((unlinkTakeoffIds: UnlinkTakeoffId[]) => {
+            return AnnotationActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds });
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.unlinkTakeoffsError());
+          })
+        );
     })
   ));
 }
