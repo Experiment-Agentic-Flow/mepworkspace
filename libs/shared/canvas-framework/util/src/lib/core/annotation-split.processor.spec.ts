@@ -164,62 +164,7 @@ describe('AnnotationSplitProcessor', () => {
       expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
-    describe('pendingSelectionManager.annotationsSelected$', () => {
-      it('should show a toast warning message is the firstItemSelected has a different group id to the second item selected', () => {
-        const toastMock = TestBed.inject(ToastService);
-        const toastSpy = spyOn(toastMock, 'warning');
-        const subject = new Subject<any>();
-        
-        pendingSelectionManager.annotationsSelected$ = subject;
-        annotationSplitProcessor.activateSplitMode({},{});
-        
-        subject.next({
-          firstItemSelected:{groupId: "12345"},
-          secondItemSelected:{groupId: "78910"}
-        });
-        
-        expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
-      });
-
-      it('should show a toast warning message is the firstItemSelected point is the same as the second point selected', () => {
-        const toastMock = TestBed.inject(ToastService);
-        const toastSpy = spyOn(toastMock, 'warning');
-        const subject = new Subject<any>();
-        
-        pendingSelectionManager.annotationsSelected$ = subject;
-        annotationSplitProcessor.activateSplitMode({},{});
-        
-        subject.next({
-          firstItemSelected:{groupId: "12345", id: "78910"},
-          secondItemSelected:{groupId: "12345", id: "78910"}
-        });
-        
-        expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
-      });
-
-      it('should call splitLinkedLengthConnectedLineAtACirclePoint if the groupId is the same and the point selected is different', () => {
-        const toastMock = TestBed.inject(ToastService);
-        const toastSpy = spyOn(toastMock, 'warning');
-        spyOn(annotationSplitProcessor,"splitLinkedLengthConnectedLineAtACirclePoint");
-        const subject = new Subject<any>();
-        
-        pendingSelectionManager.annotationsSelected$ = subject;
-        annotationSplitProcessor.activateSplitMode({},{groupId: "test"});
-        
-        subject.next({
-          firstItemSelected:{groupId: "12345", id: "78910"},
-          secondItemSelected:{groupId: "12345", id: "4567"}
-        });
-        
-        expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
-        expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
-
-        expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith({
-          firstItemSelected:{groupId: "12345", id: "78910"},
-          secondItemSelected:{groupId: "12345", id: "4567"}
-        },{groupId: "test"});
-      });
-    });
+   
 
     describe('activateSplitMode()', () => {
       it('should not initiate split operation if group contains less than 3 annotation objects', () => {
@@ -488,32 +433,59 @@ describe('AnnotationSplitProcessor', () => {
   });
 
   describe('activateSplitMode()', () => {
-    it('should call splitLinkedLengthConnectedLineAtACirclePoint if the two selections have the same groupId', () => {
-      spyOn(annotationSplitProcessor, 'splitLinkedLengthConnectedLineAtACirclePoint');
-
-      annotationSplitProcessor.activateSplitMode(null, null);
-      pendingSelectionManager.annotationsSelected$.next({ firstItemSelected: {groupId: 'a'}, secondItemSelected: {groupId: 'a'} });
-
-      expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledTimes(1);
+    it('should show a toast warning message is the firstItemSelected has a different group id to the second item selected', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      const subject = new Subject<any>();
+      
+      pendingSelectionManager.annotationsSelected$ = subject;
+      annotationSplitProcessor.activateSplitMode({},{});
+      
+      subject.next({
+        firstItemSelected:{groupId: "12345", id: "test123"},
+        secondItemSelected:{groupId: "78910", id: "test789"}
+      });
+      
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
     });
 
-    it('should NOT call splitLinkedLengthConnectedLineAtACirclePoint if the two selections DO NOT have the same groupId', () => {
-      spyOn(annotationSplitProcessor, 'splitLinkedLengthConnectedLineAtACirclePoint');
-
-      annotationSplitProcessor.activateSplitMode(null, null);
-      pendingSelectionManager.annotationsSelected$.next({ firstItemSelected: {groupId: 'a'}, secondItemSelected: {groupId: 'b'} });
-
-      expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).not.toHaveBeenCalled();
+    it('should show a toast warning message if the firstItemSelected point is the same as the second point selected', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      const subject = new Subject<any>();
+      
+      pendingSelectionManager.annotationsSelected$ = subject;
+      annotationSplitProcessor.activateSplitMode({},{});
+      
+      subject.next({
+        firstItemSelected:{groupId: "12345", id: "78910"},
+        secondItemSelected:{groupId: "12345", id: "78910"}
+      });
+      
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
     });
 
-    it('should call splitLinkedLengthConnectedLineAtACirclePoint with the selections and the selectedAnnotationGroupId', () => {
-      const testObj = { firstItemSelected: {groupId: 'a'}, secondItemSelected: {groupId: 'a'} };
-      spyOn(annotationSplitProcessor, 'splitLinkedLengthConnectedLineAtACirclePoint');
+    it('should call splitLinkedLengthConnectedLineAtACirclePoint if the groupId is the same and the point selected is different', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      spyOn(annotationSplitProcessor,"splitLinkedLengthConnectedLineAtACirclePoint");
+      const subject = new Subject<any>();
+      
+      pendingSelectionManager.annotationsSelected$ = subject;
+      annotationSplitProcessor.activateSplitMode({},{groupId: "test"});
+      
+      subject.next({
+        firstItemSelected:{groupId: "12345", id: "78910"},
+        secondItemSelected:{groupId: "12345", id: "4567"}
+      });
+      
+      expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
+      expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
 
-      annotationSplitProcessor.activateSplitMode(null, "test");
-      pendingSelectionManager.annotationsSelected$.next(testObj);
-
-      expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith(testObj, "test");
+      expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith({
+        firstItemSelected:{groupId: "12345", id: "78910"},
+        secondItemSelected:{groupId: "12345", id: "4567"}
+      },{groupId: "test"});
     });
 
     it('should call startSelection with the selectedObject', () => {
