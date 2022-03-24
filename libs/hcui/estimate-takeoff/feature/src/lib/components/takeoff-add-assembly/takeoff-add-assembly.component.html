@@ -71,6 +71,7 @@
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"
           (assemblyItemChanged)="onAssemblyItemChanged($event)"
+          (assemblyTypeChanged)="onAssemblyTypeChanged($event)"
         ></mep-assembly-length-count-details>
 
         <div *ngIf="isServerSideCalculationsEnabled">

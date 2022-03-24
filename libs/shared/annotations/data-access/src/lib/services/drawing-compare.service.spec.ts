@@ -6,7 +6,8 @@ import { DrawingCompareService } from './drawing-compare.service';
 describe('DrawingCompareService', () => {
   const config: AnnotationsConfig = <any>{
     drawingCompareSettings: {
-      drawingCompareURI: ''
+      drawingCompareManualURI: '',
+      drawingCompareAutoURI: ''
     }
   };
 
@@ -29,14 +30,14 @@ describe('DrawingCompareService', () => {
     it('should save an annotationGroup', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/drawingcompare';
-      config.drawingCompareSettings.drawingCompareURI = uri;
+      config.drawingCompareSettings.drawingCompareManualURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
 
       subject.manuallyAlignDrawings([{key:"a", value: 123456}, {key:"b", value: 789}]).subscribe();
 
-      const request = httpTestingController.expectOne(uri + '/manual?a=123456&b=789');
+      const request = httpTestingController.expectOne(uri + '?a=123456&b=789');
       expect(request.request.method).toEqual('GET');
     });
   });
@@ -45,28 +46,42 @@ describe('DrawingCompareService', () => {
     it('should call the specified URI', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/drawingcompare';
-      config.drawingCompareSettings.drawingCompareURI = uri;
+      config.drawingCompareSettings.drawingCompareAutoURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
 
-      subject.automaticallyAlignDrawings('url1', 'url2', 1, 2).subscribe();
+      subject.automaticallyAlignDrawings('url1', 'url2', 1, 2,null,-270).subscribe();
 
-      const request = httpTestingController.expectOne(uri + '/auto?image1=url1&image2=url2&features=1&percent=2');
+      const request = httpTestingController.expectOne(uri + '?image1=url1&image2=url2&features=1&percent=2&rotation=-270');
       expect(request.request.method).toEqual('GET');
     });
 
     it('should call the specified URI with a matrix', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/drawingcompare';
-      config.drawingCompareSettings.drawingCompareURI = uri;
+      config.drawingCompareSettings.drawingCompareAutoURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
 
-      subject.automaticallyAlignDrawings('url1', 'url2', 1, 2, 'a').subscribe();
+      subject.automaticallyAlignDrawings('url1', 'url2', 1, 2, 'a',270).subscribe();
 
-      const request = httpTestingController.expectOne(uri + '/auto?image1=url1&image2=url2&features=1&percent=2&matrix=a');
+      const request = httpTestingController.expectOne(uri + '?image1=url1&image2=url2&features=1&percent=2&rotation=270&matrix=a');
+      expect(request.request.method).toEqual('GET');
+    });
+
+    it('should call the specified URI with a rotation', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/drawingcompare';
+      config.drawingCompareSettings.drawingCompareAutoURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingCompareService = TestBed.inject(DrawingCompareService);
+
+      subject.automaticallyAlignDrawings('url1', 'url2', 1, 2, null,-270).subscribe();
+
+      const request = httpTestingController.expectOne(uri + '?image1=url1&image2=url2&features=1&percent=2&rotation=-270');
       expect(request.request.method).toEqual('GET');
     });
   });
