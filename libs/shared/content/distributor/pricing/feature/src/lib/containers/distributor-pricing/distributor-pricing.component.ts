@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { filter, map, mapTo, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mapTo, switchMap, switchMapTo, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
@@ -40,9 +40,18 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.distributorPricingFacade.isApplyingPrices$.pipe(
-      takeUntil(this.unsubscribe)
-    ).subscribe(hasAppliedPrices => {
+    this.distributorPricingFacade.correlationId$
+      .pipe(
+        withLatestFrom(this.stateService.startingBreadcrumb$),
+        filter(([correlationId, breadcrumbs]) => !correlationId && breadcrumbs?.length > 0),
+        map(([_, breadcrumbs]) => breadcrumbs[0].path),
+        take(1)
+      )
+      .subscribe((path) => {
+          this.router.navigate([path]);
+      });
+
+    this.distributorPricingFacade.isApplyingPrices$.pipe(takeUntil(this.unsubscribe)).subscribe((hasAppliedPrices) => {
       this.hasAppliedPrices = hasAppliedPrices;
     });
 
@@ -76,8 +85,7 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if(!this.hasAppliedPrices)
-    {
+    if (!this.hasAppliedPrices) {
       this.distributorPricingFacade.pricingRequestCancelled();
     }
     this.unsubscribe.next();
