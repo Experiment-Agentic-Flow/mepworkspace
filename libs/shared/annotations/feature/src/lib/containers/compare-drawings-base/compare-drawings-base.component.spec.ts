@@ -125,7 +125,8 @@ describe('CompareDrawingsBaseComponent', () => {
       const alignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
       const annotationsConfig = TestBed.inject(AnnotationsConfig);
       annotationsConfig.drawingCompareSettings = {
-        drawingCompareURI: 'test',
+        drawingCompareAutoURI: 'testAuto',
+        drawingCompareManualURI: 'testManual',
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2
       };
