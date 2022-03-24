@@ -1,23 +1,24 @@
-/* tslint:disable:no-unused-variable */
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AssembliesConfig, AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { FolderTreeComponent } from './folder-tree.component';
-
 
 describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
 
   beforeEach(() => {
+    const config: AssembliesConfig = <any>{};
+
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [ FolderTreeComponent ],
-      providers: [{ provide: AssembliesService},]
+      declarations: [FolderTreeComponent],
+      imports: [HttpClientTestingModule],
+      providers: [AssembliesService,
+        { provide: AssembliesConfig, useFactory: () => config }]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -31,14 +32,14 @@ describe('FolderTreeComponent', () => {
   });
 
   // it('should set the assembliesFoldersDataSource', () => {
-  //   const assembliesFolders:AssemblyFolder[] = <any>[
-  //     { AssemblyFolderName: 'Folder 1'},
-  //     { AssemblyFolderName: 'Folder 2'},
+  //   const assembliesFolders: AssemblyFolder[] = <any>[
+  //     { FolderName: 'Folder 1' },
+  //     { FolderName: 'Folder 2' },
   //   ];
   //   const service = TestBed.inject(AssembliesService);
-  //   const spy = spyOn(service, 'getAssembliesFolders').and.returnValue(assembliesFolders);
+  //   const spy = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
   //   const fixture = TestBed.createComponent(FolderTreeComponent);
-  //   fixture.detectChanges();
+  //   fixture.componentInstance;
 
   //   expect(spy).toHaveBeenCalledTimes(1);
   //   expect(fixture.componentInstance.assembliesFoldersDataSource).toEqual(assembliesFolders);

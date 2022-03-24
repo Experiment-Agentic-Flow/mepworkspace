@@ -1,7 +1,7 @@
 <dx-tree-list
   id="assembliesTreeList"
   [dataSource]="assembliesFoldersDataSource"
-  rootValue="mst"
+  [rootValue]="rootFolderPath"
   [remoteOperations]="{ filtering: true }"
   keyExpr="Id"
   parentIdExpr="ParentId"
