@@ -21,7 +21,6 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   _selectedScaleId: string = '';
-  @Input() keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
@@ -48,11 +47,8 @@ export class CanvasToolbarComponent implements OnInit {
 
   workspaceTools: CanvasCommand[];
   takeoffTools: CanvasCommand[];
-  takeoffBindings: { 'count': string, 'length': string };
   nonTakeoffTools: CanvasCommand[];
-  nonTakeoffBindings: { 'polygon': string };
   modeTools: CanvasCommand[];
-  modeBindings: { 'copy': string, 'paste': string, 'polar': string, 'disconnect': string, 'uncount': string, 'undo': string, 'search': string };
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];
@@ -108,15 +104,7 @@ export class CanvasToolbarComponent implements OnInit {
         this.scaleSelector.open();
       }
     }, 500)
-    
-    this.nonTakeoffBindings = { 'polygon': this.keybindings[KEY_BINDING_ACTION.polygon] };
-    this.takeoffBindings = { 'count': this.keybindings[KEY_BINDING_ACTION.count], 'length': this.keybindings[KEY_BINDING_ACTION.length] };
-    this.modeBindings = {
-      'copy': this.keybindings[KEY_BINDING_ACTION.copy], 'paste': this.keybindings[KEY_BINDING_ACTION.paste],
-      'polar': this.keybindings[KEY_BINDING_ACTION.polar], 'disconnect': this.keybindings[KEY_BINDING_ACTION.disconnect],
-      'uncount': this.keybindings[KEY_BINDING_ACTION.uncount], 'undo': this.keybindings[KEY_BINDING_ACTION.undo],
-      'search': this.keybindings[KEY_BINDING_ACTION.search]
-    };
+
   }
 
 }

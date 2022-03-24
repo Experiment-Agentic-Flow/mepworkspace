@@ -48,6 +48,7 @@ describe('ToolsService', () => {
     showPointText$: of(),
     enableDebugTool$: of(),
     selectedDrawing$: of(),
+    keyboardShortcuts$: of()
   };
 
   let toolsProvider: ToolsProvider;
