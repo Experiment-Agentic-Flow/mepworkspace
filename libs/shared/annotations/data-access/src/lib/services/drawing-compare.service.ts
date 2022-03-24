@@ -19,7 +19,7 @@ export class DrawingCompareService {
       parameters = parameters.set(point.key,point.value);
     });
 
-    return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareURI}/manual`,{params:parameters});
+    return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareManualURI}`,{params:parameters});
   }
 
   automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix = null, rotation = 0) {
@@ -29,6 +29,6 @@ export class DrawingCompareService {
       paramString += `&matrix=${baseMatrix}`;
     }
 
-    return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareURI}/auto${paramString}`);
+    return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareAutoURI}${paramString}`);
   }
 }

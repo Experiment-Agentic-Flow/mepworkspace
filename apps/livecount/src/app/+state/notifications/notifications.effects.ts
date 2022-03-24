@@ -17,7 +17,7 @@ import {
 } from 'ngrx-signalr';
 import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
 import { combineLatest, merge, of } from 'rxjs';
-import { map, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
@@ -72,8 +72,8 @@ export class NotificationEffects {
         );
 
         const hubStart$ = combineLatest([
-          this.mepAuthenticationFacade.userId$,
-          this.mepAuthenticationFacade.token$,
+          this.mepAuthenticationFacade.userId$.pipe(filter((userId: string) => Boolean(userId))),
+          this.mepAuthenticationFacade.token$.pipe(filter((token: string) => Boolean(token))),
         ]).pipe(
           map(([userId, authToken]) => {
             const extendedOptions: SignalRExtendedConnectionOptions = {

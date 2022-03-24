@@ -58,7 +58,8 @@
     "cancel": "Abbrechen",
     "save": "Speichern",
     "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein",
-    "pointPreviewText": "Punktvorschau"
+    "pointPreviewText": "Punktvorschau",
+    "deleteStyleDescription": "Da Stile global sind, wird diese Aktion diesen Stil aus allen Projekten in Ihrer gesamten Organisation löschen. Möchten Sie wirklich den Löschvorgang durchführen?"
   },
   "styleSelector": {
     "manageStyles": "Verwalten von Stile"

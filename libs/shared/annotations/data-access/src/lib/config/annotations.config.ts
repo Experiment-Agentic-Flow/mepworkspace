@@ -4,7 +4,8 @@ import { Injectable } from "@angular/core";
 export abstract class AnnotationsConfig {
   annotationsURI: string;
   drawingCompareSettings: {
-    drawingCompareURI: string;
+    drawingCompareAutoURI: string;
+    drawingCompareManualURI: string;
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   }
