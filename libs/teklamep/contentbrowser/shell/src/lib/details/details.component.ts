@@ -27,6 +27,11 @@ import { DefaultMapper } from './categories/default-mapper';
 import { FloorFCUMapper } from './categories/floorFCU-mapper';
 import { RadiatorMapper } from './categories/radiator-mapper';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ExpansionTankMapper } from './categories/expansion-tank-mapper';
+import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
+import { AccessoriesMapper } from './categories/accessories-mapper';
+import { AirCurtainMapper } from './categories/air-curtain-mapper';
+import { ManifoldMapper } from './categories/manifold-mapper';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -136,20 +141,38 @@ export class DetailsComponent implements OnInit {
   }
 
   private createCategoryMapper(): ICategoryMapper {
+    const productType = this.filterProperties.productType.toLocaleUpperCase();
+    
     switch (true) {
-      case this.filterProperties.productType.toLocaleUpperCase().includes('VALVE'): {
+      case productType.includes('VALVE'): {
         return new ValveMapper(this.filterManager);
       }
-      case this.filterProperties.productType.toLocaleUpperCase().includes('PUMP'): {
+      case productType.includes('PUMP'): {
         return new PumpMapper(this.filterManager);
       }
-      case this.filterProperties.productType.toLocaleUpperCase().includes('FLOOR FCU'): {
+      case productType.includes('FLOOR FCU'): {
         return new FloorFCUMapper(this.filterManager);
       }
-      case this.filterProperties.productType.toLocaleUpperCase().includes('RADIATOR'): {
+      case productType.includes('RADIATOR'): {
         return new RadiatorMapper(this.filterManager);
       }
-
+      case productType.includes('EXPANSION TANK'): {
+        return new ExpansionTankMapper(this.filterManager);
+      }
+      case productType.includes('HEAT EXCHANGER'): {
+        return new HeatExchangerMapper(this.filterManager);
+      }
+      case productType.includes('FILTER - DRIER'):
+      case productType.includes('FLOW METER'):
+      case productType.includes('METER IN PIPE'): {
+        return new AccessoriesMapper(this.filterManager);
+      }
+      case productType.includes('MANIFOLD'): {
+        return new ManifoldMapper(this.filterManager);
+      }
+      case productType.includes('AIR CURTAIN'): {
+        return new AirCurtainMapper(this.filterManager);
+      }
       default:
         return new DefaultMapper(this.filterManager);
     }

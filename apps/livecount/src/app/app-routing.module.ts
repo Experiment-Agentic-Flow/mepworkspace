@@ -1,20 +1,18 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { Route, RouterModule, Routes } from '@angular/router';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-
-// TODO: these libraries shared with hcui are not in a shared scope
-import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license-v3/feature';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
-import { JobsGuard } from './services/guards/jobs.guard'
-import { ROUTE_PATHS } from './app.constants';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-
-import { menuType } from './menu/menu-type';
+import { RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { AccessGuard } from './services/guards/access.guard';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
+import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { ROUTE_PATHS } from './app.constants';
+import { menuType } from './menu/menu-type';
+import { AccessGuard } from './services/guards/access.guard';
+import { JobsGuard } from './services/guards/jobs.guard';
+import { SetJobComponent } from './set-job/set-job.component';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.JOBS, pathMatch: 'full' },
@@ -37,6 +35,20 @@ const routes: Routes = [
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: `${ROUTE_PATHS.SET_JOB}/:id`,
+    component: SetJobComponent,
+    canActivate: [MepAuthenticateGuard],
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,

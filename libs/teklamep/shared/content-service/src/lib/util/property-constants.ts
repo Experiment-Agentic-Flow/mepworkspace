@@ -37,6 +37,8 @@ export class PropertyConstants {
   static diameter3 = 'diameter3';
   static diameter4Description = 'diameter4Description';
   static diameter4 = 'diameter4';
+  static dischargeHead = 'dischargeHead';
+  static dischargeHeadAtNominalFlowRate = 'dischargeHeadAtNominalFlowRate';
   static productHeight = "height"
   static height1Description = 'height1Description';
   static height1 = 'height1';
@@ -61,12 +63,25 @@ export class PropertyConstants {
   static maximumMediumTemperature = 'maximumMediumTemperature';
   static connectionType1 = 'connectionType1';
   static maximumPressureDifference = 'maximumPressureDifference';
+  static maximumDifferentialPressureAt20C = 'maximumDifferentialPressureAt20C';
   static controlType = 'controlType';
   static portToPortLength = 'portToPortLength';
   static temperatureRange = 'temperatureRange';
   static pressureStage = 'pressureStage';
   static lengthAndHeight = 'lengthXHeight';
   static lengthWidthHeight = 'lengthXWidthXHeight';
+  static subcategory = 'subcategory';
+  static type = 'type';
+  static heatingPowerAt20 = 'heatingPowerAt20C7565';
+  static heatingCapacity = 'heatingCapacity';
+  static coolingCapacity = 'coolingCapacity';
+  static coolingPower ='coolingPowerAt25C712PerceivedMedium';
+  static heatingPowerAt207560 = 'heatingPowerAt20C7560Medium';
+  static volume ='volume';
+  static numberOfOutlets = 'nrOfOutlets';
+  static mainDiameter='diameter1Description';
+  static outletDiameter = 'diameter2Description';
+  static power='power';
 
   //stabi filters
   private static baseStabiExtension = 'stabi.';
@@ -76,6 +91,24 @@ export class PropertyConstants {
   static stabiFilterDiameter4Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter4Description}`;
   static stabiFilterProductSeries = `${PropertyConstants.baseStabiExtension}${PropertyConstants.productSeries}`;
   static stabiFilterPressureStage = `${PropertyConstants.baseStabiExtension}${PropertyConstants.pressureStage}`;
+  static stabiFilterDischargeHead = `${PropertyConstants.baseStabiExtension}${PropertyConstants.dischargeHead}`;
+  static stabiFilterDischargeHeadAtNominalFlowRate = `${PropertyConstants.baseStabiExtension}${PropertyConstants.dischargeHeadAtNominalFlowRate}`;
+  static stabiFilterControlType = `${PropertyConstants.baseStabiExtension}${PropertyConstants.controlType}`;
+  static stabiFilterSubcategory = `${PropertyConstants.baseStabiExtension}${PropertyConstants.subcategory}`;
+  static stabiFilterType = `${PropertyConstants.baseStabiExtension}${PropertyConstants.type}`;
+  static stabiFilterLength = `${PropertyConstants.baseStabiExtension}${PropertyConstants.length}`;
+  static stabiFilterHeight =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.productHeight}`;
+  static stabiFilterWidth =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.productWidth}`;
+  static stabiFilterHeatingPowerAt20 =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt20}`;
+  static stabiFilterHeatingCapacity =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingCapacity}`;
+  static stabiFilterCoolingCapacity =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.coolingCapacity}`;
+  static stabiFilterCoolingPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.coolingPower}`;
+  static stabiFilterHeatingPowerAt207560 =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt207560}`;
+  static stabiFilterVolume =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.volume}`;
+  static stabiFilterNrOfOutlets =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.numberOfOutlets}`;
+  static stabiFilterMainDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.mainDiameter}`;
+  static stabiFilterOutletDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.outletDiameter}`;
+  static stabiFilterPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.power}`;
 }
 
 export class ComponentPropertyPathConstants {
@@ -113,7 +146,7 @@ export class ComponentPropertyPathConstants {
     path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.TradeDisciplines}`,
     contributorName: null,
   };
-
+  
   //---------Stabi Catalog properties--------
   private static baseCatalogPath = 'data.templateAttributes.';
   private static stabiContributor = 'stabi';
@@ -151,6 +184,14 @@ export class ComponentPropertyPathConstants {
   };
   static diameter4Path: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter4}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static dischargeHeadPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.dischargeHead}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static dischargeHeadAtNominalFlowRatePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.dischargeHeadAtNominalFlowRate}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
   static productHeightPath: PropertyPath = {
@@ -245,6 +286,10 @@ export class ComponentPropertyPathConstants {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumPressureDifference}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
+  static maximumDifferentialPressureAt20CPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumDifferentialPressureAt20C}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
   static controlTypePath: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.controlType}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
@@ -255,6 +300,54 @@ export class ComponentPropertyPathConstants {
   };
   static pressureStagePath: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.pressureStage}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static subcategoryPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.subcategory}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static typePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.type}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static heatingPowerAt20Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.heatingPowerAt20}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static heatingCapacityPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.heatingCapacity}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static coolingCapacityPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.coolingCapacity}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static coolingPowerPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.coolingPower}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static heatingPoweraAt207560Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.heatingPowerAt207560}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static volumePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.volume}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static nrOfOutletsPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.numberOfOutlets}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static mainDiameterPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.mainDiameter}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static outletDiameterPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.outletDiameter}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static powerPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.power}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
 }

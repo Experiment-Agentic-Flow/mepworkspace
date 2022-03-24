@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnDestroy } from '@angular/core';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
-import { take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -8,21 +9,28 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './debug-tools-panel.component.html',
   styleUrls: ['./debug-tools-panel.component.scss'],
 })
-export class DebugToolsPanelComponent {
+export class DebugToolsPanelComponent implements OnDestroy {
+  private unsubscribe = new Subject();
+
   drawingId = 'debug-drawingId';
   takeoffId = 'debug-takeoffId';
+  groupId = '';
   layerName = '';
   takeoffModes = ['Length', 'Count', 'Area'];
   takeoffMode = this.takeoffModes[0];
   accessToken = '';
 
   constructor(private stateService: StateService) {
-    stateService.selectedDrawing$.pipe(take(1)).subscribe((drawing) => {
+    stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.drawingId = drawing.id;
     });
   }
 
   @Input() isDebugToolsPanelOpen: boolean;
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
 
   addTakeoff() {
     this.stateService.handleDebugMessage({
@@ -47,11 +55,30 @@ export class DebugToolsPanelComponent {
     });
   }
 
+  setDrawingActive() {
+    this.stateService.handleDebugMessage({
+      action: 'setDrawingActive',
+      actionParams: {
+        drawingId: this.drawingId,
+      },
+    });
+  }
+
   updateAccessToken() {
     this.stateService.handleDebugMessage({
       action: 'updateAccessToken',
       actionParams: {
         accessToken: this.accessToken,
+      },
+    });
+  }
+
+  unlinkTakeoff() {
+    this.stateService.handleDebugMessage({
+      action: 'unlinkTakeoff',
+      actionParams: {
+        takeoffId: this.takeoffId,
+        groupId: this.groupId,
       },
     });
   }
