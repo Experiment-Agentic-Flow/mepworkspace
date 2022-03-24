@@ -16,9 +16,12 @@ describe('SuggestedConnectionDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SuggestedConnectionDetailComponent ],
-      providers: [ {provide: ContactService, useClass: MockContactService}, { provide: StateService, useClass:  MockStateService } ],
-      imports: [HttpClientModule, RouterTestingModule]
+      declarations: [SuggestedConnectionDetailComponent],
+      providers: [
+        { provide: ContactService, useClass: MockContactService },
+        { provide: StateService, useClass: MockStateService },
+      ],
+      imports: [HttpClientModule, RouterTestingModule],
     });
   });
 
@@ -53,6 +56,10 @@ describe('SuggestedConnectionDetailComponent', () => {
     fixture.debugElement.nativeElement.querySelector('#send-btn').click();
 
     expect(stateSpy).toHaveBeenCalledWith('Updating Status...');
-    expect(contactSpy).toHaveBeenCalledWith('4a687412-e5b9-42de-9b0c-43c26696f0fc', '4127538e-ada8-47e6-a341-ca3d66534836', 'hello');
+    expect(contactSpy).toHaveBeenCalledWith(
+      '4a687412-e5b9-42de-9b0c-43c26696f0fc',
+      '4127538e-ada8-47e6-a341-ca3d66534836',
+      'hello'
+    );
   });
 });

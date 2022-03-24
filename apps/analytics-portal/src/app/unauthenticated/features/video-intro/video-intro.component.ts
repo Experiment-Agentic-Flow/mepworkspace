@@ -24,7 +24,7 @@ import { PublicService } from '../../../../../src/app/services/public.service';
 @Component({
   selector: 'app-unauthenticated',
   templateUrl: './video-intro.component.html',
-  styleUrls: ['./video-intro.component.scss']
+  styleUrls: ['./video-intro.component.scss'],
 })
 export class VideoIntroComponent implements OnInit, OnDestroy {
   currentRoute = '';
@@ -38,7 +38,7 @@ export class VideoIntroComponent implements OnInit, OnDestroy {
     public router: Router,
     public publicService: PublicService,
     @Inject(DOCUMENT) private document: Document
-  ) { }
+  ) {}
 
   ngOnInit() {
     const vidyardImport = this.renderer2.createElement('script');
@@ -98,6 +98,6 @@ export class VideoIntroComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 }

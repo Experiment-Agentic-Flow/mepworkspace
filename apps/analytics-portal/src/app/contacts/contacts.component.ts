@@ -38,7 +38,8 @@ export class ContactsComponent implements OnInit, OnDestroy {
     public contactService: ContactService,
     public customerService: CustomerService,
     public stateService: StateService,
-    public toastService: ToastService) { }
+    public toastService: ToastService
+  ) {}
 
   ngOnInit(): void {
     this.userRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
@@ -55,15 +56,19 @@ export class ContactsComponent implements OnInit, OnDestroy {
     this.showSuggestedTab = this.userRole === CustomerRole.manufacturer;
 
     this.stateService.showModalProgress('Getting contact information...');
-    this.subscriptions.push(this.contactService.getContacts().subscribe((list: ContactViewModel[]) => {
-      this.contacts = list || [];
-      this.contacts.forEach(c => c.contactStatus = this.contactService.getContactStatusFromString(c.inviteStatus));
-      this.incomingInvitations = this.getIncomingInvitations(this.contacts);
-      this.suggestedInvitations = this.getSuggestedInvitations(this.contacts);
-      this.existingInvitations = this.getExistingInvitations(this.contacts);
-      this.incomingInvitationCount = this.incomingInvitations.length;
-      this.stateService.hideModalProgress();
-    }));
+    this.subscriptions.push(
+      this.contactService.getContacts().subscribe((list: ContactViewModel[]) => {
+        this.contacts = list || [];
+        this.contacts.forEach(
+          (c) => (c.contactStatus = this.contactService.getContactStatusFromString(c.inviteStatus))
+        );
+        this.incomingInvitations = this.getIncomingInvitations(this.contacts);
+        this.suggestedInvitations = this.getSuggestedInvitations(this.contacts);
+        this.existingInvitations = this.getExistingInvitations(this.contacts);
+        this.incomingInvitationCount = this.incomingInvitations.length;
+        this.stateService.hideModalProgress();
+      })
+    );
   }
 
   public hideSelected(): void {
@@ -108,7 +113,10 @@ export class ContactsComponent implements OnInit, OnDestroy {
     // this if case is currently here b/c of MVP restriction that only manufactureres get to send invitations
     if (this.userRole === CustomerRole.manufacturer) {
       for (const item of contacts) {
-        if (item.contactStatus === ContactStatus.pending && item.senderContactId === this.stateService.currentUser.userId) {
+        if (
+          item.contactStatus === ContactStatus.pending &&
+          item.senderContactId === this.stateService.currentUser.userId
+        ) {
           item.contactStatus = ContactStatus.outgoing;
           const date = moment(item.inviteStatusTimestamp);
           item.dateRequested = date.format('MM/DD/YYYY');
@@ -162,7 +170,10 @@ export class ContactsComponent implements OnInit, OnDestroy {
     // this if case is currently here b/c of MVP restriction that only contractors get to receive invitations
     if (this.userRole === CustomerRole.contractor) {
       for (const item of contacts) {
-        if (item.contactStatus === ContactStatus.pending && item.receiverContactId === this.stateService.currentUser.userId) {
+        if (
+          item.contactStatus === ContactStatus.pending &&
+          item.receiverContactId === this.stateService.currentUser.userId
+        ) {
           item.contactStatus = ContactStatus.incoming;
           incomingInvitations.push(item);
         }
@@ -191,7 +202,7 @@ export class ContactsComponent implements OnInit, OnDestroy {
 
   handleStatusChangeEvent(statusChangeSuccess: boolean) {
     this.stateService.hideModalProgress();
-    if(statusChangeSuccess) {
+    if (statusChangeSuccess) {
       this.initialize();
       this.selectedExistingInvitation = null;
       this.selectedSuggestedInvitation = null;

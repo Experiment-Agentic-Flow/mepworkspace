@@ -12,26 +12,19 @@ import { CustomerRole } from '../models/customer-role';
 import { InvitationMessageViewModel } from '../models/invitation-message-view-model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ContactService {
-
   private requestOptions;
 
-  constructor(
-    public stateService: StateService,
-    public customerService: CustomerService,
-    public http: HttpClient
-  ) { }
+  constructor(public stateService: StateService, public customerService: CustomerService, public http: HttpClient) {}
 
   public createContact(userId: string, contactId: string, message: string): Observable<any> {
-
     const messageObject = new InvitationMessageViewModel();
-    messageObject.message = message.replace('\'', '\\');
+    messageObject.message = message.replace("'", '\\');
 
     const url = environment.userServiceUrl + `Contact/User/${userId}/Contact/${contactId}`;
-    return this.http.post(url,  messageObject)
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
+    return this.http.post(url, messageObject).pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
   public getContacts(): Observable<ContactViewModel[]> {
@@ -43,8 +36,7 @@ export class ContactService {
     if (customerRole === CustomerRole.contractor) {
       url = environment.userServiceUrl + `Contact/ContractorUser/${this.stateService.currentUser.userId}`;
     }
-    return this.http.get<ContactViewModel[]>(url)
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
+    return this.http.get<ContactViewModel[]>(url).pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
   public getContactStatusFromString(role: string): string {
@@ -58,9 +50,8 @@ export class ContactService {
     return result;
   }
 
-  public updateInvitation(invitationId: string, status: string, userGuid: string){
+  public updateInvitation(invitationId: string, status: string, userGuid: string) {
     const url = environment.userServiceUrl + `Contact/Invitations/Status/${invitationId}/${status}/${userGuid}`;
-    return this.http.put(url, null)
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
+    return this.http.put(url, null).pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 }

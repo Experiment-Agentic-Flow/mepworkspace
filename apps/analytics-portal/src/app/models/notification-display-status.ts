@@ -1,4 +1,4 @@
 export enum NotificationDisplayStatus {
   unread = 0,
-  read = 1
+  read = 1,
 }

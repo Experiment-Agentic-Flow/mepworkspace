@@ -2,7 +2,7 @@
 // Extends the bottom of the element to enclose any floats it contains.
 // @doc on
 
-@import "hacks";
+@import 'hacks';
 
 // This basic method is preferred for the usual case, when positioned
 // content will not show outside the bounds of the container.
@@ -20,12 +20,12 @@
 // outside the bounds of the container at the expense of more tricky CSS.
 @mixin legacy-pie-clearfix {
   &:after {
-    content    : "\0020";
-    display    : block;
-    height     : 0;
-    clear      : both;
-    overflow   : hidden;
-    visibility : hidden;
+    content: '\0020';
+    display: block;
+    height: 0;
+    clear: both;
+    overflow: hidden;
+    visibility: hidden;
   }
   @include has-layout;
 }
@@ -36,7 +36,7 @@
 // Adapted from: [A new micro clearfix hack](http://nicolasgallagher.com/micro-clearfix-hack/)
 @mixin pie-clearfix {
   &:after {
-    content: "";
+    content: '';
     display: table;
     clear: both;
   }

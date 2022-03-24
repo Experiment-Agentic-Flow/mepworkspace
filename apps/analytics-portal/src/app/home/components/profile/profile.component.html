@@ -9,52 +9,30 @@
   <div class="modal-progress">
     <div class="progress-container">
       <div>
-        <img
-          src="../../../assets/images/loader2.gif"
-          width="90"
-          height="75"
-          alt="Loading Animation"
-        />
+        <img src="../../../assets/images/loader2.gif" width="90" height="75" alt="Loading Animation" />
       </div>
       <p class="card-caption">{{ busyMessage }}</p>
     </div>
   </div>
 </div>
 <div *ngIf="!busyMessage" class="modal-body">
-  <h4>{{ user.firstName + " " + user.lastName }}</h4>
+  <h4>{{ user.firstName + ' ' + user.lastName }}</h4>
   <div class="body-text">{{ user.email }}</div>
   <div class="body-text">{{ user.customerCName }}</div>
   <form [formGroup]="form">
     <div class="form-group">
       <label for="JobTitle">Job Title</label>
-      <input
-        formControlName="jobTitle"
-        class="form-control"
-        id="JobTitle"
-        placeholder="Job Title"
-      />
+      <input formControlName="jobTitle" class="form-control" id="JobTitle" placeholder="Job Title" />
     </div>
     <div class="form-group">
       <label for="Phone">Phone Number</label>
-      <input
-        formControlName="phoneNumber"
-        class="form-control"
-        id="Phone"
-        placeholder="Phone"
-      />
+      <input formControlName="phoneNumber" class="form-control" id="Phone" placeholder="Phone" />
     </div>
   </form>
 </div>
 <div class="modal-footer" *ngIf="!busyMessage">
-  <button type="button" class="btn btn-outline-dark" (click)="close()">
-    Close
-  </button>
-  <button
-    type="button"
-    class="btn btn-primary"
-    (click)="save()"
-    [disabled]="form.invalid || !isDirty()"
-  >
+  <button type="button" class="btn btn-outline-dark" (click)="close()">Close</button>
+  <button type="button" class="btn btn-primary" (click)="save()" [disabled]="form.invalid || !isDirty()">
     Save changes
   </button>
 </div>

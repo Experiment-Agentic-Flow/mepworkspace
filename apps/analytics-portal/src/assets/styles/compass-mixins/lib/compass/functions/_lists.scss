@@ -3,15 +3,14 @@
 // https://github.com/Compass/compass/blob/stable/lib/compass/sass_extensions/functions/lists.rb
 //
 
-
 // compact is part of libsass
 
 @function -compass-nth($list, $place) {
   // Yep, Sass-lists are 1-indexed.
-  @if $place == "first" {
+  @if $place == 'first' {
     $place: 1;
   }
-  @if $place == "last" {
+  @if $place == 'last' {
     $place: length($list);
   }
   @return nth($list, $place);
@@ -19,7 +18,17 @@
 
 // compass_list can't be implemented in sass script
 
-@function -compass-space-list($item1, $item2:null, $item3:null, $item4:null, $item5:null, $item6:null, $item7:null, $item8:null, $item9:null) {
+@function -compass-space-list(
+  $item1,
+  $item2: null,
+  $item3: null,
+  $item4: null,
+  $item5: null,
+  $item6: null,
+  $item7: null,
+  $item8: null,
+  $item9: null
+) {
   $items: ();
   // Support for polymorphism.
   @if type-of($item1) == 'list' {
@@ -56,17 +65,27 @@
   @return $full;
 }
 
-@function reject($list, $reject1, $reject2:null, $reject3:null, $reject4:null, $reject5:null, $reject6:null, $reject7:null, $reject8:null, $reject9:null) {
+@function reject(
+  $list,
+  $reject1,
+  $reject2: null,
+  $reject3: null,
+  $reject4: null,
+  $reject5: null,
+  $reject6: null,
+  $reject7: null,
+  $reject8: null,
+  $reject9: null
+) {
   $rejects: $reject1, $reject2, $reject3, $reject4, $reject5, $reject6, $reject7, $reject8, $reject9;
 
   $full: false;
   @each $item in $list {
-    @if index($rejects, $item) {}
-    @else {
+    @if index($rejects, $item) {
+    } @else {
       @if $full {
         $full: $full, $item;
-      }
-      @else {
+      } @else {
         $full: $item;
       }
     }
@@ -82,9 +101,9 @@
   $separator: list-separator($vars);
   $list: ();
   @each $var in $vars {
-      @if $var {
-          $list: append($list, $var, $separator);
-      }
+    @if $var {
+      $list: append($list, $var, $separator);
+    }
   }
   @return $list;
 }

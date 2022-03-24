@@ -40,5 +40,4 @@ describe('ReleaseNotesService', () => {
     const arr = service.historicalReleaseNotesContractor;
     expect(arr).toEqual([]);
   });
-
 });

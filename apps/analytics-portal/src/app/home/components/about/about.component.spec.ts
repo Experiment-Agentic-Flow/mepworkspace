@@ -12,11 +12,8 @@ describe('AboutComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [AboutComponent],
       imports: [HttpClientTestingModule],
-      providers: [
-        { provide: VersionService, useClass: MockVersionService }
-      ]
-    })
-      .compileComponents();
+      providers: [{ provide: VersionService, useClass: MockVersionService }],
+    }).compileComponents();
   });
 
   beforeEach(() => {

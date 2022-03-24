@@ -1,4 +1,4 @@
-@import "shared";
+@import 'shared';
 
 // Change the box model for Mozilla, Webkit, IE8 and the future
 //
@@ -7,7 +7,5 @@
 
 @mixin box-sizing($bs) {
   $bs: unquote($bs);
-  @include experimental(box-sizing, $bs,
-    -moz, -webkit, not(-o), not(-ms), not(-khtml), official
-  );
+  @include experimental(box-sizing, $bs, -moz, -webkit, not(-o), not(-ms), not(-khtml), official);
 }

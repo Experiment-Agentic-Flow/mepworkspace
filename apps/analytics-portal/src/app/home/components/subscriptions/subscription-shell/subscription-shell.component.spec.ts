@@ -14,10 +14,11 @@ describe('SubscriptionShellComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SubscriptionShellComponent, SubscriptionsComponent],
-      providers: [{ provide: StateService, useClass: MockStateService },
-      { provide: SubscriptionsService, useClass: MockSubscriptionService },]
-    })
-      .compileComponents();
+      providers: [
+        { provide: StateService, useClass: MockStateService },
+        { provide: SubscriptionsService, useClass: MockSubscriptionService },
+      ],
+    }).compileComponents();
 
     TestBed.overrideProvider(SubscriptionsService, { useValue: mockSubscriptionService });
   });

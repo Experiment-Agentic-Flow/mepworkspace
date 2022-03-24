@@ -8,7 +8,7 @@ describe('ErrorService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterModule.forRoot([])]
+      imports: [RouterModule.forRoot([])],
     });
     service = TestBed.inject(ErrorService);
   });

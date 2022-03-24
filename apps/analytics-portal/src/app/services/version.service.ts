@@ -3,11 +3,10 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../../src/environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class VersionService {
-
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
   public getVersion() {
     return this.http.get(environment.portalVersionUrl);
   }

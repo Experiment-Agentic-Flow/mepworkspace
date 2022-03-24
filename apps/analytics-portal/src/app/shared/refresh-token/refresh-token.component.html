@@ -1,18 +1,10 @@
 <div class="container">
-  <h3>
-    Your user session is about to expire! Would you like to continue your
-    session?
-  </h3>
+  <h3>Your user session is about to expire! Would you like to continue your session?</h3>
   <p>
     (if no action is taken, you will be logged out automatically in
     {{ millisToMinutesAndSeconds(time) }})
   </p>
-  <button
-    type="button"
-    class="btn btn-primary"
-    (click)="refreshToken()"
-    [disabled]="!buttonEnabled"
-  >
+  <button type="button" class="btn btn-primary" (click)="refreshToken()" [disabled]="!buttonEnabled">
     {{ buttonText }}
   </button>
 </div>

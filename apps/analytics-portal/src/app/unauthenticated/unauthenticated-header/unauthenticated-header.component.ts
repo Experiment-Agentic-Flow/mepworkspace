@@ -6,20 +6,14 @@ import { PublicService } from '../../../../src/app/services/public.service';
 @Component({
   selector: 'app-unauthenticated-header',
   templateUrl: './unauthenticated-header.component.html',
-  styleUrls: ['./unauthenticated-header.component.scss']
+  styleUrls: ['./unauthenticated-header.component.scss'],
 })
 export class UnauthenticatedHeaderComponent implements OnInit {
-
   @Input() currentRoute: string;
 
-  constructor(
-    private identityService: IdentityService,
-    private router: Router,
-    private publicService: PublicService,
-  ) { }
+  constructor(private identityService: IdentityService, private router: Router, private publicService: PublicService) {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   public login(): boolean {
     this.identityService.navigateToTIDLogin(this.router.url);

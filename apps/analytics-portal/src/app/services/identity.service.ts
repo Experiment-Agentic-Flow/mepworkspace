@@ -13,7 +13,7 @@ import { StorageService } from './storage.service';
 import { UserService } from './user.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class IdentityService {
   constructor(
@@ -23,19 +23,26 @@ export class IdentityService {
     public userService: UserService,
     public router: Router,
     public errorService: ErrorService
-  ) { }
+  ) {}
 
   public navigateToTIDLogin(finalRoute: string) {
     this.storageService.setRedirectUrl(finalRoute);
     const url = new URL(window.location.href);
     const isAutomation = url.searchParams.get('test_automation');
-    if(isAutomation) {
+    if (isAutomation) {
       // eslint-disable-next-line max-len
-      this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}&identity_provider=trimble_automation`);
-    }
-    else {
+      this.navigate(
+        `${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${
+          location.origin + '/login'
+        }&scope=openid ${environment.tidAppName}&identity_provider=trimble_automation`
+      );
+    } else {
       // eslint-disable-next-line max-len
-      this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}`);
+      this.navigate(
+        `${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${
+          location.origin + '/login'
+        }&scope=openid ${environment.tidAppName}`
+      );
     }
   }
 
@@ -44,9 +51,12 @@ export class IdentityService {
   }
 
   public exchangeAuthCode(authCode: string): Observable<AuthExchangeResponseModel> {
-    return this.http.post<AuthExchangeResponseModel>(
-      `${environment.authenticationUrl}/authentications/v3/Authentication/${authCode}/${environment.productId}`, {}
-    ).pipe(catchError(ErrorService.handleHttpErrorResponse));
+    return this.http
+      .post<AuthExchangeResponseModel>(
+        `${environment.authenticationUrl}/authentications/v3/Authentication/${authCode}/${environment.productId}`,
+        {}
+      )
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
   public async setUser(res: AuthExchangeResponseModel) {
@@ -77,18 +87,23 @@ export class IdentityService {
     this.stateService.setProfitAiEligibility();
     this.stateService.setTokenTimeout(moment(res.expires));
 
-    this.router.navigateByUrl(this.storageService.getRedirectUrl() === '/' ?
-      this.stateService.getDefaultRouterPath() :
-      this.storageService.getRedirectUrl(), {replaceUrl: true});
+    this.router.navigateByUrl(
+      this.storageService.getRedirectUrl() === '/'
+        ? this.stateService.getDefaultRouterPath()
+        : this.storageService.getRedirectUrl(),
+      { replaceUrl: true }
+    );
   }
 
   public handleUserNotFound(response: AuthExchangeResponseModel): void {
-    this.createNewUser(response).subscribe((newUser: UserViewModel) => {
-      this.stateService.setCurrentUser(newUser);
-    },
+    this.createNewUser(response).subscribe(
+      (newUser: UserViewModel) => {
+        this.stateService.setCurrentUser(newUser);
+      },
       async (error) => {
         this.errorService.navigateToErrorPage('An error was encountered while adding the user');
-      });
+      }
+    );
   }
 
   public handleUserServiceError(): void {
@@ -121,7 +136,7 @@ export class IdentityService {
 
     return {
       firstName,
-      lastName
+      lastName,
     };
   }
 
@@ -130,28 +145,34 @@ export class IdentityService {
   }
 
   public refreshAcessToken(callback: any = null): void {
-    this.http.post<AuthExchangeResponseModel>(
-      `${environment.authenticationUrl}/authentications/v3/Authentication/refresh/${this.stateService.accessToken}`, {}
-    )
-      .subscribe(res => {
-        this.stateService.setIsAuthenticated(true);
-        this.stateService.setHasValidToken(true);
-        this.stateService.setAccessToken(res.accessToken);
-        this.stateService.setTokenTimeout(moment(res.expires));
-        this.stateService.setIdToken(res.idToken);
+    this.http
+      .post<AuthExchangeResponseModel>(
+        `${environment.authenticationUrl}/authentications/v3/Authentication/refresh/${this.stateService.accessToken}`,
+        {}
+      )
+      .subscribe(
+        (res) => {
+          this.stateService.setIsAuthenticated(true);
+          this.stateService.setHasValidToken(true);
+          this.stateService.setAccessToken(res.accessToken);
+          this.stateService.setTokenTimeout(moment(res.expires));
+          this.stateService.setIdToken(res.idToken);
 
-        if (callback) {
-          callback();
-        };
-      },
-      err => {
-        this.errorService.navigateToErrorPage(`refreshAccessToken failed: '${err.message}'`);
-      });
+          if (callback) {
+            callback();
+          }
+        },
+        (err) => {
+          this.errorService.navigateToErrorPage(`refreshAccessToken failed: '${err.message}'`);
+        }
+      );
   }
 
   public logout() {
     this.stateService.setIsAuthenticated(false);
     // eslint-disable-next-line max-len
-    this.navigate(`${environment.tidUrl}/oauth/logout?id_token_hint=${this.stateService.idToken}&post_logout_redirect_uri=${environment.postLogoutRedirectUri}`);
+    this.navigate(
+      `${environment.tidUrl}/oauth/logout?id_token_hint=${this.stateService.idToken}&post_logout_redirect_uri=${environment.postLogoutRedirectUri}`
+    );
   }
 }

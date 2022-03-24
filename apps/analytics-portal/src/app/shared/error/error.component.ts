@@ -7,17 +7,17 @@ import { StateService } from '../../../../src/app/services/state.service';
 @Component({
   selector: 'app-error',
   templateUrl: './error.component.html',
-  styleUrls: ['./error.component.scss']
+  styleUrls: ['./error.component.scss'],
 })
 export class ErrorComponent implements OnInit, OnDestroy {
-
   public additionalErrorInformation: string = null;
 
   constructor(
     public errorService: ErrorService,
     public stateService: StateService,
     public identityService: IdentityService,
-    public modalService: ModalService) {
+    public modalService: ModalService
+  ) {
     this.stateService.setHideHeaderFooterAndNav(true);
   }
 

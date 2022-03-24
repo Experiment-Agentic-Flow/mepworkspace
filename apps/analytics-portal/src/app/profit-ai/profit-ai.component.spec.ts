@@ -25,17 +25,86 @@ describe('ProfitAiComponent', () => {
   let fixture: ComponentFixture<ProfitAiComponent>;
 
   const getAccubidClassicArray = () => {
-    const array = ['Job Name', 'Job Number', 'Job Path', 'Job Category', 'Estimator', 'Telephone', 'Cellphone',
-      'Fax', 'Email', 'Bid Due Date', 'JA Number', 'JA Site Name', 'JA Address 1', 'JA Address 2', 'JA City',
-      'JA State', 'JA Country', 'JA Zip', 'JA Telephone', 'JA Cellphone', 'JA Fax', 'JA Contact', 'JA Email',
-      'CA Number', 'CA Site Name', 'CA Address 1', 'CA Address 2', 'CA City', 'CA State', 'CA Country', 'CA Zip',
-      'CA Telephone', 'CA Cellphone', 'CA Fax', 'CA Contact', 'CA Email', 'Starting Date', 'Completion Date', 'Duration'];
+    const array = [
+      'Job Name',
+      'Job Number',
+      'Job Path',
+      'Job Category',
+      'Estimator',
+      'Telephone',
+      'Cellphone',
+      'Fax',
+      'Email',
+      'Bid Due Date',
+      'JA Number',
+      'JA Site Name',
+      'JA Address 1',
+      'JA Address 2',
+      'JA City',
+      'JA State',
+      'JA Country',
+      'JA Zip',
+      'JA Telephone',
+      'JA Cellphone',
+      'JA Fax',
+      'JA Contact',
+      'JA Email',
+      'CA Number',
+      'CA Site Name',
+      'CA Address 1',
+      'CA Address 2',
+      'CA City',
+      'CA State',
+      'CA Country',
+      'CA Zip',
+      'CA Telephone',
+      'CA Cellphone',
+      'CA Fax',
+      'CA Contact',
+      'CA Email',
+      'Starting Date',
+      'Completion Date',
+      'Duration',
+    ];
     return array;
   };
 
   const getAccubidAnywhereArray = () => {
-    const array = ['Info', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
-      '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+    const array = [
+      'Info',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ];
     return array;
   };
 
@@ -43,27 +112,30 @@ describe('ProfitAiComponent', () => {
 
   const mockAnywhereService = {
     parseAccubidAnywhereUpload: () => accubidAnywhereAllFieldsPayload,
-    getEstimateRequest: () => new EstimateRequest()
+    getEstimateRequest: () => new EstimateRequest(),
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ProfitAiComponent],
-      providers: [{ provide: StateService, useClass: MockStateService },
-      { provide: AccubidAnywhereService, useValue: mockAnywhereService },
-      { provide: ReportsService, useClass: MockReportsService },
-      { provide: NgxCsvParser, useClass: NgxCsvParser },
-      { provide: ProfitEstimationService, useClass: MockProfitEstimationService },
-      { provide: ModalService, useClass: MockModalService }],
-      imports: [ModalModule.forRoot(), TabsModule.forRoot()]
-    })
-      .compileComponents();
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [ProfitAiComponent],
+        providers: [
+          { provide: StateService, useClass: MockStateService },
+          { provide: AccubidAnywhereService, useValue: mockAnywhereService },
+          { provide: ReportsService, useClass: MockReportsService },
+          { provide: NgxCsvParser, useClass: NgxCsvParser },
+          { provide: ProfitEstimationService, useClass: MockProfitEstimationService },
+          { provide: ModalService, useClass: MockModalService },
+        ],
+        imports: [ModalModule.forRoot(), TabsModule.forRoot()],
+      }).compileComponents();
 
-    fixture = TestBed.createComponent(ProfitAiComponent);
-    component = fixture.componentInstance;
-    component.user = MockFactory.getMockUserInternal();
-    fixture.detectChanges();
-  }));
+      fixture = TestBed.createComponent(ProfitAiComponent);
+      component = fixture.componentInstance;
+      component.user = MockFactory.getMockUserInternal();
+      fixture.detectChanges();
+    })
+  );
 
   afterEach(() => {
     fixture.destroy();
@@ -119,8 +191,8 @@ describe('ProfitAiComponent', () => {
   it('should result in isBusy equalling false after errors are handled when calling sendEstimate with no files', () => {
     component.fileImportInput = {
       nativeElement: {
-        files: []
-      }
+        files: [],
+      },
     };
     component.sendEstimate();
     expect(component.isBusy).toEqual(false);
@@ -129,8 +201,8 @@ describe('ProfitAiComponent', () => {
   it('should result in isBusy equalling false after errors are handled when calling sendEstimate with a non-Accubid file', () => {
     component.fileImportInput = {
       nativeElement: {
-        files: []
-      }
+        files: [],
+      },
     };
     const mockFile = jasmine.createSpyObj('File', ['readFile']);
     component.fileImportInput.nativeElement.files.push(mockFile);
@@ -141,8 +213,8 @@ describe('ProfitAiComponent', () => {
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
     component.fileImportInput = {
       nativeElement: {
-        files: []
-      }
+        files: [],
+      },
     };
     const mockFile = jasmine.createSpyObj('File', ['readFile']);
     component.fileImportInput.nativeElement.files.push(mockFile);
@@ -225,7 +297,9 @@ describe('ProfitAiComponent', () => {
   // });
 
   it('should call reportsService.getProfitAiHistoryReport when calling embedProfitAiHistoryReport', () => {
-    const spy = spyOn(component.reportsService, 'getProfitAiHistoryReport').and.returnValue(of(new EmbedReportViewModel()));
+    const spy = spyOn(component.reportsService, 'getProfitAiHistoryReport').and.returnValue(
+      of(new EmbedReportViewModel())
+    );
     component.embedProfitAiHistoryReport();
     expect(spy).toHaveBeenCalled();
   });
@@ -233,8 +307,8 @@ describe('ProfitAiComponent', () => {
   it('should call modalService.show when calling openValidator', () => {
     const mock = {
       content: {
-        initForm: () => { },
-      }
+        initForm: () => {},
+      },
     } as BsModalRef;
     mock.content.closeEvent = of({});
     mock.content.validationEvent = of({});

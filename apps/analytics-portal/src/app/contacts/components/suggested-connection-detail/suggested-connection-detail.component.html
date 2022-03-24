@@ -1,8 +1,6 @@
 <div class="modal-header">
   <i class="modus-icon material-icons">person_add</i>
-  <h1 class="modal-title" id="exampleModalLabel">
-    {{ viewModel?.companyName }} User
-  </h1>
+  <h1 class="modal-title" id="exampleModalLabel">{{ viewModel?.companyName }} User</h1>
 </div>
 <div class="modal-body">
   <div class="row">
@@ -19,10 +17,25 @@
   </div>
   <form [formGroup]="invitationForm">
     <div class="row">
-      <textarea formControlName="message" [(ngModel)]="viewModel.message" class="form-control" id="message" required minlength="1"></textarea>
+      <textarea
+        formControlName="message"
+        [(ngModel)]="viewModel.message"
+        class="form-control"
+        id="message"
+        required
+        minlength="1"
+      ></textarea>
     </div>
     <div class="modal-footer">
-      <button type="submit" id="send-btn" class="btn btn-primary"[disabled]="invitationForm.invalid" (click)='submitInvitation()'>Send</button>
+      <button
+        type="submit"
+        id="send-btn"
+        class="btn btn-primary"
+        [disabled]="invitationForm.invalid"
+        (click)="submitInvitation()"
+      >
+        Send
+      </button>
     </div>
   </form>
 </div>

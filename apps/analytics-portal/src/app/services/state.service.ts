@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
@@ -37,7 +37,7 @@ import { ModalService, ModalSize } from './modal.service';
 import { NotificationService } from './notification.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class StateService {
   public readonly accessToken$: Observable<string>;
@@ -71,8 +71,13 @@ export class StateService {
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
 
-  constructor(private messageService: MessageService, private notificationService: NotificationService,
-    private modalService: ModalService, public customerService: CustomerService, private router: Router) {
+  constructor(
+    private messageService: MessageService,
+    private notificationService: NotificationService,
+    private modalService: ModalService,
+    public customerService: CustomerService,
+    private router: Router
+  ) {
     this.accessToken$ = this.subjectAccessToken.asObservable();
     this.conversations$ = this.subjectConversations.asObservable();
     this.currentUser$ = this.subjectCurrentUser.asObservable();
@@ -86,7 +91,6 @@ export class StateService {
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
     this.tokenTimeout$ = this.subjectTokenTimeout.asObservable();
   }
-
 
   public get accessToken(): string {
     return this.subjectAccessToken.getValue();
@@ -137,7 +141,7 @@ export class StateService {
   }
 
   public updateConversationReadStatus(conversationId: number): void {
-    const selectedNotification = this.conversations.filter(x => x.conversationId === conversationId);
+    const selectedNotification = this.conversations.filter((x) => x.conversationId === conversationId);
 
     if (selectedNotification.length > 0) {
       selectedNotification[0].isRead = true;
@@ -146,7 +150,7 @@ export class StateService {
   }
 
   public updateNotificationReadStatus(notificationLogId: string, userNotificationId: number): void {
-    const selectedNotification = this.notifications.filter(x => x.notificationLogId === notificationLogId);
+    const selectedNotification = this.notifications.filter((x) => x.notificationLogId === notificationLogId);
 
     if (selectedNotification.length === 0) {
       return;
@@ -167,13 +171,16 @@ export class StateService {
   }
 
   public refreshNotifications(): void {
-    this.notificationService.getNotifications().subscribe((list: NotificationViewModel[]) => {
-      list = this.notificationService.getDisplayNotifications(list);
-      this.subjectNotifications.next(list);
-      this.setUnreadNotificationCount(list);
-    }, (error: HttpErrorResponse) => {
-      ErrorService.handleHttpErrorResponse(error);
-    });
+    this.notificationService.getNotifications().subscribe(
+      (list: NotificationViewModel[]) => {
+        list = this.notificationService.getDisplayNotifications(list);
+        this.subjectNotifications.next(list);
+        this.setUnreadNotificationCount(list);
+      },
+      (error: HttpErrorResponse) => {
+        ErrorService.handleHttpErrorResponse(error);
+      }
+    );
   }
 
   public showModalProgress(loadingText: string = '', spinnerMode = SpinnerMode.standard): void {
@@ -249,7 +256,10 @@ export class StateService {
 
   public initBackButtonBehavior() {
     this.router.events
-      .pipe(filter((evt: any) => evt instanceof RoutesRecognized), pairwise())
+      .pipe(
+        filter((evt: any) => evt instanceof RoutesRecognized),
+        pairwise()
+      )
       .subscribe((events: RoutesRecognized[]) => {
         this.previousUrl = events[0].urlAfterRedirects;
       });
@@ -261,12 +271,12 @@ export class StateService {
   }
 
   private setUnreadConversationCount(list: ConversationViewModel[]) {
-    const unreadCount = list.filter(x => x.isRead === false).length;
+    const unreadCount = list.filter((x) => x.isRead === false).length;
     this.subjectUnreadConversationCount.next(unreadCount);
   }
 
   private setUnreadNotificationCount(list: NotificationViewModel[]) {
-    const unreadCount = list.filter(x => x.isRead === false).length;
+    const unreadCount = list.filter((x) => x.isRead === false).length;
     this.subjectUnreadNotificationCount.next(unreadCount);
   }
 }

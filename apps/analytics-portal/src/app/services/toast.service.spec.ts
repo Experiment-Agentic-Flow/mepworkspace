@@ -9,7 +9,7 @@ describe('ToastService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: HotToastService, useClass: MockHotToastService}]
+      providers: [{ provide: HotToastService, useClass: MockHotToastService }],
     });
     service = TestBed.inject(ToastService);
   });
@@ -29,9 +29,9 @@ describe('ToastService', () => {
         secondary: '#FFFAEE',
       },
       style: {
-        color: '#4A821F'
+        color: '#4A821F',
       },
-      duration: 7000
+      duration: 7000,
     });
   });
 
@@ -46,9 +46,9 @@ describe('ToastService', () => {
         secondary: '#FFFAEE',
       },
       style: {
-        color: '#C81922'
+        color: '#C81922',
       },
-      autoClose: false
+      autoClose: false,
     });
   });
 });

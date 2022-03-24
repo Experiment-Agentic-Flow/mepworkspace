@@ -20,9 +20,9 @@ describe('ReportsService', () => {
     embedToken: {
       expiration: '2020-02-26T20:09:45Z',
       token: 'H4sIAAAAAAAEAB2Ux66DRgBF',
-      tokenId: '0e3525f7-778a-4580-988d-2b32fe1d7fbf'
+      tokenId: '0e3525f7-778a-4580-988d-2b32fe1d7fbf',
     },
-    enableFilterPane: false
+    enableFilterPane: false,
   };
 
   const embedReportConfig = {
@@ -34,11 +34,11 @@ describe('ReportsService', () => {
     accessToken: 'H4sIAAAAAAAEAB2Ux66DRgBF',
     tokenType: models.TokenType.Embed,
     permissions: models.Permissions.Read,
-    viewMode: models.ViewMode.View
+    viewMode: models.ViewMode.View,
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule]
+      imports: [HttpClientTestingModule],
     });
     service = TestBed.inject(ReportsService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -53,39 +53,33 @@ describe('ReportsService', () => {
   });
 
   it('should return an Observable<EmbedReport>', () => {
-    service.getEmbedReport(customerId, reportId).subscribe(embedReport => {
+    service.getEmbedReport(customerId, reportId).subscribe((embedReport) => {
       expect(embedReport).toEqual(expectedEmbedReport);
     });
 
-    const req = httpMock.expectOne(
-      service.getUrlForEmbedReport(customerId, reportId)
-    );
+    const req = httpMock.expectOne(service.getUrlForEmbedReport(customerId, reportId));
 
     expect(req.request.method).toBe('GET');
     req.flush(expectedEmbedReport);
   });
 
   it('should return an Observable<EmbedReport>', () => {
-    service.getChildEmbedReport(customerId, '123', reportId).subscribe(embedReport => {
+    service.getChildEmbedReport(customerId, '123', reportId).subscribe((embedReport) => {
       expect(embedReport).toEqual(expectedEmbedReport);
     });
 
-    const req = httpMock.expectOne(
-      service.getUrlForChildEmbedReport(customerId, '123', reportId)
-    );
+    const req = httpMock.expectOne(service.getUrlForChildEmbedReport(customerId, '123', reportId));
 
     expect(req.request.method).toBe('GET');
     req.flush(expectedEmbedReport);
   });
 
   it('should return an Observable<EmbedReport>', () => {
-    service.getInternalEmbedReport(customerId, reportId, 'Manufacturer').subscribe(embedReport => {
+    service.getInternalEmbedReport(customerId, reportId, 'Manufacturer').subscribe((embedReport) => {
       expect(embedReport).toEqual(expectedEmbedReport);
     });
 
-    const req = httpMock.expectOne(
-      service.getUrlForInternalEmbedReport(customerId, reportId, 'Manufacturer')
-    );
+    const req = httpMock.expectOne(service.getUrlForInternalEmbedReport(customerId, reportId, 'Manufacturer'));
 
     expect(req.request.method).toBe('GET');
     req.flush(expectedEmbedReport);
@@ -93,17 +87,15 @@ describe('ReportsService', () => {
 
   it('should throw an error if HttpStatus code is not 200', () => {
     service.getEmbedReport(customerId, reportId).subscribe(
-      () => { },
-      errorResponse => {
+      () => {},
+      (errorResponse) => {
         expect(errorResponse).toBe(data);
       }
     );
 
     const data = 'Invalid Request';
     const mockErrorResponse = { status: 400, statusText: 'Bad Request' };
-    const req = httpMock.expectOne(
-      service.getUrlForEmbedReport(customerId, reportId)
-    );
+    const req = httpMock.expectOne(service.getUrlForEmbedReport(customerId, reportId));
 
     expect(req.request.method).toBe('GET');
     req.flush(data, mockErrorResponse);
@@ -112,9 +104,7 @@ describe('ReportsService', () => {
   it('should return correct embed report endpoint url', () => {
     const url = service.getUrlForEmbedReport(customerId, reportId);
 
-    expect(url).toMatch(
-      `/Customers/${customerId}/${reportId}$`
-    );
+    expect(url).toMatch(`/Customers/${customerId}/${reportId}$`);
   });
 
   it('should run #getAllReports()', () => {
@@ -124,18 +114,13 @@ describe('ReportsService', () => {
   it('should return correct internal embed report endpoint url', () => {
     const url = service.getUrlForInternalEmbedReport(customerId, reportId, 'Manufacturer');
 
-    expect(url).toContain(
-      `/Internal/Roles/Manufacturer/${reportId}?customerId=${customerId}`
-    );
+    expect(url).toContain(`/Internal/Roles/Manufacturer/${reportId}?customerId=${customerId}`);
   });
 
   it('should return power bi embed report', () => {
     const htmlElement = document.createElement('reportTest');
 
-    const report = service.embedReportInHtmlElement(
-      htmlElement,
-      embedReportConfig
-    );
+    const report = service.embedReportInHtmlElement(htmlElement, embedReportConfig);
 
     expect(report).toBeTruthy();
   });

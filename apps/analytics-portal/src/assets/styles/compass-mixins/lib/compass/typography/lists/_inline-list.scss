@@ -2,7 +2,8 @@
 
 @mixin inline-list {
   list-style-type: none;
-  &, & li {
+  &,
+  & li {
     margin: 0px;
     padding: 0px;
     display: inline;
@@ -23,15 +24,21 @@
 // IE8 ignores rules that are included on the same line as :last-child
 // see http://www.richardscarrott.co.uk/posts/view/ie8-last-child-bug for details
 
-@mixin delimited-list($separator: ", ") {
+@mixin delimited-list($separator: ', ') {
   @include inline-list;
   li {
-    &:after { content: $separator; }
+    &:after {
+      content: $separator;
+    }
     &:last-child {
-      &:after { content: ""; }
+      &:after {
+        content: '';
+      }
     }
     &.last {
-      &:after { content: ""; }
+      &:after {
+        content: '';
+      }
     }
   }
 }

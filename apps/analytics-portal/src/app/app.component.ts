@@ -1,22 +1,22 @@
 /* eslint-disable max-len */
 /* eslint-disable quote-props */
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
@@ -40,7 +40,6 @@ declare let gtag: Function;
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
-
 export class AppComponent implements OnInit, OnDestroy {
   public isAuthenticated = false;
   public isSidebarOpen = false;
@@ -65,13 +64,12 @@ export class AppComponent implements OnInit, OnDestroy {
     @Inject(DOCUMENT) private document: Document
   ) {
     // Google Analytics
-    this.router.events.subscribe(event => {
+    this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        gtag('config', environment.googleAnalyticsKey,
-          {
-            // eslint-disable-next-line @typescript-eslint/naming-convention
-            'page_path': event.urlAfterRedirects
-          });
+        gtag('config', environment.googleAnalyticsKey, {
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          page_path: event.urlAfterRedirects,
+        });
       }
     });
   }
@@ -85,26 +83,23 @@ export class AppComponent implements OnInit, OnDestroy {
     );
 
     this.subscriptions.push(
-      this.stateService.isAuthenticated$.subscribe(
-        auth => {
-          this.isAuthenticated = auth;
-          this.evaluateHeaderFooterAndNavVisibility();
-        })
+      this.stateService.isAuthenticated$.subscribe((auth) => {
+        this.isAuthenticated = auth;
+        this.evaluateHeaderFooterAndNavVisibility();
+      })
     );
 
     this.subscriptions.push(
-      this.stateService.tokenTimeout$.subscribe(
-        expiresOn => {
-          this.warnUserAboutTokenRefreshOn = moment(expiresOn).subtract({
-            milliseconds: environment.warningBeforeLogoutLengthInMilliseconds
-          });
-        }
-      )
+      this.stateService.tokenTimeout$.subscribe((expiresOn) => {
+        this.warnUserAboutTokenRefreshOn = moment(expiresOn).subtract({
+          milliseconds: environment.warningBeforeLogoutLengthInMilliseconds,
+        });
+      })
     );
 
     this.subscriptions.push(
-      this.router.events.subscribe( event=> {
-        if(event instanceof NavigationStart) {
+      this.router.events.subscribe((event) => {
+        if (event instanceof NavigationStart) {
           this.modalService.hideAll();
           this.stateService.refreshModalIsOpen = false;
         }
@@ -123,7 +118,11 @@ export class AppComponent implements OnInit, OnDestroy {
         this.identityService.logout();
         return;
       }
-      if (this.isAuthenticated && now.isAfter(this.warnUserAboutTokenRefreshOn) && !this.stateService.refreshModalIsOpen) {
+      if (
+        this.isAuthenticated &&
+        now.isAfter(this.warnUserAboutTokenRefreshOn) &&
+        !this.stateService.refreshModalIsOpen
+      ) {
         this.showModalRefreshToken();
       }
     }, 5000);
@@ -132,7 +131,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 
   public showModalRefreshToken(): void {

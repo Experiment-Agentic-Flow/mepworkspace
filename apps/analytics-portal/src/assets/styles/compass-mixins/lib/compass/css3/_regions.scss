@@ -1,4 +1,4 @@
-@import "shared";
+@import 'shared';
 
 // Webkit, IE10 and future support for [CSS Regions](http://dev.w3.org/csswg/css3-regions/)
 //
@@ -9,14 +9,10 @@
 
 @mixin flow-into($target) {
   $target: unquote($target);
-  @include experimental(flow-into, $target,
-    not(-moz), -webkit, not(-o), -ms, not(-khtml), not official
-  );
+  @include experimental(flow-into, $target, not(-moz), -webkit, not(-o), -ms, not(-khtml), not official);
 }
 
 @mixin flow-from($target) {
   $target: unquote($target);
-  @include experimental(flow-from, $target,
-    not(-moz), -webkit, not(-o), -ms, not(-khtml), not official
-  );
+  @include experimental(flow-from, $target, not(-moz), -webkit, not(-o), -ms, not(-khtml), not official);
 }

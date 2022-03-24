@@ -12,9 +12,9 @@ import { StateService } from './state.service';
 
 @Injectable()
 class MockHttpClient {
-  get() { }
-  put() { }
-  post() { }
+  get() {}
+  put() {}
+  post() {}
 }
 
 describe('ContactService', () => {
@@ -25,8 +25,8 @@ describe('ContactService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: HttpClient, useClass: MockHttpClient },
-        { provide: StateService, useClass: MockStateService}
-      ]
+        { provide: StateService, useClass: MockStateService },
+      ],
     });
     service = TestBed.inject(ContactService);
     http = TestBed.inject(HttpClient);
@@ -43,7 +43,9 @@ describe('ContactService', () => {
     service.getContacts();
 
     // eslint-disable-next-line max-len
-    expect(getSpy).toHaveBeenCalledWith(`${environment.userServiceUrl}Contact/ManufacturerUser/${MockFactory.getMockUserManufacturer().userId}`);
+    expect(getSpy).toHaveBeenCalledWith(
+      `${environment.userServiceUrl}Contact/ManufacturerUser/${MockFactory.getMockUserManufacturer().userId}`
+    );
   });
 
   it('should call the manufacturer endpoint if the user is a manufacturer', () => {
@@ -53,7 +55,9 @@ describe('ContactService', () => {
     service.getContacts();
 
     // eslint-disable-next-line max-len
-    expect(getSpy).toHaveBeenCalledWith(`${environment.userServiceUrl}Contact/ContractorUser/${MockFactory.getMockUserContractor().userId}`);
+    expect(getSpy).toHaveBeenCalledWith(
+      `${environment.userServiceUrl}Contact/ContractorUser/${MockFactory.getMockUserContractor().userId}`
+    );
   });
 
   it('should call the put endpoint if updateInvitation is called', () => {
@@ -65,7 +69,10 @@ describe('ContactService', () => {
     service.updateInvitation(testInvitationId, testStatus, service.stateService.currentUser.userId);
 
     // eslint-disable-next-line max-len
-    expect(getSpy).toHaveBeenCalledWith(`${environment.userServiceUrl}Contact/Invitations/Status/${testInvitationId}/${testStatus}/${service.stateService.currentUser.userId}`, null);
+    expect(getSpy).toHaveBeenCalledWith(
+      `${environment.userServiceUrl}Contact/Invitations/Status/${testInvitationId}/${testStatus}/${service.stateService.currentUser.userId}`,
+      null
+    );
   });
 
   it('should accept the invitation when the SEND button is pressed', () => {

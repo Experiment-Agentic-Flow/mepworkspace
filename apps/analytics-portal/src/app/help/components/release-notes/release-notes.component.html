@@ -4,30 +4,41 @@
     <span aria-hidden="true">×</span>
   </button>
 </div>
-<div class="row release-notes-row" id="currentReleaseNotes" *ngIf="currentReleaseNotes !== undefined" >
+<div class="row release-notes-row" id="currentReleaseNotes" *ngIf="currentReleaseNotes !== undefined">
   <div class="col-sm release-note">
     <a href="{{ currentReleaseNotes.url }}" target="_blank" rel="noopener noreferrer">
       <img src="{{ currentReleaseNotes.img }}" class="thumbnail-img" /><br />
-      <span class="desc" style="font-size: 120%;">{{ currentReleaseNotes.title }} - {{currentReleaseNotes.date}}</span>
+      <span class="desc" style="font-size: 120%">{{ currentReleaseNotes.title }} - {{ currentReleaseNotes.date }}</span>
     </a>
   </div>
 </div>
 <div *ngIf="historicalReleaseNotes.length != 0" class="accordion" id="accordionCodeExample">
   <div class="card">
-    <div class="card-header" [ngClass]="{'collapsed' : !isOpen}" id="accordionHeadingOne"  toggle="collapse" data-target="#codeCollapseOne"
-      aria-expanded="false" aria-controls="codeCollapseOne" (click)="toggle()">
-      <h6 class="mb-0">
-        Previous Release Notes
-      </h6>
+    <div
+      class="card-header"
+      [ngClass]="{ collapsed: !isOpen }"
+      id="accordionHeadingOne"
+      toggle="collapse"
+      data-target="#codeCollapseOne"
+      aria-expanded="false"
+      aria-controls="codeCollapseOne"
+      (click)="toggle()"
+    >
+      <h6 class="mb-0">Previous Release Notes</h6>
     </div>
-    <div id="codeCollapseOne" class="collapse" aria-labelledby="accordionHeadingOne"
-      data-parent="#accordionCodeExample" [ngClass]="{'show': isOpen }" >
+    <div
+      id="codeCollapseOne"
+      class="collapse"
+      aria-labelledby="accordionHeadingOne"
+      data-parent="#accordionCodeExample"
+      [ngClass]="{ show: isOpen }"
+    >
       <div class="card-body">
         <div class="release-notes" *ngFor="let note of historicalReleaseNotes; let i = index">
           <div class="row release-notes-row">
             <div class="col-sm release-note">
               <a href="{{ historicalReleaseNotes[i].url }}" target="_blank" rel="noopener noreferrer">
-                <span class="desc">{{ historicalReleaseNotes[i].title }} - {{historicalReleaseNotes[i].date}}</span>
+                <span class="desc">{{ historicalReleaseNotes[i].title }} - {{ historicalReleaseNotes[i].date }}</span>
               </a>
             </div>
           </div>
@@ -37,7 +48,5 @@
   </div>
 </div>
 <div *ngIf="historicalReleaseNotes.length === 0 && currentReleaseNotes === undefined">
-  <h3 id="relaseNotesNotPresentText">
-    No release notes available for {{userRole.toLowerCase()}} users yet!
-  </h3>
+  <h3 id="relaseNotesNotPresentText">No release notes available for {{ userRole.toLowerCase() }} users yet!</h3>
 </div>

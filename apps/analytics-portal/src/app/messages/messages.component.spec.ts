@@ -14,9 +14,8 @@ describe('MessagesComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [MessagesComponent],
       providers: [BsModalService],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
-    })
-      .compileComponents();
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
+    }).compileComponents();
   });
 
   beforeEach(() => {

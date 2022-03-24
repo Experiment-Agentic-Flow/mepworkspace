@@ -12,20 +12,14 @@
   </div>
   <div class="feature-container" [hidden]="showPowerBiReport">
     <div class="feature-content">
-      <div class="display-4">
-        ProfitAI Helps You Ensure Project Profitability!
-      </div>
+      <div class="display-4">ProfitAI Helps You Ensure Project Profitability!</div>
       <p>
-        ProfitAI leverages artificial intelligence and your historical project
-        data to predict the profitability of a project that you may bid on.
-        Using this tool as a step in the estimating process helps you to bid
-        with accuracy and confidence! Export your estimate from your estimating
-        solution and import here to see your results for each project bid.
+        ProfitAI leverages artificial intelligence and your historical project data to predict the profitability of a
+        project that you may bid on. Using this tool as a step in the estimating process helps you to bid with accuracy
+        and confidence! Export your estimate from your estimating solution and import here to see your results for each
+        project bid.
       </p>
-      <p>
-        <strong>Supported estimating tools:</strong> Accubid Classic,
-        Enterprise, and Anywhere
-      </p>
+      <p><strong>Supported estimating tools:</strong> Accubid Classic, Enterprise, and Anywhere</p>
     </div>
   </div>
   <div class="profit-ai-container" [hidden]="showPowerBiReport">
@@ -34,29 +28,11 @@
         <h1>Accubid File Import</h1>
         <p>Select an exported Estimate from Accubid.</p>
         <div class="form-group file-input">
-          <input
-            type="file"
-            #fileImportInput
-            name="File Upload"
-            id="csvFileUpload"
-            accept=".csv"
-          />
+          <input type="file" #fileImportInput name="File Upload" id="csvFileUpload" accept=".csv" />
         </div>
         <div class="form-group">
-          <button
-            type="button"
-            class="btn btn-primary"
-            (click)="sendEstimate()"
-          >
-            Send Estimate
-          </button>
-          <button
-            type="reset"
-            class="btn btn-outline-secondary"
-            (click)="startOver()"
-          >
-            Start Over
-          </button>
+          <button type="button" class="btn btn-primary" (click)="sendEstimate()">Send Estimate</button>
+          <button type="reset" class="btn btn-outline-secondary" (click)="startOver()">Start Over</button>
         </div>
         <div class="form-group">
           {{ feedback }}
@@ -66,13 +42,7 @@
         <h1>Historical ProfitAI Results</h1>
         <p>Review your previous ProfitAI analyses.</p>
         <div class="form-group">
-          <button
-            type="button"
-            class="btn btn-primary"
-            (click)="viewHistory()"
-          >
-            View History
-          </button>
+          <button type="button" class="btn btn-primary" (click)="viewHistory()">View History</button>
         </div>
       </form>
     </div>
@@ -99,10 +69,7 @@
                 <li>Export to: CSV</li>
                 <li>Use Style: Default</li>
               </ol>
-              <li>
-                Click 'Select All' and all options below (export headings,
-                export totals, filter blank lines)
-              </li>
+              <li>Click 'Select All' and all options below (export headings, export totals, filter blank lines)</li>
               <li>Click 'OK'</li>
             </ol>
           </tab>
@@ -142,20 +109,11 @@
       </div>
     </div>
   </div>
-  <div
-    class="power-bi-container"
-    #powerBiElement
-    id="powerBiElement"
-    [hidden]="!showPowerBiReport"
-  >
+  <div class="power-bi-container" #powerBiElement id="powerBiElement" [hidden]="!showPowerBiReport">
     <div *ngIf="showPowerBiError" class="error-container">
       <div class="error">
         <div class="error-title">
-          <img
-            src="/assets/images/analytics-icon.svg"
-            class="error-icon"
-            alt="Construction Analytics Icon"
-          />
+          <img src="/assets/images/analytics-icon.svg" class="error-icon" alt="Construction Analytics Icon" />
           <span class="whoops">Whoops!</span>&nbsp;
           <span class="error-title-text">Something Went Wrong.</span>
         </div>
