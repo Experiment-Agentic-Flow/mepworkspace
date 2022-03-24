@@ -19,9 +19,10 @@ describe('ContactDetailComponent', () => {
       declarations: [ContactDetailComponent],
       providers: [
         { provide: ContactService, useClass: MockContactService },
-        { provide: StateService, useClass: MockStateService },
-      ],
-    }).compileComponents();
+        { provide: StateService, useClass:  MockStateService }
+      ]
+    })
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -35,12 +36,12 @@ describe('ContactDetailComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  const mockCallToNgOnChanges = (viewModel: ContactViewModel): void => {
+  const mockCallToNgOnChanges = ((viewModel: ContactViewModel): void => {
     component.viewModel = viewModel;
     component.ngOnChanges({
-      viewModel: new SimpleChange(viewModel, viewModel, true),
+      viewModel: new SimpleChange(viewModel, viewModel, true)
     });
-  };
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -124,11 +125,7 @@ describe('ContactDetailComponent', () => {
     fixture.debugElement.nativeElement.querySelector('#accept-btn').click();
 
     // eslint-disable-next-line max-len
-    expect(updateContactSpy).toHaveBeenCalledWith(
-      mock.invitationId,
-      ContactStatus.accepted.toUpperCase(),
-      component.stateService.currentUser.userId
-    );
+    expect(updateContactSpy).toHaveBeenCalledWith(mock.invitationId, ContactStatus.accepted.toUpperCase(), component.stateService.currentUser.userId);
   });
 
   // eslint-disable-next-line max-len
@@ -144,11 +141,7 @@ describe('ContactDetailComponent', () => {
     fixture.debugElement.nativeElement.querySelector('#decline-btn').click();
 
     // eslint-disable-next-line max-len
-    expect(updateContactSpy).toHaveBeenCalledWith(
-      mock.invitationId,
-      ContactStatus.denied.toUpperCase(),
-      component.stateService.currentUser.userId
-    );
+    expect(updateContactSpy).toHaveBeenCalledWith(mock.invitationId, ContactStatus.denied.toUpperCase(), component.stateService.currentUser.userId);
   });
 
   // eslint-disable-next-line max-len
@@ -164,11 +157,7 @@ describe('ContactDetailComponent', () => {
     fixture.debugElement.nativeElement.querySelector('#disconnect-btn').click();
 
     // eslint-disable-next-line max-len
-    expect(updateContactSpy).toHaveBeenCalledWith(
-      mock.invitationId,
-      ContactStatus.removed.toUpperCase(),
-      component.stateService.currentUser.userId
-    );
+    expect(updateContactSpy).toHaveBeenCalledWith(mock.invitationId, ContactStatus.removed.toUpperCase(), component.stateService.currentUser.userId);
   });
 
   // eslint-disable-next-line max-len
@@ -184,11 +173,7 @@ describe('ContactDetailComponent', () => {
     fixture.debugElement.nativeElement.querySelector('#revoke-btn').click();
 
     // eslint-disable-next-line max-len
-    expect(updateContactSpy).toHaveBeenCalledWith(
-      mock.invitationId,
-      ContactStatus.revoked.toUpperCase(),
-      component.stateService.currentUser.userId
-    );
+    expect(updateContactSpy).toHaveBeenCalledWith(mock.invitationId, ContactStatus.revoked.toUpperCase(), component.stateService.currentUser.userId);
   });
 
   it('should call update invitation with block and the correct invitation id when the block button is pushed', () => {
@@ -203,11 +188,7 @@ describe('ContactDetailComponent', () => {
     fixture.debugElement.nativeElement.querySelector('#block-btn').click();
 
     // eslint-disable-next-line max-len
-    expect(updateContactSpy).toHaveBeenCalledWith(
-      mock.invitationId,
-      ContactStatus.blocked.toUpperCase(),
-      component.stateService.currentUser.userId
-    );
+    expect(updateContactSpy).toHaveBeenCalledWith(mock.invitationId, ContactStatus.blocked.toUpperCase(), component.stateService.currentUser.userId);
   });
 
   it('should emit a true statusChange event if the status change was successful', () => {

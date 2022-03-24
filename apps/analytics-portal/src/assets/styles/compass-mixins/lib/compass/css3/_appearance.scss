@@ -1,4 +1,4 @@
-@import 'shared';
+@import "shared";
 
 // Change the appearance for Mozilla, Webkit and possibly the future.
 // The appearance property is currently not present in any newer CSS specification.
@@ -10,5 +10,7 @@
 
 @mixin appearance($ap) {
   $ap: unquote($ap);
-  @include experimental(appearance, $ap, -moz, -webkit, not(-o), not(-ms), not(-khtml), official);
+  @include experimental(appearance, $ap,
+    -moz, -webkit, not(-o), not(-ms), not(-khtml), official
+  );
 }

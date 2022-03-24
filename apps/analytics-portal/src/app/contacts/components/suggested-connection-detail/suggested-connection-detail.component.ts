@@ -7,20 +7,21 @@ import { StateService } from '../../../../../src/app/services/state.service';
 @Component({
   selector: 'app-suggested-connection-detail',
   templateUrl: './suggested-connection-detail.component.html',
-  styleUrls: ['./suggested-connection-detail.component.scss'],
+  styleUrls: ['./suggested-connection-detail.component.scss']
 })
 export class SuggestedConnectionDetailComponent implements OnInit, OnDestroy {
-  @Input() viewModel: ContactViewModel;
+  @Input() viewModel: ContactViewModel ;
   @Output() statusChangeEvent = new EventEmitter<boolean>();
 
   public invitationForm: FormGroup;
   private subscriptions = [];
 
-  constructor(public contactService: ContactService, public stateService: StateService) {}
+  constructor(public contactService: ContactService, public stateService: StateService) { }
 
   ngOnInit(): void {
     this.initForm();
   }
+
 
   ngOnDestroy(): void {
     this.subscriptions.forEach((subscription) => subscription.unsubscribe());
@@ -28,27 +29,19 @@ export class SuggestedConnectionDetailComponent implements OnInit, OnDestroy {
 
   initForm() {
     this.invitationForm = new FormGroup({
-      message: new FormControl(),
+      message: new FormControl()
     });
   }
 
-  submitInvitation() {
+  submitInvitation(){
     this.stateService.showModalProgress('Updating Status...');
-    this.subscriptions.push(
-      this.contactService
-        .createContact(
-          this.viewModel.senderContactId,
-          this.viewModel.receiverContactId,
-          this.invitationForm.value.message
-        )
-        .subscribe(
-          (res) => {
-            this.statusChangeEvent.emit(true);
-          },
-          (err) => {
-            this.statusChangeEvent.emit(false);
-          }
-        )
-    );
+    this.subscriptions.push(this.contactService.createContact(this.viewModel.senderContactId,
+      this.viewModel.receiverContactId, this.invitationForm.value.message).subscribe(
+      (res) => {
+        this.statusChangeEvent.emit(true);
+      },
+      (err) => {
+        this.statusChangeEvent.emit(false);
+      }));
   }
 }

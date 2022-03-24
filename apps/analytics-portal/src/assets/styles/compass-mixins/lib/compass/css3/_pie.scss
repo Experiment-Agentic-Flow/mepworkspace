@@ -18,7 +18,7 @@ $pie-default-approach: relative !default;
 // This should be root-relative to your web server
 // relative assets don't work. It is recommended that
 // you set this yourself.
-$pie-behavior: stylesheet-url('PIE.htc') !default;
+$pie-behavior: stylesheet-url("PIE.htc") !default;
 
 // When using the z-index approach, the
 // first ancestor of the PIE element at
@@ -42,11 +42,15 @@ $pie-behavior: stylesheet-url('PIE.htc') !default;
 // * `$approach` - one of: relative, z-index, or none
 // * `$z-index` - when using the z-index approach, this
 //                is the z-index that is applied.
-@mixin pie-element($approach: $pie-default-approach, $z-index: 0) {
+@mixin pie-element(
+  $approach: $pie-default-approach,
+  $z-index: 0
+) {
   behavior: $pie-behavior;
   @if $approach == relative {
     position: relative;
-  } @else if $approach == z-index {
+  }
+  @else if $approach == z-index {
     z-index: $z-index;
   }
 }
@@ -56,7 +60,8 @@ $pie-behavior: stylesheet-url('PIE.htc') !default;
 @mixin pie($base-class: $pie-base-class) {
   @if $base-class {
     @extend .#{$base-class};
-  } @else {
+  }
+  @else {
     @include pie-element;
   }
 }

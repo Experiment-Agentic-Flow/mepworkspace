@@ -10,8 +10,9 @@ describe('BpmComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [BpmComponent],
-    }).compileComponents();
+      declarations: [ BpmComponent ]
+    })
+    .compileComponents();
     fixture = TestBed.createComponent(BpmComponent);
   }));
 

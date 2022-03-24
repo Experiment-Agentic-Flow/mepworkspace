@@ -22,14 +22,14 @@ describe('SubscriptionsService', () => {
 
   const mockHttpClient = {
     put: () => new BehaviorSubject(''),
-    get: () => new BehaviorSubject([testSubscriptionModel]),
+    get: () => new BehaviorSubject([testSubscriptionModel])
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule]
     });
-    TestBed.overrideProvider(HttpClient, { useValue: mockHttpClient });
+    TestBed.overrideProvider(HttpClient, {useValue: mockHttpClient});
     service = TestBed.inject(SubscriptionsService);
   });
 
@@ -38,7 +38,8 @@ describe('SubscriptionsService', () => {
   });
 
   it('should return subscriptions in a promise when getSubscriptions is called', () => {
-    service.getSubscriptions('userid').then((res) => expect(res).toEqual([testSubscriptionModel]));
+    service.getSubscriptions('userid')
+      .then((res) => expect(res).toEqual([testSubscriptionModel]));
   });
 
   it('should send a put request with the right data when setSubscriptions is called', () => {

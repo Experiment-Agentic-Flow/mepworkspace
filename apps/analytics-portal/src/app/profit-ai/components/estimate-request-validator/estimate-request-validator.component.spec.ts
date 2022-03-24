@@ -5,8 +5,8 @@ import { EstimateRequest } from '../../models/estimate-request';
 
 @Injectable()
 class MockNgbActiveModal {
-  close = (): void => {};
-  dismiss = (): void => {};
+  close = (): void => { };
+  dismiss = (): void => { };
 }
 
 describe('EstimateRequestValidatorComponent', () => {
@@ -30,7 +30,8 @@ describe('EstimateRequestValidatorComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [EstimateRequestValidatorComponent],
-    }).compileComponents();
+    })
+      .compileComponents();
   }));
 
   beforeEach(() => {

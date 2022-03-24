@@ -6,7 +6,11 @@
     <div class="panel-body">
       <div class="scroll-container p-2" *ngIf="hasItems">
         <ul class="list-group">
-          <li class="list-group-item" *ngFor="let item of items | async" (click)="openNotification(item)">
+          <li
+            class="list-group-item"
+            *ngFor="let item of items | async"
+            (click)="openNotification(item)"
+          >
             <i class="modus-icon material-icons">notifications</i>
             <div [class.unread]="!item.isRead">
               <div class="body-text">{{ item.shortSubject }}</div>
@@ -15,7 +19,9 @@
           </li>
         </ul>
       </div>
-      <div class="empty-container" *ngIf="!hasItems">You are all caught up!</div>
+      <div class="empty-container" *ngIf="!hasItems">
+        You are all caught up!
+      </div>
     </div>
   </div>
   <div role="content-container" [class.invisible]="!showSelectedItem">

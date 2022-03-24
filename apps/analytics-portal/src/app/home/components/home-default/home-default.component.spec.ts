@@ -24,10 +24,11 @@ describe('HomeDefaultComponent', () => {
       providers: [
         BsModalService,
         { provide: CustomerService, useClass: MockCustomerService },
-        { provide: StateService, useClass: MockStateService },
+        { provide: StateService, useClass: MockStateService }
       ],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
-    }).compileComponents();
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+    })
+      .compileComponents();
   });
 
   beforeEach(() => {

@@ -1,16 +1,14 @@
 // Turn off the bullet for an element of a list
 @mixin no-bullet {
-  list-style-image: none;
-  list-style-type: none;
-  margin-left: 0;
+  list-style-image : none;
+  list-style-type  : none;
+  margin-left      : 0;
 }
 
 // turns off the bullets for an entire list
 @mixin no-bullets {
   list-style: none;
-  li {
-    @include no-bullet;
-  }
+  li { @include no-bullet; }
 }
 
 // Make a list(ul/ol) have an image bullet.
@@ -26,13 +24,7 @@
 //     ul.pretty
 //       +pretty-bullets("my-icon.png")
 //
-@mixin pretty-bullets(
-  $bullet-icon,
-  $width: image-width($bullet-icon),
-  $height: image-height($bullet-icon),
-  $line-height: 18px,
-  $padding: 14px
-) {
+@mixin pretty-bullets($bullet-icon, $width: image-width($bullet-icon), $height: image-height($bullet-icon), $line-height: 18px, $padding: 14px) {
   margin-left: 0;
   li {
     padding-left: $padding;

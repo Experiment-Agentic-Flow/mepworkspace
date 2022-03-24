@@ -5,24 +5,24 @@
       "style": "scss"
     }
   },
-  "root": "apps/analytics-portal",
-  "sourceRoot": "apps/analytics-portal/src",
+  "root": "",
+  "sourceRoot": "src",
   "prefix": "app",
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
       "options": {
-        "outputPath": "dist/apps/analytics-portal",
+        "outputPath": "dist",
         "index": {
-          "input": "apps/analytics-portal/src/index.html",
+          "input": "src/index.html",
           "output": "index.html"
         },
-        "main": "apps/analytics-portal/src/main.ts",
-        "polyfills": "apps/analytics-portal/src/polyfills.ts",
-        "tsConfig": "apps/analytics-portal/tsconfig.app.json",
+        "main": "src/main.ts",
+        "polyfills": "src/polyfills.ts",
+        "tsConfig": "tsconfig.app.json",
         "assets": [
-          "apps/analytics-portal/src/favicon.ico",
-          "apps/analytics-portal/src/assets",
+          "src/favicon.ico",
+          "src/assets",
           {
             "glob": "version.json",
             "input": "./",
@@ -32,7 +32,7 @@
         "styles": [
           "./node_modules/bootstrap/dist/css/bootstrap.min.css",
           "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
-          "apps/analytics-portal/src/styles.scss"
+          "src/styles.scss"
         ],
         "vendorChunk": true,
         "extractLicenses": false,
@@ -52,8 +52,8 @@
           "outputHashing": "all",
           "fileReplacements": [
             {
-              "replace": "apps/analytics-portal/src/environments/environment.ts",
-              "with": "apps/analytics-portal/src/environments/environment.dev.ts"
+              "replace": "src/environments/environment.ts",
+              "with": "src/environments/environment.dev.ts"
             }
           ]
         },
@@ -66,20 +66,20 @@
           ],
           "fileReplacements": [
             {
-              "replace": "apps/analytics-portal/src/environments/environment.ts",
-              "with": "apps/analytics-portal/src/environments/environment.stg.ts"
+              "replace": "src/environments/environment.ts",
+              "with": "src/environments/environment.stg.ts"
             }
           ],
           "index": {
-            "input": "apps/analytics-portal/src/index.stg.html",
+            "input": "src/index.stg.html",
             "output": "index.html"
           }
         },
         "production": {
           "fileReplacements": [
             {
-              "replace": "apps/analytics-portal/src/environments/environment.ts",
-              "with": "apps/analytics-portal/src/environments/environment.prod.ts"
+              "replace": "src/environments/environment.ts",
+              "with": "src/environments/environment.prod.ts"
             }
           ],
           "optimization": true,
@@ -101,7 +101,7 @@
             }
           ],
           "index": {
-            "input": "apps/analytics-portal/src/index.prod.html",
+            "input": "src/index.prod.html",
             "output": "index.html"
           }
         }
@@ -134,40 +134,48 @@
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "apps/analytics-portal/src/test.ts",
-        "polyfills": "apps/analytics-portal/src/polyfills.ts",
-        "tsConfig": "apps/analytics-portal/tsconfig.spec.json",
-        "karmaConfig": "apps/analytics-portal/karma.conf.js",
+        "main": "src/test.ts",
+        "polyfills": "src/polyfills.ts",
+        "tsConfig": "tsconfig.spec.json",
+        "karmaConfig": "karma.conf.js",
         "codeCoverage": true,
         "codeCoverageExclude": [
           "src/app/services/error.service.ts",
           "src/app/messages/messages.component.ts",
           "src/app/services/message.service.ts",
           "src/testing/mock-factory.ts",
+          "src/testing/mocks/mock-contacts-service.ts",
           "src/testing/mocks/mock-customer.service.ts",
           "src/testing/mocks/mock-embed.ts",
           "src/testing/mocks/mock-embed-configuration.ts",
           "src/testing/mocks/mock-error.service.ts",
           "src/testing/mocks/mock-estimate-request.service.ts",
+          "src/testing/mocks/mock-hot-toast-service.ts",
+          "src/testing/mocks/mock-identity-service.ts",
           "src/testing/mocks/mock-log.service.ts",
           "src/testing/mocks/mock-message.service.ts",
           "src/testing/mocks/mock-modal.service.ts",
           "src/testing/mocks/mock-notification.service.ts",
-          "src/testing/mocks/mock-poweri-service.ts",
+          "src/testing/mocks/mock-powerbi-service.ts",
           "src/testing/mocks/mock-profit-estimation.service.ts",
+          "src/testing/mocks/mock-public.service.ts",
+          "src/testing/mocks/mock-release-notes.service.ts",
           "src/testing/mocks/mock-reports.service.ts",
           "src/testing/mocks/mock-state.service.ts",
           "src/testing/mocks/mock-storage.service.ts",
           "src/testing/mocks/mock-string.service.ts",
           "src/testing/mocks/mock-subscription.service.ts",
           "src/testing/mocks/mock-user.service.ts",
-          "src/testing/mocks/mock-release-notes.service.ts"
+          "src/testing/mocks/mock-version.service.ts"
         ],
-        "assets": ["apps/analytics-portal/src/favicon.ico", "apps/analytics-portal/src/assets"],
+        "assets": [
+          "src/favicon.ico",
+          "src/assets"
+        ],
         "styles": [
           "./node_modules/bootstrap/dist/css/bootstrap.min.css",
           "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
-          "apps/analytics-portal/src/styles.scss"
+          "src/styles.scss"
         ],
         "fileReplacements": []
       }
@@ -175,8 +183,22 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"],
-        "tsConfig": ["apps/analytics-portal/tsconfig.app.json", "apps/analytics-portal/tsconfig.spec.json"]
+        "lintFilePatterns": [
+          "src/**/*.ts",
+          "src/**/*.html"
+        ]
+      }
+    },
+    "e2e": {
+      "executor": "@angular-devkit/build-angular:protractor",
+      "options": {
+        "protractorConfig": "e2e/protractor.conf.js",
+        "devServerTarget": "analytics-portal:serve"
+      },
+      "configurations": {
+        "production": {
+          "devServerTarget": "analytics-portal:serve:production"
+        }
       }
     }
   }

@@ -1,4 +1,4 @@
-@import '../../support';
+@import "../../support";
 
 // The `zoom` approach generates less CSS but does not validate.
 // Set this to `block` to use the display-property to hack the
@@ -32,9 +32,7 @@ $default-has-layout-approach: zoom !default;
     // This makes ie6 get layout
     display: inline-block;
     // and this puts it back to block
-    & {
-      display: block;
-    }
+    & { display: block; }
   }
 }
 
