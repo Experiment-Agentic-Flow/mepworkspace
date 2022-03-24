@@ -34,7 +34,7 @@ export class AssembliesService {
   mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder: AssemblyFolderResponse, parentId?: string): AssemblyFolder {
     return {
       Id: assemblyFolder.id,
-      ParentId: parentId,
+      ParentId: parentId ? parentId : null,
       Path: assemblyFolder.path,
       FolderName: assemblyFolder.path.split('/').pop(),
       HasItems: true

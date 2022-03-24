@@ -2,13 +2,14 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
 
+export const ROOT_FOLDER = "root";
 @Component({
   selector: 'mep-folder-tree',
   templateUrl: './folder-tree.component.html',
   styleUrls: ['./folder-tree.component.scss'],
 })
 export class FolderTreeComponent implements OnInit {
-
+  rootFolderPath = ROOT_FOLDER;
   @Output() selectedFolder = new EventEmitter<AssemblyFolder>();
   assembliesFoldersDataSource: any = {};
 
@@ -17,7 +18,12 @@ export class FolderTreeComponent implements OnInit {
       key: "Id",
       load(loadOptions) {
         if (loadOptions.parentIds) {
-          return service.getAssembliesForFolder(loadOptions.parentIds[loadOptions.parentIds.length-1]).toPromise();
+          let parent = loadOptions.parentIds[loadOptions.parentIds.length - 1];
+
+          if (parent == ROOT_FOLDER) {
+            return service.getAssembliesForFolderByParentPath().toPromise();
+          }
+          return service.getAssembliesForFolderByParentId(parent).toPromise();
         }
       },
       onLoadError: (error) => {
@@ -26,11 +32,11 @@ export class FolderTreeComponent implements OnInit {
     };
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   onSelectionChanged(e) {
     const item = e.selectedRowsData || [];
     this.selectedFolder.next(item);
 
-   }
+  }
 }
