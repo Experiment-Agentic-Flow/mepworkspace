@@ -1,5 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -184,13 +184,13 @@ describe('CanvasManager', () => {
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
-    CallbackHandler.invoke = jasmine.createSpy('CallbackHandler.invoke');
+    CallbackHandler.invoke = () => {};
+    spyOn(CallbackHandler, 'invoke');
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
     spyOn(CircleTool, 'bindToolCircle');
-
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
@@ -266,6 +266,8 @@ describe('CanvasManager', () => {
 
   let initOptions;
   beforeEach(() => {
+    Config.DRAWINGSCALE = Config.getDefaultScale();
+
     initOptions = {
       keybindings: Config.keybindings,
       snapAngles: Config.snapAngles,
@@ -1542,10 +1544,10 @@ describe('CanvasManager', () => {
       });
     });
     it('should call setIsoMode in setDrawingScale', () => {
-      Config.DRAWINGSCALE.scaleType = 4;
-      const value = { scaleType: 4 }
+      const newScale = Config.getDefaultScale();
+      newScale.scaleType = ScaleType.NoScale;
       spyOn(canvasManager, 'setIsoMode');
-      canvasManager.setDrawingScale(value);
+      canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
     });
   });
