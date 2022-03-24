@@ -517,30 +517,6 @@ describe('EstimateGridComponent', () => {
       expect(component.hideCreateEstimateButton$.value).toEqual(true);
     });
 
-    it('In case of empty jobs list, should show create Jobs button based on feature flag',()=>{
-      
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
-      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-      
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureCreateJobs$ = of(true);
-      stateService.applicationId$ = of(ApplicationType.LiveCount);
-      const testFixture = TestBed.createComponent(EstimateGridComponent);
-
-      const component = testFixture.componentInstance;
-      component.applicationId = ApplicationType.LiveCount;
-      component.isCreateJobsFeatureEnabled = true;
-      testFixture.detectChanges();
-
-      expect(document.getElementById("estimatesActionToolBar")).toBeDefined();
-
-      component.isCreateJobsFeatureEnabled = false;
-      testFixture.detectChanges();
-      expect(document.getElementById("estimatesActionToolBar")).toBeNull();
-
-    });
-
     it('should filter out allEstimates if projectId is set and selectedProjectId does not match', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimates[0].projectId = 'test0';
@@ -642,6 +618,21 @@ describe('EstimateGridComponent', () => {
       component.setToolbarItems();
 
       expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.createEstimate');
+    });
+
+    it('should set hideItem$ to the correct behaviour subject', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.isCreateJobsFeatureEnabled = false;
+      component.hideCreateEstimateButton$.next(true);
+      fixture.detectChanges();
+      component.applicationId = ApplicationType.LiveCount;
+      fixture.detectChanges();
+      component.setToolbarItems();
+
+      component.toolbarItems[0].hideItem$.subscribe(value => {
+        expect(value).toBe(true);
+      });
     });
 
     it('should set hasEstimates to true if allEstimates has a length greater than 0', () => {
