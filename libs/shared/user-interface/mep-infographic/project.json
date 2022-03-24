@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/user-interface/mep-infographic/tsconfig.lib.json",
-          "libs/shared/user-interface/mep-infographic/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-infographic/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-infographic/**/*.ts",
+          "libs/shared/user-interface/mep-infographic/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/shared/user-interface/mep-infographic/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-infographic/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-interface-mep-infographic"]
+      "outputs": [
+        "testreports/shared-user-interface-mep-infographic"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:ui"]
+  "tags": [
+    "scope:shared",
+    "type:ui"
+  ]
 }
