@@ -23,7 +23,7 @@ describe('AuthenticatedHeaderComponent', () => {
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: UserService, useClass: MockUserService },
         { provide: StateService, useClass: MockStateService },
-      ],
+      ]
     });
   });
 

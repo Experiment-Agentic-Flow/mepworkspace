@@ -9,7 +9,9 @@
     [isSidebarOpen]="isSidebarOpen"
     (sidebarOpenEvent)="setIsSidebarOpen($event)"
   ></app-authenticated-header>
-  <app-unauthenticated-header *ngIf="showUnauthenticatedHeader"></app-unauthenticated-header>
+  <app-unauthenticated-header
+    *ngIf="showUnauthenticatedHeader"
+  ></app-unauthenticated-header>
   <div
     class="modus-body sidebar-closed"
     data-modus-item="body"
@@ -28,6 +30,10 @@
     </nav>
     <router-outlet></router-outlet>
   </div>
-  <app-authenticated-footer *ngIf="showAuthenticatedFooter"></app-authenticated-footer>
-  <app-unauthenticated-footer *ngIf="showUnauthenticatedFooter"></app-unauthenticated-footer>
+  <app-authenticated-footer
+    *ngIf="showAuthenticatedFooter"
+  ></app-authenticated-footer>
+  <app-unauthenticated-footer
+    *ngIf="showUnauthenticatedFooter"
+  ></app-unauthenticated-footer>
 </div>

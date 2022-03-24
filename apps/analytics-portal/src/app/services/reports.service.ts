@@ -1,20 +1,20 @@
 /*
- * Copyright © 2021, Trimble Inc.
- * All rights reserved.
- *
- * The entire contents of this file is protected by U.S. and
- * International Copyright Laws. Unauthorized reproduction,
- * reverse-engineering, and distribution of all or any portion of
- * the code contained in this file is strictly prohibited and may
- * result in severe civil and criminal penalties and will be
- * prosecuted to the maximum extent possible under the law.
- *
- * CONFIDENTIALITY
- *
- * This source code and all resulting intermediate files, as well as the
- * application design, are confidential and proprietary trade secrets of
- * Trimble Inc.
- */
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -31,7 +31,7 @@ import { ErrorService } from './error.service';
 import * as models from 'powerbi-models';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class ReportsService {
   private powerBiService: NgxPowerBiService;
@@ -41,42 +41,52 @@ export class ReportsService {
   }
 
   public getEmbedReport(customerId: string, reportId: string): Observable<EmbedReportViewModel> {
-    const apiUrl = this.getUrlForEmbedReport(customerId, reportId);
-    return this.http.get<EmbedReportViewModel>(apiUrl).pipe(catchError(ErrorService.handleHttpErrorResponse));
+    const apiUrl = this.getUrlForEmbedReport(
+      customerId,
+      reportId
+    );
+    return this.http
+      .get<EmbedReportViewModel>(apiUrl)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
-  public getChildEmbedReport(
-    customerId: string,
-    childCustomerId: string,
-    reportId: string
-  ): Observable<EmbedReportViewModel> {
-    const apiUrl = this.getUrlForChildEmbedReport(customerId, childCustomerId, reportId);
-    return this.http.get<EmbedReportViewModel>(apiUrl).pipe(catchError(ErrorService.handleHttpErrorResponse));
+  public getChildEmbedReport(customerId: string, childCustomerId: string, reportId: string): Observable<EmbedReportViewModel> {
+    const apiUrl = this.getUrlForChildEmbedReport(
+      customerId,
+      childCustomerId,
+      reportId
+    );
+    return this.http
+      .get<EmbedReportViewModel>(apiUrl)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
-  public getInternalEmbedReport(
-    customerId: string,
-    reportId: string,
-    currentRole: string
-  ): Observable<EmbedReportViewModel> {
+  public getInternalEmbedReport(customerId: string, reportId: string, currentRole: string): Observable<EmbedReportViewModel> {
     const apiUrl = this.getUrlForInternalEmbedReport(customerId, reportId, currentRole);
-    return this.http.get<EmbedReportViewModel>(apiUrl).pipe(catchError(ErrorService.handleHttpErrorResponse));
+    return this.http
+      .get<EmbedReportViewModel>(apiUrl)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
   public getAllReports(currentRole: string, isPremium: boolean) {
-    const reportsUrl =
-      environment.reportServiceUrl + 'Reports/Roles/' + currentRole + '/AllReports?Premium=' + isPremium;
-    return this.http.get<ReportViewModel[]>(reportsUrl).pipe(catchError(ErrorService.handleHttpErrorResponse));
+    const reportsUrl = environment.reportServiceUrl + 'Reports/Roles/' + currentRole + '/AllReports?Premium=' + isPremium;
+    return this.http
+      .get<ReportViewModel[]>(reportsUrl)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
   public getProfitAiReport(estimateId: string): Observable<EmbedReportViewModel> {
     const reportsUrl = this.getUrlForProfitAIReport(estimateId);
-    return this.http.get<EmbedReportViewModel>(reportsUrl).pipe(catchError(ErrorService.handleHttpErrorResponse));
+    return this.http
+      .get<EmbedReportViewModel>(reportsUrl)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
   public getProfitAiHistoryReport(customerId: string): Observable<EmbedReportViewModel> {
     const reportsUrl = this.getUrlForProfitAiHistoryReport(customerId);
-    return this.http.get<EmbedReportViewModel>(reportsUrl).pipe(catchError(ErrorService.handleHttpErrorResponse));
+    return this.http
+      .get<EmbedReportViewModel>(reportsUrl)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
   public getUrlForEmbedReport(customerId: string, reportId: string): string {
@@ -108,25 +118,20 @@ export class ReportsService {
   }
 
   public printProfitAiReport(element: HTMLElement) {
-    const powerbi = new pbi.service.Service(
-      pbi.factories.hpmFactory,
-      pbi.factories.wpmpFactory,
-      pbi.factories.routerFactory
-    );
+    const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
     const report = powerbi.get(element) as pbi.Report;
     report.print();
   }
 
   public putBookmark(appId: string, userId: string, bookmarkId: string) {
     const url = `${environment.reportServiceUrl}Bookmark/${appId}/${userId}`;
-    return this.http.put(url, { bookmarkId }).pipe(catchError(ErrorService.handleHttpErrorResponse));
+    return this.http.put(url, { bookmarkId })
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
-  public getIEmbedConfigurationBase(
-    embedReport: EmbedReportViewModel,
+  public getIEmbedConfigurationBase(embedReport: EmbedReportViewModel,
     layoutType: models.LayoutType = models.LayoutType.Master,
-    bookmarkName: string = null
-  ): models.IEmbedConfigurationBase {
+    bookmarkName: string = null): models.IEmbedConfigurationBase {
     let result = {
       type: 'report',
       id: embedReport.id,
@@ -143,15 +148,15 @@ export class ReportsService {
         layoutType,
         navContentPaneEnabled: false,
         filterPaneEnabled: false,
-      },
+      }
     } as models.IEmbedConfigurationBase;
 
     if (bookmarkName !== null) {
       result = {
         ...result,
         bookmark: {
-          name: bookmarkName,
-        },
+          name: bookmarkName
+        }
       } as any;
     }
 

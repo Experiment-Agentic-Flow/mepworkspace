@@ -1,20 +1,20 @@
 /*
- * Copyright © 2021, Trimble Inc.
- * All rights reserved.
- *
- * The entire contents of this file is protected by U.S. and
- * International Copyright Laws. Unauthorized reproduction,
- * reverse-engineering, and distribution of all or any portion of
- * the code contained in this file is strictly prohibited and may
- * result in severe civil and criminal penalties and will be
- * prosecuted to the maximum extent possible under the law.
- *
- * CONFIDENTIALITY
- *
- * This source code and all resulting intermediate files, as well as the
- * application design, are confidential and proprietary trade secrets of
- * Trimble Inc.
- */
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
 
 // The file contents for the current environment will overwrite these during build.
 // The build system defaults to the dev environment which uses `environment.ts`, but if you do
@@ -94,6 +94,6 @@ export const environment = {
       quoteWins: 'efeb88bd-222a-41ba-82b1-aec7bfe85577',
       score: '0fa4accc-ad35-48dc-9d27-5712a1a2ff60',
       search: '003e47c4-8ba3-423a-9a7e-6de28d25f799',
-    },
-  },
+    }
+  }
 };

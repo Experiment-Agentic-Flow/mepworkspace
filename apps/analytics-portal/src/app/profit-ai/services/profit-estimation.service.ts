@@ -7,10 +7,11 @@ import { EstimateRequest } from '../../../../src/app/profit-ai/models/estimate-r
 import { ProfitProfileRequest } from '../models/profit-profile-request';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class ProfitEstimationService {
-  constructor(public http: HttpClient) {}
+
+  constructor(public http: HttpClient) { }
 
   public postEstimate(estimateRequest: EstimateRequest): Observable<PostEstimateResponse> {
     const url = environment.profitEstimationServiceUrl + 'Estimates';

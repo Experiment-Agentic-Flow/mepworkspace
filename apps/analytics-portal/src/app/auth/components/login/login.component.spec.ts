@@ -26,14 +26,11 @@ describe('LoginComponent', () => {
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: ErrorService, useClass: MockErrorService },
       ],
-      imports: [
-        ModalModule.forRoot(),
-        OAuthModule.forRoot(),
-        HttpClientTestingModule,
-        RouterModule.forRoot([]),
-        RouterTestingModule.withRoutes([]),
-      ],
-    }).compileComponents();
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule,
+      RouterModule.forRoot([]), RouterTestingModule.withRoutes([])
+      ]
+    })
+      .compileComponents();
   });
 
   beforeEach(() => {

@@ -5,12 +5,13 @@ import { SubscriptionModel } from '../models/subscription-model';
 import { UpdateSubscriptionsModel } from '../models/update-subscriptions-model';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class SubscriptionsService {
+
   private pageView = true;
 
-  constructor(public http: HttpClient) {}
+  constructor(public http: HttpClient) { }
 
   public getSubscriptions(userId: string): Promise<any> {
     const appId = environment.appId;
@@ -42,4 +43,5 @@ export class SubscriptionsService {
   set showCloseIcons(newVal: boolean) {
     this.pageView = newVal;
   }
+
 }

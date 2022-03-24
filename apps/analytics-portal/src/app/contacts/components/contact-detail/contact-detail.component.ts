@@ -7,9 +7,9 @@ import { StateService } from '../../../../../src/app/services/state.service';
 @Component({
   selector: 'app-contact-detail',
   templateUrl: './contact-detail.component.html',
-  styleUrls: ['./contact-detail.component.scss'],
+  styleUrls: ['./contact-detail.component.scss']
 })
-export class ContactDetailComponent implements OnInit, OnChanges, OnDestroy {
+export class ContactDetailComponent implements OnInit, OnChanges, OnDestroy{
   @Input() viewModel: ContactViewModel;
   @Output() statusChangeEvent = new EventEmitter<boolean>();
   public dateString: Date;
@@ -25,9 +25,12 @@ export class ContactDetailComponent implements OnInit, OnChanges, OnDestroy {
   public subscriptions = [];
   public error = false;
 
-  constructor(public contactService: ContactService, public stateService: StateService) {}
+  constructor(
+    public contactService: ContactService,
+    public stateService: StateService) { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+  }
 
   ngOnDestroy(): void {
     this.subscriptions.forEach((subscription) => subscription.unsubscribe());
@@ -47,18 +50,16 @@ export class ContactDetailComponent implements OnInit, OnChanges, OnDestroy {
     this.showAcceptButton = this.viewModel.contactStatus === ContactStatus.incoming;
 
     this.showRevokeButton = this.viewModel.contactStatus === ContactStatus.outgoing;
-    this.showConnectionRequestSent =
-      this.viewModel.contactStatus === ContactStatus.incoming ||
-      this.viewModel.contactStatus === ContactStatus.outgoing;
+    this.showConnectionRequestSent = (this.viewModel.contactStatus === ContactStatus.incoming) ||
+      (this.viewModel.contactStatus === ContactStatus.outgoing);
 
     this.showInvitationMessage =
       (this.viewModel.contactStatus === ContactStatus.incoming ||
         this.viewModel.contactStatus === ContactStatus.outgoing) &&
-      this.viewModel.message?.length > 0;
+      (this.viewModel.message?.length > 0);
 
-    this.showContactInfoTable =
-      this.viewModel.contactStatus === ContactStatus.accepted ||
-      this.viewModel.contactStatus === ContactStatus.outgoing;
+    this.showContactInfoTable = (this.viewModel.contactStatus === ContactStatus.accepted) ||
+      (this.viewModel.contactStatus === ContactStatus.outgoing);
   }
 
   emailLink() {
@@ -75,14 +76,15 @@ export class ContactDetailComponent implements OnInit, OnChanges, OnDestroy {
   updateStatus(status, updatedBy) {
     this.stateService.showModalProgress('Updating Status...');
     this.error = false;
-    const subscription = this.contactService.updateInvitation(this.viewModel.invitationId, status, updatedBy).subscribe(
-      (res) => {
-        this.statusChangeEvent.emit(true);
-      },
-      (err) => {
-        this.statusChangeEvent.emit(false);
-      }
-    );
+    const subscription = this.contactService.updateInvitation(this.viewModel.invitationId, status, updatedBy)
+      .subscribe(
+        (res) => {
+          this.statusChangeEvent.emit(true);
+        },
+        (err) => {
+          this.statusChangeEvent.emit(false);
+        }
+      );
     this.subscriptions.push(subscription);
     return subscription;
   }
@@ -106,4 +108,5 @@ export class ContactDetailComponent implements OnInit, OnChanges, OnDestroy {
   blockInvite() {
     this.updateStatus(ContactStatus.blocked.toUpperCase(), this.stateService.currentUser.userId);
   }
+
 }

@@ -1,20 +1,20 @@
 /*
- * Copyright © 2021, Trimble Inc.
- * All rights reserved.
- *
- * The entire contents of this file is protected by U.S. and
- * International Copyright Laws. Unauthorized reproduction,
- * reverse-engineering, and distribution of all or any portion of
- * the code contained in this file is strictly prohibited and may
- * result in severe civil and criminal penalties and will be
- * prosecuted to the maximum extent possible under the law.
- *
- * CONFIDENTIALITY
- *
- * This source code and all resulting intermediate files, as well as the
- * application design, are confidential and proprietary trade secrets of
- * Trimble Inc.
- */
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -25,16 +25,17 @@ import { ModalService, ModalSize } from '../../../../../src/app/services/modal.s
 @Component({
   selector: 'app-authenticated-header',
   templateUrl: './authenticated-header.component.html',
-  styleUrls: ['./authenticated-header.component.scss'],
+  styleUrls: ['./authenticated-header.component.scss']
 })
 export class AuthenticatedHeaderComponent implements OnInit {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
   @Input() isSidebarOpen: boolean;
   public bsModalRef: BsModalRef;
 
-  constructor(public identityService: IdentityService, public modalService: ModalService) {}
+  constructor(public identityService: IdentityService, public modalService: ModalService) { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+  }
 
   public logout(): void {
     sessionStorage.removeItem('customer_name');

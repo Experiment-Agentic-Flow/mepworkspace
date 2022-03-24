@@ -16,7 +16,9 @@ describe('VideoIntroComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [VideoIntroComponent, BpmComponent, DistributorComponent, GcComponent],
       imports: [RouterTestingModule],
-      providers: [{ provide: PublicService, useValue: mockPublicService }],
+      providers: [
+        { provide: PublicService, useValue: mockPublicService }
+      ],
     }).compileComponents();
   });
 

@@ -16,13 +16,21 @@
   <div class="modal-progress">
     <div class="progress-container">
       <div>
-        <img src="../../../assets/images/loader2.gif" width="90" height="75" alt="Loading Animation" />
+        <img
+          src="../../../assets/images/loader2.gif"
+          width="90"
+          height="75"
+          alt="Loading Animation"
+        />
       </div>
       <p class="card-caption">{{ busyMessage }}</p>
     </div>
   </div>
 </div>
-<div class="no-subscriptions-message" *ngIf="!busyMessage && subscriptions.length === 0">
+<div
+  class="no-subscriptions-message"
+  *ngIf="!busyMessage && subscriptions.length === 0"
+>
   <p>You are not currently subscribed to any notifications.</p>
 </div>
 <table *ngIf="!busyMessage && subscriptions.length !== 0" class="table">
@@ -45,7 +53,10 @@
             name="{{ subscription.notificationName }}"
             value="{{ subscription.notificationName }}"
           />
-          <label class="custom-control-label" for="{{ subscription.notificationName }}"></label>
+          <label
+            class="custom-control-label"
+            for="{{ subscription.notificationName }}"
+          ></label>
         </div>
       </td>
       <td>{{ subscription.notificationName }}</td>
@@ -55,15 +66,20 @@
 </table>
 <div class="modal-footer">
   <button
-    [ngStyle]="{ visibility: showCloseIcons ? 'visible' : 'hidden' }"
-    id="closeButtonBottom"
+  [ngStyle]="{ visibility: showCloseIcons ? 'visible' : 'hidden' }"
+  id="closeButtonBottom"
     type="button"
     class="btn btn-outline-dark"
     (click)="close()"
   >
     Close
   </button>
-  <button [disabled]="subscriptions.length === 0" type="submit" class="btn btn-primary" (click)="save()">
+  <button
+    [disabled]="subscriptions.length === 0"
+    type="submit"
+    class="btn btn-primary"
+    (click)="save()"
+  >
     Save changes
   </button>
 </div>

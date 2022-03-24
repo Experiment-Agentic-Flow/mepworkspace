@@ -8,8 +8,9 @@ describe('SpinnerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SpinnerComponent],
-    }).compileComponents();
+      declarations: [ SpinnerComponent ]
+    })
+    .compileComponents();
   });
 
   beforeEach(() => {

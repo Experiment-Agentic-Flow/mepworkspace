@@ -8,8 +8,9 @@ describe('UnauthenticatedFooterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [UnauthenticatedFooterComponent],
-    }).compileComponents();
+      declarations: [ UnauthenticatedFooterComponent ]
+    })
+    .compileComponents();
   });
 
   beforeEach(() => {

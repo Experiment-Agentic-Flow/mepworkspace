@@ -16,29 +16,29 @@ import { UserService } from './user.service';
 const mockHttpClient = {
   post: () => of({}),
   get: () => of({}),
-  put: () => of({}),
+  put: () => of({})
 };
 
 const mockStateService = {
-  setAccessToken: () => {},
-  setTokenTimeout: () => {},
-  setIdToken: () => {},
-  setIsAuthenticated: () => {},
-  setHasValidToken: () => {},
-  setCurrentUser: () => {},
-  refreshNotifications: () => {},
-  setProfitAiEligibility: () => {},
+  setAccessToken: () => { },
+  setTokenTimeout: () => { },
+  setIdToken: () => { },
+  setIsAuthenticated: () => { },
+  setHasValidToken: () => { },
+  setCurrentUser: () => { },
+  refreshNotifications: () => { },
+  setProfitAiEligibility: () => { },
   accessToken: 'testAccessToken',
-  currentUser: new UserViewModel(),
+  currentUser: new UserViewModel()
 };
 
 const mockRouter = {
-  navigateByUrl: () => {},
+  navigateByUrl: () => { }
 };
 
 const mockStorageService = {
-  setRedirectUrl: () => {},
-  getRedirectUrl: () => 'http://localhost:4200/home',
+  setRedirectUrl: () => { },
+  getRedirectUrl: () => 'http://localhost:4200/home'
 };
 
 describe('IdentityService', () => {
@@ -47,7 +47,9 @@ describe('IdentityService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [IdentityService, { provide: UserService, useClass: MockUserService }],
+      providers: [IdentityService,
+        { provide: UserService, useClass: MockUserService }
+      ]
     });
     TestBed.overrideProvider(StateService, { useValue: mockStateService });
     TestBed.overrideProvider(StorageService, { useValue: mockStorageService });
@@ -55,7 +57,7 @@ describe('IdentityService', () => {
     TestBed.overrideProvider(Router, { useValue: mockRouter });
 
     service = TestBed.inject(IdentityService);
-    service.navigate = () => {};
+    service.navigate = () => { };
   });
 
   it('should be created', () => {
@@ -87,10 +89,7 @@ describe('IdentityService', () => {
     service.exchangeAuthCode('testAuthCode');
 
     // eslint-disable-next-line max-len
-    expect(postSpy).toHaveBeenCalledWith(
-      `${environment.authenticationUrl}/authentications/v3/Authentication/testAuthCode/${environment.productId}`,
-      {}
-    );
+    expect(postSpy).toHaveBeenCalledWith(`${environment.authenticationUrl}/authentications/v3/Authentication/testAuthCode/${environment.productId}`, {});
   });
 
   it('should set expected stateService values when calling initializeUser', () => {
@@ -124,10 +123,7 @@ describe('IdentityService', () => {
     service.refreshAcessToken();
 
     // eslint-disable-next-line max-len
-    expect(postSpy).toHaveBeenCalledWith(
-      `${environment.authenticationUrl}/authentications/v3/Authentication/refresh/testAccessToken`,
-      {}
-    );
+    expect(postSpy).toHaveBeenCalledWith(`${environment.authenticationUrl}/authentications/v3/Authentication/refresh/testAccessToken`, {});
     expect(setAccessTokenSpy).toHaveBeenCalledWith('testAccessToken');
     expect(setIsAuthenticatedSpy).toHaveBeenCalledWith(true);
     expect(setHasValidTokenSpy).toHaveBeenCalledWith(true);
@@ -201,7 +197,7 @@ describe('IdentityService', () => {
 
   it('should the callback function when calling refreshAcessToken with a callback function', async () => {
     const test = {
-      callback: () => {},
+      callback: () => { }
     };
 
     const spy = spyOn(test, 'callback');

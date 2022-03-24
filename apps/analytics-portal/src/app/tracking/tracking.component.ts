@@ -23,10 +23,13 @@ import { StateService } from '../services/state.service';
 @Component({
   selector: 'app-tracking',
   templateUrl: './tracking.component.html',
-  styleUrls: ['./tracking.component.css'],
+  styleUrls: ['./tracking.component.css']
 })
 export class TrackingComponent implements OnInit {
-  constructor(private stateService: StateService, @Inject(DOCUMENT) private document: Document) {}
+
+  constructor(
+    private stateService: StateService,
+    @Inject(DOCUMENT) private document: Document) { }
 
   ngOnInit(): void {
     const gainSightScript = this.document.querySelector('#gainsight-script');
@@ -56,6 +59,7 @@ export class TrackingComponent implements OnInit {
         'name': '${this.stateService.currentUser.customerCName}',
         'Customer_Role': '${this.stateService.currentUser.customerRole}'
       });`;
+
 
       const scriptTag = document.createElement('script');
       scriptTag.type = 'text/javascript';

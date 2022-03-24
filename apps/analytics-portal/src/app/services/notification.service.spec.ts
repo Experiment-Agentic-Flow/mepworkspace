@@ -1,20 +1,20 @@
 /*
- * Copyright © 2021, Trimble Inc.
- * All rights reserved.
- *
- * The entire contents of this file is protected by U.S. and
- * International Copyright Laws. Unauthorized reproduction,
- * reverse-engineering, and distribution of all or any portion of
- * the code contained in this file is strictly prohibited and may
- * result in severe civil and criminal penalties and will be
- * prosecuted to the maximum extent possible under the law.
- *
- * CONFIDENTIALITY
- *
- * This source code and all resulting intermediate files, as well as the
- * application design, are confidential and proprietary trade secrets of
- * Trimble Inc.
- */
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -28,17 +28,16 @@ import { of } from 'rxjs';
 
 @Injectable()
 class MockHttpClient {
-  post() {}
-  get() {}
-  put() {}
+  post() { }
+  get() { }
+  put() { }
 }
 
 const getMockNotificationViewModel = (): NotificationViewModel => {
   const viewModel = new NotificationViewModel();
   viewModel.sentDate = moment.utc(new Date()).format();
   viewModel.displayStatus = NotificationDisplayStatus.read;
-  viewModel.subject =
-    'This is a sample subject This is a sample subject This is a sample subject This is a sample subject';
+  viewModel.subject = 'This is a sample subject This is a sample subject This is a sample subject This is a sample subject';
   viewModel.notificationLogId = '123456789';
   viewModel.userNotificationId = 123456789;
 
@@ -48,7 +47,7 @@ const getMockNotificationViewModel = (): NotificationViewModel => {
 const getMockHttpErrorResponse = (statusCode: number): HttpErrorResponse =>
   new HttpErrorResponse({
     status: statusCode,
-    statusText: 'This is a sample error message',
+    statusText: 'This is a sample error message'
   });
 
 describe('NotificationService', () => {
@@ -58,7 +57,7 @@ describe('NotificationService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [NotificationService, { provide: HttpClient, useClass: MockHttpClient }],
+      providers: [NotificationService, { provide: HttpClient, useClass: MockHttpClient }]
     });
     service = TestBed.inject(NotificationService);
     http = TestBed.inject(HttpClient);
@@ -116,8 +115,7 @@ describe('NotificationService', () => {
   it('should call an http post when calling setNotificationReadStatus', () => {
     const viewModel = getMockNotificationViewModel();
     const spy = spyOn(service['http'], 'post').and.returnValue(of('done'));
-    service
-      .setNotificationReadStatus(viewModel.notificationLogId, viewModel.userNotificationId)
+    service.setNotificationReadStatus(viewModel.notificationLogId, viewModel.userNotificationId)
       .subscribe((response: NotificationViewModel[]) => {
         expect(spy).toHaveBeenCalled();
         expect(response).toBeTruthy();

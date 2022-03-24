@@ -16,9 +16,9 @@ describe('AuthenticatedNavComponent', () => {
       declarations: [AuthenticatedNavComponent],
       providers: [
         BsModalService,
-        { provide: StateService, useClass: MockStateService },
-        { provide: CustomerService, useClass: MockCustomerService },
-      ],
+        {provide: StateService, useClass: MockStateService},
+        { provide: CustomerService, useClass: MockCustomerService}
+      ]
     });
   });
 

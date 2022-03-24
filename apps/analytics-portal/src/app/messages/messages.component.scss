@@ -1,4 +1,4 @@
-@import '../../modus-imports';
+@import "../../modus-imports";
 
 .modus-panel.panel-lg {
   min-width: 30%;
@@ -32,7 +32,7 @@
   }
 }
 
-[role='content-container'] {
+[role="content-container"] {
   width: 100%;
 
   .modus-content {
@@ -51,7 +51,7 @@
       display: flex;
       justify-content: flex-start;
 
-      [role='bubble'] {
+      [role="bubble"] {
         display: inline-block;
         max-width: 75%;
         background-color: $col_gray_2;
@@ -63,7 +63,7 @@
     .sms.fromMe {
       justify-content: flex-end;
 
-      [role='bubble'] {
+      [role="bubble"] {
         background-color: $col_trimble_green;
         color: #fff;
       }

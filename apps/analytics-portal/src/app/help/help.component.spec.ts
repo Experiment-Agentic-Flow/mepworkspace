@@ -42,10 +42,12 @@ describe('HelpComponent', () => {
         { provide: UserService, useClass: MockUserService },
         { provide: SubscriptionsService, useClass: MockSubscriptionService },
         { provide: IdentityService, useClass: MockIdentityService },
-        ModalService,
+        ModalService
       ],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), RouterModule.forRoot([])],
-    }).compileComponents();
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), RouterModule.forRoot([])]
+
+    })
+      .compileComponents();
   });
 
   beforeEach(() => {

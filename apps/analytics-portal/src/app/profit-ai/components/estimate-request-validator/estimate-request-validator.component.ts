@@ -5,7 +5,7 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 @Component({
   selector: 'app-estimate-request-validator',
   templateUrl: './estimate-request-validator.component.html',
-  styleUrls: ['./estimate-request-validator.component.scss'],
+  styleUrls: ['./estimate-request-validator.component.scss']
 })
 export class EstimateRequestValidatorComponent implements OnInit {
   @Output() validationEvent = new EventEmitter<EstimateRequest>();
@@ -21,7 +21,7 @@ export class EstimateRequestValidatorComponent implements OnInit {
   public hideStartDate = false;
   public viewModel: EstimateRequest = null;
 
-  constructor() {}
+  constructor() { }
 
   ngOnInit(): void {
     this.initForm(new EstimateRequest());
@@ -32,20 +32,11 @@ export class EstimateRequestValidatorComponent implements OnInit {
 
     this.formGroup = new FormGroup({
       estimatedCost: new FormControl(this.viewModel.estimatedCost || 0, [Validators.required, Validators.min(0)]),
-      estimatedLaborCost: new FormControl(this.viewModel.estimatedLaborCost || 0, [
-        Validators.required,
-        Validators.min(0),
-      ]),
-      estimatedMaterialsCost: new FormControl(this.viewModel.estimatedMaterialCost || 0, [
-        Validators.required,
-        Validators.min(0),
-      ]),
+      estimatedLaborCost: new FormControl(this.viewModel.estimatedLaborCost || 0, [Validators.required, Validators.min(0)]),
+      estimatedMaterialsCost: new FormControl(this.viewModel.estimatedMaterialCost || 0, [Validators.required, Validators.min(0)]),
       jobDescription: new FormControl(this.viewModel.jobDescription, [Validators.required]),
       jobLocation: new FormControl(this.viewModel.jobLocation, [Validators.required]),
-      originalContractAmount: new FormControl(this.viewModel.contractAmt || 0, [
-        Validators.required,
-        Validators.min(0),
-      ]),
+      originalContractAmount: new FormControl(this.viewModel.contractAmt || 0, [Validators.required, Validators.min(0)]),
       startDate: new FormControl(this.viewModel.startDate, [Validators.required]),
     });
   }

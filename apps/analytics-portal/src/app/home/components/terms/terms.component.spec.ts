@@ -13,9 +13,14 @@ describe('TermsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TermsComponent, TermsOfServiceComponent, CustomScrollDirective],
-      imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
-    }).compileComponents();
+      declarations: [
+        TermsComponent,
+        TermsOfServiceComponent,
+        CustomScrollDirective
+      ],
+      imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+    })
+      .compileComponents();
   });
 
   beforeEach(() => {

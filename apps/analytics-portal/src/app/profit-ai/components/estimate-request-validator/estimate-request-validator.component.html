@@ -20,7 +20,9 @@
       />
     </div>
     <div class="form-group">
-      <label for="estimatedLaborCost">Please provide an Estimated Labor Cost</label>
+      <label for="estimatedLaborCost"
+        >Please provide an Estimated Labor Cost</label
+      >
       <input
         class="form-control"
         [class.is-invalid]="isFieldInvalid('estimatedLaborCost')"
@@ -32,7 +34,9 @@
       />
     </div>
     <div class="form-group">
-      <label for="estimatedMaterialsCost">Please provide an Estimated Materials Cost</label>
+      <label for="estimatedMaterialsCost"
+        >Please provide an Estimated Materials Cost</label
+      >
       <input
         class="form-control"
         [class.is-invalid]="isFieldInvalid('estimatedMaterialsCost')"
@@ -116,7 +120,9 @@
       </select>
     </div>
     <div class="form-group">
-      <label for="originalContractAmount">Please provide an Original Contract Amount</label>
+      <label for="originalContractAmount"
+        >Please provide an Original Contract Amount</label
+      >
       <input
         class="form-control"
         [class.is-invalid]="isFieldInvalid('originalContractAmount')"
@@ -141,6 +147,15 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-outline-dark" (click)="close()">Close</button>
-  <button type="button" class="btn btn-primary" (click)="submit()" [disabled]="!formGroup?.valid">Send Estimate</button>
+  <button type="button" class="btn btn-outline-dark" (click)="close()">
+    Close
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary"
+    (click)="submit()"
+    [disabled]="!formGroup?.valid"
+  >
+    Send Estimate
+  </button>
 </div>

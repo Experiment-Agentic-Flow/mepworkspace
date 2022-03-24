@@ -1,4 +1,4 @@
-@import './modus-imports';
+@import "./modus-imports";
 
 .full-page-grid {
   display: flex;
@@ -80,8 +80,9 @@ html {
 html,
 body {
   background-color: #f3f3f7;
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'avenir next', avenir, 'helvetica neue', helvetica,
-    ubuntu, roboto, noto, 'segoe ui', arial, sans-serif !important;
+  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "avenir next",
+    avenir, "helvetica neue", helvetica, ubuntu, roboto, noto, "segoe ui", arial,
+    sans-serif !important;
   font-size: 1rem;
 }
 
@@ -108,5 +109,5 @@ app-gc {
 
 .hot-toast-bar-base-container.hot-toast-theme-toast {
   bottom: 0;
-  top: auto !important;
+  top:auto!important
 }

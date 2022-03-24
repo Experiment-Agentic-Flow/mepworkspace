@@ -1,20 +1,20 @@
 /*
- * Copyright © 2021, Trimble Inc.
- * All rights reserved.
- *
- * The entire contents of this file is protected by U.S. and
- * International Copyright Laws. Unauthorized reproduction,
- * reverse-engineering, and distribution of all or any portion of
- * the code contained in this file is strictly prohibited and may
- * result in severe civil and criminal penalties and will be
- * prosecuted to the maximum extent possible under the law.
- *
- * CONFIDENTIALITY
- *
- * This source code and all resulting intermediate files, as well as the
- * application design, are confidential and proprietary trade secrets of
- * Trimble Inc.
- */
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
 
 export const environment = {
   //  General App Settings
@@ -56,7 +56,7 @@ export const environment = {
    * =====================================================================================================
    * NOTE: Only select one set of web service URLs when debugging
    * =====================================================================================================
-   */
+  */
 
   // Web Service Urls (When running services on localhast)
   // reportServiceUrl: 'http://localhost:2502/reports',
@@ -76,7 +76,7 @@ export const environment = {
    * =====================================================================================================
    * NOTE: Only select one set of versions when debugging (Use the same environment as web services above)
    * =====================================================================================================
-   */
+  */
 
   // Version URLs (Localhost)
   // portalVersionUrl: 'http://localhost:4200/assets/data/version.json',
@@ -113,6 +113,6 @@ export const environment = {
       quoteWins: '9de0234c-86ba-4cf9-8147-4a375b3f8bfe',
       score: '982a1de6-2a10-4a48-82ef-de3e1c46d147',
       search: 'baa38f06-e148-4293-9d7d-fd2360e4c4e4',
-    },
-  },
+    }
+  }
 };

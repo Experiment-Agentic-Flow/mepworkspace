@@ -22,12 +22,14 @@ import { environment } from '../../../../../src/environments/environment';
 @Component({
   selector: 'app-gc',
   templateUrl: './gc.component.html',
-  styleUrls: ['../features.scss'],
+  styleUrls: ['../features.scss']
 })
 export class GcComponent implements OnInit {
-  constructor(private titleService: Title) {}
+
+  constructor(private titleService: Title) { }
 
   ngOnInit() {
     this.titleService.setTitle(environment.appName + ' for Contractors');
   }
+
 }

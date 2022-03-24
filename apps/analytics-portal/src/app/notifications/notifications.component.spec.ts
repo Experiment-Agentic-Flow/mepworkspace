@@ -13,8 +13,7 @@ const getMockNotificationViewModel = (): NotificationViewModel => {
   const viewModel = new NotificationViewModel();
   viewModel.sentDate = moment.utc(new Date()).format();
   viewModel.displayStatus = NotificationDisplayStatus.read;
-  viewModel.subject =
-    'This is a sample subject This is a sample subject This is a sample subject This is a sample subject';
+  viewModel.subject = 'This is a sample subject This is a sample subject This is a sample subject This is a sample subject';
   viewModel.notificationLogId = '123456789';
   viewModel.userNotificationId = 123456789;
 
@@ -29,8 +28,9 @@ describe('NotificationsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [NotificationsComponent],
       providers: [BsModalService],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
-    }).compileComponents();
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+    })
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -49,15 +49,13 @@ describe('NotificationsComponent', () => {
   });
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
-    component.subscriptions.push(
-      of('test').subscribe(() => {
-        expect(component.subscriptions.length).toEqual(1);
-        component.ngOnDestroy();
-        component.subscriptions.forEach((s) => {
-          expect(s.closed).toEqual(true);
-        });
-      })
-    );
+    component.subscriptions.push(of('test').subscribe(() => {
+      expect(component.subscriptions.length).toEqual(1);
+      component.ngOnDestroy();
+      component.subscriptions.forEach(s => {
+        expect(s.closed).toEqual(true);
+      });
+    }));
   });
 
   it('should set the selectedItem when calling openNotification', () => {

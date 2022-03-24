@@ -1,20 +1,20 @@
 /*
- * Copyright © 2021, Trimble Inc.
- * All rights reserved.
- *
- * The entire contents of this file is protected by U.S. and
- * International Copyright Laws. Unauthorized reproduction,
- * reverse-engineering, and distribution of all or any portion of
- * the code contained in this file is strictly prohibited and may
- * result in severe civil and criminal penalties and will be
- * prosecuted to the maximum extent possible under the law.
- *
- * CONFIDENTIALITY
- *
- * This source code and all resulting intermediate files, as well as the
- * application design, are confidential and proprietary trade secrets of
- * Trimble Inc.
- */
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
 
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
@@ -25,16 +25,20 @@ import * as faker from 'faker';
 import { ContactStatus } from '../../../src/app/models/contact-status';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class MockContactService {
   public baseUrl = `mock.contactsservice.url/Contact`;
   public contacts = new Array<ContactViewModel>();
   public readonly selectedContact$: Observable<ContactViewModel>;
 
-  private readonly selectedContact = new BehaviorSubject<ContactViewModel>(this.getMockContact(ContactStatus.pending));
+  private readonly selectedContact = new BehaviorSubject<ContactViewModel>(
+    this.getMockContact(ContactStatus.pending)
+  );
 
-  constructor(public randomService: RandomService) {
+  constructor(
+    public randomService: RandomService,
+  ) {
     this.selectedContact$ = this.selectedContact.asObservable();
   }
 
@@ -64,7 +68,7 @@ export class MockContactService {
       displayName: null,
       displayCaption: null,
       detailDisplayCaption: null,
-      invitationId: '79c8ba26-0666-498e-bbfd-2c0e2b2b9a3b',
+      invitationId: '79c8ba26-0666-498e-bbfd-2c0e2b2b9a3b'
     } as ContactViewModel;
   }
 
@@ -150,4 +154,5 @@ export class MockContactService {
   public createContact(userId: string, contactId: string, message: string): Observable<any> {
     return of();
   }
+
 }

@@ -22,10 +22,11 @@ describe('ContactsComponent', () => {
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: CustomerService, useClass: MockCustomerService },
-        { provide: ContactService, useClass: MockContactService },
+        { provide: ContactService, useClass: MockContactService }
       ],
-      imports: [TabsModule.forRoot()],
-    }).compileComponents();
+      imports: [TabsModule.forRoot()]
+    })
+      .compileComponents();
   });
 
   beforeEach(() => {

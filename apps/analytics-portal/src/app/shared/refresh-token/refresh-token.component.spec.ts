@@ -11,7 +11,7 @@ describe('RefreshTokenComponent', () => {
   };
 
   const mockStateService = {
-    hideModalRefreshToken: jasmine.createSpy('hideModalRefreshToken'),
+    hideModalRefreshToken: jasmine.createSpy('hideModalRefreshToken')
   };
 
   let component: RefreshTokenComponent;
@@ -21,13 +21,13 @@ describe('RefreshTokenComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RefreshTokenComponent],
-      providers: [
-        BsModalService,
+      providers: [BsModalService,
         { provide: StateService, useValue: mockStateService },
-        { provide: IdentityService, useValue: mockIdentityService },
+        { provide: IdentityService, useValue: mockIdentityService }
       ],
-      imports: [ModalModule.forRoot()],
-    }).compileComponents();
+      imports: [ModalModule.forRoot()]
+    })
+      .compileComponents();
   });
 
   beforeEach(() => {

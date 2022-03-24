@@ -2,57 +2,104 @@
   <div class="modus-content">
     <div class="cards-container">
       <div class="card border-dark shadow">
-        <img class="card-img-top" src="../../assets/images/CardReports.svg" alt="Reports" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardReports.svg"
+          alt="Reports"
+        />
         <div class="card-body">
           <h3 class="card-title">Reports</h3>
           <p class="card-text">View Analytics Insights for your portfolio</p>
         </div>
         <div class="card-footer text-right">
-          <a routerLink="/reports" id="reportsLink" class="card-link btn btn-primary">Go to Reports</a>
+          <a
+            routerLink="/reports"
+            id="reportsLink"
+            class="card-link btn btn-primary"
+            >Go to Reports</a
+          >
         </div>
       </div>
       <div class="card border-dark shadow" *ngIf="showMessagesFeature">
-        <img class="card-img-top" src="../../assets/images/CardMessages.svg" alt="Messages" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardMessages.svg"
+          alt="Messages"
+        />
         <div class="card-body">
           <h3 class="card-title">Messages</h3>
-          <p class="card-text">Communicate with your current and future partners.</p>
+          <p class="card-text">
+            Communicate with your current and future partners.
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a routerLink="/messages" class="card-link btn btn-primary">Go to Messages</a>
+          <a routerLink="/messages" class="card-link btn btn-primary"
+            >Go to Messages</a
+          >
         </div>
       </div>
       <div class="card border-dark shadow" *ngIf="showContactsFeature && isElligibleCustomerRole">
-        <img class="card-img-top" src="../../assets/images/CardContacts.svg" alt="Messages" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardContacts.svg"
+          alt="Messages"
+        />
         <div class="card-body">
           <h3 class="card-title">Contacts</h3>
-          <p class="card-text">Make connections with your customers and business partners.</p>
+          <p class="card-text">
+            Make connections with your customers and business partners.
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a routerLink="/contacts" class="card-link btn btn-primary">Go to Contacts</a>
+          <a routerLink="/contacts" class="card-link btn btn-primary"
+            >Go to Contacts</a
+          >
         </div>
       </div>
       <div class="card border-dark shadow">
-        <img class="card-img-top" src="../../assets/images/CardNotifications.svg" alt="Notifications" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardNotifications.svg"
+          alt="Notifications"
+        />
         <div class="card-body">
           <h3 class="card-title">Notifications</h3>
-          <p class="card-text">See recent updates to your data and the Construction Analytics application</p>
+          <p class="card-text">
+            See recent updates to your data and the Construction Analytics
+            application
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a routerLink="/notifications" class="card-link btn btn-primary">Go to Notifications</a>
+          <a routerLink="/notifications" class="card-link btn btn-primary"
+            >Go to Notifications</a
+          >
         </div>
       </div>
       <div class="card border-dark shadow" *ngIf="showProfitAiFeature">
-        <img class="card-img-top" src="../../assets/images/CardProfitAI.svg" alt="ProfitAI" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardProfitAI.svg"
+          alt="ProfitAI"
+        />
         <div class="card-body">
           <h3 class="card-title">ProfitAI</h3>
-          <p class="card-text">Use ProfitAI to predict the profitability of a project that you are bidding on.</p>
+          <p class="card-text">
+            Use ProfitAI to predict the profitability of a project that you are
+            bidding on.
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a routerLink="/profit-ai" class="card-link btn btn-primary">Go to ProfitAI</a>
+          <a routerLink="/profit-ai" class="card-link btn btn-primary"
+            >Go to ProfitAI</a
+          >
         </div>
       </div>
       <div class="card border-dark shadow">
-        <img class="card-img-top" src="../../assets/images/CardHelp.svg" alt="Help" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardHelp.svg"
+          alt="Help"
+        />
         <div class="card-body">
           <h3 class="card-title">Help</h3>
           <p class="card-text">See our recent release notes and user manual</p>
@@ -63,43 +110,73 @@
       </div>
 
       <div class="card border-dark shadow">
-        <img class="card-img-top" src="../../assets/images/CardProfile.svg" alt="My Profile" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardProfile.svg"
+          alt="My Profile"
+        />
         <div class="card-body">
           <h3 class="card-title">My Profile</h3>
           <p class="card-text">My user information</p>
         </div>
         <div class="card-footer text-right">
-          <a class="card-link btn btn-primary" (click)="openModalProfile()">Show My Profile</a>
+          <a class="card-link btn btn-primary" (click)="openModalProfile()"
+            >Show My Profile</a
+          >
         </div>
       </div>
       <div class="card border-dark shadow">
-        <img class="card-img-top" src="../../assets/images/CardSubscriptions.svg" alt="Subscriptions" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardSubscriptions.svg"
+          alt="Subscriptions"
+        />
         <div class="card-body">
           <h3 class="card-title">Subscriptions</h3>
-          <p class="card-text">Select your user notification subscriptions here</p>
+          <p class="card-text">
+            Select your user notification subscriptions here
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a class="card-link btn btn-primary" (click)="openModalSubscriptions()">Show Subscriptions</a>
+          <a
+            class="card-link btn btn-primary"
+            (click)="openModalSubscriptions()"
+            >Show Subscriptions</a
+          >
         </div>
       </div>
       <div class="card border-dark shadow">
-        <img class="card-img-top" src="../../assets/images/CardAbout.svg" alt="About" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardAbout.svg"
+          alt="About"
+        />
         <div class="card-body">
           <h3 class="card-title">About</h3>
-          <p class="card-text">Version information about Construction Analytics</p>
+          <p class="card-text">
+            Version information about Construction Analytics
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a class="card-link btn btn-primary" (click)="openModalAbout()">Show About Info</a>
+          <a class="card-link btn btn-primary" (click)="openModalAbout()"
+            >Show About Info</a
+          >
         </div>
       </div>
       <div class="card border-dark shadow">
-        <img class="card-img-top" src="../../assets/images/CardTerms.svg" alt="Terms of Service" />
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardTerms.svg"
+          alt="Terms of Service"
+        />
         <div class="card-body">
           <h3 class="card-title">Terms of Service</h3>
           <p class="card-text">Terms of Service for Construction Analytics</p>
         </div>
         <div class="card-footer text-right">
-          <a class="card-link btn btn-primary" (click)="openModalTerms()">Show Terms</a>
+          <a class="card-link btn btn-primary" (click)="openModalTerms()"
+            >Show Terms</a
+          >
         </div>
       </div>
     </div>

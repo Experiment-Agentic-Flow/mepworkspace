@@ -20,8 +20,8 @@ describe('VersionService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [VersionService, { provide: HttpClient, useClass: MockHttpClient }],
+      imports:[HttpClientTestingModule],
+      providers:[VersionService, {provide: HttpClient, useClass: MockHttpClient}]
     });
     service = TestBed.inject(VersionService);
     http = TestBed.inject(HttpClient);
@@ -33,41 +33,46 @@ describe('VersionService', () => {
 
   it('should grab the proper version of the portal', async () => {
     const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
-    service.getVersion().subscribe((res) => {
+    service.getVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);
     });
+
   });
 
   it('should grab the proper version of the user service', async () => {
     const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
-    service.getUserServiceVersion().subscribe((res) => {
+    service.getUserServiceVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);
     });
+
   });
 
   it('should grab the proper version of the notification service', async () => {
     const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
-    service.getNotificationServiceVersion().subscribe((res) => {
+    service.getNotificationServiceVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);
     });
+
   });
 
   it('should grab the proper version of the report service', async () => {
     const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
-    service.getReportServiceVersion().subscribe((res) => {
+    service.getReportServiceVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);
     });
+
   });
 
   it('should grab the proper version of the estimation service', async () => {
     const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
-    service.getEstimationServiceVersion().subscribe((res) => {
+    service.getEstimationServiceVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);
     });
+
   });
 });

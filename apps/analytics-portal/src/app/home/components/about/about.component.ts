@@ -1,20 +1,20 @@
 /*
- * Copyright © 2021, Trimble Inc.
- * All rights reserved.
- *
- * The entire contents of this file is protected by U.S. and
- * International Copyright Laws. Unauthorized reproduction,
- * reverse-engineering, and distribution of all or any portion of
- * the code contained in this file is strictly prohibited and may
- * result in severe civil and criminal penalties and will be
- * prosecuted to the maximum extent possible under the law.
- *
- * CONFIDENTIALITY
- *
- * This source code and all resulting intermediate files, as well as the
- * application design, are confidential and proprietary trade secrets of
- * Trimble Inc.
- */
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
 
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -24,8 +24,9 @@ import { VersionService } from '../../../../../src/app/services/version.service'
 @Component({
   selector: 'app-about',
   templateUrl: './about.component.html',
-  styleUrls: ['./about.component.scss'],
+  styleUrls: ['./about.component.scss']
 })
+
 export class AboutComponent implements OnInit, OnDestroy {
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();
 
@@ -37,9 +38,10 @@ export class AboutComponent implements OnInit, OnDestroy {
 
   private subsciptionArray: Subscription[];
 
-  constructor(public versionService: VersionService, public logService: LogService) {}
+  constructor(public versionService: VersionService, public logService: LogService) { }
 
   ngOnInit(): void {
+
     this.subsciptionArray = [];
 
     // Portal Version
@@ -99,9 +101,7 @@ export class AboutComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.subsciptionArray.forEach((element) => {
-      element.unsubscribe();
-    });
+    this.subsciptionArray.forEach(element => { element.unsubscribe(); });
   }
 
   public close(): void {
@@ -112,7 +112,8 @@ export class AboutComponent implements OnInit, OnDestroy {
     const result = versionNumber || '';
     if (result.includes('-')) {
       return result.substr(0, result.indexOf('-'));
-    } else {
+    }
+    else {
       return result;
     }
   }

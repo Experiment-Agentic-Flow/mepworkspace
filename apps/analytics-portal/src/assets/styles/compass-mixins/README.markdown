@@ -11,12 +11,11 @@ This project includes reasonably similar implementations of some of the Ruby fun
 To make those functions available to your compass mixins, you'll want to either `@import "compass";` or `@import "compass/functions"'` before the specific compass scss files you import.
 
 ## Contributors
-
 Guillaume Balaine Igosuki@github
 Michael Heillein michaek@github
 
 ## License
-
 Copyright (c) 2008-2009 Christopher M. Eppstein<br>
 All Rights Reserved.<br>
 Released under a [slightly modified MIT License](https://github.com/Compass/compass/blob/stable/LICENSE.markdown).
+

@@ -15,13 +15,14 @@ describe('HomeManufacturerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [HomeManufacturerComponent],
+      declarations: [ HomeManufacturerComponent ],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },
       ],
-      imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
-    }).compileComponents();
+      imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+    })
+    .compileComponents();
   });
 
   beforeEach(() => {

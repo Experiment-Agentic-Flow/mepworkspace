@@ -10,8 +10,9 @@ describe('GcComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [GcComponent],
-    }).compileComponents();
+      declarations: [ GcComponent ]
+    })
+    .compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-@import '../../modus-imports';
+@import "../../modus-imports";
 
 .modus-panel.panel-lg {
   min-width: 30%;
@@ -42,7 +42,7 @@
   }
 }
 
-[role='content-container'] {
+[role="content-container"] {
   width: 100%;
 
   .modus-content {
