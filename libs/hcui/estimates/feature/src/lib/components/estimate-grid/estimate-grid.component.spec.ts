@@ -620,6 +620,21 @@ describe('EstimateGridComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.createEstimate');
     });
 
+    it('should set hideItem$  true for livecount app if isCreateJobsFeatureEnabled is false ', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.isCreateJobsFeatureEnabled = false;
+      component.hideCreateEstimateButton$.next(true);
+      fixture.detectChanges();
+      component.applicationId = ApplicationType.LiveCount;
+      fixture.detectChanges();
+      component.setToolbarItems();
+
+      component.toolbarItems[0].hideItem$.subscribe(value => {
+        expect(value).toBe(true);
+      });
+    });
+
     it('should set hasEstimates to true if allEstimates has a length greater than 0', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
