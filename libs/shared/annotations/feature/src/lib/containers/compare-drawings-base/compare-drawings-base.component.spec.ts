@@ -125,13 +125,15 @@ describe('CompareDrawingsBaseComponent', () => {
       const alignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
       const annotationsConfig = TestBed.inject(AnnotationsConfig);
       annotationsConfig.drawingCompareSettings = {
-        drawingCompareURI: 'test',
+        drawingCompareAutoURI: 'testAuto',
+        drawingCompareManualURI: 'testManual',
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2
       };
       component.drawingCompareConfig = {
         originalDrawing: {
-          pngPath: 'original'
+          pngPath: 'original',
+          rotation: -270
         } as any,
         revisedDrawing: {
           pngPath: 'revised'
@@ -140,7 +142,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
       component.ngOnInit();
 
-      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2, null);
+      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2,null,270);
     });
   });
 

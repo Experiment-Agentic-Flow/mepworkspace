@@ -17,8 +17,10 @@ export class DrawingRotationComponent implements OnInit {
   }
 
   onRotationChanged(rotation){
-    this.drawingsFacade.editDrawingRotation(this.activeDrawing.id, this.activeDrawing.rotation + rotation, this.activeDrawing.rotation);
-    this.rotationChangedEvent.emit(this.activeDrawing.rotation + rotation);
+    const newRotation = (this.activeDrawing.rotation + rotation) % 360;
+
+    this.drawingsFacade.editDrawingRotation(this.activeDrawing.id, newRotation, this.activeDrawing.rotation);
+    this.rotationChangedEvent.emit(newRotation);
   }
 
 }

@@ -25,10 +25,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": "apps/quickconnector-e2e/tsconfig.e2e.json",
-        "exclude": ["**/node_modules/**", "!apps/quickconnector-e2e/**/*"]
+        "lintFilePatterns": [
+          "apps/quickconnector-e2e/**/*.ts",
+          "apps/quickconnector-e2e/**/*.html"
+        ]
       }
     }
   },

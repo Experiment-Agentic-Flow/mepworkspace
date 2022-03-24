@@ -1,4 +1,4 @@
-import { Estimate, SubJob } from '@hcworkspace/shared/estimates/model';
+import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import * as EstimateActions from './estimates.actions';
@@ -17,6 +17,7 @@ export interface EstimatesState {
   isSpinnerVisible: boolean;
   isActionResultSuccessfull: boolean;
   selectedSubJob?: SubJob;
+  nextSelectedEstimate?: EstimateWithCustomerId;
 }
 
 export interface EstimatePartialState {
@@ -34,6 +35,7 @@ export const initialState: EstimatesState = {
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
   selectedSubJob: null,
+  nextSelectedEstimate: null,
 };
 
 const estimatesReducer = createReducer(
@@ -168,6 +170,10 @@ const estimatesReducer = createReducer(
   on(EstimateActions.clearSelectedSubJob, (state) => ({
     ...state,
     selectedSubJob: null,
+  })),
+  on(EstimateActions.selectNextEstimate, (state, action) => ({
+    ...state,
+    nextSelectedEstimate: action.estimate,
   })),
 );
 
