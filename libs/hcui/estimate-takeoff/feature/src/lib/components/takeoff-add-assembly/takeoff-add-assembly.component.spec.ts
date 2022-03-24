@@ -609,12 +609,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       const component = fixture.componentInstance;
       const componentReadySpy = spyOn(component.componentReady, 'emit');
       fixture.detectChanges();
-      component.lengthCountAssembly = <any>{ resetForm: jasmine.createSpy('resetForm') };
+      component.lengthCountAssemblyForm = <any>{ resetForm: jasmine.createSpy('resetForm') };
       const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
 
       componentReadyEventArgs.api.clearItemQuantity();
 
-      expect(component.lengthCountAssembly.resetForm).toHaveBeenCalled();
+      expect(component.lengthCountAssemblyForm.resetForm).toHaveBeenCalled();
     });
   });
 

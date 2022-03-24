@@ -62,9 +62,9 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('takeoffUi.assemblyDetails.howMany'),
-    dataField: 'assemblyItemHowMany',
+    dataField: 'assemblyItemQuantity',
     customCellTemplate: {
-      templateName: 'assemblyquantitycelltemplate', //rename?
+      templateName: 'assemblyquantitycelltemplate', 
       component: AssemblyQuantityCellTemplateComponent,
     },
     width: '15%',
