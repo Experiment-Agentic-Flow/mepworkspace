@@ -2831,18 +2831,57 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onFilterSelected', () => {
-    it('should set isFilterPanelOpen to the value of the event arg', () => {
-      component.isFilterPanelOpen = true;
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg 
+    and set the panel title to annotation filters and set showViews to False
+    and set showFilters to true`, () => {
+      component.showViews = true;
+      component.showFilters = false
+      component.isFilterAndViewsPanelOpen = true;
+      component.filterAndViewsPanelTitleText = "";
 
       component.onFilterSelected(false);
 
-      expect(component.isFilterPanelOpen).toBe(false);
+      expect(component.isFilterAndViewsPanelOpen).toBe(false);
+      expect(component.showViews).toBe(false);
+      expect(component.showFilters).toBe(true);
+      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.filters.annotationFilters');
+    });
+  });
+
+  describe('onViewsSelected', () => {
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg 
+    and set the panel title to views and set showFilters to False
+    and set showViews to true`, () => {
+      component.showViews = false;
+      component.showFilters = true
+      component.isFilterAndViewsPanelOpen = false;
+      component.filterAndViewsPanelTitleText = "";
+
+      component.onViewsSelected(true);
+
+      expect(component.isFilterAndViewsPanelOpen).toBe(true);
+      expect(component.showViews).toBe(true);
+      expect(component.showFilters).toBe(false);
+      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+    });
+  });
+
+  describe('onFilterAndViewsPanelClose', () => {
+    it(`should call onFilterAndViewsPanelClose and set isFilterAndViewsPanelOpen to false and 
+    deselect both the view and filters icon on the drawing toolbar when close it pressed on the slider panel`,  () => {
+      const deselectSpy = spyOn(component.drawingViewToolbarComponent,"deselectFiltersAndViews");     
+      component.isFilterAndViewsPanelOpen = true;
+
+      component.onFilterAndViewsPanelClose();
+
+      expect(deselectSpy).toHaveBeenCalled();
+      expect(component.isFilterAndViewsPanelOpen).toBe(false);
     });
   });
 
   describe('slider open', () => {
     it('should include the class filter-panel-open if isSliderOpened is true', () => {
-      component.isFilterPanelOpen = true;
+      component.isFilterAndViewsPanelOpen = true;
 
       fixture.detectChanges();
 
@@ -2852,7 +2891,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     })
 
     it('should not include the class filter-panel-open if isSliderOpened is false', () => {
-      component.isFilterPanelOpen = false;
+      component.isFilterAndViewsPanelOpen = false;
 
       fixture.detectChanges();
 
