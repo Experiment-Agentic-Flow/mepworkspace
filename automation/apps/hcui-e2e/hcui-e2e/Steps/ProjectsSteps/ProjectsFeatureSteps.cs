@@ -123,8 +123,6 @@ namespace hcui_e2e.Steps.ProjectsSteps
     {
       NoOfProjectsAfterDeletion = _projectsPage.ReturnNumberOfProjects();
       NoOfProjectsAfterDeletion.ShouldBe(NoOfProjectsBeforeDeletion-1);
-      //bool value = _projectsPage.IsProjectDisplayedInGrid(CancelEditProjectName1);
-      //Assert.False(value);
     }
 
     [When(@"mator click on the project and click on delete icon and click Cancel button in the prompt")]
