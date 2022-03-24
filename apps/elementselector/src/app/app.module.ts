@@ -56,7 +56,6 @@ import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/content-s
       multi: true,
     },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
-    { provide: 'msdsApiUrl', useValue: environment.apiUrl },
     { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     httpLoader,
