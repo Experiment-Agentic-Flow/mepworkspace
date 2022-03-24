@@ -11,7 +11,7 @@ import { Directive, Input, TemplateRef, ViewContainerRef } from '@angular/core';
   selector: '[mepTemplate]'
 })
 export class MEPTemplateDirective {
-  // tslint:disable-next-line: no-input-rename
+  // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('mepTemplateOf') templateName: string;
 
   constructor(private tRef: TemplateRef<any>, private vcRef: ViewContainerRef) { }

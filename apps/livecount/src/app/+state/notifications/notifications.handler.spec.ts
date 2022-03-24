@@ -6,7 +6,7 @@ import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -533,7 +533,7 @@ describe('NotificationsHandler', () => {
     });
 
     describe('setDrawingActive', () => {
-      it('should update access token', () => {
+      it('should select drawing', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setDrawingActive,
           actionParams: {
@@ -542,6 +542,52 @@ describe('NotificationsHandler', () => {
         });
 
         expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('test-drawingId');
+      });
+    });
+
+    describe('setJobActive', () => {
+      it('should navigate to job page with job id as parameter', () => {
+        estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
+        estimatesFacade.nextSelectedEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: 'test-jobId',
+          },
+        });
+
+        expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], { replaceUrl: true });
+      });
+
+      it('should not navigate to job page when job is already selected', () => {
+        const setJobId = 'test-jobId';
+        estimatesFacade.selectedEstimateId$ = of(setJobId);
+        estimatesFacade.nextSelectedEstimate$ = of(null);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: setJobId,
+          },
+        });
+
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+
+      it('should not navigate to job page when job was already set as next selected job', () => {
+        const setJobId = 'test-jobId';
+        estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
+        estimatesFacade.nextSelectedEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: setJobId,
+          },
+        });
+
+        expect(router.navigate).not.toHaveBeenCalled();
       });
     });
 
@@ -586,6 +632,41 @@ describe('NotificationsHandler', () => {
           },
         });
         expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('unlinkTakeoff', () => {
+      it('should clear annotation takeoff', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+          actionParams: {
+            takeoffId: 'takeoffId',
+            measurementId: 'groupId',
+          },
+        });
+
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
+      });
+
+      ['next_takeoffId', null].forEach((takeoffId) => {
+        it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
+          spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+            isLinkToEstimatingStep: false,
+            takeoffId: takeoffId,
+            toolName: '',
+          });
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+            actionParams: {
+              takeoffId: 'takeoffId',
+              measurementId: 'groupId',
+            },
+          });
+
+          expect(canvasManager.cancelRun).toHaveBeenCalledWith(!Boolean(takeoffId));
+        });
       });
     });
   });
