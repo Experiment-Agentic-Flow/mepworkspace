@@ -1,6 +1,6 @@
+@ignore
 Feature: ProjectsFeature
 
-@ignore
 Scenario: Create Project
 	Given Estimator is in projects page
 	When Estimator click create project,enter valid data and click on create button

@@ -7,7 +7,7 @@ using TechTalk.SpecFlow;
 using Xunit;
 using MEP.automation.core.Helper;
 
-[assembly: CollectionBehavior(MaxParallelThreads = 2)]
+[assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace hcui_e2e.Steps.Login
 {
   [Binding]

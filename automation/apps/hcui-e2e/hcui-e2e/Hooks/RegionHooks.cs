@@ -42,9 +42,9 @@ namespace hcui_e2e.Hooks
       else
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
-        webDriverManager.StartWebDriver(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+        webDriverManager.StartWebDriver(scenrioRegionIndustry);
 
-        if (!webDriverManager.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenrioRegionIndustry))
+        if (!webDriverManager.IsWebDriverLoggedin(scenrioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
 
@@ -53,7 +53,7 @@ namespace hcui_e2e.Hooks
           login.UserName,
           login.Password);
 
-          webDriverManager.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+          webDriverManager.SetDriverLoggedIn(scenrioRegionIndustry);
         }
         else
         {
@@ -70,10 +70,26 @@ namespace hcui_e2e.Hooks
     }
 
     [AfterFeature]
-    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverManager webDriverContext)
+    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverManager webDriverManager)
     {
-      Console.WriteLine("Finishing Feature" + featureContext.FeatureInfo.Title);
-      webDriverContext.ReleaseWebDrivers(featureContext.FeatureInfo.Title);
+
+      //WebDriverManager.WebDrivers.ToList().ForEach(webDriver =>
+      //{
+      //  ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
+      //  Console.WriteLine(webDriver);
+      //  actionsHelper.Click(webDriver.Value.FindElement(By.CssSelector("#goToHomeLink")));
+      //});
+
+
+
+      //Console.WriteLine("Finishing Feature" + featureContext.FeatureInfo.Title);
+      //webDriverContext.ReleaseWebDrivers(featureContext.FeatureInfo.Title);
+    }
+
+    [AfterTestRun]
+    public static void AfterTestRun(WebDriverManager webDriverManager)
+    {
+      webDriverManager.ReleaseWebDrivers();
     }
   }
 }

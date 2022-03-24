@@ -1,4 +1,4 @@
-@Projects
+@AutomatedTests
 Feature: Create Project Feature
 
 Scenario: Create Project tests

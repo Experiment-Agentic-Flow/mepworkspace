@@ -1,3 +1,4 @@
+@AutomatedTests
 Feature: Contacts
 	Basic CRUD operations on Contacts
 
