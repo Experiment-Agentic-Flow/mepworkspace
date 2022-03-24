@@ -90,7 +90,7 @@ describe('Shared annotations feature transloco scope', () => {
       "next",
       "old",
       "completeMsg",
-      "scaleChangeNotificationToast"
+      "scaleChangeNotificationMsg"
     ];
 
     it('should check translation strings for en-US', async () => {

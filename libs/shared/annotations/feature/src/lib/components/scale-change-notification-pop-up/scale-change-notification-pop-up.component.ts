@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 @Component({
   selector: 'mep-scale-change-notification-pop-up',
   templateUrl: './scale-change-notification-pop-up.component.html',
-  styleUrls: ['./scale-change-notification-pop-up.component.css']
+  styleUrls: ['./scale-change-notification-pop-up.component.scss']
 })
 export class ScaleChangeNotificationPopUpComponent implements OnInit {
 
