@@ -620,7 +620,7 @@ describe('EstimateGridComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.createEstimate');
     });
 
-    it('should set hideItem$ to the correct behaviour subject', () => {
+    it('should set hideItem$  true for livecount app if isCreateJobsFeatureEnabled is false ', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       component.isCreateJobsFeatureEnabled = false;
