@@ -19,14 +19,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
-import { CustomScrollDirective } from 'src/app/directives/custom-scroll.directive';
-import { UserViewModel } from 'src/app/models/user-view-model';
-import { IdentityService } from 'src/app/services/identity.service';
-import { StateService } from 'src/app/services/state.service';
-import { UserService } from 'src/app/services/user.service';
+import { CustomScrollDirective } from '../../../../src/app/directives/custom-scroll.directive';
+import { UserViewModel } from '../../../../src/app/models/user-view-model';
+import { IdentityService } from '../../../../src/app/services/identity.service';
+import { StateService } from '../../../../src/app/services/state.service';
+import { UserService } from '../../../../src/app/services/user.service';
 import { TermsOfServiceComponent } from './terms-of-service.component';
 
-import { MockUserService } from 'src/testing/mocks/mock-user.service';
+import { MockUserService } from '../../../../src/testing/mocks/mock-user.service';
 
 describe('TermsOfServiceComponent', () => {
   let component: TermsOfServiceComponent;

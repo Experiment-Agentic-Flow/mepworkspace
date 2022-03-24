@@ -3,14 +3,13 @@ import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { MockFactory } from 'src/testing/mock-factory';
-import { MockCustomerService } from 'src/testing/mocks/mock-customer.service';
-import { MockIdentityService } from 'src/testing/mocks/mock-identity-service';
-import { MockReleaseNoteService } from 'src/testing/mocks/mock-release-notes.service';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
-import { MockSubscriptionService } from 'src/testing/mocks/mock-subscription.service';
-import { MockUserService } from 'src/testing/mocks/mock-user.service';
-import { MockVersionService } from 'src/testing/mocks/mock-version-service';
+import { MockCustomerService } from '../../../src/testing/mocks/mock-customer.service';
+import { MockIdentityService } from '../../../src/testing/mocks/mock-identity-service';
+import { MockReleaseNoteService } from '../../../src/testing/mocks/mock-release-notes.service';
+import { MockStateService } from '../../../src/testing/mocks/mock-state.service';
+import { MockSubscriptionService } from '../../../src/testing/mocks/mock-subscription.service';
+import { MockUserService } from '../../../src/testing/mocks/mock-user.service';
+import { MockVersionService } from '../../../src/testing/mocks/mock-version-service';
 import { AboutComponent } from '../home/components/about/about.component';
 import { ProfileComponent } from '../home/components/profile/profile.component';
 import { SubscriptionsComponent } from '../home/components/subscriptions/subscriptions.component';
@@ -77,7 +76,7 @@ describe('HelpComponent', () => {
     component.openModalReleaseNotes('Manufacturer');
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(ReleaseNotesComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(ReleaseNotesComponent));
     component.closeModal();
   });
 
@@ -92,7 +91,7 @@ describe('HelpComponent', () => {
     component.openModalContactInfo();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(ContactInformationComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(ContactInformationComponent));
     component.closeModal();
   });
 
@@ -176,7 +175,7 @@ describe('HelpComponent', () => {
     component.openModalProfile();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(ProfileComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
     component.closeModal();
   });
 
@@ -184,7 +183,7 @@ describe('HelpComponent', () => {
     component.openModalTerms();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(TermsOfServiceComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(TermsOfServiceComponent));
     component.closeModal();
   });
 
@@ -192,7 +191,7 @@ describe('HelpComponent', () => {
     component.openModalSubscriptions();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(SubscriptionsComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(SubscriptionsComponent));
     component.closeModal();
   });
 
@@ -200,7 +199,7 @@ describe('HelpComponent', () => {
     component.openModalAbout();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toBeInstanceOf(AboutComponent);
+    expect(component.bsModalRef.content).toEqual(jasmine.any(AboutComponent));
     component.closeModal();
   });
 

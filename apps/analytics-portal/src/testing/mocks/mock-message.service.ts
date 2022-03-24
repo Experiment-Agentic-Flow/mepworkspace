@@ -17,8 +17,8 @@
 */
 
 import { Injectable } from '@angular/core';
-import { ConversationViewModel } from 'src/app/models/conversation-view-model';
-import { MessageViewModel } from 'src/app/models/message-view-model';
+import { ConversationViewModel } from '../../../src/app/models/conversation-view-model';
+import { MessageViewModel } from '../../../src/app/models/message-view-model';
 
 @Injectable({
   providedIn: 'root'

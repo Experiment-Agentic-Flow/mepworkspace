@@ -1,8 +1,8 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import * as moment from 'moment';
-import { IdentityService } from 'src/app/services/identity.service';
-import { ModalService } from 'src/app/services/modal.service';
-import { StateService } from 'src/app/services/state.service';
+import { IdentityService } from '../../../../src/app/services/identity.service';
+import { ModalService } from '../../../../src/app/services/modal.service';
+import { StateService } from '../../../../src/app/services/state.service';
 
 @Component({
   selector: 'app-refresh-token',

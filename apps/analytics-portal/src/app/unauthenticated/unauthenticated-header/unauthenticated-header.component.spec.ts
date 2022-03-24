@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { async, TestBed } from '@angular/core/testing';
 import { UnauthenticatedHeaderComponent } from './unauthenticated-header.component';
-import { IdentityService } from 'src/app/services/identity.service';
+import { IdentityService } from '../../../../src/app/services/identity.service';
 import { Router } from '@angular/router';
-import { MockPublicService } from 'src/testing/mocks/mock-public.service';
-import { PublicService } from 'src/app/services/public.service';
+import { MockPublicService } from '../../../../src/testing/mocks/mock-public.service';
+import { PublicService } from '../../../../src/app/services/public.service';
 
 const mockIdentityService = {
   navigateToTIDLogin: () => {}

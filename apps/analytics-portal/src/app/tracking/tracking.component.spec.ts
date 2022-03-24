@@ -5,7 +5,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BsModalRef, BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { of } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../src/environments/environment';
 
 import { TrackingComponent } from './tracking.component';
 

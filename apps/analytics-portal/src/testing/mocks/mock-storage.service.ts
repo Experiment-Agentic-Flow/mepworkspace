@@ -17,7 +17,7 @@
 */
 
 import { Injectable } from '@angular/core';
-import { StorageType } from 'src/app/models/storage-type';
+import { StorageType } from '../../../src/app/models/storage-type';
 
 @Injectable({
   providedIn: 'root'

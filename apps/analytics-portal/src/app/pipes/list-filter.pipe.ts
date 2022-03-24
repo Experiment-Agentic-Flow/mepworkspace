@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { ContactViewModel } from 'src/app/models/contact-view-model';
+import { ContactViewModel } from '../../../src/app/models/contact-view-model';
 
 @Pipe({
     name: 'pipefilter',

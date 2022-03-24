@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
-import { IdentityService } from 'src/app/services/identity.service';
-import { StateService } from 'src/app/services/state.service';
+import { IdentityService } from '../../../../src/app/services/identity.service';
+import { StateService } from '../../../../src/app/services/state.service';
 import { RefreshTokenComponent } from './refresh-token.component';
 
 describe('RefreshTokenComponent', () => {

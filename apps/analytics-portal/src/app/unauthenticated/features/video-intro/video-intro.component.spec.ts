@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { PublicService } from 'src/app/services/public.service';
-import { MockPublicService } from 'src/testing/mocks/mock-public.service';
+import { PublicService } from '../../../../../src/app/services/public.service';
+import { MockPublicService } from '../../../../../src/testing/mocks/mock-public.service';
 import { BpmComponent } from '../bpm/bpm.component';
 import { DistributorComponent } from '../distributor/distributor.component';
 import { GcComponent } from '../gc/gc.component';

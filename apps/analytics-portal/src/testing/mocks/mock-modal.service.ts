@@ -18,7 +18,7 @@
 
 import { Injectable } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { ModalSize } from 'src/app/services/modal.service';
+import { ModalSize } from '../../../src/app/services/modal.service';
 
 @Injectable({
   providedIn: 'root'

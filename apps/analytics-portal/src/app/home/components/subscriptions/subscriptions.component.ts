@@ -18,9 +18,9 @@
 
 import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { SubscriptionModel } from 'src/app/models/subscription-model';
-import { StateService } from 'src/app/services/state.service';
-import { SubscriptionsService } from 'src/app/services/subscriptions.service';
+import { SubscriptionModel } from '../../../../../src/app/models/subscription-model';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { SubscriptionsService } from '../../../../../src/app/services/subscriptions.service';
 
 @Component({
   selector: 'app-subscriptions',

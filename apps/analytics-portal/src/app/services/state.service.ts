@@ -23,7 +23,7 @@ import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, pairwise } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../src/environments/environment';
 import { ConversationViewModel } from '../models/conversation-view-model';
 import { CustomerRole } from '../models/customer-role';
 import { NotificationViewModel } from '../models/notification-view-model';

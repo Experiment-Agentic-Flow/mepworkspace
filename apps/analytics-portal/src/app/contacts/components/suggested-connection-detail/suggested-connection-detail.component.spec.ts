@@ -1,16 +1,12 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ComponentLoaderFactory } from 'ngx-bootstrap/component-loader';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import { of } from 'rxjs';
-import { ContactViewModel } from 'src/app/models/contact-view-model';
-import { ContactService } from 'src/app/services/contact.service';
-import { ModalService } from 'src/app/services/modal.service';
-import { StateService } from 'src/app/services/state.service';
-import { MockContactService } from 'src/testing/mocks/mock-contacts-service';
-import { MockModalService } from 'src/testing/mocks/mock-modal.service';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
+import { ContactViewModel } from '../../../../../src/app/models/contact-view-model';
+import { ContactService } from '../../../../../src/app/services/contact.service';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { MockContactService } from '../../../../../src/testing/mocks/mock-contacts-service';
+import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
 
 import { SuggestedConnectionDetailComponent } from './suggested-connection-detail.component';
 

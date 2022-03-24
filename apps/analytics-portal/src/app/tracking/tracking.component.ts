@@ -17,7 +17,7 @@
 
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../src/environments/environment';
 import { StateService } from '../services/state.service';
 
 @Component({

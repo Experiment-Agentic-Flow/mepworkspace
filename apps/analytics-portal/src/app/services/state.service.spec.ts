@@ -142,7 +142,7 @@ describe('StateService', () => {
     service.showModalProgress();
     expect(service.bsModalRef).toBeDefined();
     expect(service.bsModalRef.content).toBeDefined();
-    expect(service.bsModalRef.content).toBeInstanceOf(SpinnerComponent);
+    expect(service.bsModalRef.content).toEqual(jasmine.any(SpinnerComponent));
     service.hideModalProgress();
   });
 
@@ -150,7 +150,7 @@ describe('StateService', () => {
     service.showModalProgress('hello world');
     expect(service.bsModalRef).toBeDefined();
     expect(service.bsModalRef.content).toBeDefined();
-    expect(service.bsModalRef.content).toBeInstanceOf(SpinnerComponent);
+    expect(service.bsModalRef.content).toEqual(jasmine.any(SpinnerComponent));
     expect(service.bsModalRef.content.loadingText).toEqual('hello world');
     service.hideModalProgress();
   });

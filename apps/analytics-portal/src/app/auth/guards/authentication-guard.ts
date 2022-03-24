@@ -18,10 +18,8 @@
 
 import { CanActivate, Router } from '@angular/router';
 import { Injectable } from '@angular/core';
-import { StateService } from 'src/app/services/state.service';
-import { IdentityService } from 'src/app/services/identity.service';
-import { UserService } from 'src/app/services/user.service';
-import { environment } from 'src/environments/environment';
+import { StateService } from '../../../../src/app/services/state.service';
+import { IdentityService } from '../../../../src/app/services/identity.service';
 
 @Injectable()
 export class AuthenticationGuard implements CanActivate {

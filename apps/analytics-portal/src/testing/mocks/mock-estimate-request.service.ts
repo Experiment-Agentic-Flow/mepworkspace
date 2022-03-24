@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EstimateRequest } from 'src/app/profit-ai/models/estimate-request';
+import { EstimateRequest } from '../../../src/app/profit-ai/models/estimate-request';
 
 @Injectable({
   providedIn: 'root'

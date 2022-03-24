@@ -16,11 +16,11 @@
 * Trimble Inc.
 */
 
-import { CustomerViewModel } from 'src/app/models/customer-view-model';
-import { EmbedReportViewModel } from 'src/app/models/embed-report-view-model';
-import { EmbedTokenViewModel } from 'src/app/models/embed-token-view-model';
-import { ReportViewModel } from 'src/app/models/report-view-model';
-import { UserViewModel } from 'src/app/models/user-view-model';
+import { CustomerViewModel } from '../../src/app/models/customer-view-model';
+import { EmbedReportViewModel } from '../../src/app/models/embed-report-view-model';
+import { EmbedTokenViewModel } from '../../src/app/models/embed-token-view-model';
+import { ReportViewModel } from '../../src/app/models/report-view-model';
+import { UserViewModel } from '../../src/app/models/user-view-model';
 
 export class MockFactory {
 

@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { VersionService } from 'src/app/services/version.service';
-import { MockVersionService } from 'src/testing/mocks/mock-version-service';
+import { VersionService } from '../../../../../src/app/services/version.service';
+import { MockVersionService } from '../../../../../src/testing/mocks/mock-version-service';
 import { AboutComponent } from './about.component';
 
 describe('AboutComponent', () => {

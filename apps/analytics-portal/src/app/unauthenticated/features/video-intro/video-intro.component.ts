@@ -19,8 +19,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { PublicService } from 'src/app/services/public.service';
-import { StateService } from 'src/app/services/state.service';
+import { PublicService } from '../../../../../src/app/services/public.service';
 
 @Component({
   selector: 'app-unauthenticated',

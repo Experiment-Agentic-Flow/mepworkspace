@@ -1,7 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, Renderer2, ViewChild } from '@angular/core';
-import { ReleaseNote } from 'src/app/models/release-note-model';
-import { ReleaseNotesService } from 'src/app/services/release-notes.service';
-import { StateService } from 'src/app/services/state.service';
+import { ReleaseNote } from '../../../../../src/app/models/release-note-model';
+import { ReleaseNotesService } from '../../../../../src/app/services/release-notes.service';
+import { StateService } from '../../../../../src/app/services/state.service';
 
 @Component({
   selector: 'app-release-notes',

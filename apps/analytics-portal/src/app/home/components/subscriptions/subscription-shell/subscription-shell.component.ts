@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { SubscriptionsService } from 'src/app/services/subscriptions.service';
+import { SubscriptionsService } from '../../../../../../src/app/services/subscriptions.service';
 
 @Component({
   selector: 'app-subscription-shell',

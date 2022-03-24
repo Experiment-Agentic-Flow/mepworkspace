@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TabsModule } from 'ngx-bootstrap/tabs';
-import { MockFactory } from 'src/testing/mock-factory';
-import { MockContactService } from 'src/testing/mocks/mock-contacts-service';
-import { MockCustomerService } from 'src/testing/mocks/mock-customer.service';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
+import { MockContactService } from '../../../src/testing/mocks/mock-contacts-service';
+import { MockCustomerService } from '../../../src/testing/mocks/mock-customer.service';
+import { MockStateService } from '../../../src/testing/mocks/mock-state.service';
 import { ContactStatus } from '../models/contact-status';
 import { CustomerRole } from '../models/customer-role';
 import { FilterPipe } from '../pipes/list-filter.pipe';

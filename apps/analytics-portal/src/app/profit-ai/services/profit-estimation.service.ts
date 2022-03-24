@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { PostEstimateResponse } from 'src/app/profit-ai/models/post-estimate-response';
-import { EstimateRequest } from 'src/app/profit-ai/models/estimate-request';
+import { PostEstimateResponse } from '../../../../src/app/profit-ai/models/post-estimate-response';
+import { EstimateRequest } from '../../../../src/app/profit-ai/models/estimate-request';
 import { ProfitProfileRequest } from '../models/profit-profile-request';
 
 @Injectable({

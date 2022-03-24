@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { ContactViewModel } from 'src/app/models/contact-view-model';
-import { ContactService } from 'src/app/services/contact.service';
-import { StateService } from 'src/app/services/state.service';
+import { ContactViewModel } from '../../../../../src/app/models/contact-view-model';
+import { ContactService } from '../../../../../src/app/services/contact.service';
+import { StateService } from '../../../../../src/app/services/state.service';
 
 @Component({
   selector: 'app-suggested-connection-detail',

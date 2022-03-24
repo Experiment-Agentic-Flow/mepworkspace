@@ -2,9 +2,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { environment } from 'src/environments/environment';
-import { MockFactory } from 'src/testing/mock-factory';
-import { MockStateService } from 'src/testing/mocks/mock-state.service';
+import { environment } from '../../../src/environments/environment';
+import { MockFactory } from '../../../src/testing/mock-factory';
+import { MockStateService } from '../../../src/testing/mocks/mock-state.service';
 import { ContactViewModel } from '../models/contact-view-model';
 
 import { ContactService } from './contact.service';

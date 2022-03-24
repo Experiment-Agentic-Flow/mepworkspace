@@ -18,11 +18,11 @@
 
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { ContactViewModel } from 'src/app/models/contact-view-model';
-import { RandomService } from 'src/app/services/random.service';
+import { ContactViewModel } from '../../../src/app/models/contact-view-model';
+import { RandomService } from '../../../src/app/services/random.service';
 import { MockFactory } from '../mock-factory';
 import * as faker from 'faker';
-import { ContactStatus } from 'src/app/models/contact-status';
+import { ContactStatus } from '../../../src/app/models/contact-status';
 
 @Injectable({
   providedIn: 'root'

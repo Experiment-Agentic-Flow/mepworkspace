@@ -18,11 +18,11 @@
 
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { UserViewModel } from 'src/app/models/user-view-model';
-import { StateService } from 'src/app/services/state.service';
-import { UserService } from 'src/app/services/user.service';
-import { UserInformationWrapper } from 'src/app/models/user-information-wrapper';
-import { UserInformationModel } from 'src/app/models/user-information-model';
+import { UserViewModel } from '../../../../../src/app/models/user-view-model';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { UserService } from '../../../../../src/app/services/user.service';
+import { UserInformationWrapper } from '../../../../../src/app/models/user-information-wrapper';
+import { UserInformationModel } from '../../../../../src/app/models/user-information-model';
 
 @Component({
   selector: 'app-profile',

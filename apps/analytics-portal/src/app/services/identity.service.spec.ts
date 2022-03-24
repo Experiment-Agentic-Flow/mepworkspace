@@ -3,8 +3,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
-import { environment } from 'src/environments/environment';
-import { MockUserService } from 'src/testing/mocks/mock-user.service';
+import { environment } from '../../../src/environments/environment';
+import { MockUserService } from '../../../src/testing/mocks/mock-user.service';
 import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
 
@@ -69,6 +69,16 @@ describe('IdentityService', () => {
     service.navigateToTIDLogin('testFinalRoute');
 
     expect(setRedirectUrlSpy).toHaveBeenCalledWith('testFinalRoute');
+  });
+
+  it('should use the test automation url when the test_automation param is present', () => {
+    const setRedirectUrlSpy = spyOn(service.storageService, 'setRedirectUrl');
+    const getSpy = spyOn(URLSearchParams.prototype, 'get').and.returnValue('true');
+
+    service.navigateToTIDLogin('testFinalRoute');
+
+    expect(setRedirectUrlSpy).toHaveBeenCalledWith('testFinalRoute');
+    expect(getSpy).toHaveBeenCalled();
   });
 
   it('should send a correct post to the authentication route upon calling exchangeAuthCode', () => {

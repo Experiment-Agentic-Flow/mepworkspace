@@ -1,4 +1,4 @@
-import { AnywhereUpload } from 'src/app/profit-ai/models/anywhere-upload';
+import { AnywhereUpload } from '../../../src/app/profit-ai/models/anywhere-upload';
 
 const accubidAnywhereAllFieldsPayload: AnywhereUpload = {
   info: {

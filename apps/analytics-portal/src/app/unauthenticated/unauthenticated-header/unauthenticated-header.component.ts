@@ -1,10 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { HotToastService } from '@ngneat/hot-toast';
-import { IdentityService } from 'src/app/services/identity.service';
-import { PublicService } from 'src/app/services/public.service';
-import { StateService } from 'src/app/services/state.service';
-import { ToastService } from 'src/app/services/toast.service';
+import { IdentityService } from '../../../../src/app/services/identity.service';
+import { PublicService } from '../../../../src/app/services/public.service';
 
 @Component({
   selector: 'app-unauthenticated-header',

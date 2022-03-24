@@ -18,9 +18,8 @@
 
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { StateService } from 'src/app/services/state.service';
-import { TermsOfServiceComponent } from 'src/app/shared/terms-of-service/terms-of-service.component';
-import { environment } from 'src/environments/environment';
+import { StateService } from '../../../../../src/app/services/state.service';
+import { TermsOfServiceComponent } from '../../../../../src/app/shared/terms-of-service/terms-of-service.component';
 
 @Component({
   selector: 'app-terms',
