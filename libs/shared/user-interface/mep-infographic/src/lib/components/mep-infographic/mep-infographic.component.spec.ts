@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { MepInfographicComponent } from './mep-infographic.component';
 
@@ -9,6 +11,7 @@ describe('MepInfographicComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [AngularSvgIconModule, HttpClientTestingModule],
       declarations: [MepInfographicComponent],
     }).compileComponents();
   });
@@ -41,15 +44,5 @@ describe('MepInfographicComponent', () => {
 
     const messageElement = fixture.debugElement.query(By.css('.infographic-message')).nativeElement;
     expect(messageElement.textContent).toContain(message);
-  });
-
-  it('should set the image correctly', () => {
-    component.imageSrc = 'icon.svg';
-    fixture.detectChanges();
-
-    const noDataImage = fixture.debugElement.query(By.css('.infographic-img img')).nativeElement as HTMLImageElement;
-
-    expect(noDataImage).not.toBeNull();
-    expect(noDataImage.src).toContain('icon.svg');
   });
 });
