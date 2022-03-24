@@ -4,14 +4,13 @@ import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, ObjectEventsProcessor } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { ObjectEventsProcessor } from 'libs/shared/canvas-framework/util/src/lib/events/object-events.processor';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
@@ -77,7 +76,7 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.setJobActive: {
-        const { id } = message.actionParams;        
+        const { id } = message.actionParams;
         combineLatest([this.estimatesFacade.nextSelectedEstimate$, this.estimatesFacade.selectedEstimateId$])
           .pipe(take(1))
           .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
@@ -112,7 +111,7 @@ export class NotificationsHandler {
 
         this.objectEventsProcessor.onSelectionCleared();
         this.canvasManager.clearSelection();
-        
+
         this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
         break;
       }
