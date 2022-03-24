@@ -43,6 +43,7 @@ describe('DistributorPricingComponent', () => {
 
       const mockPricingFacade = MockService(DistributorPricingFacade, {
         isApplyingPrices$: EMPTY,
+        correlationId$: EMPTY
       });
 
       TestBed.configureTestingModule({
