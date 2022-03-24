@@ -4,7 +4,7 @@ import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
@@ -48,6 +48,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     );
 
     this.targetDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allDrawings$]).pipe(
+      filter(([activeDrawing, _]) => Boolean(activeDrawing)),
       map(([activeDrawing, allDrawings]) => allDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id))
     );
   }

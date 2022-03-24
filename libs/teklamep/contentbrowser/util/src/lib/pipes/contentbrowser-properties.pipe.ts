@@ -79,14 +79,14 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
         : this.unknown;
     }
 
-    if (path.includes(PropertyConstants.pressureStage)) {
-      const pressureStage = this.contentDataService.getProperty(
-        value,
-        ComponentPropertyPathConstants.pressureStagePath
-      );
-      return pressureStage !== this.noPropValue ? `PN ${pressureStage}` : this.unknown;
-    }
-
+     if (path.includes(PropertyConstants.pressureStage)) {
+       const pressureStage = this.contentDataService.getProperty(
+         value,
+         ComponentPropertyPathConstants.pressureStagePath
+       );
+       return pressureStage !== this.noPropValue ? util.displayPNPressureStage(pressureStage) : this.unknown;
+     }
+    
     if (path.includes(PropertyConstants.diameter2Description)) {
       const diameterDescription = this.contentDataService.getProperty(
         value,
@@ -100,7 +100,15 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
         value,
         ComponentPropertyPathConstants.maximumPressureDifferencePath
       );
-      return maximumDifferentialPressure !== this.noPropValue ? `${maximumDifferentialPressure} bar` : this.unknown;
+      return maximumDifferentialPressure !== this.noPropValue ? util.displayDifferentialPressureUnit(maximumDifferentialPressure) : this.unknown;
+    }
+
+    if (path.includes(PropertyConstants.maximumDifferentialPressureAt20C)) {
+      const maximumDifferentialPressure = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath
+      );
+      return maximumDifferentialPressure !== this.noPropValue ? util.displayDifferentialPressureUnit(maximumDifferentialPressure) : this.unknown;
     }
 
     if (path.includes(PropertyConstants.lengthAndHeight)) {
@@ -138,6 +146,17 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       height = height === this.noPropValue ? this.unknown : height;
 
       return length + ' x ' + width + ' x ' + height;
+    }
+
+    if (path.includes(PropertyConstants.dischargeHead)) {
+      const dischargeHead = Number(
+        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.dischargeHeadPath)
+      );
+      const dischargeHeadAtNominalFlowRate = Number(
+        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath)
+      );
+
+      return isNaN(dischargeHead) ? dischargeHeadAtNominalFlowRate.toString() : dischargeHead.toString();
     }
 
     return value;

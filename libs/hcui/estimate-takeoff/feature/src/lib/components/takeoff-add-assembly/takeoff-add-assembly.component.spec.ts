@@ -1,7 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -429,9 +429,9 @@ describe('TakeoffAddAssemblyComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       component.onCancelButtonClicked();
-  
+
       expect(component.isOpen).toBeFalsy();
     });
 
@@ -441,11 +441,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       const countControlStub = new FormControl('count', []);
       countControlStub.setValue = jasmine.createSpy('setValue');
       spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
-  
+
       fixture.detectChanges();
       component.onCountEdited(3);
-  
+
       expect(countControlStub.setValue).toHaveBeenCalledWith(3);
+      expect(component.countQuantity).toEqual(3);
     });
 
     it('should update the item length value when changed', () => {
@@ -454,11 +455,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       const lengthControlStub = new FormControl('length', []);
       lengthControlStub.setValue = jasmine.createSpy('setValue');
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
-  
+
       fixture.detectChanges();
       component.onLengthEdited(3);
-  
+
       expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
+      expect(component.lengthQuantity).toEqual(3);
     });
 
     it('commit button should be disabled if form is invalid', () => {
@@ -554,7 +556,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         invalid: false,
         valueChanges: valueSubject,
       };
-      
+
       fixture.detectChanges();
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
@@ -583,5 +585,53 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     expect(updateAssemblyItemSpy).toHaveBeenCalledTimes(1);
     expect(updateAssemblyItemSpy).toHaveBeenCalledWith(assemblyItem);
-  })
+  });
+
+  describe('ComponentReadyEvent', () => {
+    it('should provide the current line item to the consumer', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const componentReadySpy = spyOn(component.componentReady, 'emit');
+      fixture.detectChanges();
+
+      const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
+      expect(componentReadyEventArgs.estimateLineItem).toEqual(<EstimateLineItem>{ id: '1' });
+    });
+
+    it('should provide an interface to the consumer that allows takeoff quantity to be cleared', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const componentReadySpy = spyOn(component.componentReady, 'emit');
+      fixture.detectChanges();
+      component.lengthCountAssembly = <any>{ resetForm: jasmine.createSpy('resetForm') };
+      const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
+
+      componentReadyEventArgs.api.clearItemQuantity();
+
+      expect(component.lengthCountAssembly.resetForm).toHaveBeenCalled();
+    });
+  });
+
+  it('onAssemblyTypeChanged should change the assembly type', () => {
+    const selectedLineItem: EstimateLineItem = <any>{ assemblyType: AssemblyType.Count };
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onAssemblyTypeChanged(AssemblyType.LengthAndCount);
+
+    const resultData = [];
+    component.assemblyType$.subscribe(d => resultData.push(d));
+
+    expect(resultData[0]).toEqual(AssemblyType.LengthAndCount);
+  });
 });

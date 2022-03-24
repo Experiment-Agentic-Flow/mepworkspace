@@ -24,7 +24,8 @@ export const environment: IEnvironment = {
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: '',
+    drawingCompareManualURI: '',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },
@@ -41,9 +42,11 @@ export const environment: IEnvironment = {
   symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed},
-                    <Feature>{coreFeature:'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled}
-],
+  licenseFeatures: [
+    <Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
+  ],
+  lmpURI: 'https://meplicensing.trimble.com',
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
@@ -77,6 +80,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
+    pinnedViews: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
@@ -84,4 +88,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/livecountnextprod',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
+  termsCommonTag: 'MEP-COMMON',
 };

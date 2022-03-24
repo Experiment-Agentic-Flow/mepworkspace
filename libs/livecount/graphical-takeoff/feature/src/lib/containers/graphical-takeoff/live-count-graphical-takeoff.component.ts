@@ -6,6 +6,7 @@ import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
@@ -16,12 +17,14 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
   drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
+  isSpinnerVisible: boolean;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private stateService: StateService,
     private navigationFacade: NavigationFacade,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -56,15 +59,24 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+    this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
     this.drawingCompareConfig = config;
     this.navigationFacade.setIsSidebarShown(false);
   }
 
-  onDeactivateDrawingCompareMode(): void {
+  onDeactivateDrawingCompareMode(successMessage: string): void {
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
+    if (successMessage) {
+      this.toastService.success(successMessage, null, 5000);
+    }
+    this.onToggleSpinner(false);
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
   }
 
   ngOnDestroy(): void {

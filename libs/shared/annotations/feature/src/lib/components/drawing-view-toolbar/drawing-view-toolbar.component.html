@@ -1,5 +1,5 @@
 <feature-toggle-provider [features]="featureFlagData$ | async">
-    <div class="side-bar vertical-center" [class.toolbar-disabled]="disabled" *transloco="let t; read: 'sharedAnnotations.filters'">
+    <div class="side-bar vertical-center" [class.toolbar-disabled]="disabled" *transloco="let t; read: 'sharedAnnotations'">
         <canvas-toolbar
             [tools]="navigationTools"
             (toolSelectedEvent)="onToolSelected($event)"
@@ -14,9 +14,20 @@
                 class="btn btn-light"
                 (keyup)="$event.preventDefault(); $event.stopPropagation()"
                 (click)="onFilterSelected($event)"
-                title="{{ t('annotationFilters') }}"
+                title="{{ t('filters.annotationFilters') }}"
             >
                 <i class='ticons ticons-filter'></i>
+            </button>
+            <button *featureToggle="'TruEst_LC_PinnedViews'"
+                id="views"
+                type="button"
+                [ngClass]="{ btnactive: viewsActive }"
+                class="btn btn-light"
+                (keyup)="$event.preventDefault(); $event.stopPropagation()"
+                (click)="onViewsSelected($event)"
+                title="{{ t('views.views') }}"
+            >
+                <i class='ticons ticons-solid_camera'></i>    
             </button>
             <mep-drawing-rotation
                 iconStyle="trimble"

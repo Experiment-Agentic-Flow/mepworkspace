@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/cxui/procurement-projects/feature/tsconfig.lib.json",
-          "libs/cxui/procurement-projects/feature/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/cxui/procurement-projects/feature/**/*"]
+        "lintFilePatterns": [
+          "libs/cxui/procurement-projects/feature/**/*.ts",
+          "libs/cxui/procurement-projects/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -19,9 +18,15 @@
       "options": {
         "main": "libs/cxui/procurement-projects/feature/src/test.ts",
         "tsConfig": "libs/cxui/procurement-projects/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/cxui/procurement-projects/feature/karma.conf.js"
+        "karmaConfig": "libs/cxui/procurement-projects/feature/karma.conf.js",
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
       },
-      "outputs": ["testreports/cxui-procurement-projects-feature"]
+      "outputs": [
+        "testreports/cxui-procurement-projects-feature"
+      ]
     }
   },
   "generators": {
@@ -29,5 +34,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:cxui", "type:feature"]
+  "tags": [
+    "scope:cxui",
+    "type:feature"
+  ]
 }

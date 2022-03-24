@@ -57,6 +57,9 @@
   & .dx-popup-content {
     max-width: none;
   }
+  & .dx-popup-normal {
+    padding: 1rem 0;
+  }
 }
 
 ::ng-deep .canvas-calibrate {
@@ -100,5 +103,9 @@
   .header {
     background-color: $col_gray_light;
     height: 38px;
+  }
+  #closePanel{
+    margin: 2px 0px 0 0;
+    background-color: $col_gray_light;
   }
 }

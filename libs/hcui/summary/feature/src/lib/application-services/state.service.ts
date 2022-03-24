@@ -6,9 +6,7 @@ import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import {
-  PricingItem
-} from '@hcworkspace/shared/content/distributor/pricing/model';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 export abstract class StateService {
   abstract alterActionContactStatus$: Observable<boolean>;
@@ -43,6 +41,7 @@ export abstract class StateService {
   abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
+  abstract isTrialCustomer$: Observable<boolean>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();

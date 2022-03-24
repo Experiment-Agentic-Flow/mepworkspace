@@ -2,6 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import {
+  numericalSortingFunction,
+  displayMilimetersDiameters,
+  getDiameterGroupName,
+  getDiameterDisplayName
+} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { FilterType } from '@hcworkspace/teklamep/shared/filters';
+import { FiltersLabelsConstants } from './filters-labels';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
@@ -12,13 +21,62 @@ export class ExpansionTankMapper extends DefaultMapper {
     super(filterManager);
   }
 
+  createCategoryFilters(): void {
+    super.createCategoryFilters();
+    this.createDiametersFilter();
+    this.createHeightFilter();
+    this.createVolumeSlider();
+  }
+
+  public createDiametersFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.Diameters,
+      PropertyConstants.diameter1Description,
+      PropertyConstants.stabiFilterDiameter1Description,
+      ComponentPropertyPathConstants.diameter1DescriptionPath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
+      numericalSortingFunction,
+      getDiameterGroupName,
+      getDiameterDisplayName
+    );
+  }
+
+  private createHeightFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.HeightLabel,
+      PropertyConstants.productHeight,
+      PropertyConstants.stabiFilterHeight,
+      ComponentPropertyPathConstants.productHeightPath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
+      numericalSortingFunction,
+      undefined,
+      displayMilimetersDiameters
+    );
+  }
+
+  private createVolumeSlider() {
+    this.filterManager.createSliderFilter(
+      FiltersLabelsConstants.Volume,
+      PropertyConstants.volume,
+      PropertyConstants.stabiFilterVolume,
+      ComponentPropertyPathConstants.volumePath,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.volumePath)
+    );
+  }
+
   getListMap(): DetailProperty[] {
     const listMap: DetailProperty[] = [
       DetailProperties.manufacturer,
       DetailProperties.productSeries,
       DetailProperties.objectHeight,
       DetailProperties.articleNumber,
-      DetailProperties.tankDiameter,
+      DetailProperties.diameter,
       DetailProperties.volume
     ];
     return listMap;
@@ -32,14 +90,12 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.articleNumber,
       DetailProperties.gtin,
       DetailProperties.etim,
+      DetailProperties.objectHeight,
       DetailProperties.diameter,
       DetailProperties.volume,
-      DetailProperties.maximumOperatingPressure,
-      DetailProperties.finalOperatingPressure,
       DetailProperties.finalPressure,
       DetailProperties.prePressure,
       DetailProperties.maxMediumTemperature,
-      DetailProperties.connectionVoltage
     ];
     return detailsMap;
   }
