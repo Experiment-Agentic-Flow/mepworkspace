@@ -2,6 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { numericalSortingFunction, displayMilimetersDiameters } from '@hcworkspace/teklamep/contentbrowser/util';
+import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { FilterType } from '@hcworkspace/teklamep/shared/filters';
+import { FiltersLabelsConstants } from './filters-labels';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
@@ -12,14 +16,91 @@ export class AirCurtainMapper extends DefaultMapper {
     super(filterManager);
   }
 
+  createCategoryFilters(): void {
+    super.createCategoryFilters();
+    this.createLengthFilter();
+    this.createHeightFilter();
+    this.createWidthFilter();
+    this.createHeatingCapacitySlider();
+    this.createCoolingCapacitySlider();
+  }
+
+  private createLengthFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.LengthLabel,
+      PropertyConstants.productLength,
+      PropertyConstants.stabiFilterLength,
+      ComponentPropertyPathConstants.productLengthPath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productLengthPath),
+      numericalSortingFunction,
+      undefined,
+      displayMilimetersDiameters
+    );
+  }
+
+  private createHeightFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.HeightLabel,
+      PropertyConstants.productHeight,
+      PropertyConstants.stabiFilterHeight,
+      ComponentPropertyPathConstants.productHeightPath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
+      numericalSortingFunction,
+      undefined,
+      displayMilimetersDiameters
+    );
+  }
+
+  private createWidthFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.Width,
+      PropertyConstants.productWidth,
+      PropertyConstants.stabiFilterWidth,
+      ComponentPropertyPathConstants.productWidthPath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productWidthPath),
+      numericalSortingFunction,
+      undefined,
+      displayMilimetersDiameters
+    );
+  }
+
+  private createHeatingCapacitySlider() {
+    this.filterManager.createSliderFilter(
+      FiltersLabelsConstants.CoolingPowerAt20C712,
+      PropertyConstants.coolingPower,
+      PropertyConstants.stabiFilterCoolingPower,
+      ComponentPropertyPathConstants.coolingPowerPath,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.coolingPowerPath)
+    );
+  }
+
+  private createCoolingCapacitySlider() {
+    this.filterManager.createSliderFilter(
+      FiltersLabelsConstants.HeatingPowerAt20C7560,
+      PropertyConstants.heatingPowerAt207560,
+      PropertyConstants.stabiFilterHeatingPowerAt207560,
+      ComponentPropertyPathConstants.heatingPoweraAt207560Path,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.heatingPoweraAt207560Path)
+    );
+  }
+
   getListMap(): DetailProperty[] {
     const listMap: DetailProperty[] = [
-          DetailProperties.manufacturer,
-          DetailProperties.productSeries,
-          DetailProperties.lengthXWidthXHeight,
-          DetailProperties.articleNumber,
-          DetailProperties.coolingCapacity,
-          DetailProperties.heatingCapacity
+      DetailProperties.manufacturer,
+      DetailProperties.productSeries,
+      DetailProperties.lengthXWidthXHeight,
+      DetailProperties.articleNumber,
+      DetailProperties.coolingCapacity,
+      DetailProperties.heatingCapacity
     ];
     return listMap;
   }
