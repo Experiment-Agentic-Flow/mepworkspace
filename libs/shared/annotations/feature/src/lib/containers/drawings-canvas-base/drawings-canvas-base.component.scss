@@ -110,6 +110,12 @@
   }
 }
 
+::ng-deep .scale-change-notification-dialog {
+  & .dx-popup-content {
+    padding: 1rem;
+  }
+}
+
 :host ::ng-deep #physicalDrawingInfographic {
   position: relative;
   top: 23%;
