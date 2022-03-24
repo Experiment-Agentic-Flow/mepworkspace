@@ -6,6 +6,8 @@ import { AssembliesComponent } from './assemblies.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
+import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
+import { of } from 'rxjs';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -22,12 +24,19 @@ describe('AssembliesComponent', () => {
       },
     });
 
+    const assembliesServiceStub = MockService(AssembliesService, {
+      getAssembliesGridDataSource: () => {
+        return of([]);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [AssembliesComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
+        { provide: AssembliesService, useFactory: () => assembliesServiceStub },
       ],
     }).compileComponents();
   });
@@ -51,5 +60,22 @@ describe('AssembliesComponent', () => {
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
     });
+  });
+
+  it('should set selectedFolderValue when you change the selectedFolder', () => {
+    const item = {
+      Id: '2',
+      ParentId: '1',
+      FolderName: 'Emergency Folder 2',
+      Path :'path',
+      HasItems: false
+    };
+    component.selectedFolder = item;
+    expect(component.selectedFolderValue).toEqual(item);
+  });
+
+  it('should not set selectedFolderValue when selectedFolder is undefined ', () => {
+    component.selectedFolder = undefined;
+    expect(component.selectedFolderValue).toEqual(undefined);
   });
 });

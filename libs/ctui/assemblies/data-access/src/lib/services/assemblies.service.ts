@@ -1,9 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
-import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import DataSource from 'devextreme/data/data_source';
-import { AssembliesRequest } from 'libs/ctui/assemblies/model/src/lib/models/assemblies-request';
+import { Assembly, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
 import { map } from 'rxjs/operators';
 import { AssembliesConfig } from '../config/assemblies.config';
 
@@ -41,35 +38,7 @@ export class AssembliesService {
     } as AssemblyFolder;
   }
 
-  getAssembliesDataSource(requestOptions: AssembliesRequest) {
-    if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
-    if (!requestOptions.folderId) throw new Error('invalid options: folder id not provided');
-    const options: Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.projectConfig.customAssemblyURI}/file/files/${requestOptions.folderId}`,
-      errorHandler: (error) => this.onErrorHandler(error),
-    };
-
-    const store = createStore(options);
-    const dataSource = new DataSource({
-      store: store,
-      reshapeOnPush: true,
-    });
-
-    return dataSource;
-
-  }
-
-  private onBeforeSend(method: any, options: any, requestOptions: AssembliesRequest): any {
-    options.headers = {
-      Authorization: `Bearer ${requestOptions.authorizationToken}`,
-    };
-
-    return options;
-  }
-
-  private onErrorHandler(error: Error) {
-    console.log(`There was an issue with the request: ${error.message}`, 'error');
+  getAssembliesGridDataSource(folderId : string) {
+    return this.httpClient.get<Assembly[]>(`${this.projectConfig.customAssemblyURI}/file/files/${folderId}`);
   }
 }

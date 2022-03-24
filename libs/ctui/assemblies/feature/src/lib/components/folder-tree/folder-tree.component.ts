@@ -36,7 +36,6 @@ export class FolderTreeComponent implements OnInit {
 
   onSelectionChanged(e) {
     const item = e.selectedRowsData || [];
-    this.selectedFolder.next(item);
-
-  }
+    this.selectedFolder.emit(item[0]);
+   }
 }
