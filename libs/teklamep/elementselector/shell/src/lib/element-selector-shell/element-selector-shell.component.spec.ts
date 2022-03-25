@@ -25,7 +25,7 @@ import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/button
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
   ErrorState,
@@ -177,10 +177,6 @@ describe('ElementSelectorShellComponent', () => {
         ErrorHandlerService,
         provideMockStore({ initialState: mockedState }),
         UtilsService,
-        {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
         {
           provide: 'topazV3ApiUrl',
           useValue: '',
