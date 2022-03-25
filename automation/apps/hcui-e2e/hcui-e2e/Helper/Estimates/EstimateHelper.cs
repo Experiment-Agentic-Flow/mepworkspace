@@ -3,7 +3,7 @@ using hcui_e2e.Pages.Estimates;
 using MEP.automation.core;
 using System;
 
-namespace MEP.automation.estimate.Helper
+namespace MEP.automation.estimate.Helper.Estimates
 {
   public class EstimateHelper
   {

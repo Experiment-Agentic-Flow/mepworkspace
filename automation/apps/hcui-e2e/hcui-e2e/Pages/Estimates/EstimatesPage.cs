@@ -72,22 +72,17 @@ namespace hcui_e2e.Pages
 
     public void ClickFirstEstimateDisplayed(string estimateName)
     {
-      //EnterValueInFilterEstimatesTextbox(estimateName);
       ActionsHelper.SendKeys(_filterEstimatesTextbox, estimateName);
       ActionsHelper.Click(_firstEstimate);
     }
-    public void ClickClearSearchIcon(string estimateName)
+    public void ClickOnEstimateName(string estimateName)
     {
-      //Actions action = new Actions(WebDriver);
-      //ActionsHelper.Click(_filterEstimatesTextbox);
+      IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + estimateName + "']"));
+      ActionsHelper.Click(element);
+    }
+    public void ClickClearSearchIcon()
+    {
       ActionsHelper.Click(_clearSearchIcon);
-      ActionsHelper.Click(_firstEstimate);
-      ActionsHelper.SendKeys(_focusedFilterEstimatesTextbox, estimateName);
-      //ActionsHelper.SendKeys(_filterEstimatesTextbox, estimateName);
-
-      //action.MoveByOffset(627, 476).Perform();
-      //action.SendKeys(Keys.Escape).Perform();
-      //action.Release(_filterEstimatesTextbox);
     }
     public void DoubleClickFirstEstimateDisplayed()
     {
