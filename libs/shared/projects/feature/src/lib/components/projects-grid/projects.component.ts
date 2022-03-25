@@ -25,6 +25,7 @@ export class ProjectsComponent implements OnInit {
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
   @Output() rowDbClickEvent = new EventEmitter();
+  @Output() editClickEvent = new EventEmitter();
 
   unsubscribe = new Subject();
   gridOptions: MEPGridOptions;
@@ -163,17 +164,13 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('projects.createProject');
   }
 
-  onCloseManageProjectPopup() {
-    this.isManageProjectPopUpVisible = false;
-    this.projectsFacade.clearSelectedProjectUsers();
-  }
-
   createProject() {
     this.isNewProject = true;
     this.isManageProjectPopUpVisible = true;
   }
 
   editProject() {
+    this.editClickEvent.emit(this.selectedProject.id);
     this.isNewProject = false;
     this.isManageProjectPopUpVisible = true;
   }

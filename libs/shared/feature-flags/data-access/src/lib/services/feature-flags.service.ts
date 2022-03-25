@@ -16,10 +16,10 @@ export class MepFeatureService {
     @Inject(MepFeatureConfigService) private env: MepFeatureConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
-  ) {}
+  ) { }
 
   requestFeatureFlags(): Observable<string[]> {
-    return this.httpClient.get<string[]>(this.env.featureFlagURI + '/flags/listavailable').pipe(
+    return this.httpClient.get<string[]>(this.env.featureFlagURI + '/v3/flags/listavailable').pipe(
       switchMap((data) => {
         if (data == null || data.length === 0) {
           return throwError({ message: this.noFlagLoadedError });
@@ -34,7 +34,7 @@ export class MepFeatureService {
 
   getFeatureFlagsByGroup(group: string): Observable<string[]> {
     // this should retrieve the feature flags specific to the group (in this case region) along with all flags not associated with a group
-    return this.httpClient.get<string[]>(this.env.featureFlagURI + '/flags/listavailable/' + group).pipe(
+    return this.httpClient.get<string[]>(this.env.featureFlagURI + '/v3/flags/listavailable/' + group).pipe(
       switchMap((data) => {
         if (data == null || data.length === 0) {
           return throwError({ message: this.noFlagLoadedError });

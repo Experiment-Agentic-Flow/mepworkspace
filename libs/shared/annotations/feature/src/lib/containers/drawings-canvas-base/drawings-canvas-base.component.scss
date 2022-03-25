@@ -104,4 +104,14 @@
     background-color: $col_gray_light;
     height: 38px;
   }
+  #closePanel{
+    margin: 2px 0px 0 0;
+    background-color: $col_gray_light;
+  }
+}
+
+::ng-deep .scale-change-notification-dialog {
+  & .dx-popup-content {
+    padding: 1rem;
+  }
 }

@@ -1,7 +1,25 @@
 /**
  * @param EmbedType This can be either 'filemgmt' for file management component or 'viewer' for embedding the Drawing Viewer. However, the Drawing Viewer is not completely embeddable at the moment.
  */
-export type EmbedType = "filemgmt" | "viewer";
+export type EmbedType = "filemgmt" | "viewer" | "projects";
+
+/**
+ * These are the embedded project page features which is used in IEmbed
+ */
+export interface projectEmbedFeatures {
+  /** Optional Field. Region value can be passed based on that region dropdown is shown/hidden */
+  enableRegion?: string;
+  /** Optional Field. New project can be off/on based on that new project button is shown/hidden */
+  enableNewProject?: boolean;
+  /** Optional Field. Clone project can be off/on based on that clone project option is shown/hidden */
+  enableCloneProject?: boolean;
+  /** Optional Field. Leave project can be off/on based on that leave project option is shown/hidden */
+  enableLeaveProject?: boolean;
+  /** Optional Field. Thumbnail can be off/on based on that thumbnail of project is shown/hidden */
+  enableThumbnail?: boolean;
+  /** Optional Field. View mode value can be passed based on that view mode of project is changed */
+  embedViewMode?: string;
+}
 
 /**
  * These are the parameters accepeted as the first argument in the ConnectEmbed function.
@@ -27,6 +45,8 @@ export interface IEmbed {
   env?: "internal" | "testing" | "stage" | "prod";
   /** Mandatory Field. Controller will be the function to which all the data shall be passed in case there is no access token or access token is null. */
   controller: (data: any) => void;
+  /**Optional Checkboxes. These features can be turned on/off based on that elements are shown/hidden */
+  projectFeatures?: projectEmbedFeatures;
 }
 
 /**
@@ -47,6 +67,8 @@ export interface IEmbedAcceptEvent {
   projectId?: string;
   /** If the integrator wants to change the current project, they can pass the rootId along with projectId param and the RQ_CHANGE_PROJECT action  */
   rootId?: string;
+  /** If the integrator wants to change the current project features, they can pass the values*/
+  projectFeatures?: projectEmbedFeatures;
 }
 
 let constantValues: IEmbed = {} as IEmbed;
@@ -70,6 +92,7 @@ const messageEvent = (e: MessageEvent) => {
         projectId: constantValues.projectId,
         rootId: constantValues.rootId,
         folderId: constantValues.folderId,
+        projectFeatures: constantValues.projectFeatures,
       },
       "*"
     );
@@ -130,13 +153,14 @@ const iframeCommunicator = (data: IEmbedAcceptEvent): void => {
     }
   } else if (data.action === "RQ_CHANGE_FOLDER") {
     constantValues.folderId = data.folderId;
+    if (element && element.contentWindow) {
+      const message = { action: "RQ_CHANGE_FOLDER", folderId: data.folderId };
+      element.contentWindow.postMessage(message, "*");
+      return;
+    }
   }
   if (constantValues) {
-    element.src = `https://${getEnivornment(
-      constantValues.env
-    )}.connect.trimble.com/projects/${constantValues.projectId}/data/folder/${
-      constantValues.folderId
-    }?isEmbedded=true`;
+    element.src = embedRedirection(constantValues);
   }
 };
 
@@ -145,6 +169,19 @@ export const destroyListeners = () => {
     element.contentWindow.postMessage({ action: "DESTROY_EMBED" }, "*");
   window.removeEventListener("message", messageEvent);
 };
+
+const embedRedirection = (embedDetails: IEmbed) => {
+  const filemgmtSrc = `https://${getEnivornment(embedDetails.env)}.connect.trimble.com/projects/${embedDetails.projectId}
+  /data/folder/${embedDetails.folderId}?isEmbedded=true`;
+  switch (embedDetails.embed) {
+    case "filemgmt":
+      return filemgmtSrc;
+    case "projects":
+      return `https://${getEnivornment(embedDetails.env)}.connect.trimble.com/projects?isEmbedded=true`
+    default:
+      return filemgmtSrc;
+  }
+}
 
 /**
  * Responsible for initializing the iframe in the particular target element. It returns a communicator in both success and failure cases for the integrator to re-initiate the component
@@ -188,11 +225,7 @@ export const ConnectEmbed = (
       props.dimensions && props.dimensions.height
         ? props.dimensions.height
         : "700px";
-    iframeElement.src = `https://${getEnivornment(
-      props.env
-    )}.connect.trimble.com/projects/${props.projectId}/data/folder/${
-      props.folderId
-    }?isEmbedded=true`;
+    iframeElement.src = embedRedirection(props);
     iframeElement.setAttribute(
       "sandbox",
       `allow-scripts allow-modals allow-forms allow-same-origin allow-popups`

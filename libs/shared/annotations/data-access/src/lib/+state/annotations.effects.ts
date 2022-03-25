@@ -529,7 +529,7 @@ export class AnnotationsEffects {
     ofType(AnnotationActions.automaticallyAlignDrawings),
     concatMap(action => {
       return this.drawingCompareService.automaticallyAlignDrawings(action.image1Url,
-        action.image2Url, action.features, action.percent, action.baseMatrix).pipe(
+        action.image2Url, action.features, action.percent, action.baseMatrix, action.rotation).pipe(
         map((matrix: []) => {
           return AnnotationActions.automaticallyAlignDrawingsSuccess(matrix);
         }),

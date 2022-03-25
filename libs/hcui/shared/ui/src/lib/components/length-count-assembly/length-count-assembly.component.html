@@ -8,7 +8,7 @@
   <div class="row length-count-form-inputs">
     <div class="col-12 col-md-6">
       <label class="length-label" for="lengthInput"
-        >{{ t('length') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
+        >{{ t('length') }} <span *ngIf="isWithLengthItems" class="dx-field-item-required-mark">&nbsp;*</span></label
       >
       <dx-number-box
         #lengthInput
@@ -37,7 +37,7 @@
 
     <div class="form-group col-12 col-md-6">
       <label class="count-label" for="countInput"
-        >{{ t('count') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
+        >{{ t('count') }} <span *ngIf="isWithCountItems" class="dx-field-item-required-mark">&nbsp;*</span></label
       >
       <dx-number-box
         #countInput

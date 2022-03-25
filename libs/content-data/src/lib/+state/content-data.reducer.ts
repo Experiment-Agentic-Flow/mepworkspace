@@ -15,7 +15,7 @@ export const CONTENTDATA_FEATURE_KEY = 'contentData';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
+/* eslint-disable @typescript-eslint/no-empty-interface */
 
 export interface ContentDataState {
   list: SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]; // list of ContentData; analogous to a sql normalized table

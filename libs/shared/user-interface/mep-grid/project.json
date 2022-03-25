@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/user-interface/mep-grid/tsconfig.lib.json",
-          "libs/shared/user-interface/mep-grid/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-grid/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-grid/**/*.ts",
+          "libs/shared/user-interface/mep-grid/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/shared/user-interface/mep-grid/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-grid/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-interface-mep-grid"]
+      "outputs": [
+        "testreports/shared-user-interface-mep-grid"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:ui"]
+  "tags": [
+    "scope:shared",
+    "type:ui"
+  ]
 }
