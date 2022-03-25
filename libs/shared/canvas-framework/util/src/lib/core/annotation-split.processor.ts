@@ -112,6 +112,8 @@ export class AnnotationSplitProcessor implements OnDestroy {
           this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
         }        
         else {
+          //Stops the subscription from emitting after a valid the second item has been selected
+          this.subscription.unsubscribe();
           this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);
         }
       });
@@ -129,9 +131,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       this.setNewGroupProperties(obj, newGroupId);
     });
 
-    selectedAnnotationGroup.forEach((obj, index) => {
-      obj.ordinal = index + 1; // Fix ordinals for split groups
-    });
+    this.updateOrdinalValues(selectedAnnotationGroup);
 
     const line =
       newGroup[newGroup.length - 1].type === CANVAS_OBJECT_TYPE.line
