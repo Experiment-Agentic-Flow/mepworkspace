@@ -12,7 +12,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import * as actions from '../+state/elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FiltersComponent } from './filters.component';
-import { FilterItem, Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { keyCodes, UtilsService, SelectableProperties, MeasureUnit } from '@hcworkspace/teklamep/elementselector/util';
 import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';

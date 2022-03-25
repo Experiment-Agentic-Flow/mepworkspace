@@ -3,7 +3,7 @@
  */
 
 import { of, Subscription } from 'rxjs';
-import { ProductLine, Manufacturer } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { ProductLine, Manufacturer } from '@hcworkspace/teklamep/shared/content-service';
 import { keyCodes, eventType } from '@hcworkspace/teklamep/elementselector/util';
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
 

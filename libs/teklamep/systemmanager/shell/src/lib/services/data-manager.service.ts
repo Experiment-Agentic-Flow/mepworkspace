@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import * as List from './list.json';
 import { SystemProperties, SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { __core_private_testing_placeholder__ } from '@angular/core/testing';
-import '@hcworkspace/teklamep/shared/set-extend';
+import '@hcworkspace/teklamep/shared/content-service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
