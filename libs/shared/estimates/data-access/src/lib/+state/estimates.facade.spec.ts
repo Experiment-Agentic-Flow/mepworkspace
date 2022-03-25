@@ -17,7 +17,7 @@ describe('EstimatesFacade', () => {
   let store: MockStore<EstimatePartialState>;
 
   beforeEach(() => {
-    const initialState: EstimatesState = {
+    const initialState = {
       estimateList: [
         <Estimate>{
           id: 'estimateId',
@@ -51,7 +51,7 @@ describe('EstimatesFacade', () => {
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
       selectedSubJob: null,
-    };
+    } as EstimatesState;
 
     TestBed.configureTestingModule({
       imports: [],
@@ -150,7 +150,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('loadAll() should dispatch a LoadEstimates', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.loadAll();
     const action = dispatchSpy.calls.first().args[0];
@@ -159,7 +159,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.selectPhysicalDrawing('estimate-id');
     const action = dispatchSpy.calls.first().args[0];
@@ -168,7 +168,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('LoadEstimate should dispatch a load estimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.loadEstimate('estimate-id');
     const action = dispatchSpy.calls.first().args[0];
@@ -310,7 +310,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('loadThumbNails should dispatch a LoadEstimateFinalPricing action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.loadThumbNails(['estimateId']);
 
@@ -320,7 +320,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('createEstimate should dispatch CreateEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.createEstimate(<Estimate>{ id: '1' });
 
@@ -330,7 +330,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('editEstimate should dispatch EditEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.editEstimate(<Estimate>{ id: '1' });
 
@@ -339,8 +339,8 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
 
-  it('selectEstimate should dispatch a EstimateSelected action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+  it('selectEstimate should dispatch a selectEstimate action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.selectEstimate('1');
 
@@ -349,8 +349,17 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.selectEstimate({ id: '1' }));
   });
 
+  it('selectNextEstimate should dispatch a selectNextEstimate action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
+
+    facade.selectNextEstimate();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(EstimateActions.selectNextEstimate());
+  });
+
   it('deleteEstimate should dispatch a EstimateDelete action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.deleteEstimate('1');
 
@@ -360,7 +369,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('raiseApiError should dispatch a ApiErrorEstimates action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.raiseApiError('error');
 
@@ -370,7 +379,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('changeLaborSavingStatus should dispatch a ChangeLaborSavingStatus action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.changeLaborSavingStatus(true);
 
@@ -380,7 +389,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('clearSelectedEstimate should dispatch a ClearSelectedEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.clearSelectedEstimate();
 
@@ -408,7 +417,7 @@ describe('EstimatesFacade', () => {
 
   it('selectSubJob should dispatch a selectSubJob action', () => {
     const subJob: SubJob = { id: '1', name: 'sub job 1' };
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.selectSubJob(subJob);
 
@@ -418,7 +427,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('clearSelectedSubJob should dispatch a clearSelectedSubJob action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch');
 
     facade.clearSelectedSubJob();
 
@@ -469,14 +478,12 @@ describe('EstimatesFacade', () => {
     });
   });
 
-  it('nextSelectEstimate should dispatch selectNextEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+  it('setNextEstimate should dispatch setNextEstimate action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
 
-    facade.selectNextEstimate(<EstimateWithCustomerId>{ id: '1' });
+    facade.setNextEstimate(<EstimateWithCustomerId>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.selectNextEstimate({ estimate: <EstimateWithCustomerId>{ id: '1' } }));
+    expect(action).toEqual(EstimateActions.setNextEstimate({ estimate: <EstimateWithCustomerId>{ id: '1' } }));
   });
-
 });

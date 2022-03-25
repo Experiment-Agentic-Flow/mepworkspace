@@ -75,8 +75,8 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.setJobActive: {
-        const { id } = message.actionParams;        
-        combineLatest([this.estimatesFacade.nextSelectedEstimate$, this.estimatesFacade.selectedEstimateId$])
+        const { id } = message.actionParams;
+        combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
           .pipe(take(1))
           .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
             const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
