@@ -578,4 +578,63 @@ describe('LayersEffects', () => {
 
   });
 
+  describe('editStyleForLayer$', () => {
+    it('should dispatch setLayerStyleSuccess on edit node success', fakeAsync(() => {
+      const layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeForestId$ = of('active-forest-id');
+      layersFacadeStub.activeTreeId$ = of('active-tree-id');
+
+      const layerNode: LayerNode = <LayerNode>{
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId'
+      };
+
+      const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
+        data: {
+          forestId: layerNode.forestId,
+          treeId: layerNode.treeId,
+          id: layerNode.id
+        },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
+
+      actions = hot('a', { a: LayersActions.setLayerStyle({ layerName: "nodeName", layerId: "active-layer-id", styleId: "style-id-1" }) });
+
+      expect(effects.editStyleForLayer$).toBeObservable(hot('a', { a: LayersActions.setLayerStyleSuccess({ layerId: 'nodeId', styleId: 'style-id-1' }) }));
+    }));
+
+    it('should dispatch setLayerStyleFailure on edit node failure', fakeAsync(() => {
+      const layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeForestId$ = of('active-forest-id');
+      layersFacadeStub.activeTreeId$ = of('active-tree-id');
+
+      const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
+        response: <any>{ ok: false, status: 500, statusText: 'failure' },
+      };
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
+
+      actions = hot('a', { a: LayersActions.setLayerStyle({ layerName: "nodeName", layerId: "active-layer-id", styleId: "style-id-1" }) });
+
+      expect(effects.editStyleForLayer$).toBeObservable(hot('a', { a: LayersActions.setLayerStyleFailure({ error: 'failure' }) }));
+    }));
+
+    it('should dispatch setLayerStyleFailure on API error', fakeAsync(() => {
+      const layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeForestId$ = of('active-forest-id');
+      layersFacadeStub.activeTreeId$ = of('active-tree-id');
+
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'editNode').and.returnValue(throwError('failed'));
+
+      actions = hot('a', { a: LayersActions.setLayerStyle({ layerName: "nodeName", layerId: "active-layer-id", styleId: "style-id-1" }) });
+
+      expect(effects.editStyleForLayer$).toBeObservable(hot('a', { a: LayersActions.setLayerStyleFailure({ error: 'failed' }) }));
+    }));
+  });
+
+
 });

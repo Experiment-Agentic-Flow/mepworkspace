@@ -64,6 +64,9 @@ export class NewStyleComponent implements OnInit {
   pointStyles$: Observable<any>;
   allPointStyles;
 
+  private layerIdForNewStyle: string;
+  private layerNameForNewStyle: string;
+
   constructor(
       public formBuilder: FormBuilder,
       private transLoco: TranslocoService,
@@ -85,7 +88,15 @@ export class NewStyleComponent implements OnInit {
 
     this.pointStyles$.subscribe(x => {
       this.allPointStyles = x;
-    })
+    });
+
+    this.stylesFacade.layerIdForNewStyle$.subscribe(layerId => {
+      this.layerIdForNewStyle = layerId;
+    });
+
+    this.stylesFacade.layerNameForNewStyle$.subscribe(layerName => {
+      this.layerNameForNewStyle = layerName;
+    });
   }
 
   ngOnInit(): void {
@@ -130,7 +141,13 @@ export class NewStyleComponent implements OnInit {
     //form.pointStyle is an object of {label, pointStyle, symbolPointId}
     if (!this.style) {
       const createdStyle: Style = this.parseFormData(null, this.createStyleForm);
-      this.stylesFacade.createStyle(createdStyle);
+
+      if (this.layerIdForNewStyle) {
+        this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
+      } else {
+        this.stylesFacade.createStyle(createdStyle);
+      }
+      
     } else {
       const editStyle: Style =this.parseFormData(this.style.id, this.createStyleForm);
       this.stylesFacade.editStyle(editStyle);
