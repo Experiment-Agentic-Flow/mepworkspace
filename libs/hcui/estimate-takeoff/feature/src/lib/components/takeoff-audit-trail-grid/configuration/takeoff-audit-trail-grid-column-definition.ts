@@ -274,14 +274,14 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     dataField: 'priceQuantity',
     alignment: 'right',
     allowEditing: false,
-    caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
+    caption: this.translocoService.translate('estimateTakeoff.grid.priceQuantity'),
   });
 
   laborUnit = createColumnOptions({
     dataField: 'laborQuantity',
     alignment: 'right',
     allowEditing: false,
-    caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
+    caption: this.translocoService.translate('estimateTakeoff.grid.laborQuantity'),
   });
 
   totalPrice = createColumnOptions({
