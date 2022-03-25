@@ -2853,14 +2853,13 @@ describe('CanvasManager', () => {
   });
 
   describe('loadDrawingsForCompare()', () => {
-    it('should use provided drawings and transform values to fetch, configure, and add images to canvas', fakeAsync(() => {
+    it('should use provided drawings and transform values to fetch, configure, and add images to canvas, then notify when done', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
         originalDrawing: { imagePath: 'blah://location/of/image1.svg'},
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       };
-
 
       const originalImageConfig = new OriginalImageConfig(
         75,
@@ -2925,6 +2924,8 @@ describe('CanvasManager', () => {
 
       expect(addImgSpy.calls.all()[0].args).toEqual([<any>originalImg]);
       expect(addImgSpy.calls.all()[1].args).toEqual([<any>revisedImg]);
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
     }));
   });
 

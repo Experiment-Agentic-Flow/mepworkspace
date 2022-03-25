@@ -172,7 +172,8 @@ export const environment: IEnvironment = {
   },
   get drawingCompareSettings() {
     return {
-      drawingCompareURI: 'http://localhost:6601/api',
+      drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+      drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
       drawingCompareFeatureCount: 5000,
       drawingCompareFeaturePercent: 40,
     };

@@ -1,7 +1,10 @@
 import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
+import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -218,6 +221,37 @@ describe('NotificationEffects', () => {
         })
       );
       expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+    });
+  });
+
+  describe('sendUpdateStyleForLayer$', () => {
+    it('should send setLayerStyle message', () => {
+      const testStyle = {
+        id: "test-style-id"
+      } as Style;
+
+      actions$ = hot('-a-|', { a: createStyleForNewLayerSuccess({ style: testStyle, layerId: 'test-layer-id', layerName: 'test-layer-name' }) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.setNewLayerStyle$).toBeObservable(
+        hot('-a-|', {
+          a: setLayerStyle({ styleId: testStyle.id, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
+        })
+      );
+    });
+  });
+
+  describe('setStyleForLayer$', () => {
+    it('should send setActiveStyle message', () => {
+
+      actions$ = hot('-a-|', { a: setLayerStyleSuccess({layerId: "test-layer-id", styleId: "test-style-id"}) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.setActiveStyleForNewLayer).toBeObservable(
+        hot('-a-|', {
+          a: setActiveStyle({ styleId: "test-style-id"}),
+        })
+      );
     });
   });
 });

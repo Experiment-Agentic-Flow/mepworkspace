@@ -1,6 +1,7 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   DistributorPricingFacade,
+  DistributorPricingService,
   DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
@@ -16,6 +17,7 @@ export class PricingStatusService {
   pricingStatuses$ = this.pricingStatusesSubject.asObservable();
 
   constructor(
+    private pricingService: DistributorPricingService,
     private distributorPricingFacade: DistributorPricingFacade,
     private distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService
   ) {
@@ -42,6 +44,7 @@ export class PricingStatusService {
             this.pricingStatusesSubject.next(<PricingStatuses>key);
           });
         });
+        this.pricingService.notifyDistributorPricingStatus(correlationId).subscribe();
       })
       .catch(() => {
         this.pricingStatusesSubject.next(undefined);
