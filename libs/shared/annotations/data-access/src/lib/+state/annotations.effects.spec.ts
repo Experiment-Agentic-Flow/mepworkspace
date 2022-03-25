@@ -1501,8 +1501,10 @@ describe('AnnotationEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch manuallyAlignDrawingsError action on manuallyAlignDrawings failure', () => {
+    it('should show an error toast and dispatch manuallyAlignDrawingsError action on manuallyAlignDrawings failure', () => {
       const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'error');
       const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(
         throwError('Manual align error')
       );
@@ -1510,10 +1512,15 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5, 6, 7, 8]) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
+      
+      
       expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
         hot('a', { a: AnnotationsActions.manuallyAlignDrawingsError() })
       );
+      expect(serviceSpy).toHaveBeenCalledWith(<any>[5, 6, 7, 8]);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.manualCompareFailed');
+
     });
   });
 
@@ -1534,8 +1541,10 @@ describe('AnnotationEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith('a', 'b', 1, 2,"[1,2,3,4,5]",90);
     });
 
-    it('should dispatch automaticallyAlignDrawingsError action on automaticallyAlignDrawings failure', () => {
+    it('should show an error toast and dispatch an automaticallyAlignDrawingsError action on automaticallyAlignDrawings failure', () => {
       const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'error');
       const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(
         throwError('Automatic align error')
       );
@@ -1546,7 +1555,10 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.automaticAlignDrawings$).toBeObservable(
         hot('a', { a: AnnotationsActions.automaticallyAlignDrawingsError() })
       );
+
+      expect(serviceSpy).toHaveBeenCalledWith('a', 'b', 1, 2, null,0);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.automaticCompareFailed');
     });
   });
 
