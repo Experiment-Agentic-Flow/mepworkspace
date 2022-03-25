@@ -106,13 +106,15 @@ describe('NavigationStateService', () => {
     expect(logoutSpy).toHaveBeenCalled();
   });
 
-  it('should get the menuOptions when menu type is loaded', () => {
+  it('should get the menuOptions when menu type is loaded and user is autenticated', () => {
     const menuConfigFactory = TestBed.inject(MenuConfigFactory);
     const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of(<any>{}));
 
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.menuType$ = of(menuType.home);
     navigationFacade.isMenuTypeLoaded$ = of(true);
+    const mepAuthenticationFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticationFacade.isAuthenticated$ = of(true);
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
 
