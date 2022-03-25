@@ -540,7 +540,11 @@
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
     },
-    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)"
+    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)",
+    "drawingCompare": {
+      "manualCompareFailed": "Manual drawing alignment failed",
+      "automaticCompareFailed": "Automatic drawing alignment failed"
+    }
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",

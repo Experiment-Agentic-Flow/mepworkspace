@@ -517,9 +517,8 @@ export class AnnotationsEffects {
           return AnnotationActions.manuallyAlignDrawingsSuccess(matrix);
         }),
         catchError(_ => {
-          return of(
-            AnnotationActions.manuallyAlignDrawingsError()
-          );
+          this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.manualCompareFailed'));
+          return of(AnnotationActions.manuallyAlignDrawingsError());
         })
       );
     })
@@ -534,9 +533,8 @@ export class AnnotationsEffects {
           return AnnotationActions.automaticallyAlignDrawingsSuccess(matrix);
         }),
         catchError(_ => {
-          return of(
-            AnnotationActions.automaticallyAlignDrawingsError()
-          );
+          this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.automaticCompareFailed'));
+          return of(AnnotationActions.automaticallyAlignDrawingsError());
         })
       );
     })
