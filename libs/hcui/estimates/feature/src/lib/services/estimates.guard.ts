@@ -20,11 +20,11 @@ export class EstimatesGuard implements CanActivate {
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.estimatesFacade.selectedEstimate$.pipe(
-      withLatestFrom(this.projectsFacade.selectedProject$),
-      switchMap(([estimate, project]) => {
-        if (project) {
+      withLatestFrom(this.projectsFacade.selectedProjectId$),
+      switchMap(([estimate, projectId]) => {
+        if (projectId) {
           return estimate === undefined
-            ? this.buildTree(`${next.data?.estimatesGuard?.redirectTo}/${project.id}`)
+            ? this.buildTree(`${next.data?.estimatesGuard?.redirectTo}/${projectId}`)
             : of(true);
         }
         return estimate === undefined ? this.buildTree(next.data?.estimatesGuard?.redirectTo) : of(true);

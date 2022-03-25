@@ -1,37 +1,46 @@
-import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
-import { MockComponent } from 'ng-mocks';
+import {
+  ManageProjectComponent as SharedManageProjectComponent,
+  ProjectsComponent as SharedProjectsComponent,
+} from '@hcworkspace/shared/projects/feature';
+import { MockComponent, MockService } from 'ng-mocks';
+
+import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectsComponent } from './projects.component';
 
 describe('ProjectsComponent', () => {
-  let component: ProjectsComponent;
-  let fixture: ComponentFixture<ProjectsComponent>;
-
-  const router: Router = <any>{
-    navigateByUrl() {},
-  };
-
-  const projectsFacadeStub = <any>{};
-
   beforeEach(async () => {
+    const routerStub: Router = <any>{
+      navigateByUrl() {},
+    };
+
+    const projectsFacadeStub = <any>{
+      selectProject() {},
+      clearSelectedProjectUsers() {},
+      getProject() {},
+    };
+
     await TestBed.configureTestingModule({
-      declarations: [ProjectsComponent, MockComponent(SharedProjectsComponent)],
+      declarations: [
+        ProjectsComponent,
+        MockComponent(SharedProjectsComponent),
+        MockComponent(SharedManageProjectComponent),
+        MockComponent(ManageProcurementProjectComponent),
+      ],
       providers: [
-        { provide: CxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: Router, useFactory: () => router },
+        { provide: CxuiProjectsFacade, useFactory: () => MockService(CxuiProjectsFacade, projectsFacadeStub) },
+        { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ProjectsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
+    const fixture = TestBed.createComponent(ProjectsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
@@ -52,6 +61,37 @@ describe('ProjectsComponent', () => {
 
       expect(projectsFacade.selectProject).toHaveBeenCalledWith(expected);
       expect(routeSpy).toHaveBeenCalledWith(`/projects/${expected}`);
+    });
+  });
+
+  describe('onCloseManageProjectPopup', () => {
+    it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
+      const projectsFacade = TestBed.inject(CxuiProjectsFacade);
+      const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => {});
+
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      component.projectsGrid = <any>{ isManageProjectPopUpVisible: true };
+
+      component.onCloseManageProjectPopup();
+
+      expect(component.projectsGrid.isManageProjectPopUpVisible).toEqual(false);
+      expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditClick', () => {
+    it('should dispatch an action from the facade to get the project', () => {
+      const projectsFacade = TestBed.inject(CxuiProjectsFacade);
+      const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => {});
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+
+      const clickEvent = { projectId: 'test' };
+      component.onEditClick(clickEvent);
+
+      expect(getProjectSpy).toHaveBeenCalledWith(clickEvent);
+      expect(getProjectSpy).toHaveBeenCalled();
     });
   });
 });
