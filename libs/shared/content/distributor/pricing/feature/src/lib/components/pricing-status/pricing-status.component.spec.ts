@@ -170,5 +170,40 @@ describe('PricingStatusComponent', () => {
         expect(distributorPricingFacade.pricingRequestCompleted).toHaveBeenCalled();
       });
     });
+
+    [{ status: PricingStatuses.ItemPriceUpdatesExpired }, { status: PricingStatuses.ItemPriceUpdatesFailed }].forEach(
+      (testCase) => {
+        describe(`${testCase.status}`, () => {
+          let distributorPricingFacade: DistributorPricingFacade;
+          const pricingStatusesSubject = new BehaviorSubject(null);
+
+          beforeEach(() => {
+            distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+            const pricingStatusService = TestBed.inject(PricingStatusService);
+            pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
+            spyOn(distributorPricingFacade, 'pricingRequestCompleted');
+            fixture = TestBed.createComponent(PricingStatusComponent);
+            fixture.detectChanges();
+            spyOn(fixture.componentInstance.hidden, 'emit');
+
+            pricingStatusesSubject.next(testCase.status);
+            fixture.detectChanges();
+          });
+
+          it('should not show the overlay panel', () => {
+            const statusContainer = fixture.debugElement.query(By.css('.status-container'));
+            expect(statusContainer).toBeNull();
+          });
+
+          it('should emit hidden event with failure', () => {
+            expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith(false);
+          });
+
+          it('should update the pricing request as being completed', () => {
+            expect(distributorPricingFacade.pricingRequestCompleted).toHaveBeenCalled();
+          });
+        });
+      }
+    );
   });
 });
