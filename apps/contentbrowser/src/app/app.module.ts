@@ -60,7 +60,6 @@ import { AuthorizationInterceptor, CacheInterceptor } from '@hcworkspace/teklame
       multi: true,
     },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
-    { provide: 'msdsApiUrl', useValue: environment.apiUrl },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
     httpLoader,

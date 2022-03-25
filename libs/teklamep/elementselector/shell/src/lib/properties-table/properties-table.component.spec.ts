@@ -22,7 +22,7 @@ import {
   UtilsService,
   SelectableProperties,
 } from '@hcworkspace/teklamep/elementselector/util';
-import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 import { PropertiesTableComponentMocks } from './properties-table.component.mocks';
