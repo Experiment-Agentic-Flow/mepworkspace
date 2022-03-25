@@ -112,7 +112,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
           this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
         }        
         else {
-          //Stops the subscription from emitting after a valid the second item has been selected
+          //Stops the subscription from emitting after a valid second item has been selected
           this.subscription.unsubscribe();
           this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);
         }
