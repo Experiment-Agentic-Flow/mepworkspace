@@ -56,6 +56,14 @@ describe('StylesFacade', () => {
     subject.toggleCreateStyleDialog(true);
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
+  it('toggleCreateStyleForLayerDialog() should dispatch the action toggleCreateStyleForLayerDialog', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+    const action = StylesActions.toggleCreateStyleForLayerDialog({ layerId: 'layer-id', layerName: 'layer-name', toggleDialog: true });
+    const subject = TestBed.inject(StylesFacade);
+    subject.toggleCreateStyleForLayerDialog(true, 'layer-id', 'layer-name');
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
   it('createStyle() should dispatch the action createStyle', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
@@ -63,6 +71,15 @@ describe('StylesFacade', () => {
     const action = StylesActions.createStyle({ style: mockStyle });
     const subject = TestBed.inject(StylesFacade);
     subject.createStyle(mockStyle);
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+  it('createStyleForNewLayer() should dispatch the action createStyleForNewLayer', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+    const mockStyle = <any>{ name: 'test' };
+    const action = StylesActions.createStyleForNewLayer({ style: mockStyle, layerId: 'layer-id', layerName: 'layer-name' });
+    const subject = TestBed.inject(StylesFacade);
+    subject.createStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
   it('setSelectedStyle() should dispatch action setSelectedStyle', () => {
