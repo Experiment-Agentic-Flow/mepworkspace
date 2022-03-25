@@ -21,6 +21,7 @@ import { ProjectsResolverService } from './services/projects-resolver.service';
 import { BomComponent } from './containers/projects/bom/bom.component';
 import { BomGridComponent } from './components/bom-grid/bom-grid.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const projectRoutes: Route[] = [
   {
@@ -65,6 +66,7 @@ export const projectRoutes: Route[] = [
     SharedUiModule,
     FormsModule,
     ReactiveFormsModule,
+    UtilsCommonModule,
   ],
   declarations: [
     ProjectsComponent,
