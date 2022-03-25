@@ -17,23 +17,19 @@ export class FolderTreeComponent implements OnInit {
     this.assembliesFoldersDataSource = {
       key: "Id",
       load(loadOptions) {
-        if (loadOptions.parentIds) {
-          return this.loadTreeDataSource(loadOptions.parentIds);
+        if (loadOptions?.parentIds) {
+          let parentKey = loadOptions.parentIds[loadOptions.parentIds.length - 1];
+
+          if (parentKey == ROOT_FOLDER) {
+            return service.getAssembliesForFolderByParentPath().toPromise();
+          }
+          return service.getAssembliesForFolderByParentId(parentKey).toPromise();
         }
       }
     };
   }
 
   ngOnInit() { }
-
-  loadTreeDataSource(parentKeys: string[]) {
-    let parentKey = parentKeys[parentKeys.length - 1];
-
-    if (parentKey == ROOT_FOLDER) {
-      return this.service.getAssembliesForFolderByParentPath().toPromise();
-    }
-    return this.service.getAssembliesForFolderByParentId(parentKey).toPromise();
-  }
 
   onSelectionChanged(e) {
     const item = e.selectedRowsData || [];
