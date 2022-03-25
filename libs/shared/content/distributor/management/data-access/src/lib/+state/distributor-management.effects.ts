@@ -34,7 +34,7 @@ export class DistributorManagementEffects {
   );
 
   mapStatus(status: string): string {
-    if (status === DistributorStatus.AuthorizedForApproval || status === DistributorStatus.ContractorRequested) {
+    if (status.toLocaleLowerCase() === DistributorStatus.AuthorizedForApproval.toLocaleLowerCase() || status.toLocaleLowerCase() === DistributorStatus.ContractorRequested.toLocaleLowerCase()) {
       return DistributorStatus.Submitted;
     }
     return status;

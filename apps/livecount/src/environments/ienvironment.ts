@@ -44,11 +44,13 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly drawingCompareSettings: {
-    drawingCompareURI: string;
+    drawingCompareAutoURI: string;
+    drawingCompareManualURI: string;
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
-  },
+  };
   readonly termsCommonTag: string;
+  readonly lmpURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -130,4 +132,5 @@ export class IEnvironmentTest implements IEnvironment {
   drawingCompareSettings = null;
   licenseFeatures = null;
   termsCommonTag = null;
+  lmpURI = null;
 }
