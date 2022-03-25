@@ -4,7 +4,7 @@
 
 import { createAction, props } from '@ngrx/store';
 
-import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/content-service';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 /**

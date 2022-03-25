@@ -1,4 +1,4 @@
-import { initialState, projectsReducer, ProjectsState } from './projects.reducer';
+import { initialState, projectsReducer } from './projects.reducer';
 import * as ProjectsActions from './projects.actions';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 
@@ -56,6 +56,7 @@ describe('Projects Reducer', () => {
       expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: 'project2', id: 'project2' }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
+      expect(newState.selectedProject).toEqual(<any>{ name: 'project2', id: 'project2' });
     });
 
     it('CreateProjectSuccess - Should add the project to the existing list of projects, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
@@ -76,6 +77,7 @@ describe('Projects Reducer', () => {
       );
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
+      expect(newState.selectedProject).toEqual(<any>{ name: 'project2', id: 'project2' });
     });
 
     it('createProjectError - should set the ProjectStatus to CreateProjectFailed', () => {
@@ -194,6 +196,7 @@ describe('Projects Reducer', () => {
   describe('selectProject', () => {
     it('should set the selectedProjectId', () => {
       initialState.selectedProjectId = undefined;
+      initialState.projects = [<any>{name: 'test', id: '123456'}];
 
       // Act
       const action = ProjectsActions.selectProject('123456');
@@ -201,6 +204,7 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.selectedProjectId).toEqual('123456');
+      expect(newState.selectedProject).toEqual(<any>{name: 'test', id: '123456'});
     });
   });
 
@@ -227,6 +231,23 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.selectedProjectUsers).toBeUndefined();
+    });
+  });
+
+  describe('getProjectSuccess', () => {
+    it('should set the selectedProject in state', () => {
+      initialState.selectedProjectId = undefined;
+      initialState.projects = [<any>{ name: 'test', id: 'test' }];
+
+      // Act
+      const action = ProjectsActions.getProjectSuccess({
+        project: <any>{ id: 'test', extraPropertyFromService: 'test' },
+      });
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toEqual('test');
+      expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: 'test', extraPropertyFromService: 'test' });
     });
   });
 });

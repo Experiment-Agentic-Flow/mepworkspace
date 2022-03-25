@@ -31,7 +31,7 @@ import {
   EditComponentState,
   SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
-import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { By } from '@angular/platform-browser';
 
 describe('TreeViewComponent', () => {
