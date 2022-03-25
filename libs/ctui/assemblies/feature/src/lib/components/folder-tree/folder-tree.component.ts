@@ -13,29 +13,30 @@ export class FolderTreeComponent implements OnInit {
   @Output() selectedFolder = new EventEmitter<AssemblyFolder>();
   assembliesFoldersDataSource: any = {};
 
-  constructor(service: AssembliesService) {
+  constructor(private service: AssembliesService) {
     this.assembliesFoldersDataSource = {
       key: "Id",
       load(loadOptions) {
         if (loadOptions.parentIds) {
-          let parent = loadOptions.parentIds[loadOptions.parentIds.length - 1];
-
-          if (parent == ROOT_FOLDER) {
-            return service.getAssembliesForFolderByParentPath().toPromise();
-          }
-          return service.getAssembliesForFolderByParentId(parent).toPromise();
+          return this.loadTreeDataSource(loadOptions.parentIds);
         }
-      },
-      onLoadError: (error) => {
-        console.log(error.message);
       }
     };
   }
 
   ngOnInit() { }
 
+  loadTreeDataSource(parentKeys: string[]) {
+    let parentKey = parentKeys[parentKeys.length - 1];
+
+    if (parentKey == ROOT_FOLDER) {
+      return this.service.getAssembliesForFolderByParentPath().toPromise();
+    }
+    return this.service.getAssembliesForFolderByParentId(parentKey).toPromise();
+  }
+
   onSelectionChanged(e) {
     const item = e.selectedRowsData || [];
     this.selectedFolder.emit(item[0]);
-   }
+  }
 }

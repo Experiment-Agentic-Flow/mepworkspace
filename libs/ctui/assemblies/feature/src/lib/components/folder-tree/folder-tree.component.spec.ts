@@ -2,11 +2,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 /* tslint:disable:no-unused-variable */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { AssembliesConfig, AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { FolderTreeComponent } from './folder-tree.component';
+import { FolderTreeComponent, ROOT_FOLDER } from './folder-tree.component';
 
 describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
@@ -41,19 +42,55 @@ describe('FolderTreeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // it('should set the assembliesFoldersDataSource', () => {
-  //   const assembliesFolders: AssemblyFolder[] = <any>[
-  //     { FolderName: 'Folder 1' },
-  //     { FolderName: 'Folder 2' },
-  //   ];
-  //   const service = TestBed.inject(AssembliesService);
-  //   const spy = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
-  //   const fixture = TestBed.createComponent(FolderTreeComponent);
-  //   fixture.componentInstance;
+  describe('loadTreeDataSource', () => {
+    it('should call get folders by path when key is <c>ROOT_FOLDER</c> ', () => {
+      const assembliesFolders: AssemblyFolder[] = <any>[
+        { Id: "123", FolderName: 'Folder 1' },
+        { Id: "wdq311", FolderName: 'Folder 2' },
+      ];
+      const service = TestBed.inject(AssembliesService);
+      const spy = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
 
-  //   expect(spy).toHaveBeenCalledTimes(1);
-  //   expect(fixture.componentInstance.assembliesFoldersDataSource).toEqual(assembliesFolders);
-  // });
+      component.loadTreeDataSource([ROOT_FOLDER]);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call get folders by id when last key is NOT <c>ROOT_FOLDER</c>', () => {
+      const assembliesFolders: AssemblyFolder[] = <any>[
+        { Id: "123", FolderName: 'Folder 1' },
+        { Id: "wdq311", FolderName: 'Folder 2' },
+      ];
+      const service = TestBed.inject(AssembliesService);
+      const spy = spyOn(service, 'getAssembliesForFolderByParentId').and.returnValue(of(assembliesFolders));
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+
+      component.loadTreeDataSource([ROOT_FOLDER, "123-s-2-"]);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('tree list columns name and visibility check', () => {
+    const fixture = TestBed.createComponent(FolderTreeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const dxTreeElement = fixture.debugElement.query(By.css('#assembliesTreeList'));
+    const columns = dxTreeElement.nativeElement.querySelectorAll('dxi-column');
+
+    const expectedColumnFields = { Id: false, ParentId: false, FolderName: true };
+
+    expect(columns.length).toEqual(3);
+    columns.forEach(col => {
+      let dataField = col.getAttribute('datafield');
+      let visibility = col.visible;
+      expect(visibility).toEqual(expectedColumnFields[dataField]);
+    });
+  });
 
   it('should emit the row selection event when call onSelectionChanged', () => {
     const fixture = TestBed.createComponent(FolderTreeComponent);

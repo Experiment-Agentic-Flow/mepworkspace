@@ -12,20 +12,22 @@ export class AssembliesService {
 
   getAssembliesForFolderByParentId(parentId: string) {
     return this.httpClient.get<any[]>(`${this.projectConfig.customAssemblyURI}/folder/folders/${parentId}`)
-      .pipe(map(items => {
-        const newItems =
-          items.map(assemblyFolder => this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, parentId));
-        return newItems;
-      }));
+      .pipe(
+        map(items => {
+          const newItems =
+            items.map(assemblyFolder => this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, parentId));
+          return newItems;
+        }));
   }
 
   getAssembliesForFolderByParentPath() {
     return this.httpClient.get<any[]>(`${this.projectConfig.customAssemblyURI}/folder/folders`)
-      .pipe(map(items => {
-        const newItems =
-          items.map(assemblyFolder => this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder));
-        return newItems;
-      }));
+      .pipe(
+        map(items => {
+          const newItems =
+            items.map(assemblyFolder => this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder));
+          return newItems;
+        }));
   }
 
   mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder: AssemblyFolderResponse, parentId?: string): AssemblyFolder {
@@ -38,7 +40,7 @@ export class AssembliesService {
     } as AssemblyFolder;
   }
 
-  getAssembliesGridDataSource(folderId : string) {
+  getAssembliesGridDataSource(folderId: string) {
     return this.httpClient.get<Assembly[]>(`${this.projectConfig.customAssemblyURI}/file/files/${folderId}`);
   }
 }
