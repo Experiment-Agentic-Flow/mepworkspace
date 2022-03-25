@@ -17,6 +17,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
   drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
+  isSpinnerVisible: boolean;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -58,6 +59,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+    this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
     this.drawingCompareConfig = config;
     this.navigationFacade.setIsSidebarShown(false);
@@ -70,6 +72,11 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (successMessage) {
       this.toastService.success(successMessage, null, 5000);
     }
+    this.onToggleSpinner(false);
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
   }
 
   ngOnDestroy(): void {

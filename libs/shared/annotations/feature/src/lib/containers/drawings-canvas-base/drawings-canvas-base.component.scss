@@ -109,3 +109,9 @@
     background-color: $col_gray_light;
   }
 }
+
+::ng-deep .scale-change-notification-dialog {
+  & .dx-popup-content {
+    padding: 1rem;
+  }
+}

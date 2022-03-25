@@ -44,9 +44,9 @@ describe('MepFeatureService', () => {
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable/' + group);
+      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable/' + group);
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.featureFlagURI + '/flags/listavailable/' + group);
+      expect(testRequest.request.url).toEqual(config.featureFlagURI + '/v3/flags/listavailable/' + group);
     });
 
     it('should return an observable that emits the result.', () => {
@@ -60,7 +60,7 @@ describe('MepFeatureService', () => {
 
       service.getFeatureFlagsByGroup(group).subscribe((result) => (featureFlags = result));
 
-      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable/' + group);
+      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable/' + group);
 
       const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag', 'TruEst_App'];
       testRequest.flush(expectedFeatureFlags);
@@ -76,7 +76,7 @@ describe('MepFeatureService', () => {
 
       const group = 'UK';
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
-      const dataUri = config.featureFlagURI + '/flags/listavailable/' + group;
+      const dataUri = config.featureFlagURI + '/v3/flags/listavailable/' + group;
 
       const errors = [];
       service.getFeatureFlagsByGroup(group).subscribe({ error: (result) => errors.push(result) });
@@ -113,7 +113,7 @@ describe('MepFeatureService', () => {
           const group = 'UK';
 
           service.getFeatureFlagsByGroup(group).subscribe({ error: (result) => errors.push(result) });
-          const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable/' + group);
+          const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable/' + group);
           testRequest.flush(serviceResponse.featureFlagsList);
 
           expect(errors.length).toBe(1);
@@ -135,9 +135,9 @@ describe('MepFeatureService', () => {
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
+      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable');
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.featureFlagURI + '/flags/listavailable');
+      expect(testRequest.request.url).toEqual(config.featureFlagURI + '/v3/flags/listavailable');
     });
 
     it('should return an observable that emits the result.', () => {
@@ -150,7 +150,7 @@ describe('MepFeatureService', () => {
 
       service.requestFeatureFlags().subscribe((result) => (featureFlags = result));
 
-      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
+      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable');
 
       const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag', 'TruEst_App'];
       testRequest.flush(expectedFeatureFlags);
@@ -165,7 +165,7 @@ describe('MepFeatureService', () => {
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
-      const dataUri = config.featureFlagURI + '/flags/listavailable';
+      const dataUri = config.featureFlagURI + '/v3/flags/listavailable';
 
       const errors = [];
       service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
@@ -197,7 +197,7 @@ describe('MepFeatureService', () => {
           config.featureFlagURI = 'https://dev-featureFlagServiceTest';
           const errors = [];
           service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
-          const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
+          const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable');
           testRequest.flush(serviceResponse.featureFlagsList);
 
           expect(errors.length).toBe(1);
