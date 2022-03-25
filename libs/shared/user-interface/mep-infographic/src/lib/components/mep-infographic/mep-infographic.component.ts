@@ -12,6 +12,8 @@ export class MepInfographicComponent implements OnInit {
   @Input() imageHeight: string;
   @Input() imageWidth: string;
   @Input() imageStroke: string;
+  @Input() imageStrokeWidth: string;
+  @Input() imageFill: string;
 
   constructor() {}
 
