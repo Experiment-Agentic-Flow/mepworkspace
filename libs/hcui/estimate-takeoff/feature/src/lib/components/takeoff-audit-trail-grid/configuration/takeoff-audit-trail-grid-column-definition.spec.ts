@@ -17,12 +17,22 @@ import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
+import {
+  DevextremeTestDoublesModule,
+  DxDataGridTestDoubleComponent,
+  DxoFilterRowTestDoubleComponent,
+} from '@hcworkspace/devextreme-test-doubles';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {
         return <any>'caption';
+      },
+    };
+    const dxoFilterRowStub = {
+      defaultCalculateFilterExpression() {
+        return ['Quantity', '=', '3'];
       },
     };
     const stateServiceStub = MockService(StateService, {
@@ -36,7 +46,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -107,7 +117,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         },
       },
       {
@@ -122,7 +132,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         },
       },
       {
@@ -616,4 +626,50 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       });
     })
   );
+
+  // describe('countFilterExpression', () => {
+  //   [
+  //     { value: '2', expectedQuery: [['quantity', '=', '2'], 'and', ['measureType', '=', 'count']] },
+  //     {
+  //       value: '1',
+  //       expectedQuery: [
+  //         [
+  //           ['quantity', '>', '4'], 'and', ['measureType', '=', 'count']
+  //       ],
+  //     },
+  //   ].forEach((testCase) => {
+  //     fit('should return a query with all items that fill initial condition and have measure type count', () => {
+
+
+  //       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+  //       spyOn(definitions, 'defaultCalculateFilterExpression');
+  //       const result = definitions.countFilterExpression();
+
+  //       expect(result).toEqual(testCase.expectedQuery);
+  //     });
+  //   });
+  // });
+
+  // describe('lengthFilterExpression', () => {
+  //   [
+  //     { value: '2', expectedQuery: [['quantity', '=', '2'], 'and', ['measureType', '=', 'length']] },
+  //     {
+  //       value: '1',
+  //       expectedQuery: [
+  //         [
+  //           ['quantity', '>', '4'], 'and', ['measureType', '=', 'length']
+  //       ],
+  //     },
+  //   ].forEach((testCase) => {
+  //     it('should return a query with all items that fill initial condition and have measure type length', () => {
+
+
+  //       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+  //       spyOn(definitions, 'defaultCalculateFilterExpression');
+  //       const result = definitions.lengthFilterExpression();
+
+  //       expect(result).toEqual(testCase.expectedQuery);
+  //     });
+  //   });
+  // });
 });
