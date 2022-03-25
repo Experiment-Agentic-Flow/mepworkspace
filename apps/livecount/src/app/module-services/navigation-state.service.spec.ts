@@ -82,25 +82,20 @@ describe('NavigationStateService', () => {
     expect(subject.companyName$).toBeObservable(cold('a', { a: undefined }));
   });
 
-  [
-    { featureLMP: true, region: 'UK', showMyTrimbleAccountMenuLink: false },
-    { featureLMP: true, region: 'US', showMyTrimbleAccountMenuLink: true },
-    { featureLMP: false, region: 'UK', showMyTrimbleAccountMenuLink: true },
-    { featureLMP: false, region: 'US', showMyTrimbleAccountMenuLink: true },
-  ].forEach(({ featureLMP, region, showMyTrimbleAccountMenuLink }) => {
-    it(`should set showMyTrimbleAccountMenuLink to ${showMyTrimbleAccountMenuLink} when featureLMP is ${featureLMP} and region is ${region}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = cold('a', { a: { TruEst_LMP: featureLMP } });
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = cold('a', {
-        a: <any>{ region: region },
-      });
-
-      const subject = TestBed.inject(NavigationStateService);
-
-      expect(subject.showMyTrimbleAccountMenuLink$).toBeObservable(cold('a', { a: showMyTrimbleAccountMenuLink }));
-    });
+  it('should set showMyTrimbleAccountMenuLink to true by default when lmpURL is defined in environment file', () => {
+    const subject = TestBed.inject(NavigationStateService);
+    subject.showMyTrimbleAccountMenuLink$.subscribe(res => {
+      expect(res).toBeTruthy()
+    })
   });
+
+  it('should set myTrimbleAccountURI to lmpURL value by default from environment file', () => {
+    const subject = TestBed.inject(NavigationStateService);
+    subject.myTrimbleAccountURI$.subscribe(link => {
+      expect(link).toBe('https://lmp-stg.mepdevelopment.com');
+    })
+  });
+
   it('should call authentication facade logout on logout', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     const logoutSpy = spyOn(mepAuthenticateFacade, 'logout');

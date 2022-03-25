@@ -55,6 +55,9 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
     this.projectsFacade.selectedProjectUsers$.pipe(takeUntil(this.unsubscribe)).subscribe((projectUsers) => {
       this.selectedProjectUsers = projectUsers ?? [];
+      if (!this.isNewProject) {
+        this.setEditValues();
+      }
     });
 
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {

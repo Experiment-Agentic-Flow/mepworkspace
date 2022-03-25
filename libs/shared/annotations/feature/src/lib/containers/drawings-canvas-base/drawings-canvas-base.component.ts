@@ -49,6 +49,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -60,6 +61,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
+  @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
+
   readonly unsubscribe = new Subject();
   alive = true;
   activeStyle: any;
@@ -96,7 +99,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   pendingWorkspaceCalibration: SaveWorkspaceCallbackData = null;
   currentScale = null;
   scaleMultiplier = null;
-  isFilterPanelOpen = false;
+  isFilterAndViewsPanelOpen = false;
+  showViews = false;
+  showFilters = false;
   isAutoCountPanelOpen = false;
   isDebugToolsPanelOpen = false;
   isAutoCountToasterShown = false;
@@ -123,6 +128,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   isLinkTakeoffToastShown = false;
   linkTakeoffToastContent: string;
+  filterAndViewsPanelTitleText: string;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
@@ -675,7 +681,23 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onFilterSelected(event) {
-    this.isFilterPanelOpen = event;
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+    this.showViews = false;
+    this.showFilters = true;
+
+  }
+
+  onViewsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
+    this.showViews = true;
+    this.showFilters = false;
+  }
+
+  onFilterAndViewsPanelClose(){
+    this.isFilterAndViewsPanelOpen = false;
+    this.drawingViewToolbarComponent.deselectFiltersAndViews();
   }
 
   onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
