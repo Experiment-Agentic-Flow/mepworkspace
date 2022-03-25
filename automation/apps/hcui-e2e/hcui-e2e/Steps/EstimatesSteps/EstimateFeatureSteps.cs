@@ -4,7 +4,7 @@ using hcui_e2e.Utils;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
-using MEP.automation.estimate.Helper;
+using MEP.automation.estimate.Helper.Estimates;
 using MEP.automation.project.Helper;
 using Shouldly;
 using System;
@@ -119,9 +119,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Updated estimate details are displayed in estimate overview page grid")]
     public void ThenUpdatedEstimateDetailsAreDisplayedInEstimateOverviewPageGrid()
     {
-      //Thread.Sleep(3000);enter new text is search box
-      _estimatesPage.ClickClearSearchIcon(editEstimateName);
-      //_estimatesPage.ClickFirstEstimateDisplayed(editEstimateName);
+      _estimatesPage.ClickClearSearchIcon();
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(editEstimateName), true);
     }
 
@@ -134,7 +132,6 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Updated estimate details are not displayed in estimate overview page grid")]
     public void ThenUpdatedEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
-      //Thread.Sleep(5000);
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(cancelEditEstimateName), false);
     }
 
