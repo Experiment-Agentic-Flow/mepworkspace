@@ -33,13 +33,13 @@ describe('MepAuthenticateSelectors', () => {
     });
   });
 
-  describe('getCanLogout()', () => {
+  describe('hasIdToken()', () => {
     it('should return true if token.idToken is defined', () => {
       storeState.mepauthenticate.token = {
         idToken: 'testIdToken',
       } as SessionToken;
 
-      const result = mepAuthenticateQuery.getCanLogout(storeState);
+      const result = mepAuthenticateQuery.hasIdToken(storeState);
       expect(result).toEqual(true);
     });
 
@@ -48,14 +48,14 @@ describe('MepAuthenticateSelectors', () => {
         idToken: undefined,
       } as SessionToken;
 
-      const result = mepAuthenticateQuery.getCanLogout(storeState);
+      const result = mepAuthenticateQuery.hasIdToken(storeState);
       expect(result).toEqual(false);
     });
 
     it('should return false if token is not defined', () => {
       storeState.mepauthenticate.token = undefined;
 
-      const result = mepAuthenticateQuery.getCanLogout(storeState);
+      const result = mepAuthenticateQuery.hasIdToken(storeState);
       expect(result).toEqual(false);
     });
   });
