@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
 import { LiveCountGraphicalTakeoffComponent } from './containers/graphical-takeoff/live-count-graphical-takeoff.component';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -15,7 +16,8 @@ export const graphicalTakeoffRoutes: Route[] = [
   imports: [
     CommonModule,
     SharedAnnotationsFeatureModule,
-    RouterModule.forChild(graphicalTakeoffRoutes)
+    RouterModule.forChild(graphicalTakeoffRoutes),
+    SharedUiModule
   ],
   declarations: [LiveCountGraphicalTakeoffComponent],
   exports: [RouterModule]

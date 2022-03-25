@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/mep-authenticate/data-access/tsconfig.lib.json",
-          "libs/shared/mep-authenticate/data-access/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/mep-authenticate/data-access/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/mep-authenticate/data-access/**/*.ts",
+          "libs/shared/mep-authenticate/data-access/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/shared/mep-authenticate/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/mep-authenticate/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-mep-authenticate-data-access"]
+      "outputs": [
+        "testreports/shared-mep-authenticate-data-access"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:data-access"]
+  "tags": [
+    "scope:shared",
+    "type:data-access"
+  ]
 }

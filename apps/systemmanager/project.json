@@ -28,9 +28,17 @@
             "output": "assets/i18n"
           }
         ],
-        "styles": ["apps/systemmanager/src/styles.scss", "node_modules/@fortawesome/fontawesome-free/css/all.min.css"],
+        "styles": [
+          "apps/systemmanager/src/styles.scss",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
+        ],
         "scripts": [],
-        "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"],
+        "allowedCommonJsDependencies": [
+          "devextreme",
+          "devextreme-angular",
+          "jquery",
+          "flat"
+        ],
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,
@@ -211,7 +219,9 @@
           ]
         }
       },
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -247,10 +257,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/systemmanager/tsconfig.app.json", "apps/systemmanager/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!apps/systemmanager/**/*"]
+        "lintFilePatterns": [
+          "apps/systemmanager/**/*.ts",
+          "apps/systemmanager/**/*.html"
+        ]
       }
     },
     "test": {
@@ -263,9 +275,14 @@
         "styles": [],
         "scripts": [],
         "assets": [],
-        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
       },
-      "outputs": ["testreports/systemmanager"]
+      "outputs": [
+        "testreports/systemmanager"
+      ]
     }
   },
   "tags": []

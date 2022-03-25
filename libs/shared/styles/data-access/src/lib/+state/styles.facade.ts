@@ -15,9 +15,14 @@ export class StylesFacade {
   activeStyleId$ = this.store.select(stylesQuery.getActiveStyleId);
   selectedStyleId$ = this.store.select(stylesQuery.getSelectedStyleId);
   activeStyle$ = this.store.select(stylesQuery.getActiveStyle);
+  layerIdForNewStyle$ = this.store.select(stylesQuery.getLayerIdForNewStyle)
+  layerNameForNewStyle$ = this.store.select(stylesQuery.getLayerNameForNewStyle)
 
   toggleCreateStyleDialog = (toggleDialog: boolean) =>
     this.store.dispatch(StylesActions.toggleCreateStyleDialog({ payload: toggleDialog }));
+
+  toggleCreateStyleForLayerDialog = (toggleDialog: boolean, layerId: string, layerName: string) =>
+    this.store.dispatch(StylesActions.toggleCreateStyleForLayerDialog({ toggleDialog, layerId, layerName }));
 
   constructor(private store: Store<StylesPartialState>) {}
 
@@ -27,6 +32,10 @@ export class StylesFacade {
 
   createStyle(style: Style) {
     this.store.dispatch(StylesActions.createStyle({ style }));
+  }
+
+  createStyleForNewLayer(style: Style, layerId: string, layerName: string) {
+    this.store.dispatch(StylesActions.createStyleForNewLayer({ style, layerId, layerName }));
   }
 
   setActiveStyle(styleId: string) {

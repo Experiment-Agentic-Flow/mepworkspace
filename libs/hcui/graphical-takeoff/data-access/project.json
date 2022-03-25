@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/hcui/graphical-takeoff/data-access/tsconfig.lib.json",
-          "libs/hcui/graphical-takeoff/data-access/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/hcui/graphical-takeoff/data-access/**/*"]
+        "lintFilePatterns": [
+          "libs/hcui/graphical-takeoff/data-access/**/*.ts",
+          "libs/hcui/graphical-takeoff/data-access/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/hcui/graphical-takeoff/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/graphical-takeoff/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-graphical-takeoff-data-access"]
+      "outputs": [
+        "testreports/hcui-graphical-takeoff-data-access"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:data-access"]
+  "tags": [
+    "scope:hcui",
+    "type:data-access"
+  ]
 }

@@ -65,11 +65,13 @@
 
         <mep-assembly-length-count-details
           [assemblyItems]="estimateLineItem?.children"
-          [assemblyQuantity]="priceLaborQuantity?.quantity"
+          [countQuantity]="countQuantity"
+          [lengthQuantity]="lengthQuantity"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"
           (assemblyItemChanged)="onAssemblyItemChanged($event)"
+          (assemblyTypeChanged)="onAssemblyTypeChanged($event)"
         ></mep-assembly-length-count-details>
 
         <div *ngIf="isServerSideCalculationsEnabled">

@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/canvas-framework/model/tsconfig.lib.json",
-          "libs/shared/canvas-framework/model/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/canvas-framework/model/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/canvas-framework/model/**/*.ts",
+          "libs/shared/canvas-framework/model/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/shared/canvas-framework/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/canvas-framework/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-canvas-framework-model"]
+      "outputs": [
+        "testreports/shared-canvas-framework-model"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:model"]
+  "tags": [
+    "scope:shared",
+    "type:model"
+  ]
 }
