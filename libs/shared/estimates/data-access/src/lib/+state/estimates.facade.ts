@@ -37,7 +37,7 @@ export class EstimatesFacade {
   selectedEstimateSubJobs$ = this.store.select(estimatesQuery.getSubJobs);
   selectedSubJob$ = this.store.select(estimatesQuery.getSelectedSubJob);
 
-  nextSelectedEstimate$ = this.store.select(estimatesQuery.getNextSelectedEstimate);
+  nextEstimate$ = this.store.select(estimatesQuery.getNextEstimate);
 
   private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();
@@ -66,6 +66,10 @@ export class EstimatesFacade {
 
   selectEstimate(id: string) {
     this.store.dispatch(EstimateActions.selectEstimate({ id }));
+  }
+
+  selectNextEstimate() {
+    this.store.dispatch(EstimateActions.selectNextEstimate());
   }
 
   selectPhysicalDrawing(drawingId: string) {
@@ -101,8 +105,8 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.clearSelectedSubJob());
   }
 
-  selectNextEstimate(estimate: EstimateWithCustomerId) {
-    this.store.dispatch(EstimateActions.selectNextEstimate({ estimate }));
+  setNextEstimate(estimate: EstimateWithCustomerId) {
+    this.store.dispatch(EstimateActions.setNextEstimate({ estimate }));
   }
 
 }

@@ -548,7 +548,7 @@ describe('NotificationsHandler', () => {
     describe('setJobActive', () => {
       it('should navigate to job page with job id as parameter', () => {
         estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-        estimatesFacade.nextSelectedEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
+        estimatesFacade.nextEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,
@@ -563,7 +563,7 @@ describe('NotificationsHandler', () => {
       it('should not navigate to job page when job is already selected', () => {
         const setJobId = 'test-jobId';
         estimatesFacade.selectedEstimateId$ = of(setJobId);
-        estimatesFacade.nextSelectedEstimate$ = of(null);
+        estimatesFacade.nextEstimate$ = of(null);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,
@@ -578,7 +578,7 @@ describe('NotificationsHandler', () => {
       it('should not navigate to job page when job was already set as next selected job', () => {
         const setJobId = 'test-jobId';
         estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-        estimatesFacade.nextSelectedEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+        estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,

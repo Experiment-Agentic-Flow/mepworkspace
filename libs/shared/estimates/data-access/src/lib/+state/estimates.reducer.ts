@@ -17,7 +17,7 @@ export interface EstimatesState {
   isSpinnerVisible: boolean;
   isActionResultSuccessfull: boolean;
   selectedSubJob?: SubJob;
-  nextSelectedEstimate?: EstimateWithCustomerId;
+  nextEstimate?: EstimateWithCustomerId;
 }
 
 export interface EstimatePartialState {
@@ -35,7 +35,7 @@ export const initialState: EstimatesState = {
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
   selectedSubJob: null,
-  nextSelectedEstimate: null,
+  nextEstimate: null,
 };
 
 const estimatesReducer = createReducer(
@@ -109,6 +109,30 @@ const estimatesReducer = createReducer(
     selectedPhysicalDrawingId: null,
     selectedSubJob: null,
   })),
+  on(EstimateActions.selectNextEstimate, (state, action) => {
+    if (!state.nextEstimate) {
+      return state;
+    }
+
+    const estimateList = [...state.estimateList];
+    const indexOfNext = estimateList.findIndex(x => x.id === state.nextEstimate.id);
+    if (indexOfNext < 0) {
+      estimateList.push(state.nextEstimate);
+    } else {
+      estimateList[indexOfNext] = state.nextEstimate;
+    }
+
+    return {
+      ...state,
+      estimateList,
+      loaded: true,
+      selectedEstimateLoaded: true,
+      nextEstimate: null,
+      selectedId: state.nextEstimate.id,
+      selectedPhysicalDrawingId: null,
+      selectedSubJob: null,
+    };
+  }),
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
     const index = state.estimateList.findIndex((estimate: Estimate) => estimate.id === action.id);
     const oldEstimates = [...state.estimateList];
@@ -171,9 +195,9 @@ const estimatesReducer = createReducer(
     ...state,
     selectedSubJob: null,
   })),
-  on(EstimateActions.selectNextEstimate, (state, action) => ({
+  on(EstimateActions.setNextEstimate, (state, action) => ({
     ...state,
-    nextSelectedEstimate: action.estimate,
+    nextEstimate: action.estimate,
   })),
 );
 

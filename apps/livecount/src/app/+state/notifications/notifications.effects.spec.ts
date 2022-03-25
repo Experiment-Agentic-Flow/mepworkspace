@@ -57,6 +57,10 @@ describe('NotificationEffects', () => {
 
   describe('hubUnstarted$', () => {
     it('should start hub and handle "ReceiveMessageToUser" events within an Angular zone', () => {
+      // send null as first values to verify that it does not attempt to connect before it has a valid user id and auth token
+      mepAuthenticationFacade.userId$ = hot('ab|', { a: null, b: 'fake-userId' });
+      mepAuthenticationFacade.token$ = hot('ab|', { a: null, b: 'fake-authToken' });
+
       const ngZone = TestBed.inject(NgZone);
       const ngZoneRunSpy = spyOn(ngZone, 'run');
       const hub = {
@@ -90,7 +94,7 @@ describe('NotificationEffects', () => {
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.hubUnstarted$).toBeObservable(
-        hot('(ab|)', {
+        hot('ab|', {
           a: NotificationsActions.receivedMessage({
             action: NOTIFICATION_COMMANDS.setDrawingActive,
             actionParams: { drawingId: 'fake-drawingId' },

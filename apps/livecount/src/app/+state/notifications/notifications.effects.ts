@@ -70,8 +70,8 @@ export class NotificationEffects {
         );
 
         const hubStart$ = combineLatest([
-          this.mepAuthenticationFacade.userId$.pipe(filter((userId: string) => Boolean(userId))),
-          this.mepAuthenticationFacade.token$.pipe(filter((token: string) => Boolean(token))),
+          this.mepAuthenticationFacade.userId$.pipe(filter((userId) => Boolean(userId))),
+          this.mepAuthenticationFacade.token$.pipe(filter((token) => Boolean(token))),
         ]).pipe(
           map(([userId, authToken]) => {
             const extendedOptions: SignalRExtendedConnectionOptions = {

@@ -1,13 +1,14 @@
-import { Estimate, LaborUnits, MeasurementSystem, DRAFT } from '@hcworkspace/shared/estimates/model';
+import { Estimate, LaborUnits, MeasurementSystem, DRAFT, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesState } from './estimates.reducer';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getEstimatesId = (it) => it['id'];
 
-  let storeState;
+  let storeState: { estimates: EstimatesState };
 
   beforeEach(() => {
     const createEstimates = (
@@ -85,14 +86,12 @@ describe('Estimates Selectors', () => {
         estimatesNavigationList: {
           estimate1: 'estimate1-id',
           estimate2: 'estimate2-id',
-        },
-        successOnEstimateTransfer: true,
-        errorOnEstimateTransfer: false,
+        } as { [estimateId: string]: string },
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
         selectedSubJob: { id: '1' },
-        nextSelectedEstimate: { id: '2' },
-      },
+        nextEstimate: { id: '2' },
+      } as EstimatesState,
     };
   });
 
@@ -107,14 +106,14 @@ describe('Estimates Selectors', () => {
 
     it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
       storeState.estimates.selectedId = 'PRODUCT-BBB';
-      storeState.selectedPhysicalDrawingId = 'drawing2';
+      storeState.estimates.selectedPhysicalDrawingId = 'drawing2';
       const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
       expect(result).toEqual(<any>{ id: 'drawing2', name: 'name-drawing2' });
     });
 
     it('getSelectedPhysicalDrawing() should return undefined if selectedPhysicalDrawingId is not present in physicalDrawings', () => {
       storeState.estimates.selectedId = 'PRODUCT-3';
-      storeState.selectedPhysicalDrawingId = 'drawing3';
+      storeState.estimates.selectedPhysicalDrawingId = 'drawing3';
       const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
       expect(result).toBeUndefined();
     });
@@ -340,9 +339,9 @@ describe('Estimates Selectors', () => {
     });
 
     it('getNextSelectedEstimate() should return next selected estimate', () => {
-      const result = estimatesQuery.getNextSelectedEstimate(storeState);
+      const result = estimatesQuery.getNextEstimate(storeState);
 
-      expect(result).toEqual(storeState.estimates.nextSelectedEstimate);
+      expect(result).toEqual(storeState.estimates.nextEstimate);
     });
   });
 });
