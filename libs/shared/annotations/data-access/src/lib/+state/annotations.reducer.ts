@@ -44,6 +44,8 @@ import {
   cloneAndUnlinkAnnotationsError,
   cloneAndUnlinkAnnotationsSuccess,
   unlinkTakeoffsSuccess,
+  automaticallyAlignDrawingsError,
+  manuallyAlignDrawingsError,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -68,7 +70,7 @@ export interface AnnotationsState {
     annotationGroupIds: string[];
     correlationId: string;
   };
-  currentDrawingCompareMatrix: TransformMatrix;
+  currentDrawingCompareMatrix: TransformMatrix | {};
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
 }
@@ -426,6 +428,20 @@ export function annotationsReducer(
       state = {
         ...state,
         currentDrawingCompareMatrix: matrix,
+      };
+      break;
+    }
+    case automaticallyAlignDrawingsError.type: {      
+      state = {
+        ...state,
+        currentDrawingCompareMatrix: {},
+      };
+      break;
+    }
+    case manuallyAlignDrawingsError.type: {      
+      state = {
+        ...state,
+        currentDrawingCompareMatrix: {},
       };
       break;
     }

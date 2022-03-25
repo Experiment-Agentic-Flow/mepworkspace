@@ -3,3 +3,8 @@
     align-items: center;
     gap: 10px;
 }
+
+:host ::ng-deep #alignmentSuccessToast > .toast-container{
+    bottom:65px;
+}
+

@@ -62,9 +62,13 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe),
       skip(1)
     )
-    .subscribe((matrix) => {
-      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, matrix);
-      this.currentMatrix = matrix;
+    .subscribe((matrix: any) => {
+      let returnedMatrix = matrix;
+      if (matrix && Object.keys(matrix).length === 0){
+        returnedMatrix = null;
+      }
+      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
+      this.currentMatrix = returnedMatrix;
     });
   }
 
