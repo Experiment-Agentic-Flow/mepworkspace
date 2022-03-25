@@ -45,5 +45,9 @@
     }
   },
   "projects": "Projects",
-  "bomList": "BOM List"
+  "bomList": "BOM List",
+  "estimator": "Estimator",
+  "projectManager": "Project Manager",
+  "internalProjectId": "Internal Project ID",
+  "accountProjectId": "Account Project ID"
 }
