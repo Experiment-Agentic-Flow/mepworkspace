@@ -4,7 +4,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { map, take } from 'rxjs/operators';
 
 @Component({
@@ -75,7 +75,7 @@ export class LinkTakeoffComponent {
     this.annotationsFacade.selectedAnnotationGroup$
       .pipe(
         take(1),
-        map((group) => _.cloneDeep(group) as AnnotationGroup)
+        map((group) => cloneDeep(group) as AnnotationGroup)
       )
       .subscribe((group) => {
         // clearing selection immediately so the button is no longer active while annotations are saving

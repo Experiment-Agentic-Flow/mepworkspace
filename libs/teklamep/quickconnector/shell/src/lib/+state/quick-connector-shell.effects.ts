@@ -1,12 +1,8 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
-
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { map, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
 import { UserConfig } from '../user-config/user-config';
 import * as actions from '../+state/quick-connector-shell.actions';
@@ -18,7 +14,7 @@ import { DiscoveryService } from '../discovery-service/discovery.service';
 
 @Injectable()
 export class QCEffects {
-  dataService:IContentProviderService;
+  dataService: IContentProviderService;
 
   stringEmpty = '';
   stringWhiteSpace = ' ';
@@ -39,8 +35,8 @@ export class QCEffects {
       ofType(actions.loadSolutions),
       switchMap(() => {
         return this.solutionService.getSolutions().pipe(
-          map(solutions => actions.loadSuccess({ solutions })),
-          catchError(err => of(actions.error({ error: err })))
+          map((solutions) => actions.loadSuccess({ solutions })),
+          catchError((err) => of(actions.error({ error: err })))
         );
       })
     )
@@ -49,44 +45,44 @@ export class QCEffects {
   loadEntities$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadSuccess),
-      withLatestFrom(this.store$.select(store => store.Solutions)),
+      withLatestFrom(this.store$.select((store) => store.Solutions)),
       switchMap(([action]) => {
         const ids = [];
-        action.solutions.forEach(solution =>
-          solution.uniqueArticleData.forEach(data => {
-            if (data.trimbleId != "" && !ids.includes(data.trimbleId)) {
+        action.solutions.forEach((solution) =>
+          solution.uniqueArticleData.forEach((data) => {
+            if (data.trimbleId != '' && !ids.includes(data.trimbleId)) {
               ids.push(data.trimbleId);
             }
           })
         );
         this.dataService = UserConfig.UseTopazV3 ? this.discoveryService : this.msdsService;
 
-        return this.dataService.getComponents(ids)
-        .pipe(map(entities => actions.loadDescriptions({ entities })),
-        catchError(err => of(actions.error({error: err})))
+        return this.dataService.getComponents(ids).pipe(
+          map((entities) => actions.loadDescriptions({ entities })),
+          catchError((err) => of(actions.error({ error: err })))
         );
       })
     )
   );
 
   loadDescriptions$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(actions.loadDescriptions),
-    withLatestFrom(this.store$.select(store => store)),
-    map(([action, solutions]) => {
-      const mappedSolutions = _.cloneDeep(solutions.Solutions.solutions);
-      action.entities.forEach(ent => {
-      mappedSolutions.map(sol => {
-        sol.uniqueArticleData.map(data => {
-          if (data.trimbleId === ent.id) {
-            data.descriptionToDisplay = this.getDescription(ent);
-          }
+    this.actions$.pipe(
+      ofType(actions.loadDescriptions),
+      withLatestFrom(this.store$.select((store) => store)),
+      map(([action, solutions]) => {
+        const mappedSolutions = cloneDeep(solutions.Solutions.solutions);
+        action.entities.forEach((ent) => {
+          mappedSolutions.map((sol) => {
+            sol.uniqueArticleData.map((data) => {
+              if (data.trimbleId === ent.id) {
+                data.descriptionToDisplay = this.getDescription(ent);
+              }
+            });
+          });
         });
-      });
-    });
-      return actions.loadDescriptionsSuccess({ solutionsWithDescription: mappedSolutions });
-    })
-  )
+        return actions.loadDescriptionsSuccess({ solutionsWithDescription: mappedSolutions });
+      })
+    )
   );
 
   private getDescription(ent: Entity): string {

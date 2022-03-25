@@ -1,9 +1,4 @@
-/*
- * Copyright (c) Trimble Inc. All rights reserved
- */
-
 import { MeasureUnit } from '@hcworkspace/teklamep/elementselector/util';
-import * as _ from 'lodash';
 
 export class PropertiesTableComponentMocks {
   private static readonly typeCrossDistributor = 'Cross Distributor F/F/F/F';
@@ -16,7 +11,7 @@ export class PropertiesTableComponentMocks {
       this.generateDiameter({ value: '12' }),
       this.generateDiameter({ value: '14' }),
       this.generateDiameter({ value: '14' }),
-      this.generateDiameter({ value: '16' })
+      this.generateDiameter({ value: '16' }),
     ];
   }
 
@@ -34,12 +29,12 @@ export class PropertiesTableComponentMocks {
         {
           ...PropertiesTableComponentMocks.divMock,
           getElementsByClassName: () => ({
-            item: () => PropertiesTableComponentMocks.divMock
-          })
-        }
+            item: () => PropertiesTableComponentMocks.divMock,
+          }),
+        },
       ],
       item: () => PropertiesTableComponentMocks.divMock,
-      namedItem: () => PropertiesTableComponentMocks.divMock
+      namedItem: () => PropertiesTableComponentMocks.divMock,
     };
   }
 
@@ -67,29 +62,29 @@ export class PropertiesTableComponentMocks {
     return [
       {
         property: 'Type',
-        selectedValue: this.generateType({ value: 'Flex Pipe' })
-      }
+        selectedValue: this.generateType({ value: 'Flex Pipe' }),
+      },
     ];
   }
 
   static get keyDownEventCode38() {
     return {
       event: { keyCode: 38 },
-      element: PropertiesTableComponentMocks.keyDownEventElement
+      element: PropertiesTableComponentMocks.keyDownEventElement,
     };
   }
 
   static get keyDownEventCode40() {
     return {
       event: { keyCode: 40 },
-      element: PropertiesTableComponentMocks.keyDownEventElement
+      element: PropertiesTableComponentMocks.keyDownEventElement,
     };
   }
 
   static get keyDownEventCodeUndefined() {
     return {
       event: { keyCode: undefined },
-      element: PropertiesTableComponentMocks.keyDownEventElement
+      element: PropertiesTableComponentMocks.keyDownEventElement,
     };
   }
 
@@ -97,7 +92,7 @@ export class PropertiesTableComponentMocks {
     return {
       ...this.generateDiameter({ value: '12' }),
       value: 'Test',
-      searchValue: 'Test'
+      searchValue: 'Test',
     };
   }
 
@@ -105,9 +100,9 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         this.generateType({ value: 'Cover', disabled: true }),
-        this.generateType({ value: 'Flex', softSelected: true })
+        this.generateType({ value: 'Flex', softSelected: true }),
       ],
-      Diameter: [this.generateDiameter({ value: '12' }), this.generateDiameter({ value: '16' })]
+      Diameter: [this.generateDiameter({ value: '12' }), this.generateDiameter({ value: '16' })],
     };
   }
 
@@ -116,17 +111,17 @@ export class PropertiesTableComponentMocks {
       {
         selectedValue: this.generateDiameter({
           value: '12',
-          measureUnit: MeasureUnit.mm
+          measureUnit: MeasureUnit.mm,
         }),
-        property: 'Type'
+        property: 'Type',
       },
       {
         selectedValue: this.generateDiameter({
           value: '12',
-          measureUnit: MeasureUnit.mm
+          measureUnit: MeasureUnit.mm,
         }),
-        property: 'Diameter1'
-      }
+        property: 'Diameter1',
+      },
     ];
   }
 
@@ -135,10 +130,10 @@ export class PropertiesTableComponentMocks {
       {
         selectedValue: this.generateDiameter({
           value: '12',
-          measureUnit: MeasureUnit.mm
+          measureUnit: MeasureUnit.mm,
         }),
-        property: 'Type'
-      }
+        property: 'Type',
+      },
     ];
   }
 
@@ -147,10 +142,10 @@ export class PropertiesTableComponentMocks {
       {
         selectedValue: this.generateDiameter({
           value: '16',
-          measureUnit: MeasureUnit.mm
+          measureUnit: MeasureUnit.mm,
         }),
-        property: 'Diameter1'
-      }
+        property: 'Diameter1',
+      },
     ];
   }
 
@@ -159,10 +154,10 @@ export class PropertiesTableComponentMocks {
       {
         selectedValue: this.generateDiameter({
           value: '12',
-          measureUnit: MeasureUnit.mm
+          measureUnit: MeasureUnit.mm,
         }),
-        property: 'Diameter1'
-      }
+        property: 'Diameter1',
+      },
     ];
   }
 
@@ -172,10 +167,10 @@ export class PropertiesTableComponentMocks {
         this.generateType({ value: 'Cover' }),
         this.generateType({ value: 'Flexible' }),
         this.generateType({ value: 'Flex', disabled: true }),
-        this.generateType({ value: 'Cross' })
+        this.generateType({ value: 'Cross' }),
       ],
       ['Diameter1']: PropertiesTableComponentMocks.diameterList,
-      ['Diameter2']: PropertiesTableComponentMocks.diameterList
+      ['Diameter2']: PropertiesTableComponentMocks.diameterList,
     };
   }
 
@@ -185,10 +180,10 @@ export class PropertiesTableComponentMocks {
         this.generateType({ value: 'Cover', disabled: true }),
         this.generateType({ value: 'Flexible' }),
         this.generateType({ value: 'Flex', disabled: true }),
-        this.generateType({ value: 'Cross', disabled: true })
+        this.generateType({ value: 'Cross', disabled: true }),
       ],
       ['Diameter1']: PropertiesTableComponentMocks.diameterList,
-      ['Diameter2']: PropertiesTableComponentMocks.diameterList
+      ['Diameter2']: PropertiesTableComponentMocks.diameterList,
     };
   }
 
@@ -196,7 +191,7 @@ export class PropertiesTableComponentMocks {
     return {
       ['Type']: [this.generateType({ value: '-' })],
       ['Diameter1']: PropertiesTableComponentMocks.diameterList,
-      ['Diameter2']: PropertiesTableComponentMocks.diameterList
+      ['Diameter2']: PropertiesTableComponentMocks.diameterList,
     };
   }
 
@@ -204,8 +199,8 @@ export class PropertiesTableComponentMocks {
     return [
       {
         property: 'Type',
-        selectedValue: this.generateType({ value: 'Cover', softSelected: true })
-      }
+        selectedValue: this.generateType({ value: 'Cover', softSelected: true }),
+      },
     ];
   }
 
@@ -213,8 +208,8 @@ export class PropertiesTableComponentMocks {
     return [
       {
         property: 'Diameter1Description',
-        selectedValue: this.generateDiameter({ value: '89' })
-      }
+        selectedValue: this.generateDiameter({ value: '89' }),
+      },
     ];
   }
 
@@ -272,9 +267,9 @@ export class PropertiesTableComponentMocks {
         property: 'Diameter1',
         selectedValue: this.generateDiameter({
           value: '12',
-          softSelected: true
-        })
-      }
+          softSelected: true,
+        }),
+      },
     ];
   }
 
@@ -288,9 +283,9 @@ export class PropertiesTableComponentMocks {
         property: 'Type',
         selectedValue: {
           ...this.generateType({ value: 'Cross' }),
-          displayValue: undefined
-        }
-      }
+          displayValue: undefined,
+        },
+      },
     ];
   }
 
@@ -359,7 +354,7 @@ export class PropertiesTableComponentMocks {
       ],
       Diameter2Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
-        this.generateDiameterWithSortingValue({ value: 18 }), 
+        this.generateDiameterWithSortingValue({ value: 18 }),
       ],
       Diameter3Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
@@ -409,12 +404,12 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         this.generateType({
-          value: PropertiesTableComponentMocks.typeCrossDistributor
+          value: PropertiesTableComponentMocks.typeCrossDistributor,
         }),
         this.generateType({
           value: PropertiesTableComponentMocks.typeCross,
-          disabled: true
-        })
+          disabled: true,
+        }),
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
@@ -431,8 +426,8 @@ export class PropertiesTableComponentMocks {
       ],
       Diameter4Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
-        this.generateDiameterWithSortingValue({ value: 18, disabled: true })
-      ]
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
     };
   }
 
@@ -440,16 +435,16 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         this.generateType({
-          value: PropertiesTableComponentMocks.typeCrossDistributor
+          value: PropertiesTableComponentMocks.typeCrossDistributor,
         }),
         this.generateType({
           value: PropertiesTableComponentMocks.typeCross,
-          disabled: true
-        })
+          disabled: true,
+        }),
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
-        this.generateDiameterWithSortingValue({ value: 18, disabled: true })
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
       Diameter2Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
@@ -458,12 +453,12 @@ export class PropertiesTableComponentMocks {
       Diameter3Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
-        this.generateDiameterWithSortingValue({ value: 8, disabled: true })
+        this.generateDiameterWithSortingValue({ value: 8, disabled: true }),
       ],
       Diameter4Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
-        this.generateDiameterWithSortingValue({ value: 18, disabled: true })
-      ]
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
     };
   }
 
@@ -634,7 +629,7 @@ export class PropertiesTableComponentMocks {
   static divMock = document.createElement('div') as HTMLElement;
 
   private static readonly keyDownEventElement = {
-    nextElementSibling: { focus: () => {} }
+    nextElementSibling: { focus: () => {} },
   };
 
   // mocks for edit mode
@@ -645,7 +640,7 @@ export class PropertiesTableComponentMocks {
       measureUnit: 0,
       softSelected: false,
       sortingValue: undefined,
-      value: PropertiesTableComponentMocks.valueBrassCoupling
+      value: PropertiesTableComponentMocks.valueBrassCoupling,
     },
     {
       disabled: false,
@@ -653,8 +648,8 @@ export class PropertiesTableComponentMocks {
       measureUnit: 0,
       softSelected: false,
       sortingValue: undefined,
-      value: PropertiesTableComponentMocks.valuePPSUCoupling
-    }
+      value: PropertiesTableComponentMocks.valuePPSUCoupling,
+    },
   ];
 
   static readonly valuesForEditPropertiesWithoutSelectedValue = [
@@ -664,7 +659,7 @@ export class PropertiesTableComponentMocks {
       measureUnit: 0,
       softSelected: false,
       sortingValue: undefined,
-      value: '3RS-15°'
+      value: '3RS-15°',
     },
     {
       disabled: false,
@@ -672,8 +667,8 @@ export class PropertiesTableComponentMocks {
       measureUnit: 0,
       softSelected: false,
       sortingValue: undefined,
-      value: PropertiesTableComponentMocks.valuePPSUCoupling
-    }
+      value: PropertiesTableComponentMocks.valuePPSUCoupling,
+    },
   ];
 
   static readonly valueForSelectableProp = {
@@ -684,9 +679,9 @@ export class PropertiesTableComponentMocks {
         measureUnit: 0,
         softSelected: false,
         sortingValue: undefined,
-        value: PropertiesTableComponentMocks.valueBrassCoupling
-      }
-    ]
+        value: PropertiesTableComponentMocks.valueBrassCoupling,
+      },
+    ],
   };
 
   /**
@@ -712,8 +707,8 @@ export class PropertiesTableComponentMocks {
         },
         scrollToItem(index: number) {
           return;
-        }
-      }
+        },
+      },
     };
   }
 
@@ -727,7 +722,7 @@ export class PropertiesTableComponentMocks {
   private static generateType({
     value,
     disabled = false,
-    softSelected = false
+    softSelected = false,
   }: {
     value: string;
     displayValue?: string;
@@ -740,7 +735,7 @@ export class PropertiesTableComponentMocks {
       searchValue: value,
       disabled,
       softSelected,
-      measureUnit: MeasureUnit.none
+      measureUnit: MeasureUnit.none,
     };
   }
 
@@ -755,7 +750,7 @@ export class PropertiesTableComponentMocks {
   private static generateDNDiameter({
     displayValue,
     disabled = false,
-    softSelected = false
+    softSelected = false,
   }: {
     displayValue: string;
     disabled?: boolean;
@@ -766,7 +761,7 @@ export class PropertiesTableComponentMocks {
       value: _.replace(displayValue, ' ', ''),
       disabled,
       softSelected,
-      measureUnit: MeasureUnit.DN
+      measureUnit: MeasureUnit.DN,
     };
   }
 
@@ -782,7 +777,7 @@ export class PropertiesTableComponentMocks {
     value,
     disabled = false,
     softSelected = false,
-    measureUnit = MeasureUnit.none
+    measureUnit = MeasureUnit.none,
   }: {
     value: string;
     disabled?: boolean;
@@ -794,7 +789,7 @@ export class PropertiesTableComponentMocks {
       displayValue: value,
       disabled,
       softSelected,
-      measureUnit
+      measureUnit,
     };
   }
 
@@ -810,7 +805,7 @@ export class PropertiesTableComponentMocks {
     value,
     disabled = false,
     softSelected = false,
-    measureUnit = MeasureUnit.none
+    measureUnit = MeasureUnit.none,
   }: {
     value: number;
     disabled?: boolean;
@@ -823,7 +818,7 @@ export class PropertiesTableComponentMocks {
       sortingValue: value,
       disabled,
       softSelected,
-      measureUnit
+      measureUnit,
     };
   }
 }
