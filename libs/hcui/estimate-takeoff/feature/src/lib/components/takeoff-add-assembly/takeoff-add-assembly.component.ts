@@ -19,7 +19,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./takeoff-add-assembly.component.scss'],
 })
 export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild(LengthCountAssemblyComponent) lengthCountAssemblyForm: LengthCountAssemblyComponent;
+  @ViewChild(LengthCountAssemblyComponent) lengthCountComponent: LengthCountAssemblyComponent;
 
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
@@ -52,11 +52,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   get countControl() {
-    return this.lengthCountAssemblyForm?.lengthCountForm?.get('count');
+    return this.lengthCountComponent?.lengthCountForm?.get('count');
   }
 
   get lengthControl() {
-    return this.lengthCountAssemblyForm?.lengthCountForm?.get('length');
+    return this.lengthCountComponent?.lengthCountForm?.get('length');
   }
 
   constructor(
@@ -300,7 +300,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   private clearAssemblyQuantities() {
-    this.lengthCountAssemblyForm?.resetForm();
+    this.lengthCountComponent?.resetForm();
   }
 
   private isCountControlInvalid() {
