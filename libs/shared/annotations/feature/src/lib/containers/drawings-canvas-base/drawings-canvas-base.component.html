@@ -63,9 +63,7 @@
 <div id="takeoffMasterContainer" class="takeoff-master-container">
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
-      id="deleteTakeoffItemDialog"
       #deleteTakeoffDialog
-      class="delete-dialog graphical-takeoff-dialog"
       [height]="'auto'"
       [width]="'auto'"
       [showTitle]="true"
@@ -76,6 +74,7 @@
       [showCloseButton]="false"
       [(visible)]="isDeleteTakeoffDialogVisible"
       (onHidden)="hideDeleteTakeoffDialog()"
+      [wrapperAttr]="{ id: 'deleteTakeoffItemDialog', class: 'delete-dialog graphical-takeoff-dialog' }"
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
