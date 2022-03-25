@@ -202,7 +202,6 @@
       "@hcworkspace/teklamep/shared/button": ["libs/teklamep/shared/button/src/index.ts"],
       "@hcworkspace/teklamep/shared/buttons": ["libs/teklamep/shared/buttons/src/index.ts"],
       "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"],
-      "@hcworkspace/teklamep/shared/data-access-msds": ["libs/teklamep/shared/data-access-msds/src/index.ts"],
       "@hcworkspace/teklamep/shared/devextreme-imports": ["libs/teklamep/shared/devextreme-imports/src/index.ts"],
       "@hcworkspace/teklamep/shared/entity-details": ["libs/teklamep/shared/entity-details/src/index.ts"],
       "@hcworkspace/teklamep/shared/entity-list": ["libs/teklamep/shared/entity-list/src/index.ts"],
@@ -210,9 +209,6 @@
       "@hcworkspace/teklamep/shared/filters": ["libs/teklamep/shared/filters/src/index.ts"],
       "@hcworkspace/teklamep/shared/gainsight": ["libs/teklamep/shared/gainsight/src/index.ts"],
       "@hcworkspace/teklamep/shared/loading-screen": ["libs/teklamep/shared/loading-screen/src/index.ts"],
-      "@hcworkspace/teklamep/shared/set-extend": [
-        "libs/teklamep/shared/data-access-msds/src/lib/set-extend/set-extend.ts"
-      ],
       "@hcworkspace/teklamep/shared/single-option-list": ["libs/teklamep/shared/single-option-list/src/index.ts"],
       "@hcworkspace/teklamep/shared/state": ["libs/teklamep/shared/state/src/index.ts"],
       "@hcworkspace/teklamep/shared/user-info": ["libs/teklamep/shared/user-info/src/index.ts"],

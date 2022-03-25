@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
-import { ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
-
+import { ProcurementProject } from '@hcworkspace/cxui/procurement-projects/model';
 import { MockService } from 'ng-mocks';
 import { MockComponent } from 'ng-mocks/dist/lib/mock-component/mock-component';
 import { of } from 'rxjs';
+
 import { CardComponent } from '../../../components/card/card.component';
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
@@ -15,21 +15,21 @@ describe('LandingPageComponent', () => {
   let fixture: ComponentFixture<LandingPageComponent>;
   const currentProject = {
     id: 'test123',
-    name: 'tst project',
+    name: 'test project',
+    description: 'test description',
+    license: { id: 'licenseId' },
     createdOn: '9/01/2022',
     createdBy: { firstName: '', lastName: '' },
     address: { text: 'Ionescu Crum street no.5' },
     startDate: '15/01/2022',
     endDate: '30/01/2022',
-  };
-  const anotherProject = {
-    id: 'test',
-    name: 'tst project',
-    createdOn: '9/01/2022',
-    createdBy: { firstName: '', lastName: '' },
-    address: { text: 'Ionescu Crum street no.5' },
-    startDate: '15/01/2022',
-    endDate: '30/01/2022',
+    procurement: {
+      estimator: 'estimator',
+      projectManager: 'projectManager',
+      internalProjectId: 'internalProjectId',
+      accountProjectId: 'accountProjectId',
+      suppliers: [],
+    },
   };
 
   beforeEach(
@@ -140,19 +140,23 @@ describe('LandingPageComponent', () => {
       fixture = TestBed.createComponent(LandingPageComponent);
       component = fixture.componentInstance;
 
-      const expectedProjectDetailsModel: ProjectDetailsModel = {
+      const procurementProject: ProcurementProject = {
         id: currentProject.id,
         name: currentProject.name,
+        description: currentProject.description,
         startDate: currentProject.startDate,
+        endDate: currentProject.endDate,
         completionDate: currentProject.endDate,
         createdOn: currentProject.createdOn,
         createdBy: `${currentProject.createdBy?.firstName} ${currentProject.createdBy?.lastName}`,
         address: currentProject.address.text,
+        licenseId: currentProject.license.id,
+        procurement: currentProject.procurement,
       };
 
       component.mapToProjectDetails(<any>currentProject);
 
-      expect(component.projectDetails).toEqual(expectedProjectDetailsModel);
+      expect(component.projectDetails).toEqual(procurementProject);
     });
 
     it('should set projectDetails for input param with project.modifiedBy and project.address ', () => {
@@ -160,28 +164,66 @@ describe('LandingPageComponent', () => {
       component = fixture.componentInstance;
 
       const currentProjectUndefinedValues = {
-        id: 'test123',
-        name: 'tst project',
-        createdOn: '9/01/2022',
+        ...currentProject,
         modifiedBy: undefined,
         address: undefined,
-        startDate: '15/01/2022',
-        endDate: '30/01/2022',
+        createdBy: undefined
       };
 
-      const expectedProjectDetailsModel: ProjectDetailsModel = {
+      const procurementProject: ProcurementProject = {
         id: currentProject.id,
         name: currentProject.name,
+        description: currentProject.description,
         startDate: currentProject.startDate,
+        endDate: currentProject.endDate,
         completionDate: currentProject.endDate,
         createdOn: currentProject.createdOn,
         createdBy: 'undefined undefined',
         address: undefined,
+        licenseId: currentProject.license.id,
+        procurement: currentProject.procurement,
       };
 
       component.mapToProjectDetails(<any>currentProjectUndefinedValues);
 
-      expect(component.projectDetails).toEqual(expectedProjectDetailsModel);
+      expect(component.projectDetails).toEqual(procurementProject);
+    });
+
+    it('should set projectDetails when procurement is null ', () => {
+      fixture = TestBed.createComponent(LandingPageComponent);
+      component = fixture.componentInstance;
+
+      const currentProjectUndefinedValues = {
+        ...currentProject,
+        modifiedBy: undefined,
+        address: undefined,
+        createdBy: undefined,
+        procurement: undefined
+      };
+
+      const procurementProject: ProcurementProject = {
+        id: currentProject.id,
+        name: currentProject.name,
+        description: currentProject.description,
+        startDate: currentProject.startDate,
+        endDate: currentProject.endDate,
+        completionDate: currentProject.endDate,
+        createdOn: currentProject.createdOn,
+        createdBy: 'undefined undefined',
+        address: undefined,
+        licenseId: currentProject.license.id,
+        procurement: {
+          estimator: '',
+          projectManager: '',
+          internalProjectId: '',
+          accountProjectId: '',
+          suppliers: []
+        },
+      };
+
+      component.mapToProjectDetails(<any>currentProjectUndefinedValues);
+
+      expect(component.projectDetails).toEqual(procurementProject);
     });
   });
 });
