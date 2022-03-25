@@ -14,12 +14,6 @@ describe('Shared State reducer', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSharedStateModule],
-      providers: [
-        {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
-      ],
     }).compileComponents();
   });
 
