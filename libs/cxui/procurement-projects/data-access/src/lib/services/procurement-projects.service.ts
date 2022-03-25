@@ -21,6 +21,10 @@ export class ProcurementProjectsService {
     return this.httpClient.post<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`, project);
   }
 
+  getProject(projectId) {
+    return this.httpClient.get<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}/procurementprojects/${projectId}`);
+  }
+
   editProject(project) {
     return this.httpClient.put<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`, project);
   }

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+
 import { ProjectsConfig } from './../config/projectsConfig';
 
 @Injectable({
@@ -19,6 +20,13 @@ export class ProjectsService {
 
   createProject(project) {
     return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects`, project);
+  }
+
+  // this endpoint is not used for the SDK implementation, but it's required to be implemented
+  // because this service is the interface that is used also for procurement project
+  // where this method is needed in order to fetch the project with the pset from the backend
+  getProject(projectId) {
+    return this.httpClient.get<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
   }
 
   editProject(project) {

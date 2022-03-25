@@ -1,5 +1,6 @@
 import { ProjectResponse, ProjectStatus, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
+
 import * as ProjectsActions from './projects.actions';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
@@ -8,6 +9,7 @@ export interface ProjectsState {
   projects: ProjectResponse[];
   projectStatus: ProjectStatus;
   selectedProjectId: string;
+  selectedProject: ProjectResponse;
   connectLicenseId: string;
   selectedProjectUsers: UserDetailsResponse[];
 }
@@ -20,6 +22,7 @@ export const initialState: ProjectsState = {
   projects: [],
   projectStatus: ProjectStatus.Undefined,
   selectedProjectId: undefined,
+  selectedProject: undefined,
   connectLicenseId: '',
   selectedProjectUsers: undefined,
 };
@@ -35,6 +38,7 @@ export const reducer = createReducer(
     projects: [...(state.projects ?? []), action.payload],
     projectStatus: ProjectStatus.CreateProjectSuccess,
     selectedProjectId: action.payload.id,
+    selectedProject: { ...state.projects?.find((p) => p.id === action.payload.id), ...action.payload },
   })),
   on(ProjectsActions.createProject, (state) => ({
     ...state,
@@ -81,6 +85,7 @@ export const reducer = createReducer(
   on(ProjectsActions.selectProject, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId,
+    selectedProject: { ...state.projects.find((p) => p.id === action.projectId) },
   })),
   on(ProjectsActions.loadUsersForProjectSuccess, (state, action) => ({
     ...state,
@@ -89,6 +94,11 @@ export const reducer = createReducer(
   on(ProjectsActions.clearSelectedProjectUsers, (state) => ({
     ...state,
     selectedProjectUsers: undefined,
+  })),
+  on(ProjectsActions.getProjectSuccess, (state, action) => ({
+    ...state,
+    selectedProjectId: action.project.id,
+    selectedProject: { ...state.projects.find((p) => p.id === action.project.id), ...action.project },
   }))
 );
 
