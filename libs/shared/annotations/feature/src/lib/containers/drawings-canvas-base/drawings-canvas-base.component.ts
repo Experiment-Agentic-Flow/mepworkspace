@@ -183,6 +183,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isDrawingCompareListDialogVisible = false;
   drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
+  showScaleChangeNotificationPopUp = false;
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
@@ -1570,10 +1571,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   compareDrawings() {
-    this.isDrawingCompareListDialogVisible = false;
+    if (this.activeDrawing?.scaleId !== this.revisedDrawingForCompare?.scaleId) {
+      this.showScaleChangeNotificationPopUp = true;
+      return;
+    }
 
-    // Emit to switch to drawing compare canvas view with drawings to compare
-    if (this.activeDrawing && this.revisedDrawingForCompare) {
+    this.startDrawingCompare();
+  }
+
+  onScaleChangeNotificationOk(): void {
+    this.showScaleChangeNotificationPopUp = false;
+    this.startDrawingCompare();
+  }
+
+  onScaleChangeNotificationCancelled(): void {
+    this.showScaleChangeNotificationPopUp = false;
+  }
+
+  startDrawingCompare(): void {
+    if (this.activeDrawing && this.revisedDrawingForCompare) { 
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare

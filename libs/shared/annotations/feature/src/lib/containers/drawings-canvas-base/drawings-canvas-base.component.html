@@ -301,6 +301,12 @@
   [content]="linkTakeoffToastContent">
 </mep-link-takeoff-toast>
 
+<mep-scale-change-notification-pop-up
+  [visible]="showScaleChangeNotificationPopUp"
+  (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"
+  (scaleChangeNotificationCancelled)="onScaleChangeNotificationCancelled()"
+></mep-scale-change-notification-pop-up>
+
 <dx-popup
   *ngIf="isStylePopupVisible$ | async"
   [width]="450"
