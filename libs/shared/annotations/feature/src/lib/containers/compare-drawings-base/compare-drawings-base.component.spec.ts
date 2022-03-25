@@ -93,32 +93,57 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(matrixSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should subscribe to drawingCompareMatrix$ and call loadDrawingsForCompare when the matrix in state changes', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(canvasManager, "loadDrawingsForCompare");
+    
 
-      const returnedMatrix = {
-        a: 5.456,
-        b: -0.09864,
-        c: 0.09864,
-        d: 5.456,
-        tx: 78.123456,
-        ty: 52.789123
-      };
+    describe('drawingCompareMatrix$', () => {
+      it('should subscribe to drawingCompareMatrix$ and call loadDrawingsForCompare when the matrix in state changes', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(canvasManager, "loadDrawingsForCompare");
+  
+        const returnedMatrix = {
+          a: 5.456,
+          b: -0.09864,
+          c: 0.09864,
+          d: 5.456,
+          tx: 78.123456,
+          ty: 52.789123
+        };
+  
+        const drawingCompareConfig = <any>{
+          originalDrawing: {id: "123456"},
+          revisedDrawing: {id: "5779877"}
+        }
+  
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
+        component.drawingCompareConfig = drawingCompareConfig;
+  
+        component.ngOnInit();
+  
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
+        expect(component.currentMatrix).toEqual(returnedMatrix);
+      });
 
-      const drawingCompareConfig = <any>{
-        originalDrawing: {id: "123456"},
-        revisedDrawing: {id: "5779877"}
-      }
+      it('should set the current matrix to null if the matrix in state is a blank object', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(canvasManager, "loadDrawingsForCompare");
 
-      annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
-      component.drawingCompareConfig = drawingCompareConfig;
+        const returnedMatrix = {};
 
-      component.ngOnInit();
+        const drawingCompareConfig = <any>{
+          originalDrawing: {id: "123456"},
+          revisedDrawing: {id: "5779877"}
+        }
 
-      expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
-      expect(component.currentMatrix).toEqual(returnedMatrix);
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
+        component.drawingCompareConfig = drawingCompareConfig;
+
+        component.ngOnInit();
+
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, null);
+        expect(component.currentMatrix).toBeNull();
+      });
     });
 
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {
