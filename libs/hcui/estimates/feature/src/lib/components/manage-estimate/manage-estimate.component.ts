@@ -17,7 +17,7 @@ import { ProjectModel } from '@hcworkspace/shared/projects/model';
 import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -137,7 +137,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     // this condition will be removed when estimates feature is part of the shared module
     if (this.applicationId === ApplicationType.Mep) {
       this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
-        const projectsCopy = _.cloneDeep(projects);
+        const projectsCopy = cloneDeep(projects);
         this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
       });
     }

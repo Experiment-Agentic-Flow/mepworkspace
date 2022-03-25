@@ -1,7 +1,7 @@
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { filter, first } from 'rxjs/operators';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -33,7 +33,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
         first()
       )
       .subscribe((data) => {
-        this.customers = _.cloneDeep(data);
+        this.customers = cloneDeep(data);
 
         this.customers = this.customers.sort((a, b) =>
           a.name.toLowerCase().trim() > b.name.toLowerCase().trim() ? 1 : -1

@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
@@ -54,7 +54,7 @@ export class SubgrouplistComponent implements OnInit {
 
   @Input()
   set subContractorGroups(subContractorGroups: SubContractorGroup[]) {
-    this.subGroupState = _.cloneDeep(subContractorGroups);
+    this.subGroupState = cloneDeep(subContractorGroups);
 
     if (!this.isSubContractorGroupEditValid()) this.cancelEdit(this.currentlyEditingSubContractorGroup);
 
