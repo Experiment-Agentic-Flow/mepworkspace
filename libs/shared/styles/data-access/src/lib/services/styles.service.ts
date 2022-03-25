@@ -10,12 +10,12 @@ import { Style } from '@hcworkspace/data-models/estimate-models';
 export class StylesService {
   constructor(private http: HttpClient, @Inject(StylesConfig) private env: StylesConfig) {}
 
-  getStyles(): Observable<any> {
-    return this.http.get(`${this.env.annotationsStylesURI}/styles`);
+  getStyles(): Observable<Style[]> {
+    return this.http.get<Style[]>(`${this.env.annotationsStylesURI}/styles`);
   }
 
-  createStyle(style): Observable<any> {
-    return this.http.post(`${this.env.annotationsStylesURI}/styles`, style.style);
+  createStyle(style: Style): Observable<Style> {
+    return this.http.post<Style>(`${this.env.annotationsStylesURI}/styles`, style);
   }
 
   updateStyle(style: Style): Observable<boolean> {

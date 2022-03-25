@@ -57,6 +57,7 @@ describe('NotificationsHandler', () => {
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.styles$ = NEVER;
+    stylesFacade.toggleCreateStyleForLayerDialog = () => {};
     spyOnAllFunctions(stylesFacade);
 
     router = MockService(Router);
@@ -367,6 +368,36 @@ describe('NotificationsHandler', () => {
             expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
             expect(layersFacade.editLayer).toHaveBeenCalledWith(layerName, 'styleId2');
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
+          });
+
+          it('should launch create style modal if style does not exist', () => {
+            const layerName = 'layerName';
+            const layerId = 'layerId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+            stylesFacade.styles$ = of([]);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
           });
         });
       });

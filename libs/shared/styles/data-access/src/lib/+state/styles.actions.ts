@@ -7,6 +7,11 @@ export enum StylesActionTypes {
   loadStylesError = '[Styles] Load Styles Failure',
 
   toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
+  toggleCreateStyleForLayerDialog = '[Styles] Toggle Create Style Dialog For Layer',
+
+  createStyleForNewLayer = '[Styles] Create Style For New Layer',
+  createStyleForNewLayerSuccess = '[Styles] Create Style For New Layer Success',
+  createStyleForNewLayerError = '[Styles] Create Style For New Layer Failure',
   createStyle = '[Styles] Create Style',
   createStyleSuccess = '[Styles] Create Style Success',
   createStyleError = '[Styles] Create Style Failure',
@@ -42,6 +47,11 @@ export const toggleCreateStyleDialog = createAction(
   props<{ payload: boolean }>()
 );
 
+export const toggleCreateStyleForLayerDialog = createAction(
+  StylesActionTypes.toggleCreateStyleForLayerDialog,
+  props<{toggleDialog: boolean, layerId: string, layerName: string}>()
+);
+
 export const createStyle = createAction(
   StylesActionTypes.createStyle,
   props<{style: Style}>()
@@ -54,6 +64,20 @@ export const createStyleSuccess = createAction(
 
 export const createStyleError = createAction(
   StylesActionTypes.createStyleError
+);
+
+export const createStyleForNewLayer = createAction(
+  StylesActionTypes.createStyleForNewLayer,
+  props<{style: Style, layerId: string, layerName: string}>()
+);
+
+export const createStyleForNewLayerSuccess = createAction(
+  StylesActionTypes.createStyleForNewLayerSuccess,
+  props<{style: Style, layerId: string, layerName: string}>()
+)
+
+export const createStyleForNewLayerError = createAction(
+  StylesActionTypes.createStyleForNewLayerError
 );
 
 export const setActiveStyle = createAction(
