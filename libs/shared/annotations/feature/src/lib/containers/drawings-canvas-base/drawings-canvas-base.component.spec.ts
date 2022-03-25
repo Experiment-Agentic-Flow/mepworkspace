@@ -2975,8 +2975,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{ id: "drawing-id", scale: {id:'test-1'} });
+      const selectedDrawing = <any>{ id: "drawing-id", scale: {id:'test-1'} };
 
       spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
       spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
@@ -2984,7 +2983,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(component, 'processCommand');
 
       fixture.detectChanges();
-      component.ngOnInit();
+      component.onSelectedDrawingChanged(selectedDrawing);
 
       const expected = toolsProvider.connectedLine;
       expected.tool["continuedRun"] = true;
