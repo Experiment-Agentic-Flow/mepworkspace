@@ -40,7 +40,7 @@ export class AccubidAnywhereService {
   }
 
   public convertDollarString(val) {
-    return Number.parseFloat(val.replaceAll('$', '').replaceAll(',', ''));
+    return Number.parseFloat(val.replace(/\$/g, '').replace(/\,/g, ''));
   }
 
   public convertToMember(value) {
@@ -54,13 +54,13 @@ export class AccubidAnywhereService {
     });
     result = out.join('');
 
-    result = result.replaceAll(' ', '');
-    result = result.replaceAll('.', '');
+    result = result.replace(/ /g, '');
+    result = result.replace(/\./g, '');
 
-    result = result.replaceAll('$', 'Dollars');
-    result = result.replaceAll('#', 'Hash');
-    result = result.replaceAll('%', 'Percent');
-    result = result.replaceAll('/', 'Slash');
+    result = result.replace(/\$/g, 'Dollars');
+    result = result.replace(/\#/g, 'Hash');
+    result = result.replace(/\%/g, 'Percent');
+    result = result.replace(/\//g, 'Slash');
 
     if (result.includes('Catalog')) {
       result = result.replace('Hash', 'Number');
