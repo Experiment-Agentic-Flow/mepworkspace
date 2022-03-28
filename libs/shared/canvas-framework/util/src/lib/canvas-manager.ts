@@ -377,7 +377,6 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -793,7 +792,7 @@ export class CanvasManager {
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
-    
+
     if (command.command === COMMAND.drawAnnotation) {
       this.clearSelection();
     }
@@ -1733,49 +1732,46 @@ export class CanvasManager {
   }
 
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
     const group = this.utilities.selectObjectsByGroup(groupId);
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: group, isExternal: isExternal },
-    });
+
+    this.selectObjects(group, isExternal);
   }
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
-    const group = this.utilities.selectObjectsByTakeoff(takeoffId);
+    const group = Selector.getObjectsByTakeoffId(takeoffId);
 
-    if (group && group.length > 0) {
-      ActiveCanvas.canvas.requestRenderAll();
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.objectsSelectedCallBack,
-        type: 'notify',
-        data: { group: group, isExternal: isExternal },
-      });
-    }
+    this.selectObjects(group, isExternal);
   }
 
   selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
-    let allTakeoffs: any[] = [];
+    let allTakeoffs = [];
 
-    takeoffIds.forEach((takeoffId) => {
-      const group = this.utilities.selectObjectsByTakeoff(takeoffId);
+     takeoffIds.forEach((takeoffId) => {
+      const group = Selector.getObjectsByTakeoffId(takeoffId);
 
       allTakeoffs = allTakeoffs.concat(group);
     });
 
-    if (allTakeoffs.length > 0) {
-      ActiveCanvas.canvas.requestRenderAll();
+    this.selectObjects(allTakeoffs, isExternal);
+  }
 
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.objectsSelectedCallBack,
-        type: 'notify',
-        data: { group: allTakeoffs, isExternal: isExternal },
-      });
+  private selectObjects(getObjectsToSelect: any[] , isExternal: boolean) {
+    const objects = getObjectsToSelect || [];
+
+    const objectsToSelect = objects.filter((obj) => obj.selectable);
+    if (objectsToSelect.length < 1) {
+      ActiveCanvas.canvas.discardActiveObject();
+      return;
     }
+
+    const activeObjects = ActiveCanvas.canvas.getActiveObjects();
+    const objectsAlreadySelected = activeObjects.length > 0 && activeObjects.every((x) => objectsToSelect.includes(x));
+    if (!objectsAlreadySelected) {
+      ActiveCanvas.canvas.discardActiveObject();
+      ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   getObjectsByTakeoffId(takeoffId: string) {
