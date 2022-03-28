@@ -1519,7 +1519,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(<any>[5, 6, 7, 8]);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.manualCompareFailed');
+      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed');
 
     });
   });
@@ -1558,7 +1558,7 @@ describe('AnnotationEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledWith('a', 'b', 1, 2, null,0);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.automaticCompareFailed');
+      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed');
     });
   });
 
