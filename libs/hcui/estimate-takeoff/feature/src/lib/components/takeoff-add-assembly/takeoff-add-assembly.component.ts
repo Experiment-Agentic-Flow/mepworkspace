@@ -125,7 +125,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.componentReady.emit({
           estimateLineItem: lineItem,
           api: {
-            commit: this.onCommitButtonClicked.bind(this), 
+            commit: this.onCommitButtonClicked.bind(this),
             cancel: this.clearAssemblyQuantities.bind(this),
             clearItemQuantity: this.clearAssemblyQuantities.bind(this),
           },
@@ -153,7 +153,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       map((item) => item.assemblyType)
     );
 
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;    
+    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
 
   ngAfterViewInit() {
@@ -214,7 +214,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
     } catch (error) {
       this.showBusy = false;
-      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert')); 
+      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
     }
   }
 
@@ -244,7 +244,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
-    if (!control.value || !this.estimateLineItem.estimateId) {
+    if (!control.value || !this.estimateLineItem?.estimateId) {
       return of(null);
     }
 
