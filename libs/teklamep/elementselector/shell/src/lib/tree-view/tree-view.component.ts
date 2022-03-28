@@ -7,7 +7,7 @@ import * as fromESState from '../+state/elementselector-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import * as _ from 'lodash';
 
-import { Manufacturer, ProductLine } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Manufacturer, ProductLine } from '@hcworkspace/teklamep/shared/content-service';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import {

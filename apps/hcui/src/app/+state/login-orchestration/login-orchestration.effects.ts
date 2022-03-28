@@ -196,13 +196,6 @@ export class LoginOrchestrationEffects {
     })
   ));
 
-  loadWbsReferenceDataSuccess$ = createEffect(() => this.actions$.pipe(
-    ofType(WbsActions.loadWbsReferenceDataSuccess),
-    map(() => {
-      return OrchestrationActions.doWorkBehindFeatureFlag();
-    })
-  ));
-
   doWorkBehindFeatureFlag$ = createEffect(() => this.actions$.pipe(
     ofType(OrchestrationActions.doWorkBehindFeatureFlag),
     map(() => {
@@ -306,7 +299,7 @@ export class LoginOrchestrationEffects {
       WbsActions.setCustomerTrees,
       WbsActions.additionalTreesForForestChecked
     ),
-    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+    map(() => OrchestrationActions.doWorkBehindFeatureFlag())
   ));
 
   sendGainSightInfo$ = createEffect(() => this.actions$.pipe(
