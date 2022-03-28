@@ -120,7 +120,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isMergeToastShown = false;
   isSplitToastShown = false;
-  isIsoQuantityHandled = false;
+  isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
   keyboardShortcuts: KeyboardShortcuts;
@@ -988,9 +988,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAnnotationPropertiesOpen.next(false);
   }
 
-  toggleQuantityPopup(state: boolean): void {
-    this.isIsoQuantityHandled = state;
+  private toggleQuantityPopup(state: boolean): void {
+    this.isIsoQuantityHandled = !state;
   }
+
   showToastMultiRunDeleteWarning() {
     this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
@@ -1039,7 +1040,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onQuantityCanceled() {
-    if (this.isIsoQuantityHandled) {
+    if (!this.isIsoQuantityHandled) {
       this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
       this.toggleQuantityPopup(false);
     }       
