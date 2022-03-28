@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import isEqual from 'lodash/isEqual';
+import isEqual from 'lodash-es/isEqual';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
 import {
@@ -14,7 +14,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile, distinctUntilChanged, filter } from 'rxjs/operators';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';

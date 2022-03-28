@@ -13,7 +13,7 @@ import {
   BreakdownPayloadModel,
   LaborHoursBreakdown,
 } from '../models';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { map, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 import { of } from 'rxjs';
 import { UserConfig } from '../user-config/user-config';
 import * as actions from '../+state/quick-connector-shell.actions';

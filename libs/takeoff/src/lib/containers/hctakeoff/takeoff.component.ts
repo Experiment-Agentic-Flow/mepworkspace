@@ -2,7 +2,7 @@ import { takeWhile, map, take } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';

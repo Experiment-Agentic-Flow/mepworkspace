@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({

@@ -3,7 +3,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { cloneDeep } from 'lodash';
+import { cloneDeep } from 'lodash-es';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 

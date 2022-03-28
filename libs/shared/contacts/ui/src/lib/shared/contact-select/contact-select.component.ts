@@ -4,7 +4,7 @@ import { Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 @Component({
   selector: 'mep-contact-select',

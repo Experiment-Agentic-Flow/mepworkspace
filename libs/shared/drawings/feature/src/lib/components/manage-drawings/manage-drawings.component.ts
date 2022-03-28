@@ -7,7 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({

@@ -1,10 +1,10 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -145,7 +145,7 @@ describe('EstimateCloseoutComponent', () => {
     component.finalPricingState = null;
     fixture.detectChanges();
 
-    expect(component.finalPricingPayloadModel).toEqual(_.cloneDeep(model));
+    expect(component.finalPricingPayloadModel).toEqual(cloneDeep(model));
     expect(component.finalPricingState).toEqual(model);
   });
 

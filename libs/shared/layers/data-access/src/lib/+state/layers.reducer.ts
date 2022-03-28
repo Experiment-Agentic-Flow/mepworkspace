@@ -2,7 +2,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as LayersActions from './layers.actions';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerNode } from '../models/layerNode';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 export const LAYERS_FEATURE_KEY = 'layers';
 

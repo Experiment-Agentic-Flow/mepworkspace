@@ -15,7 +15,7 @@ import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
 import { Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsConfig } from '../config/wbsConfig';
-import { cloneDeep } from 'lodash';
+import { cloneDeep } from 'lodash-es';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 
 @Injectable()

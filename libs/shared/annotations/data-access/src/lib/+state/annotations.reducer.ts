@@ -47,7 +47,7 @@ import {
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';

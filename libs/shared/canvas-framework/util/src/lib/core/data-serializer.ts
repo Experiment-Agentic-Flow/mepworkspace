@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import _ from 'lodash';
+import _ from 'lodash-es';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Constants from '../config/constants';

@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import _ from 'lodash-es';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import Selector from './selector';
 import ActiveCanvas from '../+state/active-canvas';

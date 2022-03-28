@@ -1,5 +1,5 @@
 import ActiveCanvas from '../+state/active-canvas';
-import _ from 'lodash';
+import _ from 'lodash-es';
 /**
  * Canvas object selection helpers
  * Query's canvas objects and returns objects by different ids
