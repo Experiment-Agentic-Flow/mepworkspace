@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation, DrawingCompareConfig, ManualAlignStep, DrawingCompareMode, ImageName } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
@@ -19,6 +19,7 @@ import { combineLatest, Subject } from 'rxjs';
 })
 export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   @Output() deactivateDrawingCompare = new EventEmitter<string>();
+  @Output() toggleSpinner = new EventEmitter<boolean>();
 
   @Input() drawingCompareConfig: DrawingCompareConfig;
 
@@ -53,7 +54,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.drawingCompareConfig.revisedDrawing.pngPath,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
-      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix)
+      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix),
+      -this.drawingCompareConfig.originalDrawing.rotation    
     );
 
     this.annotationsFacade.drawingCompareMatrix$.pipe(
@@ -109,6 +111,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     const originalDrawingNewName = `${originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
 
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
+      this.toggleSpinner.emit(true);
       this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix);
       this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
     }
@@ -124,6 +127,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onManualAlignmentComplete() {
+    this.toggleSpinner.emit(true);
     this.showAlignmentSuccessToast = true;
     this.isInManualAlignMode = false;
     this.canvasManager.endRun(false);
@@ -179,6 +183,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         this.manualAlignStep2Annotations = event.data.currentRun || [];
         this.isNextBtnEnabledStep2 = this.manualAlignStep2Annotations.length === 2;
       }
+    }
+
+    if (event?.name === CANVAS_CALLBACK.drawingsLoadedForCompareCallBack) {
+      this.toggleSpinner.emit(false);
     }
   }
 

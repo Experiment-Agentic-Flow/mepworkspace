@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/user-settings/model/tsconfig.lib.json",
-          "libs/shared/user-settings/model/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/user-settings/model/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/user-settings/model/**/*.ts",
+          "libs/shared/user-settings/model/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/shared/user-settings/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-settings/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-settings-model"]
+      "outputs": [
+        "testreports/shared-user-settings-model"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:model"]
+  "tags": [
+    "scope:shared",
+    "type:model"
+  ]
 }

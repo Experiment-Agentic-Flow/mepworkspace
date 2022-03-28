@@ -11,16 +11,22 @@
         "tsConfig": "libs/ui-common/tsconfig.spec.json",
         "karmaConfig": "libs/ui-common/karma.conf.js"
       },
-      "outputs": ["testreports/ui-common"]
+      "outputs": [
+        "testreports/ui-common"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/ui-common/tsconfig.lib.json", "libs/ui-common/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/ui-common/**/*.ts",
+          "libs/ui-common/**/*.html"
+        ]
       }
     }
   },
   "generators": {},
-  "tags": ["scope:legacy"]
+  "tags": [
+    "scope:legacy"
+  ]
 }

@@ -220,6 +220,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
 
+  onAssemblyTypeChanged(assemblyType: AssemblyType) {
+    this.assemblyType$ = of(assemblyType);
+  }
+
   private updateLaborAndPriceModel() {
     this.priceLaborQuantity = {
       price: {

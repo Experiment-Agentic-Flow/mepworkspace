@@ -108,12 +108,12 @@ describe('DistributorManagementEffects', () => {
             {
               distributorId: '1',
               distributorName: 'Distributor one',
-              status: 'SubmittedtoDistributor',
+              status: 'SubmittedToDistributor',
             },
             {
               distributorId: '2',
               distributorName: 'Distributor two',
-              status: 'SubmittedtoDistributor',
+              status: 'SubmittedToDistributor',
             },
             ,
             {

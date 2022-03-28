@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/teklamep/elementselector/gainsight/tsconfig.lib.json",
-          "libs/teklamep/elementselector/gainsight/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/elementselector/gainsight/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/elementselector/gainsight/**/*.ts",
+          "libs/teklamep/elementselector/gainsight/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/teklamep/elementselector/gainsight/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/elementselector/gainsight/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-elementselector-gainsight"]
+      "outputs": [
+        "testreports/teklamep-elementselector-gainsight"
+      ]
     }
   },
   "generators": {

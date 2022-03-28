@@ -1,6 +1,7 @@
 {
   "settings": "Settings",
   "scales": "Scales",
+  "goBack": "Go Back",
   "performance": "Performance",
   "canvasSettings": {
     "userSettings": "User Settings",
