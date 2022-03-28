@@ -20,7 +20,7 @@ export class StylesEffects {
     ofType(StylesActionTypes.loadStyles),
     switchMap(() => {
       return this.stylesService.getStyles().pipe(
-        map((data: Style[]) => {
+        map((data) => {
           return StylesActions.loadStylesSuccess({ payload: data });
         }),
         catchError(_ => {
@@ -32,14 +32,29 @@ export class StylesEffects {
   ));
 
   createStyle$ = createEffect(() => this.actions$.pipe(
-    ofType(StylesActionTypes.createStyle),
-    switchMap((style) => {
-      return this.stylesService.createStyle(style).pipe(
+    ofType(StylesActions.createStyle),
+    switchMap((payload) => {
+      return this.stylesService.createStyle(payload.style).pipe(
         map((style: Style) => {
           return StylesActions.createStyleSuccess({ style });
         }),
         catchError(() => {
           return of(StylesActions.createStyleError())
+        })
+      )
+    })
+  ));
+
+  
+  createStyleForNewLayer$ = createEffect(() => this.actions$.pipe(
+    ofType(StylesActions.createStyleForNewLayer),
+    switchMap((payload) => {
+      return this.stylesService.createStyle(payload.style).pipe(
+        map((style: Style) => {
+          return StylesActions.createStyleForNewLayerSuccess({ style, layerId: payload.layerId, layerName: payload.layerName });
+        }),
+        catchError(() => {
+          return of(StylesActions.createStyleForNewLayerError());
         })
       )
     })

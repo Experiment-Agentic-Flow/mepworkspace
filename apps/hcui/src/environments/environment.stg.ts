@@ -102,8 +102,8 @@ export const environment: IEnvironment = {
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingCompareSettings: {
-    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
-    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
+    drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
+    drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
