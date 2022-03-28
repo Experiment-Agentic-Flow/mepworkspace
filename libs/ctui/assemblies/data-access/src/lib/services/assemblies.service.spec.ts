@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
+import { Assembly, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 
@@ -101,6 +101,31 @@ describe('AssembliesService', () => {
       expect(request.request.method).toEqual('GET');
       expect(result.length).toEqual(1);
       expect(result[0].length).toEqual(assembliesFolders.length);
+    });
+  });
+
+  describe('getAssembliesGridDataSource', () => {
+    it('should get assemblies list by folder id', () => {
+      const assemblies: Assembly[] = <any>[
+        { id: '123', path: 'Folder1' },
+        { id: '1234', path: 'Folder1/Folder2' },
+      ];
+
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.customAssemblyURI = "http://customassemblies.service";
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.getAssembliesGridDataSource('folderId').subscribe(res => result.push(res));
+
+      const request = httpTestingController.expectOne('http://customassemblies.service/file/files/folderId');
+      request.flush(assemblies);
+
+      expect(request.request.method).toEqual('GET');
+      expect(result.length).toEqual(1);
+      expect(result[0].length).toEqual(assemblies.length);
     });
   });
 
