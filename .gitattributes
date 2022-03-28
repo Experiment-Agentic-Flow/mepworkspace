@@ -4,4 +4,8 @@
 /apps/analytics-portal/src/assets/video/contructionantalyhtics.mp4 filter=lfs diff=lfs merge=lfs -text
 /apps/analytics-portal/src/assets/video/need-help/Construction[[:space:]]Analytics[[:space:]]for[[:space:]]your[[:space:]]Digital[[:space:]]Transformation.mp4 filter=lfs diff=lfs merge=lfs -text
 /apps/analytics-portal/src/assets/video/need-help/Placing[[:space:]]Your[[:space:]]Content[[:space:]]in[[:space:]]Front[[:space:]]of[[:space:]]Contractors.mp4 filter=lfs diff=lfs merge=lfs -text
+/apps/analyticsportal/src/assets/video/analytics_intro_540.mp4 filter=lfs diff=lfs merge=lfs -text
+/apps/analyticsportal/src/assets/video/contructionantalyhtics.mp4 filter=lfs diff=lfs merge=lfs -text
+/apps/analyticsportal/src/assets/video/need-help/Construction[[:space:]]Analytics[[:space:]]for[[:space:]]your[[:space:]]Digital[[:space:]]Transformation.mp4 filter=lfs diff=lfs merge=lfs -text
+/apps/analyticsportal/src/assets/video/need-help/Placing[[:space:]]Your[[:space:]]Content[[:space:]]in[[:space:]]Front[[:space:]]of[[:space:]]Contractors.mp4 filter=lfs diff=lfs merge=lfs -text
 * !text !filter !merge !diff

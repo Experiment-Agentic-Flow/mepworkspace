@@ -14,12 +14,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../testreports/analytics-portal',
-      outputFile: 'analytics-portal.xml',
+      outputDir: '../../testreports/analyticsportal',
+      outputFile: 'analyticsportal.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../testreports/analytics-portal/coverage'),
+      dir: join(__dirname, '../../testreports/analyticsportal/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
