@@ -3,15 +3,15 @@
   [dataSource]="assembliesFoldersDataSource"
   [rootValue]="rootFolderPath"
   [remoteOperations]="{ filtering: true }"
-  keyExpr="Id"
-  parentIdExpr="ParentId"
-  hasItemsExpr="HasItems"
+  keyExpr="id"
+  parentIdExpr="parentId"
+  hasItemsExpr="hasItems"
   [showColumnHeaders]="false"
   (onSelectionChanged)="onSelectionChanged($event)"
 >
   <dxo-selection mode="single"></dxo-selection>
-  <dxi-column dataField="Id" [visible]="false"></dxi-column>
-  <dxi-column dataField="ParentId" [visible]="false"></dxi-column>
-  <dxi-column dataField="FolderName" [visible]="true"></dxi-column>
+  <dxi-column dataField="id" [visible]="false"></dxi-column>
+  <dxi-column dataField="parentId" [visible]="false"></dxi-column>
+  <dxi-column dataField="folderName" [visible]="true"></dxi-column>
   <dxo-load-panel [enabled]="false"> </dxo-load-panel>
 </dx-tree-list>
