@@ -306,3 +306,20 @@
   (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"
   (scaleChangeNotificationCancelled)="onScaleChangeNotificationCancelled()"
 ></mep-scale-change-notification-pop-up>
+
+<dx-popup
+  *ngIf="isStylePopupVisible$ | async"
+  [width]="450"
+  [height]="630"
+  [showTitle]="true"
+  title="Create Style"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  [showCloseButton]="true"
+  (onHiding)="onCreateStyleCanceled()"
+  [visible]="isStylePopupVisible$ | async"
+  [mepSpinner]="isStyleSaving$ | async"
+  mepSpinnerSize="large"
+>
+  <mep-new-style [style]="style"></mep-new-style>
+</dx-popup>

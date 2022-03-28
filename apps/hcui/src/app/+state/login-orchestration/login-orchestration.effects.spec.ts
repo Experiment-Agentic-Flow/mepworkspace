@@ -351,17 +351,6 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  describe('loadWbsReferenceDataSuccess$', () => {
-    it('should dispatch doWorkBehindFeatureFlag action', () => {
-      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess(<any>{}) });
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.loadWbsReferenceDataSuccess$).toBeObservable(
-        hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() })
-      );
-    });
-  });
-
   it('should dispatch TermsActions.getAcceptanceTermsStatus with sku and getByTag payload on CustomerClaimAdded action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const sku = 'sku';
@@ -444,38 +433,38 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('setCustomerTrees$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag action on WbsActions.createAdditionalTreesForForestSuccess', () => {
+    it('should dispatch doWorkBehindFeatureFlag action on WbsActions.createAdditionalTreesForForestSuccess', () => {
       actions$ = hot('a', { a: WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: [] }) });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.setCustomerTrees$).toBeObservable(
         hot('(a)', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+          a: OrchestrationActions.doWorkBehindFeatureFlag(),
         })
       );
     });
 
-    it('should dispatch checkNextActionWithFeatureFlag action on WbsActions.setCustomerTrees', () => {
+    it('should dispatch doWorkBehindFeatureFlag action on WbsActions.setCustomerTrees', () => {
       actions$ = hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: [] }) });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.setCustomerTrees$).toBeObservable(
         hot('(a)', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+          a: OrchestrationActions.doWorkBehindFeatureFlag(),
         })
       );
     });
 
-    it('should dispatch checkNextActionWithFeatureFlag action on WbsActions.additionalTreesForForestChecked', () => {
+    it('should dispatch doWorkBehindFeatureFlag action on WbsActions.additionalTreesForForestChecked', () => {
       actions$ = hot('a', { a: WbsActions.additionalTreesForForestChecked() });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.setCustomerTrees$).toBeObservable(
         hot('(a)', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+          a: OrchestrationActions.doWorkBehindFeatureFlag(),
         })
       );
     });
