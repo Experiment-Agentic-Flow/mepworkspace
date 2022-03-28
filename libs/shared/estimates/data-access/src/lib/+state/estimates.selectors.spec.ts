@@ -19,7 +19,7 @@ describe('Estimates Selectors', () => {
       estimatorName: string,
       dueDate: Date,
       physicalDrawings: PhysicalDrawing[] = [],
-      isModelBased: boolean  = true
+      isModelBased: boolean = true
     ): Estimate => ({
       id,
       name: name || `name-${id}`,
@@ -39,7 +39,7 @@ describe('Estimates Selectors', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: DRAFT,
       contentLanguage: 'en',
-      isModelBased: isModelBased
+      isModelBased: isModelBased,
     });
 
     storeState = {
@@ -90,7 +90,8 @@ describe('Estimates Selectors', () => {
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
-        selectedSubJob: {id: '1'}
+        selectedSubJob: { id: '1' },
+        nextSelectedEstimate: { id: '2' },
       },
     };
   });
@@ -338,5 +339,10 @@ describe('Estimates Selectors', () => {
       expect(result).toEqual(storeState.estimates.selectedSubJob);
     });
 
+    it('getNextSelectedEstimate() should return next selected estimate', () => {
+      const result = estimatesQuery.getNextSelectedEstimate(storeState);
+
+      expect(result).toEqual(storeState.estimates.nextSelectedEstimate);
+    });
   });
 });

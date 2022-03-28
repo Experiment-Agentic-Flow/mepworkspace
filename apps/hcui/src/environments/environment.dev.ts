@@ -103,7 +103,8 @@ export const environment: IEnvironment = {
   trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
   trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
+    drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },

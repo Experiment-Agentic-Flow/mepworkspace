@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { EstimateDataService } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -17,7 +17,8 @@ export class SetJobComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private customerFacade: CustomerFacade,
     private estimateDataService: EstimateDataService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit(): void {
@@ -33,7 +34,7 @@ export class SetJobComponent implements OnInit, OnDestroy {
         if (!estimate) {
           return;
         }
-
+        this.estimatesFacade.selectNextEstimate(estimate);
         if (estimate.customerId) {
           this.selectCustomer(estimate.customerId);
         } else {

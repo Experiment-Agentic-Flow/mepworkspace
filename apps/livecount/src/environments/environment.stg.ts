@@ -24,7 +24,8 @@ export const environment: IEnvironment = {
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
+    drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },

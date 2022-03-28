@@ -1,5 +1,12 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, LaborUnits, MeasurementSystem, DRAFT, SubJob } from '@hcworkspace/shared/estimates/model';
+import {
+  Estimate,
+  LaborUnits,
+  MeasurementSystem,
+  DRAFT,
+  SubJob,
+  EstimateWithCustomerId,
+} from '@hcworkspace/shared/estimates/model';
 import { Currency } from '@hcworkspace/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -39,7 +46,7 @@ describe('Estimates Reducer', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: DRAFT,
       contentLanguage: 'en',
-      isModelBased: isModelBased
+      isModelBased: isModelBased,
     });
   });
 
@@ -513,5 +520,23 @@ describe('Estimates Reducer', () => {
     const result = reducer(<any>state, EstimateActions.clearSelectedSubJob());
 
     expect(result.selectedSubJob).toBeNull();
+  });
+
+  it('should set next selected estimate on selectNextEstimate', () => {
+    const state = {
+      nextSelectedEstimate: {
+        id: 'id1',
+        customerId: 'customerId1',
+      } as EstimateWithCustomerId,
+    };
+
+    const expectedNextSelectedEstimate = {
+      id: 'id2',
+      customerId: 'customerId',
+    } as EstimateWithCustomerId;
+
+    const result = reducer(<any>state, EstimateActions.selectNextEstimate({ estimate: expectedNextSelectedEstimate }));
+
+    expect(result.nextSelectedEstimate).toEqual(expectedNextSelectedEstimate);
   });
 });
