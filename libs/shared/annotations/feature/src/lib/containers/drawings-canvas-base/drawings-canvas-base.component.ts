@@ -120,10 +120,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isMergeToastShown = false;
   isSplitToastShown = false;
-  showQuantityPopup = false;
+  isIsoQuantityHandled = false;
   isIsometric = false;
   quantityEventData;
-  private isQuantityHandled = false;
   keyboardShortcuts: KeyboardShortcuts;
   public navBindings;
 
@@ -990,7 +989,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   toggleQuantityPopup(state: boolean): void {
-    this.showQuantityPopup = state;
+    this.isIsoQuantityHandled = state;
   }
   showToastMultiRunDeleteWarning() {
     this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
@@ -1017,7 +1016,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.isIsometric
         ) {
           this.quantityEventData = event.data;
-          this.isQuantityHandled = false;
           this.toggleQuantityPopup(true);
         } else {
           const { objects, groupCount, options } = event.data;
@@ -1041,10 +1039,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onQuantityCanceled() {
-    if (!this.isQuantityHandled) {
+    if (this.isIsoQuantityHandled) {
       this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
       this.toggleQuantityPopup(false);
-      this.isQuantityHandled = true;
     }       
   }
 
@@ -1059,7 +1056,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
     partialGroup.totalIsoLength = quantity;
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
-    this.isQuantityHandled = true;
     setTimeout(() => {
       // Delay to allow to update current annotation group.
       this.saveAnnotationObjects(
