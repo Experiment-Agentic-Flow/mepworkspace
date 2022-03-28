@@ -2300,7 +2300,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.annotationGroups = <any>[{ id: '1' }];
           component.onDataChanged(fakeEvent);
 
-          expect(component.showQuantityPopup).toBeTruthy();
+          expect(component.isIsoQuantityHandled).toBeTruthy();
         });
       });
 
@@ -2319,7 +2319,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.annotationGroups = <any>[{ id: '1' }];
           component.onDataChanged(fakeEvent);
 
-          expect(component.showQuantityPopup).toBeFalsy();
+          expect(component.isIsoQuantityHandled).toBeFalsy();
         });
       });
     });
@@ -4147,13 +4147,14 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onQuantityCanceled()', () => {
-    it('should call cancelGroup once on repetitive calls', () => {
+    it('should call cancelGroup once on repetitive calls for onQuantityCanceled', () => {
       const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
       const fakeEvent = {
         action: 'save',
         objects: mockObject
-      };
+      };      
       component.quantityEventData = fakeEvent;
+      component.isIsoQuantityHandled = true;
       component.onQuantityCanceled();
 
       expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
@@ -4175,6 +4176,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotations: []
       });
       component.quantityEventData = fakeEvent.data;
+      component.isIsoQuantityHandled = true;
+      
       component.onQuantitySubmitted(6);
       component.onQuantityCanceled();
 
@@ -4195,14 +4198,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.annotationGroups = <any>[{ id: '1' }];
       component.quantityEventData = fakeEvent.data;
 
-      component.onQuantityCanceled();
-      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
-      
       component.onDataChanged(fakeEvent);
       component.onQuantityCanceled();
 
-      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
-      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledTimes(2);
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);      
       
     });
 
