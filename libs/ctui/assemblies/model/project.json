@@ -5,10 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/ctui/asemblies/model/tsconfig.lib.json", "libs/ctui/asemblies/model/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/ctui/asemblies/model/**/*"]
+        "lintFilePatterns": [
+          "libs/ctui/assemblies/model/**/*.ts",
+          "libs/ctui/assemblies/model/**/*.html"
+        ]
       }
     },
     "test": {

@@ -6,13 +6,14 @@ export const environment: IEnvironment = {
   applicationHome: 'welcome',
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
-  customAssemblyURI: 'https://euservices.trimbleplatform.com/customassembly',
   aptrinsicKey: '',
   authenticationURI: '',
   authorizationURI: '',
   clientIdQ: '',
   consumerKey: '',
+  customAssemblyURI: 'https://euservices.trimbleplatform.com/customassembly',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
   licenseURI: '',
   loggerURI: '',
   logoutUrl: '',
@@ -25,5 +26,5 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpassUrl: '',
   type: 'prod',
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}]
+
 };

@@ -9,9 +9,10 @@ export const environment: IEnvironment = {
   aptrinsicKey: '',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
-  customAssemblyURI: 'https://dev-services.trimbleplatform.ninja/customassembly',
   clientIdQ: '&client_id=',
   consumerKey: 'e7e64ec7-9d98-4532-939f-2c55bb494135',
+  customAssemblyURI: 'https://dev-services.trimbleplatform.ninja/customassembly',
+  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
@@ -26,5 +27,5 @@ export const environment: IEnvironment = {
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_dev&response_type=code&redirect_uri=',
   type: 'dev',
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}]
+
 };
