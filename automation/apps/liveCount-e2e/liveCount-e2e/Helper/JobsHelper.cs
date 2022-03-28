@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using liveCount_e2e.Pages;
+using OpenQA.Selenium;
 using System.Threading;
 using System;
 
@@ -8,7 +9,7 @@ namespace liveCount_e2e.Helper
   public class JobsHelper
   {
     private WebDriverManager _webDriverManager;
-    public  static Random random = new Random();
+    public static Random random = new Random();
 
     public JobsHelper(WebDriverManager webDriverManager)
     {
@@ -24,11 +25,12 @@ namespace liveCount_e2e.Helper
     {
       JobsPage jobsPage = new JobsPage(_webDriverManager);
       CreateJobPopUpPage createJobPopUpPage = new CreateJobPopUpPage(_webDriverManager);
-
+      jobsPage.IsCreateJobButtonDisplayed();
       jobsPage.ClickCreateJobButton();
       createJobPopUpPage.SendKeysJobName();
       createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
       createJobPopUpPage.ClickCreateButton();
+      Thread.Sleep(500);
     }
 
     public void DeleteAllJobs()
@@ -36,20 +38,22 @@ namespace liveCount_e2e.Helper
       JobsPage jobsPage = new JobsPage(_webDriverManager);
       DeleteJobPopUpPage deleteJobPopUpPage = new DeleteJobPopUpPage(_webDriverManager);
 
-      var count = jobsPage.CountOfAllJobsDisplayed();
-      var jobsTable = jobsPage.IsFirstJobDisplayed();
-     
+      var foo = jobsPage.IsFirstJobDisplayed();
 
-      if (jobsTable == true)
+      if (foo == true)
       {
+        var count = jobsPage.CountOfAllJobsDisplayed();
+
         for (var i = 0; i < count; i++)
         {
           jobsPage.ClickFirstJobDisplayed();
           jobsPage.ClickDeleteJobButton();
           deleteJobPopUpPage.ClickConfirmJobDelete();
+          Thread.Sleep(200);
         }
       }
     }
-
   }
 }
+      
+

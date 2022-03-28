@@ -2,6 +2,7 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
+using MEP.automation.company.Helper;
 using MEP.automation.core.Helper;
 using Shouldly;
 using TechTalk.SpecFlow;
@@ -18,15 +19,18 @@ namespace liveCount_e2e.Steps.Login
     private WebDriverManager _webDriverManager;
     private JobsHelper _jobsHelper;
     private HeaderPage _headerPage;
+    private CompanyHelper _companyHelper;
 
     public LoginFeatureSteps
       (
       WebDriverManager webDriverManager,
+      CompanyHelper companyHelper,
       HeaderPage headerPage,
       JobsHelper jobsHelper
       )
     {
       _webDriverManager = webDriverManager;
+      _companyHelper = companyHelper;
       _jobsHelper = jobsHelper;
       _headerPage = headerPage;
     }
