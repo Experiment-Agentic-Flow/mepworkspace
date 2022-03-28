@@ -440,12 +440,14 @@ describe('AnnotationSplitProcessor', () => {
       
       pendingSelectionManager.annotationsSelected$ = subject;
       annotationSplitProcessor.activateSplitMode({},{});
+      spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
       
       subject.next({
         firstItemSelected:{groupId: "12345", id: "test123"},
         secondItemSelected:{groupId: "78910", id: "test789"}
       });
       
+      expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
     });
 
@@ -456,12 +458,13 @@ describe('AnnotationSplitProcessor', () => {
       
       pendingSelectionManager.annotationsSelected$ = subject;
       annotationSplitProcessor.activateSplitMode({},{});
-      
+      spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
       subject.next({
         firstItemSelected:{groupId: "12345", id: "78910"},
         secondItemSelected:{groupId: "12345", id: "78910"}
       });
       
+      expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
     });
 
@@ -473,6 +476,7 @@ describe('AnnotationSplitProcessor', () => {
       
       pendingSelectionManager.annotationsSelected$ = subject;
       annotationSplitProcessor.activateSplitMode({},{groupId: "test"});
+      spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
       
       subject.next({
         firstItemSelected:{groupId: "12345", id: "78910"},
@@ -481,6 +485,7 @@ describe('AnnotationSplitProcessor', () => {
       
       expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
       expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
 
       expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith({
         firstItemSelected:{groupId: "12345", id: "78910"},
