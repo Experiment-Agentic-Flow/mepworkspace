@@ -46,10 +46,6 @@ describe('SharedEffects', () => {
         provideMockStore({ initialState: mockedState }),
         provideMockActions(() => actions$),
         {
-          provide: 'msdsApiUrl',
-          useValue: stringEmpty,
-        },
-        {
           provide: 'trimbleIdentityUrl',
           useValue: stringEmpty,
         },

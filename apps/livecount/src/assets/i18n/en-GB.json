@@ -36,7 +36,9 @@
   },
   "drawings": {
     "convertDrawing": "Failed to process drawing",
-    "editDrawingName": "Failed to update the drawing name to "
+    "editDrawingName": "Failed to update the drawing name to ",
+    "physicalDrawing": "Physical Drawing",
+    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate."
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -186,7 +188,10 @@
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
     },
-    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)"
+    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
   },
   "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating"
 }

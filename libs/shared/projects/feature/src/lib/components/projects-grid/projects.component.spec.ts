@@ -2,15 +2,16 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BusyDirective } from '@hcworkspace/utils-common';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '../../application-services/state.service';
 import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
@@ -149,7 +150,6 @@ describe('ProjectsComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        MockComponent(ManageProjectComponent),
         MockComponent(BusyDirective),
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
@@ -281,10 +281,9 @@ describe('ProjectsComponent', () => {
 
     it('should have the spinner disabled by default', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      
+
       expect(mepGrid.isLoadPanelDisabled).toEqual(true);
     });
-  
   });
 
   describe('Toolbar Item', () => {
@@ -316,21 +315,16 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  describe('Toolbar Item', () => {
-    it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
-      component.isManageProjectPopUpVisible = true;
-      component.onCloseManageProjectPopup();
-      expect(component.isManageProjectPopUpVisible).toEqual(false);
-    });
-  });
-
   describe('editProject', () => {
     it('should set isNewProject to false and isManageProjectPopUpVisible to true', () => {
       component.isManageProjectPopUpVisible = false;
       component.isNewProject = true;
+      component.selectedProject = <any>{id: 'test'};
+      const emitSpy = spyOn(component.editClickEvent, 'emit');
 
       component.editProject();
 
+      expect(emitSpy).toHaveBeenCalled();
       expect(component.isManageProjectPopUpVisible).toBe(true);
       expect(component.isNewProject).toBe(false);
     });
