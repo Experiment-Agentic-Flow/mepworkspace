@@ -5,7 +5,7 @@ import { ManageEstimateComponent } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectsComponent } from '@hcworkspace/shared/projects/feature';
+import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/projects/feature';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import {
@@ -13,9 +13,10 @@ import {
   defaultSecondaryButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
+
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
 
@@ -23,69 +24,73 @@ describe('ProjectsComponent', () => {
   let component: ProjectsHcuiComponent;
   let fixture: ComponentFixture<ProjectsHcuiComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const router: Router = <any>{
-      navigateByUrl() {},
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const router: Router = <any>{
+        navigateByUrl() {},
+      };
 
-    const translocoServiceStub: TranslocoService = <any>{
-      translateObject() {
-        return {};
-      },
-      translate(item) {
-        return item;
-      },
-      getActiveLang() {
-        return '';
-      },
-      config: {
-        availableLangs: ['en-GB', 'en-US'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
+      const translocoServiceStub: TranslocoService = <any>{
+        translateObject() {
+          return {};
+        },
+        translate(item) {
+          return item;
+        },
+        getActiveLang() {
+          return '';
+        },
+        config: {
+          availableLangs: ['en-GB', 'en-US'],
+          defaultLang: 'en-US',
+          reRenderOnLangChange: false,
+        },
+        langChanges$: of(),
+      };
 
-    const activatedRouteStub: ActivatedRoute = <any>{
-      snapshot: {
-        data: {
-          get user() {
-            return 'testUser';
+      const activatedRouteStub: ActivatedRoute = <any>{
+        snapshot: {
+          data: {
+            get user() {
+              return 'testUser';
+            },
           },
         },
-      },
-    };
-    const stateServiceStub = <any>{
-      estimatesForProjectStatus$: of(ProjectStatus.Undefined),
-      clearSelectedEstimate() {},
-      hasEstimatesWithoutAProject$: of(true),
-    };
+      };
+      const stateServiceStub = <any>{
+        estimatesForProjectStatus$: of(ProjectStatus.Undefined),
+        clearSelectedEstimate() {},
+        hasEstimatesWithoutAProject$: of(true),
+      };
 
-    const projectsFacadeStub = <any>{
-      projectStatus$: of(ProjectStatus.Undefined),
-      selectedProjectId$: of(),
-      deleteProject() {},
-      selectProject() {},
-    };
+      const projectsFacadeStub = <any>{
+        projectStatus$: of(ProjectStatus.Undefined),
+        selectedProjectId$: of(),
+        deleteProject() {},
+        selectProject() {},
+        clearSelectedProjectUsers() {},
+      };
 
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [
-        ProjectsHcuiComponent,
-        MockComponent(ProjectsComponent),
-        MockComponent(SpinnerDirective),
-        MockComponent(ManageEstimateComponent),
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: Router, useFactory: () => router },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-      ],
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, RouterTestingModule],
+        declarations: [
+          ProjectsHcuiComponent,
+          MockComponent(ProjectsComponent),
+          MockComponent(SpinnerDirective),
+          MockComponent(ManageEstimateComponent),
+          MockComponent(ManageProjectComponent),
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: Router, useFactory: () => router },
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectsHcuiComponent);
@@ -342,6 +347,22 @@ describe('ProjectsComponent', () => {
       component.onClosePopup();
 
       expect(component.isCreateEstimatePopUpVisible).toBeFalsy();
+    });
+  });
+
+  describe('onCloseManageProjectPopup', () => {
+    it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => {});
+
+      const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+      const component = fixture.componentInstance;
+      component.projectsGrid = <any>{ isManageProjectPopUpVisible: true };
+
+      component.onCloseManageProjectPopup();
+
+      expect(component.projectsGrid.isManageProjectPopUpVisible).toEqual(false);
+      expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
     });
   });
 });
