@@ -172,7 +172,8 @@ export const environment: IEnvironment = {
   },
   get drawingCompareSettings() {
     return {
-      drawingCompareURI: 'http://localhost:6601/api',
+      drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
+      drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
       drawingCompareFeatureCount: 5000,
       drawingCompareFeaturePercent: 40,
     };

@@ -187,7 +187,8 @@ export enum CANVAS_CALLBACK {
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
-  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack'
+  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
+  drawingsLoadedForCompareCallBack = 'drawingsLoadedForCompareCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

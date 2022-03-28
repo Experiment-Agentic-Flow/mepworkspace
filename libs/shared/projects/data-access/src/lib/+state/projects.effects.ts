@@ -221,4 +221,20 @@ export class ProjectsEffects {
       })
     )
   );
+
+  getProject$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(ProjectsActions.getProject),
+    switchMap((action) => {
+      return this.projectsService.getProject(action.projectId).pipe(
+        map((project) => {
+          return ProjectsActions.getProjectSuccess({ project });
+        }),
+        catchError((error) => {
+          return of(ProjectsActions.getProjectFailure({ errorMessage: error }));
+        })
+      );
+    })
+  )
+);
 }
