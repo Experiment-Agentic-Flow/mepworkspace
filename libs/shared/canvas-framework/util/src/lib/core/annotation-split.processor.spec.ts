@@ -14,7 +14,10 @@ import CallbackHandler from './callback-handler';
 import Constants from '../config/constants';
 import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import PendingSelectionManager from './pending-selection.manager';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 import { Subject, Subscription } from 'rxjs';
+import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 
 describe('AnnotationSplitProcessor', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
@@ -23,7 +26,9 @@ describe('AnnotationSplitProcessor', () => {
   let annotationObject: AnnotationObjectInfo;
   let connection: Connection;
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
+  let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let pendingSelectionManager: PendingSelectionManager;
+  let toastService: ToastService;
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
@@ -34,13 +39,18 @@ describe('AnnotationSplitProcessor', () => {
     connection = MockService(Connection);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
+    annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
+
+    toastService = MockService(ToastService);
 
     pendingSelectionManager = MockService(PendingSelectionManager);
     spyOnAllFunctions(pendingSelectionManager);
     pendingSelectionManager.annotationsSelected$ = new Subject();
 
     annotationSplitProcessor = TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: DataSerializer,
           useValue: dataSerializer,
@@ -61,9 +71,17 @@ describe('AnnotationSplitProcessor', () => {
           provide: AnnotationAddPointProcessor,
           useValue: annotationAddPointProcessor,
         },
-        { 
+        {
+          provide: AnnotationDeleteProcessor,
+          useValue: annotationDeleteProcessor,
+        },
+        {
           provide: PendingSelectionManager,
           useValue: pendingSelectionManager 
+        },
+        { 
+          provide: ToastService,
+          useValue: toastService 
         }
       ],
     }).inject(AnnotationSplitProcessor);
@@ -146,61 +164,124 @@ describe('AnnotationSplitProcessor', () => {
       expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
+   
+
     describe('activateSplitMode()', () => {
-      it('should not initiate split operation if group contains 5 or less annotations objects', () => {
+      it('should not initiate split operation if group contains less than 3 annotation objects', () => {
         const annotation = { groupId: '1234' };
         const event = {
           objects: [annotation],
           selectedObject: { id: '123' },
           group: [annotation]
         };
-  
+
         spyOn(annotationSplitProcessor, 'activateSplitMode');
-  
+
         annotationSplitProcessor.splitAnnotationGroup(event);
-  
+
         expect(annotationSplitProcessor.activateSplitMode).not.toHaveBeenCalled();
       });
-  
-      it('should initiate split operation if group contains 5 or more annotations objects', () => {
-        const annotation = [{ groupId: '1234', takeoffId: '1', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },{ groupId: '12345', takeoffId: '2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },{ groupId: '123456', takeoffId: '3', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },{ groupId: '123457', takeoffId: '4', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },{ groupId: '1234568', takeoffId: '5', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine }];
+
+      it('should not initiate split operation if group contains 3 annotation objects but selected object type is circle', () => {
+        const annotation = [
+          { id: '1', groupId: '1234', takeoffId: '1', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+          { id: '2', groupId: '1234', takeoffId: '2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+          { id: '3', groupId: '1234', takeoffId: '3', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+        ];
         const event = {
           objects: [annotation[0]],
-          selectedObject: { id: '123' },
+          selectedObject: { id: '123', type: 'circle' },
+          group: annotation
+        };
+
+        spyOn(annotationSplitProcessor, 'activateSplitMode');
+
+        annotationSplitProcessor.splitAnnotationGroup(event);
+
+        expect(annotationSplitProcessor.activateSplitMode).not.toHaveBeenCalled();
+      });
+
+      it('should initiate split operation if group contains 5 or more annotations objects and selected object is of type circle', () => {
+        const annotation = [
+          { id: '1', groupId: '1234', takeoffId: '1', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+          { id: '2', groupId: '12345', takeoffId: '2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+          { id: '3', groupId: '123456', takeoffId: '3', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+          { id: '4', groupId: '123457', takeoffId: '4', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+          { id: '5', groupId: '1234568', takeoffId: '5', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+        ];
+        const event = {
+          objects: [annotation[0]],
+          selectedObject: { id: '123', type: 'circle' },
           group: annotation
         };
         const invocation = {
           name: Constants.CALLBACK.activateSplitModeCallback,
           type: 'notify',
         };
-  
+
         spyOn(CallbackHandler, 'invoke');
         spyOn(annotationSplitProcessor, 'activateSplitMode');
-        
+
         annotationSplitProcessor.splitAnnotationGroup(event);
-        
+
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(event.selectedObject, event.group);
         expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
       });
 
+      it('should initiate split operation if group contains 3 or more annotations objects and selected object is of type line', () => {
+        const annotation = [
+          { id: '1', groupId: '1234', takeoffId: '1', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+          { id: '2', groupId: '1234', takeoffId: '2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+          { id: '3', groupId: '1234', takeoffId: '3', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+        ];
+        const addedPoint = { id: '4', type: 'circle' };
+        const event = {
+          objects: [annotation[0]],
+          selectedObject: { id: '123', type: 'line', groupId: '1234' },
+          group: annotation
+        };
+        const newGroup = [...annotation, addedPoint];
+        const invocation = {
+          name: Constants.CALLBACK.activateSplitModeCallback,
+          type: 'notify',
+        };
+
+        annotationSplitProcessor.temporaryPoint = null;
+
+        spyOn(CallbackHandler, 'invoke');
+        spyOn(annotationSplitProcessor, 'activateSplitMode');
+        spyOn(utilities, 'clearSelection');
+        spyOn(utilities, 'selectObjectsByGroup');
+        spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue(newGroup);
+
+        annotationSplitProcessor.splitAnnotationGroup(event);
+
+        expect(utilities.clearSelection).toHaveBeenCalledTimes(1);
+        expect(utilities.selectObjectsByGroup).toHaveBeenCalledWith(event.selectedObject.groupId);
+        expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledTimes(1);
+        expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(addedPoint, newGroup);
+        expect(annotationSplitProcessor.temporaryPoint).not.toBeNull();
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+      });
+
       describe('splitLinkedLengthConnectedLineAtACirclePoint', () => {
-        // c1          li      c2         l1        c3 
+        // c1          li      c2         l1        c3
         // v           v       v          v         v
         // O-------------------O--------------------O
         //        left side           right side
-    
+
         it('should save two groups of annotations split at the point selected and keep the "right side" of the annotation group as linked', () => {
           spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_LEFT_SIDE');
           spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
           spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
           spyOn(utilities, 'cloneDistinct').and.returnValue({ groupId: '1234', type: 'circle', id: 'NEW_ID' });
-    
+
           const annotationCircle1 = { groupId: '1234', type: 'circle', id: '1', ordinal: 1, takeoffId: '1' };
           const annotationLine = { groupId: '1234', type: 'line', id: '2', ordinal: 2, takeoffId: '2' };
           const annotationCircle2 = { groupId: '1234', type: 'circle', id: '3', ordinal: 3, takeoffId: '3' };
           const annotationLine2 = { groupId: '1234', type: 'line', id: '4', ordinal: 4, takeoffId: '4' };
           const annotationCircle3 = { groupId: '1234', type: 'circle', id: '5', ordinal: 5, takeoffId: '5' };
-    
+
           const expectedSaveObjects = [
             {
               group: [
@@ -212,18 +293,18 @@ describe('AnnotationSplitProcessor', () => {
             },
             {
               group: [
-                annotationCircle2,
-                annotationLine2,
-                annotationCircle3, 
+                {...annotationCircle2, ...{ordinal: 1}},
+                {...annotationLine2, ...{ordinal: 2}},
+                {...annotationCircle3,  ...{ordinal: 3}}
               ],
               crudOperation: 'save',
             },
           ];
-    
+
           const selectedGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
-    
+
           annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint({firstItemSelected: annotationCircle2, secondItemSelected: annotationLine2 }, selectedGroup);
-    
+
           expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
             isNew: false,
             unCount: false,
@@ -232,22 +313,26 @@ describe('AnnotationSplitProcessor', () => {
             actionType: ActionType.split,
           });
         });
-    
+
         it('should save two groups of annotations split at the point selected and keep the "left side" of the annotation group as linked', () => {
           spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_RIGHT_SIDE');
           spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
           spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
           spyOn(utilities, 'cloneDistinct').and.returnValue({ groupId: '1234', type: 'circle', id: 'NEW_ID' });
-    
+
           const annotationCircle1 = { groupId: '1234', type: 'circle', id: '1', ordinal: 1, takeoffId: '1' };
           const annotationLine = { groupId: '1234', type: 'line', id: '2', ordinal: 2, takeoffId: '2' };
           const annotationCircle2 = { groupId: '1234', type: 'circle', id: '3', ordinal: 3, takeoffId: '3' };
           const annotationLine2 = { groupId: '1234', type: 'line', id: '4', ordinal: 4, takeoffId: '4' };
           const annotationCircle3 = { groupId: '1234', type: 'circle', id: '5', ordinal: 5, takeoffId: '5' };
-    
+
           const expectedSaveObjects = [
             {
-              group: [ annotationCircle1, annotationLine, annotationCircle2 ],
+              group: [
+                {...annotationCircle1, ...{ordinal: 1}},
+                {...annotationLine, ...{ordinal: 2}},
+                {...annotationCircle2, ...{ordinal: 3}}
+              ],
               crudOperation: 'save',
             },
             {
@@ -259,11 +344,11 @@ describe('AnnotationSplitProcessor', () => {
               crudOperation: 'save',
             },
           ];
-    
+
           const selectedGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
-    
+
           annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint({firstItemSelected: annotationCircle2, secondItemSelected: annotationLine }, selectedGroup);
-    
+
           expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
             isNew: false,
             unCount: false,
@@ -303,13 +388,13 @@ describe('AnnotationSplitProcessor', () => {
         const annotation = { id: '456', groupId: '1234', takeoffId: '123' };
         const objectsToSplit =  [annotation];
         const selectedGroup = null;
-          
+
 
         annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
 
         expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled()
       });
-      
+
       it('should not save the objects if selectedAnnotation group is empty', () => {
         spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID');
 
@@ -344,6 +429,74 @@ describe('AnnotationSplitProcessor', () => {
           event.group
         );
       });
+    });
+  });
+
+  describe('activateSplitMode()', () => {
+    it('should show a toast warning message is the firstItemSelected has a different group id to the second item selected', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      const subject = new Subject<any>();
+      
+      pendingSelectionManager.annotationsSelected$ = subject;
+      annotationSplitProcessor.activateSplitMode({},{});
+      spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
+      
+      subject.next({
+        firstItemSelected:{groupId: "12345", id: "test123"},
+        secondItemSelected:{groupId: "78910", id: "test789"}
+      });
+      
+      expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+    });
+
+    it('should show a toast warning message if the firstItemSelected point is the same as the second point selected', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      const subject = new Subject<any>();
+      
+      pendingSelectionManager.annotationsSelected$ = subject;
+      annotationSplitProcessor.activateSplitMode({},{});
+      spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
+      subject.next({
+        firstItemSelected:{groupId: "12345", id: "78910"},
+        secondItemSelected:{groupId: "12345", id: "78910"}
+      });
+      
+      expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
+    });
+
+    it('should call splitLinkedLengthConnectedLineAtACirclePoint if the groupId is the same and the point selected is different', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      spyOn(annotationSplitProcessor,"splitLinkedLengthConnectedLineAtACirclePoint");
+      const subject = new Subject<any>();
+      
+      pendingSelectionManager.annotationsSelected$ = subject;
+      annotationSplitProcessor.activateSplitMode({},{groupId: "test"});
+      spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
+      
+      subject.next({
+        firstItemSelected:{groupId: "12345", id: "78910"},
+        secondItemSelected:{groupId: "12345", id: "4567"}
+      });
+      
+      expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
+      expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
+
+      expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith({
+        firstItemSelected:{groupId: "12345", id: "78910"},
+        secondItemSelected:{groupId: "12345", id: "4567"}
+      },{groupId: "test"});
+    });
+
+    it('should call startSelection with the selectedObject', () => {
+      annotationSplitProcessor.activateSplitMode("test", null);
+
+      expect(pendingSelectionManager.startSelection).toHaveBeenCalledWith("test");
     });
   });
 
@@ -574,6 +727,31 @@ describe('AnnotationSplitProcessor', () => {
 
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
+    });
+
+    it('should delete the temporary point if one exists and reset the selection', () => {
+      const point = {groupId: '1234'};
+      annotationSplitProcessor.temporaryPoint = point;
+      spyOn(annotationDeleteProcessor, 'deleteObject');
+      spyOn(utilities, 'clearSelection');
+      spyOn(utilities, 'selectObjectsByGroup');
+
+      annotationSplitProcessor.deactivateSplitMode();
+
+      expect(annotationDeleteProcessor.deleteObject).toHaveBeenCalledWith(point);
+      expect(utilities.clearSelection).toHaveBeenCalled();
+      expect(utilities.selectObjectsByGroup).toHaveBeenCalledWith(point.groupId);
+    });
+  });
+
+  describe('ngOnDestroy()', () => {
+    it('should call unsubscribe.next', () => {
+      annotationSplitProcessor.unsubscribe = new Subject();
+
+      spyOn(annotationSplitProcessor.unsubscribe, 'next');
+      annotationSplitProcessor.ngOnDestroy();
+
+      expect(annotationSplitProcessor.unsubscribe.next).toHaveBeenCalled();
     });
   });
 });
