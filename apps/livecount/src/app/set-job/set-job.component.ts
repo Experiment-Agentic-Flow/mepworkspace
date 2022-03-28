@@ -1,9 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { ROUTE_PATHS } from '../app.constants';
 
 @Component({
   selector: 'mep-set-job',
@@ -17,8 +18,9 @@ export class SetJobComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private customerFacade: CustomerFacade,
     private estimateDataService: EstimateDataService,
+    private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private estimatesFacade: EstimatesFacade
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -34,11 +36,11 @@ export class SetJobComponent implements OnInit, OnDestroy {
         if (!estimate) {
           return;
         }
-        this.estimatesFacade.selectNextEstimate(estimate);
+        this.estimatesFacade.setNextEstimate(estimate);
         if (estimate.customerId) {
           this.selectCustomer(estimate.customerId);
         } else {
-          // TODO: HON-14126
+          this.router.navigate([`/${ROUTE_PATHS.CUSTOMERS}`], { replaceUrl: true });
         }
       });
     });
