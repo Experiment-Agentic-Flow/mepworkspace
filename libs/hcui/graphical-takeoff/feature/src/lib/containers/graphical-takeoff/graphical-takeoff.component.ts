@@ -45,6 +45,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   featureLengthCountAssemblies: boolean;
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
+  isSpinnerVisible: boolean;
 
   constructor(
     private stateService: StateService,
@@ -348,6 +349,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+    this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
     this.drawingCompareConfig = config;
     this.navigationFacade.setIsSidebarShown(false);
@@ -361,6 +363,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isBottomPanelOpen = false;
       this.toastService.success(successMessage, null, 5000);
     }
+    this.onToggleSpinner(false);
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
   }
 
   ngOnDestroy(): void {

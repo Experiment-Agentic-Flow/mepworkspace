@@ -640,6 +640,8 @@ export class CanvasManager {
       this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
       this.drawingCompareProcessor.addImageToCanvas(config.image);
     });
+
+    CallbackHandler.invokeNotify(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
   }
 
   setTextureSize(size: number) {

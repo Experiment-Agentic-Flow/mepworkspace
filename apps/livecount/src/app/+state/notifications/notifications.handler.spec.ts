@@ -62,6 +62,7 @@ describe('NotificationsHandler', () => {
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.styles$ = NEVER;
+    stylesFacade.toggleCreateStyleForLayerDialog = () => {};
     spyOnAllFunctions(stylesFacade);
 
     router = MockService(Router);
@@ -377,6 +378,36 @@ describe('NotificationsHandler', () => {
             expect(layersFacade.editLayer).toHaveBeenCalledWith(layerName, 'styleId2');
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
+
+          it('should launch create style modal if style does not exist', () => {
+            const layerName = 'layerName';
+            const layerId = 'layerId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+            stylesFacade.styles$ = of([]);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
+          });
         });
       });
     });
@@ -557,7 +588,7 @@ describe('NotificationsHandler', () => {
     describe('setJobActive', () => {
       it('should navigate to job page with job id as parameter', () => {
         estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-        estimatesFacade.nextSelectedEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
+        estimatesFacade.nextEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,
@@ -572,7 +603,7 @@ describe('NotificationsHandler', () => {
       it('should not navigate to job page when job is already selected', () => {
         const setJobId = 'test-jobId';
         estimatesFacade.selectedEstimateId$ = of(setJobId);
-        estimatesFacade.nextSelectedEstimate$ = of(null);
+        estimatesFacade.nextEstimate$ = of(null);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,
@@ -587,7 +618,7 @@ describe('NotificationsHandler', () => {
       it('should not navigate to job page when job was already set as next selected job', () => {
         const setJobId = 'test-jobId';
         estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-        estimatesFacade.nextSelectedEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+        estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,

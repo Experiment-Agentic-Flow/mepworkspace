@@ -36,7 +36,9 @@
   },
   "drawings": {
     "convertDrawing": "Failed to process drawing",
-    "editDrawingName": "Failed to update the drawing name to "
+    "editDrawingName": "Failed to update the drawing name to ",
+    "physicalDrawing": "Physical Drawing",
+    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate."
   },
   "ticksheet": {
     "noDrawing": "No drawing"
