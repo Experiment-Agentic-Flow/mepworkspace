@@ -18,16 +18,15 @@ namespace liveCount_e2e.Pages
       //Elements
       private IReadOnlyCollection<IWebElement> AllJobsDisplayed => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
       private IReadOnlyCollection<IWebElement> AllJobsCreatedDate => WebDriver.FindElements(By.CssSelector("[data-test-field=\"createdDate\"]"));
-      private IWebElement JobsTable => WebDriver.FindElement(By.Id("estimateViewContainer"));
       private IWebElement CreateJobButton => WebDriver.FindElement(By.Id("createEstimate"));
       private IWebElement DeleteJobButton => WebDriver.FindElement(By.Id("deleteButton"));
 
     //Methods
-      public bool IsJobsTableDisplayed() => JobsTable.Displayed;
-      public int CountOfAllJobsDisplayed() => AllJobsDisplayed.Count;
-      public bool IsFirstJobDisplayed() => AllJobsDisplayed.ElementAt(0).Displayed;
-      public string ReturnTextCreatedDate() => AllJobsCreatedDate.ElementAt(0).Text;
-      public void ClickFirstJobDisplayed() => AllJobsDisplayed.ElementAt(0).Click();
+      public int CountOfAllJobsDisplayed() => ActionsHelper.ReturnCount(AllJobsDisplayed, By.CssSelector("[data-test-field=\"name\"]"), 100);
+      public bool IsFirstJobDisplayed() => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"), 100);
+      public string ReturnTextCreatedDate() => ActionsHelper.ReturnText(AllJobsCreatedDate.ElementAt(0), By.CssSelector("[data-test-field=\"createdDate\"]"));
+      public void ClickFirstJobDisplayed() => ActionsHelper.Click(AllJobsDisplayed.ElementAt(0));
+      public bool IsCreateJobButtonDisplayed() => ActionsHelper.IsElementVisible(By.Id("createEstimate"), 100);
       public void ClickCreateJobButton() => ActionsHelper.Click(CreateJobButton);
       public void ClickDeleteJobButton() => ActionsHelper.Click(DeleteJobButton);
 

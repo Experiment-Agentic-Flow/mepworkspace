@@ -36,8 +36,7 @@ namespace liveCount_e2e.Pages
       DateTime date = DateTime.Now;
       ActionsHelper.SendKeys(JobNameField, "LCC " + date);
     }
-
-    public string ReturnTextJobNameFieldValidationMessage() => JobNameFieldValidationMessage.Text;
+    public string ReturnTextJobNameFieldValidationMessage() => ActionsHelper.ReturnText(JobNameFieldValidationMessage, By.ClassName("theme-input-error-message"));
     public void SelectMeasurementUnit(string unitOfMeasure) => MeasurementUnitsRadioButtons.First(x => x.Text == unitOfMeasure).Click();
     public void ClickCreateButton() => ActionsHelper.Click(CreateButton);
     public void ClickCancelButton() => ActionsHelper.Click(CancelButton);
