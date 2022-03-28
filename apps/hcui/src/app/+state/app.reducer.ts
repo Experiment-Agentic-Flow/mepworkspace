@@ -71,8 +71,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       USER_SETTINGS_FEATURE_KEY,
       STYLES_FEATURE_KEY,
       PROJECTS_FEATURE_KEY,
-      LAYERS_FEATURE_KEY,
-      DISTRIBUTOR_PRICING_FEATURE_KEY
+      LAYERS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

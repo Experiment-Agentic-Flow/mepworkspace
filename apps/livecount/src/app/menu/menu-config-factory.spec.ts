@@ -1,5 +1,5 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
@@ -8,9 +8,7 @@ import { menuType } from './menu-type';
 
 describe('MenuConfigFactory', () => {
   const menuConfigStub = <any>{
-    get menuOptions$() {
-      return EMPTY;
-    },
+    getMenuItems() {},
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -35,7 +33,7 @@ describe('MenuConfigFactory', () => {
     menuOptions.menuBottom = [];
 
     const menuHomeConfig = TestBed.inject(MenuHomeConfig);
-    spyOnProperty(menuHomeConfig, 'menuOptions$').and.returnValue(of(menuOptions));
+    spyOn(menuHomeConfig, 'getMenuItems').and.returnValue(of(menuOptions));
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
@@ -51,7 +49,7 @@ describe('MenuConfigFactory', () => {
     };
 
     const menuJobsConfig = TestBed.inject(MenuJobsConfig);
-    spyOnProperty(menuJobsConfig, 'menuOptions$').and.returnValue(of(menuOptions));
+    spyOn(menuJobsConfig, 'getMenuItems').and.returnValue(of(menuOptions));
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
