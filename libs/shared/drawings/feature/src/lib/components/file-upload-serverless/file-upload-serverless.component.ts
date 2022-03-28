@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import _ from 'lodash';
+import _ from 'lodash-es';
 import { ConversionResult, Page, UploadRequest, UploadRequestResponse, AzureSignalRService } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({

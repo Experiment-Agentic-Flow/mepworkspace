@@ -1,5 +1,5 @@
 import { CustomizeExcelCellOptions, ExcelExportOptions } from '../../../models/excel-export-options-type';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 export const defaultCustomizeExcelCell = (options: CustomizeExcelCellOptions): any => {};
 

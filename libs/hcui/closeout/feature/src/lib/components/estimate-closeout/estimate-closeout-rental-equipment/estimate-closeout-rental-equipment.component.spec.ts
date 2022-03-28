@@ -4,7 +4,7 @@ import { CloseoutFacade, EquipmentPayloadModel, RateType } from '@hcworkspace/hc
 import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutRentalEquipmentComponent } from './estimate-closeout-rental-equipment.component';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash-es/cloneDeep';
 import { Component, Input } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
@@ -111,7 +111,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.updatedEquipmentPayload).toEqual(_.cloneDeep(rentalEquipmentModelMock));
+    expect(component.updatedEquipmentPayload).toEqual(cloneDeep(rentalEquipmentModelMock));
     expect(component.equipmentState).toEqual(rentalEquipmentModelMock);
   });
 

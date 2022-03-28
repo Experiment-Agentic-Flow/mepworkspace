@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 export interface dxKeyboardNavigationOptions {
   editOnKeyPress?: boolean;

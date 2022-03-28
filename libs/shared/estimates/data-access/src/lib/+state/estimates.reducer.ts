@@ -1,6 +1,6 @@
 import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import { cloneDeep } from 'lodash';
+import { cloneDeep } from 'lodash-es';
 import * as EstimateActions from './estimates.actions';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';

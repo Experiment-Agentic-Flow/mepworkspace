@@ -13,7 +13,7 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 import {
   AssemblyComponent,
   LengthCountAssemblyComponent,

@@ -1,5 +1,5 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import _ from 'lodash';
+import _ from 'lodash-es';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';

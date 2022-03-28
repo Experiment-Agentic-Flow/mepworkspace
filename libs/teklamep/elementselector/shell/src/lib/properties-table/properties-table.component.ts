@@ -3,7 +3,7 @@ import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { DxListComponent } from 'devextreme-angular/ui/list';
 import { TranslocoService } from '@ngneat/transloco';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromESActions from '../+state/elementselector-shell.actions';

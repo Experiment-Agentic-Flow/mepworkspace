@@ -1,6 +1,6 @@
 import { Guid } from "guid-typescript";
 import { DxDataGridComponent } from "devextreme-angular";
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 /**
  * Class used to handle internal state for the new row within the grid row manager service

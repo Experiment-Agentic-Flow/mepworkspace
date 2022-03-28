@@ -1,5 +1,5 @@
 import ActiveCanvas from '../+state/active-canvas';
-import _ from 'lodash';
+import _ from 'lodash-es';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 

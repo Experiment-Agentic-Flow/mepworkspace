@@ -11,7 +11,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil, switchMap } from 'rxjs/operators';
-import { cloneDeep } from 'lodash';
+import { cloneDeep } from 'lodash-es';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 

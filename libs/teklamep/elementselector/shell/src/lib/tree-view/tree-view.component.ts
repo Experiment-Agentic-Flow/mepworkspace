@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import { Store, select } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 import { Manufacturer, ProductLine } from '@hcworkspace/teklamep/shared/content-service';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
