@@ -13,11 +13,6 @@ export interface SettingsPartialState {
   readonly [USER_SETTINGS_FEATURE_KEY]: SettingsState;
 }
 
-export const initialState: SettingsState = {
-  isUserSettingsLoaded: false,
-  settings: <UserAppData>{},
-};
-
 export const defaultPerformanceData: PerformanceSettings = {
   performanceLevel: 'Default',
   useCaching: false,
@@ -25,6 +20,7 @@ export const defaultPerformanceData: PerformanceSettings = {
   isKeepCaching: false,
   cacheDuration: 500
 };
+
 const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings, keyboardShortcuts: KeyboardShortcuts } = {
   canvasSettings: {
     verticalLength: verticalLength.adder,
@@ -43,7 +39,12 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
   },
   performanceSettings: defaultPerformanceData,
   keyboardShortcuts: null
-}
+};
+
+export const initialState: SettingsState = {
+  isUserSettingsLoaded: false,
+  settings: defaultData,
+};
 
 const sharedSettingsReducer = createReducer(
   initialState,
