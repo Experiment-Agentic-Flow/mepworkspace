@@ -541,7 +541,10 @@
       "success": "Les annotations été fusionnées avec succès",
       "failure": "Les annotations n'ont pas été fusionnées avec succès"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]"
+    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
