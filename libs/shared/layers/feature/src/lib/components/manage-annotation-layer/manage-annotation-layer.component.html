@@ -43,7 +43,6 @@
 <div *transloco="let t; read: 'layersFeature.manageLayer'">
   <dx-popup
     *ngIf="isPopupVisible$ | async"
-    class="graphical-takeoff-dialog"
     [width]="420"
     [height]="260"
     [showTitle]="true"
@@ -56,6 +55,7 @@
     [mepSpinner]="isLayerSaving$ | async"
     mepSpinnerSize="large"
     (onShowing)="onShowing($event)"
+    [wrapperAttr]="{ class: 'graphical-takeoff-dialog' }"
   >
     <mep-new-layer [layer]="layer"></mep-new-layer>    
   </dx-popup>
