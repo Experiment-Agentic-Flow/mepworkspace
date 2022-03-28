@@ -15,13 +15,17 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/cxui-e2e/tsconfig.e2e.json"],
-        "exclude": ["**/node_modules/**", "!apps/cxui-e2e/**/*"]
+        "lintFilePatterns": [
+          "apps/cxui-e2e/**/*.ts",
+          "apps/cxui-e2e/**/*.html"
+        ]
       }
     }
   },
   "tags": [],
-  "implicitDependencies": ["cxui"]
+  "implicitDependencies": [
+    "cxui"
+  ]
 }

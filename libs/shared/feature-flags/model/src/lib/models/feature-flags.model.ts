@@ -49,6 +49,7 @@ export interface IFeatureToggle {
   TruEst_LengthCountAssemblies: boolean;
   TruEst_LC_SelectionOutline: boolean;
   TruEst_Dev_QuantityColumn: boolean;
+  TruEst_LC_PinnedViews: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -111,6 +112,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LengthCountAssemblies: boolean;
   TruEst_LC_SelectionOutline: boolean;
   TruEst_Dev_QuantityColumn: boolean;
+  TruEst_LC_PinnedViews: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -173,4 +175,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LengthCountAssemblies: false,
   TruEst_LC_SelectionOutline: false,
   TruEst_Dev_QuantityColumn: false,
+  TruEst_LC_PinnedViews: false
 };

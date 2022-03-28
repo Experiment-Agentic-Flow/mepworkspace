@@ -5,15 +5,11 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/cxui/procurement-projects/data-access/tsconfig.lib.json",
-          "libs/cxui/procurement-projects/data-access/tsconfig.spec.json"
-        ],
-        "exclude": [
-          "**/node_modules/**",
-          "!libs/cxui/procurement-projects/data-access/**/*"
+        "lintFilePatterns": [
+          "libs/cxui/procurement-projects/data-access/**/*.ts",
+          "libs/cxui/procurement-projects/data-access/**/*.html"
         ]
       }
     },

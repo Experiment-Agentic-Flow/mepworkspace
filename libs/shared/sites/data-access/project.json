@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/sites/data-access/tsconfig.lib.json",
-          "libs/shared/sites/data-access/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/sites/data-access/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/sites/data-access/**/*.ts",
+          "libs/shared/sites/data-access/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/shared/sites/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/sites/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-sites-data-access"]
+      "outputs": [
+        "testreports/shared-sites-data-access"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:data-access"]
+  "tags": [
+    "scope:shared",
+    "type:data-access"
+  ]
 }

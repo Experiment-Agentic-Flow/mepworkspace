@@ -33,7 +33,7 @@ import {
   getSelectedProperties
 } from './elementselector-shell.reducer';
 import { MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
-import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('ESShell Reducer', () => {
   const empty = '';

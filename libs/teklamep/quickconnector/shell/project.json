@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/teklamep/quickconnector/shell/tsconfig.lib.json",
-          "libs/teklamep/quickconnector/shell/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/quickconnector/shell/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/quickconnector/shell/**/*.ts",
+          "libs/teklamep/quickconnector/shell/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-quickconnector-shell"]
+      "outputs": [
+        "testreports/teklamep-quickconnector-shell"
+      ]
     }
   },
   "generators": {
