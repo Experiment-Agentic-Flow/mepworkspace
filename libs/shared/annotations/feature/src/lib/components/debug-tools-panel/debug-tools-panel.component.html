@@ -16,6 +16,7 @@
     </ng-template>
     <ng-template #panelContent>
       <label> takeoffId: <input [(ngModel)]="takeoffId" /> </label>
+      <label> groupId: <input [(ngModel)]="groupId" /> </label>
       <label> drawingId: <input [(ngModel)]="drawingId" /> </label>
       <label> layerName: <input [(ngModel)]="layerName" /> </label>
       <label>
@@ -25,7 +26,8 @@
         </ng-select>
       </label>
       <hr />
-      <button (click)="addTakeoff()">addTakeoff</button>
+      <button class="action-button" (click)="addTakeoff()">addTakeoff</button><br />
+      <button class="action-button" (click)="unlinkTakeoff()">unlinkTakeoff</button>
       <button (click)="softDeleteTakeoffsOnDrawings()">softDeleteTakeoffsOnDrawings</button>
       <button (click)="setDrawingActive()">setDrawingActive</button>
       <hr />

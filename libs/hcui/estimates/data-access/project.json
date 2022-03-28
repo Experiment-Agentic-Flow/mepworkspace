@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/hcui/estimates/data-access/tsconfig.lib.json",
-          "libs/hcui/estimates/data-access/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/hcui/estimates/data-access/**/*"]
+        "lintFilePatterns": [
+          "libs/hcui/estimates/data-access/**/*.ts",
+          "libs/hcui/estimates/data-access/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,9 +20,14 @@
         "tsConfig": "libs/hcui/estimates/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/estimates/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-estimates-data-access"]
+      "outputs": [
+        "testreports/hcui-estimates-data-access"
+      ]
     }
   },
   "generators": {},
-  "tags": ["scope:hcui", "type:data-access"]
+  "tags": [
+    "scope:hcui",
+    "type:data-access"
+  ]
 }

@@ -25,10 +25,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": "apps/systemmanager-e2e/tsconfig.e2e.json",
-        "exclude": ["**/node_modules/**", "!apps/systemmanager-e2e/**/*"]
+        "lintFilePatterns": [
+          "apps/systemmanager-e2e/**/*.ts",
+          "apps/systemmanager-e2e/**/*.html"
+        ]
       }
     }
   },

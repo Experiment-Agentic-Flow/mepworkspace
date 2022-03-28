@@ -1,5 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
-import { Estimate, SubJob } from '@hcworkspace/shared/estimates/model';
+import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimates/model';
 import { DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());
@@ -42,6 +42,8 @@ export const createEstimateFailure = createAction('[Estimates] Create Estimate F
 
 export const selectEstimate = createAction('[Estimates] Select Estimate', props<{ id: string }>());
 
+export const selectNextEstimate = createAction('[Estimates] Select Next Estimate');
+
 export const deleteEstimate = createAction('[Estimates] Delete Estimate', props<{ id: string }>());
 
 export const deleteEstimateSuccess = createAction('[Estimates] Delete Estimate Success', props<{ id: string }>());
@@ -55,6 +57,11 @@ export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ es
 export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate }>());
 
 export const editEstimateFailure = createAction('[Estimates] Edit Estimate Failure', props<{ error: any }>());
+
+export const setNextEstimate = createAction(
+  '[Estimates] Set Next Estimate',
+  props<{ estimate: EstimateWithCustomerId }>()
+);
 
 export const selectPhysicalDrawing = createAction(
   '[Estimates] Select Physical Drawing',

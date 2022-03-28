@@ -49,6 +49,8 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -60,6 +62,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
+  @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
+
   readonly unsubscribe = new Subject();
   alive = true;
   activeStyle: any;
@@ -96,7 +100,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   pendingWorkspaceCalibration: SaveWorkspaceCallbackData = null;
   currentScale = null;
   scaleMultiplier = null;
-  isFilterPanelOpen = false;
+  isFilterAndViewsPanelOpen = false;
+  showViews = false;
+  showFilters = false;
   isAutoCountPanelOpen = false;
   isDebugToolsPanelOpen = false;
   isAutoCountToasterShown = false;
@@ -120,6 +126,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   quantityEventData;
   keyboardShortcuts: KeyboardShortcuts;
   public navBindings;
+
+  isLinkTakeoffToastShown = false;
+  linkTakeoffToastContent: string;
+  filterAndViewsPanelTitleText: string;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
@@ -166,10 +176,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
+  isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
+  isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
+
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   isDrawingCompareListDialogVisible = false;
   drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
+  showScaleChangeNotificationPopUp = false;
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
@@ -210,7 +224,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private stylesFacade: StylesFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -389,7 +404,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
-      .subscribe((isCanvasRefreshEnabled) => 
+      .subscribe((isCanvasRefreshEnabled) =>
           this.canvasRefreshEnabled = isCanvasRefreshEnabled
       );
 
@@ -514,11 +529,23 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
-    
+
       this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
     });
-   
+
+    this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
+      if (nextTakeoff) {
+        this.isLinkTakeoffToastShown = true;
+        this.linkTakeoffToastContent = this.translocoService.translate('sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast');
+
+        if (nextTakeoff.isLinkToEstimatingStep) {
+          this.linkTakeoffToastContent = this.translocoService.translate('sharedAnnotations.linkTakeoff.linkToEstimatingToast');
+        }
+      } else {
+        this.isLinkTakeoffToastShown = false;
+      }
+    });
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -635,6 +662,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   get isNoDrawing() {
     return !this.activeDrawing?.isDigitalDrawing;
   }
+  get isPhysicalDrawing() {
+    return !(this.activeDrawing?.imagePath || this.activeDrawing?.pngPath);
+  }
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
@@ -660,7 +690,23 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onFilterSelected(event) {
-    this.isFilterPanelOpen = event;
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+    this.showViews = false;
+    this.showFilters = true;
+
+  }
+
+  onViewsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
+    this.showViews = true;
+    this.showFilters = false;
+  }
+
+  onFilterAndViewsPanelClose(){
+    this.isFilterAndViewsPanelOpen = false;
+    this.drawingViewToolbarComponent.deselectFiltersAndViews();
   }
 
   onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
@@ -1094,7 +1140,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         estimateLineItemId: objects[0].takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId: this.selectedSubJob?.id,
-        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1]?.rawShape).totalIsoLength : null, 
+        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1]?.rawShape).totalIsoLength : null,
       } as AnnotationGroup;
     }
     return annotationGroup;
@@ -1274,7 +1320,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onSplitModeCancelled(): void {
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
-  } 
+  }
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
@@ -1490,7 +1536,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
     }
-    //check if search results belong to the active drawing. It is enough to check the first one    
+    //check if search results belong to the active drawing. It is enough to check the first one
     if (this.activeDrawing?.pngPath !== this.activeDrawingSearches[0].url) {
       return;
     }
@@ -1528,10 +1574,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   compareDrawings() {
-    this.isDrawingCompareListDialogVisible = false;
+    if (this.activeDrawing?.scaleId !== this.revisedDrawingForCompare?.scaleId) {
+      this.showScaleChangeNotificationPopUp = true;
+      return;
+    }
 
-    // Emit to switch to drawing compare canvas view with drawings to compare
-    if (this.activeDrawing && this.revisedDrawingForCompare) {
+    this.startDrawingCompare();
+  }
+
+  onScaleChangeNotificationOk(): void {
+    this.showScaleChangeNotificationPopUp = false;
+    this.startDrawingCompare();
+  }
+
+  onScaleChangeNotificationCancelled(): void {
+    this.showScaleChangeNotificationPopUp = false;
+  }
+
+  startDrawingCompare(): void {
+    if (this.activeDrawing && this.revisedDrawingForCompare) { 
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare
@@ -1583,5 +1644,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.onSelectedDrawingChanged(drawing);
         }
       });
+  }
+  
+  onCreateStyleCanceled() {
+    this.stylesFacade.toggleCreateStyleDialog(false);
   }
 }

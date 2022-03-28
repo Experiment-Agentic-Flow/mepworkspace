@@ -9,7 +9,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as fromESShellAction from '../+state/elementselector-shell.actions';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
-import { FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { FilterItem } from '@hcworkspace/teklamep/shared/content-service';
 import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';

@@ -23,7 +23,7 @@ export class BomGridColumnDefinition {
 
   commodity = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.commodity'),
-    dataField: 'commodity',
+    dataField: 'itemType',
   });
 
   estimatePrice = createColumnOptions({
@@ -51,7 +51,7 @@ export class BomGridColumnDefinition {
 
   lastUpdated = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.lastUpdated'),
-    dataField: 'lastUpdated',
+    dataField: 'lastUpdatedDate',
   });
 
   requiredQuantity = createColumnOptions({
