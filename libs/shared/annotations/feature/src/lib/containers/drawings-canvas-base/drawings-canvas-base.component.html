@@ -291,7 +291,7 @@
 ></mep-annotation-split-toast>
 
 <mep-quantity-popup
-  [showQuantityPopup]="isIsoQuantityHandled"
+  [showQuantityPopup]="!isIsoQuantityHandled"
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>

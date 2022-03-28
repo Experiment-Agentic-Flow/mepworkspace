@@ -2288,38 +2288,40 @@ describe('DrawingsCanvasBaseComponent', () => {
       describe('if annotation type is connectedLine and isIsometric', () => {
         const takeoffId = null;
 
-        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+        it(`should call toggleQuantityPopup and set isIsoQuantityHandled to false`, () => {
           const mockObject = <any>{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId };
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
           };
-          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          component.isIsoQuantityHandled = true;
+          const spyToggleQuantityPopup = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
           component.isIsometric = true;
           component.annotationGroups = <any>[{ id: '1' }];
           component.onDataChanged(fakeEvent);
 
-          expect(component.isIsoQuantityHandled).toBeTruthy();
+          expect(spyToggleQuantityPopup).toHaveBeenCalledWith(true);
+          expect(component.isIsoQuantityHandled).toBeFalsy();
         });
       });
 
-      describe('if annotation type is connectedLine and isIsometric', () => {
+      describe('if annotation type is circle and isIsometric', () => {
         const takeoffId = null;
-
-        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+        it(`should not call toggleQuantityPopup`, () => {
           const mockObject = <any>{ groupType: 'circle', groupId: 'a1', id: 'foo42', takeoffId };
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
           };
-          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          
+          const spyToggleQuantityPopup = spyOn<any>(component, 'toggleQuantityPopup');
           component.isIsometric = true;
           component.annotationGroups = <any>[{ id: '1' }];
           component.onDataChanged(fakeEvent);
 
-          expect(component.isIsoQuantityHandled).toBeFalsy();
+          expect(spyToggleQuantityPopup).not.toHaveBeenCalled();
         });
       });
     });
@@ -4135,7 +4137,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotations: []
       });
       
-      const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
+      const toggleQuantityPopupSpy = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
       component.quantityEventData = fakeEvent.data;
       component.annotationGroups = [];
       component.onQuantitySubmitted(6);
@@ -4154,7 +4156,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         objects: mockObject
       };      
       component.quantityEventData = fakeEvent;
-      component.isIsoQuantityHandled = true;
+      component.isIsoQuantityHandled = false;
       component.onQuantityCanceled();
 
       expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
@@ -4177,7 +4179,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
       component.quantityEventData = fakeEvent.data;
       component.isIsoQuantityHandled = true;
-      
+
       component.onQuantitySubmitted(6);
       component.onQuantityCanceled();
 
