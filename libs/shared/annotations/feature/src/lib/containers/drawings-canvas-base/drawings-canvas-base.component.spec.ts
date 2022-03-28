@@ -4147,7 +4147,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onQuantityCanceled()', () => {
-    it('should call onQuantityCanceled when click on cancel button of quantity popup', () => {
+    it('should call cancelGroup once on repetitive calls', () => {
       const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
       const fakeEvent = {
         action: 'save',
@@ -4156,8 +4156,56 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.quantityEventData = fakeEvent;
       component.onQuantityCanceled();
 
-      expect(canvasManager.removeAnnotationGroupById as jasmine.Spy).toHaveBeenCalled();
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
+
+      component.onQuantityCanceled();
+
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledTimes(1);      
     });
+
+    it('should not call cancelGroup after onQuantitySubmitted', () => {
+      const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
+      { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: 'test', rawShape: JSON.stringify({ id: '2' }) }];
+      const fakeEvent = {
+        action: 'save',
+        groupCount: <any>{ countedLength: 12, countedCount: 0 },
+        data: { objects: mockObject, options: { runEnded: false, isNew: false } },
+      };
+      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+        annotations: []
+      });
+      component.quantityEventData = fakeEvent.data;
+      component.onQuantitySubmitted(6);
+      component.onQuantityCanceled();
+
+      expect(canvasManager.cancelGroup as jasmine.Spy).not.toHaveBeenCalled();
+      
+    });
+
+    it('should call cancelGroup after onDataChanged', () => {
+      const takeoffId = null;
+      const mockObject = <any>{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+      const fakeEvent = {
+        action: 'save',
+        data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
+      };      
+      
+      component.isIsometric = true;
+      component.annotationGroups = <any>[{ id: '1' }];
+      component.quantityEventData = fakeEvent.data;
+
+      component.onQuantityCanceled();
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
+      
+      component.onDataChanged(fakeEvent);
+      component.onQuantityCanceled();
+
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledTimes(2);
+      
+    });
+
   });
 
   describe('compareDrawings()', () => {
