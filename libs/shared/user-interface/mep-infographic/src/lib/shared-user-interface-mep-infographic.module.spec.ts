@@ -1,11 +1,12 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 
 describe('SharedUserInterfaceMepToolbarModule', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [SharedUserInterfaceMepInfographicModule],
+        imports: [SharedUserInterfaceMepInfographicModule, AngularSvgIconModule],
       }).compileComponents();
     })
   );

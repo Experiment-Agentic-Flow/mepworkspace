@@ -70,6 +70,12 @@ export const loadUsersForProjectFailure = createAction(
 
 export const clearSelectedProjectUsers = createAction('[Projects] Clear Selected Project Users');
 
+export const getProject = createAction('[Projects] Get Project', (projectId: string) => ({ projectId }));
+
+export const getProjectSuccess = createAction('[Projects] Get Project Success', props<{ project: ProjectResponse }>());
+
+export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any }>());
+
 const projectsActions = union({
   loadProjects,
   loadProjectsSuccess,
@@ -83,6 +89,9 @@ const projectsActions = union({
   loadUsersForProjectSuccess,
   loadUsersForProjectFailure,
   clearSelectedProjectUsers,
+  getProject,
+  getProjectSuccess,
+  getProjectFailure,
 });
 
 export type ProjectsActionsUnion = typeof projectsActions;

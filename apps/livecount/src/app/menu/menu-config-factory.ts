@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { Observable } from 'rxjs';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuJobsConfig } from './menu-jobs-config';
 import { menuType } from './menu-type';
@@ -9,12 +11,12 @@ import { menuType } from './menu-type';
 export class MenuConfigFactory {
   constructor(private menuHomeConfig: MenuHomeConfig, private menuJobsConfig: MenuJobsConfig,) { }
 
-  getMenuOptions(viewType: string) {
+  getMenuOptions(viewType: string): Observable<MenuOptions> {
     switch (viewType) {
       case menuType.home:
-        return this.menuHomeConfig.menuOptions$;
+        return this.menuHomeConfig.getMenuItems();
       case menuType.jobs:
-        return this.menuJobsConfig.menuOptions$;
+        return this.menuJobsConfig.getMenuItems();
     }
   }
 }

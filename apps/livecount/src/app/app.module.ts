@@ -129,7 +129,6 @@ import { SetJobComponent } from './set-job/set-job.component';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
     SharedDrawingsFeatureModule,
@@ -164,6 +163,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedLoginOrchestrationDataAccessModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
+    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
   ],
   providers: [
     JobsGuard,
