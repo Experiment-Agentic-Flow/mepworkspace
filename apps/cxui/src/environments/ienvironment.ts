@@ -30,6 +30,8 @@ export interface IEnvironment {
   readonly tpaasUrl: string;
   readonly type: string;
   readonly licenseFeatures: Array<Feature>;
+  readonly distributorPricingURI: string;
+  readonly contentPricingSignalrURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -45,7 +47,9 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectURI = null;
   consumerKey = null;
+  contentPricingSignalrURI = null;
   distributorManagementURI = null;
+  distributorPricingURI = null;
   extendedProjectsURI = null;
   featureFlagURI = null;
   licenseURI = null;

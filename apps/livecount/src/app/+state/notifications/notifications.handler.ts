@@ -75,8 +75,8 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.setJobActive: {
-        const { id } = message.actionParams;        
-        combineLatest([this.estimatesFacade.nextSelectedEstimate$, this.estimatesFacade.selectedEstimateId$])
+        const { id } = message.actionParams;
+        combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
           .pipe(take(1))
           .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
             const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
@@ -226,6 +226,8 @@ export class NotificationsHandler {
         if (style) {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
+        } else {
+          this.stylesFacade.toggleCreateStyleForLayerDialog(true, layer.id, layer.nodeName);
         }
       });
   }
