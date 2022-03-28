@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/shared/annotations/feature/tsconfig.lib.json",
-          "libs/shared/annotations/feature/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/shared/annotations/feature/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/annotations/feature/**/*.ts",
+          "libs/shared/annotations/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -20,12 +19,18 @@
         "main": "libs/shared/annotations/feature/src/test.ts",
         "tsConfig": "libs/shared/annotations/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/annotations/feature/karma.conf.js",
-        "codeCoverageExclude": ["**/debug-tools-panel/**"],
+        "codeCoverageExclude": [
+          "**/debug-tools-panel/**"
+        ],
         "stylePreprocessorOptions": {
-          "includePaths": ["trimbleThemes/hcui"]
+          "includePaths": [
+            "trimbleThemes/hcui"
+          ]
         }
       },
-      "outputs": ["testreports/shared-annotations-feature"]
+      "outputs": [
+        "testreports/shared-annotations-feature"
+      ]
     }
   },
   "generators": {
@@ -33,5 +38,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:feature"]
+  "tags": [
+    "scope:shared",
+    "type:feature"
+  ]
 }

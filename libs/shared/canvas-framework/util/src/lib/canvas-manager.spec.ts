@@ -1059,6 +1059,8 @@ describe('CanvasManager', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
+      spyOn(Calculate, "transposeWidthAndHeight").and.returnValue(false);
+
       const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
         expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
         (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
@@ -1132,7 +1134,8 @@ describe('CanvasManager', () => {
         };
       });
 
-
+      spyOn(Calculate,"transposeWidthAndHeight").and.returnValue(true);
+      
       const mockImage = { calcCoords, angle: -90, width: 1728, height: 2304, scaleX: 1, scaleY: 1 } as any as fabric.Image;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1516);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(856);
@@ -2850,7 +2853,7 @@ describe('CanvasManager', () => {
   });
 
   describe('loadDrawingsForCompare()', () => {
-    it('should use provided drawings and transform values to fetch, configure, and add images to canvas', fakeAsync(() => {
+    it('should use provided drawings and transform values to fetch, configure, and add images to canvas, then notify when done', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -2858,12 +2861,12 @@ describe('CanvasManager', () => {
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       };
 
-
       const originalImageConfig = new OriginalImageConfig(
         75,
         150,
         drawingsConfig.originalDrawing.imagePath,
-        originalMatrix
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
       );
       const revisedImageConfig = new RevisedImageConfig(
         75,
@@ -2921,6 +2924,8 @@ describe('CanvasManager', () => {
 
       expect(addImgSpy.calls.all()[0].args).toEqual([<any>originalImg]);
       expect(addImgSpy.calls.all()[1].args).toEqual([<any>revisedImg]);
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
     }));
   });
 

@@ -8,12 +8,13 @@ export const stringEmpty = '';
 export const inchUnit = 'Inch';
 export const mmUnit = 'Milimeter';
 export const dnUnit = 'DN';
-export const barUnit = ' bar';
 
 export const stabiContributorName = 'stabi';
 
 export const inchesDataBaseExtension = "''";
 export const mmExtension = ' mm';
+export const pnExtension = 'PN ';
+export const barUnitExtension = ' bar';
 
 export const displayDnDiameters = (value: string) => value.replace(/[^0-9](?=[0-9])/g, '$& ');
 
@@ -21,5 +22,16 @@ export const displayInchesDiameters = (value: string) => value.replace(inchesDat
 
 export const displayMilimetersDiameters = (value: string) => `${value}${mmExtension}`;
 
-export const displayDifferentialPressureUnit = (value: string) => `${value}${barUnit}`;
+export const displayDifferentialPressureUnit = (value: string) => `${value}${barUnitExtension}`;
 
+export const displayPNPressureStage = (value: string) => `${pnExtension}${value}`;
+
+export const getDiameterGroupName = (itemName: string) =>
+  itemName.includes(dnUnit) ? dnUnit : itemName.includes(inchesDataBaseExtension) ? inchUnit : mmUnit;
+
+export const getDiameterDisplayName = (itemName: string) =>
+  itemName.includes(dnUnit)
+    ? displayDnDiameters(itemName)
+    : itemName.includes(inchesDataBaseExtension)
+    ? displayInchesDiameters(itemName)
+    : displayMilimetersDiameters(itemName);

@@ -105,7 +105,7 @@ export class DetailProperties {
   };
   static readonly maximumOperatingPressure: DetailProperty = {
     labelName: 'maximumOperatingPressure',
-    objectPropertyName: DetailProperties.templateAttributesPath + '.maximumOperatingPressure',
+    objectPropertyName: DetailProperties.templateAttributesPath + '.maxOperatingPressure',
   };
   static readonly finalOperatingPressure: DetailProperty = {
     labelName: 'finalOperatingPressure',
@@ -134,6 +134,10 @@ export class DetailProperties {
   static readonly heatingPowerAt20C7560: DetailProperty = {
     labelName: 'heatingPowerAt20C7560',
     objectPropertyName: DetailProperties.templateAttributesPath + '.heatingPowerAt20C7560Medium',
+  };
+  static readonly heatingPowerAt20C7565: DetailProperty = {
+    labelName: 'heatingPowerAt20C7565',
+    objectPropertyName: DetailProperties.templateAttributesPath + '.heatingPowerAt20C7565',
   };
   static readonly heatingPowerAt20C9070: DetailProperty = {
     labelName: 'heatingPowerAt20C9070',

@@ -10,7 +10,7 @@ import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { DRAFT, Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimates/model';
+import { DRAFT, Estimate, EstimateWithCustomerId, LaborUnits, SubJob } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
@@ -468,4 +468,15 @@ describe('EstimatesFacade', () => {
       expect(emits[0]).toEqual(['sub job 1']);
     });
   });
+
+  it('nextSelectEstimate should dispatch selectNextEstimate action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade.selectNextEstimate(<EstimateWithCustomerId>{ id: '1' });
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(EstimateActions.selectNextEstimate({ estimate: <EstimateWithCustomerId>{ id: '1' } }));
+  });
+
 });

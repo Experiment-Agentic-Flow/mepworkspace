@@ -23,6 +23,7 @@ export class ImageOptions {
   originX = 'center';
   originY = 'center';
   name: ImageName;
+  angle: number;
 }
 
 export enum ImageName {
@@ -35,10 +36,15 @@ export enum ImageName {
 export class OriginalImageConfig extends ImageConfig {
   color = '#A10000';
 
-  constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix) {
+  constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix, rotation: number) {
     super(top, left, url, transformMatrix);
     this.options.name = ImageName.original;
     this.options.opacity = 1;
+
+    if (rotation !== 0){
+      this.options.angle = rotation;
+    }
+   
   }
 }
 

@@ -97,7 +97,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
     this.newRowModel = new NewRowModel(_.cloneDeep(config.newRowData), this.dataGrid);
 
-    // tslint:disable-next-line: forin
+    // eslint-disable-next-line guard-for-in
     for (const property in config.newRowData) {
 
       // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field being in edit mode after the sort.
@@ -288,7 +288,7 @@ export class GridRowManagerService<T extends { id: string }> {
     }
 
     const updateIndex = this.gridItems.findIndex(x => x.id === e.key.id);
-    // tslint:disable-next-line: forin
+    // eslint-disable-next-line guard-for-in
     for (const property in e.newData) {
       this.gridItems[updateIndex][property] = e.newData[property]
     }

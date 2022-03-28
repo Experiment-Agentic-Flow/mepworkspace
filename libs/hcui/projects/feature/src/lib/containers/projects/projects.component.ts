@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
@@ -13,6 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
 
 @Component({
   selector: 'mep-estimation-projects',
@@ -20,6 +21,8 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit, OnDestroy {
+  @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
+
   unsubscribe = new Subject();
   toolbarItems = [];
   hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
@@ -72,6 +75,11 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     this.stateService.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
+  }
+
+  onCloseManageProjectPopup() {
+    this.projectsGrid.isManageProjectPopUpVisible = false;
+    this.projectsFacade.clearSelectedProjectUsers();
   }
 
   onChildGridRowDblClick = (e) => {

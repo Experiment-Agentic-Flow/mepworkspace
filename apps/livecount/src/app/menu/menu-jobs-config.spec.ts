@@ -3,8 +3,12 @@ import { MockService } from 'ng-mocks';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuJobsConfig } from './menu-jobs-config';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { of } from 'rxjs';
 
 describe('MenuJobsConfig', () => {
+  let mepAuthenticateFacade;
+
   const menuDefinitionStub = {
     jobs() {
       return <any>{ id: 'menuJobs', link: '/jobs' };
@@ -28,10 +32,15 @@ describe('MenuJobsConfig', () => {
   };
 
   beforeEach(() => {
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+    spyOnAllFunctions(mepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of();
+
     TestBed.configureTestingModule({
       providers: [
         MenuJobsConfig,
-        { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) }
+        { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
       ],
     });
   });
@@ -40,15 +49,36 @@ describe('MenuJobsConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should include the Drawings and jobs when menu type is jobs ', () => {
+  it('should include the Job, Drawings and GraphicalTakeoff when is standalone browser app (has id token)', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(true);
     const subject = TestBed.inject(MenuJobsConfig);
 
     const emissions = [];
-    subject.menuOptions$.subscribe((opt: MenuOptions) => {
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
       emissions.push(opt);
     });
     expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
-  })
+    expect(emissions[0].menuTop[3].id).toEqual('menuGraphicalTakeoff');
+  });
+
+  it('should not include the Job when is not standalone browser app (does not have id token)', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(false);
+    const subject = TestBed.inject(MenuJobsConfig);
+
+    const emissions = [];
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+
+    expect(emissions.find((item) => item.id === 'menuJobs')).toBeFalsy();
+    expect(emissions.find((item) => item.isSeparator)).toBeFalsy();
+    expect(emissions[0].menuTop[0].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[1].id).toEqual('menuGraphicalTakeoff');
+  });
 });
