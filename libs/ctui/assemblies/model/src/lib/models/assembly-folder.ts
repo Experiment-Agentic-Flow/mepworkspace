@@ -1,7 +1,7 @@
 export interface AssemblyFolder {
-  Id: String;
-  ParentId: String;
-  Path: String;
-  FolderName: String;
+  Id: string;
+  ParentId: string;
+  Path: string;
+  FolderName: string;
   HasItems: boolean;
 }
