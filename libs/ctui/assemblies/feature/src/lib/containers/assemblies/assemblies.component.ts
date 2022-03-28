@@ -3,11 +3,11 @@ import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
 
 
 @Component({
-  selector: 'mep-assemblies-container',
-  templateUrl: './assemblies-container.component.html',
-  styleUrls: ['./assemblies-container.component.scss']
+  selector: 'mep-assemblies',
+  templateUrl: './assemblies.component.html',
+  styleUrls: ['./assemblies.component.scss']
 })
-export class AssembliesContainerComponent implements OnInit {
+export class AssembliesComponent implements OnInit {
 
   selectedFolderItem :AssemblyFolder;
 

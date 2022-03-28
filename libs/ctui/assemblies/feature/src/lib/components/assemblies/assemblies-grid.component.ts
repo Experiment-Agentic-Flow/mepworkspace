@@ -8,12 +8,12 @@ import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 @Component({
-  selector: 'mep-assemblies',
-  templateUrl: './assemblies.component.html',
-  styleUrls: ['./assemblies.component.scss'],
+  selector: 'mep-assemblies-grid',
+  templateUrl: './assemblies-grid.component.html',
+  styleUrls: ['./assemblies-grid.component.scss'],
   providers: [AssembliesGridConfig, AssembliesGridColumnDefinition],
 })
-export class AssembliesComponent implements OnInit, OnDestroy {
+export class AssembliesGridComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   gridOptions: MEPGridOptions;

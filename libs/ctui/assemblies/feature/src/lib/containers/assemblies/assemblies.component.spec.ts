@@ -2,23 +2,23 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
-import { AssembliesContainerComponent } from './assemblies-container.component';
+import { AssembliesComponent } from './assemblies.component';
 
 
-describe('AssembliesContainerComponent', () => {
-  let component: AssembliesContainerComponent;
-  let fixture: ComponentFixture<AssembliesContainerComponent>;
+describe('AssembliesComponent', () => {
+  let component: AssembliesComponent;
+  let fixture: ComponentFixture<AssembliesComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [ AssembliesContainerComponent ]
+      declarations: [ AssembliesComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AssembliesContainerComponent);
+    fixture = TestBed.createComponent(AssembliesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
