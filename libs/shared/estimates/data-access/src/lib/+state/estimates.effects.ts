@@ -102,6 +102,26 @@ export class EstimatesEffects {
     )
   );
 
+  selectNextEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.selectNextEstimate),
+      withLatestFrom(this.estimatesFacade.selectedEstimate$),
+      switchMap(([_action, selectedEstimate]) => {
+        return this.estimateDataService.updateEstimate(selectedEstimate).pipe(
+          map((estimate) => {
+            return EstimateActions.editEstimateSuccess({ estimate });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
+            console.error('Error', error);
+
+            return of(EstimateActions.editEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   revertEditedEstimateLaborUnits$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.revertEditedEstimateLaborUnits),
