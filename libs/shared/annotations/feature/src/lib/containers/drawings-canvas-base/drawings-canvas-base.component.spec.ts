@@ -52,6 +52,8 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -64,6 +66,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
+  let stylesFacade: StylesFacade;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -223,6 +226,8 @@ describe('DrawingsCanvasBaseComponent', () => {
           },
           order: 200,
         },
+        imagePath: 'mock-image-path',
+        pngPath: 'mock-png-path',
       }),
       editDrawingScale() { },
       selectDrawing() { },
@@ -317,6 +322,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     estimatesFacade = MockService(EstimatesFacade);
     estimatesFacade.selectedSubJob$ = of();
 
+    stylesFacade = MockService(StylesFacade);
+    stylesFacade.toggleCreateStyleDialog = () => {};
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -346,7 +354,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(HoverPanelComponent),
         MockComponent(AnnotationSplitToastComponent),
         MockComponent(LinkTakeoffToastComponent),
-        MockComponent(ScaleChangeNotificationPopUpComponent)
+        MockComponent(ScaleChangeNotificationPopUpComponent),
+        MockComponent(MepInfographicComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -362,7 +371,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade }
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: StylesFacade, useFactory: () => stylesFacade },
       ]
     }).compileComponents();
 
@@ -1053,7 +1063,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should open the popup and set the list of drawings for drawing compare after fetching drawings with annotations', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
         drawingsFacade.allDrawings$ = <any>of([
-          { id: 'a1', isDigitalDrawing: true }, 
+          { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
         ]);
@@ -1085,7 +1095,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should NOT open the popup nor set the list of drawings for drawing compare if fetching drawings with annotations fails', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         drawingsFacade.allDrawings$ = <any>of([
-          { id: 'a1', isDigitalDrawing: true }, 
+          { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
         ]);
@@ -3291,7 +3301,7 @@ describe('DrawingsCanvasBaseComponent', () => {
               showUnlinked: othersChecked,
               showLinked: othersChecked
             };
-            spyOnProperty(component, 'hasVisibleAnnotations','get').and.returnValue(hasVisibleAnnotations); 
+            spyOnProperty(component, 'hasVisibleAnnotations','get').and.returnValue(hasVisibleAnnotations);
 
             const result = component.checkFiltersInUse();
 
@@ -3411,7 +3421,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
           { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
           { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
-          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },          
+          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
           { id: '5', annotations: [{ hidden: false }] },
           { id: '6', annotations: [{ hidden: true }] },
           { id: '7', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: true }] },
@@ -4065,7 +4075,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isSplitToastShown = true;
 
       component.onSplitModeCancelled();
-      
+
       expect(component.isSplitToastShown).toBe(false);
       expect(canvasManager.cancelSplit).toHaveBeenCalled();
     });
@@ -4138,6 +4148,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
       
       const toggleQuantityPopupSpy = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
+
       component.quantityEventData = fakeEvent.data;
       component.annotationGroups = [];
       component.onQuantitySubmitted(6);
@@ -4640,6 +4651,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.isLinkTakeoffToastShown).toBeFalsy();
       expect(component.linkTakeoffToastContent).toEqual(undefined);
+    });
+  });
+
+  describe('create style modal', () => {
+    it('should hide the modal on onCreateStyleCanceled', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'toggleCreateStyleDialog');
+      fixture.detectChanges();
+      component.onCreateStyleCanceled();
+      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
     });
   });
 });

@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
-import { FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { FilterItem } from '@hcworkspace/teklamep/shared/content-service';
 import { OpenMode, Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { RoundShape, ductCategories, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
 
