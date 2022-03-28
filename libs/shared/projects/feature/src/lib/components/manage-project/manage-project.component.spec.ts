@@ -137,15 +137,32 @@ describe('ManageProjectComponent', () => {
       expect(setEditValuesSpy).toHaveBeenCalled();
     });
 
-    it('should set the selected project users', () => {
+    it('should set the selected project users but not update the form is it is a new project', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectUsers$ = of([{ company: { id: 'test' } }]);
 
       const fixture = TestBed.createComponent(ManageProjectComponent);
       const component = fixture.componentInstance;
+      component.isNewProject = true;
+      const setEditValuesSpy = spyOn(component, 'setEditValues');
       fixture.detectChanges();
 
       expect(component.selectedProjectUsers).toEqual([{ company: { id: 'test' } }]);
+      expect(setEditValuesSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set the selected project users and update the form if it is not a new project', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectUsers$ = of([{ company: { id: 'test' } }]);
+
+      const fixture = TestBed.createComponent(ManageProjectComponent);
+      const component = fixture.componentInstance;
+      component.isNewProject = false;
+      const setEditValuesSpy = spyOn(component, 'setEditValues');
+      fixture.detectChanges();
+
+      expect(component.selectedProjectUsers).toEqual([{ company: { id: 'test' } }]);
+      expect(setEditValuesSpy).toHaveBeenCalled();
     });
 
     it('should set the selected project users to an empty array when users are undefined in state', () => {

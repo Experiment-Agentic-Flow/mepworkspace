@@ -171,7 +171,6 @@
     "teklamep-shared-button": "libs/teklamep/shared/button",
     "teklamep-shared-buttons": "libs/teklamep/shared/buttons",
     "teklamep-shared-content-service": "libs/teklamep/shared/content-service",
-    "teklamep-shared-data-access-msds": "libs/teklamep/shared/data-access-msds",
     "teklamep-shared-devextreme-imports": "libs/teklamep/shared/devextreme-imports",
     "teklamep-shared-entity-details": "libs/teklamep/shared/entity-details",
     "teklamep-shared-entity-list": "libs/teklamep/shared/entity-list",

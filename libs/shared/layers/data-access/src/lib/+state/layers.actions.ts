@@ -87,6 +87,18 @@ export const editLayerNodeFailure = createAction(
     '[Layers] Edit Layer Node Failure',
     props<{ error: any }>());
 
+export const setLayerStyle = createAction(
+    '[Layers] Set Layer Style',
+    props<{ layerName: string, layerId: string, styleId: string }>());
+
+export const setLayerStyleSuccess = createAction(
+    '[Layers] Set Layer Style Success',
+    props<{ layerId: string, styleId: string }>());
+
+export const setLayerStyleFailure = createAction(
+    '[Layers] Set Layer Style Failure',
+    props<{ error: any }>());    
+
 export const toggleCreateLayerDialog = createAction(
     '[Layers] Toggle Create Layer Dialog',
     props<{ state: boolean }>());

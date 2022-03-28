@@ -41,7 +41,12 @@
       "requiredQuantity": "Quantité requise",
       "orderedQuantity": "Quantité commandée",
       "outstandingQuantity": "Quantité en souffrance",
-      "Order#": "N° de bon de commande"
+      "Order#": "N° de bon de commande",
+      "pricing": {
+        "getPrice": "Obtenir des prix",
+        "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
+        "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification"
+      }
     }
   },
   "projects": "Projets",

@@ -15,6 +15,7 @@ import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
+import { combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -75,7 +76,15 @@ export class NotificationsHandler {
       }
       case NOTIFICATION_COMMANDS.setJobActive: {
         const { id } = message.actionParams;
-        this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
+        combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
+          .pipe(take(1))
+          .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
+            const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
+            if (!alreadySetJob) {
+              this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
+            }
+          });
+
         break;
       }
       case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
@@ -217,6 +226,8 @@ export class NotificationsHandler {
         if (style) {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
+        } else {
+          this.stylesFacade.toggleCreateStyleForLayerDialog(true, layer.id, layer.nodeName);
         }
       });
   }
