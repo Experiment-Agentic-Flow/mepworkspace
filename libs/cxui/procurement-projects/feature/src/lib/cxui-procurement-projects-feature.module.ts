@@ -11,11 +11,10 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-import { BomGridComponent, BomGridComponent } from './components/bom-grid/bom-grid.component';
+import { BomGridComponent } from './components/bom-grid/bom-grid.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
 import {
-  ManageProcurementProjectComponent,
   ManageProcurementProjectComponent,
 } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
@@ -23,7 +22,7 @@ import {
   ProjectDistributorsGridComponent,
 } from './components/project-distributors-grid/project-distributors-grid.component';
 import { BomListComponent } from './containers/projects/bom-list/bom-list.component';
-import { BomComponent, BomComponent } from './containers/projects/bom/bom.component';
+import { BomComponent } from './containers/projects/bom/bom.component';
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
