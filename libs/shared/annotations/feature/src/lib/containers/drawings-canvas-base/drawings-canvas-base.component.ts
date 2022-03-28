@@ -364,6 +364,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
 
+        this.continueMultiPageRun(drawing);
       });
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
@@ -648,7 +649,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.continueMultiPageRun(selectedDrawing);
   };
 
-  private continueMultiPageRun(selectedDrawing: any){
+  private continueMultiPageRun(selectedDrawing: Drawing){
     if (this.isMultiPageRunInprogress && selectedDrawing?.id !== this.currentMultiPageRunInfo?.revisionId && !!selectedDrawing.scale) {
       const connectedLineTool = this.toolsProvider.connectedLine;
       connectedLineTool.tool['continuedRun'] = true;
