@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy } f
 import { takeWhile, map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { watch } from 'rxjs-watcher';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { combineLatest, Observable } from 'rxjs';

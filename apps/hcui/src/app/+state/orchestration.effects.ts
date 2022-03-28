@@ -16,7 +16,7 @@ import {
   take,
   skipUntil,
 } from 'rxjs/operators';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';

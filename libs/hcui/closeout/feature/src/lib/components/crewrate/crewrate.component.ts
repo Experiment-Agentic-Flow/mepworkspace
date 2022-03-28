@@ -3,7 +3,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';

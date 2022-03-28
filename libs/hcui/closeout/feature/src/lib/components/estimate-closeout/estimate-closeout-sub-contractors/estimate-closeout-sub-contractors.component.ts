@@ -4,7 +4,7 @@ import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/d
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-estimate-closeout-sub-contractors',

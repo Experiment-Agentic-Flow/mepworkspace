@@ -1,7 +1,7 @@
 import { DxDataGridComponent } from 'devextreme-angular';
 import { timer, of, ReplaySubject } from 'rxjs';
-import cloneDeep from 'lodash-es/cloneDeep';
-import omit from 'lodash-es/omit';
+import cloneDeep from 'lodash/cloneDeep';
+import omit from 'lodash/omit';
 import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debounceTime } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { NewRowModel } from './new-row.model';

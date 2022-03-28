@@ -13,7 +13,7 @@ import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import SelectBox, { Properties } from 'devextreme/ui/select_box';
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { TranslocoService } from '@ngneat/transloco';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';

@@ -1,3 +1,6 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 declare global {
   interface Set<T> {
     addUnique<T>(value: T, comparer?: (item1: T, item2: T) => boolean): this;

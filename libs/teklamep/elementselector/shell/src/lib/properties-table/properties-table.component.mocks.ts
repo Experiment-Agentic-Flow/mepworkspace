@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { MeasureUnit } from '@hcworkspace/teklamep/elementselector/util';
 
 export class PropertiesTableComponentMocks {

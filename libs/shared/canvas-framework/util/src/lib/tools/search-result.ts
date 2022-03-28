@@ -1,5 +1,6 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import _ from 'lodash-es';
+import sortBy from 'lodash/sortBy';
+import last from 'lodash/last';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -65,9 +66,9 @@ export default class SearchResultsTool {
 
         if (options.groupId !== '' && ActiveTool.tool.isAddition && !additionStarted) {
           var group = Selector.getObjectGroup(options.groupId);
-          group = _.sortBy(group, 'ordinal');
+          group = sortBy(group, 'ordinal');
           additionStarts = group.length;
-          var lastPoint = _.last(group);
+          var lastPoint = last(group);
           options.ordinal = lastPoint.ordinal;
           options.fill = lastPoint.fill;
           options.stroke = lastPoint.stroke;

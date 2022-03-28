@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import _ from 'lodash-es';
+import groupBy from 'lodash';
+import pull from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CallbackHandler from './callback-handler';
@@ -8,6 +9,7 @@ import Connection, { ObjectConnection, ObjectConnectionIds } from './connection'
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
+
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
@@ -57,7 +59,7 @@ export class AnnotationDeleteProcessor {
     const objectsToDelete = new Set();
     const objectsToSave = new Set();
 
-    const objectsByGroupId = _.groupBy(objects, 'groupId') as { [groupId: string]: any[] };
+    const objectsByGroupId = groupBy(objects, 'groupId') as { [groupId: string]: any[] };
     const canDelete = Object.keys(objectsByGroupId).every((groupId) => {
       const group = objectsByGroupId[groupId];
 
@@ -75,7 +77,7 @@ export class AnnotationDeleteProcessor {
         }
 
         deleteResult.objectsToDelete.forEach((objToDelete) => {
-          _.pull(connectedObjects, objToDelete);
+          pull(connectedObjects, objToDelete);
           objectsToDelete.add(objToDelete);
         });
         deleteResult.objectsToSave.forEach((objToSave) => {

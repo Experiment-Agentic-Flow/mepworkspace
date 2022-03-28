@@ -1,6 +1,6 @@
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import * as $ from 'jquery';
-import _ from 'lodash-es';
+import sortBy from 'lodash/sortBy';
+import last from 'lodash/last';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -547,8 +547,8 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.runStarted = true;
         this.options.groupId = ActiveTool.tool.groupId;
         let group = Selector.getObjectGroup(this.options.groupId);
-        group = _.sortBy(group, 'ordinal');
-        const lastCircle = _.last(group);
+        group = sortBy(group, 'ordinal');
+        const lastCircle = last(group);
         const lastLine = group[group.length - 2];
         const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
         this.options.ordinal = lastCircle.ordinal + 1;

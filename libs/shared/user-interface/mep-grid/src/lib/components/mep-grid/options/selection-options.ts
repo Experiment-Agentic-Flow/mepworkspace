@@ -1,5 +1,5 @@
 import { dxDataGridSelection } from 'devextreme/ui/data_grid';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface MEPSelectionOptions extends dxDataGridSelection {
   contextMenuItems?: any [];
