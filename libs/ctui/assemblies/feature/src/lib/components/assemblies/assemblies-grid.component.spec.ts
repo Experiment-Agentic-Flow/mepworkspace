@@ -2,16 +2,16 @@ import { MockService, MockComponent } from 'ng-mocks';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssembliesComponent } from './assemblies.component';
+import { AssembliesGridComponent } from './assemblies-grid.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
 import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { of } from 'rxjs';
 
-describe('AssembliesComponent', () => {
-  let component: AssembliesComponent;
-  let fixture: ComponentFixture<AssembliesComponent>;
+describe('AssembliesGridComponent', () => {
+  let component: AssembliesGridComponent;
+  let fixture: ComponentFixture<AssembliesGridComponent>;
 
   beforeEach(async () => {
     const mockGridOptions = <MEPGridOptions>{
@@ -32,7 +32,7 @@ describe('AssembliesComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AssembliesComponent, MockComponent(MEPGridComponent)],
+      declarations: [AssembliesGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
@@ -42,7 +42,7 @@ describe('AssembliesComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AssembliesComponent);
+    fixture = TestBed.createComponent(AssembliesGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
