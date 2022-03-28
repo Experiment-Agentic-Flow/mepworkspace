@@ -1,6 +1,6 @@
 import { MockService, MockComponent } from 'ng-mocks';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-/* tslint:disable:no-unused-variable */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesComponent } from './assemblies.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

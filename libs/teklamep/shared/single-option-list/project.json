@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/teklamep/shared/single-option-list/tsconfig.lib.json",
-          "libs/teklamep/shared/single-option-list/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/single-option-list/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/shared/single-option-list/**/*.ts",
+          "libs/teklamep/shared/single-option-list/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/teklamep/shared/single-option-list/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/single-option-list/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-shared-single-option-list"]
+      "outputs": [
+        "testreports/teklamep-shared-single-option-list"
+      ]
     }
   },
   "generators": {

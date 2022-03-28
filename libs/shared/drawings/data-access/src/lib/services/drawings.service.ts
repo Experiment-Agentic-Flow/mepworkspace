@@ -40,9 +40,9 @@ export class DrawingsService {
 
     fileName = fileName.replace(/\.pdf$/i, '');
 
-    // tslint:disable-next-line:interface-over-type-literal
+    // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
     type beginConversion = { convertId: string, fileName: string, userId: string };
-    // tslint:disable-next-line:interface-over-type-literal
+    // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
     type queryConversion = { completed: boolean, failed: boolean };
 
     const createDocument$ = this.saveDocumentToConvert(convertId, estimateId);

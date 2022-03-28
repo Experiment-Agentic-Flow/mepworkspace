@@ -129,13 +129,13 @@ describe('ProjectDistributorsGridComponent', () => {
           relationshipId: 'testId',
         },
       ] as MyDistributor[];
-      component.mepGrid = <any>{
+
+      fixture.detectChanges();
+      fixture.componentInstance.mepGrid =  <any>{
         dxGrid: {
           instance: { deselectAll() {} },
         },
       };
-
-      fixture.detectChanges();
 
       component.selectedDistributor = testDistributor[0];
       const confirmSpy = (component.dialogType.custom = jasmine.createSpy('custom').and.callFake(() => {
