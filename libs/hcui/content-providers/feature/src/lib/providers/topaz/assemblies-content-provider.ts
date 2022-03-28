@@ -50,11 +50,10 @@ export class AssembliesContentProvider implements ContentProvider {
           },
         };
       });
-    this.stateService.isLengthCountAssembliesEnabled$
-      .pipe(take(1))
-      .subscribe(
-        (isLengthCountAssembliesEnabled) => (this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled)
-      );
+
+    this.stateService.isLengthCountAssembliesEnabled$.pipe(take(1)).subscribe((isLengthCountAssembliesEnabled) => {
+      this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
+    });
   }
 
   getContentDetails(assemblyId: string) {
