@@ -23,7 +23,7 @@ export class AssembliesComponent implements OnInit, OnDestroy {
 
     if(value){
       this.selectedFolderValue = value;
-      this.setupDataSource(this.selectedFolderValue.Id);
+      this.setupDataSource(this.selectedFolderValue.id);
     }
   }
 

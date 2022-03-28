@@ -30,11 +30,11 @@ describe('AssembliesContainerComponent', () => {
 
   it('should set selectedFolderItem when call selectedFolder method', () => {
      const item ={
-      Id: '2',
-      ParentId: '1',
-      FolderName: 'Emergency Folder 2',
-      Path :'path',
-      HasItems: false
+      id: '2',
+      parentId: '1',
+      folderName: 'Emergency Folder 2',
+      path :'path',
+      hasItems: false
     };
 
     component.selectedFolder(item as AssemblyFolder);

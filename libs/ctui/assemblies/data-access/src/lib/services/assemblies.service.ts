@@ -32,11 +32,11 @@ export class AssembliesService {
 
   mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder: AssemblyFolderResponse, parentId?: string): AssemblyFolder {
     return {
-      Id: assemblyFolder.id,
-      ParentId: parentId ? parentId : null,
-      Path: assemblyFolder.path,
-      FolderName: assemblyFolder.path.split('/').pop(),
-      HasItems: true
+      id: assemblyFolder.id,
+      parentId: parentId ? parentId : null,
+      path: assemblyFolder.path,
+      folderName: assemblyFolder.path.split('/').pop(),
+      hasItems: true
     } as AssemblyFolder;
   }
 

@@ -31,11 +31,11 @@ describe('AssembliesService', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
       let result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR);
 
-      expect(result.Id).toEqual(assemblyFolderR.id);
-      expect(result.Path).toEqual(assemblyFolderR.path);
-      expect(result.FolderName).toEqual('123W');
-      expect(result.ParentId).toBeNull();
-      expect(result.HasItems).toBeTruthy();
+      expect(result.id).toEqual(assemblyFolderR.id);
+      expect(result.path).toEqual(assemblyFolderR.path);
+      expect(result.folderName).toEqual('123W');
+      expect(result.parentId).toBeNull();
+      expect(result.hasItems).toBeTruthy();
     });
 
     it('should map object and set ParentId to received parameter ', () => {
@@ -46,11 +46,11 @@ describe('AssembliesService', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
       let result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR, '123-tt894-sjjf-3756');
 
-      expect(result.Id).toEqual(assemblyFolderR.id);
-      expect(result.Path).toEqual(assemblyFolderR.path);
-      expect(result.FolderName).toEqual('123W');
-      expect(result.ParentId).toEqual('123-tt894-sjjf-3756');
-      expect(result.HasItems).toBeTruthy();
+      expect(result.id).toEqual(assemblyFolderR.id);
+      expect(result.path).toEqual(assemblyFolderR.path);
+      expect(result.folderName).toEqual('123W');
+      expect(result.parentId).toEqual('123-tt894-sjjf-3756');
+      expect(result.hasItems).toBeTruthy();
     });
   });
 

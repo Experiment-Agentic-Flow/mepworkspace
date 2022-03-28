@@ -15,7 +15,7 @@ export class FolderTreeComponent implements OnInit {
 
   constructor(private service: AssembliesService) {
     this.assembliesFoldersDataSource = {
-      key: "Id",
+      key: "id",
       load(loadOptions) {
         if (loadOptions?.parentIds) {
           let parentKey = loadOptions.parentIds[loadOptions.parentIds.length - 1];

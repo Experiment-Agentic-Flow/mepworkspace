@@ -50,7 +50,7 @@ describe('FolderTreeComponent', () => {
     const dxTreeElement = fixture.debugElement.query(By.css('#assembliesTreeList'));
     const columns = dxTreeElement.nativeElement.querySelectorAll('dxi-column');
 
-    const expectedColumnFields = { Id: false, ParentId: false, FolderName: true };
+    const expectedColumnFields = { id: false, parentId: false, folderName: true };
 
     expect(columns.length).toEqual(3);
     columns.forEach(col => {
@@ -63,8 +63,8 @@ describe('FolderTreeComponent', () => {
   describe('assembliesFoldersDataSource.load', () => {
     it('should not call any service method when loadOptions.parentIds is empty', () => {
       const assembliesFolders: AssemblyFolder[] = <any>[
-        { Id: "123", FolderName: 'Folder 1' },
-        { Id: "wdq311", FolderName: 'Folder 2' },
+        { id: "123", folderName: 'Folder 1' },
+        { id: "wdq311", folderName: 'Folder 2' },
       ];
       const service = TestBed.inject(AssembliesService);
       const spyByPath = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
@@ -83,8 +83,8 @@ describe('FolderTreeComponent', () => {
 
     it('should not call any service method when loadOptions is null', () => {
       const assembliesFolders: AssemblyFolder[] = <any>[
-        { Id: "123", FolderName: 'Folder 1' },
-        { Id: "wdq311", FolderName: 'Folder 2' },
+        { id: "123", folderName: 'Folder 1' },
+        { id: "wdq311", folderName: 'Folder 2' },
       ];
       const service = TestBed.inject(AssembliesService);
       const spyByPath = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
@@ -103,8 +103,8 @@ describe('FolderTreeComponent', () => {
 
     it('should call get folders by path when key is <c>ROOT_FOLDER</c>', () => {
       const assembliesFolders: AssemblyFolder[] = <any>[
-        { Id: "123", FolderName: 'Folder 1' },
-        { Id: "wdq311", FolderName: 'Folder 2' },
+        { id: "123", folderName: 'Folder 1' },
+        { id: "wdq311", folderName: 'Folder 2' },
       ];
       const service = TestBed.inject(AssembliesService);
       const spy = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
@@ -121,8 +121,8 @@ describe('FolderTreeComponent', () => {
 
     it('should call get folders by id when last key is NOT <c>ROOT_FOLDER</c>', () => {
       const assembliesFolders: AssemblyFolder[] = <any>[
-        { Id: "123", FolderName: 'Folder 1' },
-        { Id: "wdq311", FolderName: 'Folder 2' },
+        { id: "123", folderName: 'Folder 1' },
+        { id: "wdq311", folderName: 'Folder 2' },
       ];
       const service = TestBed.inject(AssembliesService);
       const spy = spyOn(service, 'getAssembliesForFolderByParentId').and.returnValue(of(assembliesFolders));
@@ -143,7 +143,7 @@ describe('FolderTreeComponent', () => {
     component = fixture.componentInstance;
     const spyOnSelectedFolderChanged = spyOn(component.selectedFolder, 'emit');
 
-    const assembliesFolders: AssemblyFolder = <any>{ AssemblyFolderName: 'Folder 1' };
+    const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
     component.onSelectionChanged(<any>{ selectedRowKeys: [assembliesFolders] });
     fixture.detectChanges();
