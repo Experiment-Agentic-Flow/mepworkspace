@@ -41,20 +41,20 @@ describe('SharedConfirmationDialog', () => {
   describe('deleteConfirmation', () => {
     using.cases(['de'], ['en-gb'],['en-us']).it(
       'should call open on the dialog service with specific default if active language is not french', fakeAsync((activeLanguage) => {
-      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();  
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
-      
-      confirmationDialog.deleteConfirmation();
+
+      confirmationDialog.deleteConfirmation('message');
       flush();
-  
+
       expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
         width:"307px",
-        height: "120px",
+        height: "auto",
         minHeight: "120px",
         data: {
           title: 'permanentlyDeleteItem',
-          message: null,
+          message: 'message',
           primaryButtonText:"yesDelete",
           secondaryButtonText:"cancelButton"
         }
@@ -63,22 +63,22 @@ describe('SharedConfirmationDialog', () => {
 
     it('should change the dialog height if active language is french', fakeAsync(() => {
       const transloco = TestBed.inject(TranslocoService);
-      
+
       const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
-      
+
       confirmationDialog.deleteConfirmation();
       flush();
-  
+
       expect(languageSpy).toHaveBeenCalled();
       expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, jasmine.objectContaining({
         enableClose: false,
-        width:"307px",
-        height: "145px",
-        minHeight: "145px",
+        width:"355px",
+        height: "auto",
+        minHeight: "120px",
         data: {
           title: 'permanentlyDeleteItem',
-          message: null,
+          message: undefined,
           primaryButtonText:"yesDelete",
           secondaryButtonText:"cancelButton"
         }
@@ -90,12 +90,12 @@ describe('SharedConfirmationDialog', () => {
   describe('quitEditConfirmation', () => {
     using.cases(['en-gb'],['en-us']).it(
       'should call open on the dialog service with default parameters if active language is en', fakeAsync((activeLanguage) => {
-      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();  
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
-      
+
       confirmationDialog.quitEditConfirmation();
       flush();
-  
+
       expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
         width:"307px",
@@ -112,13 +112,13 @@ describe('SharedConfirmationDialog', () => {
 
     it('should change the dialog height and width if active language is french', fakeAsync(() => {
       const transloco = TestBed.inject(TranslocoService);
-      
+
       const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
-      
+
       confirmationDialog.quitEditConfirmation();
       flush();
-  
+
       expect(languageSpy).toHaveBeenCalled();
       expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
@@ -136,13 +136,13 @@ describe('SharedConfirmationDialog', () => {
 
     it('should change the dialog height and width if active language is German', fakeAsync(() => {
       const transloco = TestBed.inject(TranslocoService);
-      
+
       const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('de-test');
-      
+
       confirmationDialog.quitEditConfirmation();
       flush();
-  
+
       expect(languageSpy).toHaveBeenCalled();
       expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent,{
         enableClose: false,
@@ -163,12 +163,12 @@ describe('SharedConfirmationDialog', () => {
   describe('quitCreateConfirmation', () => {
     using.cases(['en-gb'],['en-us']).it(
       'should call open on the dialog service with default parameters if active language is en', fakeAsync((activeLanguage) => {
-      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();  
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
-      
+
       confirmationDialog.quitCreateConfirmation();
       flush();
-  
+
       expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
         width:"307px",
@@ -185,13 +185,13 @@ describe('SharedConfirmationDialog', () => {
 
     it('should change the dialog width if active language is french', fakeAsync(() => {
       const transloco = TestBed.inject(TranslocoService);
-      
+
       const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
-      
+
       confirmationDialog.quitCreateConfirmation();
       flush();
-  
+
       expect(languageSpy).toHaveBeenCalled();
       expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
@@ -209,13 +209,13 @@ describe('SharedConfirmationDialog', () => {
 
     it('should change the dialog height and width if active language is German', fakeAsync(() => {
       const transloco = TestBed.inject(TranslocoService);
-      
+
       const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('de-test');
-      
+
       confirmationDialog.quitCreateConfirmation();
       flush();
-  
+
       expect(languageSpy).toHaveBeenCalled();
       expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent,{
         enableClose: false,
@@ -232,7 +232,7 @@ describe('SharedConfirmationDialog', () => {
     }));
 
   });
-  
-  
+
+
 
 });

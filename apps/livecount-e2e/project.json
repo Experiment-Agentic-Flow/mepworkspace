@@ -14,10 +14,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/livecount-e2e/tsconfig.e2e.json"],
-        "exclude": ["**/node_modules/**", "!apps/livecount-e2e/**/*"]
+        "lintFilePatterns": [
+          "apps/livecount-e2e/**/*.ts",
+          "apps/livecount-e2e/**/*.html"
+        ]
       }
     }
   },

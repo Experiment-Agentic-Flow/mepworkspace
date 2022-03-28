@@ -133,7 +133,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       component: CountLengthCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
       createCustomRule({
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
@@ -149,6 +149,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     ],
     allowSorting: false,
     allowFiltering: true,
+    calculateFilterExpression: this.lengthFilterExpression,
   });
 
   count = createColumnOptions({
@@ -161,7 +162,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       component: CountLengthCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
       createCustomRule({
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
@@ -177,6 +178,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     ],
     allowSorting: false,
     allowFiltering: true,
+    calculateFilterExpression: this.countFilterExpression,
   });
 
   quantityCountLength = createColumnOptions({
@@ -396,5 +398,21 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     }
     query.push(['drawingId', '=', matchingDrawingIds[matchingDrawingIds.length - 1]]);
     return query;
+  }
+
+  countFilterExpression() {
+    // 'this' keyword refers to the field's configuration
+    const field = this as any;
+
+    // Append the the measureType=count condition to the default filter
+    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']];
+  }
+
+  lengthFilterExpression() {
+    // 'this' keyword refers to the field's configuration
+    const field = this as any;
+
+    // Append the the measureType=length condition to the default filter
+    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']];
   }
 }

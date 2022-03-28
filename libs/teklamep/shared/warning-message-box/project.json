@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/teklamep/shared/warning-message-box/tsconfig.lib.json",
-          "libs/teklamep/shared/warning-message-box/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/warning-message-box/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/shared/warning-message-box/**/*.ts",
+          "libs/teklamep/shared/warning-message-box/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/teklamep/shared/warning-message-box/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/warning-message-box/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-shared-warning-message-box"]
+      "outputs": [
+        "testreports/teklamep-shared-warning-message-box"
+      ]
     }
   },
   "generators": {

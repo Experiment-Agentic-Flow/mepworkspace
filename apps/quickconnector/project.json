@@ -23,9 +23,17 @@
           "apps/quickconnector/src/assets",
           "apps/quickconnector/src/index"
         ],
-        "styles": ["node_modules/@fortawesome/fontawesome-free/css/all.min.css", "apps/quickconnector/src/styles.scss"],
+        "styles": [
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "apps/quickconnector/src/styles.scss"
+        ],
         "scripts": [],
-        "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"],
+        "allowedCommonJsDependencies": [
+          "devextreme",
+          "devextreme-angular",
+          "jquery",
+          "flat"
+        ],
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,
@@ -120,7 +128,9 @@
           ]
         }
       },
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -147,10 +157,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/quickconnector/tsconfig.app.json", "apps/quickconnector/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!apps/quickconnector/**/*"]
+        "lintFilePatterns": [
+          "apps/quickconnector/**/*.ts",
+          "apps/quickconnector/**/*.html"
+        ]
       }
     },
     "test": {
@@ -163,9 +175,14 @@
         "styles": [],
         "scripts": [],
         "assets": [],
-        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
       },
-      "outputs": ["testreports/quickconnector"]
+      "outputs": [
+        "testreports/quickconnector"
+      ]
     }
   },
   "tags": []

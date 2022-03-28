@@ -10,11 +10,11 @@ import { Key } from 'ts-key-enum';
 import { PricedItem, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 
 @Directive({
-  // tslint:disable-next-line: directive-selector
+  // eslint-disable-next-line @angular-eslint/directive-selector
   selector: '[routerLink]'
 })
 class RouterLinkTestDoubleDirective {
-  // tslint:disable-next-line: no-input-rename
+  // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('routerLink') linkParams: any;
   navigatedTo: any = null;
 
@@ -102,7 +102,7 @@ describe('ApplyDiscountComponent', () => {
       subject.discountValue = '0.5';
       subject.discountValidator = <any>{
         instance: {
-          // tslint:disable-next-line: no-unused-expression
+          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
           validate: () => ({ isValid: false })
         }
       };
@@ -117,7 +117,7 @@ describe('ApplyDiscountComponent', () => {
       subject.discountValue = '0.5';
       subject.discountValidator = <any>{
         instance: {
-          // tslint:disable-next-line: no-unused-expression
+          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
           validate: () => ({ isValid: false })
         }
       };
@@ -148,7 +148,7 @@ describe('ApplyDiscountComponent', () => {
       subject.discountValue = '0.5';
       subject.discountValidator = <any>{
         instance: {
-          // tslint:disable-next-line: no-unused-expression
+          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
           validate: () => ({ isValid: true })
         }
       };

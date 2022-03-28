@@ -30,6 +30,11 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { CbSliderFilter } from '../models/content-browser-filters';
 import { FloorFCUMapper } from './categories/floorFCU-mapper';
 import { RadiatorMapper } from './categories/radiator-mapper';
+import { ExpansionTankMapper } from './categories/expansion-tank-mapper';
+import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
+import { AccessoriesMapper } from './categories/accessories-mapper';
+import { ManifoldMapper } from './categories/manifold-mapper';
+import { AirCurtainMapper } from './categories/air-curtain-mapper';
 import * as mocks from './test.mocks';
 
 describe('DetailsComponent', () => {
@@ -218,6 +223,34 @@ describe('DetailsComponent', () => {
     {
       productType: 'Radiator',
       class: RadiatorMapper,
+    },
+    {
+      productType: 'Expansion Tank',
+      class: ExpansionTankMapper,
+    },
+    {
+      productType: 'Heat Exchanger',
+      class: HeatExchangerMapper,
+    },
+    {
+      productType: 'Filter - Drier',
+      class: AccessoriesMapper,
+    },
+    {
+      productType: 'Flow Meter',
+      class: AccessoriesMapper,
+    },
+    {
+      productType: 'Meter in Pipe',
+      class: AccessoriesMapper,
+    },
+    {
+      productType: 'Manifold',
+      class: ManifoldMapper,
+    },
+    {
+      productType: 'Air Curtain',
+      class: AirCurtainMapper,
     },
     {
       productType: 'Unknown',

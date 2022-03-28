@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { take } from 'rxjs/operators';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
-// tslint:disable-next-line:component-selector
+// eslint-disable-next-line @angular-eslint/component-selector
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
   @Input() maxFileSize: string;
@@ -16,15 +16,15 @@ class DevExtremeFileUploaderStubComponent {
   @Input() labelText;
   @Input() selectButtonText;
 
-  // tslint:disable-next-line:no-output-on-prefix
+  // eslint-disable-next-line @angular-eslint/no-output-on-prefix
   @Output() onUploadStarted = new EventEmitter<Event>();
-  // tslint:disable-next-line:no-output-on-prefix
+  // eslint-disable-next-line @angular-eslint/no-output-on-prefix
   @Output() onUploaded = new EventEmitter<Event>();
-  // tslint:disable-next-line:no-output-on-prefix
+  // eslint-disable-next-line @angular-eslint/no-output-on-prefix
   @Output() onUploadError = new EventEmitter<Event>();
-  // tslint:disable-next-line: no-output-on-prefix
+  // eslint-disable-next-line @angular-eslint/no-output-on-prefix
   @Output() onUploadAborted = new EventEmitter<Event>();
-  // tslint:disable-next-line: no-output-on-prefix
+  // eslint-disable-next-line @angular-eslint/no-output-on-prefix
   @Output() onUploadInvalidType = new EventEmitter<Event>();
 }
 
