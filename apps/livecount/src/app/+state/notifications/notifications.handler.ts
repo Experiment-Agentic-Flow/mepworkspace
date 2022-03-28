@@ -4,7 +4,7 @@ import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager, ObjectEventsProcessor } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
@@ -29,7 +29,6 @@ export class NotificationsHandler {
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private objectEventsProcessor: ObjectEventsProcessor,
     private router: Router,
     private stylesFacade: StylesFacade,
     private toolsProvider: ToolsProvider
@@ -108,9 +107,6 @@ export class NotificationsHandler {
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
         const takeoffId: string[] = message.actionParams.takeoffId;
-
-        this.objectEventsProcessor.onSelectionCleared();
-        this.canvasManager.clearSelection();
 
         this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
         break;

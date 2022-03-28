@@ -15,4 +15,3 @@ export { ObjectFactory } from './lib/core/object-factory';
 export * from './lib/core/annotation-split.processor';
 export * from './lib/core/annotation-add-point.processor';
 export * from './lib/core/data-serializer';
-export * from './lib/events/object-events.processor';

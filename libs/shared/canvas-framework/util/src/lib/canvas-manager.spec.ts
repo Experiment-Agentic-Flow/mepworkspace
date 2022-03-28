@@ -3049,7 +3049,7 @@ describe('CanvasManager', () => {
   });
 
   describe('selectObjectsByTakeoffId', () => {
-    it('should not invoke CallbackHandler if utilities.selectObjectsByTakeoff return an empty collection', () => {
+    it('should discard canvas ActiveObject if utilities.selectObjectsByTakeoff return an empty collection', () => {
       const takeoffId = 'test-takeoffId';
 
       (utilities.selectObjectsByTakeoff as jasmine.Spy).and.returnValue([]);
@@ -3060,24 +3060,21 @@ describe('CanvasManager', () => {
       expect(utilities.selectObjectsByTakeoff).toHaveBeenCalledWith(takeoffId);
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
     });
 
-    it('should invoke CallbackHandler.notify if utilities.selectObjectsByTakeoff return an annotations collection', () => {
+    it('should select canvas ActiveObject if utilities.selectObjectsByTakeoff return an annotations collection', () => {
       const takeoffId = 'test-takeoffId';
-
-      (utilities.selectObjectsByTakeoff as jasmine.Spy).and.returnValue([{}]);
+      const takeoff = { selectable: true };
+      
+      (utilities.selectObjectsByTakeoff as jasmine.Spy).and.returnValue([takeoff]);
 
       canvasManager.selectObjectsByTakeoffId(takeoffId, true);
 
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      
       expect(utilities.selectObjectsByTakeoff).toHaveBeenCalledWith(takeoffId);
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(takeoff, { isExternal: true });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.objectsSelectedCallBack,
-        type: 'notify',
-        data: { group: [{}], isExternal: true },
-      });
     });
   });
   
