@@ -1,6 +1,5 @@
 <dx-popup
   *transloco="let d; read: 'sharedAnnotations.workspaceProperties'"
-  class="graphical-takeoff-dialog"
   [height]="'auto'"
   [width]="'auto'"
   [showTitle]="true"
@@ -11,6 +10,7 @@
   [showCloseButton]="false"
   [(visible)]="workspace"
   (onHiding)="cancel()"
+  [wrapperAttr]="{ class: 'graphical-takeoff-dialog' }"
 >
   <form id="createWorkspaceForm" [formGroup]="form">
     <div class="form-group">
