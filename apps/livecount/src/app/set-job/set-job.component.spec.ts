@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, ParamMap } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -7,18 +7,20 @@ import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/mod
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject } from 'rxjs';
+import { ROUTE_PATHS } from '../app.constants';
 import { SetJobComponent } from './set-job.component';
 
 describe('SetJobComponent', () => {
   let component: SetJobComponent;
   let fixture: ComponentFixture<SetJobComponent>;
 
-  let activatedRoute: ActivatedRoute;
   let activatedRoute_paramMap: ReplaySubject<ParamMap>;
+  let activatedRoute: ActivatedRoute;
   let customerFacade: CustomerFacade;
   let estimateDataService: EstimateDataService;
-  let licenseFacade: LicenseFacade;
   let estimatesFacade: EstimatesFacade;
+  let licenseFacade: LicenseFacade;
+  let router: Router;
 
   beforeEach(async () => {
     activatedRoute = MockService(ActivatedRoute);
@@ -40,6 +42,9 @@ describe('SetJobComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
+
+    router = MockService(Router);
+    spyOnAllFunctions(router);
 
     await TestBed.configureTestingModule({
       imports: [],
@@ -64,6 +69,10 @@ describe('SetJobComponent', () => {
         {
           provide: EstimatesFacade,
           useValue: estimatesFacade,
+        },
+        {
+          provide: Router,
+          useValue: router,
         },
       ],
     }).compileComponents();
@@ -94,11 +103,25 @@ describe('SetJobComponent', () => {
       } as Partial<ParamMap> as ParamMap);
     });
 
+    it('should not select next estimate if job was not found', () => {
+      (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(of(null));
+      initComponent();
+      expect(estimatesFacade.setNextEstimate).not.toHaveBeenCalled();
+    });
+
     describe('if the job with that id has a customer assigned', () => {
       beforeEach(() => {
         (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(
           of({ id: 'test-job-id', customerId: 'test-customer-id' } as EstimateWithCustomerId)
         );
+      });
+
+      it('should set next estimate', () => {
+        initComponent();
+        expect(estimatesFacade.setNextEstimate).toHaveBeenCalledWith({
+          id: 'test-job-id',
+          customerId: 'test-customer-id',
+        });
       });
 
       describe('if it is the same customer that is already selected', () => {
@@ -159,20 +182,23 @@ describe('SetJobComponent', () => {
       });
     });
 
-    describe('set actve job', () => {
-      it('should select next estimate if job was found', () => {
-        const estimate = { id: 'test-job-id', customerId: 'test-customer-id' } as EstimateWithCustomerId;
-        (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(of(estimate));
-
-        initComponent();
-        expect(estimatesFacade.selectNextEstimate).toHaveBeenCalledWith(estimate);
+    describe('if the job with that id does not have a customer assigned', () => {
+      beforeEach(() => {
+        (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(
+          of({ id: 'test-job-id' } as EstimateWithCustomerId)
+        );
       });
 
-      it('should not select next estimate if job was not found', () => {
-        (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(of(null));
-
+      it('should set next estimate', () => {
         initComponent();
-        expect(estimatesFacade.selectNextEstimate).not.toHaveBeenCalled();
+        expect(estimatesFacade.setNextEstimate).toHaveBeenCalledWith({
+          id: 'test-job-id',
+        });
+      });
+
+      it('should navigate to customer selection', () => {
+        initComponent();
+        expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.CUSTOMERS}`], { replaceUrl: true });
       });
     });
   });
