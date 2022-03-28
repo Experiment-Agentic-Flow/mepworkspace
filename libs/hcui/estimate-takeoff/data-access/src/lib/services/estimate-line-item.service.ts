@@ -6,6 +6,7 @@ import {
   EstimateLineItemCreationConfig,
   Catalog,
   Origin,
+  ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -80,7 +81,6 @@ export class EstimateLineItemService {
 
   calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
     const request: CalculateAssemblyPriceLaborRequest = {
-      assemblyQuantity: 1,
       assemblyContents: <any>estimateLineItem.children.map(
         (child) =>
           <any>{
@@ -93,11 +93,13 @@ export class EstimateLineItemService {
             unitPrice: child.unitPrice,
             priceLaborUnit: child.priceLaborUnit,
             labor: child.labor,
+            assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length ? (estimateLineItem.assemblyLength) : null,
+            assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count ? (estimateLineItem.assemblyCount) : null
           }
       ),
     };
 
-    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
+    const url = `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
