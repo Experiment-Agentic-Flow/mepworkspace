@@ -6,7 +6,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';

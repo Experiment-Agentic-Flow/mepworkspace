@@ -10,7 +10,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep } from 'lodash';
 import { StateService } from '../../application-services/state.service';
 import { Guid } from 'guid-typescript';
 import {

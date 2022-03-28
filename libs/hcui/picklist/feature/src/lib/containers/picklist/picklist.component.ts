@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { Observable, merge } from 'rxjs';
 import { Router } from '@angular/router';
 import { EstimateViewModel } from '@hcworkspace/shared/estimates/model';

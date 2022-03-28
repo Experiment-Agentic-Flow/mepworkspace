@@ -10,7 +10,7 @@ import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-m
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { AbstractControl, FormGroup, FormControl } from '@angular/forms';
 import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-wbs-extended-selection',

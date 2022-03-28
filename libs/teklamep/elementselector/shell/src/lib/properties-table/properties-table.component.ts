@@ -1,9 +1,13 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { DxListComponent } from 'devextreme-angular/ui/list';
 import { TranslocoService } from '@ngneat/transloco';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromESActions from '../+state/elementselector-shell.actions';

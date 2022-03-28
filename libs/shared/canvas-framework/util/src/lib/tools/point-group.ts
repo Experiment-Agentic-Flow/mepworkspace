@@ -1,6 +1,6 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import _ from 'lodash-es';
-import ActiveCanvas from '../+state/active-canvas';
+import sortBy from 'lodash/sortBy';
+import last from 'lodash/last';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -55,9 +55,9 @@ export default class PointGroupTool extends AnnotationTool {
 
       if (ActiveTool.tool.isAddition && !this.additionStarted) {
         let group = Selector.getObjectGroup(this.options.groupId);
-        group = _.sortBy(group, 'ordinal');
+        group = sortBy(group, 'ordinal');
         this.additionStarts = group.length;
-        const lastPoint = _.last(group);
+        const lastPoint = last(group);
         this.options.ordinal = lastPoint.ordinal;
         this.options.fill = lastPoint.fill;
         this.options.stroke = lastPoint.stroke;

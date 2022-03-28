@@ -17,7 +17,7 @@ import {
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import cloneDeep from 'lodash-es/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { MockService } from 'ng-mocks';
 import { AnnotationClipboard } from './annotation.clipboard';
 import FabricCanvasMock from '../../../../util/test/mocks/fabric-canvas-mock.spec';

@@ -1,27 +1,24 @@
-import ActiveCanvas from '../+state/active-canvas';
-import _ from 'lodash-es';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export default class PendingSelectionManager {
-
   private initialSelection;
 
-  annotationsSelected$: Subject<{firstItemSelected: any, secondItemSelected: any}>;
+  annotationsSelected$: Subject<{ firstItemSelected: any; secondItemSelected: any }>;
 
-  constructor(){
+  constructor() {
     this.annotationsSelected$ = new Subject();
   }
 
-  startSelection(initialItem){
+  startSelection(initialItem) {
     this.initialSelection = initialItem;
   }
 
-  completeSelection(nextItem){
-    this.annotationsSelected$.next({firstItemSelected: this.initialSelection,secondItemSelected: nextItem});
+  completeSelection(nextItem) {
+    this.annotationsSelected$.next({ firstItemSelected: this.initialSelection, secondItemSelected: nextItem });
   }
 
   anyPendingSelection() {
@@ -29,14 +26,13 @@ export default class PendingSelectionManager {
   }
 
   verifySelection(selection) {
-    if (!selection || !selection.groupId){
+    if (!selection || !selection.groupId) {
       return false;
     }
     return true;
   }
 
-  cancelSelection(){
+  cancelSelection() {
     this.initialSelection = null;
   }
-
 }

@@ -1,6 +1,7 @@
 import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import _ from 'lodash-es';
+import mapKeys from 'lodash/mapKeys';
+import camelCase from 'lodash/camelCase';
 import { ConversionResult, Page, UploadRequest, UploadRequestResponse, AzureSignalRService } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
@@ -90,7 +91,7 @@ export class FileUploadServerlessComponent implements OnDestroy {
       const connection = this.azureSignalRService.messagesReceived.get(connectionId);
 
       connection.subscribe(data => {
-        const page: Page = _.mapKeys(data, (v, k) => _.camelCase(k));
+        const page: Page = mapKeys(data, (v, k) => camelCase(k));
 
         page.pageNumber = Number(data.PageNumber);
         page.expectedPages = Number(data.ExpectedPages);

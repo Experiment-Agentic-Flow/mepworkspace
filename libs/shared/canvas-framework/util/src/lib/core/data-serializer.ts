@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import _ from 'lodash-es';
-import ActiveCanvas from '../+state/active-canvas';
+import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
@@ -75,7 +74,7 @@ export default class DataSerializer {
     const commandObjects = [];
 
     annotationGroupSaveObjects.forEach(item => {
-      const groupedObjects = _.groupBy(item.group, 'groupId');
+      const groupedObjects = groupBy(item.group, 'groupId');
 
       for (let key in groupedObjects) {
         if (groupedObjects.hasOwnProperty(key)) {
@@ -113,7 +112,7 @@ export default class DataSerializer {
     };
     options = Object.assign(defaultOptions, options);
 
-    const groupedObjects = _.groupBy(objectsToSave, 'groupId');
+    const groupedObjects = groupBy(objectsToSave, 'groupId');
 
     for (let key in groupedObjects) {
       if (groupedObjects.hasOwnProperty(key)) {

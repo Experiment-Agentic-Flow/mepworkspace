@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from './config/annotation-constants';
-import sortBy from 'lodash-es/sortBy';
+import sortBy from 'lodash/sortBy';
 import { AnnotationSerializer } from './annotation.serializer';
 const TYPE = AnnotationsConstants.TYPE;
 
