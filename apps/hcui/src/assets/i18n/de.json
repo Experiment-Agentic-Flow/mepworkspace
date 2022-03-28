@@ -541,7 +541,10 @@
       "success": "Anmerkungen wurden erfolgreich zusammengeführt",
       "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]"
+    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
