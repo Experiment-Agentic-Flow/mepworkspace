@@ -3,6 +3,7 @@
  */
 
 import { MeasureUnit } from '@hcworkspace/teklamep/elementselector/util';
+import replace from 'lodash/replace';
 
 export class PropertiesTableComponentMocks {
   private static readonly typeCrossDistributor = 'Cross Distributor F/F/F/F';
@@ -762,7 +763,7 @@ export class PropertiesTableComponentMocks {
   }) {
     return {
       displayValue,
-      value: _.replace(displayValue, ' ', ''),
+      value: replace(displayValue, ' ', ''),
       disabled,
       softSelected,
       measureUnit: MeasureUnit.DN,
