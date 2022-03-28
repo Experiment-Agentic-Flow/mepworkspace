@@ -11,7 +11,7 @@ export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
   getAssembliesForFolderByParentId(parentId: string) {
-    return this.httpClient.get<any[]>(`${this.projectConfig.customAssemblyURI}/folder/folders/${parentId}`)
+    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.projectConfig.customAssemblyURI}/folder/folders/${parentId}`)
       .pipe(
         map(items => {
           const newItems =
@@ -21,7 +21,7 @@ export class AssembliesService {
   }
 
   getAssembliesForFolderByParentPath() {
-    return this.httpClient.get<any[]>(`${this.projectConfig.customAssemblyURI}/folder/folders`)
+    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.projectConfig.customAssemblyURI}/folder/folders`)
       .pipe(
         map(items => {
           const newItems =
