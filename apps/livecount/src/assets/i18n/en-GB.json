@@ -188,7 +188,10 @@
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
     },
-    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)"
+    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
   },
   "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating"
 }
