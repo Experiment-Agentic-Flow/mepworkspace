@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import groupBy from 'lodash';
-import pull from 'lodash';
+import groupBy from 'lodash/groupBy';
+import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CallbackHandler from './callback-handler';
