@@ -6,7 +6,7 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -106,7 +106,7 @@ export class CanvasManager {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     fabricExtensionsService.initialize();
 
@@ -378,7 +378,6 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -526,13 +525,13 @@ export class CanvasManager {
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
     ActiveCanvas.setZoom(1);
 
-     // passing true argument returns absolute coordinates (aCoords)
-     const imgCoordinates = image.calcCoords(true);
+    // passing true argument returns absolute coordinates (aCoords)
+    const imgCoordinates = image.calcCoords(true);
 
     // use derived values for img width and height in case image has rotation value
     let derivedImgWidth = image.width * image.scaleX;
     let derivedImgHeight = image.height * image.scaleY;
-    
+
     //Allow for images that have been rotated around 90 degrees or -90
     if (Calculate.transposeWidthAndHeight(imgCoordinates, image.height, image.width)) {
       // transpose width and height
@@ -652,7 +651,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -712,7 +711,7 @@ export class CanvasManager {
     }
   }
 
-  removeAnnotationGroupById(groupId: string) {
+  private removeAnnotationGroupById(groupId: string) {
     const group = Selector.getObjectGroup(groupId);
     group.forEach((obj, i) => {
       ObjectUtils.destroy(group[i]);
@@ -794,7 +793,7 @@ export class CanvasManager {
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
-    
+
     if (command.command === COMMAND.drawAnnotation) {
       this.clearSelection();
     }
@@ -1320,7 +1319,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => { },
+          cancelCallback: () => {},
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
@@ -1690,6 +1689,15 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
+  cancelGroup(groupId: string, isExternal: boolean) {
+    this.removeAnnotationGroupById(groupId);
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.cancelRunCallBack,
+      type: 'notify',
+      data: { isExternal, groupId },
+    });
+  }
+
   setUoMList(uomList: any) {
     ActiveCanvas.uomList = uomList;
   }
@@ -1719,7 +1727,7 @@ export class CanvasManager {
     }
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;
-    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale)
+    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale);
   }
 
   setDrawingRotation(rotation: number) {
@@ -1782,30 +1790,28 @@ export class CanvasManager {
 
   setBackgroundImage(imageUrl: string, rotation: number = 0, transformMatrix: TransformMatrix = null) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
-  
+
     const imageOptions = {
       top: center.top,
       left: center.left,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
-      angle: rotation
+      angle: rotation,
     };
-  
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(
-      imageUrl,
-      () => {     
-        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;   
-        if (transformMatrix) {
-          const { a, b, c, d, tx, ty } = transformMatrix;
-          (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
-          delete imageOptions.angle;
-        }  
-        image.setOptions(imageOptions); 
-        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-        this.fitToViewport();
-        this.loadedDrawingUrl.next(imageUrl);
-      });
+
+    ActiveCanvas.backgroundCanvas.setBackgroundImage(imageUrl, () => {
+      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+      if (transformMatrix) {
+        const { a, b, c, d, tx, ty } = transformMatrix;
+        (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+        delete imageOptions.angle;
+      }
+      image.setOptions(imageOptions);
+      CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+      this.fitToViewport();
+      this.loadedDrawingUrl.next(imageUrl);
+    });
   }
 
   drawPaths(paths: any) {
