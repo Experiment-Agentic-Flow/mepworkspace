@@ -3,53 +3,55 @@ import { Feature } from '@hcworkspace/shared/mep-license-v3/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
-  applicationHome: string;
-  readonly production: boolean;
-  applicationId: string;
-  readonly type: string;
-  tpassUrl: string;
-  redirectUrl: string;
-  clientIdQ: string;
-  consumerKey: string;
-  productId: string;
-  logoutUrl: string;
-  authenticationURI: string;
-  authorizationURI: string;
+  readonly applicationId: string;
+  readonly applicationSettingsURI: string;
+  readonly applicationHome: string;
+  readonly aptrinsicKey: string;
+  readonly authenticationURI: string;
+  readonly authorizationURI: string;
+  readonly clientIdQ: string;
+  readonly consumerKey: string;
+  readonly customAssemblyURI: string;
+  readonly featureFlagURI: string;
+  readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
   readonly loggerURI: string;
-  readonly showToasts: boolean;
-  readonly applicationSettingsURI: string;
+  readonly logoutUrl: string;
+  readonly productId: string;
+  readonly production: boolean;
+  readonly redirectUrl: string;
   readonly regionLocales: LocalesRecord;
-  featureFlagURI: string;
-  readonly aptrinsicKey: string;
-  readonly termsURI: string;
-  readonly licenseFeatures: Array<Feature>;
+  readonly showToasts: boolean;
   readonly termsCommonTag: string;
+  readonly termsURI: string;
+  readonly tpassUrl: string;
+  readonly type: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
-  applicationHome = null;
-  production = null;
-  type = null;
   applicationId = null;
-  tpassUrl = null;
-  redirectUrl = null;
-  clientIdQ = null;
-  consumerKey = null;
-  productId = null;
-  logoutUrl = null;
+  applicationSettingsURI = null;
+  applicationHome = null;
+  aptrinsicKey = null;
   authenticationURI = null;
   authorizationURI = null;
+  clientIdQ = null;
+  consumerKey = null;
+  customAssemblyURI = null;
+  featureFlagURI = null;
+  licenseFeatures = null;
   licenseURI = null;
   loggerURI = null;
-  showToasts = null;
-  applicationSettingsURI = null;
+  logoutUrl = null;
+  productId = null;
+  production = null;
+  redirectUrl = null;
   regionLocales = null;
-  featureFlagURI = null;
-  aptrinsicKey = null;
-  termsURI = null;
-  licenseFeatures = null;
+  showToasts = null;
   termsCommonTag = null;
+  termsURI = null;
+  tpassUrl = null;
+  type = null;
 }

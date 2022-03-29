@@ -23,10 +23,10 @@
     [dragEnabled]="false"
     [shading]="true"
     [closeOnOutsideClick]="false"
-    class="itemManagerDxPopup"
     [showCloseButton]="true"
     [visible]="modalParameters"
     (onHidden)="onModalHidden($event)"
+    [wrapperAttr]="{ class: 'itemManagerDxPopup' }"
   >
     <div *dxTemplate="let data of 'content'">
       <mep-item-manager-modal [data]="modalParameters"></mep-item-manager-modal>
