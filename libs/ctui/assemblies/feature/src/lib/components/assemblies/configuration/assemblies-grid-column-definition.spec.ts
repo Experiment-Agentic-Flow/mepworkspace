@@ -3,12 +3,12 @@ import { By } from '@angular/platform-browser';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { AssembliesComponent } from './../assemblies.component';
+import { AssembliesGridComponent } from './../assemblies-grid.component';
 import { AssembliesGridConfig } from './assemblies-grid-config';
 
 describe('AssembliesGridColumnDefinition', () => {
-  let component: AssembliesComponent;
-  let fixture: ComponentFixture<AssembliesComponent>;
+  let component: AssembliesGridComponent;
+  let fixture: ComponentFixture<AssembliesGridComponent>;
 
   beforeEach(async () => {
     const mockGridOptions = <MEPGridOptions>{
@@ -28,7 +28,7 @@ describe('AssembliesGridColumnDefinition', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AssembliesComponent, MockComponent(MEPGridComponent)],
+      declarations: [AssembliesGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
@@ -36,7 +36,7 @@ describe('AssembliesGridColumnDefinition', () => {
     }).compileComponents();
 
     it('should create', () => {
-      fixture = TestBed.createComponent(AssembliesComponent);
+      fixture = TestBed.createComponent(AssembliesGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
