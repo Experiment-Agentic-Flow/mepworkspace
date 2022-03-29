@@ -4068,11 +4068,20 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onSplitModeCancelled', () => {
-    it('should set isSplitToastShown to false', () => {
-
-      component.isSplitToastShown = true;
+    it('should call the cancelSplit method to cancel the split operation', () => {
+      spyOn(component, 'cancelSplit');
 
       component.onSplitModeCancelled();
+
+      expect(component.cancelSplit).toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelSplit', () => {
+    it('should set isSplitToastShown to false and cancel the split operation', () => {
+      component.isSplitToastShown = true;
+
+      component.cancelSplit();
 
       expect(component.isSplitToastShown).toBe(false);
       expect(canvasManager.cancelSplit).toHaveBeenCalled();

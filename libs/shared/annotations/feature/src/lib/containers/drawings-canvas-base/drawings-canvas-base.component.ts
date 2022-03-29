@@ -591,6 +591,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
       this.cancelMerge();
+      this.cancelSplit();
       this.isScaleSet = !!activeScale;
       const scaleToSet = this.isScaleSet
         ? activeScale
@@ -603,6 +604,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
       if (command?.category === TOOL_CATEGORY.annotations) {
         this.cancelMerge();
+        this.cancelSplit();
       }
 
       if (command?.executeImmediately) {
@@ -650,6 +652,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.cancelRun();
     this.cancelMerge();
+    this.cancelSplit();
   };
 
   private resetAnnotations(drawingId: string) {
@@ -1236,6 +1239,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
     this.cancelMerge();
+    this.cancelSplit();
   }
 
   onAutoCountPanelCancelled(): void {
@@ -1306,6 +1310,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onMergeModeCancelled(): void {
     this.cancelMerge();
+    this.cancelSplit();
   }
 
   cancelMerge() {
@@ -1318,6 +1323,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onSplitModeCancelled(): void {
+    this.cancelSplit();
+  }
+
+  cancelSplit() {
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
   }
@@ -1395,6 +1404,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
     this.cancelMerge();
+    this.cancelSplit();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
     const objects = filteredAnnotationGroups
