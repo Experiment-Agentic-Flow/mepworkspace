@@ -121,7 +121,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isMergeToastShown = false;
   isSplitToastShown = false;
-  showQuantityPopup = false;
+  isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
   keyboardShortcuts: KeyboardShortcuts;
@@ -999,9 +999,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAnnotationPropertiesOpen.next(false);
   }
 
-  toggleQuantityPopup(state: boolean): void {
-    this.showQuantityPopup = state;
+  private toggleQuantityPopup(state: boolean): void {
+    this.isIsoQuantityHandled = !state;
   }
+
   showToastMultiRunDeleteWarning() {
     this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
@@ -1050,8 +1051,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onQuantityCanceled() {
-    this.canvasManager.removeAnnotationGroupById(this.quantityEventData.objects[1].groupId);
-    this.toggleQuantityPopup(false);
+    if (!this.isIsoQuantityHandled) {
+      this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
+      this.toggleQuantityPopup(false);
+    }       
   }
 
   onQuantitySubmitted(quantity) {
@@ -1065,7 +1068,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
     partialGroup.totalIsoLength = quantity;
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
-
     setTimeout(() => {
       // Delay to allow to update current annotation group.
       this.saveAnnotationObjects(
