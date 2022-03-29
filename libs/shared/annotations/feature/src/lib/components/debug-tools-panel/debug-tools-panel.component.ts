@@ -91,4 +91,13 @@ export class DebugToolsPanelComponent implements OnDestroy {
       },
     });
   }
+
+  selectObjectsByTakeoffIds() {
+    this.stateService.handleDebugMessage({
+      action: 'selectTakeoff',
+      actionParams: {
+        takeoffId: [this.takeoffId],
+      },
+    });
+  }
 }
