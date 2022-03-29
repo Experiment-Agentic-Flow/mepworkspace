@@ -89,7 +89,7 @@
         <label class="label-text-address">{{ t('projectDetails.address') }}</label>
       </div>
       <div>
-        <label>{{ projectDetails.address }}</label>
+        <label class="label-text-address-value">{{ projectDetails.address?.text ?? '–' }}</label>
       </div>
     </div>
     <div class="separator"></div>

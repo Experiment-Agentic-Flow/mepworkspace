@@ -28,6 +28,10 @@
     font-size: 10px;
   }
 
+  .label-text-address-value {
+    word-break: break-all;
+  }
+
   #distibutorsTitle {
     color: $col_gray_8;
     font-family: $sans-serif;
