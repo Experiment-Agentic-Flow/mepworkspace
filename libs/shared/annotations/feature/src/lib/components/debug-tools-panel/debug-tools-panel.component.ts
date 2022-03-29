@@ -83,6 +83,15 @@ export class DebugToolsPanelComponent implements OnDestroy {
     });
   }
 
+  cancelTakeoff() {
+    this.stateService.handleDebugMessage({
+      action: 'cancelTakeoff',
+      actionParams: {
+        takeoffId: this.takeoffId,
+      },
+    });
+  }
+
   selectObjectsByTakeoffIds() {
     this.stateService.handleDebugMessage({
       action: 'selectTakeoff',
