@@ -540,7 +540,10 @@
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
     },
-    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)"
+    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -661,8 +664,8 @@
       "pricePer": "Price per",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
-      "priceUnit": "Price Unit",
-      "laborUnit": "Labour Unit",
+      "priceQuantity": "Price Unit",
+      "laborQuantity": "Labour Unit",
       "noData": "No data",
       "noDataText": "There are no items to display.",
       "count": "Count",
