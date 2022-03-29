@@ -13,6 +13,7 @@ import { SimpleChange } from '@angular/core';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
@@ -37,10 +38,11 @@ describe('ToolbarComponent', () => {
       activeCanvasService.isCrossHairEnabled$ = of(false);
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
-        imports: [DxTooltipModule, HotkeyModule],
+        imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
         providers: [
-          { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { }, hotkeys:[] }) },
+          { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { }, hotkeys:[{description: 'Show / hide this help menu'}] }) },
           { provide: ActiveCanvasService, useValue: activeCanvasService },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ],
       }).compileComponents();
     })
