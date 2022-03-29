@@ -47,8 +47,8 @@ describe('CustomItemGridSwissConfig', () => {
       'unitPrice',
       'labor',
       'priceLaborUnit',
-      'priceUnit',
-      'laborUnit',
+      'priceQuantity',
+      'laborQuantity',
     ];
     const config = TestBed.inject(CustomItemGridSwissConfig);
 
