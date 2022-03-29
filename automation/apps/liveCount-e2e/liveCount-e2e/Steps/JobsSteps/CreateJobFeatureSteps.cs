@@ -2,7 +2,6 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages;
 using Shouldly;
 using TechTalk.SpecFlow;
-using System.Threading;
 using System;
 
 namespace liveCount_e2e.Steps.JobsSteps
@@ -56,7 +55,6 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Then(@"the created job is present in jobs list")]
     public void ThenTheCreatedJobIsPresentInJobsList()
     {
-      Thread.Sleep(1000);
       _jobsPage.IsFirstJobDisplayed().ShouldBe(true);
     }
 
@@ -67,6 +65,5 @@ namespace liveCount_e2e.Steps.JobsSteps
       string date = dateTime.ToString("MM/dd/yyyy");
       _jobsPage.ReturnTextCreatedDate().ShouldContain(date);
     }
-
   }
 }
