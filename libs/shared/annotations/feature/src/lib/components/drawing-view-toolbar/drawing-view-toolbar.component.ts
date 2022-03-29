@@ -14,14 +14,16 @@ export class DrawingViewToolbarComponent implements OnInit {
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() disabled = false;
   @Input() isInDrawingCompareMode = false;
-  @Input() keybindings;
+  @Input() keybindings;  
   
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() filterSelected: EventEmitter<any> = new EventEmitter<any>();
+  @Output() viewsSelected: EventEmitter<any> = new EventEmitter<any>();
 
   navigationTools: CanvasCommand[];
-  filterActive = false
+  filterActive = false;
+  viewsActive = false;
   featureFlagData$ = this.stateService.featureFlagData$;
 
   constructor(
@@ -45,8 +47,20 @@ export class DrawingViewToolbarComponent implements OnInit {
     this.rotationChangedEvent.emit($event);
   }
 
+  deselectFiltersAndViews(){
+    this.viewsActive = false;
+    this.filterActive = false;
+  }
+
   onFilterSelected(){
+    this.viewsActive = false;
     this.filterActive = !this.filterActive;
     this.filterSelected.emit(this.filterActive);
+  }
+
+  onViewsSelected(){
+    this.filterActive = false;
+    this.viewsActive = !this.viewsActive;
+    this.viewsSelected.emit(this.viewsActive);
   }
 }

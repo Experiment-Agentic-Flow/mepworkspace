@@ -104,5 +104,27 @@ export class LengthCountAssemblyComponent implements OnInit {
   private updateVisibilityForLengthAndCount(assemblyType) {
     this.isWithCountItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Count;
     this.isWithLengthItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Length;
+
+    if(this.isWithCountItems) {
+      this.enableInput('count');
+    } else {
+      this.disableInput('count');
+      this.countEdited.emit(undefined);
+    }
+
+    if(this.isWithLengthItems) {
+      this.enableInput('length');
+    } else {
+      this.disableInput('length');
+      this.lengthEdited.emit(undefined);
+    }
+  }
+
+  private enableInput(inputName: string) {
+    this.lengthCountForm?.controls[inputName].enable();
+  }
+
+  private disableInput(inputName: string) {
+    this.lengthCountForm?.controls[inputName].disable();
   }
 }

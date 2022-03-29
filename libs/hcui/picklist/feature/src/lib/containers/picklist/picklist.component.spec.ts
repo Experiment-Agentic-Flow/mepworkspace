@@ -41,7 +41,7 @@ class MepSystemHostListDoubleComponent {
   selector: '[routerLink]'
 })
 export class RouterLinkDirectiveStub {
-  // tslint:disable-next-line: no-input-rename
+  // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('routerLink') linkParams: any;
   navigatedTo: any = null;
 

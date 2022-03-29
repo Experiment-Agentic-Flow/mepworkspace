@@ -2,7 +2,7 @@ import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { map, withLatestFrom, filter, mergeMap } from 'rxjs/operators';
-import { LicenseFacade, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade, loadFeatureFlagsByGroup, loadFeatureFlagsByGroupSuccess, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as OrchestrationActions from './orchestration.actions';
@@ -159,6 +159,29 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       map(() => new UpdateCompanySettingsLoading(false))
+    )
+  );
+  
+  fetchFlagsByRegion$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType<CompanySettingsLoaded | CompanySettingsSaved>(
+          AppSettingsActionTypes.CompanySettingsLoaded,
+          AppSettingsActionTypes.CompanySettingsSaved
+        ),
+        mergeMap((action) => [
+          loadFeatureFlagsByGroup({ region: action.payload.region }),
+          new UpdateCompanySettingsLoading(true),
+        ]),
+      )
+  );
+
+  loadFeatureFlagsByGroupSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(loadFeatureFlagsByGroupSuccess),
+      map(() => {
+        return OrchestrationActions.doWorkBehindFeatureFlag();
+      })
     )
   );
 }

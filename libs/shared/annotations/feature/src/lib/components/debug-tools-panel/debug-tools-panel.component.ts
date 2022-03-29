@@ -22,7 +22,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
 
   constructor(private stateService: StateService) {
     stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
-      this.drawingId = drawing.id;
+      this.drawingId = drawing?.id;
     });
   }
 
@@ -79,6 +79,15 @@ export class DebugToolsPanelComponent implements OnDestroy {
       actionParams: {
         takeoffId: this.takeoffId,
         groupId: this.groupId,
+      },
+    });
+  }
+
+  cancelTakeoff() {
+    this.stateService.handleDebugMessage({
+      action: 'cancelTakeoff',
+      actionParams: {
+        takeoffId: this.takeoffId,
       },
     });
   }

@@ -14,7 +14,7 @@ describe('Shared drawing feature transloco scope', () => {
       "solid", "dashed", "dotted", "dashDot", "linePatternRequired", "pointSize", "enterPointSize", "pointSizeRequired", "pointSizeValidation",
       "strokeWidth", "enterStrokeWidth", "strokeWidthRequired", "strokeWidthValidation", "highlighterWidth", "enterHighlighterWidth",
       "highlighterWidthRequired", "highlighterValidation", "pointText", "enterPointText", "transparency", "pointColor",
-      "fillColor", "lineColor", "highlighterColor", "create", "cancel", "save", "duplicateName", "pointPreviewText"];
+      "fillColor", "lineColor", "highlighterColor", "create", "cancel", "save", "duplicateName", "pointPreviewText", "deleteStyleDescription"];
     const styleSelectorKeys = ["manageStyles"];
 
     it('should check translation strings for en-US', async () => {

@@ -5,10 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/shared/estimates/model/tsconfig.lib.json", "libs/shared/estimates/model/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/shared/estimates/model/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/estimates/model/**/*.ts",
+          "libs/shared/estimates/model/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/shared/estimates/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimates/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimates-model"]
+      "outputs": [
+        "testreports/shared-estimates-model"
+      ]
     }
   },
   "generators": {
@@ -26,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:model"]
+  "tags": [
+    "scope:shared",
+    "type:model"
+  ]
 }

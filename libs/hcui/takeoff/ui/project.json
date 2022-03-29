@@ -5,10 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/hcui/takeoff/ui/tsconfig.lib.json", "libs/hcui/takeoff/ui/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/hcui/takeoff/ui/**/*"]
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/ui/**/*.ts",
+          "libs/hcui/takeoff/ui/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/hcui/takeoff/ui/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/ui/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-ui"]
+      "outputs": [
+        "testreports/hcui-takeoff-ui"
+      ]
     }
   },
   "generators": {
@@ -26,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:ui"]
+  "tags": [
+    "scope:hcui",
+    "type:ui"
+  ]
 }

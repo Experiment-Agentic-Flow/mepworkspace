@@ -20,10 +20,12 @@
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": "apps/hcui-e2e/tsconfig.e2e.json",
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "apps/hcui-e2e//**/*.ts",
+          "apps/hcui-e2e//**/*.html"
+        ]
       }
     }
   },
