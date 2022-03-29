@@ -11,16 +11,23 @@
         "tsConfig": "libs/utils-common/tsconfig.spec.json",
         "karmaConfig": "libs/utils-common/karma.conf.js"
       },
-      "outputs": ["testreports/utils-common"]
+      "outputs": [
+        "testreports/utils-common"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/utils-common/tsconfig.lib.json", "libs/utils-common/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/utils-common/**/*.ts",
+          "libs/utils-common/**/*.html"
+        ]
       }
     }
   },
   "generators": {},
-  "tags": ["scope:shared", "type:util"]
+  "tags": [
+    "scope:shared",
+    "type:util"
+  ]
 }

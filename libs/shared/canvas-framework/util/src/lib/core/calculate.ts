@@ -467,7 +467,7 @@ export default class Calculate {
     const imgCoordinates = image.calcCoords(true);
     const imgRotation = image.angle;
     const imgAbsRotation = Math.abs(imgRotation);
-    const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+    const imgTopLeftPosition = this.determineTopLeft(imgCoordinates);
 
     if (this.is90DegreesRotation(imgAbsRotation)) {
       // transpose width and height
@@ -477,27 +477,11 @@ export default class Calculate {
     }
   }
 
-  public static determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
-    // if rotated 0 or 360, top left is top left
-    if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
-      return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
-    }
-    // if rotated 180, top left value found in bottom right
-    if (imgAbsRotation % 180 === 0) {
-      return { x: imgCoordinates.br.x, y: imgCoordinates.br.y };
-    }
-    // if rotated 90 or -270, top left value found in bottom left
-    const rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
-    if (rotatedValues.includes(imgRotation)) {
-      return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
-    }
-    // if rotated -90 or 270, top left value found in top right
-    const negatedValues = rotatedValues.map((val) => -val);
-    if (negatedValues.includes(imgRotation)) {
-      return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
-    }
-    // default
-    return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
+  public static determineTopLeft(imgCoordinates: any) {
+     //top left is always a value with both x and y being a negative number
+    const aCoords: any = Object.values(imgCoordinates);  
+    const topLeft = aCoords.find(point => point.x < 0 && point.y < 0);
+    return topLeft ?? imgCoordinates.tl;
   }
 
   public static is90DegreesRotation(rotation: number): boolean {
@@ -519,5 +503,28 @@ export default class Calculate {
     
     return { x, y };
   }
+
+  //Determine if an image has been rotated so that its height is now its width and visa versa
+  public static transposeWidthAndHeight(imgCoordinates, imageHeight, imageWidth){
+    const aCoords: any = Object.values(imgCoordinates);
+    let averageX = 0;
+    let averageY = 0;
+
+    aCoords.forEach(point => {
+      averageX = averageX + Math.abs(point.x);
+      averageY = averageY + Math.abs(point.y);
+    });
+
+    //drawing was originally landscape so determine if the height is now greater than the width
+    if (imageWidth > imageHeight){
+      return averageY > averageX;
+    }
+
+    //drawing was originally potrait so determine if the width is now greater than the height
+    return averageX > averageY;
+    
+  }
+
+
 
 }

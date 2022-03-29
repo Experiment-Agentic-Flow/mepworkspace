@@ -1,5 +1,7 @@
 <div class="user-settings-container" *transloco="let t; read: 'settings'">
-  <div class="settings-header">{{ t('settings') }}</div>
+  <div class="settings-header">{{ t('settings') }}
+    <div id="goBack" (click)="goBack()"> <i class="ticons ticons-chevron_left"></i>{{ t('goBack') }} </div>
+  </div>
     <dx-tab-panel
       #tabPanel
       class="tab-panel"

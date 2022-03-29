@@ -10,7 +10,7 @@ export const LOGS_FEATURE_KEY = 'logs';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
+/* eslint-disable @typescript-eslint/no-empty-interface */
 export interface Log {
   id: string;
   type: string;

@@ -247,8 +247,8 @@ export const manuallyAlignDrawingsError = createAction(
 
 export const automaticallyAlignDrawings = createAction(
   '[Annotations] Automatic Align Drawings',
-  (image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null ) =>
-  ({image1Url, image2Url, features, percent, baseMatrix})
+  (image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null, rotation: number = 0 ) =>
+  ({image1Url, image2Url, features, percent, baseMatrix, rotation})
 );
 
 export const automaticallyAlignDrawingsSuccess = createAction(

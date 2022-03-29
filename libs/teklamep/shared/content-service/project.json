@@ -5,13 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/teklamep/shared/content-service/tsconfig.lib.json",
-          "libs/teklamep/shared/content-service/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/content-service/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/shared/content-service/**/*.ts",
+          "libs/teklamep/shared/content-service/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/teklamep/shared/content-service/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/content-service/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-shared-content-service"]
+      "outputs": [
+        "testreports/teklamep-shared-content-service"
+      ]
     }
   },
   "generators": {

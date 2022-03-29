@@ -39,6 +39,8 @@ import { ManualAlignToastComponent } from './components/manual-align-toast/manua
 import { AnnotationSplitToastComponent } from './components/annotation-split-toast/annotation-split-toast.component';
 import { AlignmentSuccessToastComponent } from './components/alignment-success-toast/alignment-success-toast.component';
 import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
+import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 @NgModule({
   imports: [
@@ -61,7 +63,8 @@ import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-
     SharedStylesFeatureModule,
     DxTooltipModule,
     DxNumberBoxModule,
-    DxDataGridModule
+    DxDataGridModule,
+    SharedUserInterfaceMepInfographicModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -87,7 +90,8 @@ import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-
     DebugToolsPanelComponent,
     ManualAlignToastComponent,
     AnnotationSplitToastComponent,
-    LinkTakeoffToastComponent
+    LinkTakeoffToastComponent,
+    ScaleChangeNotificationPopUpComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
