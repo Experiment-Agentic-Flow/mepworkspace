@@ -8,13 +8,22 @@
         <div fxFlex>
           <div class="editProjectDetailsButtonContainer">
             <button
-            id="editProjectDetailsButton"
-            type="button"
-            class="t-input-icon t-input-icon-new ticons ticons-edit action-icon"
-            (click)="onEditClicked()"
-          ></button>
+              id="editProjectDetailsButton"
+              type="button"
+              class="t-input-icon t-input-icon-new ticons ticons-edit action-icon"
+              (click)="onEditClicked()"
+            ></button>
+            <dx-tooltip
+              target="#editProjectDetailsButton"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+              position="bottom"
+            >
+              <div>
+                <span>{{ t('editProjectTooltip') }}</span>
+              </div>
+            </dx-tooltip>
           </div>
-
         </div>
       </div>
 
