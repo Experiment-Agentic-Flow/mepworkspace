@@ -561,15 +561,15 @@ describe('EstimateLineItemService', () => {
 
       const estimateLineItem: EstimateLineItem = <any>{
         children: [
-          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5 },
-          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10 },
+          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5, measureType: ItemMeasureType.Count },
+          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10, measureType: ItemMeasureType.Length },
         ],
       };
       let resultResponse: any;
       subject.calculateLengthCountAssemblyPriceLabor(estimateLineItem).subscribe((result) => (resultResponse = result));
 
       const request = httpTestingController.expectOne(
-        'http://estimatelineitem.service/estimatelineitem/records/calculate-assembly-pricelabor'
+        'http://estimatelineitem.service/assemblylineitem/calculate-pricelabor'
       );
       const expectedResult = <any>{};
       request.flush(expectedResult);
