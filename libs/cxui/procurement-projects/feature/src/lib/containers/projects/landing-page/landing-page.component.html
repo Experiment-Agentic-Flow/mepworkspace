@@ -1,7 +1,10 @@
 <div id="landing-container" fxFlexFill>
   <div id="landingPage" fxFlex fxLayout="row" fxLayoutAlign="none">
     <div id="projectDetails">
-      <mep-project-details [projectDetails]="projectDetails"></mep-project-details>
+      <mep-project-details
+        [projectDetails]="projectDetails"
+        (editProjectClicked)="onEditProjectClicked()"
+      ></mep-project-details>
     </div>
 
     <div class="cards-container" fxFlex>
@@ -13,4 +16,13 @@
       </div>
     </div>
   </div>
+
+  <mep-manage-project
+    manageProjectComponent
+    (close)="onCloseManageProjectPopup()"
+    [isPopUpVisible]="isManageProjectPopUpVisible"
+    [isNewProject]="false"
+  >
+    <mep-manage-procurement-project manageProjectSecondColumnAdditionalFields></mep-manage-procurement-project>
+  </mep-manage-project>
 </div>

@@ -700,5 +700,32 @@ describe('NotificationsHandler', () => {
         });
       });
     });
+
+    describe('cancelTakeoff', () => {
+      it('should call cancelRun from canvasManager and clearNextTakeoff from activeCanvasService', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.cancelTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+          },
+        });
+
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.clearNextTakeoff as jasmine.Spy);
+      });
+    });
+
+    describe('selectTakeoff', () => {
+      it('should select annotations by takeoffId', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.selectTakeoff,
+          actionParams: {
+            takeoffId: ['test-takeoffId1', 'test-takeoffId2'],
+          },
+        });
+
+        expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['test-takeoffId1', 'test-takeoffId2'], true);
+      });
+    });
   });
 });
