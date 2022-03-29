@@ -827,7 +827,7 @@
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",
       "pan": "Vue panoramique",
-      "select": "[Select]",
+      "select": "Sélectionner",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
       "actualSize": "Taille réelle",
@@ -839,7 +839,15 @@
       "deactivatePolarMode": "Désactiver le mode polaire",
       "searchResults": "Résultats de recherche",
       "activateCrosshair": "Afficher les pointeurs",
-      "deactivateCrosshair": "Masquer les pointeurs"
+      "deactivateCrosshair": "Masquer les pointeurs",
+      "keyboardShortcuts": "Raccourcis clavier:",
+      "showOrHideHelpMenu": "Afficher/masquer ce menu d'aide",
+      "autoCountSearch": "Nouvelle recherche de comptage automatique",
+      "disconnect": "Mesure de longueur déconnectée",
+      "uncount": "Points non comptés",
+      "undo": "Annuler",
+      "copy": "Copier",
+      "paste": "Coller"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
