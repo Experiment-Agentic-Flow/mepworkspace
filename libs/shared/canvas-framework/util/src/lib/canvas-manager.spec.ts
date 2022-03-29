@@ -2725,7 +2725,6 @@ describe('CanvasManager', () => {
     [true, false].forEach((value) => {
       it('should invoke cancelRunCallBack', () => {
         spyOn(ObjectUtils, 'destroy');
-        spyOn(CallbackHandler, 'invoke');
         canvasManager.cancelGroup('groupId', value);
 
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
