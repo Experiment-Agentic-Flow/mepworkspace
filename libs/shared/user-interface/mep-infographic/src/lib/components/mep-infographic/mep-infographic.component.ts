@@ -9,6 +9,12 @@ export class MepInfographicComponent implements OnInit {
   @Input() title: string;
   @Input() message: string;
   @Input() imageSrc: string;
+  @Input() imageHeight: string;
+  @Input() imageWidth: string;
+  @Input() imageStroke: string;
+  @Input() imageStrokeWidth: string;
+  @Input() imageFill: string;
+
   constructor() {}
 
   ngOnInit(): void {}
