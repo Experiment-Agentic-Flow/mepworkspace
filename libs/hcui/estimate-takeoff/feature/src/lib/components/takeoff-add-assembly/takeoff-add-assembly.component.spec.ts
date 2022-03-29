@@ -643,6 +643,21 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   describe('onCommitButtonClicked', () => {
+    it('should not set the assembly properties and execute the calls if form is null', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.addAssemblyForm = null;
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+    });
+
     it('should not set the assembly properties and execute the calls if form is invalid', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
@@ -656,6 +671,42 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(component.isFormSubmitted).toBe(true);
       expect(ceateAssemblySpy).not.toHaveBeenCalled();
+    });
+
+    it('should not submit form if line item have errors', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(false);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <EstimateLineItem>{
+        isAssembly: true,
+        estimateId: '992923',
+      };
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(false);
+      expect(ceateAssemblySpy).toHaveBeenCalledTimes(1);
     });
 
     it('should not set the assembly properties and execute the calls if count control is not valid', () => {
@@ -694,6 +745,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     it('should set the assembly properties and execute the service calls when success', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(true);
       const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
@@ -725,7 +777,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       component.onCommitButtonClicked();
 
-      expect(component.isFormSubmitted).toBe(true);
+      expect(component.isFormSubmitted).toBe(false);
       expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
       expect(component.estimateLineItem.assemblyCount).toEqual(component.countQuantity);
       expect(component.estimateLineItem.assemblyLength).toEqual(component.countQuantity);
@@ -736,6 +788,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     it('should display toast error and stop spinner when an error happens during commit', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(false);
       const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
       const toastService = TestBed.inject(ToastService);
 
