@@ -16,4 +16,6 @@
 </div>
 
 <!--<mep-version></mep-version> -->
-<hotkeys-cheatsheet></hotkeys-cheatsheet>
+<div *transloco="let t; read: 'takeoff.footer'">
+  <hotkeys-cheatsheet title="{{ t('keyboardShortcuts') }}"></hotkeys-cheatsheet>
+</div>
