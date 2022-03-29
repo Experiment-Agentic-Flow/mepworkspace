@@ -44,22 +44,18 @@ import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import {
   GetSession,
   LoginIsValid,
-  LogoutSuccess,
   MepAuthenticateFacade,
   MepCredentialService,
   SessionAcquired,
-  SetToken,
+  TokenParserService,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
-import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
-import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
@@ -80,6 +76,10 @@ describe('LoginOrchestrationEffects', () => {
         return '';
       },
       loginAuthViaTpaas() {},
+    };
+
+    const tokenParserService = {
+      decodeJwtClaims() {},
     };
 
     const customerFacadeStub = <any>{
@@ -124,6 +124,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         provideMockActions(() => actions$),
       ],
@@ -487,7 +488,8 @@ describe('LoginOrchestrationEffects', () => {
         given_name: 'test',
         family_name: 'test2',
       };
-      spyOn(subject, '_jwt_decode').and.returnValue(tokenValue);
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
@@ -531,7 +533,8 @@ describe('LoginOrchestrationEffects', () => {
         'http://wso2.org/claims/firstname': 'test',
         'http://wso2.org/claims/lastname': 'test2',
       };
-      spyOn(subject, '_jwt_decode').and.returnValue(tokenValue);
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
@@ -556,6 +559,7 @@ describe('LoginOrchestrationEffects', () => {
         getTestScheduler().flush();
       });
     });
+
     it('should setup the gain sight with customer details and set the first name and last name to unknown', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
@@ -568,7 +572,8 @@ describe('LoginOrchestrationEffects', () => {
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      spyOn(subject, '_jwt_decode').and.throwError('error');
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
