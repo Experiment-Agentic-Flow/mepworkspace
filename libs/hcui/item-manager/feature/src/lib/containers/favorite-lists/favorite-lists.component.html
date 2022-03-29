@@ -14,8 +14,9 @@
 
 <dx-popup #ItemManagerModal [width]="295" [height]="modalHeight"
     [showTitle]="false" [dragEnabled]="false" [shading]="true"
-    [closeOnOutsideClick]="false" class="favourite-dx-popup" [showCloseButton]="true"
+    [closeOnOutsideClick]="false" [showCloseButton]="true"
     [visible]="modalParameters" (onHidden)="onModalHidden($event)"
+    [wrapperAttr]="{ class: 'favourite-dx-popup' }"
 >
   <div *dxTemplate="let data of 'content'">
     <mep-favorite-list-modal
