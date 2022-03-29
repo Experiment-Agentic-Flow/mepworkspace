@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using liveCount_e2e.Pages;
-using OpenQA.Selenium;
 using System.Threading;
 using System;
 
@@ -30,7 +29,7 @@ namespace liveCount_e2e.Helper
       createJobPopUpPage.SendKeysJobName();
       createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
       createJobPopUpPage.ClickCreateButton();
-      Thread.Sleep(500);
+       Thread.Sleep(400);
     }
 
     public void DeleteAllJobs()

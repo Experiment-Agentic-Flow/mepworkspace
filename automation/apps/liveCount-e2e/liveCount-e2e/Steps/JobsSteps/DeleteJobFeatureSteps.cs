@@ -2,7 +2,6 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages;
 using Shouldly;
 using TechTalk.SpecFlow;
-using System.Threading;
 
 namespace liveCount_e2e.Steps.JobsSteps
 {
@@ -50,10 +49,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Then(@"the jobs table is not present")]
     public void ThenTheJobsTableIsNotPresent()
     {
-      Thread.Sleep(1000);
-      _jobsPage.IsFirstJobDisplayed().ShouldBe(false);
+      _jobsPage.NoJobsCardDisplayed().ShouldBe(true);
     }
-
-
   }
 }
