@@ -1,5 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -185,12 +185,12 @@ describe('CanvasManager', () => {
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
     CallbackHandler.invoke = () => {};
+    spyOn(CallbackHandler, 'invoke');
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
     spyOn(CircleTool, 'bindToolCircle');
-
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
@@ -266,6 +266,8 @@ describe('CanvasManager', () => {
 
   let initOptions;
   beforeEach(() => {
+    Config.DRAWINGSCALE = Config.getDefaultScale();
+
     initOptions = {
       keybindings: Config.keybindings,
       snapAngles: Config.snapAngles,
@@ -1560,10 +1562,10 @@ describe('CanvasManager', () => {
       });
     });
     it('should call setIsoMode in setDrawingScale', () => {
-      Config.DRAWINGSCALE.scaleType = 4;
-      const value = { scaleType: 4 };
+      const newScale = Config.getDefaultScale();
+      newScale.scaleType = ScaleType.NoScale;
       spyOn(canvasManager, 'setIsoMode');
-      canvasManager.setDrawingScale(value);
+      canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
     });
   });
@@ -1629,11 +1631,10 @@ describe('CanvasManager', () => {
         name: Constants.CALLBACK.activateMergeModeCallback,
         type: 'notify',
       };
-      const invokeSpy = spyOn(CallbackHandler, 'invoke');
       const contextInfo = { selectedObject: { id: 'test' } };
       canvasManager.activateMergeMode(contextInfo);
 
-      expect(invokeSpy).toHaveBeenCalledWith(invocation);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
       expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' });
     });
   });
@@ -1669,10 +1670,8 @@ describe('CanvasManager', () => {
         name: Constants.CALLBACK.addersOrElevationsModeCallback,
         type: 'notify',
       };
-      const invokeSpy = spyOn(CallbackHandler, 'invoke');
-
       canvasManager.toggleAddersAndElevationsMode();
-      expect(invokeSpy).toHaveBeenCalledWith(invocation);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
     });
   });
 
@@ -2726,7 +2725,6 @@ describe('CanvasManager', () => {
     [true, false].forEach((value) => {
       it('should invoke cancelRunCallBack', () => {
         spyOn(ObjectUtils, 'destroy');
-        spyOn(CallbackHandler, 'invoke');
         canvasManager.cancelGroup('groupId', value);
 
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
@@ -3089,6 +3087,33 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('selectObjectsByTakeoffId', () => {
+    it('should discard canvas ActiveObject if Selector.getObjectsByTakeoffId return an empty collection', () => {
+      const takeoffId = 'test-takeoffId';
+
+      canvasManager.selectObjectsByTakeoffId(takeoffId, true);
+
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(Selector.getObjectsByTakeoffId).toHaveBeenCalledWith(takeoffId);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    it('should select canvas ActiveObject if Selector.getObjectsByTakeoffId return an annotations collection', () => {
+      const takeoffId = 'test-takeoffId';
+      const takeoff = { selectable: true };
+
+      spyResults.Selector.getObjectsByTakeoffId = [takeoff];
+
+      canvasManager.selectObjectsByTakeoffId(takeoffId, true);
+
+      expect(Selector.getObjectsByTakeoffId).toHaveBeenCalledWith(takeoffId);
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(takeoff, { isExternal: true });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+  
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
@@ -3109,10 +3134,9 @@ describe('CanvasManager', () => {
       type: 'keyboard',
       data: {},
     };
-    const invokeSpy = spyOn(CallbackHandler, 'invoke');
 
     canvasManager.copy();
-    expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
@@ -3122,10 +3146,9 @@ describe('CanvasManager', () => {
       type: 'keyboard',
       data: {},
     };
-    const invokeSpy = spyOn(CallbackHandler, 'invoke');
 
     canvasManager.paste();
-    expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
