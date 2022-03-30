@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Estimate, SubJob } from '@hcworkspace/shared/estimates/model';
+import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
@@ -37,6 +37,8 @@ export class EstimatesFacade {
   selectedEstimateSubJobs$ = this.store.select(estimatesQuery.getSubJobs);
   selectedSubJob$ = this.store.select(estimatesQuery.getSelectedSubJob);
 
+  nextEstimate$ = this.store.select(estimatesQuery.getNextEstimate);
+
   private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();
 
@@ -64,6 +66,10 @@ export class EstimatesFacade {
 
   selectEstimate(id: string) {
     this.store.dispatch(EstimateActions.selectEstimate({ id }));
+  }
+
+  selectNextEstimate() {
+    this.store.dispatch(EstimateActions.selectNextEstimate());
   }
 
   selectPhysicalDrawing(drawingId: string) {
@@ -98,4 +104,9 @@ export class EstimatesFacade {
   clearSelectedSubJob() {
     this.store.dispatch(EstimateActions.clearSelectedSubJob());
   }
+
+  setNextEstimate(estimate: EstimateWithCustomerId) {
+    this.store.dispatch(EstimateActions.setNextEstimate({ estimate }));
+  }
+
 }

@@ -6,7 +6,7 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -19,7 +19,8 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
-import _ from 'lodash';
+import sortBy from 'lodash/sortBy';
+import includes from 'lodash/includes';
 import { Subject } from 'rxjs';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -105,7 +106,7 @@ export class CanvasManager {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     fabricExtensionsService.initialize();
 
@@ -121,7 +122,7 @@ export class CanvasManager {
     const _this = this;
 
     var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
-    objects = _.sortBy(objects, ['groupId', 'ordinal']);
+    objects = sortBy(objects, ['groupId', 'ordinal']);
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         if (objects[obj].type !== 'line' && objects[obj].decorations && objects[obj].decorations.length > 0)
@@ -131,7 +132,7 @@ export class CanvasManager {
 
     objects = objectsToBind || ActiveCanvas.canvas.getObjects();
 
-    objects = _.sortBy(objects, ['groupId', 'ordinal']);
+    objects = sortBy(objects, ['groupId', 'ordinal']);
     var currentElevation = 0;
     var currentGroupId = '';
     var elevationChanged = false;
@@ -377,7 +378,6 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -525,14 +525,15 @@ export class CanvasManager {
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
     ActiveCanvas.setZoom(1);
 
-    const imgRotation = image.angle;
-    const imgAbsRotation = Math.abs(imgRotation);
+    // passing true argument returns absolute coordinates (aCoords)
+    const imgCoordinates = image.calcCoords(true);
 
     // use derived values for img width and height in case image has rotation value
     let derivedImgWidth = image.width * image.scaleX;
     let derivedImgHeight = image.height * image.scaleY;
-    // looking for values like 90, 270, 450, 630, etc
-    if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
+
+    //Allow for images that have been rotated around 90 degrees or -90
+    if (Calculate.transposeWidthAndHeight(imgCoordinates, image.height, image.width)) {
       // transpose width and height
       derivedImgWidth = image.height * image.scaleY;
       derivedImgHeight = image.width * image.scaleX;
@@ -540,14 +541,8 @@ export class CanvasManager {
     const zoom = this.determineZoom(derivedImgHeight, derivedImgWidth, viewport, 1);
 
     if (centerDrawing) {
-      // get coordinates of top-left corner of background image (drawing) on the canvas then pan the viewport to there
-      // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
-
-      // passing true argument returns absolute coordinates (aCoords)
-      const imgCoordinates = image.calcCoords(true);
-
       // top-left of the drawing is actually found in different location names depending on rotation
-      const imgTopLeftPosition = Calculate.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+      const imgTopLeftPosition = Calculate.determineTopLeft(imgCoordinates);
 
       const zoomedViewPortWidth = viewport.width / zoom;
       const zoomedTakeoffListWidth = absoluteOffsetX / zoom; // the list of items that have been taken-off on left side in old graphical takeoff
@@ -645,6 +640,8 @@ export class CanvasManager {
       this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
       this.drawingCompareProcessor.addImageToCanvas(config.image);
     });
+
+    CallbackHandler.invokeNotify(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
   }
 
   setTextureSize(size: number) {
@@ -654,7 +651,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -714,7 +711,7 @@ export class CanvasManager {
     }
   }
 
-  removeAnnotationGroupById(groupId: string) {
+  private removeAnnotationGroupById(groupId: string) {
     const group = Selector.getObjectGroup(groupId);
     group.forEach((obj, i) => {
       ObjectUtils.destroy(group[i]);
@@ -750,11 +747,6 @@ export class CanvasManager {
     });
 
     return enlivenedObjects;
-  }
-
-  rotateDrawing(drawing: any) {
-    if (!drawing.rotation) drawing.rotation = 0;
-    this.setBackgroundImage(drawing.imagePath, drawing.rotation);
   }
 
   toggleShadows(state: boolean) {
@@ -801,7 +793,7 @@ export class CanvasManager {
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
-    
+
     if (command.command === COMMAND.drawAnnotation) {
       this.clearSelection();
     }
@@ -1000,32 +992,6 @@ export class CanvasManager {
 
       objectsToSave.push(object);
     }
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
-  }
-
-  clearAnnotationTakeoffId(takeoffId: string, groupId: string) {
-    var objects = Selector.getObjectsByTakeoffId(takeoffId);
-
-    var objectsToSave = [];
-
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (groupId === undefined || groupId.toLowerCase() === objects[obj].groupId.toLowerCase() || groupId === '') {
-          objects[obj].set({
-            takeoffId: '',
-            locked: false,
-          });
-
-          this.utilities.setObjectSpecialStyle(objects[obj]);
-
-          objectsToSave.push(objects[obj]);
-        }
-      }
-    }
-
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
@@ -1353,7 +1319,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => { },
+          cancelCallback: () => {},
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
@@ -1484,7 +1450,7 @@ export class CanvasManager {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (_.includes(takeoffIds, objects[obj].takeoffId)) {
+        if (includes(takeoffIds, objects[obj].takeoffId)) {
           objects[obj].set({ visible: true, hidden: false });
           if (objects[obj].decorations) objects[obj].showDecorations(true);
           resultsToSave.push(objects[obj]);
@@ -1723,6 +1689,15 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
+  cancelGroup(groupId: string, isExternal: boolean) {
+    this.removeAnnotationGroupById(groupId);
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.cancelRunCallBack,
+      type: 'notify',
+      data: { isExternal, groupId },
+    });
+  }
+
   setUoMList(uomList: any) {
     ActiveCanvas.uomList = uomList;
   }
@@ -1752,7 +1727,7 @@ export class CanvasManager {
     }
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;
-    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale)
+    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale);
   }
 
   setDrawingRotation(rotation: number) {
@@ -1767,42 +1742,46 @@ export class CanvasManager {
   }
 
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
     const group = this.utilities.selectObjectsByGroup(groupId);
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: group, isExternal: isExternal },
-    });
+
+    this.selectObjects(group, isExternal);
   }
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
-    const group = this.utilities.selectObjectsByTakeoff(takeoffId);
+    const group = Selector.getObjectsByTakeoffId(takeoffId);
 
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: group, isExternal: isExternal },
-    });
+    this.selectObjects(group, isExternal);
   }
 
-  selectAllObjectsByTakeoffId(takeoffIds: any[], isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
-    var allTakeoff: any[] = [];
-    for (var i = 0; i < takeoffIds.length; i++) {
-      const group = this.utilities.selectObjectsByTakeoff(takeoffIds[i]);
+  selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
+    let allTakeoffs = [];
 
-      allTakeoff = allTakeoff.concat(group);
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: allTakeoff, isExternal: isExternal },
+     takeoffIds.forEach((takeoffId) => {
+      const group = Selector.getObjectsByTakeoffId(takeoffId);
+
+      allTakeoffs = allTakeoffs.concat(group);
     });
+
+    this.selectObjects(allTakeoffs, isExternal);
+  }
+
+  private selectObjects(getObjectsToSelect: any[] , isExternal: boolean) {
+    const objects = getObjectsToSelect || [];
+
+    const objectsToSelect = objects.filter((obj) => obj.selectable);
+    if (objectsToSelect.length < 1) {
+      ActiveCanvas.canvas.discardActiveObject();
+      return;
+    }
+
+    const activeObjects = ActiveCanvas.canvas.getActiveObjects();
+    const objectsAlreadySelected = activeObjects.length > 0 && activeObjects.every((x) => objectsToSelect.includes(x));
+    if (!objectsAlreadySelected) {
+      ActiveCanvas.canvas.discardActiveObject();
+      ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   getObjectsByTakeoffId(takeoffId: string) {
@@ -1815,30 +1794,28 @@ export class CanvasManager {
 
   setBackgroundImage(imageUrl: string, rotation: number = 0, transformMatrix: TransformMatrix = null) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
-  
+
     const imageOptions = {
       top: center.top,
       left: center.left,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
-      angle: rotation
+      angle: rotation,
     };
-  
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(
-      imageUrl,
-      () => {     
-        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;   
-        if (transformMatrix) {
-          const { a, b, c, d, tx, ty } = transformMatrix;
-          (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
-          delete imageOptions.angle;
-        }  
-        image.setOptions(imageOptions); 
-        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-        this.fitToViewport();
-        this.loadedDrawingUrl.next(imageUrl);
-      });
+
+    ActiveCanvas.backgroundCanvas.setBackgroundImage(imageUrl, () => {
+      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+      if (transformMatrix) {
+        const { a, b, c, d, tx, ty } = transformMatrix;
+        (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+        delete imageOptions.angle;
+      }
+      image.setOptions(imageOptions);
+      CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+      this.fitToViewport();
+      this.loadedDrawingUrl.next(imageUrl);
+    });
   }
 
   drawPaths(paths: any) {

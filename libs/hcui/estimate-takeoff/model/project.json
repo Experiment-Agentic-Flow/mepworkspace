@@ -5,13 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/hcui/estimate-takeoff/model/tsconfig.lib.json",
-          "libs/hcui/estimate-takeoff/model/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/hcui/estimate-takeoff/model/**/*"]
+        "lintFilePatterns": [
+          "libs/hcui/estimate-takeoff/model/**/*.ts",
+          "libs/hcui/estimate-takeoff/model/**/*.html"
+        ]
       }
     },
     "test": {
@@ -21,7 +20,9 @@
         "tsConfig": "libs/hcui/estimate-takeoff/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/estimate-takeoff/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-estimate-takeoff-model"]
+      "outputs": [
+        "testreports/hcui-estimate-takeoff-model"
+      ]
     }
   },
   "generators": {
@@ -29,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:model"]
+  "tags": [
+    "scope:hcui",
+    "type:model"
+  ]
 }

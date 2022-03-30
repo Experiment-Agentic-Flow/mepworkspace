@@ -14,11 +14,7 @@ const getConnectLicenseId = createSelector(getProjectsState, (state: ProjectsSta
 
 const getSelectedProjectId = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProjectId);
 
-const getSelectedProject = createSelector(
-  getProjectsState,
-  getSelectedProjectId,
-  (state: ProjectsState, projectId: string) => state.projects?.find((project) => project.id === projectId)
-);
+const getSelectedProject = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProject);
 
 const getSelectedProjectUsers = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProjectUsers);
 

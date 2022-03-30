@@ -110,7 +110,7 @@ export class RegionSelectionComponent implements OnInit {
     });
 
     const industriesRecord: Record<string, string> = {};
-    // tslint:disable-next-line: forin
+    // eslint-disable-next-line guard-for-in
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`${scopeName}.${industry.toLowerCase()}`);
       industriesRecord[industry] = localised;

@@ -3,7 +3,6 @@ import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimat
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import * as _ from 'lodash';
 import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -42,6 +41,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
   assemblyType$: Observable<AssemblyType>;
+  countQuantity = 0;
+  lengthQuantity = 0;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -205,15 +206,21 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   onCountEdited(count: number) {
+    this.countQuantity = count;
     this.countControl.setValue(count);
   }
 
   onLengthEdited(length: number) {
+    this.lengthQuantity = length;
     this.lengthControl.setValue(length);
   }
 
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  }
+
+  onAssemblyTypeChanged(assemblyType: AssemblyType) {
+    this.assemblyType$ = of(assemblyType);
   }
 
   private updateLaborAndPriceModel() {

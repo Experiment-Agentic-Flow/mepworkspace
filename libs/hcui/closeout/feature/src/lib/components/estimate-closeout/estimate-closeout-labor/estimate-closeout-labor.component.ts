@@ -6,7 +6,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 
@@ -43,7 +43,7 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
     );
 
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe((labor) => {
-      this.laborState = _.cloneDeep(labor);
+      this.laborState = cloneDeep(labor);
     });
 
     this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {

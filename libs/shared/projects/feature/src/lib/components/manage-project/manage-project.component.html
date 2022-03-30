@@ -62,6 +62,8 @@
                 >
                 </textarea>
               </div>
+
+              <ng-content select="[manageProjectFirstColumnAdditionalFields]"></ng-content>
             </div>
 
             <div class="col">
@@ -116,6 +118,9 @@
                 >
                 </dx-date-box>
               </div>
+
+              <ng-content select="[manageProjectSecondColumnAdditionalFields]"></ng-content>
+
             </div>
           </div>
         </form>

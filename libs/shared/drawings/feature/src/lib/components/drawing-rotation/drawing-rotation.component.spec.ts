@@ -17,7 +17,7 @@ describe('DrawingRotationComponent', () => {
   let drawingFacade: DrawingsFacade;
 
   @Directive({
-    // tslint:disable-next-line:directive-selector
+    // eslint-disable-next-line @angular-eslint/directive-selector
     selector: '[dxTemplate]',
   })
   class DxTemplateStubDirective {

@@ -170,4 +170,16 @@ describe('LayersFacade', () => {
       expect(emits[0]).toEqual(mockLayers);
     });
   });
+
+  describe('setLayerStyle', () => {
+    it('should dispatch a setlayerStyle action with layer name, layer id & style id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.setLayerStyle('layer-name', 'layer-id', 'style-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.setLayerStyle({ layerName: 'layer-name', layerId: 'layer-id', styleId: 'style-id' }));
+    });
+  });
 });

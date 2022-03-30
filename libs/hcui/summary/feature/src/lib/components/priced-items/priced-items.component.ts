@@ -13,7 +13,7 @@ import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import SelectBox, { Properties } from 'devextreme/ui/select_box';
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { TranslocoService } from '@ngneat/transloco';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -109,7 +109,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
+    this.sendQuoteModel = cloneDeep(emptySendQuoteModel);
 
     this.stateService.sessionToken$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
       emptySendQuoteModel.fromName = x.name;
@@ -412,7 +412,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         const dropdownHolderElement = dropdownHolder.get(0) as Element;
         const rowKeysSetVendor = [];
 
-        // tslint:disable-next-line: no-unused-expression
+        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         this.currentSelectBox = new SelectBox(dropdownHolderElement, <Properties>{
           placeholder: 'Enter or Select',
           acceptCustomValue: true,
@@ -631,7 +631,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   showSendGroupPanel() {
     if (!this.showSendQuote) {
-      this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
+      this.sendQuoteModel = cloneDeep(emptySendQuoteModel);
       this.showSendQuote = true;
       this.sendQuoteComponent.startEditSubject();
     }
