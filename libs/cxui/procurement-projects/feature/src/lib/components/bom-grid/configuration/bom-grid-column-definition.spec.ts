@@ -36,7 +36,7 @@ describe('BomGridColumnDefinition', () => {
       {
         propertyName: 'commodity',
         expected: {
-          dataField: 'commodity',
+          dataField: 'itemType',
         },
       },
       {
@@ -69,7 +69,7 @@ describe('BomGridColumnDefinition', () => {
       {
         propertyName: 'lastUpdated',
         expected: {
-          dataField: 'lastUpdated',
+          dataField: 'lastUpdatedDate',
         },
       },
       {

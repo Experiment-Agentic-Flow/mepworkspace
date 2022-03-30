@@ -10,18 +10,26 @@
         "main": "libs/hcui/summary/feature/src/test.ts",
         "tsConfig": "libs/hcui/summary/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/summary/feature/karma.conf.js",
-        "styles": ["apps/hcui/src/styles.scss"],
+        "styles": [
+          "apps/hcui/src/styles.scss"
+        ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/hcui/src/styles"]
+          "includePaths": [
+            "apps/hcui/src/styles"
+          ]
         }
       },
-      "outputs": ["testreports/hcui-summary-feature"]
+      "outputs": [
+        "testreports/hcui-summary-feature"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/hcui/summary/feature/tsconfig.lib.json", "libs/hcui/summary/feature/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/hcui/summary/feature/**/*.ts",
+          "libs/hcui/summary/feature/**/*.html"
+        ]
       }
     }
   },
@@ -30,5 +38,8 @@
       "styleext": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:feature"]
+  "tags": [
+    "scope:hcui",
+    "type:feature"
+  ]
 }

@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
@@ -54,7 +54,7 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
         filter(([generalExpenses, loadedGeneralExpenses]) => loadedGeneralExpenses === true)
       )
       .subscribe(([generalExpenses, loadedGeneralExpenses]) => {
-        this.updatedGeneralExpensePayload = _.cloneDeep(generalExpenses);
+        this.updatedGeneralExpensePayload = cloneDeep(generalExpenses);
         this.expenseState = generalExpenses;
       });
 

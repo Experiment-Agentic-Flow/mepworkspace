@@ -58,7 +58,8 @@
     "cancel": "Cancel",
     "save": "Save",
     "duplicateName": "Please enter a unique style name",
-    "pointPreviewText": "Point Preview"
+    "pointPreviewText": "Point Preview",
+    "deleteStyleDescription": "Styles are global, this action will delete this style from use on all projects across your entire organisation. Are you sure you wish to delete?"
   },
   "styleSelector": {
     "manageStyles": "Manage Styles"

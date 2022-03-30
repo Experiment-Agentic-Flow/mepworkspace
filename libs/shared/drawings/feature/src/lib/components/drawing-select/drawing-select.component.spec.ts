@@ -18,7 +18,7 @@ import { DrawingListComponent, FileUploadComponent, FileUploadedEvent, FileUploa
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Directive({
-  // tslint:disable-next-line:directive-selector
+  // eslint-disable-next-line @angular-eslint/directive-selector
   selector: '[routerLink]'
 })
 class RouterLinkTestDoubleDirective {

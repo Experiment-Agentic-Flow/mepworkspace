@@ -5,9 +5,9 @@
 import { Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import { Store, select } from '@ngrx/store';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
-import { Manufacturer, ProductLine } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Manufacturer, ProductLine } from '@hcworkspace/teklamep/shared/content-service';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import {
@@ -75,12 +75,12 @@ export class TreeViewComponent implements OnInit {
     this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
       // to add the additional needed data
-      const data = _.cloneDeep(result);
+      const data = cloneDeep(result);
 
       if (data.manufacturers && data.manufacturers.length > 0) {
         this.sortProductLinesAndSetTags(data);
         this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
-        
+
         if (this.initialPreselection) {
           this.preselectProductLine();
           this.initialPreselection = false;

@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockComponent } from 'ng-mocks';
+import { BomGridComponent } from '../../../components/bom-grid/bom-grid.component';
 import { BomComponent } from './bom.component';
 
 describe('BomComponent', () => {
@@ -7,7 +9,7 @@ describe('BomComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ BomComponent ]
+      declarations: [BomComponent, MockComponent(BomGridComponent)]
     })
     .compileComponents();
   });

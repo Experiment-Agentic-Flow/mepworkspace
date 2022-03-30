@@ -1,5 +1,12 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, LaborUnits, MeasurementSystem, DRAFT, SubJob } from '@hcworkspace/shared/estimates/model';
+import {
+  Estimate,
+  LaborUnits,
+  MeasurementSystem,
+  DRAFT,
+  SubJob,
+  EstimateWithCustomerId,
+} from '@hcworkspace/shared/estimates/model';
 import { Currency } from '@hcworkspace/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -39,7 +46,7 @@ describe('Estimates Reducer', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: DRAFT,
       contentLanguage: 'en',
-      isModelBased: isModelBased
+      isModelBased: isModelBased,
     });
   });
 
@@ -388,6 +395,61 @@ describe('Estimates Reducer', () => {
     expect(result.selectedSubJob).toBeNull();
   });
 
+  describe('selectNextEstimate', () => {
+    it('should do nothing if next estimate is not set', () => {
+      const state = {
+        nextEstimate: null,
+        estimateList: [],
+        loaded: false,
+        selectedEstimateLoaded: false,
+        selectedId: null,
+      } as EstimatesState;
+
+      const result = reducer(state, EstimateActions.selectNextEstimate());
+
+      expect(result).toBe(state);
+    });
+
+    it('should select next estimate and insert it into the list if not already loaded', () => {
+      const nextEstimate = { id: 'next-id' } as Estimate;
+      const state = {
+        nextEstimate,
+        estimateList: [],
+        loaded: false,
+        selectedEstimateLoaded: false,
+        selectedId: null,
+      } as EstimatesState;
+
+      const result = reducer(state, EstimateActions.selectNextEstimate());
+
+      expect(result.estimateList).toEqual([nextEstimate]);
+
+      expect(result.nextEstimate).toBeFalsy();
+      expect(result.loaded).toBe(true);
+      expect(result.selectedEstimateLoaded).toBe(true);
+    });
+
+    it('should select next estimate and replace it in the list if already loaded', () => {
+      const anotherEstimate = { id: 'not-next-id', name: 'Another Name' } as Estimate;
+      const nextEstimate = { id: 'next-id', name: 'Next Name' } as Estimate;
+      const state = {
+        nextEstimate,
+        estimateList: [{...anotherEstimate}, { id: 'next-id', name: 'Existing Next Name' }],
+        loaded: false,
+        selectedEstimateLoaded: false,
+        selectedId: null,
+      } as EstimatesState;
+
+      const result = reducer(state, EstimateActions.selectNextEstimate());
+
+      expect(result.estimateList).toEqual([anotherEstimate, nextEstimate]);
+
+      expect(result.nextEstimate).toBeFalsy();
+      expect(result.loaded).toBe(true);
+      expect(result.selectedEstimateLoaded).toBe(true);
+    });
+  });
+
   it('should set estimateLaborChangeSaving to false on loadEstimates', () => {
     const state = {
       estimateLaborChangeSaving: true,
@@ -513,5 +575,23 @@ describe('Estimates Reducer', () => {
     const result = reducer(<any>state, EstimateActions.clearSelectedSubJob());
 
     expect(result.selectedSubJob).toBeNull();
+  });
+
+  it('should set next selected estimate on setNextEstimate', () => {
+    const state = {
+      nextSelectedEstimate: {
+        id: 'id1',
+        customerId: 'customerId1',
+      } as EstimateWithCustomerId,
+    };
+
+    const expectedNextSelectedEstimate = {
+      id: 'id2',
+      customerId: 'customerId',
+    } as EstimateWithCustomerId;
+
+    const result = reducer(<any>state, EstimateActions.setNextEstimate({ estimate: expectedNextSelectedEstimate }));
+
+    expect(result.nextEstimate).toEqual(expectedNextSelectedEstimate);
   });
 });

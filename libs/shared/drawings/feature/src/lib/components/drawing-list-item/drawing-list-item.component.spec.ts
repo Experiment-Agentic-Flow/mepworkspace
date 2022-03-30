@@ -10,7 +10,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DrawingListModel } from '../../models/drawing-list.model';
 
 @Directive({
-  // tslint:disable-next-line:directive-selector
+  // eslint-disable-next-line @angular-eslint/directive-selector
   selector: '[mepUniqueDrawingName]',
   providers: [
     {

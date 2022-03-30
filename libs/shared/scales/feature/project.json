@@ -5,10 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/shared/scales/feature/tsconfig.lib.json", "libs/shared/scales/feature/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/shared/scales/feature/**/*"]
+        "lintFilePatterns": [
+          "libs/shared/scales/feature/**/*.ts",
+          "libs/shared/scales/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/shared/scales/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/scales/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-scales-feature"]
+      "outputs": [
+        "testreports/shared-scales-feature"
+      ]
     }
   },
   "generators": {
@@ -26,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:feature"]
+  "tags": [
+    "scope:shared",
+    "type:feature"
+  ]
 }

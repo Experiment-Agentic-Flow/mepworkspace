@@ -7,10 +7,9 @@ export const loadProjectDistributors = createAction(
   (distributors: MyDistributor[]) => ({ distributors })
 );
 
-export const deleteProjectDistributor = createAction(
-  '[Projects] Delete Distributor',
-  (relationshipId: string) => ({ relationshipId })
-);
+export const deleteProjectDistributor = createAction('[Projects] Delete Distributor', (relationshipId: string) => ({
+  relationshipId,
+}));
 
 // export const deleteProjectDistributorSuccess = createAction(
 //   '[Projects] Delete Distributor Success',
@@ -24,4 +23,3 @@ export const loadBoms = createAction('[Projects] Load Boms');
 export const loadBomsSuccess = createAction('[Projects] Load Boms Success', props<{ boms: BomModel[] }>());
 
 export const loadBomsFailure = createAction('[Projects] Load Boms Failure', props<{ errorMessage: any }>());
-
