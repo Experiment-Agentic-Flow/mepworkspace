@@ -17,7 +17,7 @@ import {
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { MockService } from 'ng-mocks';
 import { AnnotationClipboard } from './annotation.clipboard';
 import FabricCanvasMock from '../../../../util/test/mocks/fabric-canvas-mock.spec';
@@ -787,8 +787,8 @@ describe('AnnotationClipboard', () => {
 
         spyResult.activeObject = startAmorphousVertex;
 
-        spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(dimensionLine);
-        spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(dimensionLine);
+        spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(dimensionLine);
+        spyResult.CanvasManager.getObjectsByGroupId = cloneDeep(dimensionLine);
 
         annotationClipboard.copy();
 
@@ -952,9 +952,9 @@ describe('AnnotationClipboard', () => {
 
       const highlighterLine = [circle1, line, circle2];
 
-      spyResult.activeObject = _.cloneDeep(highlighterLine);
-      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(highlighterLine);
-      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(highlighterLine);
+      spyResult.activeObject = cloneDeep(highlighterLine);
+      spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(highlighterLine);
+      spyResult.CanvasManager.getObjectsByGroupId = cloneDeep(highlighterLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
@@ -1058,9 +1058,9 @@ describe('AnnotationClipboard', () => {
 
       const connectedLine = [circle1, line, circle2];
 
-      spyResult.activeObject = _.cloneDeep(connectedLine);
-      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(connectedLine);
-      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(connectedLine);
+      spyResult.activeObject = cloneDeep(connectedLine);
+      spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(connectedLine);
+      spyResult.CanvasManager.getObjectsByGroupId = cloneDeep(connectedLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
@@ -1143,9 +1143,9 @@ describe('AnnotationClipboard', () => {
 
       const arrowLine = [circle, line, triangle];
 
-      spyResult.activeObject = _.cloneDeep(arrowLine);
-      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(arrowLine);
-      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(arrowLine);
+      spyResult.activeObject = cloneDeep(arrowLine);
+      spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(arrowLine);
+      spyResult.CanvasManager.getObjectsByGroupId = cloneDeep(arrowLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
