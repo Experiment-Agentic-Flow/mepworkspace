@@ -4,7 +4,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { CxuiProcurementProjectsFeatureModule } from '@hcworkspace/cxui/procurement-projects/feature';
+import { CxuiProcurementProjectsFeatureModule, ManageProcurementProjectService } from '@hcworkspace/cxui/procurement-projects/feature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
@@ -24,13 +24,12 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
   ProjectsConfig,
-  ProjectsService,
-  ManageProjectService
+  ProjectsService
 } from '@hcworkspace/shared/projects/data-access';
-import { CxuiProcurementProjectsDataAccessModule, ManageProcurementProjectService, ProcurementProjectsService } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { CxuiProcurementProjectsDataAccessModule, ProcurementProjectsService } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { StateService as ProjectFeatureStateServiceInterface } from '@hcworkspace/cxui/procurement-projects/feature';
 
-import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+import { ManageProjectService, StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 
 import {
   SharedTermsOfServiceDataAccessModule,
