@@ -80,6 +80,8 @@ export class EstimateLineItemService {
   }
 
   calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
+    const assemblyLength = estimateLineItem.assemblyLength;
+    const assemblyCount = estimateLineItem.assemblyCount;
     const request: CalculateAssemblyPriceLaborRequest = {
       assemblyContents: <any>estimateLineItem.children.map(
         (child) =>
@@ -87,14 +89,14 @@ export class EstimateLineItemService {
             discountMultiplier: child.discountMultiplier,
             quantity: this.assemblyCalculationService.calculateTotal(
               child,
-              estimateLineItem.assemblyLength,
-              estimateLineItem.assemblyCount
+              assemblyLength,
+              assemblyCount
             ),
             unitPrice: child.unitPrice,
             priceLaborUnit: child.priceLaborUnit,
             labor: child.labor,
-            assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length ? (estimateLineItem.assemblyLength) : null,
-            assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count ? (estimateLineItem.assemblyCount) : null
+            assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length ? assemblyLength : null,
+            assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count ? assemblyCount : null
           }
       ),
     };

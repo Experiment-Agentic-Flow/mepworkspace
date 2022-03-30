@@ -636,7 +636,6 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   it('onCountEdited should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
-    const expectedCountValue = 3;
     const expectedLengthValue = 5;
 
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -650,15 +649,15 @@ describe('TakeoffAddAssemblyComponent', () => {
     spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
 
     fixture.detectChanges();
-    component.onCountEdited(expectedCountValue);
+    const countValueReceived = 3;
+    component.onCountEdited(countValueReceived);
 
-    expect(countControlStub.setValue).toHaveBeenCalledWith(expectedCountValue);
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
+    expect(countControlStub.setValue).toHaveBeenCalledWith(countValueReceived);
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, countValueReceived);
   });
 
   it('onLengthEdited should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
     const expectedCountValue = 7;
-    const expectedLengthValue = 3;
 
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
@@ -671,9 +670,10 @@ describe('TakeoffAddAssemblyComponent', () => {
     spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
 
     fixture.detectChanges();
-    component.onLengthEdited(expectedLengthValue);
+    const lengthValueReceived = 3;
+    component.onLengthEdited(lengthValueReceived);
 
-    expect(lengthControlStub.setValue).toHaveBeenCalledWith(expectedLengthValue);
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
+    expect(lengthControlStub.setValue).toHaveBeenCalledWith(lengthValueReceived);
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(lengthValueReceived, expectedCountValue);
   });
 });
