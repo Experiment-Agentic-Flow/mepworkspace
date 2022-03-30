@@ -26,10 +26,10 @@ export const createLineItemSuccess = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
-export const createAssembly = createAction('[EstimateTakeoff] Create Assembly', props<{ item: EstimateLineItem }>());
+export const createAssembly = createAction('[EstimateTakeoff] Create Assembly', props<{ assembly: EstimateLineItem }>());
 export const createAssemblySuccess = createAction(
   '[EstimateTakeoff] Create Assembly Success',
-  props<{ item: EstimateLineItem }>()
+  props<{ assembly: EstimateLineItem }>()
 );
 
 export const deleteAssemblyItem = createAction(
