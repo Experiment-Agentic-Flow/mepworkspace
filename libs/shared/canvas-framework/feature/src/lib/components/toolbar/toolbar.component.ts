@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { takeWhile } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'canvas-toolbar',
@@ -31,7 +32,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   orientationClass = 'btn-group';
   alive = true;
 
-  constructor(private hotkeysService: HotkeysService, private activeCanvasService: ActiveCanvasService) {}
+  constructor(private hotkeysService: HotkeysService, private activeCanvasService: ActiveCanvasService, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     if (this.filter) {
@@ -112,6 +113,9 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   bindKeys(tools: Array<CanvasCommand>, keybindings) {
+    if(this.hotkeysService.hotkeys[0].description === 'Show / hide this help menu'){
+      this.hotkeysService.hotkeys[0].description = this.translocoService.translate('takeoff.footer.showOrHideHelpMenu');
+    }
     for (const tool of tools) {
       if (tool.hotkey) {
         const binding = keybindings[tool.hotkey];
