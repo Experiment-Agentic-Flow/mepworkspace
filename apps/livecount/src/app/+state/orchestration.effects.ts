@@ -2,7 +2,7 @@ import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { map, withLatestFrom, filter, mergeMap } from 'rxjs/operators';
-import { LicenseFacade, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade, loadFeatureFlagsByGroup, loadFeatureFlagsByGroupSuccess, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as OrchestrationActions from './orchestration.actions';
@@ -16,9 +16,6 @@ import {
   ClearCompanySettings,
   CompanySettingsSaved,
   UpdateCompanySettingsLoading,
-  ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
-  SelectRegionForCompanySettings,
 } from '@hcworkspace/application-settings';
 
 
@@ -51,17 +48,6 @@ export class OrchestrationEffects {
       map(() => OrchestrationActions.navigateToRegion())
     )
   );
-
-  workBehindFeatureFlag$ = createEffect(() => this.actions$.pipe(
-    ofType<CompanySettingsLoaded | CompanySettingsSaved>(
-      AppSettingsActionTypes.CompanySettingsLoaded,
-      AppSettingsActionTypes.CompanySettingsSaved
-    ),
-    mergeMap(() => [
-      OrchestrationActions.doWorkBehindFeatureFlag(),
-      new UpdateCompanySettingsLoading(true)
-    ])
-  ));
 
   doWorkBehindFeatureFlag$ = createEffect(() =>
     this.actions$.pipe(
@@ -146,7 +132,7 @@ export class OrchestrationEffects {
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
+      ofType(EstimateActions.selectEstimate, EstimateActions.selectNextEstimate, EstimateActions.createEstimateSuccess),
       withLatestFrom(this.layersStateService.featureLayers$),
       filter(([action, layersFeature]) => layersFeature),
       map((action) => {
@@ -159,6 +145,29 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       map(() => new UpdateCompanySettingsLoading(false))
+    )
+  );
+
+  companySettingsLoadedOrSaved$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType<CompanySettingsLoaded | CompanySettingsSaved>(
+          AppSettingsActionTypes.CompanySettingsLoaded,
+          AppSettingsActionTypes.CompanySettingsSaved
+        ),
+        mergeMap((action) => [
+          loadFeatureFlagsByGroup({ region: action.payload.region }),
+          new UpdateCompanySettingsLoading(true),
+        ]),
+      )
+  );
+
+  loadFeatureFlagsByGroupSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(loadFeatureFlagsByGroupSuccess),
+      map(() => {
+        return OrchestrationActions.doWorkBehindFeatureFlag();
+      })
     )
   );
 }

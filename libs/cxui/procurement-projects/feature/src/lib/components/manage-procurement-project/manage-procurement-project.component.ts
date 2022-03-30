@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { ManageProcurementProjectService } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
 
 @Component({
   selector: 'mep-manage-procurement-project',

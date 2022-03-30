@@ -1,8 +1,8 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { ManageProcurementProjectService } from '@hcworkspace/cxui/procurement-projects/data-access';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
+import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
 
 describe('ManageProcurementProjectComponent', () => {
   beforeEach(async () => {
