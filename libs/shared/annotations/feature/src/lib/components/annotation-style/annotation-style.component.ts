@@ -24,6 +24,7 @@ export class AnnotationStyleComponent implements OnInit {
   }
 
   onSelectedAnnotationStyleChanged(styleId: string){
+    this.stateService.setActiveStyle(styleId);
     this.annotationsFacade.selectedAnnotationStyleChanged(styleId);
   }
 }
