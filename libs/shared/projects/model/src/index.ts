@@ -9,5 +9,6 @@ export * from './lib/models/project-user';
 export * from './lib/models/save-project-config';
 export * from './lib/models/user-details-response';
 export * from './lib/models/user-response';
+export * from './lib/models/project-address'
 
 export * from './lib/shared-projects-model.module';
