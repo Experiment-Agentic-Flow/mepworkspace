@@ -48,7 +48,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       completionDate: currentProjectDetails.endDate,
       createdOn: currentProjectDetails.createdOn,
       createdBy: `${currentProjectDetails.createdBy?.firstName} ${currentProjectDetails.createdBy?.lastName}`,
-      address: currentProjectDetails.address?.text,
+      address: currentProjectDetails.address,
       procurement: {
         estimator: currentProjectDetails.procurement?.estimator ?? '',
         projectManager: currentProjectDetails.procurement?.projectManager ?? '',
