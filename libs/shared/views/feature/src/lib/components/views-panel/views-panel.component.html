@@ -1,0 +1,35 @@
+<div  class="views-panel">
+  <!--*transloco="let t; read: 'views'"-->
+
+  <div class="view-section" id="saveViewSection">
+    <form
+      class="save-view-form theme-input-label"
+      id="saveViewForm"
+      [formGroup]="saveViewForm"
+      (ngSubmit)="onSubmit($event)">
+      <label class="save-view-label" id="saveViewLabel">View Label!</label>
+      <input
+        id="saveViewInput"
+        class="save-view-input input-with-clear theme-input"
+        [class.invalid]="invalidViewName()"
+        name="saveViewInput"
+        formControlName="saveViewInput"
+        [placeholder]="t('views.newViewPlaceholder')"
+        mepClearButton
+        maxlength="255"
+      />
+      <div>
+        <label class="theme-input-error-message" *ngIf="invalidViewName()">
+          {{ t('view.invalidViewName') }}
+        </label>
+      </div>
+
+      <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="submit">
+        Save!
+      </button>
+    </form>
+    <hr class="section-split">
+  </div>
+
+
+</div>

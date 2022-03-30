@@ -11,7 +11,8 @@
     "unknown": "Unknown"
   },
   "views": {
-    "views": "Views"
+    "views": "Views",
+    "newViewPlaceholder": "Enter View"
   },
   "adderElevationPane": {
     "adder": "Adder",

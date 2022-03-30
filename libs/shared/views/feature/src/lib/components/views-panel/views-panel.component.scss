@@ -1,0 +1,23 @@
+@import "trimbleThemes/hcui/theme.scss";
+
+.view-section {
+  padding: 8px;
+}
+
+#saveViewSection {
+  position: relative;
+
+  & #saveViewLabel {
+    margin-bottom: 5px;
+  }
+
+  & #btnSaveView {
+    margin-top: 8px;
+    position: absolute;
+    right: 8px;
+  }
+}
+
+.section-split {
+  margin-top: 56px;
+}
