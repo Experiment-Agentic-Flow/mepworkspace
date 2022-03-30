@@ -31,7 +31,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockDirective } from 'ng-mocks';
 
 @Directive({
-  // tslint:disable-next-line:directive-selector
+  // eslint-disable-next-line @angular-eslint/directive-selector
   selector: '[routerLink]',
 })
 class RouterLinkTestDoubleDirective {

@@ -412,7 +412,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         const dropdownHolderElement = dropdownHolder.get(0) as Element;
         const rowKeysSetVendor = [];
 
-        // tslint:disable-next-line: no-unused-expression
+        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         this.currentSelectBox = new SelectBox(dropdownHolderElement, <Properties>{
           placeholder: 'Enter or Select',
           acceptCustomValue: true,

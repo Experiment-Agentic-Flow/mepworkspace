@@ -18,7 +18,7 @@ import { of } from 'rxjs';
 })
 @Injectable()
 export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDestroy {
-  // tslint:disable-next-line: no-input-rename
+  // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('mepUniqueQuoteName') subjectParam: any;
 
   alive = true;

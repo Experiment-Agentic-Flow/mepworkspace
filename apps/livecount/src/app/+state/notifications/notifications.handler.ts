@@ -15,14 +15,15 @@ import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
+import { combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class NotificationsHandler {
   constructor(
-    private annotationsFacade: AnnotationsFacade,
     private activeCanvasService: ActiveCanvasService,
+    private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -58,6 +59,12 @@ export class NotificationsHandler {
 
         break;
       }
+      case NOTIFICATION_COMMANDS.cancelTakeoff: {
+        const { takeoffId } = message.actionParams;
+
+        this.cancelTakeoff(takeoffId);
+        break;
+      }
       case NOTIFICATION_COMMANDS.updateAccessToken: {
         const { accessToken } = message.actionParams;
         this.mepAuthenticateFacade.updateAccessToken(accessToken);
@@ -71,6 +78,19 @@ export class NotificationsHandler {
       case NOTIFICATION_COMMANDS.setDrawingActive: {
         const { drawingId } = message.actionParams;
         this.drawingsFacade.selectDrawing(drawingId);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.setJobActive: {
+        const { id } = message.actionParams;
+        combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
+          .pipe(take(1))
+          .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
+            const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
+            if (!alreadySetJob) {
+              this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
+            }
+          });
+
         break;
       }
       case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
@@ -91,11 +111,24 @@ export class NotificationsHandler {
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
+      case NOTIFICATION_COMMANDS.selectTakeoff: {
+        const takeoffId: string[] = message.actionParams.takeoffId;
+
+        this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
       }
     }
+  }
+
+  private cancelTakeoff(takeoffId: string) {
+    this.canvasManager.cancelRun(takeoffId !== null);
+
+    // this is needed for cancelling when user is linking existing takeoff and no tool is active
+    this.activeCanvasService.clearNextTakeoff();
   }
 
   private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
@@ -212,6 +245,8 @@ export class NotificationsHandler {
         if (style) {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
+        } else {
+          this.stylesFacade.toggleCreateStyleForLayerDialog(true, layer.id, layer.nodeName);
         }
       });
   }

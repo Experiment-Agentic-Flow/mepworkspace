@@ -9,7 +9,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-// tslint:disable-next-line: component-selector
+// eslint-disable-next-line @angular-eslint/component-selector
 @Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
 class InfoBoxTestDoubleComponent {
   @Input() boxType: 'info' | 'warning' = 'info';

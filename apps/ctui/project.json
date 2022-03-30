@@ -55,7 +55,9 @@
           "node_modules/@ng-select/ng-select/themes/default.theme.css"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/ctui/src/styles"]
+          "includePaths": [
+            "apps/ctui/src/styles"
+          ]
         },
         "scripts": [],
         "vendorChunk": true,
@@ -145,7 +147,9 @@
           "buildOptimizer": true
         }
       },
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -183,15 +187,22 @@
         "karmaConfig": "apps/ctui/karma.conf.js",
         "styles": [],
         "scripts": [],
-        "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"]
+        "assets": [
+          "apps/ctui/src/favicon.ico",
+          "apps/ctui/src/assets"
+        ]
       },
-      "outputs": ["testreports/ctui"]
+      "outputs": [
+        "testreports/ctui"
+      ]
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["apps/ctui/tsconfig.app.json", "apps/ctui/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "apps/ctui/**/*.ts",
+          "apps/ctui/**/*.html"
+        ]
       }
     }
   },
