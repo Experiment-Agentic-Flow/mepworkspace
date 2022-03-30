@@ -128,7 +128,12 @@
     "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
     "next": "Weiter",
     "old": "ALT",
-    "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert"
+    "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert",
+    "scaleChangeNotificationMsg": {
+      "popUpContent": "Der Massstab der neuen Zeichnung unterscheidet sich vom Massstab der ursprünglichen Zeichnung und wurde aktualisiert, damit er dem Massstab der ursprünglichen Zeichnung entspricht. Überprüfen und aktualisieren Sie den Massstab in der neuen Zeichnung, nachdem die Anmerkungen in die Zeichnung kopiert wurden.",
+      "okButton": "OK",
+      "cancelButton": "Abbrechen"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

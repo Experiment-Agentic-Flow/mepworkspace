@@ -7,12 +7,9 @@ import { MenuDefinition } from './menu-definition';
   providedIn: 'root',
 })
 export class MenuHomeConfig {
-  menuOptions$: Observable<MenuOptions>;
-  constructor(private menuDefinition: MenuDefinition) {
-    this.getMenuItems();
-  }
+  constructor(private menuDefinition: MenuDefinition) {}
 
-  private getMenuItems() {
+  public getMenuItems() {
     const menuTopItems: Menu[] = [];
     menuTopItems.push(this.menuDefinition.jobs());
     const menuBottomItems: Menu[] = [];
@@ -22,6 +19,6 @@ export class MenuHomeConfig {
       menuTop: menuTopItems,
       menuBottom: menuBottomItems,
     };
-    this.menuOptions$ = of(menuOptions);
+    return of(menuOptions);
   }
 }

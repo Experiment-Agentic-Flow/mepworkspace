@@ -42,6 +42,8 @@ export const createEstimateFailure = createAction('[Estimates] Create Estimate F
 
 export const selectEstimate = createAction('[Estimates] Select Estimate', props<{ id: string }>());
 
+export const selectNextEstimate = createAction('[Estimates] Select Next Estimate');
+
 export const deleteEstimate = createAction('[Estimates] Delete Estimate', props<{ id: string }>());
 
 export const deleteEstimateSuccess = createAction('[Estimates] Delete Estimate Success', props<{ id: string }>());
@@ -56,8 +58,8 @@ export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Succe
 
 export const editEstimateFailure = createAction('[Estimates] Edit Estimate Failure', props<{ error: any }>());
 
-export const selectNextEstimate = createAction(
-  '[Estimates] Select Next Estimate',
+export const setNextEstimate = createAction(
+  '[Estimates] Set Next Estimate',
   props<{ estimate: EstimateWithCustomerId }>()
 );
 

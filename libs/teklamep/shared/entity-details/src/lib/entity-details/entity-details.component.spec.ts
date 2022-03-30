@@ -104,10 +104,6 @@ describe('EntityDetailsComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         },
-        {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(EntityDetailsComponent);

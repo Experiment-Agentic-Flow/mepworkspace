@@ -59,6 +59,12 @@ export class NotificationsHandler {
 
         break;
       }
+      case NOTIFICATION_COMMANDS.cancelTakeoff: {
+        const { takeoffId } = message.actionParams;
+
+        this.cancelTakeoff(takeoffId);
+        break;
+      }
       case NOTIFICATION_COMMANDS.updateAccessToken: {
         const { accessToken } = message.actionParams;
         this.mepAuthenticateFacade.updateAccessToken(accessToken);
@@ -75,8 +81,8 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.setJobActive: {
-        const { id } = message.actionParams;        
-        combineLatest([this.estimatesFacade.nextSelectedEstimate$, this.estimatesFacade.selectedEstimateId$])
+        const { id } = message.actionParams;
+        combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
           .pipe(take(1))
           .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
             const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
@@ -105,11 +111,24 @@ export class NotificationsHandler {
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
+      case NOTIFICATION_COMMANDS.selectTakeoff: {
+        const takeoffId: string[] = message.actionParams.takeoffId;
+
+        this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
       }
     }
+  }
+
+  private cancelTakeoff(takeoffId: string) {
+    this.canvasManager.cancelRun(takeoffId !== null);
+
+    // this is needed for cancelling when user is linking existing takeoff and no tool is active
+    this.activeCanvasService.clearNextTakeoff();
   }
 
   private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
@@ -226,6 +245,8 @@ export class NotificationsHandler {
         if (style) {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
+        } else {
+          this.stylesFacade.toggleCreateStyleForLayerDialog(true, layer.id, layer.nodeName);
         }
       });
   }
