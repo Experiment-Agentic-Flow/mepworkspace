@@ -104,10 +104,6 @@ describe('EntityDetailsComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         },
-        {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(EntityDetailsComponent);
@@ -234,7 +230,7 @@ describe('EntityDetailsComponent', () => {
     spyOn(component.viewerParent.nativeElement, 'appendChild');
     spyOn(component as any, 'getGeometryAsFile').and.returnValue(Promise.resolve({ a: new File([], 'filename') }));
     component.viewer = {
-      // tslint:disable-next-line: variable-name
+      // eslint-disable-next-line @typescript-eslint/naming-convention, no-underscore-dangle, id-blacklist, id-match
       load(_file: File, _settings: LoadOptions): Promise<never> {
         return null;
       },

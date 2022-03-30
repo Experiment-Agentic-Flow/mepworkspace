@@ -1,12 +1,17 @@
 <dx-tree-list
   id="assembliesTreeList"
   [dataSource]="assembliesFoldersDataSource"
-  [rootValue]="-1"
-  keyExpr="ID"
-  parentIdExpr="ParentID"
+  [rootValue]="rootFolderPath"
+  [remoteOperations]="{ filtering: true }"
+  keyExpr="id"
+  parentIdExpr="parentId"
+  hasItemsExpr="hasItems"
   [showColumnHeaders]="false"
+  (onSelectionChanged)="onSelectionChanged($event)"
 >
-  <dxi-column dataField="ID" [visible]="false"></dxi-column>
-  <dxi-column dataField="ParentID" [visible]="false"></dxi-column>
-  <dxi-column dataField="AssemblyFolderName"></dxi-column>
+  <dxo-selection mode="single"></dxo-selection>
+  <dxi-column dataField="id" [visible]="false"></dxi-column>
+  <dxi-column dataField="parentId" [visible]="false"></dxi-column>
+  <dxi-column dataField="folderName" [visible]="true"></dxi-column>
+  <dxo-load-panel [enabled]="false"> </dxo-load-panel>
 </dx-tree-list>

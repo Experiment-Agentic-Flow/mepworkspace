@@ -3,7 +3,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { LicenseFacade, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade, loadFeatureFlagsByGroup, loadFeatureFlagsByGroupSuccess, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
@@ -15,6 +15,7 @@ import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-acc
 import * as StylesActions from '@hcworkspace/shared/styles/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import { AppSettingsActionTypes, ClearCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SelectRegionForCompanySettings, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -72,26 +73,35 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('workBehindFeatureFlag$', () => {
-    it('should dispatch doWorkBehindFeatureFlag & UpdateCompanySettingsLoading on CompanySettingsLoaded action', () => {
+  describe('companySettingsLoadedOrSaved$', () => {
+    it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsLoaded action', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new CompanySettingsLoaded(<any>{}) });
-      expect(subject.workBehindFeatureFlag$).toBeObservable(hot('(ab)', {
-        a: OrchestrationActions.doWorkBehindFeatureFlag(),
-        b: new UpdateCompanySettingsLoading(true)
-      }));
+
+      const region = 'UK';
+      actions$ = hot('a', { a: new CompanySettingsLoaded({ region } as CompanySettings) });
+
+      expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
+        hot('(ab)', {
+          a:  loadFeatureFlagsByGroup({ region }),
+          b: new UpdateCompanySettingsLoading(true),
+        })
+      );
     });
 
-    it('should dispatch doWorkBehindFeatureFlag & UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
+    it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new CompanySettingsSaved(<any>{}) });
-      expect(subject.workBehindFeatureFlag$).toBeObservable(hot('(ab)', {
-        a: OrchestrationActions.doWorkBehindFeatureFlag(),
-        b: new UpdateCompanySettingsLoading(true)
-      }));
+
+      const region = 'UK';
+      actions$ = hot('a', { a: new CompanySettingsSaved({ region } as CompanySettings) });
+
+      expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
+        hot('(ab)', {
+          a:  loadFeatureFlagsByGroup({ region }),
+          b: new UpdateCompanySettingsLoading(true),
+        })
+      );
     });
   });
-
 
   describe('selectRegion$', () => {
     it('should dispatch navigateToRegion action on SelectRegionForCompanySettings', () => {
@@ -370,6 +380,12 @@ describe('Orchestration effects', () => {
   describe('selectOrCreateEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+    });
+
+    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.selectNextEstimate}`, () => {
+      actions$ = hot('a', { a: EstimateActions.selectNextEstimate() });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
     });

@@ -1,0 +1,81 @@
+import { MockService, MockComponent } from 'ng-mocks';
+import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AssembliesGridComponent } from './assemblies-grid.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { By } from '@angular/platform-browser';
+import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
+import { of } from 'rxjs';
+
+describe('AssembliesGridComponent', () => {
+  let component: AssembliesGridComponent;
+  let fixture: ComponentFixture<AssembliesGridComponent>;
+
+  beforeEach(async () => {
+    const mockGridOptions = <MEPGridOptions>{
+      columns: [{ dataField: 'name' }, { dataField: 'distributorId' }],
+      toolbarOptions: <any>{},
+    };
+    const gridConfigStub = MockService(AssembliesGridConfig, {
+      getGridOptions: () => {
+        return mockGridOptions;
+      },
+    });
+
+    const assembliesServiceStub = MockService(AssembliesService, {
+      getAssembliesGridDataSource: () => {
+        return of([]);
+      },
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [AssembliesGridComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
+        { provide: AssembliesService, useFactory: () => assembliesServiceStub },
+      ],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AssembliesGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('Grid configuration', () => {
+    it('should set grid configurations', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
+      expect(mepGrid.gridOptions.toolbarOptions.visible).toEqual(true);
+      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
+    });
+  });
+
+  it('should set selectedFolderValue when you change the selectedFolder', () => {
+    const item = {
+      id: '2',
+      parentId: '1',
+      folderName: 'Emergency Folder 2',
+      path :'path',
+      hasItems: false
+    };
+    component.selectedFolder = item;
+    expect(component.selectedFolderValue).toEqual(item);
+  });
+
+  it('should not set selectedFolderValue when selectedFolder is undefined ', () => {
+    component.selectedFolder = undefined;
+    expect(component.selectedFolderValue).toEqual(undefined);
+  });
+});

@@ -5,10 +5,12 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/hcui/wbs/ui/tsconfig.lib.json", "libs/hcui/wbs/ui/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/hcui/wbs/ui/**/*"]
+        "lintFilePatterns": [
+          "libs/hcui/wbs/ui/**/*.ts",
+          "libs/hcui/wbs/ui/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/hcui/wbs/ui/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/wbs/ui/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-wbs-ui"]
+      "outputs": [
+        "testreports/hcui-wbs-ui"
+      ]
     }
   },
   "generators": {
@@ -26,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:ui"]
+  "tags": [
+    "scope:hcui",
+    "type:ui"
+  ]
 }
