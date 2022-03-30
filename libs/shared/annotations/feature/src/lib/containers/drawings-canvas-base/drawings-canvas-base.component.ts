@@ -1324,7 +1324,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onMergeModeCancelled(): void {
     this.cancelMerge();
-    this.cancelSplit();
   }
 
   cancelMerge() {
