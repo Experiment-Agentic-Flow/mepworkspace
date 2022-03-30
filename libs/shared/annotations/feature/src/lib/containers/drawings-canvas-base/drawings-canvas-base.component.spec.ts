@@ -880,6 +880,40 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
 
 
+    it('streamActiveCanvasCommand emit should call cancelSplit if the commands category is annotations', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component, "cancelSplit");
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.cancelSplit).toHaveBeenCalled();
+    }));
+
+    it('streamActiveCanvasCommand emit should NOT call cancelSplit if the commands category is not annotations', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.views };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component, "cancelSplit");
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.cancelSplit).not.toHaveBeenCalled();
+    }));
+
 
     it('onRotationChanged sets the current rotation', () => {
       component.currentRotation = -1;
@@ -966,6 +1000,28 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('cancelSplit', () => {
+      it('should call cancelSplit operation when you choose a differerent annotation tool',  () => {   
+        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
+        
+        spyOn(component, 'cancelSplit');
+        component.onToolSelected(dummyCanvasCommand);
+  
+        expect(component.cancelSplit).toHaveBeenCalled();
+      });
+    });
+
+    describe('cancelMerge', () => {
+      it('should call cancelMerge operation when you choose a differerent annotation tool',  () => {   
+        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
+
+        spyOn(component, 'cancelMerge');
+        component.onToolSelected(dummyCanvasCommand);
+  
+        expect(component.cancelMerge).toHaveBeenCalled();
+      });
+    });
+
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(<Scale>{ id: '123' });
@@ -1016,6 +1072,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.streamActiveScale();
 
       expect(component.cancelMerge).toHaveBeenCalled();
+    });
+
+    it('should call cancelSplit when the activeDrawingScale emits', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of(undefined);
+
+      spyOn(component, 'cancelSplit');
+
+      component.streamActiveScale();
+
+      expect(component.cancelSplit).toHaveBeenCalled();
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
@@ -2976,14 +3043,16 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderOrElevationValue).toEqual(22);
     });
 
-    it('should call cancel run command and cancel merge', () => {
+    it('should call cancel run command, cancel split and cancel merge', () => {
       const selectedDrawing = {};
 
       spyOn(component, "cancelMerge");
+      spyOn(component, "cancelSplit");
       component.onSelectedDrawingChanged(selectedDrawing);
 
       expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
       expect(component.cancelMerge).toHaveBeenCalled();
+      expect(component.cancelSplit).toHaveBeenCalled();
     });
 
     it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
@@ -3378,6 +3447,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
         const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
         spyOn(component, "cancelMerge");
+        spyOn(component, "cancelSplit");
         component.drawingChanged = true;
 
         component.onAnnotationFilterChange(filterChangeEvent);
@@ -3388,6 +3458,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.drawingChanged).toBe(false);
         expect(component.annotationFiltersInUse).toBe(false);
         expect(component.cancelMerge).toHaveBeenCalled();
+        expect(component.cancelSplit).toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
@@ -4522,9 +4593,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set alive to false and cancel any pending Merges', () => {
       component.alive = true;
       spyOn(component, "cancelMerge");
+      spyOn(component, "cancelSplit");
       component.ngOnDestroy();
 
       expect(component.cancelMerge).toHaveBeenCalled();
+      expect(component.cancelSplit).toHaveBeenCalled();
       expect(component.alive).toEqual(false);
     });
   });
