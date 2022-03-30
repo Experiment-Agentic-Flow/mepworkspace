@@ -138,6 +138,19 @@ export class AssembliesContentProvider implements ContentProvider {
     return mappedItems;
   }
 
+  private mapPriceLaborUnit (uom: string) {
+    switch (uom) {
+      case 'E':
+        return 1;
+      case 'C':
+        return 100;
+      case 'M':
+        return 1000;
+      default:
+        return 0;
+    }
+  };
+
   /**
    * The content being returned may or may not include price and labor information for the component.
    * There may be values present for one, both or neither.
@@ -147,24 +160,11 @@ export class AssembliesContentProvider implements ContentProvider {
    * This function will try and resolve as best we can the various permutations of the data returned.
    **/
   private handlePriceLaborUomVariance(component) {
-    const mapPriceLaborUnit = (uom: string) => {
-      switch (uom) {
-        case 'E':
-          return 1;
-        case 'C':
-          return 100;
-        case 'M':
-          return 1000;
-        default:
-          return 0;
-      }
-    };
-
-    const priceUoMQuantity = mapPriceLaborUnit(
-      this.isLengthCountAssembliesEnabled ? component.pricing?.uom.trim() : component.traser?.uom.trim()
+    const priceUoMQuantity = this.mapPriceLaborUnit(
+      this.isLengthCountAssembliesEnabled ? component.pricing?.uom?.trim() : component.traser?.uom?.trim()
     );
-    const laborUoMQuantity = mapPriceLaborUnit(
-      this.isLengthCountAssembliesEnabled ? component.labor?.uom.trim() : component.accubid?.uom.trim()
+    const laborUoMQuantity = this.mapPriceLaborUnit(
+      this.isLengthCountAssembliesEnabled ? component.labor?.uom?.trim() : component.accubid?.uom?.trim()
     );
 
     if (!priceUoMQuantity && !laborUoMQuantity) {

@@ -519,7 +519,7 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('calculateLengthCountAssemblyPriceLabor$ with updateSelectedAssemblyQuantities', () => {
-    it('should calculate assembly price/labor information for the selected assembly when the length quantity or count quantity is changed', () => {
+    it('should call calculateLengthCountAssemblyPriceLabor when the length or count quantities are changed and isLengthCountAssembliesEnabled is true', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -541,7 +541,7 @@ describe('EstimateTakeoffEffects', () => {
       });
     });
 
-    it('should NOT calculate assembly price/labor information when a non-assembly line item quantity is changed', () => {
+    it('should NOT call calculateLengthCountAssemblyPriceLabor when the length or count quantities are changed and isLengthCountAssembliesEnabled is true', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -557,42 +557,6 @@ describe('EstimateTakeoffEffects', () => {
       actions$.next(EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: null, assemblyCount: null }));
 
       expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
-    });
-
-    it('should calculate assembly price/labor information when the assemblyLength is 0', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
-
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true, assemblyLength: 0, assemblyCount: null });
-      estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
-        .createSpy('calculateLengthCountAssemblyPriceLabor')
-        .and.returnValue(of({}));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      effect.calculateLengthCountAssemblyPriceLabor$.subscribe();
-      actions$.next(EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: 0, assemblyCount: null }));
-
-      expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalled();
-    });
-
-    it('should calculate assembly price/labor information when the assemblyCount is 0', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
-
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true, assemblyLength: null ,assemblyCount: 0 });
-      estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
-        .createSpy('calculateLengthCountAssemblyPriceLabor')
-        .and.returnValue(of({}));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      effect.calculateLengthCountAssemblyPriceLabor$.subscribe();
-      actions$.next(EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: null ,assemblyCount: 0 }));
-
-      expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalled();
     });
 
     it('should dispatch the calculated price/labor information when the calculation succeeded', () => {
@@ -646,27 +610,6 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
       expect(toastService.error).toHaveBeenCalledWith('Assembly Price Labor Calculation Error');
     });
-
-    it('should dispatch a failure action when the calculation failed', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
-        .createSpy('calculateLengthCountAssemblyPriceLabor')
-        .and.returnValue(throwError(errorMessage));
-        lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true, assemblyLength: 5 ,assemblyCount: 7 });
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: 5 ,assemblyCount: 7 }));
-
-      const emits = [];
-      effect.calculateLengthCountAssemblyPriceLabor$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
-    });
   });
 
   describe('calculateLengthCountAssemblyPriceLabor$ with updateAssemblyItem', () => {
@@ -707,69 +650,6 @@ describe('EstimateTakeoffEffects', () => {
           { id: '1234', quantity: 5 },
         ],
       });
-    });
-
-    it('should calculate assembly price/labor information when Assembly length is 0', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
-      const selectedLineItem = {
-        isAssembly: true,
-        assemblyLength: 0,
-        assemblyCount: null,
-        children: [
-          { id: '123', quantity: 3 },
-          { id: '1234', quantity: 5 },
-        ],
-      };
-      lineItemfacade.selectedLineItem$ = of(<any>selectedLineItem);
-
-      estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
-        .createSpy('calculateLengthCountAssemblyPriceLabor')
-        .and.returnValue(of({}));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      effect.calculateLengthCountAssemblyPriceLabor$.subscribe(
-        () => {},
-        () => {}
-      );
-      actions$.next(
-        EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem>{ id: '1' } })
-      );
-
-      expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(selectedLineItem);
-    });
-
-    it('should calculate assembly price/labor information when Assembly count is 0', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
-      const selectedLineItem = {
-        isAssembly: true,
-        assemblyLength: null,
-        assemblyCount: 0,
-        children: [
-          { id: '123', quantity: 3 },
-          { id: '1234', quantity: 5 },
-        ],
-      };
-      lineItemfacade.selectedLineItem$ = of(<any>selectedLineItem);
-      estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
-        .createSpy('calculateLengthCountAssemblyPriceLabor')
-        .and.returnValue(of({}));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      effect.calculateLengthCountAssemblyPriceLabor$.subscribe(
-        () => {},
-        () => {}
-      );
-      actions$.next(
-        EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem>{ id: '1' } })
-      );
-
-      expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(selectedLineItem);
     });
   });
 

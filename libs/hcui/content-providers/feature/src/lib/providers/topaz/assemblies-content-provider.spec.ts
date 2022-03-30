@@ -193,38 +193,6 @@ describe('AssembliesContentProvider', () => {
       expect(assemblyDetails.components[0].traser.column3Price).toEqual(10);
     });
 
-    it('should NOT modify the cached search result for length and count assemblies', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
-      const assemblyDetails = {
-        assemblyId: '42336',
-        name: '100A 480V SERVICE',
-        components: [
-          <any>{
-            itemDescription: 'Test1',
-            itemId: '99',
-            pricing: {
-              uom: 'E',
-              list: 10,
-            },
-            labor: {
-              uom: 'C', // this variance will cause the pricing.list to be updated
-            },
-          },
-        ],
-      };
-
-      searchAdapter.cachedSearchResults = [assemblyDetails];
-      searchAdapter.cachedLengthCountSearchResults = [];
-      const subject = TestBed.inject(AssembliesContentProvider);
-
-      const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-      expect(assemblyDetails.components[0].pricing.list).toEqual(10);
-    });
-
     it('should lookup the details of the selected assembly from the assembly service when no cached result exists', () => {
       const searchAdapter = TestBed.inject(AssemblySearchAdapter);
       const searchService = TestBed.inject(AssemblySearchService);
@@ -375,6 +343,8 @@ describe('AssembliesContentProvider', () => {
             measureType: 'count',
             pricing: undefined,
             labor: undefined,
+            unitPrice: 0,
+            laborHours: 0
           },
         ],
       };
