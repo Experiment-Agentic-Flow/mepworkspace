@@ -6,7 +6,7 @@ import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -57,6 +57,7 @@ describe('NotificationsHandler', () => {
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.styles$ = NEVER;
+    stylesFacade.toggleCreateStyleForLayerDialog = () => {};
     spyOnAllFunctions(stylesFacade);
 
     router = MockService(Router);
@@ -368,6 +369,36 @@ describe('NotificationsHandler', () => {
             expect(layersFacade.editLayer).toHaveBeenCalledWith(layerName, 'styleId2');
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
+
+          it('should launch create style modal if style does not exist', () => {
+            const layerName = 'layerName';
+            const layerId = 'layerId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+            stylesFacade.styles$ = of([]);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
+          });
         });
       });
     });
@@ -533,7 +564,7 @@ describe('NotificationsHandler', () => {
     });
 
     describe('setDrawingActive', () => {
-      it('should update access token', () => {
+      it('should select drawing', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setDrawingActive,
           actionParams: {
@@ -542,6 +573,52 @@ describe('NotificationsHandler', () => {
         });
 
         expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('test-drawingId');
+      });
+    });
+
+    describe('setJobActive', () => {
+      it('should navigate to job page with job id as parameter', () => {
+        estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
+        estimatesFacade.nextEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: 'test-jobId',
+          },
+        });
+
+        expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], { replaceUrl: true });
+      });
+
+      it('should not navigate to job page when job is already selected', () => {
+        const setJobId = 'test-jobId';
+        estimatesFacade.selectedEstimateId$ = of(setJobId);
+        estimatesFacade.nextEstimate$ = of(null);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: setJobId,
+          },
+        });
+
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+
+      it('should not navigate to job page when job was already set as next selected job', () => {
+        const setJobId = 'test-jobId';
+        estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
+        estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: setJobId,
+          },
+        });
+
+        expect(router.navigate).not.toHaveBeenCalled();
       });
     });
 
@@ -586,6 +663,68 @@ describe('NotificationsHandler', () => {
           },
         });
         expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('unlinkTakeoff', () => {
+      it('should clear annotation takeoff', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+          actionParams: {
+            takeoffId: 'takeoffId',
+            measurementId: 'groupId',
+          },
+        });
+
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
+      });
+
+      ['next_takeoffId', null].forEach((takeoffId) => {
+        it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
+          spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+            isLinkToEstimatingStep: false,
+            takeoffId: takeoffId,
+            toolName: '',
+          });
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+            actionParams: {
+              takeoffId: 'takeoffId',
+              measurementId: 'groupId',
+            },
+          });
+
+          expect(canvasManager.cancelRun).toHaveBeenCalledWith(!Boolean(takeoffId));
+        });
+      });
+    });
+
+    describe('cancelTakeoff', () => {
+      it('should call cancelRun from canvasManager and clearNextTakeoff from activeCanvasService', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.cancelTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+          },
+        });
+
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.clearNextTakeoff as jasmine.Spy);
+      });
+    });
+
+    describe('selectTakeoff', () => {
+      it('should select annotations by takeoffId', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.selectTakeoff,
+          actionParams: {
+            takeoffId: ['test-takeoffId1', 'test-takeoffId2'],
+          },
+        });
+
+        expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['test-takeoffId1', 'test-takeoffId2'], true);
       });
     });
   });

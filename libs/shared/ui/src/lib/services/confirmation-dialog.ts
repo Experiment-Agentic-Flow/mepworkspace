@@ -12,21 +12,23 @@ export class ConfirmationDialog {
     private translocoService: TranslocoService,
     private dialog: DialogService) {}
 
-  deleteConfirmation() {
+  deleteConfirmation(message?: string) {
     const currentLanguage = this.translocoService.getActiveLang().substring(0,2);
-    let dialogHeight = "120px";
+    const dialogHeight = "auto";
     let dialogWidth = "307px";
+    const dialogMinHeight = "120px";
 
     if (currentLanguage === "fr"){
-      dialogHeight = "145px"; 
+      dialogWidth = "355px";
     }
 
     const result = this.customDialog(
       'permanentlyDeleteItem',
-      null,
+      message,
       'yesDelete',
-      'cancelButton',     
+      'cancelButton',
       dialogHeight,
+      dialogMinHeight,
       dialogWidth
     );
     return result;
@@ -39,11 +41,11 @@ export class ConfirmationDialog {
 
     if (currentLanguage === "fr"){
       dialogHeight = "141px";
-      dialogWidth = "358px"; 
+      dialogWidth = "358px";
     }
-    
+
     if (currentLanguage === "de"){
-      dialogHeight = "162px"; 
+      dialogHeight = "162px";
       dialogWidth = "348px"
     }
 
@@ -52,6 +54,7 @@ export class ConfirmationDialog {
       'warningQuit',
       'yesQuit',
       'keepEditing',
+      dialogHeight,
       dialogHeight,
       dialogWidth
     );
@@ -64,19 +67,20 @@ export class ConfirmationDialog {
     let dialogWidth = "307px";
 
     if (currentLanguage === "fr"){
-      dialogWidth = "331px"; 
+      dialogWidth = "331px";
     }
-    
+
     if (currentLanguage === "de"){
-      dialogHeight = "162px"; 
+      dialogHeight = "162px";
       dialogWidth = "348px"
     }
-    
+
     const result = this.customDialog(
       'quitCreate',
       'warningQuit',
       'yesQuit',
       'keepCreating',
+      dialogHeight,
       dialogHeight,
       dialogWidth
     );
@@ -89,13 +93,14 @@ export class ConfirmationDialog {
     primaryButtonText: string,
     secondaryButtonText: string,
     dialogHeight: string,
-    dialogWidth: string
+    dialogMinHeight: string,
+    dialogWidth: string,
   ): any {
-    const dialogRef = this.dialog.open(CustomDialogComponent, {      
+    const dialogRef = this.dialog.open(CustomDialogComponent, {
       enableClose: false,
-      width:dialogWidth,
+      width: dialogWidth,
       height: dialogHeight,
-      minHeight: dialogHeight,
+      minHeight: dialogMinHeight,
       data: {
         title: this.translocoService.translate(title),
         message: this.translocoService.translate(message),

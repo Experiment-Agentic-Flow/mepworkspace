@@ -5,10 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/teklamep/shared/button/tsconfig.lib.json", "libs/teklamep/shared/button/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/button/**/*"]
+        "lintFilePatterns": [
+          "libs/teklamep/shared/button/**/*.ts",
+          "libs/teklamep/shared/button/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/teklamep/shared/button/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/button/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-shared-button"]
+      "outputs": [
+        "testreports/teklamep-shared-button"
+      ]
     }
   },
   "generators": {
