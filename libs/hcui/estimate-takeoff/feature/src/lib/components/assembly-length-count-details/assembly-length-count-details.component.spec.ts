@@ -170,7 +170,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
     it('should recalculate the assembly item total by calling calculateTotal', () => {
       const assemblyCalculationService:AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
-      spyOn(assemblyCalculationService, 'calculateTotal').and.returnValues(25, 20);
+      const calculateTotalSpy = spyOn(assemblyCalculationService, 'calculateTotal').and.returnValues(25, 20);
       fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       component = fixture.componentInstance;
       component.lengthQuantity = 5;
@@ -205,7 +205,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const rowTotals = [];
       (component.gridOptions.dataSource as []).forEach((assemblyItemRow) => {
         rowTotals.push(calculateTotal(assemblyItemRow));
-        expect(calculateTotal).toHaveBeenCalledWith(assemblyItemRow, component.lengthQuantity, component.countQuantity);
+        expect(calculateTotalSpy).toHaveBeenCalledWith(assemblyItemRow, component.lengthQuantity, component.countQuantity);
       });
 
       expect(rowTotals[0]).toEqual(25);
