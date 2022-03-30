@@ -16,9 +16,6 @@ import {
   ClearCompanySettings,
   CompanySettingsSaved,
   UpdateCompanySettingsLoading,
-  ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
-  SelectRegionForCompanySettings,
 } from '@hcworkspace/application-settings';
 
 
@@ -51,17 +48,6 @@ export class OrchestrationEffects {
       map(() => OrchestrationActions.navigateToRegion())
     )
   );
-
-  workBehindFeatureFlag$ = createEffect(() => this.actions$.pipe(
-    ofType<CompanySettingsLoaded | CompanySettingsSaved>(
-      AppSettingsActionTypes.CompanySettingsLoaded,
-      AppSettingsActionTypes.CompanySettingsSaved
-    ),
-    mergeMap(() => [
-      OrchestrationActions.doWorkBehindFeatureFlag(),
-      new UpdateCompanySettingsLoading(true)
-    ])
-  ));
 
   doWorkBehindFeatureFlag$ = createEffect(() =>
     this.actions$.pipe(
@@ -146,7 +132,7 @@ export class OrchestrationEffects {
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
+      ofType(EstimateActions.selectEstimate, EstimateActions.selectNextEstimate, EstimateActions.createEstimateSuccess),
       withLatestFrom(this.layersStateService.featureLayers$),
       filter(([action, layersFeature]) => layersFeature),
       map((action) => {
@@ -161,8 +147,8 @@ export class OrchestrationEffects {
       map(() => new UpdateCompanySettingsLoading(false))
     )
   );
-  
-  fetchFlagsByRegion$ = createEffect(
+
+  companySettingsLoadedOrSaved$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType<CompanySettingsLoaded | CompanySettingsSaved>(
