@@ -267,7 +267,6 @@ describe('CanvasManager', () => {
   let initOptions;
   beforeEach(() => {
     initOptions = {
-      keybindings: Config.keybindings,
       snapAngles: Config.snapAngles,
       callback: CallbackHandler.invoke,
     };
@@ -353,7 +352,6 @@ describe('CanvasManager', () => {
       [null, undefined, '', false, true].forEach((testCase) => {
         canvasManager.init({
           polarCountEnabled: testCase,
-          keybindings: Config.keybindings,
           snapAngles: Config.snapAngles,
           callback: CallbackHandler.invoke,
         });
@@ -372,7 +370,6 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'setPolarMode');
 
       canvasManager.init({
-        keybindings: Config.keybindings,
         snapAngles: Config.snapAngles,
         callback: CallbackHandler.invoke,
         canvasId: 'annotationCanvas',
@@ -1135,7 +1132,7 @@ describe('CanvasManager', () => {
       });
 
       spyOn(Calculate,"transposeWidthAndHeight").and.returnValue(true);
-      
+
       const mockImage = { calcCoords, angle: -90, width: 1728, height: 2304, scaleX: 1, scaleY: 1 } as any as fabric.Image;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1516);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(856);
