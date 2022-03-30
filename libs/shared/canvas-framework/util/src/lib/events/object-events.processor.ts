@@ -194,7 +194,7 @@ export class ObjectEventsProcessor {
     if (ActiveCanvas.activeSelectionGroupId && ActiveCanvas.activeSelectionGroupId !== selObject.groupId) {
       this.utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     } else if (ActiveCanvas.activeSelectionGroupId === selObject.groupId) {
-      this.selObjectNotify(selObject, clickPoint);
+      this.selObjectNotify(selObject, clickPoint, Boolean(e.e?.isExternal));
       return;
     }
 
@@ -241,11 +241,11 @@ export class ObjectEventsProcessor {
           runEnded: false,
         });
       }
-      this.selObjectNotify(selObject, clickPoint);
+      this.selObjectNotify(selObject, clickPoint, Boolean(e.e?.isExternal));
     }
   }
 
-  private selObjectNotify(selObject: any, clickPoint) {
+  private selObjectNotify(selObject: any, clickPoint, isExternal: boolean) {
     let group = null;
     if (
       ActiveCanvas.groupMode === true &&
@@ -268,13 +268,13 @@ export class ObjectEventsProcessor {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.objectsSelectedCallBack,
         type: 'notify',
-        data: { group, targetObject: selObject, isExternal: false, clickPoint },
+        data: { group, targetObject: selObject, isExternal: isExternal, clickPoint },
       });
     } else {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.objectsSelectedCallBack,
         type: 'notify',
-        data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint },
+        data: { group: [selObject], targetObject: selObject, isExternal: isExternal, clickPoint },
       });
     }
   }

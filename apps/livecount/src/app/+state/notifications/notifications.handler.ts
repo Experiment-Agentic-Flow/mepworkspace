@@ -111,6 +111,12 @@ export class NotificationsHandler {
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
+      case NOTIFICATION_COMMANDS.selectTakeoff: {
+        const takeoffId: string[] = message.actionParams.takeoffId;
+
+        this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;

@@ -826,7 +826,7 @@
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
-      "select": "Auswahl",
+      "select": "Selektieren",
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
       "actualSize": "Tatsächliche Grösse",
@@ -839,7 +839,15 @@
       "deactivatePolarMode": "Polar-Modus deaktivieren",
       "searchResults": "Suchergebnisse",
       "activateCrosshair": "Fadenkreuz anzeigen",
-      "deactivateCrosshair": "Fadenkreuz ausblenden"
+      "deactivateCrosshair": "Fadenkreuz ausblenden",
+      "keyboardShortcuts": "Tastenkombinationen:",
+      "showOrHideHelpMenu": "Dieses Hilfemenü ein-/ausblenden",
+      "autoCountSearch": "Neue automatische Zählsuche",
+      "disconnect": "Getrennte Längenmessung",
+      "uncount": "Ungezählte Punkte",
+      "undo": "Rückgängig machen",
+      "copy": "Kopieren",
+      "paste": "Einfügen"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
