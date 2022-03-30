@@ -10,6 +10,8 @@ import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/h
 import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -17,7 +19,7 @@ import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.ser
   styleUrls: ['./takeoff-add-assembly.component.scss'],
 })
 export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild(LengthCountAssemblyComponent) lengthCountAssembly: LengthCountAssemblyComponent;
+  @ViewChild(LengthCountAssemblyComponent) lengthCountComponent: LengthCountAssemblyComponent;
 
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
@@ -50,17 +52,19 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   get countControl() {
-    return this.lengthCountAssembly?.lengthCountForm?.get('count');
+    return this.lengthCountComponent?.lengthCountForm?.get('count');
   }
 
   get lengthControl() {
-    return this.lengthCountAssembly?.lengthCountForm?.get('length');
+    return this.lengthCountComponent?.lengthCountForm?.get('length');
   }
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
     private takeoffWbsService: TakeoffWbsBuilderService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private stateService: StateService
   ) {}
@@ -121,7 +125,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.componentReady.emit({
           estimateLineItem: lineItem,
           api: {
-            commit: this.onCommitButtonClicked.bind(this), //check this
+            commit: this.onCommitButtonClicked.bind(this),
             cancel: this.clearAssemblyQuantities.bind(this),
             clearItemQuantity: this.clearAssemblyQuantities.bind(this),
           },
@@ -170,6 +174,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
     this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
+
   onAddAssemblyItemClicked() {
     this.isAssemblyItemSearchVisible = true;
   }
@@ -185,32 +190,37 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   onCommitButtonClicked() {
-    this.isFormSubmitted = true;
+    try {
+      this.isFormSubmitted = true;
 
-    if (this.addAssemblyForm.invalid || this.isCountControlInvalid() || this.isLengthControlInvalid()) {
-      return; //todo?
+      if (this.addAssemblyForm.invalid || this.isCountControlInvalid() || this.isLengthControlInvalid()) {
+        return;
+      }
+
+      this.showBusy = true;
+      this.estimateLineItem.origin = Origin.Manual;
+      this.estimateLineItem.assemblyCount = this.countQuantity;
+      this.estimateLineItem.assemblyLength = this.lengthQuantity;
+
+      let wbsNodes: WbsNodeExtended[] = [];
+      if (this.addAssemblyForm.value.workBreakdowns != null) {
+        wbsNodes = Object.values(this.addAssemblyForm.value.workBreakdowns);
+      }
+      this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
+
+      this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
+      this.startAssemblyCommitSuccessStream();
+      this.startAssemblyCommitFailureStream();
+
+    } catch (error) {
+      this.showBusy = false;
+      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
     }
-
-    this.showBusy = true;
-    this.estimateLineItem.origin = Origin.Manual;
-    this.estimateLineItem.assemblyCount = this.countQuantity;
-    this.estimateLineItem.assemblyLength = this.lengthQuantity;
-
-    let wbsNodes: WbsNodeExtended[] = [];
-    if (this.addAssemblyForm.value.workBreakdowns != null) {
-      wbsNodes = Object.values(this.addAssemblyForm.value.workBreakdowns);
-    }
-    this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
-
-    this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
-
-    this.startAssemblyCommitSuccessStream();
-    this.startAssemblyCommitFailureStream();
   }
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.countControl.setValue(count);
+    this.countControl?.setValue(count);
   }
 
   onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
@@ -219,7 +229,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.lengthControl.setValue(length);
+    this.lengthControl?.setValue(length);
   }
 
   onPanelClosed() {
@@ -234,7 +244,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
-    if (!control.value || !this.estimateLineItem.estimateId) {
+    if (!control.value || !this.estimateLineItem?.estimateId) {
       return of(null);
     }
 
@@ -290,7 +300,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   private clearAssemblyQuantities() {
-    this.lengthCountAssembly?.resetForm();
+    this.lengthCountComponent?.resetForm();
   }
 
   private isCountControlInvalid() {
@@ -314,7 +324,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .pipe(
         filter((success) => success),
         take(1),
-        takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.resetPanel();
@@ -327,7 +336,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .pipe(
         filter((isError) => isError),
         take(1),
-        takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.showBusy = false;

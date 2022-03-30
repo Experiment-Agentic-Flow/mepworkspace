@@ -25,13 +25,13 @@ export class EstimateTakeoffFacade {
   addAssemblyItem(assemblyItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
   }
+  
+  createAssembly(assembly: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.createAssembly({ assembly }));
+  }
 
   clearSelectedLineItem() {
     this.store.dispatch(EstimateTakeoffActions.clearSelectedLineItem());
-  }
-
-  createAssembly(item: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.createAssembly({ item }));
   }
 
   createLineItem(item: EstimateLineItem) {
