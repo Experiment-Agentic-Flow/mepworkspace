@@ -1,9 +1,9 @@
-import {Component, Directive, Input} from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CIRCLE_STYLES, LinePatternType, Style} from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SymbolPointsFacade} from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxScrollViewModule } from 'devextreme-angular';
@@ -48,9 +48,12 @@ describe('NewStyleComponent', () => {
 
   const stylesFacadeStub = {
     createStyle: () => {},
+    createStyleForNewLayer: () => {},
     toggleCreateStyleDialog() {},
     styles$: of(),
-    editStyle:() => {}
+    editStyle: () => {},
+    layerIdForNewStyle$: of('layer-id'),
+    layerNameForNewStyle$: of('layer-name'),
   };
 
   const mockSymbolPoints = [
@@ -59,43 +62,58 @@ describe('NewStyleComponent', () => {
       name: 'mock-symbol1',
       fileType: 'svg',
       tags: [],
-      url: 'mockUrl'
+      url: 'mockUrl',
     },
     {
       id: 'mock-symbol2',
       name: 'mock-symbol2',
       fileType: 'svg',
       tags: [],
-      url: 'mockUrl'
-    }
-  ]
+      url: 'mockUrl',
+    },
+  ];
   const symbolPointsFacadeStub = {
-    selectedSymbolPoints$: of([...mockSymbolPoints])
+    selectedSymbolPoints$: of([...mockSymbolPoints]),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MockModule(NgSelectModule), MockModule(ColorPickerModule), DxScrollViewModule, FormsModule, ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),],
-      declarations: [NewStyleComponent, FormGroupStubDirective, UniqueItemNameStubDirective, PointStyleViewerStubComponent],
-      providers: [FormBuilder,
+      imports: [
+        TranslocoTestingModule,
+        MockModule(NgSelectModule),
+        MockModule(ColorPickerModule),
+        DxScrollViewModule,
+        FormsModule,
+        ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
+      ],
+      declarations: [
+        NewStyleComponent,
+        FormGroupStubDirective,
+        UniqueItemNameStubDirective,
+        PointStyleViewerStubComponent,
+      ],
+      providers: [
+        FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
-    })
-      .compileComponents();
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+
+    stylesFacadeStub.layerIdForNewStyle$ = of(null);
+    stylesFacadeStub.layerNameForNewStyle$ = of(null);
   });
 
-  beforeEach(() => {
+  function initComponent() {
     fixture = TestBed.createComponent(NewStyleComponent);
     component = fixture.componentInstance;
-    component.style = null;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
   });
 
@@ -115,7 +133,9 @@ describe('NewStyleComponent', () => {
       pointColor: '',
       fillColor: '',
       symbolPointId: null,
-    }
+    };
+
+    initComponent();
     component.style = style;
     component.ngOnInit();
     expect(component.style).toEqual(style);
@@ -126,15 +146,19 @@ describe('NewStyleComponent', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
+      initComponent();
       component.onClose();
-      fixture.detectChanges();
+
       expect(expectedSpy).toHaveBeenCalled();
     });
   });
 
   it('should call onTransparencyChange()', () => {
     const event = { target: { value: 30 } };
+
+    initComponent();
     component.onTransparencyChange(event);
+
     expect(component.transparencyValue).toBe(30);
   });
 
@@ -153,13 +177,13 @@ describe('NewStyleComponent', () => {
         highlighterColor: '',
         lineColor: '',
         pointColor: '',
-        fillColor: ''
+        fillColor: '',
       };
 
+      initComponent();
       component.createStyleForm.patchValue(style);
-      fixture.detectChanges();
-
       component.onCreateOrEditStyle();
+
       expect(component.submitted).toBeTruthy();
       expect(component.createStyleForm.invalid).toEqual(true);
     });
@@ -174,21 +198,83 @@ describe('NewStyleComponent', () => {
         pointSize: 3,
         pointText: 'test',
         transparency: 0,
-        lineColor: '#002D5B'
+        lineColor: '#002D5B',
       };
+
+      initComponent();
+      component.createStyleForm.patchValue(style);
+      component.style = null;
+      spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createStyle');
+      component.onCreateOrEditStyle();
+
+      expect(component.createStyleForm.invalid).toEqual(false);
+      expect(stylesFacade.createStyle).toHaveBeenCalledWith({
+        name: 'test',
+        pointStyle: undefined,
+        symbolPointId: undefined,
+        linePattern: 'solid',
+        pointSize: 3,
+        strokeWidth: 2,
+        pointText: 'test',
+        highlighterWidth: 20,
+        transparency: 0,
+        lineColor: '#002D5B',
+        highlighterColor: '#FFD200',
+        pointColor: '#002D5B',
+        fillColor: '#009AD9',
+        id: null,
+      });
+    });
+
+    it('should call createStyleForNewLayer() on style facade if layer id for new style is present', () => {
+      stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
+      stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
+
+      const style: Style = <any>{
+        name: 'test',
+        pointStyle: 1,
+        strokeWidth: 2,
+        highlighterWidth: 20,
+        linePattern: 'solid',
+        pointSize: 3,
+        pointText: 'test',
+        transparency: 0,
+        lineColor: '#002D5B',
+      };
+
+      initComponent();
 
       component.createStyleForm.patchValue(style);
       component.style = null;
       spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'createStyle');
+      spyOn(stylesFacade, 'createStyleForNewLayer');
 
-      fixture.detectChanges();
       component.onCreateOrEditStyle();
       expect(component.createStyleForm.invalid).toEqual(false);
-      expect(expectedSpy).toHaveBeenCalled();
+      expect(stylesFacade.createStyleForNewLayer).toHaveBeenCalledWith(
+        {
+          name: 'test',
+          pointStyle: undefined,
+          symbolPointId: undefined,
+          linePattern: 'solid',
+          pointSize: 3,
+          strokeWidth: 2,
+          pointText: 'test',
+          highlighterWidth: 20,
+          transparency: 0,
+          lineColor: '#002D5B',
+          highlighterColor: '#FFD200',
+          pointColor: '#002D5B',
+          fillColor: '#009AD9',
+          id: null,
+        },
+        'layer-id',
+        'layer-name'
+      );
     });
-
   });
 
   describe('editStyle', () => {
@@ -203,14 +289,15 @@ describe('NewStyleComponent', () => {
         pointSize: 3,
         pointText: 'test',
         transparency: 0,
-        lineColor: '#002D5B'
+        lineColor: '#002D5B',
       };
+
+      initComponent();
 
       component.createStyleForm.patchValue(style);
       component.style = style;
       const stylesFacade = TestBed.inject(StylesFacade);
       const expectedSpy = spyOn(stylesFacade, 'editStyle');
-      fixture.detectChanges();
 
       component.onCreateOrEditStyle();
       expect(expectedSpy).toHaveBeenCalled();

@@ -1,20 +1,19 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { environment } from '../environments/environment';
-import { AppState, Storage } from './+state/app.reducer';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import jwt_decode from 'jwt-decode';
 import { createSignalRHub, ISignalRHub } from 'ngrx-signalr';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
-import jwt_decode from 'jwt-decode';
+import { environment } from '../environments/environment';
+import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
 
 @Component({
@@ -33,7 +32,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly store: Store<AppState>,
     private navigationFacade: NavigationFacade,
     private estimatesFacade: EstimatesFacade,
-    private notificationHubFacade: NotificationsFacade,
     private logRocketService: LogRocketService,
     private aptrinsicService: AptrinsicService,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -42,8 +40,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private appSettingsFacade: ApplicationSettingsFacade,
     private translocoService: TranslocoService
   ) {
-    this.notificationHubStatus$ = this.notificationHubFacade.notificationsStatus$;
-
     const hub = {
       hubName: environment.notificationsSettings.notificationsHubName,
       url: environment.notificationsSettings.notificationsURI,
@@ -78,11 +74,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
         filter((token) => token !== null),
-        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$,
+        withLatestFrom(
+          this.mepAuthenticateFacade.isLogRocketEnabled$,
           this.mepAuthenticateFacade.sessionToken$,
           this.licenseFacade.license$,
           this.customerFacade.customer$,
-          this.appSettingsFacade.companySettings$),
+          this.appSettingsFacade.companySettings$
+        ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([x, lr, sessionToken, license, customer, companySettings]) => {
@@ -104,13 +102,12 @@ export class AppComponent implements OnInit, OnDestroy {
             link: '/companysettings',
             description: this.translocoService.translate('settingsMenu.companySettings'),
             isVisible: true,
-          }
+          },
         ]);
       });
 
     this.logRocketService.initLogRocket();
   }
-
 
   initAptrinsicIdentify(sessionToken, license, customer, companySettings) {
     const userFields = new GainsightUser();
@@ -149,5 +146,4 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
 }

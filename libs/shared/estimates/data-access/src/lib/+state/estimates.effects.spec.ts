@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EMPTY, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -9,6 +9,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockService } from 'ng-mocks';
 
 import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { ToastService } from '@hcworkspace/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -21,13 +22,7 @@ describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
-    const estimatesFacade: EstimatesFacade = <any>{
-      setFinalPricingCheckInProgress: () => {},
-      raiseApiError: () => {},
-      get allEstimates$() {
-        return EMPTY;
-      },
-    };
+    const estimatesFacade = MockService(EstimatesFacade);
 
     const toastServiceStub = <any>{
       success() {},
@@ -168,37 +163,6 @@ describe('EstimatesEffects', () => {
     });
   });
 
-  // describe('load thumbmails$', () => {
-  //   it('should emit an error action when there has been an error retrieving thumbnails', () => {
-  //     const estimateServiceStub = TestBed.inject(EstimateDataService);
-  //     const subject = TestBed.inject(EstimatesEffects);
-
-  //     const createEstimateResponse = cold('#', null, 'error');
-  //     spyOn(estimateServiceStub, 'getThumbNails').and.returnValue(createEstimateResponse);
-
-  //     actions$ = hot('-a', { a: EstimateActions.loadThumbNails({ estimateIds: ['a', 'b'] }) });
-  //     expect(subject.loadThumbNails$).toBeObservable(
-  //       hot('-a', { a: EstimateActions.loadEstimatesFailure({ error: 'error' }) })
-  //     );
-  //     expect(console.error).toHaveBeenCalledTimes(2);
-  //   });
-
-  //   it('should emit a thumbnails loaded action after success retieving thumbnails', () => {
-  //     const estimateServiceStub = TestBed.inject(EstimateService);
-  //     const subject = TestBed.inject(EstimatesEffects);
-
-  //     const data = [{ id: 'estimate-id' }];
-
-  //     const createdEstimateResponse = cold('a', { a: <any>data });
-  //     spyOn(estimateServiceStub, 'getThumbNails').and.returnValue(createdEstimateResponse);
-
-  //     actions$ = hot('-a', { a: EstimateActions.loadThumbNails({ estimateIds: ['a', 'b'] }) });
-  //     expect(subject.loadThumbNails$).toBeObservable(
-  //       hot('-a', { a: EstimateActions.loadThumbNailsSuccess({ drawingViews: <any>data }) })
-  //     );
-  //   });
-  // });
-
   describe('createEstimate$', () => {
     it('should emit actions for estimate created, with the payload of the created estimate', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
@@ -287,9 +251,7 @@ describe('EstimatesEffects', () => {
       );
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(
-        of([{ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor }])
-      );
+      estimatesFacade.allEstimates$ = of([{ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor }] as Estimate[]);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -351,9 +313,7 @@ describe('EstimatesEffects', () => {
         .and.returnValue('Estimate edited successfully.');
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(
-        of([{ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor }])
-      );
+      estimatesFacade.allEstimates$ = of([{ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor }] as Estimate[]);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -404,7 +364,7 @@ describe('EstimatesEffects', () => {
         .and.returnValue('Estimate edited successfully.');
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -454,7 +414,7 @@ describe('EstimatesEffects', () => {
         .and.returnValue('Estimate edited successfully.');
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -504,7 +464,7 @@ describe('EstimatesEffects', () => {
         .and.returnValue('Estimate edited successfully.');
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -535,7 +495,7 @@ describe('EstimatesEffects', () => {
       spyOn(serviceStub, 'updateEstimate').and.returnValue(createEstimateResponse);
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -555,7 +515,7 @@ describe('EstimatesEffects', () => {
       const serviceSpy = spyOn(serviceStub, 'updateEstimate').and.returnValue(editedEstimateResponse);
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -575,6 +535,58 @@ describe('EstimatesEffects', () => {
       subject.editEstimate$.subscribe((res) => emits.push(res));
 
       expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('selectNextEstimate$', () => {
+    it('should emit success after successfully updating the selected estimate', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+
+      const updatedEstimate = {
+        id: 'estimate-id',
+        name: 'Updated Estimate',
+      } as Estimate;
+      spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
+
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of({
+        id: 'estimate-id',
+        name: 'Selected Estimate',
+      } as Estimate);
+
+      const subject = TestBed.inject(EstimatesEffects);
+
+      actions$ = hot('-a', {
+        a: EstimateActions.selectNextEstimate(),
+      });
+
+      expect(subject.selectNextEstimate$).toBeObservable(
+        hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) })
+      );
+      expect(serviceStub.updateEstimate).toHaveBeenCalledWith({
+        id: 'estimate-id',
+        name: 'Selected Estimate',
+      } as Estimate);
+    });
+
+    it('should emit an error action when there has been error updating the selected estimate', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const updateEstimateResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'updateEstimate').and.returnValue(updateEstimateResponse);
+
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of({} as Estimate);
+
+      const subject = TestBed.inject(EstimatesEffects);
+
+      actions$ = hot('-a', {
+        a: EstimateActions.selectNextEstimate(),
+      });
+
+      expect(subject.selectNextEstimate$).toBeObservable(
+        hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) })
+      );
+      expect(console.error).toHaveBeenCalledTimes(1);
     });
   });
 

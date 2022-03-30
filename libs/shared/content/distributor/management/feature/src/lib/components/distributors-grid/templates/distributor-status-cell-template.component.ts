@@ -29,17 +29,17 @@ enum DistributorStatusColors {
 })
 export class DistributorStatusCellTemplateComponent {
   public getTranslation = (cellValue: string) => {
-    switch (cellValue) {
-      case DistributorStatus.Approved:
+    switch (cellValue.toLocaleLowerCase()) {
+      case DistributorStatus.Approved.toLocaleLowerCase():
         return 'approved';
 
-      case DistributorStatus.Rejected:
+      case DistributorStatus.Rejected.toLocaleLowerCase():
         return 'rejected';
 
-      case DistributorStatus.Submitted:
+      case DistributorStatus.Submitted.toLocaleLowerCase():
         return 'submitted';
 
-      case DistributorStatus.Available:
+      case DistributorStatus.Available.toLocaleLowerCase():
         return 'available';
       default:
         return 'unknown';
@@ -47,29 +47,29 @@ export class DistributorStatusCellTemplateComponent {
   };
 
   public getBackgroundColor = (cellValue: string) => {
-    switch (cellValue) {
-      case DistributorStatus.Approved:
+    switch (cellValue.toLocaleLowerCase()) {
+      case DistributorStatus.Approved.toLocaleLowerCase():
         return DistributorStatusColors.Approved;
 
-      case DistributorStatus.Rejected:
+      case DistributorStatus.Rejected.toLocaleLowerCase():
         return DistributorStatusColors.Rejected;
 
-      case DistributorStatus.Submitted:
+      case DistributorStatus.Submitted.toLocaleLowerCase():
         return DistributorStatusColors.Submitted;
 
-      case DistributorStatus.Available:
+      case DistributorStatus.Available.toLocaleLowerCase():
         return DistributorStatusColors.Available;
     }
   };
 
   public getColor = (cellValue: string) => {
-    switch (cellValue) {
-      case DistributorStatus.Approved:
-      case DistributorStatus.Rejected:
+    switch (cellValue.toLocaleLowerCase()) {
+      case DistributorStatus.Approved.toLocaleLowerCase():
+      case DistributorStatus.Rejected.toLocaleLowerCase():
         return 'white';
 
-      case DistributorStatus.Submitted:
-      case DistributorStatus.Available:
+      case DistributorStatus.Submitted.toLocaleLowerCase():
+      case DistributorStatus.Available.toLocaleLowerCase():
         return 'black';
     }
   };

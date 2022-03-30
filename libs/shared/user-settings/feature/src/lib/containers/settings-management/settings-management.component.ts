@@ -4,6 +4,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { StateService } from '../../application-services/state.service';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'mep-settings-management',
@@ -33,7 +34,8 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   constructor(
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private location: Location,
   ) {
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
@@ -122,6 +124,9 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     });
 
     this.setTabIndex();
+  }
+  goBack() {
+    this.location.back();
   }
 
   setTabIndex() {

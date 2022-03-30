@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge, throwError } from 'rxjs';
-import { filter, switchMap, switchMapTo, take } from 'rxjs/operators';
+import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -14,17 +14,34 @@ export class EstimatesResolverService implements Resolve<boolean> {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private actions$: Actions,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private router: Router
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    this.estimatesFacade.loadAll();
     this.stylesFacade.resetActiveStyle();
 
-    const success$ = this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesSuccess),
-      switchMapTo(this.estimatesFacade.loaded$),
-      filter((loaded) => loaded === true)
+    const success$ = this.estimatesFacade.nextEstimate$.pipe(
+      take(1),
+      switchMap((nextEstimate) => {
+        if (nextEstimate) {
+          this.estimatesFacade.selectNextEstimate();
+          return this.estimatesFacade.selectedEstimate$.pipe(
+            filter((estimate) => estimate?.id === nextEstimate.id),
+            tap(() => {
+              this.router.navigate(['drawings']);
+            }),
+            mapTo(true)
+          );
+        } else {
+          this.estimatesFacade.loadAll();
+          return this.actions$.pipe(
+            ofType(EstimateActions.loadEstimatesSuccess),
+            switchMapTo(this.estimatesFacade.loaded$),
+            filter((loaded) => loaded === true)
+          );
+        }
+      })
     );
 
     const error$ = this.actions$.pipe(

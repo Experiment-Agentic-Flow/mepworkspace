@@ -8,7 +8,7 @@ export class AssembliesGridColumnDefinition {
 
   description = createColumnOptions({
     caption: this.translocoService.translate('assemblies.assembliesGrid.description'),
-    dataField: 'description',
+    dataField: 'assemblyDescription',
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
@@ -26,7 +26,7 @@ export class AssembliesGridColumnDefinition {
   });
 
   createdBy = createColumnOptions({
-    dataField: 'ownerName',
+    dataField: 'createdBy',
     caption: this.translocoService.translate('assemblies.assembliesGrid.createdBy'),
     cssClass: 'read-only-cell',
     allowSorting: false,

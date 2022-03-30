@@ -5,10 +5,12 @@
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/livecount/jobs/feature/tsconfig.lib.json", "libs/livecount/jobs/feature/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/livecount/jobs/feature/**/*"]
+        "lintFilePatterns": [
+          "libs/livecount/jobs/feature/**/*.ts",
+          "libs/livecount/jobs/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -18,7 +20,9 @@
         "tsConfig": "libs/livecount/jobs/feature/tsconfig.spec.json",
         "karmaConfig": "libs/livecount/jobs/feature/karma.conf.js"
       },
-      "outputs": ["testreports/livecount-jobs-feature"]
+      "outputs": [
+        "testreports/livecount-jobs-feature"
+      ]
     }
   },
   "generators": {
@@ -26,5 +30,8 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:livecount", "type:feature"]
+  "tags": [
+    "scope:livecount",
+    "type:feature"
+  ]
 }

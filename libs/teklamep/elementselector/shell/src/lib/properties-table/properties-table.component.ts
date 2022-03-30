@@ -13,10 +13,9 @@ import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromESActions from '../+state/elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
 
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { ContentService, EType } from '@hcworkspace/teklamep/shared/content-service';
 
 @Component({
   selector: 'hcworkspace-properties-table',
