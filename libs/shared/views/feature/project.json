@@ -1,0 +1,17 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/views/feature",
+  "sourceRoot": "libs/shared/views/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/views/feature/src/test.ts",
+        "tsConfig": "libs/shared/views/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/views/feature/karma.conf.js"
+      }
+    }
+  },
+  "tags": []
+}
