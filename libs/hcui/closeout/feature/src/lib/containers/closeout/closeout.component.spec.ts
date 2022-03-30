@@ -20,7 +20,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Directive, Input, Component } from '@angular/core';
 import { of, Observable } from 'rxjs';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
@@ -202,7 +202,7 @@ describe('CloseoutComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(component.updatedEquipmentPayload).toEqual(_.cloneDeep(model));
+    expect(component.updatedEquipmentPayload).toEqual(cloneDeep(model));
     expect(component.equipmentState).toEqual(model);
   });
 
@@ -213,7 +213,7 @@ describe('CloseoutComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(component.updatedGeneralExpensePayload).toEqual(_.cloneDeep(model));
+    expect(component.updatedGeneralExpensePayload).toEqual(cloneDeep(model));
     expect(component.expenseState).toEqual(model);
   });
 
@@ -224,7 +224,7 @@ describe('CloseoutComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(component.laborState).toEqual(_.cloneDeep(model));
+    expect(component.laborState).toEqual(cloneDeep(model));
   });
 
   it('should update finalPricingState on ngOnInit', () => {
@@ -234,7 +234,7 @@ describe('CloseoutComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(component.finalPricingPayloadModel).toEqual(_.cloneDeep(model));
+    expect(component.finalPricingPayloadModel).toEqual(cloneDeep(model));
     expect(component.finalPricingState).toEqual(model);
   });
 

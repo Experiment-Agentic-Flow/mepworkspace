@@ -1,5 +1,6 @@
 import ActiveCanvas from '../+state/active-canvas';
-import _ from 'lodash';
+import sortBy from 'lodash/sortBy';
+
 /**
  * Canvas object selection helpers
  * Query's canvas objects and returns objects by different ids
@@ -34,7 +35,7 @@ export default class Selector {
       }
     }
 
-    group = _.sortBy(group, 'ordinal'); //always return groups in an ordinal order
+    group = sortBy(group, 'ordinal'); //always return groups in an ordinal order
     return group;
   }
 

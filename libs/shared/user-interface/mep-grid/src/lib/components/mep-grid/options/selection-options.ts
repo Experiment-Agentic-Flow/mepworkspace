@@ -1,5 +1,5 @@
 import { dxDataGridSelection } from 'devextreme/ui/data_grid';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface MEPSelectionOptions extends dxDataGridSelection {
   contextMenuItems?: any [];
@@ -20,6 +20,6 @@ export const defaultSelectionOptions: MEPSelectionOptions = {
 };
 
 export const createSelectionOptions = (options?: Partial<MEPSelectionOptions>): MEPSelectionOptions => {
-  const newDefaultSelectionOptions = _.cloneDeep(defaultSelectionOptions);
+  const newDefaultSelectionOptions = cloneDeep(defaultSelectionOptions);
   return { ...newDefaultSelectionOptions, ...options };
 };

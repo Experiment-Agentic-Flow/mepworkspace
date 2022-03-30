@@ -40,7 +40,7 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -1143,7 +1143,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     let annotationGroup: AnnotationGroup;
 
     if (existingGroup) {
-      const groupClone = _.cloneDeep(existingGroup);
+      const groupClone = cloneDeep(existingGroup);
       annotationGroup = {
         ...groupClone,
         ...partialGroup,

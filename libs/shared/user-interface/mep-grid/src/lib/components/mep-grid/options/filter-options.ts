@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface dxFilterOptions {
   visible: boolean;
@@ -19,6 +19,6 @@ export const defaultFilterOptions: dxFilterOptions = {
  * @param options: Grid filter row Options. Overlapping options will override their defaults.
  **/
 export const createFilterOptions = (options?: Partial<dxFilterOptions>): dxFilterOptions => {
-  const newDefaultFilterOptions = _.cloneDeep(defaultFilterOptions);
+  const newDefaultFilterOptions = cloneDeep(defaultFilterOptions);
   return { ...newDefaultFilterOptions, ...options };
 };
