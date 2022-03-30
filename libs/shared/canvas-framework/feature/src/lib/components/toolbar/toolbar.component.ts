@@ -11,6 +11,7 @@ import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'canvas-toolbar',
@@ -35,7 +36,8 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   constructor(
     private hotkeysService: HotkeysService,
     private activeCanvasService: ActiveCanvasService,
-    private stateService: StateService
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit() {
@@ -116,7 +118,10 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     this.toolSelectedEvent.emit(activeTool);
   }
 
-  private bindKeys(tools: Array<CanvasCommand>, keybindings: KeyboardShortcuts) {
+  bindKeys(tools: Array<CanvasCommand>, keybindings: KeyboardShortcuts) {
+    if(this.hotkeysService.hotkeys[0].description === 'Show / hide this help menu'){
+      this.hotkeysService.hotkeys[0].description = this.translocoService.translate('takeoff.footer.showOrHideHelpMenu');
+    }
     for (const tool of tools) {
       if (tool.hotkey) {
         const binding = keybindings[tool.hotkey];

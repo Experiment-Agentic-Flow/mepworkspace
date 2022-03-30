@@ -16,10 +16,9 @@ import {
   pipeFittingsProductClasses,
   pipeProductClasses,
 } from './util-data';
-import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
-import { ContentService, EType } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
 export class UtilsService {

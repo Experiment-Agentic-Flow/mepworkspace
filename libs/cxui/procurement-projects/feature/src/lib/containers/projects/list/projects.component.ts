@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
 
 @Component({
   selector: 'mep-cxui-projects',
@@ -8,12 +9,23 @@ import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit {
-  constructor(private projectsFacade: CxuiProjectsFacade, private router: Router) { }
+  @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
 
-  ngOnInit(): void { }
+  constructor(private projectsFacade: CxuiProjectsFacade, private router: Router) {}
+
+  ngOnInit(): void {}
 
   onChildGridRowDblClick = (e) => {
     this.projectsFacade.selectProject(e.data.id);
     this.router.navigateByUrl(`/projects/${e.data.id}`);
   };
+
+  onCloseManageProjectPopup() {
+    this.projectsGrid.isManageProjectPopUpVisible = false;
+    this.projectsFacade.clearSelectedProjectUsers();
+  }
+
+  onEditClick(event) {
+    this.projectsFacade.getProject(event);
+  }
 }

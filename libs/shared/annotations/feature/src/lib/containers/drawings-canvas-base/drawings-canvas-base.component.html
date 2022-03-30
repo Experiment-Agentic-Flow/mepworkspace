@@ -62,9 +62,7 @@
 <div id="takeoffMasterContainer" class="takeoff-master-container">
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
-      id="deleteTakeoffItemDialog"
       #deleteTakeoffDialog
-      class="delete-dialog graphical-takeoff-dialog"
       [height]="'auto'"
       [width]="'auto'"
       [showTitle]="true"
@@ -75,6 +73,7 @@
       [showCloseButton]="false"
       [(visible)]="isDeleteTakeoffDialogVisible"
       (onHidden)="hideDeleteTakeoffDialog()"
+      [wrapperAttr]="{ id: 'deleteTakeoffItemDialog', class: 'delete-dialog graphical-takeoff-dialog' }"
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
@@ -185,6 +184,7 @@
   ></mep-drawing-view-toolbar>
 
   <mep-canvas
+    *ngIf="!isPhysicalDrawing"
     id="canvas"
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="getDefaultUserSettings(this.userId)"
@@ -202,6 +202,20 @@
     [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
+
+  <mep-infographic
+    *ngIf="isPhysicalDrawing"
+    id="physicalDrawingInfographic"
+    [title]="'drawings.physicalDrawing' | transloco"
+    [message]="'drawings.physicalDrawingPlaceholder' | transloco"
+    imageSrc="assets/estimation/images/physical-drawing.svg"
+    imageHeight="160"
+    imageWidth="120"
+    imageStroke="#197CB6"
+    imageFill="#197CB6"
+    imageStrokeWidth="0"
+  >
+  </mep-infographic>
 
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
@@ -289,7 +303,7 @@
 ></mep-annotation-split-toast>
 
 <mep-quantity-popup
-  [showQuantityPopup]="showQuantityPopup"
+  [showQuantityPopup]="!isIsoQuantityHandled"
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>
@@ -298,3 +312,26 @@
   [isShown]="isLinkTakeoffToastShown"
   [content]="linkTakeoffToastContent">
 </mep-link-takeoff-toast>
+
+<mep-scale-change-notification-pop-up
+  [visible]="showScaleChangeNotificationPopUp"
+  (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"
+  (scaleChangeNotificationCancelled)="onScaleChangeNotificationCancelled()"
+></mep-scale-change-notification-pop-up>
+
+<dx-popup
+  *ngIf="isStylePopupVisible$ | async"
+  [width]="450"
+  [height]="630"
+  [showTitle]="true"
+  title="Create Style"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  [showCloseButton]="true"
+  (onHiding)="onCreateStyleCanceled()"
+  [visible]="isStylePopupVisible$ | async"
+  [mepSpinner]="isStyleSaving$ | async"
+  mepSpinnerSize="large"
+>
+  <mep-new-style [style]="style"></mep-new-style>
+</dx-popup>
