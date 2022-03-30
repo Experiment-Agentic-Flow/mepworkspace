@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import sortBy from 'lodash/sortBy';
 import { Injectable } from '@angular/core';
 import {
   ClipboardRulesService,
@@ -201,7 +201,7 @@ export class AnnotationClipboard {
       return activeObject;
     }
     let objects = ObjectUtils.getObjectsOfObject(activeObject);
-    objects = _.sortBy(objects, 'ordinal');
+    objects = sortBy(objects, 'ordinal');
 
     let groupObject = activeObject;
     const firstObject = objects[0];
