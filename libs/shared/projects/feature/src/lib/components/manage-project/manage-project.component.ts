@@ -1,6 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { ManageProjectService, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import {
   ProjectModel,
   ProjectStatus,
@@ -15,6 +15,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { StateService } from '../../application-services/state.service';
+import { ManageProjectService } from '../../services/manage-project.service';
 
 @Component({
   selector: 'mep-manage-project',
