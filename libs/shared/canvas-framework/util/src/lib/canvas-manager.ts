@@ -314,7 +314,6 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUser;
     ActiveCanvas.activeLayer = options.activeLayer;
     ActiveCanvas.activeIndustry = options.activeIndustry;
-    Config.keybindings = options.keybindings;
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation !== false;
@@ -531,7 +530,7 @@ export class CanvasManager {
     // use derived values for img width and height in case image has rotation value
     let derivedImgWidth = image.width * image.scaleX;
     let derivedImgHeight = image.height * image.scaleY;
-    
+
     //Allow for images that have been rotated around 90 degrees or -90
     if (Calculate.transposeWidthAndHeight(imgCoordinates, image.height, image.width)) {
       // transpose width and height
@@ -793,7 +792,7 @@ export class CanvasManager {
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
-    
+
     if (command.command === COMMAND.drawAnnotation) {
       this.clearSelection();
     }
@@ -1781,7 +1780,7 @@ export class CanvasManager {
 
   setBackgroundImage(imageUrl: string, rotation: number = 0, transformMatrix: TransformMatrix = null) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
-  
+
     const imageOptions = {
       top: center.top,
       left: center.left,
@@ -1790,17 +1789,17 @@ export class CanvasManager {
       originY: 'center',
       angle: rotation
     };
-  
+
     ActiveCanvas.backgroundCanvas.setBackgroundImage(
       imageUrl,
-      () => {     
-        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;   
+      () => {
+        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
         if (transformMatrix) {
           const { a, b, c, d, tx, ty } = transformMatrix;
           (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
           delete imageOptions.angle;
-        }  
-        image.setOptions(imageOptions); 
+        }
+        image.setOptions(imageOptions);
         CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
         this.fitToViewport();
         this.loadedDrawingUrl.next(imageUrl);
