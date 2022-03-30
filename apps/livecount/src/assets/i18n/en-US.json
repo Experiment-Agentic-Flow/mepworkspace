@@ -101,7 +101,15 @@
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
       "activateCrosshair": "Show Crosshairs",
-      "deactivateCrosshair": "Hide Crosshairs"
+      "deactivateCrosshair": "Hide Crosshairs",
+      "keyboardShortcuts": "Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "Show / hide this help menu",
+      "autoCountSearch": "New Auto Count Search",
+      "disconnect": "Disconnected Length Measurement",
+      "uncount": "Uncounted Points",
+      "undo": "Undo",
+      "copy": "Copy",
+      "paste": "Paste"
     },
     "drawingScale": {
       "noScale": "No Scale",
