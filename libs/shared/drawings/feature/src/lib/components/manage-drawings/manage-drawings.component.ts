@@ -7,7 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({
@@ -39,7 +39,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.localPhysicalDrawings$ = new BehaviorSubject(undefined);
     this.stateService.physicalDrawings$.pipe(
       takeWhile(() => this.alive),
-      map(items => _.cloneDeep(items))
+      map(items => cloneDeep(items))
     )
     .subscribe(pd => {
       this.localPhysicalDrawings$.next(pd);

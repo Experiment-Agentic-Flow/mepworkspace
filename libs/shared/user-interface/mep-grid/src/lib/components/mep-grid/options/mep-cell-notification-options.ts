@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface MEPCellNotificationOptions {
   iconMode: 'image' | 'cssClass';
@@ -22,7 +22,7 @@ export const defaultMEPCellNotificationOptions: MEPCellNotificationOptions = {
 export const createMEPCellNotification = (
   options?: Partial<MEPCellNotificationOptions>
 ): MEPCellNotificationOptions => {
-  return _.cloneDeep({ ...defaultMEPCellNotificationOptions, ...options });
+  return cloneDeep({ ...defaultMEPCellNotificationOptions, ...options });
 };
 
 export const amberCellNotificationOption = createMEPCellNotification({
