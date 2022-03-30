@@ -729,7 +729,7 @@ describe('AnnotationSplitProcessor', () => {
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
     });
 
-    it('should delete the temporary point if one exists and reset the selection', () => {
+    it('should delete the temporary point if one exists, reset the selection and reset temporary point object to null', () => {
       const point = {groupId: '1234'};
       annotationSplitProcessor.temporaryPoint = point;
       spyOn(annotationDeleteProcessor, 'deleteObject');
@@ -741,6 +741,7 @@ describe('AnnotationSplitProcessor', () => {
       expect(annotationDeleteProcessor.deleteObject).toHaveBeenCalledWith(point);
       expect(utilities.clearSelection).toHaveBeenCalled();
       expect(utilities.selectObjectsByGroup).toHaveBeenCalledWith(point.groupId);
+      expect(annotationSplitProcessor.temporaryPoint).toBeNull();
     });
   });
 
