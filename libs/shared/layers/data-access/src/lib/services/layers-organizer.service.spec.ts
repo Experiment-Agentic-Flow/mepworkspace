@@ -16,7 +16,8 @@ describe('LayersOrganizerService', () => {
 
   const layersConfig: LayersConfig = <any>{
     organizerURI: 'https://org-test.uri.com',
-    environmentType: 'test'
+    environmentType: 'test',
+    applicationName: 'mep'
   };
 
   const orgClientStub: OrganizerClient = <any>{
@@ -26,7 +27,7 @@ describe('LayersOrganizerService', () => {
     getTree() { },
     createNode() { },
     deleteNode() { },
-    updateNode() {}
+    updateNode() { }
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -220,6 +221,12 @@ describe('LayersOrganizerService', () => {
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
     orgClient.config.credentials = { token: '12345' };
 
+    const layersConfig: LayersConfig = TestBed.inject(LayersConfig);
+
+    layersConfig.organizerURI = 'https://org-test.uri.com';
+    layersConfig.environmentType = 'test';
+    layersConfig.applicationName = "mep";
+
     const forestId = 'testForest';
     const treeId = 'testtreeId';
     const treeName = 'testreename';
@@ -269,6 +276,75 @@ describe('LayersOrganizerService', () => {
           {
             effect: 'Allow',
             principal: `account:${accountPolicyClaim}`,
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
+    };
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, expectedTreeRequest);
+  }));
+
+  it('createTree should create a new tree using forestId, treeId, treeName and accountPolicyClaim parameters without ACL', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const layersConfig: LayersConfig = TestBed.inject(LayersConfig);
+
+    layersConfig.organizerURI = 'https://org-test.uri.com';
+    layersConfig.environmentType = 'test';
+    layersConfig.applicationName = "livecount-next";
+
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    orgClient.config.credentials = { token: '12345' };
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const treeName = 'testreename';
+    const accountPolicyClaim = 'test_account';
+    const newTree: LayerTreeResponse = <any>{
+      id: treeId,
+      name: treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: '*',
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
+    };
+    const expectedServiceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+      data: newTree,
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    const treeToCreate: LayerTreeToCreate = {
+      forestId: forestId,
+      id: treeId,
+      treeName: treeName,
+      accountPolicyClaim: accountPolicyClaim,
+    };
+    service.createTree(treeToCreate).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+
+    const expectedTreeRequest: TC.CreateTreeRequest = {
+      id: treeId,
+      type: 'MEP Estimation Layers',
+      name: treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: `*`,
             action: '*',
             resource: '*',
           },
@@ -372,7 +448,7 @@ describe('LayersOrganizerService', () => {
     service.refreshClaimsCache().subscribe();
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const requestCache = httpTestingController.expectOne(`${config.organizerURI}me?refresh=true`);
+    const requestCache = httpTestingController.expectOne(`${config.organizerURI}me?refresh=true&all=true&wait=true`);
     expect(requestCache.request.method).toEqual('GET');
   });
 
