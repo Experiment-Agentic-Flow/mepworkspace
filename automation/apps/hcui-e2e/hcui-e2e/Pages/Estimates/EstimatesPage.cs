@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Pages
+namespace hcui_e2e.Pages.Estimates
 {
   [Binding]
   public class EstimatesPage : BasePageModel
@@ -33,6 +33,7 @@ namespace hcui_e2e.Pages
 
 
     //Methods
+    public bool IsCreateEstimateButtonDisplayed => _createEstimateButton.Displayed;
     public void ClickCreateEstimateButton()
     {
       WaitHelper.WaitUntilElementIsVisible(By.Id("createEstimate"));
