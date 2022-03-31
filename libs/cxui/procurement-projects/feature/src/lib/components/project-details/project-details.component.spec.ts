@@ -30,4 +30,15 @@ describe('ProjectDetailsComponent', () => {
   it('should get projectsDetails in ngOnInit ', () => {
     expect(component.projectDetails).not.toBeNull();
   });
+
+  it('should emit an event on onEditClicked', () => {
+    const fixture = TestBed.createComponent(ProjectDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const emitSpy = spyOn(component.editProjectClicked, 'emit');
+
+    component.onEditClicked();
+
+    expect(emitSpy).toHaveBeenCalled();
+  });
 });

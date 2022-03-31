@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy } f
 import { takeWhile, map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { watch } from 'rxjs-watcher';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { combineLatest, Observable } from 'rxjs';
@@ -130,7 +130,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe(data => {
-        this.activeAuditTrail = _.cloneDeep(data);
+        this.activeAuditTrail = cloneDeep(data);
       });
   }
 
