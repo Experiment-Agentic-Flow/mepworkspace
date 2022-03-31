@@ -4,6 +4,8 @@ import { StateService } from '../../../services/state.service';
 import { EmbedReportViewModel } from '../../../models/embed-report-view-model';
 import { environment } from '../../../../environments/environment';
 import { Subscription } from 'rxjs';
+import { CustomerRole } from '../../../models/customer-role';
+import { CustomerService } from '../../../services/customer.service';
 
 @Component({
   selector: 'app-home-manufacturer',
@@ -22,10 +24,15 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
 
   public subscriptions: Subscription[] = [];
 
-  constructor(public reportService: ReportsService, public stateService: StateService) { }
+  constructor(public reportService: ReportsService, public stateService: StateService, public customerService: CustomerService) { }
 
   ngAfterViewInit(): void {
-    this.initReports();
+    if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+      this.initReportsInternal();
+    }
+    else {
+      this.initReportsExternal();
+    }
   }
 
   ngOnInit(): void {
@@ -36,7 +43,7 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
     this.reportService.embedPowerBiReport(nativeElement, config);
   }
 
-  public initReports(): void {
+  public initReportsExternal(): void {
     const ids = environment.homeReportIds.manufacturer;
     const customerGuid = this.stateService.currentUser.customerCTidv1;
 
@@ -80,5 +87,64 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
         .subscribe((x: EmbedReportViewModel) => {
           this.embedReport(x, this.report7.nativeElement);
         }));
+  }
+
+  public initReportsInternal(): void {
+    const ids = environment.homeReportIds.manufacturer;
+    const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
+    const customerId = this.isInternalRoleSelected ? '' :
+      this.isChildCustomerSelected ?
+        this.stateService.effectiveChildCustomerId.toString() :
+        this.stateService.effectiveParentCustomerId.toString();
+
+    this.subscriptions.push(
+      this.reportService.getInternalEmbedReport(customerId, ids.score, role)
+      .subscribe((x: EmbedReportViewModel) => {
+        this.embedReport(x, this.report1.nativeElement);
+      }));
+
+    this.subscriptions.push(
+      this.reportService.getInternalEmbedReport(customerId, ids.ads, role)
+        .subscribe((x: EmbedReportViewModel) => {
+          this.embedReport(x, this.report2.nativeElement);
+        }));
+
+    this.subscriptions.push(
+      this.reportService.getInternalEmbedReport(customerId, ids.search, role)
+        .subscribe((x: EmbedReportViewModel) => {
+          this.embedReport(x, this.report3.nativeElement);
+        }));
+
+    this.subscriptions.push(
+      this.reportService.getInternalEmbedReport(customerId, ids.marketShare, role)
+        .subscribe((x: EmbedReportViewModel) => {
+          this.embedReport(x, this.report4.nativeElement);
+        }));
+
+    this.subscriptions.push(
+      this.reportService.getInternalEmbedReport(customerId, ids.quoteWins, role)
+        .subscribe((x: EmbedReportViewModel) => {
+          this.embedReport(x, this.report5.nativeElement);
+        }));
+
+    this.subscriptions.push(
+      this.reportService.getInternalEmbedReport(customerId, ids.quoteLosses, role)
+        .subscribe((x: EmbedReportViewModel) => {
+          this.embedReport(x, this.report6.nativeElement);
+        }));
+
+    this.subscriptions.push(
+      this.reportService.getInternalEmbedReport(customerId, ids.downloads, role)
+        .subscribe((x: EmbedReportViewModel) => {
+          this.embedReport(x, this.report7.nativeElement);
+        }));
+  }
+
+  public get isInternalRoleSelected(): boolean {
+    return this.stateService.effectiveRole === CustomerRole.internal;
+  }
+
+  public get isChildCustomerSelected(): boolean {
+    return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
   }
 }

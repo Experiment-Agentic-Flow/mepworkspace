@@ -5,6 +5,7 @@ import { OAuthModule } from 'angular-oauth2-oidc';
 import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { of } from 'rxjs';
 import { ConversationViewModel } from '../models/conversation-view-model';
+import { CustomerRole } from '../models/customer-role';
 import { NotificationDisplayStatus } from '../models/notification-display-status';
 import { NotificationViewModel } from '../models/notification-view-model';
 import { UserViewModel } from '../models/user-view-model';
@@ -13,6 +14,8 @@ import { MessageService } from './message.service';
 import { ModalService } from './modal.service';
 import { NotificationService } from './notification.service';
 import { StateService } from './state.service';
+import { StorageService } from './storage.service';
+import { MockStorageService } from '../../testing/mocks/mock-storage.service';
 
 describe('StateService', () => {
   class MockNotificationService { }
@@ -59,12 +62,14 @@ describe('StateService', () => {
 
   let service: StateService;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [BsModalService,
         { provide: ModalService, asClass: MockModalService },
         { provide: NotificationService, asClass: MockNotificationService },
-        { provide: MessageService, asClass: MockMessageService }],
+        { provide: MessageService, asClass: MockMessageService },
+        { provide: StorageService, asClass: MockStorageService}
+      ],
       imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
     });
 
@@ -380,4 +385,132 @@ describe('StateService', () => {
     const result = service.getProfitAiEligibility();
     expect(result).toEqual(false);
   });
+
+  it('should return user role if user is external', () => {
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.manufacturer;
+    service.setCurrentUser(user);
+    expect(service.effectiveRole).toEqual(CustomerRole.manufacturer);
+  });
+
+  it('should return stored role if user is internal, and role is not set', () =>{
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    service.setCurrentUser(user);
+    service.storageService.setReportRoleChoice('test');
+    expect(service.effectiveRole).toEqual('test');
+  });
+
+  it('should return user role if user is internal, role is not set, and storage is empty', () =>{
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    service.setCurrentUser(user);
+    service.storageService.clearReportRoleChoice();
+    expect(service.effectiveRole).toEqual(CustomerRole.internal.toLowerCase());
+  });
+
+  it('should return state role if set and user is internal', () => {
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    service.setCurrentUser(user);
+    service.setEffectiveRole('test');
+    expect(service.effectiveRole).toEqual('test');
+  });
+
+  it('should return stored id for parent if user is internal, and id is not set', () =>{
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    user.customerId = 888;
+    service.setCurrentUser(user);
+    service.storageService.setReportParentCustomerId('999');
+    expect(service.effectiveParentCustomerId).toEqual('999');
+  });
+
+  it('should return user id for parent if user is external', () => {
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.manufacturer;
+    user.customerId = 999;
+    service.setCurrentUser(user);
+    expect(service.effectiveParentCustomerId).toEqual('999');
+  });
+
+  it('should return user id for parent if user is internal, role is not set, and storage is empty', () =>{
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    user.customerId = 888;
+    service.setCurrentUser(user);
+    service.storageService.clearReportParentCustomerId();
+    expect(service.effectiveParentCustomerId).toEqual('888');
+  });
+
+  it('should return state id for parent if set and user is internal', () => {
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    user.customerId = 888;
+    service.setCurrentUser(user);
+    service.setEffectiveParentCustomerId('999');
+    expect(service.effectiveParentCustomerId).toEqual('999');
+  });
+
+  it('should return stored id for parent if user is internal, and id is not set', () =>{
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    user.customerId = 888;
+    service.setCurrentUser(user);
+    service.storageService.setReportParentCustomerId('999');
+    expect(service.effectiveParentCustomerId).toEqual('999');
+  });
+
+  it('should return user id for child if user is external and child is not set', () => {
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.manufacturer;
+    user.customerId = 999;
+    service.setCurrentUser(user);
+    expect(service.effectiveChildCustomerId).toEqual('999');
+  });
+
+  it('should return state id for child if user is external and child is set', () => {
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.manufacturer;
+    user.customerId = 999;
+    service.setCurrentUser(user);
+    service.setEffectiveChildCustomerId('888');
+    expect(service.effectiveChildCustomerId).toEqual('888');
+  });
+
+  it('should return user id for child if user is internal, role is not set, and storage is empty', () =>{
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    user.customerId = 888;
+    service.setCurrentUser(user);
+    service.storageService.clearReportChildCustomerId();
+    expect(service.effectiveChildCustomerId).toEqual('888');
+  });
+
+  it('should return state id for child if set and user is internal', () => {
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    user.customerId = 888;
+    service.setCurrentUser(user);
+    service.setEffectiveChildCustomerId('999');
+    expect(service.effectiveChildCustomerId).toEqual('999');
+  });
+
+  it('should return stored id for child if user is internal, and id is not set', () =>{
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.internal;
+    user.customerId = 888;
+    service.setCurrentUser(user);
+    service.storageService.setReportChildCustomerId('999');
+    expect(service.effectiveChildCustomerId).toEqual('999');
+  });
+
+  it('should return user id for child if user is external and child is not set', () => {
+    const user = new UserViewModel();
+    user.customerRole = CustomerRole.manufacturer;
+    user.customerId = 999;
+    service.setCurrentUser(user);
+    expect(service.effectiveChildCustomerId).toEqual('999');
+  });
+
 });

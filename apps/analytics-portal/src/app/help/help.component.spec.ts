@@ -26,6 +26,8 @@ import { TermsOfServiceComponent } from '../shared/terms-of-service/terms-of-ser
 import { ContactInformationComponent } from './components/contact-information/contact-information.component';
 import { ReleaseNotesComponent } from './components/release-notes/release-notes.component';
 import { HelpComponent } from './help.component';
+import { HttpClientModule } from '@angular/common/http';
+
 
 describe('HelpComponent', () => {
   let component: HelpComponent;
@@ -44,7 +46,7 @@ describe('HelpComponent', () => {
         { provide: IdentityService, useClass: MockIdentityService },
         ModalService
       ],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), RouterModule.forRoot([])]
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), RouterModule.forRoot([]), HttpClientModule]
 
     })
       .compileComponents();
