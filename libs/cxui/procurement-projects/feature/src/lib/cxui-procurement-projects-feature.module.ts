@@ -10,10 +10,12 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxTooltipModule } from 'devextreme-angular';
 
 import { BomGridComponent } from './components/bom-grid/bom-grid.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
+import { ManageProcurementProjectAddressComponent } from './components/manage-procurement-project-address/manage-procurement-project-address.component';
 import {
   ManageProcurementProjectComponent,
 } from './components/manage-procurement-project/manage-procurement-project.component';
@@ -74,6 +76,7 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     UtilsCommonModule,
+    DxTooltipModule
   ],
   declarations: [
     ProjectsComponent,
@@ -86,6 +89,7 @@ export const projectRoutes: Route[] = [
     BomComponent,
     BomGridComponent,
     ManageProcurementProjectComponent,
+    ManageProcurementProjectAddressComponent
   ],
   exports: [],
   providers: [

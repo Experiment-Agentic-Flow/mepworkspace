@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { Observable, merge } from 'rxjs';
 import { Router } from '@angular/router';
 import { EstimateViewModel } from '@hcworkspace/shared/estimates/model';
@@ -56,7 +56,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.allPicklists$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       if (data) {
         //devnote: need lodash clone deep because there is a collection w/in a collection
-        this.systemSetupViewModelsForEstimateCopy = _.cloneDeep(data);
+        this.systemSetupViewModelsForEstimateCopy = cloneDeep(data);
       }
     });
 

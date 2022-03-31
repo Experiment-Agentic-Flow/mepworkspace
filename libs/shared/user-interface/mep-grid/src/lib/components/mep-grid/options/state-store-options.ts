@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface dxStateStoringOptions {
   customLoad?: () => Promise<any>;
@@ -23,6 +23,6 @@ export const defaultStateStoreOptions: dxStateStoringOptions = {
  * @param options: Grid storage Options. Overlapping options will override their defaults.
  **/
 export const createStateStoreOptions = (options?: Partial<dxStateStoringOptions>): dxStateStoringOptions => {
-  const newDefaultStateStoreOptions = _.cloneDeep(defaultStateStoreOptions);
+  const newDefaultStateStoreOptions = cloneDeep(defaultStateStoreOptions);
   return { ...newDefaultStateStoreOptions, ...options };
 };

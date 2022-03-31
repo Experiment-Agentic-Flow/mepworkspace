@@ -2987,8 +2987,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{ id: "drawing-id", scale: {id:'test-1'} });
+      const selectedDrawing = <any>{ id: "drawing-id", scale: {id:'test-1'} };
 
       spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
       spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
@@ -2996,7 +2995,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(component, 'processCommand');
 
       fixture.detectChanges();
-      component.ngOnInit();
+      component.onSelectedDrawingChanged(selectedDrawing);
 
       const expected = toolsProvider.connectedLine;
       expected.tool["continuedRun"] = true;
@@ -4177,7 +4176,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledTimes(1);      
     });
 
-    it('should not call cancelGroup after onQuantitySubmitted', () => {
+    it('should not call cancelGroup after onQuantitySubmitted', fakeAsync(() => {
       const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
       { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: 'test', rawShape: JSON.stringify({ id: '2' }) }];
       const fakeEvent = {
@@ -4190,13 +4189,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
       component.quantityEventData = fakeEvent.data;
       component.isIsoQuantityHandled = true;
+      component.annotationGroups = [];
 
       component.onQuantitySubmitted(6);
       component.onQuantityCanceled();
+      flush();
 
       expect(canvasManager.cancelGroup as jasmine.Spy).not.toHaveBeenCalled();
       
-    });
+    }));
 
     it('should call cancelGroup after onDataChanged', () => {
       const takeoffId = null;

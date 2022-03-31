@@ -1,8 +1,6 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
@@ -15,7 +13,6 @@ import PointGroupTool from './point-group';
 
 /* To be refactored as a part of https://jira.trimble.tools/browse/HON-14546 */
 export default class PointGroupDrawingCompareTool extends PointGroupTool {
-
   constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
     super(dataSerializer, utilities, decoration);
   }
@@ -26,9 +23,11 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     }
 
     const currentPoints = ActiveCanvas.canvas.getObjects();
-    const pointsForThisStep = currentPoints.filter(point => point.name === ActiveCanvas.manualAlignStep).map((annotation) => {
-      return {name: annotation.name, left: annotation.left, top: annotation.top}
-    });
+    const pointsForThisStep = currentPoints
+      .filter((point) => point.name === ActiveCanvas.manualAlignStep)
+      .map((annotation) => {
+        return { name: annotation.name, left: annotation.left, top: annotation.top };
+      });
 
     if (pointsForThisStep.length < 2) {
       let pCoords: { x: number; y: number };
@@ -48,7 +47,7 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
         point.scaleToHeight(25);
         point.name = ActiveCanvas.manualAlignStep;
         ActiveCanvas.canvas.add(point);
-        pointsForThisStep.push({name: point.name, top: point.top, left: point.left});
+        pointsForThisStep.push({ name: point.name, top: point.top, left: point.left });
         CallbackHandler.invoke({
           name: Constants.CALLBACK.getCurrentRunCallBack,
           type: 'notify',
@@ -59,9 +58,7 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     }
   }
 
-  onKeyDown(event) {
-
-  }
+  onKeyDown(event) {}
 
   isActive(): boolean {
     return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;

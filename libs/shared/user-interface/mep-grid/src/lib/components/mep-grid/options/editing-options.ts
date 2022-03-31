@@ -1,5 +1,5 @@
 import { Editing } from 'devextreme/ui/data_grid';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const defaultEditingOptions: Editing = {
   allowAdding: false,
@@ -18,6 +18,6 @@ export const defaultEditingOptions: Editing = {
  * @param options: Grid Editing Options. Overlapping options will override their defaults.
  **/
 export const createEditingOptions = (options?: Partial<Editing>): Editing => {
-  const newDefaultEditingOptions = _.cloneDeep(defaultEditingOptions);
+  const newDefaultEditingOptions = cloneDeep(defaultEditingOptions);
   return { ...newDefaultEditingOptions, ...options };
 };
