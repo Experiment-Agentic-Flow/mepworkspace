@@ -19,7 +19,8 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
-import _ from 'lodash';
+import sortBy from 'lodash/sortBy';
+import includes from 'lodash/includes';
 import { Subject } from 'rxjs';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -121,7 +122,7 @@ export class CanvasManager {
     const _this = this;
 
     var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
-    objects = _.sortBy(objects, ['groupId', 'ordinal']);
+    objects = sortBy(objects, ['groupId', 'ordinal']);
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         if (objects[obj].type !== 'line' && objects[obj].decorations && objects[obj].decorations.length > 0)
@@ -131,7 +132,7 @@ export class CanvasManager {
 
     objects = objectsToBind || ActiveCanvas.canvas.getObjects();
 
-    objects = _.sortBy(objects, ['groupId', 'ordinal']);
+    objects = sortBy(objects, ['groupId', 'ordinal']);
     var currentElevation = 0;
     var currentGroupId = '';
     var elevationChanged = false;
@@ -1449,7 +1450,7 @@ export class CanvasManager {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (_.includes(takeoffIds, objects[obj].takeoffId)) {
+        if (includes(takeoffIds, objects[obj].takeoffId)) {
           objects[obj].set({ visible: true, hidden: false });
           if (objects[obj].decorations) objects[obj].showDecorations(true);
           resultsToSave.push(objects[obj]);
@@ -1741,42 +1742,46 @@ export class CanvasManager {
   }
 
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
     const group = this.utilities.selectObjectsByGroup(groupId);
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: group, isExternal: isExternal },
-    });
+
+    this.selectObjects(group, isExternal);
   }
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
-    const group = this.utilities.selectObjectsByTakeoff(takeoffId);
+    const group = Selector.getObjectsByTakeoffId(takeoffId);
 
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: group, isExternal: isExternal },
-    });
+    this.selectObjects(group, isExternal);
   }
 
-  selectAllObjectsByTakeoffId(takeoffIds: any[], isExternal: boolean) {
-    ActiveCanvas.canvas.discardActiveObject();
-    var allTakeoff: any[] = [];
-    for (var i = 0; i < takeoffIds.length; i++) {
-      const group = this.utilities.selectObjectsByTakeoff(takeoffIds[i]);
+  selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
+    let allTakeoffs = [];
 
-      allTakeoff = allTakeoff.concat(group);
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.objectsSelectedCallBack,
-      type: 'notify',
-      data: { group: allTakeoff, isExternal: isExternal },
+     takeoffIds.forEach((takeoffId) => {
+      const group = Selector.getObjectsByTakeoffId(takeoffId);
+
+      allTakeoffs = allTakeoffs.concat(group);
     });
+
+    this.selectObjects(allTakeoffs, isExternal);
+  }
+
+  private selectObjects(getObjectsToSelect: any[] , isExternal: boolean) {
+    const objects = getObjectsToSelect || [];
+
+    const objectsToSelect = objects.filter((obj) => obj.selectable);
+    if (objectsToSelect.length < 1) {
+      ActiveCanvas.canvas.discardActiveObject();
+      return;
+    }
+
+    const activeObjects = ActiveCanvas.canvas.getActiveObjects();
+    const objectsAlreadySelected = activeObjects.length > 0 && activeObjects.every((x) => objectsToSelect.includes(x));
+    if (!objectsAlreadySelected) {
+      ActiveCanvas.canvas.discardActiveObject();
+      ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   getObjectsByTakeoffId(takeoffId: string) {

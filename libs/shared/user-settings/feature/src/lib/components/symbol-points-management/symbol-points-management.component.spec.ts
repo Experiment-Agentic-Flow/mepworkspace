@@ -6,10 +6,14 @@ import { DxSelectBoxModule, DxListModule } from 'devextreme-angular';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { MockService } from 'ng-mocks';
+import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('SymbolPointsComponent', () => {
   let component: SymbolPointsManagementComponent;
   let fixture: ComponentFixture<SymbolPointsManagementComponent>;
+
+  let fabricExtensionsService: FabricExtensionsService;
 
   const stateServiceStub = {
     allSymbolPoints$: of(),
@@ -20,10 +24,15 @@ describe('SymbolPointsComponent', () => {
   }
 
   beforeEach(async () => {
+    fabricExtensionsService = MockService(FabricExtensionsService);
+
     await TestBed.configureTestingModule({
       imports: [DxSelectBoxModule, DxListModule],
       declarations: [ SymbolPointsManagementComponent ],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub}],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FabricExtensionsService, useFactory: () => fabricExtensionsService }
+      ],
       schemas: [ NO_ERRORS_SCHEMA ]
     })
     .compileComponents();

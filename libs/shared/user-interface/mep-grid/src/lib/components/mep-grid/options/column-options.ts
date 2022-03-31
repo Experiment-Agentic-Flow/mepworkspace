@@ -2,7 +2,7 @@ import { Type } from '@angular/core';
 import { MEPCellTemplate } from '../templates/common/common-cell-templates.component';
 import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-templates.component';
 import { Column } from 'devextreme/ui/data_grid';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerCellTemplate'> {
   /**
@@ -51,7 +51,7 @@ export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColu
   if (!options.dataField && !options.columns) {
     throw new Error("specified column options missing property 'dataField'");
   }
-  const newDefaultColumnOptions = _.cloneDeep(defaultColumnOptions);
+  const newDefaultColumnOptions = cloneDeep(defaultColumnOptions);
   return { ...newDefaultColumnOptions, ...options };
 };
 
