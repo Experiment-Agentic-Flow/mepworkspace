@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync} from '@angul
 import { FormsModule} from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { DrawingListModel, DrawingListComponent } from '@hcworkspace/shared/drawings/feature';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';

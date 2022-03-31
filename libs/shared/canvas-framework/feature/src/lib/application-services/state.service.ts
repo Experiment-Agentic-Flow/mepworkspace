@@ -1,5 +1,5 @@
 import { CanvasStyleProperties, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 
 import { Observable } from 'rxjs';
