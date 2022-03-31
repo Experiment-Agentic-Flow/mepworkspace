@@ -73,7 +73,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 
 @Injectable({

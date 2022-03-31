@@ -50,7 +50,7 @@ import {
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
