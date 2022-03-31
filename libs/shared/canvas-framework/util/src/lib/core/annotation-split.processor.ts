@@ -341,6 +341,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       this.annotationDeleteProcessor.deleteObject(this.temporaryPoint);
       this.utilities.clearSelection();
       this.utilities.selectObjectsByGroup(this.temporaryPoint.groupId);
+      this.temporaryPoint = null;
     }
   }
 
