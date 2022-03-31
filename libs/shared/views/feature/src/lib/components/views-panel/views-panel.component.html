@@ -1,5 +1,4 @@
-<div  class="views-panel">
-  <!--*transloco="let t; read: 'views'"-->
+<div class="views-panel" *transloco="let t; read: 'sharedViews.views'">
 
   <div class="view-section" id="saveViewSection">
     <form
@@ -7,28 +6,39 @@
       id="saveViewForm"
       [formGroup]="saveViewForm"
       (ngSubmit)="onSubmit($event)">
-      <label class="save-view-label" id="saveViewLabel">View Label!</label>
+      <label class="save-view-label" id="saveViewLabel">{{t('newViewLabel')}}</label>
       <input
         id="saveViewInput"
         class="save-view-input input-with-clear theme-input"
         [class.invalid]="invalidViewName()"
         name="saveViewInput"
         formControlName="saveViewInput"
-        [placeholder]="t('views.newViewPlaceholder')"
+        [placeholder]="t('newViewPlaceholder')"
         mepClearButton
         maxlength="255"
       />
       <div>
         <label class="theme-input-error-message" *ngIf="invalidViewName()">
-          {{ t('view.invalidViewName') }}
+          {{ t('invalidViewName') }}
         </label>
       </div>
 
       <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="submit">
-        Save!
+        {{ t('newViewSaveButton') }}
       </button>
     </form>
     <hr class="section-split">
+  </div>
+
+  <div class="view-section" id="filterViewSection">
+    <input
+      id="viewFilter"
+      class="view-filter input-with-clear theme-input"
+      name="viewFilter"
+      [placeholder]="t('viewFilterPlaceholder')"
+      mepClearButton
+      maxlength="255"
+    />
   </div>
 
 

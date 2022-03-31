@@ -21,7 +21,7 @@
         "karmaConfig": "libs/shared/views/feature/karma.conf.js"
       },
       "outputs": [
-        "testreports/shared-styles-feature"
+        "testreports/shared-views-feature"
       ]
     }
   },
