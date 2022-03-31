@@ -104,6 +104,31 @@ describe('CountLengthCellTemplateComponent', () => {
     }));
   });
 
+  it('should return null quantity value if measureType is null when getCellText is called', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      measureType: null
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'quantity',
+        name: 'length',
+        cellTemplate: 'countLengthTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.count-length-template') as HTMLDivElement;
+
+    expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0'); //rowIndex
+    expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('quantity');
+    expect(cellTemplate.attributes.getNamedItem('title').value).toEqual('null');
+  }));
+
   [
     {
       name: 'count',
