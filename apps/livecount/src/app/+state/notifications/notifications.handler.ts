@@ -98,9 +98,15 @@ export class NotificationsHandler {
           return;
         }
 
-        const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = message.actionParams;
+        this.setAnnotationsVisibility(message.actionParams, false);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings: {
+        if (!message.actionParams || !Array.isArray(message.actionParams)) {
+          return;
+        }
 
-        this.setAnnotationsVisibility(drawingWithTakeOffIds, false);
+        this.setAnnotationsVisibility(message.actionParams, true);
         break;
       }
       case NOTIFICATION_COMMANDS.unlinkTakeoff: {
