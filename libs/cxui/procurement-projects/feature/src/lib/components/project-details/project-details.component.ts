@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ProcurementProject } from '@hcworkspace/cxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-project-details',
@@ -7,8 +7,14 @@ import { ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/mode
   styleUrls: ['./project-details.component.scss'],
 })
 export class ProjectDetailsComponent implements OnInit {
-  @Input() projectDetails: ProjectDetailsModel;
+  @Input() projectDetails: ProcurementProject;
+  @Output() editProjectClicked = new EventEmitter();
+
   constructor() {}
 
   ngOnInit(): void {}
+
+  onEditClicked() {
+    this.editProjectClicked.emit();
+  }
 }

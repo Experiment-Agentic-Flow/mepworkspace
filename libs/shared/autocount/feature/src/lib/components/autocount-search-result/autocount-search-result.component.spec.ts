@@ -15,7 +15,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
-import * as _ from 'lodash';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { CropImageService } from '../../application-services/crop-image.service';
 

@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile, map, take } from 'rxjs/operators';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -35,7 +35,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.laborModel = _.cloneDeep(data);
+      this.laborModel = cloneDeep(data);
     });
 
     this.dataSource$ = this.closeoutFacade.labor$.pipe(

@@ -42,10 +42,10 @@ describe('Estimates Guard', () => {
     expect(tree).toBeTruthy();
   });
 
-  describe('selectedProject is undefined', () => {
+  describe('selectedProjectId is undefined', () => {
     beforeEach(() => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProject$ = of(undefined);
+      projectsFacade.selectedProjectId$ = of(undefined);
     });
     it('should activate, when estimate is loaded', async () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -111,10 +111,10 @@ describe('Estimates Guard', () => {
       });
   });
 
-  describe('selectedProject is set', () => {
+  describe('selectedProjectId is set', () => {
     beforeEach(() => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProject$ = of({ id: 'test' } as any);
+      projectsFacade.selectedProjectId$ = of('test');
     });
     it('should activate, when estimate is loaded', async () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);

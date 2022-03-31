@@ -1,21 +1,18 @@
-import * as fromProjects from './projects.actions';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+
+import * as fromProjects from './projects.actions';
 
 describe('Projects Actions', () => {
   it('should return loadProjects action', () => {
-    expect(fromProjects.loadProjects().type).toBe(
-      '[Projects] Load Customer Projects'
-    );
+    expect(fromProjects.loadProjects().type).toBe('[Projects] Load Customer Projects');
   });
 
   it('should return loadProjectsSuccess action', () => {
-    expect(fromProjects.loadProjectsSuccess({ projects: [] }).type).toBe(
-      '[Projects] Load Customer Projects Success'
-    );
+    expect(fromProjects.loadProjectsSuccess({ projects: [] }).type).toBe('[Projects] Load Customer Projects Success');
   });
 
   it('should return loadProjectsFailure action', () => {
-    expect(fromProjects.loadProjectsFailure({ errorMessage: "failed" }).type).toBe(
+    expect(fromProjects.loadProjectsFailure({ errorMessage: 'failed' }).type).toBe(
       '[Projects] Load Customer Projects Failure'
     );
   });
@@ -40,81 +37,57 @@ describe('Projects Actions', () => {
 
   it('should return createProject action', () => {
     const payload = <any>{};
-    expect(fromProjects.createProject(payload).type).toBe(
-      '[Projects] Create Project'
-    );
+    expect(fromProjects.createProject(payload).type).toBe('[Projects] Create Project');
   });
 
   it('should return createProjectSuccess action', () => {
     const payload: ProjectResponse = <any>{};
-    expect(fromProjects.createProjectSuccess(payload).type).toBe(
-      '[Projects] Create Project Success'
-    );
+    expect(fromProjects.createProjectSuccess(payload).type).toBe('[Projects] Create Project Success');
   });
 
   it('should return createProjectFailure action', () => {
-    expect(fromProjects.createProjectError().type).toBe(
-      '[Projects] Create Project Error'
-    );
+    expect(fromProjects.createProjectError().type).toBe('[Projects] Create Project Error');
   });
 
   it('should return editProject action', () => {
     const payload = <any>{};
-    expect(fromProjects.editProject(payload).type).toBe(
-      '[Projects] Edit Project'
-    );
+    expect(fromProjects.editProject(payload).type).toBe('[Projects] Edit Project');
   });
 
   it('should return editProjectSuccess action', () => {
     const payload: ProjectResponse = <any>{};
-    expect(fromProjects.editProjectSuccess(payload).type).toBe(
-      '[Projects] Edit Project Success'
-    );
+    expect(fromProjects.editProjectSuccess(payload).type).toBe('[Projects] Edit Project Success');
   });
 
   it('should return editProjectFailure action', () => {
-    expect(fromProjects.editProjectError().type).toBe(
-      '[Projects] Edit Project Error'
-    );
+    expect(fromProjects.editProjectError().type).toBe('[Projects] Edit Project Error');
   });
 
   it('should return deleteProject action', () => {
     const payload: string = <any>{};
-    expect(fromProjects.deleteProject(payload).type).toBe(
-      '[Projects] Delete Project'
-    );
+    expect(fromProjects.deleteProject(payload).type).toBe('[Projects] Delete Project');
   });
 
   it('should return deleteProjectSuccess action', () => {
     const payload: string = <any>{};
-    expect(fromProjects.deleteProjectSuccess(payload).type).toBe(
-      '[Projects] Delete Project Success'
-    );
+    expect(fromProjects.deleteProjectSuccess(payload).type).toBe('[Projects] Delete Project Success');
   });
 
   it('should return deleteProjectFailure action', () => {
-    expect(fromProjects.deleteProjectError().type).toBe(
-      '[Projects] Delete Project Error'
-    );
+    expect(fromProjects.deleteProjectError().type).toBe('[Projects] Delete Project Error');
   });
 
   it('should return deleteProjectFinished action', () => {
-    expect(fromProjects.deleteProjectFinished().type).toBe(
-      '[Projects] Delete Project Finished'
-    );
+    expect(fromProjects.deleteProjectFinished().type).toBe('[Projects] Delete Project Finished');
   });
 
   it('should return selectProject action', () => {
     const payload: string = <any>{};
-    expect(fromProjects.selectProject(payload).type).toBe(
-      '[Projects] Select Project'
-    );
+    expect(fromProjects.selectProject(payload).type).toBe('[Projects] Select Project');
   });
 
   it('should return loadUsersForProject action', () => {
-    expect(fromProjects.loadUsersForProject({ projectId: 'asdf' }).type).toBe(
-      '[Projects] Load Users For Project'
-    );
+    expect(fromProjects.loadUsersForProject({ projectId: 'asdf' }).type).toBe('[Projects] Load Users For Project');
   });
 
   it('should return loadUsersForProjectSuccess action', () => {
@@ -124,14 +97,24 @@ describe('Projects Actions', () => {
   });
 
   it('should return loadUsersForProjectFailure action', () => {
-    expect(fromProjects.loadUsersForProjectFailure({ errorMessage: "failed" }).type).toBe(
+    expect(fromProjects.loadUsersForProjectFailure({ errorMessage: 'failed' }).type).toBe(
       '[Projects] Load Users For Project Failure'
     );
   });
 
   it('should return clearSelectedProjectUsers action', () => {
-    expect(fromProjects.clearSelectedProjectUsers().type).toBe(
-      '[Projects] Clear Selected Project Users'
-    );
+    expect(fromProjects.clearSelectedProjectUsers().type).toBe('[Projects] Clear Selected Project Users');
+  });
+
+  it('should return getProject action', () => {
+    expect(fromProjects.getProject('test').type).toBe('[Projects] Get Project');
+  });
+
+  it('should return getProjectSuccess action', () => {
+    expect(fromProjects.getProjectSuccess({ project: undefined }).type).toBe('[Projects] Get Project Success');
+  });
+
+  it('should return getProjectFailure action', () => {
+    expect(fromProjects.getProjectFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Get Project Failure');
   });
 });

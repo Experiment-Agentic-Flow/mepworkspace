@@ -5,9 +5,8 @@
 import { Action, createReducer, on, createFeatureSelector, createSelector } from '@ngrx/store';
 import * as ESActions from './elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
-import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
+import {  Property, Manufacturer, FilterItem, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
-import { PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
 /**
