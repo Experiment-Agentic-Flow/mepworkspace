@@ -7,12 +7,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    SharedStylesFeatureModule,
-    TranslocoModule,
-    SharedUiModule
-  ],
+  imports: [CommonModule, SharedStylesFeatureModule, TranslocoModule, SharedUiModule],
   declarations: [ViewsPanelComponent],
   exports: [ViewsPanelComponent],
   providers: [
