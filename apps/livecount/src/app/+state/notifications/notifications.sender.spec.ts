@@ -27,6 +27,7 @@ describe('NotificationsSender', () => {
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.annotationsSaved$ = NEVER;
+    annotationsFacade.selectedAnnotationGroup$ = NEVER;
     spyOnAllFunctions(annotationsFacade);
 
     drawingsFacade = MockService(DrawingsFacade);
@@ -213,6 +214,36 @@ describe('NotificationsSender', () => {
           correlationId: 'id',
         });
 
+        expect(sendMessage).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('selectTakeoff', () => {
+      it('should be sent when a linked annotation is selected', () => {
+        const takeoffId = 'takeoffId';
+        const annotationGroup: AnnotationGroup = { estimateLineItemId: takeoffId } as AnnotationGroup;
+        const selectedAnnotationGroupSubject = new Subject<AnnotationGroup>();
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroupSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        selectedAnnotationGroupSubject.next(annotationGroup);
+        expect(sendMessage).toHaveBeenCalledWith({
+          action: NOTIFICATION_COMMANDS.selectTakeoff,
+          actionParams: { takeoffId: [annotationGroup.estimateLineItemId] },
+        });
+      });
+
+      it('should not be sent when a un-linked annotation is selected', () => {
+        const annotationGroup: AnnotationGroup = {} as AnnotationGroup;
+        const selectedAnnotationGroupSubject = new Subject<AnnotationGroup>();
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroupSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        selectedAnnotationGroupSubject.next(annotationGroup);
         expect(sendMessage).not.toHaveBeenCalled();
       });
     });
