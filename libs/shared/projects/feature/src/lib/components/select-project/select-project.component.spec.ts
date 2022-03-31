@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { DialogRef } from '@ngneat/dialog';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY } from 'rxjs';
+
 import { SelectProjectComponent } from './select-project.component';
 
 describe('SelectProjectComponent', () => {
@@ -22,7 +23,7 @@ describe('SelectProjectComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule],
       declarations: [SelectProjectComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -44,10 +44,12 @@ import {
   cloneAndUnlinkAnnotationsError,
   cloneAndUnlinkAnnotationsSuccess,
   unlinkTakeoffsSuccess,
+  automaticallyAlignDrawingsError,
+  manuallyAlignDrawingsError,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -68,7 +70,7 @@ export interface AnnotationsState {
     annotationGroupIds: string[];
     correlationId: string;
   };
-  currentDrawingCompareMatrix: TransformMatrix;
+  currentDrawingCompareMatrix: TransformMatrix | {};
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
 }
@@ -379,7 +381,7 @@ export function annotationsReducer(
             const updateAnnotationGroups = updatedGroups.filter((group) => takeoffId === group.estimateLineItemId);
             updateAnnotationGroups.forEach((group) => {
               isCanvasRefreshEnabled = false;
-              const updatedGroup = _.cloneDeep(group);
+              const updatedGroup = cloneDeep(group);
               updatedGroup.annotations.forEach((annotation) => {
                 annotation.visible = action.isVisible;
                 annotation.hidden = !action.isVisible;
@@ -429,6 +431,20 @@ export function annotationsReducer(
       };
       break;
     }
+    case automaticallyAlignDrawingsError.type: {      
+      state = {
+        ...state,
+        currentDrawingCompareMatrix: {},
+      };
+      break;
+    }
+    case manuallyAlignDrawingsError.type: {      
+      state = {
+        ...state,
+        currentDrawingCompareMatrix: {},
+      };
+      break;
+    }
     case resetDrawingCompareMatrix.type: {
       state = {
         ...state,
@@ -472,7 +488,7 @@ export function annotationsReducer(
             return;
           }
 
-          const annotationGroupClone = _.cloneDeep(annotationGroup);
+          const annotationGroupClone = cloneDeep(annotationGroup);
           annotationGroupClone.estimateLineItemId = null;
 
           annotationGroupClone.annotations.forEach((annotation) => {

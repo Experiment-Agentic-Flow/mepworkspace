@@ -39,7 +39,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     NgxTrimDirectiveModule
   ],
   declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent, PointStyleTemplateComponent],
-  exports: [StylesOverviewComponent, StyleSelectorComponent],
+  exports: [StylesOverviewComponent, StyleSelectorComponent, NewStyleComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

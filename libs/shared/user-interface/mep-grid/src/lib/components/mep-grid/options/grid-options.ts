@@ -11,7 +11,7 @@ import { createStateStoreOptions } from './state-store-options';
 import { createKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { dxDataGridOptions } from 'devextreme/ui/data_grid';
 import { MEPSummaryOptions } from './summary-options';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
@@ -68,6 +68,6 @@ export const defaultMEPGridOptions: MEPGridOptions = {
 export const createGridOptions = (options: Partial<MEPGridOptions>): MEPGridOptions => {
   if (!options.columns?.length) throw new Error("'specified grid options missing property 'columns'");
   //this is needed because the `defaultMEPGridOptions` will get overriden otherwise
-  const defaultGridOptions = _.cloneDeep(defaultMEPGridOptions);
+  const defaultGridOptions = cloneDeep(defaultMEPGridOptions);
   return { ...defaultGridOptions, ...options };
 };

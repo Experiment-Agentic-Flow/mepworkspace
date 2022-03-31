@@ -1,6 +1,6 @@
 import { Match, SelectedMatch, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import {
   deletePatternSearch,
   deletePatternSearchFailure,
@@ -104,7 +104,7 @@ const reducer = createReducer(
     const deletedSubSearchIdsSet = new Set(state.deletedSubSearchIds);
     deletedSubSearchIdsSet.add(action.subSearchId);
 
-    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+    const activeSearches = cloneDeep(state.activeDrawingSearches);
     const parentSearch = activeSearches.find((search) => search.searchId === action.searchId);
 
     if (parentSearch) {
@@ -143,7 +143,7 @@ const reducer = createReducer(
     return state;
   }),
   on(updateSelectedMatches, (state, action) => {
-    const selectedMatches: SelectedMatch[] = _.cloneDeep(state.selectedMatches);
+    const selectedMatches: SelectedMatch[] = cloneDeep(state.selectedMatches);
 
     action.selectedMatches.forEach((selectedMatch) => {
       const index = selectedMatches.findIndex(
@@ -165,7 +165,7 @@ const reducer = createReducer(
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {
-    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+    const activeSearches = cloneDeep(state.activeDrawingSearches);
 
     const activeSearch = activeSearches.find((s) => s.searchId === action.searchId);
 
@@ -181,7 +181,7 @@ const reducer = createReducer(
     return state;
   }),
   on(updateCountsSuccess, (state, action) => {
-    let updatedSearchResults = _.cloneDeep(state.activeDrawingSearches);
+    let updatedSearchResults = cloneDeep(state.activeDrawingSearches);
 
     action.searchResults.forEach((updatedSearch) => {
       const index = updatedSearchResults.findIndex((searchResult) => searchResult.searchId === updatedSearch.searchId);
