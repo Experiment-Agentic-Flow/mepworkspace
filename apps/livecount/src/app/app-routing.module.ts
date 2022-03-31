@@ -12,7 +12,6 @@ import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
-import { HomeGuard } from './services/guards/home.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 
 const routes: Routes = [
@@ -63,9 +62,8 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.JOBS,
     children: [...jobsRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, HomeGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      homeGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       menuType: menuType.home,
       menuItemIds: ['menuJobs'],
     },
@@ -152,7 +150,7 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
-  { path: '**', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
+  { path: '**', redirectTo: '' },
 ];
 
 @NgModule({
