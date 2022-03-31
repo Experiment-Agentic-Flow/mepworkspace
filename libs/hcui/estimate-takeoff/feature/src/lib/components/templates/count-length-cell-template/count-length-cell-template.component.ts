@@ -21,9 +21,10 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     const columnName = cellData.column.name;
     const quantity = cellData.data.quantity;
 
+    //made measureType nullable to fix displaying audit trail grid once a length & count assembly item is added
     if (
-      (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'count') ||
-      (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
+      (measureType?.toLowerCase() === ItemMeasureType.Count && columnName === 'count') ||
+      (measureType?.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
     ) {
       quantityToDisplay = quantity;
     }
