@@ -834,7 +834,7 @@
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount": "[Auto Count]",
+      "autoCount": "Comptage automatique",
       "activatePolarMode": "Activer le mode polaire",
       "deactivatePolarMode": "Désactiver le mode polaire",
       "searchResults": "Résultats de recherche",
@@ -1065,11 +1065,11 @@
     "area": "Zone",
     "rectangleWorkspaceLabel": "Espace de travail",
     "polygonWorkspaceLabel": "Espace de travail polygone",
-    "calibratedScaleName": "[Calibrated]",
+    "calibratedScaleName": "Calibré",
     "stickyNoteText": "Entrer votre note",
     "drawingCompare": "Comparaison de dessins",
     "selection": {
-      "onlyPoints": "[Only points can be selected]",
+      "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
     },
     "copy-paste": {
