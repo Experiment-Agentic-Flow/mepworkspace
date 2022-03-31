@@ -60,7 +60,7 @@ export class HelpComponent implements OnInit {
     public releaseNotesService: ReleaseNotesService) { }
 
   ngOnInit(): void {
-    const role = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
+    const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     this.calculateCardVisibility(role);
   }
 

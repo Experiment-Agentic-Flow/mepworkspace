@@ -39,7 +39,7 @@ describe('ReportsComponent', () => {
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
         { provide: StorageService, useClass: MockStorageService },
-        { provide: UserService, useClass: MockUserService },
+        { provide: UserService, useClass: MockUserService }
       ],
     }).compileComponents();
   });
@@ -77,30 +77,35 @@ describe('ReportsComponent', () => {
   });
 
   it('should return true with an internal role when calling isInternalRoleSelected', () => {
-    component.currentRole = CustomerRole.internal;
+    const mock = TestBed.inject(StateService);
+    mock.setEffectiveRole(CustomerRole.internal);
     expect(component.isInternalRoleSelected).toEqual(true);
   });
 
   it('should return false with an external role when calling isInternalRoleSelected', () => {
-    component.currentRole = CustomerRole.contractor;
+    const mock = TestBed.inject(StateService);
+
+    mock.setEffectiveRole(CustomerRole.contractor);
     expect(component.isInternalRoleSelected).toEqual(false);
 
-    component.currentRole = CustomerRole.distributor;
+    mock.setEffectiveRole(CustomerRole.distributor);
     expect(component.isInternalRoleSelected).toEqual(false);
 
-    component.currentRole = CustomerRole.manufacturer;
+    mock.setEffectiveRole(CustomerRole.manufacturer);
     expect(component.isInternalRoleSelected).toEqual(false);
   });
 
   it('should return true from isChildCustomerSelected when currentParentCustomerId is different from currentChildCustomerId', () => {
-    component.currentParentCustomerId = 999;
-    component.currentChildCustomerId = 998;
+    const mock = TestBed.inject(StateService);
+    mock.setEffectiveParentCustomerId('999');
+    mock.setEffectiveChildCustomerId('998');
     expect(component.isChildCustomerSelected).toEqual(true);
   });
 
   it('should return false from isChildCustomerSelected when currentParentCustomerId is the same as currentChildCustomerId', () => {
-    component.currentParentCustomerId = 999;
-    component.currentChildCustomerId = 999;
+    const mock = TestBed.inject(StateService);
+    mock.setEffectiveParentCustomerId('999');
+    mock.setEffectiveChildCustomerId('999');
     expect(component.isChildCustomerSelected).toEqual(false);
   });
 
@@ -138,71 +143,6 @@ describe('ReportsComponent', () => {
     expect(component.user).toEqual(user);
   });
 
-  it('should set currentRole properly for a contractor on initUserData', () => {
-    const mock = TestBed.inject(CustomerService);
-    spyOn(mock, 'getCustomerRoleFromString').and.returnValue(CustomerRole.contractor);
-    component.initUserData(MockFactory.getMockUserContractor());
-    expect(component.currentRole).toEqual(CustomerRole.contractor);
-  });
-
-  it('should set currentRole properly for a distributor on initUserData', () => {
-    const mock = TestBed.inject(CustomerService);
-    spyOn(mock, 'getCustomerRoleFromString').and.returnValue(CustomerRole.distributor);
-    component.initUserData(MockFactory.getMockUserDistributor());
-    expect(component.currentRole).toEqual(CustomerRole.distributor);
-  });
-
-  it('should set currentRole properly for a manufacturer on initUserData', () => {
-    const mock = TestBed.inject(CustomerService);
-    spyOn(mock, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
-    component.initUserData(MockFactory.getMockUserManufacturer());
-    expect(component.currentRole).toEqual(CustomerRole.manufacturer);
-  });
-
-  it('should set currentRole properly for a internal user on initUserData with empty storage', () => {
-    const mockCustomerService = TestBed.inject(CustomerService);
-    spyOn(mockCustomerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.internal);
-
-    const mockStorageService = TestBed.inject(StorageService);
-    spyOn(mockStorageService, 'getReportRoleChoice').and.returnValue(null);
-
-    component.initUserData(MockFactory.getMockUserInternal());
-    expect(component.currentRole).toEqual(CustomerRole.internal);
-  });
-
-  it('should set currentRole properly for a internal user on initUserData with a stored role', () => {
-    const mockCustomerService = TestBed.inject(CustomerService);
-    spyOn(mockCustomerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.internal);
-
-    const mockStorageService = TestBed.inject(StorageService);
-    spyOn(mockStorageService, 'getReportRoleChoice').and.returnValue(CustomerRole.manufacturer);
-
-    component.initUserData(MockFactory.getMockUserInternal());
-    expect(component.currentRole).toEqual(CustomerRole.manufacturer);
-  });
-
-  it('should set customerIds properly for a internal user on initUserData with empty storage', () => {
-    const user = MockFactory.getMockUserInternal();
-    const mockStorageService = TestBed.inject(StorageService);
-    spyOn(mockStorageService, 'getReportParentCustomerId').and.returnValue(null);
-    spyOn(mockStorageService, 'getReportChildCustomerId').and.returnValue(null);
-
-    component.initUserData(user);
-    expect(component.currentParentCustomerId).toEqual(user.customerId);
-    expect(component.currentChildCustomerId).toEqual(user.customerId);
-  });
-
-  it('should set customerIds properly for a internal user on initUserData with stored values', () => {
-    const user = MockFactory.getMockUserInternal();
-    const mockStorageService = TestBed.inject(StorageService);
-    spyOn(mockStorageService, 'getReportParentCustomerId').and.returnValue('999');
-    spyOn(mockStorageService, 'getReportChildCustomerId').and.returnValue('888');
-
-    component.initUserData(user);
-    expect(component.currentParentCustomerId).toEqual(999);
-    expect(component.currentChildCustomerId).toEqual(888);
-  });
-
   it('should set the reports when calling initReportDisplay', () => {
     const mockReports = MockFactory.getMockAllReports();
     component.initReportDisplay(mockReports, []);
@@ -220,15 +160,16 @@ describe('ReportsComponent', () => {
     const mockReports = MockFactory.getMockAllReports();
     const mockCustomers = [MockFactory.getMockCustomerDistributor(), MockFactory.getMockCustomerDistributor()];
     component.user = MockFactory.getMockUserManufacturer();
+    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
     component.initReportDisplay(mockReports, mockCustomers);
     expect(component.showChooseCompanyButton).toEqual(true);
   });
 
-  it('should set showChooseCompanyButton to true for internal users when calling initReportDisplay', () => {
+  it('should not set showChooseCompanyButton to true for internal users when calling initReportDisplay', () => {
     const mockReports = MockFactory.getMockAllReports();
     component.user = MockFactory.getMockUserInternal();
     component.initReportDisplay(mockReports, []);
-    expect(component.showChooseCompanyButton).toEqual(true);
+    expect(component.showChooseCompanyButton).toEqual(false);
   });
 
   it('should set showChooseCompanyButton to false for external users with no child customers when calling initReportDisplay', () => {
@@ -266,20 +207,12 @@ describe('ReportsComponent', () => {
   });
 
   it('should set childCustomerId when calling changeCustomer', () => {
-    component.changeCustomer(CustomerRole.distributor, 999, 888);
-    expect(component.currentChildCustomerId).toEqual(888);
-  });
-
-  it('should set childCustomerId when calling changeCustomer as an internal user', () => {
-    component.user = MockFactory.getMockUserInternal();
-    component.changeCustomer(CustomerRole.distributor, 999, 888);
-    expect(component.currentRole).toEqual(CustomerRole.distributor);
-  });
-
-  it('should set childCustomerId when calling changeCustomer', () => {
-    component.user = MockFactory.getMockUserInternal();
-    component.changeCustomer(CustomerRole.distributor, 999, 888);
-    expect(component.currentParentCustomerId).toEqual(999);
+    const mock = TestBed.inject(StateService);
+    mock.setEffectiveRole(CustomerRole.manufacturer);
+    mock.setEffectiveParentCustomerId('999');
+    mock.setEffectiveChildCustomerId('999');
+    component.changeCustomer(888);
+    expect(mock.effectiveChildCustomerId).toEqual('888');
   });
 
   it('should set reportLayoutType when calling handleWindowResize', () => {
@@ -306,8 +239,9 @@ describe('ReportsComponent', () => {
 
   it('should call embedPowerBIReportChild when calling displayReport as an external user with child companies', () => {
     component.user = MockFactory.getMockUserManufacturer();
-    component.currentChildCustomerId = 999;
-    component.currentParentCustomerId = 888;
+    const state = TestBed.inject(StateService);
+    state.setEffectiveChildCustomerId('999');
+    state.setEffectiveParentCustomerId('888');
     const spy = spyOn(component, 'embedPowerBIReportChild');
     component.displayReport();
     expect(spy).toHaveBeenCalledWith();
@@ -315,8 +249,9 @@ describe('ReportsComponent', () => {
 
   it('should call embedPowerBIReport when calling displayReport as an external user with no child companies', () => {
     component.user = MockFactory.getMockUserManufacturer();
-    component.currentChildCustomerId = 999;
-    component.currentParentCustomerId = 999;
+    const state = TestBed.inject(StateService);
+    state.setEffectiveChildCustomerId('999');
+    state.setEffectiveParentCustomerId('999');
     const spy = spyOn(component, 'embedPowerBIReport');
     component.displayReport();
     expect(spy).toHaveBeenCalledWith();

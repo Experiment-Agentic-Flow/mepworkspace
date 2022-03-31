@@ -35,7 +35,12 @@ export class MockCustomerService {
     return of([]);
   }
 
-  public getCustomerRoleFromString(): string {
-    return 'Manufacturer';
+  public getCustomerRoleFromString(role: string = null): string {
+    if(role === 'Internal'){
+      return 'Internal';
+    }
+    else{
+      return 'Manufacturer';
+    }
   }
 }

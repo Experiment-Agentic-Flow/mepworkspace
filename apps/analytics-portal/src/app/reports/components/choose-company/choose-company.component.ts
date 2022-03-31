@@ -30,8 +30,6 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   public viewModel: ChooseCompanyViewModel;
   public user: UserViewModel;
   public parentCustomer: CustomerViewModel;
-  public disableRoleControl = false;
-  public disableParentControl = false;
   public selectedNameWithCount = '';
 
   public childCustomers: CustomerViewModel[] = [];
@@ -79,39 +77,10 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
       childCustomerId: new FormControl(this.viewModel.childCustomerId, [Validators.required]),
     });
 
-    if (this.isUserExternal) {
-      this.disableRoleControl = true;
-      this.disableParentControl = true;
-      this.initExternalUser();
-    }
-    else {
-      this.disableRoleControl = false;
-      this.disableParentControl = false;
-      this.isLoadingRole = true;
-      this.isLoadingChild = true;
-      this.isLoadingParent = true;
-
-      const contractorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.contractor);
-      const distributorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.distributor);
-      const manufacturersObservable = this.customerService.getAllCustomersByRole(CustomerRole.manufacturer);
-      const reportsObservable = this.reportsService.getAllReports(CustomerRole.internal, this.user.customerIsPremium);
-
-      const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable, reportsObservable])
-        .pipe(catchError(ErrorService.handleHttpErrorResponse));
-
-      this.subscriptions.push(
-        joinObservable.subscribe(result => {
-          this.initInternalUser(result[0], result[1], result[2], result[3]);
-        },
-          async () => {
-            this.errorService.navigateToErrorPage('An error was encountered while loading Customers');
-          })
-      );
-    }
+    this.initUser();
   }
 
-  public initExternalUser() {
-
+  public initUser() {
     this.parentCustomer = this.getCustomerForId(this.viewModel.parentCustomerId, this.childCustomers) ||
       new CustomerViewModel();
 
@@ -124,47 +93,6 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     this.childCustomers.forEach(x => {
       x.nameWithCount = this.getNameWithCount(x, false);
     });
-  }
-
-  public initInternalUser(contractorList: CustomerViewModel[],
-    distributorList: CustomerViewModel[], manufacturerList: CustomerViewModel[], reportsList: ReportViewModel[]): void {
-
-    this.contractorList = contractorList;
-    this.distributorList = distributorList;
-    this.manufacturerList = manufacturerList;
-    this.reports = reportsList;
-
-    this.sortCustomerList(this.contractorList);
-    this.sortCustomerList(this.distributorList);
-    this.sortCustomerList(this.manufacturerList);
-
-    this.childCustomers.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x, false);
-    });
-
-    this.contractorList.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x);
-    });
-
-    this.distributorList.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x);
-    });
-
-    this.manufacturerList.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x);
-    });
-
-    this.internalList = [...this.childCustomers];
-
-    this.handleRoleChange();
-    this.parentCustomer = this.getCustomerForId(this.viewModel.parentCustomerId, this.parentCustomers);
-    this.parentCustomer.nameWithCount = this.getNameWithCount(this.parentCustomer);
-    this.selectedNameWithCount = this.parentCustomer.nameWithCount;
-
-    this.handleParentChange(this.parentCustomer);
-
-    this.isLoadingParent = false;
-    this.isLoadingRole = false;
   }
 
   public getCustomerForId(customerId: number, customerArray: CustomerViewModel[]): CustomerViewModel {
@@ -186,63 +114,6 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     return customerViewModel.count ?
       `${customerViewModel.name} (${customerViewModel.count})` :
       `${customerViewModel.name} (0)`;
-  }
-
-  public clearParent() {
-    this.handleRoleChange();
-  }
-
-  public handleRoleChange(): void {
-
-    const selectedRole = this.formGroup.value.roleFriendlyName;
-    this.selectedNameWithCount = '';
-
-    switch (selectedRole) {
-      case CustomerRole.contractor:
-        this.parentCustomers = this.contractorList;
-        break;
-
-      case CustomerRole.distributor:
-        this.parentCustomers = this.distributorList;
-        break;
-
-      case CustomerRole.internal:
-        this.parentCustomers = this.internalList;
-        break;
-
-      case CustomerRole.manufacturer:
-        this.parentCustomers = this.manufacturerList;
-        break;
-    }
-
-    if (this.parentCustomers.length === 1) {
-      this.handleParentChange(this.parentCustomers[0]);
-      this.selectedNameWithCount = this.parentCustomer.nameWithCount;
-    }
-    else {
-      this.parentCustomer = new CustomerViewModel();
-      this.childCustomers = [];
-      this.updateValidState();
-    }
-  }
-
-  public handleParentChange(parent: CustomerViewModel): void {
-    this.parentCustomer = parent;
-    this.isLoadingChild = true;
-
-    this.formGroup.patchValue({
-      parentCustomerId: parent.id,
-    });
-
-    this.childCustomers = [];
-    this.updateValidState();
-
-    this.subscriptions.push(
-      this.customerService.getAllChildrenForCustomer(parent.id)
-        .subscribe((children: CustomerViewModel[]) => {
-          this.setChildCustomers(children);
-        })
-    );
   }
 
   public setChildCustomers(children: CustomerViewModel[]) {

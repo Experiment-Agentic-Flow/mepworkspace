@@ -7,6 +7,8 @@ import { UserService } from '../../../../../src/app/services/user.service';
 import { MockIdentityService } from '../../../../../src/testing/mocks/mock-identity-service';
 import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
 import { MockUserService } from '../../../../../src/testing/mocks/mock-user.service';
+import { HttpClientModule } from '@angular/common/http';
+import { RouterModule } from '@angular/router';
 
 import { AuthenticatedHeaderComponent } from './authenticated-header.component';
 
@@ -17,7 +19,7 @@ describe('AuthenticatedHeaderComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [AuthenticatedHeaderComponent],
-      imports: [ModalModule.forRoot()],
+      imports: [ModalModule.forRoot(),  HttpClientModule, RouterModule.forRoot([])],
       providers: [
         BsModalService,
         { provide: IdentityService, useClass: MockIdentityService },

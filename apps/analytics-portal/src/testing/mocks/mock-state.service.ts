@@ -46,6 +46,9 @@ export class MockStateService {
 
   private readonly subjectCurrentUser = new BehaviorSubject<UserViewModel>(null);
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
+  private readonly subjectSelectedRole = new BehaviorSubject<string>(null);
+  private readonly subjectSelectedParentCustomerId = new BehaviorSubject<string>(null);
+  private readonly subjectSelectedChildCustomerId = new BehaviorSubject<string>(null);
   private readonly subjectConversations = new BehaviorSubject<ConversationViewModel[]>([]);
   private readonly subjectHasValidToken = new BehaviorSubject<boolean>(false);
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
@@ -127,6 +130,18 @@ export class MockStateService {
     return this.subjectUnreadConversationCount.getValue();
   }
 
+  public get effectiveRole(): string {
+    return this.subjectSelectedRole.getValue();
+  }
+
+  public get effectiveParentCustomerId(): string{
+    return this.subjectSelectedParentCustomerId.getValue();
+  }
+
+  public get effectiveChildCustomerId(): string{
+    return this.subjectSelectedChildCustomerId.getValue();
+  }
+
   public updateConversationReadStatus(): void {
   }
 
@@ -179,6 +194,18 @@ export class MockStateService {
 
   public setTokenTimeout(expires: moment.Moment) {
     this.subjectTokenTimeout.next(expires);
+  }
+
+  public setEffectiveRole(role: string){
+    this.subjectSelectedRole.next(role);
+  }
+
+  public setEffectiveParentCustomerId(parentCustomerId: string){
+    this.subjectSelectedParentCustomerId.next(parentCustomerId);
+  }
+
+  public setEffectiveChildCustomerId(childCustomerId: string){
+    this.subjectSelectedChildCustomerId.next(childCustomerId);
   }
 
   public isDirty(): boolean {
