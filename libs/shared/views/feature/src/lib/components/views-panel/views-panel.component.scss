@@ -1,10 +1,11 @@
 @import "trimbleThemes/hcui/theme.scss";
 
 .view-section {
-  padding: 8px;
+  padding: 0 8px;
 }
 
 #saveViewSection {
+  padding-top: 8px;
   position: relative;
 
   & #saveViewLabel {

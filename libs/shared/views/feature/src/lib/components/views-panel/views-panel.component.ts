@@ -7,15 +7,13 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './views-panel.component.html',
   styleUrls: ['./views-panel.component.scss']
 })
-export class ViewsPanelComponent implements OnInit {
+export class ViewsPanelComponent{
 
-  constructor(private translocoService: TranslocoService,
-    // private stateService: StateService
-    ) {
+  constructor(private translocoService: TranslocoService) {
   }
 
-  ngOnInit(): void {
-
+  invalidViewName(): boolean {
+    return false;
   }
 
 }
