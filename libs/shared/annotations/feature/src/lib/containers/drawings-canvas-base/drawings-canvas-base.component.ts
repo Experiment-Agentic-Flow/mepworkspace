@@ -587,6 +587,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
       this.cancelMerge();
+      this.cancelSplit();
       this.isScaleSet = !!activeScale;
       const scaleToSet = this.isScaleSet
         ? activeScale
@@ -599,6 +600,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
       if (command?.category === TOOL_CATEGORY.annotations) {
         this.cancelMerge();
+        this.cancelSplit();
       }
 
       if (command?.executeImmediately) {
@@ -646,7 +648,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.cancelRun();
     this.cancelMerge();
-
+    this.cancelSplit();
     this.continueMultiPageRun(selectedDrawing);
   };
 
@@ -685,6 +687,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
+
+    //cancel merge and split if another annotation tool is selected
+    if (command.category === TOOL_CATEGORY.annotations){
+      this.cancelMerge();
+      this.cancelSplit();
+    }
+
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
@@ -1245,6 +1254,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
     this.cancelMerge();
+    this.cancelSplit();
   }
 
   onAutoCountPanelCancelled(): void {
@@ -1327,6 +1337,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onSplitModeCancelled(): void {
+    this.cancelSplit();
+  }
+
+  cancelSplit() {
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
   }
@@ -1404,6 +1418,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
     this.cancelMerge();
+    this.cancelSplit();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
     const objects = filteredAnnotationGroups
