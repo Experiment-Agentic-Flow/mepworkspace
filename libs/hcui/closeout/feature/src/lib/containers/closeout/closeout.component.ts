@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -95,16 +95,16 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         watch('equipment', 900)
       )
       .subscribe((x) => {
-        this.updatedEquipmentPayload = _.cloneDeep(x);
+        this.updatedEquipmentPayload = cloneDeep(x);
         this.equipmentState = x;
       });
     this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
-      this.updatedGeneralExpensePayload = _.cloneDeep(x);
+      this.updatedGeneralExpensePayload = cloneDeep(x);
       this.expenseState = x;
     });
 
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
-      this.laborState = _.cloneDeep(x);
+      this.laborState = cloneDeep(x);
     });
 
     // Only intention of this subject in closeoutfacade is to provide a way to "route"
@@ -134,7 +134,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe((data) => {
-        this.finalPricingPayloadModel = _.cloneDeep(data);
+        this.finalPricingPayloadModel = cloneDeep(data);
         this.finalPricingState = data;
       });
 

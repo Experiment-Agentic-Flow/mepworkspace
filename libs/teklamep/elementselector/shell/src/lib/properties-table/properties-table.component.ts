@@ -7,7 +7,7 @@ import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { DxListComponent } from 'devextreme-angular/ui/list';
 import { TranslocoService } from '@ngneat/transloco';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromESActions from '../+state/elementselector-shell.actions';
@@ -74,7 +74,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       if (!result) {
         return;
       }
-      const data = _.cloneDeep(result);
+      const data = cloneDeep(result);
 
       this.properties = data.selectablePropertiesHeader;
       this.selectableProperties = data.selectablePropertiesContent;
@@ -312,10 +312,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param contributors contributors list
    * @returns catalog article data template
    */
-   private getCatalogArticleDataTemplate(contributors: any) {
+  private getCatalogArticleDataTemplate(contributors: any) {
     return `contributors[${contributors.findIndex((item) => item.provider === 'stabi')}].data.templateAttributes`;
   }
-  
+
   /**
    * Determines if there is only one item left in the list specified by the index;
    * @param index number
@@ -361,7 +361,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private selectDeselectElement(item: util.SelectableItem, propertyName: string, propertyIndex: number) {
     if (item && item.value && item.value !== util.noPropValue) {
       this.selectedItem = {
-        selectedValue: _.cloneDeep(item),
+        selectedValue: cloneDeep(item),
         property: propertyName,
       };
       this.selectedItemStore.dispatch(
@@ -562,7 +562,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         softSelectedItem.softSelected = true;
         const item: util.SelectedItem = {
           property: unselectedProperty,
-          selectedValue: _.cloneDeep(softSelectedItem),
+          selectedValue: cloneDeep(softSelectedItem),
         };
         this.selectedItemStore.dispatch(fromESActions.changeSelectedItemProperties({ item }));
         softSelectedItems.push(item);

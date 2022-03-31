@@ -40,7 +40,7 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -121,7 +121,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isMergeToastShown = false;
   isSplitToastShown = false;
-  showQuantityPopup = false;
+  isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
   keyboardShortcuts: KeyboardShortcuts;
@@ -364,12 +364,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
 
-        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId && !!drawing.scale) {
-          const connectedLineTool = this.toolsProvider.connectedLine;
-          connectedLineTool.tool['continuedRun'] = true;
-          connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
-          this.processCommand(connectedLineTool);
-        }
+        this.continueMultiPageRun(drawing);
       });
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
@@ -650,7 +645,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.cancelRun();
     this.cancelMerge();
+
+    this.continueMultiPageRun(selectedDrawing);
   };
+
+  private continueMultiPageRun(selectedDrawing: Drawing){
+    if (this.isMultiPageRunInprogress && selectedDrawing?.id !== this.currentMultiPageRunInfo?.revisionId && !!selectedDrawing.scale) {
+      const connectedLineTool = this.toolsProvider.connectedLine;
+      connectedLineTool.tool['continuedRun'] = true;
+      connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
+      this.processCommand(connectedLineTool);
+    }
+  }
 
   private resetAnnotations(drawingId: string) {
     // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
@@ -996,9 +1002,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAnnotationPropertiesOpen.next(false);
   }
 
-  toggleQuantityPopup(state: boolean): void {
-    this.showQuantityPopup = state;
+  private toggleQuantityPopup(state: boolean): void {
+    this.isIsoQuantityHandled = !state;
   }
+
   showToastMultiRunDeleteWarning() {
     this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
@@ -1047,8 +1054,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onQuantityCanceled() {
-    this.canvasManager.removeAnnotationGroupById(this.quantityEventData.objects[1].groupId);
-    this.toggleQuantityPopup(false);
+    if (!this.isIsoQuantityHandled) {
+      this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
+      this.toggleQuantityPopup(false);
+    }       
   }
 
   onQuantitySubmitted(quantity) {
@@ -1062,7 +1071,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
     partialGroup.totalIsoLength = quantity;
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
-
     setTimeout(() => {
       // Delay to allow to update current annotation group.
       this.saveAnnotationObjects(
@@ -1126,7 +1134,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     let annotationGroup: AnnotationGroup;
 
     if (existingGroup) {
-      const groupClone = _.cloneDeep(existingGroup);
+      const groupClone = cloneDeep(existingGroup);
       annotationGroup = {
         ...groupClone,
         ...partialGroup,

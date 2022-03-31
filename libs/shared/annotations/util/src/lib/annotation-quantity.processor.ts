@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from './config/annotation-constants';
-import * as _ from 'lodash';
+import sortBy from 'lodash/sortBy';
 import { AnnotationSerializer } from './annotation.serializer';
 const TYPE = AnnotationsConstants.TYPE;
 
@@ -26,7 +26,7 @@ export class AnnotationQuantityProcessor {
     let hasAdders = false;
     const adderCounts: number[] = [];
     let i = 0;
-    annotations = _.sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
+    annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
     for (let obj in annotations) {
       if (annotations.hasOwnProperty(obj)) {
         i++;

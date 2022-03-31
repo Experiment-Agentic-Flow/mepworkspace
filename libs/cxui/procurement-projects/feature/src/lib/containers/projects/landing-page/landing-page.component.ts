@@ -18,6 +18,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   cardModel: CardModel;
   projectDetails: ProcurementProject;
+  isManageProjectPopUpVisible: boolean;
 
   constructor(private projectsFacade: CxuiProjectsFacade) {}
 
@@ -47,7 +48,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       completionDate: currentProjectDetails.endDate,
       createdOn: currentProjectDetails.createdOn,
       createdBy: `${currentProjectDetails.createdBy?.firstName} ${currentProjectDetails.createdBy?.lastName}`,
-      address: currentProjectDetails.address?.text,
+      address: currentProjectDetails.address,
       procurement: {
         estimator: currentProjectDetails.procurement?.estimator ?? '',
         projectManager: currentProjectDetails.procurement?.projectManager ?? '',
@@ -56,6 +57,15 @@ export class LandingPageComponent implements OnInit, OnDestroy {
         suppliers: currentProjectDetails.procurement?.suppliers ?? [],
       },
     };
+  }
+
+  onCloseManageProjectPopup() {
+    this.isManageProjectPopUpVisible = false;
+    this.projectsFacade.clearSelectedProjectUsers();
+  }
+
+  onEditProjectClicked() {
+    this.isManageProjectPopUpVisible = true;
   }
 
   ngOnDestroy(): void {
