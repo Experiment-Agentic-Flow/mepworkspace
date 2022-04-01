@@ -67,25 +67,9 @@
           [detachedMode] = "true"
           [activeAnnotations]="activeAnnotations"
           [rotationChange]="currentRotation"
-          (dataChangedEvent)="onDataChanged($event)"
-          (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
           [isCanvasRefreshEnabled]="canvasRefreshEnabled"
         >
         </mep-canvas>
-      
-        <mep-infographic
-          *ngIf="isPhysicalDrawing"
-          id="physicalDrawingInfographic"
-          [title]="'drawings.physicalDrawing' | transloco"
-          [message]="'drawings.physicalDrawingPlaceholder' | transloco"
-          imageSrc="assets/estimation/images/physical-drawing.svg"
-          imageHeight="160"
-          imageWidth="120"
-          imageStroke="#197CB6"
-          imageFill="#197CB6"
-          imageStrokeWidth="0"
-        >
-        </mep-infographic>
     
       </div>
   </div>
