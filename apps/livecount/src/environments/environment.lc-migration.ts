@@ -10,7 +10,7 @@ export const environment: IEnvironment = {
 
     tpaasUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-lc-migration&response_type=code&redirect_uri=",
     productId: "ec561e48-81a4-4107-94b6-ceb3aadd6e80",
-    redirectUrl: 'https://dev-migration-livecount.mepdevelopment.com/login',
+    redirectUrl: 'https://dev-migration-livecountapp.mepdevelopment.com/login',
     consumerKey: "c77c485c-0f51-4aea-8ef0-5b97398fea58",
     logoutUrl: "https://stage.id.trimblecloud.com/oauth/logout",
 
