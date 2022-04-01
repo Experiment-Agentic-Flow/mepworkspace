@@ -67,24 +67,19 @@ export class DrawingViewerComponent implements OnInit {
     private translocoService: TranslocoService,
     private drawingViewerStore: DrawingViewerStore,
     private activeRoute: ActivatedRoute
-  ) {
-    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
-      this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
-    });
+  ) { 
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
   ngOnInit() {
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
+      this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
+    });
     this.activeRoute.queryParams.subscribe(params => {
       if(params.drawingId) {
         this.activeDrawingId = params.drawingId;
-        //load annotations
-        this.drawingViewerStore.loadAnnoationsForDrawing(params.drawingId);  
-        ///this.drawingViewerStore.selectedDrawing()
       }
     })
-    //load Drawings for seleteced estimate
- 
     
     this.setDefaultAnnotationFilterState();
     this.startSubscriptions();
@@ -109,17 +104,15 @@ export class DrawingViewerComponent implements OnInit {
       this.layers = layers;
       this.updateAnnotationFilterCategories();
     });
-    this.stateService.selectedDrawing$
+    this.drawingViewerStore.selectedDrawing(this.activeDrawingId)
       .pipe((takeUntil(this.unsubscribe)),
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
-        //this.removeReviewAnnotations(this.selectedSearchId);
         this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
-        //this.resetAnnotations(drawing.id);
-
+        this.drawingViewerStore.loadAnnoationsForDrawing(this.activeDrawingId);
 
       });
     combineLatest([
@@ -128,9 +121,7 @@ export class DrawingViewerComponent implements OnInit {
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
-        console.log(annotationGroups, selectedSubJob, "annotationGroups")
         this.selectedSubJob = selectedSubJob;
-
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
@@ -240,7 +231,6 @@ export class DrawingViewerComponent implements OnInit {
   onFilterSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-    console.log("filterAndViewsPanelTitleText", this.filterAndViewsPanelTitleText)
     this.showViews = false;
     this.showFilters = true;
 
@@ -292,11 +282,10 @@ export class DrawingViewerComponent implements OnInit {
   defineObservables() {
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([
-      this.stateService.selectedDrawing$,
       this.drawingViewerStore.drawingsList$,
       this.drawingSearchText$,
     ]).pipe(
-      map(([selectedDrawing, allDrawings, searchText]) => {
+      map(([ allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
           if (searchText === '') {
