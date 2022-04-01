@@ -56,6 +56,15 @@ export default class CalibrateScaleTool {
 
           circle2 = ObjectFactory.buildCircle(options, line.x2, line.y2);
           _connection.connect(circle2, connections2);
+
+          /*
+            connect() resets the line.rawLength to 0, which is required to be > 0 for calibration to succeed.
+            Please see calculate() method down below
+          */
+          if (runStarted) {
+            const pCoords = PolarUtils.getPointerOrPolarCoords(o.e, line.x1, line.y1, ActiveCanvas.canvas);
+            line.rawLength = Calculate.getLineLength(line.x1, line.y1, pCoords.x, pCoords.y);
+          }
           runStarted = false;
           ActiveCanvas.canvas.add(circle2);
           ActiveCanvas.canvas.requestRenderAll();
@@ -68,11 +77,7 @@ export default class CalibrateScaleTool {
       if (ActiveCanvas.calibratingScale) {
         if (runStarted) {
           const pCoords = PolarUtils.getPointerOrPolarCoords(o.e, line.x1, line.y1, ActiveCanvas.canvas);
-
           line.set({ x2: pCoords.x, y2: pCoords.y });
-
-          const rawLength = Calculate.getLineLength(line.x1, line.y1, pCoords.x, pCoords.y);
-          line.rawLength = rawLength;
           line.setCoords();
           ActiveCanvas.canvas.requestRenderAll();
         }
