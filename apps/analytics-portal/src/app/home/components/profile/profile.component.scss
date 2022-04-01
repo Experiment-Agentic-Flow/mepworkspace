@@ -1,0 +1,58 @@
+$MobileBreak: 576px;
+app-profile{
+  .modal-header {
+    i.modus-icon {
+      position: relative;
+      margin-right: 4px;
+      top: 2px;
+    }
+  }
+
+  form {
+    margin-top: 16px;
+
+    .input-group-append.spinner {
+      padding-left: 16px;
+    }
+
+    .input-with-icon-left {
+      position: relative;
+      flex: 1 1 auto;
+      width: 1%;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+  }
+
+  .modal-progress {
+    height: 300px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+
+    .progress-container {
+      p {
+        padding-top: 16px;
+      }
+    }
+  }
+
+  typeahead-container.dropdown-menu.dropdown {
+    font-size: 0.85rem;
+    max-height: calc(18vh);
+    overflow-y: auto;
+
+    @media only screen and (max-width: $MobileBreak) {
+      width: 96vw !important;
+      left: -16px !important;
+
+      button {
+        span {
+          white-space: normal;
+        }
+      }
+    }
+  }
+}
