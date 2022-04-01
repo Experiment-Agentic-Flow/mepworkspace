@@ -622,91 +622,68 @@ describe('NotificationsHandler', () => {
       });
     });
 
-    describe('restoreTakeoffsOnDrawings', () => {
-      it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings,
-          actionParams: [
-            {
-              drawingId: 'test-drawingId',
-              takeoffIds: ['test-takeoffId'],
-            },
-          ],
+    describe('softDeleteTakeoffs/restoreTakeoffs', () => {
+      [
+        { command: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, expected: false },
+        { command: NOTIFICATION_COMMANDS.softDeleteTakeoff, expected: false },
+        { command: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings, expected: true },
+        { command: NOTIFICATION_COMMANDS.restoreTakeoff, expected: true },
+      ].forEach((testCase) => {
+        it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
+          notificationsHandler.handle({
+            action: testCase.command,
+            actionParams: [
+              {
+                drawingId: 'test-drawingId',
+                takeoffIds: ['test-takeoffId'],
+              },
+            ],
+          });
+          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
+            [
+              {
+                drawingId: 'test-drawingId',
+                takeoffIds: ['test-takeoffId'],
+              },
+            ],
+            testCase.expected
+          );
         });
-        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
-          [
-            {
-              drawingId: 'test-drawingId',
-              takeoffIds: ['test-takeoffId'],
-            },
-          ],
-          true
-        );
       });
 
-      [null, undefined].forEach((actionParams) => {
-        it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are ${actionParams}`, () => {
+      [
+        NOTIFICATION_COMMANDS.softDeleteTakeoff,
+        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+        NOTIFICATION_COMMANDS.restoreTakeoff,
+        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings,
+      ].forEach((command) => {
+        [null, undefined].forEach((actionParams) => {
+          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParamters are ${actionParams}`, () => {
+            notificationsHandler.handle({
+              action: command,
+              actionParams: actionParams,
+            });
+            expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+          });
+        });
+      });
+
+      [
+        NOTIFICATION_COMMANDS.softDeleteTakeoff,
+        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+        NOTIFICATION_COMMANDS.restoreTakeoff,
+        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings,
+      ].forEach((command) => {
+        it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParamters are not array`, () => {
           notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings,
-            actionParams: actionParams,
+            action: command,
+            actionParams: {
+              drawingId: 'test-drawingId',
+              takeoffIds: ['test-takeoffId'],
+            },
           });
           expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
         });
-      });
-
-      it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are not array', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings,
-          actionParams: {
-            drawingId: 'test-drawingId',
-            takeoffIds: ['test-takeoffId'],
-          },
-        });
-        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('softDeleteTakeoffsOnDrawings', () => {
-      it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-          actionParams: [
-            {
-              drawingId: 'test-drawingId',
-              takeoffIds: ['test-takeoffId'],
-            },
-          ],
-        });
-        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
-          [
-            {
-              drawingId: 'test-drawingId',
-              takeoffIds: ['test-takeoffId'],
-            },
-          ],
-          false
-        );
-      });
-
-      [null, undefined].forEach((actionParams) => {
-        it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are ${actionParams}`, () => {
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-            actionParams: actionParams,
-          });
-          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
-        });
-      });
-
-      it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are not array', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-          actionParams: {
-            drawingId: 'test-drawingId',
-            takeoffIds: ['test-takeoffId'],
-          },
-        });
-        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
       });
     });
 
@@ -768,7 +745,10 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['test-takeoffId1', 'test-takeoffId2'], true);
+        expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(
+          ['test-takeoffId1', 'test-takeoffId2'],
+          true
+        );
       });
     });
   });
