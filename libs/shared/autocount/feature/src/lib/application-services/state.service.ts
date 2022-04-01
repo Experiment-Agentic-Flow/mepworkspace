@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 export abstract class StateService {
   abstract activeDrawing$: Observable<Drawing>;

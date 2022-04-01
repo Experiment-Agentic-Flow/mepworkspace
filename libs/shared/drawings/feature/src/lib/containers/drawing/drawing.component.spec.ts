@@ -3,7 +3,7 @@ import { DrawingComponent } from './drawing.component';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 describe('DrawingComponent', () => {
   @Component({ template: '' })
