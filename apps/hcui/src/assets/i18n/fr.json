@@ -823,6 +823,7 @@
       "note": "Note",
       "highlighter": "Surligneur",
       "freeHandHighlighter": "Surligneur à main levée",
+      "linkedView": "Vue associée",
       "count": "Nombre",
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",

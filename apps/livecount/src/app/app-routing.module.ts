@@ -15,7 +15,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 
 const routes: Routes = [
-  { path: '', redirectTo: ROUTE_PATHS.JOBS, pathMatch: 'full' },
+  { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
   {
     path: ROUTE_PATHS.EULA,
     loadChildren: () =>
@@ -60,12 +60,13 @@ const routes: Routes = [
     },
   },
   {
-    path: ROUTE_PATHS.JOBS, children: [...jobsRoutes],
+    path: ROUTE_PATHS.JOBS,
+    children: [...jobsRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: menuType.home,
-      menuItemIds: ['menuJobs']
-    }
+      menuItemIds: ['menuJobs'],
+    },
   },
   {
     path: ROUTE_PATHS.DRAWINGS,
@@ -104,9 +105,7 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
-  { path: ROUTE_PATHS.TAKEOFF,
-    redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
-    pathMatch: 'full' },
+  { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'home/login2', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -151,12 +150,15 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
-  { path: '**', redirectTo: ROUTE_PATHS.JOBS, pathMatch: 'full' },
+  { path: '**', redirectTo: '' },
 ];
 
 @NgModule({
   declarations: [],
-  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy', paramsInheritanceStrategy: 'always' })],
+  imports: [
+    BrowserModule,
+    RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy', paramsInheritanceStrategy: 'always' }),
+  ],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
