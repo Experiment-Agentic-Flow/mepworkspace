@@ -64,10 +64,10 @@ describe('DrawingListModel', () => {
     });
 
     it('should provide the rotation value', () => {
-        const drawing = { id: 'dummy-id' }
+        const drawing = { rotation: 1 }
         const subject = new DrawingListModel(<any>drawing);
 
-        expect(subject.id).toBe('dummy-id');
+        expect(subject.rotation).toBe(1);
     });
 
     it('should provide the hasAnnotation value', () => {
