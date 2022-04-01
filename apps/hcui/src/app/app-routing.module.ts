@@ -53,6 +53,7 @@ import { RedirectGuard } from './services/guards/redirect.guard';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
 import { menuType } from './menu/menu-type';
+import { DrawingViewerComponent } from '@hcworkspace/shared/annotations/feature';
 
 const estimatesRoutes: Route[] = [
   {
@@ -158,6 +159,13 @@ const appRoutes: Routes = [
       },
       isSidebarShown: false,
     },
+  },
+  {
+    path: 'drawing-viewer',
+    component: DrawingViewerComponent,
+    data: {
+    isSidebarShown: false,
+    }
   },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {

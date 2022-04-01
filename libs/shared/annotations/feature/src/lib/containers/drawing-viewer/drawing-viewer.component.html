@@ -1,0 +1,91 @@
+<div id="drawing-tabs-container">
+    <mep-drawing-tab
+      #drawingTab
+      *ngFor="let tab of tabs"
+      [drawingsAndScales]="drawingAndScale$ | async"
+      [selectedDrawing]="activeDrawing"
+    >
+    </mep-drawing-tab>
+    <div id="takeoffMasterContainer" class="takeoff-master-container">
+       
+      
+        <mep-link-takeoff class="action-bar"></mep-link-takeoff>
+      
+        <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
+      
+        <mep-slider-panel
+          *transloco="let t; read: 'sharedAnnotations.filters'"
+          id="filterAnnotationsPanel"
+          direction="left"
+          [canTrapFocus]="true"
+          [isFooterHidden]="false"
+          [isHeaderHidden]="false"
+          [isOpen]="isFilterAndViewsPanelOpen"
+          [panelHeight]="'calc(100% + 45px)'"
+          [panelTopPosition]="'0px'"
+          [panelWidth]="225"
+          [showCloseBtn]="true"
+          (close)="onFilterAndViewsPanelClose()"
+        >
+          <ng-template #headerTitleTemplate>
+            <h2 class="title" id="headerTitle">{{ filterAndViewsPanelTitleText }}</h2>
+          </ng-template>
+          <ng-template #panelContent >
+            <mep-annotation-filters-panel *ngIf="showFilters"
+              [users]="annotationUsers"
+              [filterState]="annotationFilterState"
+              [layers]="annotationLayers"
+              (annotationFilterChange)="onAnnotationFilterChange($event)"
+            >
+            </mep-annotation-filters-panel>
+      
+      
+            <div *ngIf="showViews" ></div>
+          </ng-template>
+      
+        </mep-slider-panel>
+      
+        <mep-drawing-view-toolbar
+          id="sidePanelToolbar"
+          [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
+          [activeDrawing]="activeDrawing"
+          [canRotate]="!hasVisibleAnnotations && !annotationFiltersInUse && !isActiveTakeoff"
+          [disabled]="isNoDrawing"
+          (rotationChangedEvent)="onRotationChangedEvent($event)"
+          (toolSelected)="onToolSelected($event)"
+          [detachedMode] = "true"
+          (filterSelected)="onFilterSelected($event)"
+          (viewsSelected)="onViewsSelected($event)"
+        ></mep-drawing-view-toolbar>
+      
+        <mep-canvas
+         
+          id="canvas"
+          [activeDrawing]="activeDrawing"
+          [canvasCommand]="activeCommand"
+          [runValid]="true"
+          [detachedMode] = "true"
+          [activeAnnotations]="activeAnnotations"
+          [rotationChange]="currentRotation"
+          (dataChangedEvent)="onDataChanged($event)"
+          (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
+          [isCanvasRefreshEnabled]="canvasRefreshEnabled"
+        >
+        </mep-canvas>
+      
+        <mep-infographic
+          *ngIf="isPhysicalDrawing"
+          id="physicalDrawingInfographic"
+          [title]="'drawings.physicalDrawing' | transloco"
+          [message]="'drawings.physicalDrawingPlaceholder' | transloco"
+          imageSrc="assets/estimation/images/physical-drawing.svg"
+          imageHeight="160"
+          imageWidth="120"
+          imageStroke="#197CB6"
+          imageFill="#197CB6"
+          imageStrokeWidth="0"
+        >
+        </mep-infographic>
+    
+      </div>
+  </div>
