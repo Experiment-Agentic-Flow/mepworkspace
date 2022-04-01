@@ -88,7 +88,8 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           validationRules: [
             {
               type: 'range',
-              min: 0.0,
+              min: 0.01,
+              message: 'en.estimateTakeoffFeature.assemblyDetails.assemblyItemFrequencyValidationRangeMessage',
             },
           ],
         },

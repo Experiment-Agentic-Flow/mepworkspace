@@ -91,11 +91,6 @@ export class AssemblyLengthCountItemsGridDefinition {
     width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
-      createCustomRule({
-        ignoreEmptyValue: false,
-        reevaluate: true,
-        validationCallback: () => true,
-      }),
       createRangeRule({
         min: 0.01,
         message: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.assemblyItemFrequencyValidationRangeMessage'),
