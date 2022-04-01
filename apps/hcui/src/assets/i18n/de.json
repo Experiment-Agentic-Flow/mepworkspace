@@ -822,6 +822,7 @@
       "note": "Hinweis",
       "highlighter": "Textmarker",
       "freeHandHighlighter": "Freihand-Highlighter",
+      "linkedView": "Verknüpfte Ansicht",
       "count": "Anzahl",
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",

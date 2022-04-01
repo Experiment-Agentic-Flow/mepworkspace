@@ -45,6 +45,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showPointText$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
+  enableLinkedViewTool$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade,  private drawingsFacade: DrawingsFacade) {
     super();
@@ -93,6 +94,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableLinkedViewTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_LinkedViews || environmentFeatures.linkedViews)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
