@@ -56,6 +56,51 @@ describe('DrawingListModel', () => {
         expect(subject.order).toBe(1);
     });
 
+    it('should provide the drawing ID', () => {
+        const drawing = { id: 'dummy-id' }
+        const subject = new DrawingListModel(<any>drawing);
+
+        expect(subject.id).toBe('dummy-id');
+    });
+
+    it('should provide the rotation value', () => {
+        const drawing = { id: 'dummy-id' }
+        const subject = new DrawingListModel(<any>drawing);
+
+        expect(subject.id).toBe('dummy-id');
+    });
+
+    it('should provide the hasAnnotation value', () => {
+        const drawing = { hasAnnotations: true }
+        const subject = new DrawingListModel(<any>drawing);
+
+        expect(subject.hasAnnotations).toBeTruthy();
+    });
+
+    it('should provide the transformation matrix value', () => {
+        const drawing = {
+            transformMatrix: {
+                a: 1,
+                b: 1,
+                c: 1,
+                d: 1,
+                tx: 1,
+                ty: 1
+            }
+        }
+        const subject = new DrawingListModel(<any>drawing);
+
+        expect(subject.transformMatrix).toEqual({
+            a: 1,
+            b: 1,
+            c: 1,
+            d: 1,
+            tx: 1,
+            ty: 1
+        });
+
+    });
+
     describe('Property: disabled', () => {
         it('should be flagged as disabled when the drawing is converting', () => {
             const drawing = { isConverting: true }
