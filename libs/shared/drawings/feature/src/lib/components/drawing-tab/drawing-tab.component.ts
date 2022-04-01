@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
-import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing-model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
