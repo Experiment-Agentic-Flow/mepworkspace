@@ -6,7 +6,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { ErrorState, UserInfoState } from '@hcworkspace/teklamep/shared/state';
+import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -136,7 +138,17 @@ describe('ContentBrowserShellComponent', () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [ContentBrowserShellComponent],
-      providers: [ErrorHandlerService, provideMockStore({ initialState: mockedState })],
+      providers: [
+        ErrorHandlerService,
+        provideMockStore({ initialState: mockedState }),
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
+        IdentifyService,
+      ],
     }).compileComponents();
     store = TestBed.inject<
       Store<{ TreeView: TreeViewState; Error: ErrorState; UserInfo: UserInfoState; Entity: EntityState }>
@@ -149,6 +161,8 @@ describe('ContentBrowserShellComponent', () => {
     errorService = TestBed.inject(ErrorHandlerService);
     contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
     fixture = TestBed.createComponent(ContentBrowserShellComponent);
+    TestBed.inject(AptrinsicService);
+    TestBed.inject(IdentifyService);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -176,6 +190,7 @@ describe('ContentBrowserShellComponent', () => {
     const trimbleIdMock = 'testId';
     expect(component.primaryButtonTextName).toEqual('place');
     spyOn(component as any, 'setError');
+    spyOn(component as any, 'setupGainsight');
     spyOn(component as any, 'setSelectedItem');
     spyOn((component as any).userInfoStore, 'dispatch');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
@@ -183,10 +198,34 @@ describe('ContentBrowserShellComponent', () => {
     component.ngOnInit();
 
     expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).setupGainsight).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
+  });
+
+  it('SetupGainsight', () => {
+    const testUserDetials: UserDetails = {
+      localization: 'en',
+      email: 'test@mock.com',
+      firstName: 'mockFirstName',
+      id: 'mockId',
+      lastName: 'mockLastName',
+    };
+    spyOn((component as any).identifyService, 'setupAptrinsic');
+
+    store.setState({
+      ...mockedState,
+      UserInfo: { ...mockedState.UserInfo, user: testUserDetials },
+    });
+
+    (component as any).setupGainsight();
+
+    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
+      testUserDetials,
+      IdentifyService.defaultCBAccount
+    );
   });
 
   using
@@ -366,13 +405,26 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).router.navigate).toHaveBeenCalledWith(['/selector']);
   });
 
-  // it('close window', () => {
-  //   component.closeWindow();
-  //   // TODO: write test when function is finished
-  // });
+  it('close window', () => {
+    const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+    component.alreadyClosed = false;
 
-  // it('place item', () => {
-  //   component.placeItem();
-  //   // TODO: write test when function is finished
-  // });
+    component.closeWindow();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(component.alreadyClosed).toBeTruthy();
+  });
+  [
+    { alreadyClosedState: false, expectedCallTimes: 1 },
+    { alreadyClosedState: true, expectedCallTimes: 0 },
+  ].forEach((args) => {
+    it('beforeUnloadHandler', () => {
+      const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+      component.alreadyClosed = args.alreadyClosedState;
+
+      component.beforeUnloadHandler();
+
+      expect(spy).toHaveBeenCalledTimes(args.expectedCallTimes);
+    });
+  });
 });
