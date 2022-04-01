@@ -14,11 +14,14 @@ import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { DrawingViewerStore } from './store/drawing-viewer.component.store';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-drawing-viewer',
   templateUrl: './drawing-viewer.component.html',
-  styleUrls: ['./drawing-viewer.component.scss']
+  styleUrls: ['./drawing-viewer.component.scss'],
+  providers: [DrawingViewerStore]
 })
 export class DrawingViewerComponent implements OnInit {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
@@ -32,6 +35,7 @@ export class DrawingViewerComponent implements OnInit {
   readonly unsubscribe = new Subject();
   activeStyle: any;
   activeDrawing: Drawing = null;
+  activeDrawingId: string;
   drawingChanged = false;
   isFilterAndViewsPanelOpen = false;
   private selectedSubJob: SubJob;
@@ -55,16 +59,33 @@ export class DrawingViewerComponent implements OnInit {
   annotationFiltersInUse = false;
   showViews = false;
   showFilters = false;
-  constructor(  
+  annotations$: Observable<AnnotationGroup[]>;
+  constructor(
     private stateService: StateService, private annotationsFacade: AnnotationsFacade,
-    private scalesService: ScalesService,  private estimateFacade: EstimatesFacade,
+    private scalesService: ScalesService, private estimateFacade: EstimatesFacade,
     private annotationSerializer: AnnotationSerializer,
     private translocoService: TranslocoService,
-     ) {
-      this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-   }
- 
+    private drawingViewerStore: DrawingViewerStore,
+    private activeRoute: ActivatedRoute
+  ) {
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
+      this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
+    });
+    this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+  }
+
   ngOnInit() {
+    this.activeRoute.queryParams.subscribe(params => {
+      if(params.drawingId) {
+        this.activeDrawingId = params.drawingId;
+        //load annotations
+        this.drawingViewerStore.loadAnnoationsForDrawing(params.drawingId);  
+        ///this.drawingViewerStore.selectedDrawing()
+      }
+    })
+    //load Drawings for seleteced estimate
+ 
+    
     this.setDefaultAnnotationFilterState();
     this.startSubscriptions();
     this.defineObservables();
@@ -83,31 +104,33 @@ export class DrawingViewerComponent implements OnInit {
     }
     this.annotationFiltersInUse = false;
   }
-  startSubscriptions(){
+  startSubscriptions() {
     this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
       this.layers = layers;
       this.updateAnnotationFilterCategories();
     });
     this.stateService.selectedDrawing$
-    .pipe((takeUntil(this.unsubscribe)),
-      filter((drawing) => !!drawing)
-    )
-    .subscribe((drawing) => {
-      this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
-      //this.removeReviewAnnotations(this.selectedSearchId);
-      this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
-      this.activeDrawing = drawing;
-      this.resetAnnotations(drawing.id);
+      .pipe((takeUntil(this.unsubscribe)),
+        filter((drawing) => !!drawing)
+      )
+      .subscribe((drawing) => {
+        this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
+        //this.removeReviewAnnotations(this.selectedSearchId);
+        this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
+        this.activeDrawing = drawing;
+        //this.resetAnnotations(drawing.id);
 
-   
-    });
+
+      });
     combineLatest([
-      this.annotationsFacade.annotationGroups$,
+      this.drawingViewerStore.annotations$,
       this.estimateFacade.selectedSubJob$
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
+        console.log(annotationGroups, selectedSubJob, "annotationGroups")
         this.selectedSubJob = selectedSubJob;
+
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
@@ -119,10 +142,10 @@ export class DrawingViewerComponent implements OnInit {
       });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((isCanvasRefreshEnabled) =>
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isCanvasRefreshEnabled) =>
         this.canvasRefreshEnabled = isCanvasRefreshEnabled
-    );
+      );
     this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe)).subscribe((style) => {
       this.activeStyle = style;
     });
@@ -217,7 +240,7 @@ export class DrawingViewerComponent implements OnInit {
   onFilterSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-    console.log("filterAndViewsPanelTitleText",this.filterAndViewsPanelTitleText)
+    console.log("filterAndViewsPanelTitleText", this.filterAndViewsPanelTitleText)
     this.showViews = false;
     this.showFilters = true;
 
@@ -230,7 +253,7 @@ export class DrawingViewerComponent implements OnInit {
     this.showFilters = false;
   }
 
-  onFilterAndViewsPanelClose(){
+  onFilterAndViewsPanelClose() {
     this.isFilterAndViewsPanelOpen = false;
     this.drawingViewToolbarComponent.deselectFiltersAndViews();
   }
@@ -265,16 +288,12 @@ export class DrawingViewerComponent implements OnInit {
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;;
   }
-  private resetAnnotations(drawingId: string) {
-    // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
-    this.activeAnnotations = null;
-    this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
-  }
+ 
   defineObservables() {
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([
       this.stateService.selectedDrawing$,
-      this.stateService.allDrawings$,
+      this.drawingViewerStore.drawingsList$,
       this.drawingSearchText$,
     ]).pipe(
       map(([selectedDrawing, allDrawings, searchText]) => {
@@ -311,15 +330,15 @@ export class DrawingViewerComponent implements OnInit {
         });
       })
     );
-    
+
   }
-    //canvas toolbar code
-    processCommand(command: CanvasCommand) {
-      if (!command) {
-        return;
-      }
-      this.canvasComponent.processCommand(command);
+  //canvas toolbar code
+  processCommand(command: CanvasCommand) {
+    if (!command) {
+      return;
     }
+    this.canvasComponent.processCommand(command);
+  }
 
   onToolSelected(command: CanvasCommand) {
     if (command.tool) {
@@ -329,7 +348,7 @@ export class DrawingViewerComponent implements OnInit {
     this.processCommand(command);
   }
 
-  
+
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
