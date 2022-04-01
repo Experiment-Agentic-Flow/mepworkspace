@@ -1,10 +1,10 @@
 {
   "views": {
     "views": "Views",
-    "newViewLabel": "Save current view",
-    "newViewPlaceholder": "Enter Name",
+    "newViewLabel": "Save Current View",
+    "newViewPlaceholder": "Enter name",
     "newViewSaveButton": "Save",
-    "viewFilterPlaceholder": "Search Name",
+    "viewFilterPlaceholder": "Search name",
     "invalidViewName": "Placeholder"
   }
 }
