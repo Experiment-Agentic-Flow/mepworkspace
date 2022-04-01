@@ -51,6 +51,7 @@ import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LinkedViewService } from '../../services/linked-view.service';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -225,7 +226,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
     private toastService: ToastService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private linkedViewService: LinkedViewService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -388,6 +390,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
+        if (this.linkedViewService.temporaryLinks.length > 0){
+          this.annotationGroups.push(this.linkedViewService.temporaryLinks[0]);
+        }
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
         this.updateAnnotationFilterCategories();
@@ -976,6 +981,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
+        break;
+      case CANVAS_CALLBACK.linkedViewPointPlaced:
+        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.viewData));
         break;
     }
   }
