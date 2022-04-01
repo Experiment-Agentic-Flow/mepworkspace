@@ -11,6 +11,9 @@ export interface BomItemModel {
   supplier: string;
   supplierPrice: number;
   lastUpdatedDate: Date;
-  requiredQuantity: number;
   sizeString: string;
+  requiredQuantity: number;
+  orderedQuantity: number;
+  outstandingQuantity: number;
+  order: string;
 }

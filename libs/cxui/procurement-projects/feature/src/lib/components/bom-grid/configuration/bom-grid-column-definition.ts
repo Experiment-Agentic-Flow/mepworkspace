@@ -1,45 +1,65 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
 
 @Injectable()
 export class BomGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
+  itemId = createColumnOptions({
+    dataField: 'itemId',
+    visible: false,
+    showInColumnChooser: false,
+    allowGrouping: true,
+    groupIndex: 0,
+    customGroupCellTemplate: {
+      templateName: 'bomItemIdGroupTemplate',
+      component: BomItemIdGroupingTemplateComponent,
+    },
+  });
+
   manufacturer = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.manufacturer'),
     dataField: 'manufacturer',
+    alignment: 'left',
   });
 
   catalogNumber = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.catalogNumber'),
     dataField: 'catalogNumber',
+    alignment: 'left'
   });
 
   itemDescription = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.itemDescription'),
     dataField: 'itemDescription',
+    alignment: 'left'
   });
 
   commodity = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.commodity'),
     dataField: 'itemType',
+    alignment: 'left'
   });
 
   estimatePrice = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.estimatePrice'),
     dataField: 'estimatePrice',
+    alignment: 'left'
   });
 
   uom = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.uom'),
     dataField: 'uom',
+    alignment: 'left'
   });
 
   supplier = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.supplier'),
     dataField: 'supplier',
     allowEditing: true,
+    alignment: 'left'
   });
 
   supplierPrice = createColumnOptions({
@@ -52,6 +72,7 @@ export class BomGridColumnDefinition {
   lastUpdated = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.lastUpdated'),
     dataField: 'lastUpdatedDate',
+    alignment: 'left'
   });
 
   requiredQuantity = createColumnOptions({
@@ -72,8 +93,9 @@ export class BomGridColumnDefinition {
     alignment: 'right',
   });
 
-  Order = createColumnOptions({
+  order = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.Order#'),
-    dataField: 'Order',
+    dataField: 'order',
+    alignment: 'left'
   });
 }
