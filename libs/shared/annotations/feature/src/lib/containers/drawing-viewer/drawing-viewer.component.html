@@ -7,12 +7,6 @@
     >
     </mep-drawing-tab>
     <div id="takeoffMasterContainer" class="takeoff-master-container">
-       
-      
-        <mep-link-takeoff class="action-bar"></mep-link-takeoff>
-      
-        <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
-      
         <mep-slider-panel
           *transloco="let t; read: 'sharedAnnotations.filters'"
           id="filterAnnotationsPanel"
@@ -38,8 +32,6 @@
               (annotationFilterChange)="onAnnotationFilterChange($event)"
             >
             </mep-annotation-filters-panel>
-      
-      
             <div *ngIf="showViews" ></div>
           </ng-template>
       
@@ -58,8 +50,7 @@
           (viewsSelected)="onViewsSelected($event)"
         ></mep-drawing-view-toolbar>
       
-        <mep-canvas
-         
+        <mep-canvas       
           id="canvas"
           [activeDrawing]="activeDrawing"
           [canvasCommand]="activeCommand"
@@ -70,6 +61,5 @@
           [isCanvasRefreshEnabled]="canvasRefreshEnabled"
         >
         </mep-canvas>
-    
       </div>
   </div>
