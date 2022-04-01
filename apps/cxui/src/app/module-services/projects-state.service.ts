@@ -8,6 +8,7 @@ import { MyDistributor } from '@hcworkspace/shared/content/distributor/managemen
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -15,12 +16,14 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 export class ProjectsStateService extends StateService {
   license$: Observable<TrimbleLicense>;
   userId$: Observable<string>;
+  sessionToken$: Observable<SessionToken>;
   myDistributors$: Observable<MyDistributor[]>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
   constructor(
     private licenseFacade: LicenseFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private distributorManagementFacade: DistributorManagementFacade,
     private distributorPricingFacade: DistributorPricingFacade
   ) {
@@ -28,6 +31,7 @@ export class ProjectsStateService extends StateService {
 
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.Uuid));
+    this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
     this.myDistributors$ = this.distributorManagementFacade.myDistributors$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
