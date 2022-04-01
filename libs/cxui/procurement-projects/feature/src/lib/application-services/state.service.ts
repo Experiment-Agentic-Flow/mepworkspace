@@ -1,10 +1,12 @@
 import { Observable } from 'rxjs';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export abstract class StateService {
   abstract license$: Observable<any>;
   abstract userId$: Observable<string>;
+  abstract sessionToken$: Observable<SessionToken>;
   abstract myDistributors$: Observable<MyDistributor[]>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;

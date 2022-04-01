@@ -1,5 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { BomService } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { BomRequestOptions } from '@hcworkspace/cxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
@@ -13,7 +15,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { mockBomItemData } from './bom-grid-data.mock';
 import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
@@ -29,7 +31,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private applicationId = 'mep'; // Need to inject this as a token
-
+  private bomId = ''; // Need to get the real BOM id
+  requestOptions: BomRequestOptions = {
+    bomId: undefined,
+    authorizationToken: undefined,
+  };
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<any[]>([]);
   private unsubscribe$ = new Subject();
@@ -42,12 +48,25 @@ export class BomGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private router: Router,
     private stateService: StateService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private bomService: BomService
   ) {}
 
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupToolbarOptions();
+
+    this.stateService.sessionToken$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((accessToken) => accessToken != null)
+      )
+      .subscribe((sessionToken) => {
+        this.requestOptions.authorizationToken = sessionToken.accessToken;
+        this.requestOptions.bomId = this.bomId;
+        const dataSourceConfig = this.bomService.getDataSourceConfiguration(this.requestOptions);
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;
+      });
   }
 
   setupGridOptions(): void {
