@@ -1,14 +1,19 @@
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ItemsList } from '@ng-select/ng-select/lib/items-list';
+import { Canvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
-import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { PolarUtils } from '../core/utilities.polar';
+import { LinkedViewStep } from '../models/linked-view-step';
+import PointGroupTool from './point-group';
 
 /** LinkedView Tool
  *  Creates a link between annotations on the same or different drawings
@@ -24,186 +29,96 @@ import Utilities from '../core/utilities';
  *            self.CALLBACK.cancelRunCallBack
  *
  */
-export default class LinkedViewTool {
-  static bindToolLinkedView(dataSerializer: DataSerializer, utilities: Utilities) {
-    var isLinkedView = function () {
-      return ActiveTool.tool && 'linkedView' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
-    };
+export default class LinkedViewTool extends PointGroupTool {
+  
+  private currentStep: LinkedViewStep = LinkedViewStep.notStarted;
 
-    var runStarted = false;
-    var point: any;
-    var pointList = [];
-    var objectsToSave: any[] = [];
-    var additionStarts = 0;
-    var additionStarted = false;
+  constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
+    super(dataSerializer, utilities, decoration);
+  }
 
-    var options = {
-      groupId: '' as any,
-      groupType: 'linkedView',
-      ordinal: 0,
-      supportHover: true,
-      svgPath: '' as any,
-      width: 0,
-      height: 0,
-      counted: true,
-      fill: '',
-      stroke: '',
-      baseFill: '',
-      baseStroke: '',
-      strokeWidth: '',
-      baseVertexStroke: '',
-      vertexStroke: '',
-      jobId: '',
-      jobName: '',
-      radius: 0,
-      takeoffId: '',
-      takeoffItem: null,
-    };
 
-    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
-      if (isLinkedView() && event.e.button === 0) {
-        options.groupId = ActiveTool.tool.groupId;
+  setCurrentStep(){
+    if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
+      this.currentStep = LinkedViewStep.firstLinkAdded;
+    }
+    else{
+      this.currentStep = LinkedViewStep.secondLinkAdded;
+    }
+  }
 
-        if (!options.groupId) {
-          options.groupId = ObjectUtils.generateGuid();
-          ActiveTool.tool.groupId = options.groupId;
-        }
+  onMouseUp(event) {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+      return;
+    }
 
-        runStarted = true;
-        var pointer = ActiveCanvas.canvas.getPointer(event.e);
+    if (!this.options.groupId) {
+      this.options.groupId = ObjectUtils.generateGuid();
+      ActiveTool.tool.groupId = this.options.groupId;
+    }
 
-        options.ordinal = options.ordinal + 1;
+    this.setCurrentStep();
+    
 
-        var svgPath = 'assets/img/play2.svg';
-        options.svgPath = svgPath;
-        options.width = 384;
-        options.height = 384;
+    this.options.ordinal = this.options.ordinal + 1;
 
-        fabric.loadSVGFromURL(svgPath, function (objects) {
-          objects[0].set({
-            fill: '#009ad9',
-          });
+    const currentPoints = ActiveCanvas.canvas.getObjects();
+    const pointsForThisStep = currentPoints.filter((point) => point.name === this.currentStep);
+   
 
-          objects[1].set({
-            fill: '#009ad9',
-          });
-          point = ObjectFactory.buildPathGroup(options, objects, pointer);
-          utilities.setObjectSpecialStyle(point);
-          point.scaleToWidth(50);
-          point.scaleToHeight(50);
+    if (currentPoints.filter((point) => point.name === this.currentStep).length < 1) {
+      let pCoords: { x: number; y: number };
 
-          point.id = ObjectUtils.generateGuid();
-          if (ActiveCanvas.nextLinkedView) {
-            point.linkedView = ActiveCanvas.nextLinkedView;
-          }
-
-          ActiveCanvas.canvas.add(point);
-          objectsToSave.push(point);
-          ActiveRun.run = objectsToSave;
-          // self.getCurrentRunCallBack();
-          CallbackHandler.invoke({
-            name: Constants.CALLBACK.getCurrentRunCallBack,
-            type: 'notify',
-            data: { currentRun: ActiveRun.run },
-          });
-          ActiveCanvas.canvas.requestRenderAll();
-
-          endRun();
-        });
-      }
-    });
-
-    ActiveCanvas.canvas.on('key:down', function (e: any) {
-      if (isLinkedView() && e.which === Constants.KEY_CODES.Enter) {
-        endRun();
-      } else if (isLinkedView() && e.which === Constants.KEY_CODES.Escape) {
-        cancelRun({});
-      }
-    });
-
-    ActiveCanvas.canvas.on(Constants.EVENTS.endRun, function () {
-      if (isLinkedView()) {
-        endRun();
-      }
-    });
-
-    ActiveCanvas.canvas.on(Constants.EVENTS.cancelRun, function (external: any) {
-      if (isLinkedView()) {
-        cancelRun(external);
-      }
-    });
-
-    function endRun() {
-      runStarted = false;
-      dataSerializer.saveObjects(objectsToSave, {
-        isNew: true,
-        unCount: false,
-        notify: true,
-        context: null,
-        runEnded: true,
-      });
-      if (ActiveCanvas.nextLinkedView) {
-        // var view = self.linkedViewSecondaryPointPlaced(point);
-        var view = CallbackHandler.invoke({
-          name: Constants.CALLBACK.linkedViewSecondaryPointPlaced,
-          type: 'notify',
-          data: { point: point },
-        });
-
-        if (point.linkedView.revisionId === ActiveCanvas.drawingId) {
-          var firstPoint = Selector.getAnnotationById(point.linkedView.targetAnnotationId);
-          firstPoint.set('linkedView', view);
-          ActiveCanvas.canvas.requestRenderAll();
-        }
-
-        ActiveCanvas.nextLinkedView = null;
+      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
+        const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
+        pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
       } else {
-        CallbackHandler.invoke({
-          name: Constants.CALLBACK.linkedViewInitialPointPlaced,
-          type: 'notify',
-          data: { point: point },
+        pCoords = ActiveCanvas.canvas.getPointer(event.e);
+      }
+
+      const svgPath = ActiveTool.tool.pointStyleSVG;
+
+      fabric.loadSVGFromURL(svgPath, (objects) => {
+        objects[0].set({
+          fill: '#009ad9',
         });
-      }
 
-      resetToolState();
-    }
+        objects[1].set({
+          fill: '#009ad9',
+        });
+        this.options.width = 384;
+        this.options.height = 384;
+        this.options.locked = true;
+        
+        const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
+        linkView.scaleToWidth(50);
+        linkView.scaleToHeight(50);
+        
+        linkView.name = this.currentStep;
 
-    function cancelRun(args: { isExternal?: boolean }) {
-      runStarted = false;
-
-      for (var obj in objectsToSave) {
-        if (objectsToSave.hasOwnProperty(obj)) {
-          if (ActiveTool.tool.isAddition && obj < additionStarts.toString()) {
-            //if addition dont erase the last vertex
-          } else {
-            ActiveCanvas.canvas.remove(objectsToSave[obj]);
-          }
-        }
-      }
-      resetToolState();
-      //  self.cancelRunCallBack(external);
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: args.isExternal },
+        ActiveCanvas.canvas.add(linkView);
+        this.objectsToSave.push(linkView);        
+        CallbackHandler.invoke({
+          name: CANVAS_CALLBACK.linkedViewPointPlaced,
+          type: 'notify',
+          data: { linkedViewStep: this.currentStep, viewData: [this.dataSerializer.serializeObject(linkView)] },
+        });
+       
+        ActiveCanvas.canvas.requestRenderAll();
       });
     }
+  }
 
-    function resetToolState() {
-      options.groupId = '';
-      options.counted = true;
-      options.takeoffId = '';
-      objectsToSave.length = 0;
-      options.ordinal = 0;
-      options.fill = '';
-      options.baseFill = '';
-      options.baseStroke = '';
-      options.baseVertexStroke = '';
-      options.stroke = '';
-      options.vertexStroke = '';
-      additionStarts = 0;
-      additionStarted = false;
-      Utilities.resetActiveTool();
+  onKeyDown(event) {}
+
+  isActive(): boolean {
+    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView;
+  }
+
+  cancelRun(args: { isExternal?: boolean; }): void {
+    if (args.isExternal !== null){
+      super.cancelRun(args);
     }
   }
 }
+

@@ -397,11 +397,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
-      case CANVAS_CALLBACK.linkedViewInitialPointPlaced:
+      case CANVAS_CALLBACK.linkedViewPointPlaced:
         this.handleLinkedViewInitial(event);
-        break;
-      case CANVAS_CALLBACK.linkedViewSecondaryPointPlaced:
-        this.handleLinkedViewSecondary(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
         if (this.activeCommandId) {
