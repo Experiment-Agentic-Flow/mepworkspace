@@ -5,4 +5,5 @@ export class LayersConfig {
   organizerURI: string;
   environmentType: string;
   connectEcomURI: string;
+  applicationName: string;
 }
