@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface dxGroupingOptions {
   allowCollapsing?: boolean;
@@ -29,6 +29,6 @@ export const defaultGroupingOptions: MEPGroupingOptions = {
  * @param options: Grid group Options. Overlapping options will override their defaults.
  **/
 export const createGroupingOptions = (options?: Partial<MEPGroupingOptions>): MEPGroupingOptions => {
-  const newDefaultGroupingOptions = _.cloneDeep(defaultGroupingOptions);
+  const newDefaultGroupingOptions = cloneDeep(defaultGroupingOptions);
   return { ...newDefaultGroupingOptions, ...options };
 };

@@ -22,7 +22,7 @@ import {
   PropertyConstants,
 } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterManager } from './filter-manager';
-import { FilterData } from '@hcworkspace/teklamep/shared/filters';
+import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ValveMapper } from './categories/valve-mapper';
 import { PumpMapper } from './categories/pump-mapper';
 import { DefaultMapper } from './categories/default-mapper';
@@ -36,6 +36,8 @@ import { AccessoriesMapper } from './categories/accessories-mapper';
 import { ManifoldMapper } from './categories/manifold-mapper';
 import { AirCurtainMapper } from './categories/air-curtain-mapper';
 import * as mocks from './test.mocks';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -93,6 +95,12 @@ describe('DetailsComponent', () => {
         ContentDataService,
         provideMockStore({ initialState: mockedState }),
         { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
       ],
       imports: [HttpClientTestingModule],
     }).compileComponents();
@@ -505,6 +513,7 @@ describe('DetailsComponent', () => {
         },
         1,
         1,
+        1,
       ],
       [
         {
@@ -515,12 +524,14 @@ describe('DetailsComponent', () => {
         },
         1,
         1,
+        1,
       ],
       [
         {
           selection: [{ name: 'diameter1' }, { name: 'diameter2' }],
           filter: dataSourceMock[2],
         },
+        1,
         1,
         1,
       ],
@@ -531,6 +542,7 @@ describe('DetailsComponent', () => {
         },
         0,
         0,
+        0,
       ],
       [
         {
@@ -539,33 +551,41 @@ describe('DetailsComponent', () => {
         },
         1,
         1,
+        1,
       ]
     )
-    .it('updateFilters', (event, updateAvailableFilterDataCalls, facadeUpdateFiltersCallTimes) => {
-      component.filterManager = filterManager;
-      component.filterProperties = {
-        ...mocks.mockedFilterProperties,
-        additionalFilters: [
-          new AdditionalFilter(
-            PropertyConstants.diameter1Description,
-            PropertyConstants.stabiFilterDiameter1Description,
-            ComponentPropertyPathConstants.diameter1DescriptionPath
-          ),
-          new AdditionalFilter(
-            PropertyConstants.productSeries,
-            PropertyConstants.stabiFilterProductSeries,
-            ComponentPropertyPathConstants.productSeriesPath
-          ),
-        ],
-      };
-      ContentDataService.components.haveloaded = true;
-      component.filterData.dataSource = dataSourceMock;
-      spyOn(contentBrowserFacade, 'updateFilters').and.callFake(() => {});
-      spyOn(component.filterManager, 'updateAvailableFilterData').and.callFake(() => {});
-      component.updateFilters(event);
-      expect(contentBrowserFacade.updateFilters).toHaveBeenCalledTimes(facadeUpdateFiltersCallTimes);
-      expect(component.filterManager.updateAvailableFilterData).toHaveBeenCalledTimes(updateAvailableFilterDataCalls);
-    });
+    .it(
+      'updateFilters',
+      (event, updateAvailableFilterDataCalls, facadeUpdateFiltersCallTimes, trackFiltersCalltimes) => {
+        component.filterManager = filterManager;
+        component.filterProperties = {
+          ...mocks.mockedFilterProperties,
+          additionalFilters: [
+            new AdditionalFilter(
+              PropertyConstants.diameter1Description,
+              PropertyConstants.stabiFilterDiameter1Description,
+              ComponentPropertyPathConstants.diameter1DescriptionPath
+            ),
+            new AdditionalFilter(
+              PropertyConstants.productSeries,
+              PropertyConstants.stabiFilterProductSeries,
+              ComponentPropertyPathConstants.productSeriesPath
+            ),
+          ],
+        };
+        ContentDataService.components.haveloaded = true;
+        component.filterData.dataSource = dataSourceMock;
+        spyOn(contentBrowserFacade, 'updateFilters').and.callFake(() => {});
+        spyOn(component, 'trackFilters').and.callFake(() => {});
+        spyOn(component.filterManager, 'updateAvailableFilterData').and.callFake(() => {});
+
+        component.updateFilters(event);
+
+        expect(contentBrowserFacade.updateFilters).toHaveBeenCalledTimes(facadeUpdateFiltersCallTimes);
+        expect(component.filterManager.updateAvailableFilterData).toHaveBeenCalledTimes(updateAvailableFilterDataCalls);
+        expect(component.trackFilters).toHaveBeenCalledTimes(trackFiltersCalltimes);
+      }
+    );
 
   it('updateFilters - ComponentsNotLoaded', () => {
     component.filterManager = filterManager;
@@ -592,8 +612,60 @@ describe('DetailsComponent', () => {
     component.filterData.dataSource = dataSourceMock;
     spyOn(contentBrowserFacade, 'updateFilters').and.callFake(() => {});
     spyOn(component.filterManager, 'updateAvailableFilterData').and.callFake(() => {});
+
     component.updateFilters(event);
+
     expect(contentBrowserFacade.updateFilters).toHaveBeenCalledTimes(1);
     expect(component.filterManager.updateAvailableFilterData).toHaveBeenCalledTimes(0);
+  });
+
+  [
+    {
+      selection: 'selection',
+      filter: { filterType: FilterType.CheckboxDropdown, label: 'manufacturers' },
+      expectedTrackEvent: 'Selected manufacturers filter',
+      expectedFilterType: FilterType[FilterType.CheckboxDropdown],
+    },
+    {
+      selection: undefined,
+      filter: { filterType: FilterType.SearchDropdown, label: 'manufacturers' },
+      expectedTrackEvent: 'Deselected manufacturers filter',
+      expectedFilterType: FilterType[FilterType.SearchDropdown],
+    },
+  ].forEach((args) => {
+    it('trackFilters', () => {
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+      component.trackFilters(args.selection, args.filter as any);
+
+      expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(args.expectedTrackEvent, {
+        [AptrinsicConstants.filterType]: args.expectedFilterType,
+        [AptrinsicConstants.selectedFilterValues]: args.selection,
+      });
+    });
+  });
+
+  it('resetFiltersTrack', () => {
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+    component.resetFiltersTrack();
+
+    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+      AptrinsicConstants.resetFilters,
+      {}
+    );
+  });
+
+  it('switchToImageOr3dTrack', () => {
+    const option = 'someOption';
+
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+    component.switchToImageOr3dTrack(option);
+
+    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+      AptrinsicConstants.switchToImageOr3D(option),
+      {}
+    );
   });
 });

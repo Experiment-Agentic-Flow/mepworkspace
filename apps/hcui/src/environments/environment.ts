@@ -77,7 +77,8 @@ export const environment: IEnvironment = {
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
-    pinnedViews: false
+    pinnedViews: false,
+    linkedViews: false
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',

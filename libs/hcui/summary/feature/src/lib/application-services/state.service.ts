@@ -5,7 +5,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 export abstract class StateService {

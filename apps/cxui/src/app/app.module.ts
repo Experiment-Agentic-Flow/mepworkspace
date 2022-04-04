@@ -7,11 +7,11 @@ import { RouterModule } from '@angular/router';
 import {
   BomConfig,
   CxuiProcurementProjectsDataAccessModule,
-  ManageProcurementProjectService,
   ProcurementProjectsService,
 } from '@hcworkspace/cxui/procurement-projects/data-access';
 import {
   CxuiProcurementProjectsFeatureModule,
+  ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/cxui/procurement-projects/feature';
 import { LoggerModule } from '@hcworkspace/logger';
@@ -39,8 +39,11 @@ import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-lice
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
-import { ManageProjectService, ProjectsConfig, ProjectsService } from '@hcworkspace/shared/projects/data-access';
-import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/projects/data-access';
+import {
+  ManageProjectService,
+  StateService as ProjectSharedFeatureStateServiceInterface,
+} from '@hcworkspace/shared/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,

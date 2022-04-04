@@ -8,6 +8,6 @@ export * from './lib/cxui-procurement-projects-data-access.module';
 export * from './lib/config/bomConfig';
 export * from './lib/services/bom.service';
 export * from './lib/services/procurement-projects.service';
-export * from './lib/services/manage-procurement-project.service';
 
 export { CxuiProjectsActions };
+

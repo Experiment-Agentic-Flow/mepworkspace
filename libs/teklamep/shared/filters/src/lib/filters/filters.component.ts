@@ -19,6 +19,7 @@ export class FiltersComponent implements OnInit {
   @Input() resetFiltersSubject = new Subject<any>();
   @Input() disabledFilters = false;
   @Output() selectionChanged = new EventEmitter<{ selection: any; filter: DropdownFilter | SliderFilter }>();
+  @Output() resetFiltersAdditionalAction = new EventEmitter<any>();
 
   filterValues = new Array<{ filter: DropdownFilter | SliderFilter; value: any }>();
 
@@ -51,6 +52,7 @@ export class FiltersComponent implements OnInit {
    * Resets filters
    */
   public resetFilters() {
+    this.resetFiltersAdditionalAction.emit();
     this.resetFiltersSubject.next();
   }
 

@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { ProcurementProject } from '@hcworkspace/cxui/procurement-projects/model';
 import { MockService } from 'ng-mocks';
@@ -8,6 +7,12 @@ import { of } from 'rxjs';
 
 import { CardComponent } from '../../../components/card/card.component';
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
+import {
+  ManageProcurementProjectAddressComponent,
+} from './../../../components/manage-procurement-project-address/manage-procurement-project-address.component';
+import {
+  ManageProcurementProjectComponent,
+} from './../../../components/manage-procurement-project/manage-procurement-project.component';
 import { LandingPageComponent } from './landing-page.component';
 
 describe('LandingPageComponent', () => {
@@ -20,7 +25,7 @@ describe('LandingPageComponent', () => {
     license: { id: 'licenseId' },
     createdOn: '9/01/2022',
     createdBy: { firstName: '', lastName: '' },
-    address: { text: 'Ionescu Crum street no.5' },
+    address: { text: 'Ionescu Crum street no.5', geometry: undefined },
     startDate: '15/01/2022',
     endDate: '30/01/2022',
     procurement: {
@@ -41,16 +46,15 @@ describe('LandingPageComponent', () => {
         selectProject() {},
       });
 
-      const activatedRouteMock = <any>{
-        paramMap: of({
-          get() {},
-        }),
-      };
-
       TestBed.configureTestingModule({
-        declarations: [LandingPageComponent, MockComponent(ProjectDetailsComponent), MockComponent(CardComponent)],
+        declarations: [
+          LandingPageComponent,
+          MockComponent(ProjectDetailsComponent),
+          MockComponent(CardComponent),
+          MockComponent(ManageProcurementProjectAddressComponent),
+          MockComponent(ManageProcurementProjectComponent),
+        ],
         providers: [
-          { provide: ActivatedRoute, useValue: activatedRouteMock },
           {
             provide: CxuiProjectsFacade,
             useFactory: () => projectsFacadeStub,
@@ -71,28 +75,7 @@ describe('LandingPageComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should get paramMap from route', () => {
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of({
-        get(param) {
-          return 'test';
-        },
-      });
-
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.projectId).toBe('test');
-    });
-
-    it('should set projectDetails for current project from route ', () => {
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of({
-        get(param) {
-          return 'test123';
-        },
-      });
+    it('should set projectDetails for current project from state', () => {
       const projectsFacadeSub = TestBed.inject(CxuiProjectsFacade);
 
       spyOn(projectsFacadeSub, 'selectProject');
@@ -105,18 +88,11 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.projectId).toBe('test123');
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).toHaveBeenCalledWith(currentProject);
     });
 
     it('should not call mapToProjectDetails when selected project is null', () => {
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of({
-        get(param) {
-          return 'test123';
-        },
-      });
       const projectsFacadeSub = TestBed.inject(CxuiProjectsFacade);
 
       spyOn(projectsFacadeSub, 'selectProject');
@@ -129,7 +105,6 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.projectId).toBe('test123');
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).not.toHaveBeenCalled();
     });
@@ -149,7 +124,7 @@ describe('LandingPageComponent', () => {
         completionDate: currentProject.endDate,
         createdOn: currentProject.createdOn,
         createdBy: `${currentProject.createdBy?.firstName} ${currentProject.createdBy?.lastName}`,
-        address: currentProject.address.text,
+        address: currentProject.address,
         licenseId: currentProject.license.id,
         procurement: currentProject.procurement,
       };
@@ -167,7 +142,7 @@ describe('LandingPageComponent', () => {
         ...currentProject,
         modifiedBy: undefined,
         address: undefined,
-        createdBy: undefined
+        createdBy: undefined,
       };
 
       const procurementProject: ProcurementProject = {
@@ -198,7 +173,7 @@ describe('LandingPageComponent', () => {
         modifiedBy: undefined,
         address: undefined,
         createdBy: undefined,
-        procurement: undefined
+        procurement: undefined,
       };
 
       const procurementProject: ProcurementProject = {
@@ -217,13 +192,41 @@ describe('LandingPageComponent', () => {
           projectManager: '',
           internalProjectId: '',
           accountProjectId: '',
-          suppliers: []
+          suppliers: [],
         },
       };
 
       component.mapToProjectDetails(<any>currentProjectUndefinedValues);
 
       expect(component.projectDetails).toEqual(procurementProject);
+    });
+  });
+
+  describe('onCloseManageProjectPopup', () => {
+    it('should set the hide the edit dialog and clear the project users', () => {
+      const projectsFacadeSub = TestBed.inject(CxuiProjectsFacade);
+      const clearSelectedProjectUsersSpy = spyOn(projectsFacadeSub, 'clearSelectedProjectUsers');
+
+      const fixture = TestBed.createComponent(LandingPageComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onCloseManageProjectPopup();
+
+      expect(component.isManageProjectPopUpVisible).toEqual(false);
+      expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditProjectClicked', () => {
+    it('should show the edit dialog', () => {
+      const fixture = TestBed.createComponent(LandingPageComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onEditProjectClicked();
+
+      expect(component.isManageProjectPopUpVisible).toEqual(true);
     });
   });
 });

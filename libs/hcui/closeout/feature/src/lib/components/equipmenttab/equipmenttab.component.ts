@@ -3,7 +3,6 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { map, take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
-import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';

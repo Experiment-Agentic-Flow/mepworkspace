@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade, EquipmentPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
@@ -54,7 +54,7 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
         filter(([rentalEquipment, loadedEquipment]) => loadedEquipment === true)
       )
       .subscribe(([rentalEquipment, loadedEquipment]) => {
-        this.updatedEquipmentPayload = _.cloneDeep(rentalEquipment);
+        this.updatedEquipmentPayload = cloneDeep(rentalEquipment);
         this.equipmentState = rentalEquipment;
       });
 

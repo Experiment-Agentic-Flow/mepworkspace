@@ -9,9 +9,9 @@ import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import {
   CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE,
@@ -53,6 +53,7 @@ import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -225,6 +226,8 @@ describe('DrawingsCanvasBaseComponent', () => {
           },
           order: 200,
         },
+        imagePath: 'mock-image-path',
+        pngPath: 'mock-png-path',
       }),
       editDrawingScale() { },
       selectDrawing() { },
@@ -351,7 +354,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(HoverPanelComponent),
         MockComponent(AnnotationSplitToastComponent),
         MockComponent(LinkTakeoffToastComponent),
-        MockComponent(ScaleChangeNotificationPopUpComponent)
+        MockComponent(ScaleChangeNotificationPopUpComponent),
+        MockComponent(MepInfographicComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -876,6 +880,40 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
 
 
+    it('streamActiveCanvasCommand emit should call cancelSplit if the commands category is annotations', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component, "cancelSplit");
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.cancelSplit).toHaveBeenCalled();
+    }));
+
+    it('streamActiveCanvasCommand emit should NOT call cancelSplit if the commands category is not annotations', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.views };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component, "cancelSplit");
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.cancelSplit).not.toHaveBeenCalled();
+    }));
+
 
     it('onRotationChanged sets the current rotation', () => {
       component.currentRotation = -1;
@@ -962,6 +1000,28 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('cancelSplit', () => {
+      it('should call cancelSplit operation when you choose a differerent annotation tool',  () => {   
+        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
+        
+        spyOn(component, 'cancelSplit');
+        component.onToolSelected(dummyCanvasCommand);
+  
+        expect(component.cancelSplit).toHaveBeenCalled();
+      });
+    });
+
+    describe('cancelMerge', () => {
+      it('should call cancelMerge operation when you choose a differerent annotation tool',  () => {   
+        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
+
+        spyOn(component, 'cancelMerge');
+        component.onToolSelected(dummyCanvasCommand);
+  
+        expect(component.cancelMerge).toHaveBeenCalled();
+      });
+    });
+
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(<Scale>{ id: '123' });
@@ -1014,6 +1074,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.cancelMerge).toHaveBeenCalled();
     });
 
+    it('should call cancelSplit when the activeDrawingScale emits', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of(undefined);
+
+      spyOn(component, 'cancelSplit');
+
+      component.streamActiveScale();
+
+      expect(component.cancelSplit).toHaveBeenCalled();
+    });
+
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
       component.setScaleOnCanvas(<Scale>{ id: '123' });
 
@@ -1059,7 +1130,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should open the popup and set the list of drawings for drawing compare after fetching drawings with annotations', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
         drawingsFacade.allDrawings$ = <any>of([
-          { id: 'a1', isDigitalDrawing: true }, 
+          { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
         ]);
@@ -1091,7 +1162,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should NOT open the popup nor set the list of drawings for drawing compare if fetching drawings with annotations fails', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         drawingsFacade.allDrawings$ = <any>of([
-          { id: 'a1', isDigitalDrawing: true }, 
+          { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
         ]);
@@ -2294,38 +2365,40 @@ describe('DrawingsCanvasBaseComponent', () => {
       describe('if annotation type is connectedLine and isIsometric', () => {
         const takeoffId = null;
 
-        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+        it(`should call toggleQuantityPopup and set isIsoQuantityHandled to false`, () => {
           const mockObject = <any>{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId };
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
           };
-          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          component.isIsoQuantityHandled = true;
+          const spyToggleQuantityPopup = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
           component.isIsometric = true;
           component.annotationGroups = <any>[{ id: '1' }];
           component.onDataChanged(fakeEvent);
 
-          expect(component.showQuantityPopup).toBeTruthy();
+          expect(spyToggleQuantityPopup).toHaveBeenCalledWith(true);
+          expect(component.isIsoQuantityHandled).toBeFalsy();
         });
       });
 
-      describe('if annotation type is connectedLine and isIsometric', () => {
+      describe('if annotation type is circle and isIsometric', () => {
         const takeoffId = null;
-
-        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+        it(`should not call toggleQuantityPopup`, () => {
           const mockObject = <any>{ groupType: 'circle', groupId: 'a1', id: 'foo42', takeoffId };
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
           };
-          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          
+          const spyToggleQuantityPopup = spyOn<any>(component, 'toggleQuantityPopup');
           component.isIsometric = true;
           component.annotationGroups = <any>[{ id: '1' }];
           component.onDataChanged(fakeEvent);
 
-          expect(component.showQuantityPopup).toBeFalsy();
+          expect(spyToggleQuantityPopup).not.toHaveBeenCalled();
         });
       });
     });
@@ -2970,19 +3043,20 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderOrElevationValue).toEqual(22);
     });
 
-    it('should call cancel run command and cancel merge', () => {
+    it('should call cancel run command, cancel split and cancel merge', () => {
       const selectedDrawing = {};
 
       spyOn(component, "cancelMerge");
+      spyOn(component, "cancelSplit");
       component.onSelectedDrawingChanged(selectedDrawing);
 
       expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
       expect(component.cancelMerge).toHaveBeenCalled();
+      expect(component.cancelSplit).toHaveBeenCalled();
     });
 
     it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{ id: "drawing-id", scale: {id:'test-1'} });
+      const selectedDrawing = <any>{ id: "drawing-id", scale: {id:'test-1'} };
 
       spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
       spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
@@ -2990,7 +3064,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(component, 'processCommand');
 
       fixture.detectChanges();
-      component.ngOnInit();
+      component.onSelectedDrawingChanged(selectedDrawing);
 
       const expected = toolsProvider.connectedLine;
       expected.tool["continuedRun"] = true;
@@ -3295,7 +3369,7 @@ describe('DrawingsCanvasBaseComponent', () => {
               showUnlinked: othersChecked,
               showLinked: othersChecked
             };
-            spyOnProperty(component, 'hasVisibleAnnotations','get').and.returnValue(hasVisibleAnnotations); 
+            spyOnProperty(component, 'hasVisibleAnnotations','get').and.returnValue(hasVisibleAnnotations);
 
             const result = component.checkFiltersInUse();
 
@@ -3373,6 +3447,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
         const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
         spyOn(component, "cancelMerge");
+        spyOn(component, "cancelSplit");
         component.drawingChanged = true;
 
         component.onAnnotationFilterChange(filterChangeEvent);
@@ -3383,6 +3458,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.drawingChanged).toBe(false);
         expect(component.annotationFiltersInUse).toBe(false);
         expect(component.cancelMerge).toHaveBeenCalled();
+        expect(component.cancelSplit).toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
@@ -3415,7 +3491,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
           { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
           { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
-          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },          
+          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
           { id: '5', annotations: [{ hidden: false }] },
           { id: '6', annotations: [{ hidden: true }] },
           { id: '7', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: true }] },
@@ -4064,12 +4140,21 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onSplitModeCancelled', () => {
-    it('should set isSplitToastShown to false', () => {
-
-      component.isSplitToastShown = true;
+    it('should call the cancelSplit method to cancel the split operation', () => {
+      spyOn(component, 'cancelSplit');
 
       component.onSplitModeCancelled();
-      
+
+      expect(component.cancelSplit).toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelSplit', () => {
+    it('should set isSplitToastShown to false and cancel the split operation', () => {
+      component.isSplitToastShown = true;
+
+      component.cancelSplit();
+
       expect(component.isSplitToastShown).toBe(false);
       expect(canvasManager.cancelSplit).toHaveBeenCalled();
     });
@@ -4141,7 +4226,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotations: []
       });
       
-      const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
+      const toggleQuantityPopupSpy = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
+
       component.quantityEventData = fakeEvent.data;
       component.annotationGroups = [];
       component.onQuantitySubmitted(6);
@@ -4153,17 +4239,66 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onQuantityCanceled()', () => {
-    it('should call onQuantityCanceled when click on cancel button of quantity popup', () => {
+    it('should call cancelGroup once on repetitive calls for onQuantityCanceled', () => {
       const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
       const fakeEvent = {
         action: 'save',
         objects: mockObject
-      };
+      };      
       component.quantityEventData = fakeEvent;
+      component.isIsoQuantityHandled = false;
       component.onQuantityCanceled();
 
-      expect(canvasManager.removeAnnotationGroupById as jasmine.Spy).toHaveBeenCalled();
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
+
+      component.onQuantityCanceled();
+
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledTimes(1);      
     });
+
+    it('should not call cancelGroup after onQuantitySubmitted', fakeAsync(() => {
+      const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
+      { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: 'test', rawShape: JSON.stringify({ id: '2' }) }];
+      const fakeEvent = {
+        action: 'save',
+        groupCount: <any>{ countedLength: 12, countedCount: 0 },
+        data: { objects: mockObject, options: { runEnded: false, isNew: false } },
+      };
+      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+        annotations: []
+      });
+      component.quantityEventData = fakeEvent.data;
+      component.isIsoQuantityHandled = true;
+      component.annotationGroups = [];
+
+      component.onQuantitySubmitted(6);
+      component.onQuantityCanceled();
+      flush();
+
+      expect(canvasManager.cancelGroup as jasmine.Spy).not.toHaveBeenCalled();
+      
+    }));
+
+    it('should call cancelGroup after onDataChanged', () => {
+      const takeoffId = null;
+      const mockObject = <any>{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId };
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+      const fakeEvent = {
+        action: 'save',
+        data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
+      };      
+      
+      component.isIsometric = true;
+      component.annotationGroups = <any>[{ id: '1' }];
+      component.quantityEventData = fakeEvent.data;
+
+      component.onDataChanged(fakeEvent);
+      component.onQuantityCanceled();
+
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);      
+      
+    });
+
   });
 
   describe('compareDrawings()', () => {
@@ -4458,9 +4593,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set alive to false and cancel any pending Merges', () => {
       component.alive = true;
       spyOn(component, "cancelMerge");
+      spyOn(component, "cancelSplit");
       component.ngOnDestroy();
 
       expect(component.cancelMerge).toHaveBeenCalled();
+      expect(component.cancelSplit).toHaveBeenCalled();
       expect(component.alive).toEqual(false);
     });
   });
