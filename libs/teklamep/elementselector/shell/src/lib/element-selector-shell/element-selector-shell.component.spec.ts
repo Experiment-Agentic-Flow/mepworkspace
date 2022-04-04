@@ -188,6 +188,7 @@ describe('ElementSelectorShellComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         },
+        IdentifyService,
       ],
     }).compileComponents();
     store = TestBed.inject<
@@ -215,6 +216,7 @@ describe('ElementSelectorShellComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     errorService = TestBed.inject(ErrorHandlerService);
+    TestBed.inject(IdentifyService);
   });
 
   afterEach(() => {

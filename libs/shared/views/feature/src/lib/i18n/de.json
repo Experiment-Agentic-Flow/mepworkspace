@@ -1,0 +1,10 @@
+{
+  "views": {
+    "views": "Ansichten",
+    "newViewLabel": "Aktuelle Ansicht speichern",
+    "newViewPlaceholder": "Name eingeben",
+    "newViewSaveButton": "Speichern",
+    "viewFilterPlaceholder": "Name suchen",
+    "invalidViewName": "Placeholder"
+  }
+}
