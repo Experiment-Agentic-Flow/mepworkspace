@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
 import { SharedProjectsModelModule } from '@hcworkspace/shared/projects/model';
 import { EffectsModule } from '@ngrx/effects';
@@ -8,6 +8,7 @@ import { CxuiProjectsEffects } from './+state/projects.effects';
 import { CxuiProjectsFacade } from './+state/projects.facade';
 import * as fromProjects from './+state/projects.reducer';
 import { CxuiInitialState, reducer } from './+state/projects.reducer';
+import { BomDataAccessConfig } from './config/bom.config';
 
 @NgModule({
   imports: [
@@ -20,4 +21,11 @@ import { CxuiInitialState, reducer } from './+state/projects.reducer';
   providers: [CxuiProjectsFacade],
   exports: [SharedProjectsModelModule, SharedProjectsDataAccessModule],
 })
-export class CxuiProcurementProjectsDataAccessModule { }
+export class CxuiProcurementProjectsDataAccessModule {
+  static forRoot(config: BomDataAccessConfig): ModuleWithProviders<CxuiProcurementProjectsDataAccessModule> {
+    return {
+      ngModule: CxuiProcurementProjectsDataAccessModule,
+      providers: [{ provide: BomDataAccessConfig, useValue: config }],
+    };
+  }
+}
