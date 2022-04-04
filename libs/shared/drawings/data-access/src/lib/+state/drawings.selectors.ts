@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '../models/drawing-model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 

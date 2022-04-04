@@ -93,7 +93,8 @@ export class NotificationsHandler {
 
         break;
       }
-      case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
+      case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings:
+      case NOTIFICATION_COMMANDS.softDeleteTakeoff: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
@@ -101,7 +102,8 @@ export class NotificationsHandler {
         this.setAnnotationsVisibility(message.actionParams, false);
         break;
       }
-      case NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings: {
+      case NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings:
+      case NOTIFICATION_COMMANDS.restoreTakeoff: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
