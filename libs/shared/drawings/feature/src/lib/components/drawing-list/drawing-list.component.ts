@@ -2,12 +2,12 @@ import { Component, Input, OnInit, EventEmitter, Output, OnDestroy } from '@angu
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { custom, alert } from 'devextreme/ui/dialog';
-import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
 import { switchMap, take, takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
-import { DrawingListModel } from '../../models/drawing-list.model';
+import { Drawing, DrawingListModel } from '@hcworkspace/shared/drawings/model';
 import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({

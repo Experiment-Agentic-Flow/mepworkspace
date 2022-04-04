@@ -2,7 +2,8 @@ import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnDestroy } 
 import { BehaviorSubject } from 'rxjs';
 import mapKeys from 'lodash/mapKeys';
 import camelCase from 'lodash/camelCase';
-import { ConversionResult, Page, UploadRequest, UploadRequestResponse, AzureSignalRService } from '@hcworkspace/shared/drawings/data-access';
+import { ConversionResult, Page, UploadRequest, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
+import { AzureSignalRService } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-file-upload-serverless',

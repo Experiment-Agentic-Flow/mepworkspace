@@ -1,0 +1,30 @@
+export class AnywhereBidBreakdownItem {
+  public system = '';
+  public totalMat = '';
+  public fieldLaborHrs = '';
+  public fieldLaborDollars = '';
+  public shopLaborHrs = '';
+  public shopLaborDollars = '';
+  public incLaborHrs = '';
+  public incLaborDollars = '';
+  public laborFactHrs = '';
+  public laborFactDollars = '';
+  public laborEscDollars = '';
+  public indLaborHrs = '';
+  public indLaborDollars = '';
+  public totalHrs = '';
+  public totalLaborDollars = '';
+  public subcontracts = '';
+  public equipment = '';
+  public genExp = '';
+  public quotes = '';
+  public overhead = '';
+  public markup = '';
+  public definedAdj = '';
+  public roundingAdj = '';
+  public totalDollars = '';
+  public unit = '';
+  public totalMatSlashUnit = '';
+  public totalLaborSlashUnit = '';
+  public totalDollarsSlashUnit = '';
+}
