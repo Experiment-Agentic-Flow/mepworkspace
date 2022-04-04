@@ -149,7 +149,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     }
 
     if (path.includes(PropertyConstants.productLength)) {
-      let length = this.contentDataService.getProperty(
+      const length = this.contentDataService.getProperty(
         value, 
         ComponentPropertyPathConstants.productLengthPath
         );
@@ -157,7 +157,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     }
 
     if (path.includes(PropertyConstants.productHeight))  {
-      let height = this.contentDataService.getProperty(
+      const height = this.contentDataService.getProperty(
         value,
         ComponentPropertyPathConstants.productHeightPath
         );
@@ -165,7 +165,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     }
 
     if (path.includes(PropertyConstants.productWidth) && !(path.includes(PropertyConstants.lengthWidthHeight))) {
-      let width = this.contentDataService.getProperty(
+      const width = this.contentDataService.getProperty(
         value, 
         ComponentPropertyPathConstants.productWidthPath
         );
