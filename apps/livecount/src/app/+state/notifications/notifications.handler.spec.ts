@@ -773,6 +773,8 @@ describe('NotificationsHandler', () => {
 
     describe('selectTakeoff', () => {
       it('should select annotations by takeoffId', () => {
+        activeCanvasService.initializedCanvasManager$ = of(true);
+        
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,
           actionParams: {
