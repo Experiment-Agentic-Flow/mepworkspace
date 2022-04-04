@@ -71,6 +71,7 @@ import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/sh
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { bomDataAccessConfig } from './module-configs/bom.config';
 
 @NgModule({
   declarations: [AppComponent, ApierrorComponent],
@@ -149,7 +150,7 @@ import { StateService as SharedContentPricingStateServiceInterface } from '@hcwo
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
-    CxuiProcurementProjectsDataAccessModule,
+    CxuiProcurementProjectsDataAccessModule.forRoot(bomDataAccessConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     CxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),

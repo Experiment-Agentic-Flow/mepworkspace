@@ -87,7 +87,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
     this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
-    this.gridOptions.dataSource = mockBomItemData;
 
     // event handlers
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;

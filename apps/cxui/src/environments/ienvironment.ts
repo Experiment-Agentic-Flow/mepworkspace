@@ -13,6 +13,7 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectURI: string;
   readonly consumerKey: string;
+  readonly contentProcurementManagerURI: string;
   readonly distributorManagementURI: string;
   readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
@@ -47,6 +48,7 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectURI = null;
   consumerKey = null;
+  contentProcurementManagerURI = null;
   contentPricingSignalrURI = null;
   distributorManagementURI = null;
   distributorPricingURI = null;

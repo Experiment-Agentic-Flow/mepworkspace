@@ -64,12 +64,12 @@ export class BomService {
 
   getDataSourceConfiguration(requestOptions: BomRequestOptions): { store: CustomStore; dataSource: DataSource } {
     if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
-    if (!requestOptions.bomId) throw new Error('invalid options: estimate id not provided');
+    if (!requestOptions.bomId) throw new Error('invalid options: bom id not provided');
 
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.bomConfig.contentProcurementManagerURI}/contentprocurementmanager/bom-items/${requestOptions.bomId}`,
+      loadUrl: `${this.bomConfig.contentProcurementManagerURI}/bom-items/${requestOptions.bomId}`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -78,7 +78,7 @@ export class BomService {
       store: store,
       reshapeOnPush: true,
       onChanged: () => this.store.dispatch(loadBomItemsSuccess()),
-      filter: ['estimateId', '=', requestOptions.bomId],
+      filter: ['bomId', '=', requestOptions.bomId],
     });
     return { store, dataSource };
   }
