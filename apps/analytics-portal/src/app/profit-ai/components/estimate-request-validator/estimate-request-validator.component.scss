@@ -1,0 +1,21 @@
+.modal-title {
+  h4 {
+    font-weight: bold;
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  p {
+    font-size: 0.75rem;
+    margin: 0;
+  }
+}
+
+form {
+  label,
+  select,
+  button,
+  input {
+    font-size: 0.75rem;
+  }
+}
