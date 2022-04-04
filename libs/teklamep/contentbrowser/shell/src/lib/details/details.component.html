@@ -4,6 +4,7 @@
       [filters]="filterData"
       [disabledFilters]="disabledFilters"
       (selectionChanged)="updateFilters($event)"
+      (resetFiltersAdditionalAction)="resetFiltersTrack()"
     ></mep-filters>
   </div>
   <div class="products-area">
@@ -29,6 +30,8 @@
       [entity]="product"
       [trimbimAndImage]="representationFiles"
       [propertiesToShow]="showDetailProperties"
+      (switchTo3dAdditionalAction)="switchToImageOr3dTrack('3D')"
+      (switchToImageAdditionalAction)="switchToImageOr3dTrack('image')"
     ></mep-entity-details>
   </div>
 </div>
