@@ -137,7 +137,15 @@ export class NotificationsHandler {
       case NOTIFICATION_COMMANDS.selectTakeoff: {
         const takeoffId: string[] = message.actionParams.takeoffId;
 
-        this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
+        this.activeCanvasService.initializedCanvasManager$
+          .pipe(
+            filter((data) => data),
+            take(1)
+          )
+          .subscribe(() => {
+            this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
+          });
+
         break;
       }
       default: {
