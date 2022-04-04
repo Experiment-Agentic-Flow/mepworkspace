@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,7 @@ export class IsometricScalesService {
   getIsoScale(): Scale {
     const isoScale = <Scale>{
       // do not change the id value: it is match with drawing.scale for old LiveCount drawings
-      id: 'e069df0a16734ac69cdf3f6551949',
+      id: ISO_IMPERIAL_SCALE_ID,
       name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.isometricScaleName'),
       screenLength: 0,
       screenUoM: {
@@ -37,7 +37,7 @@ export class IsometricScalesService {
   getIsoMetricScale(): Scale {
     const isoMetricScale = <Scale>{
       // do not change the id value: it is match with drawing.scale for old LiveCount drawings
-      id: 'e069df0a16734ac69cdf3f6551940',
+      id:ISO_METRIC_SCALE_ID,
       name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.isometricScaleName'),
       screenLength: 0,
       screenUoM: {

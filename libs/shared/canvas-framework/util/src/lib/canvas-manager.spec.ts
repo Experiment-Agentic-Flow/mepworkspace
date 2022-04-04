@@ -1,5 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {CanvasCommand, COMMAND, ISO_METRIC_SCALE_ID, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -1561,9 +1561,18 @@ describe('CanvasManager', () => {
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
-    it('should call setIsoMode in setDrawingScale', () => {
+    it('should call setIsoMode with false in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
+      spyOn(canvasManager, 'setIsoMode');
+      canvasManager.setDrawingScale(newScale);
+      expect(canvasManager.setIsoMode).toHaveBeenCalledWith(false);
+    });
+
+    it('should call setIsoMode with true in setDrawingScale', () => {
+      const newScale = Config.getDefaultScale();
+      newScale.scaleType = ScaleType.NoScale;
+      newScale.id = ISO_METRIC_SCALE_ID
       spyOn(canvasManager, 'setIsoMode');
       canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
@@ -3113,7 +3122,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
-  
+
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
