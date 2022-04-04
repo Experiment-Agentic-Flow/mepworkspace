@@ -7,6 +7,7 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'mep-assembly-length-count-details',
@@ -37,7 +38,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog,
+    private assemblyCalculationService: AssemblyCalculationService
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -51,7 +53,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     if (this.userId) {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
-    this.assemblyDetailsHeading = this.translocoService.translate('takeoffUi.assemblyDetails.header');
+    this.assemblyDetailsHeading = this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.header');
 
     if (this.deselectRow) {
       this.deselectRow
@@ -118,7 +120,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   private setupGridOptions() {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = this.translocoService.translate('takeoffUi.assemblyDetails.noItems');
+    this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.noItems');
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
@@ -126,7 +128,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;
     }).calculateCellValue = (data) => {
-      return this.calculateTotal(data);
+      return this.assemblyCalculationService.calculateTotal(data, this.lengthQuantity, this.countQuantity);
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -143,9 +145,9 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
             map((rows) =>
               rows?.length > 0
                 ? (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
-                  ? this.translocoService.translate('takeoffUi.assemblyDetails.deleteAssemblyItem')
-                  : this.translocoService.translate('takeoffUi.assemblyDetails.listCannotBeEmpty')
-                : this.translocoService.translate('takeoffUi.assemblyDetails.selectRowToDelete')
+                  ? this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.deleteAssemblyItem')
+                  : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.listCannotBeEmpty')
+                : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.selectRowToDelete')
             )
           ),
         disableItem$: this.selectedRows
@@ -162,7 +164,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
       },
       {
         ...defaultAddToolbarItem,
-        tooltipText: this.translocoService.translate('takeoffUi.assemblyDetails.addAssemblyItem'),
+        tooltipText: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.addAssemblyItem'),
         itemClicked: (action: MEPToolbarItem) => {
           this.addItemClicked.emit();
         },
@@ -172,14 +174,6 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
-  }
-
-
-  calculateTotal(data: EstimateLineItem) {
-    if (data.measureType.toLowerCase() === ItemMeasureType.Length) {
-      return (this.lengthQuantity || 0) * data.quantity / data.assemblyItemFrequency;
-    }
-    return (this.countQuantity || 0) * data.quantity / data.assemblyItemFrequency;
   }
 
   onToolbarPreparing = (event) => {
