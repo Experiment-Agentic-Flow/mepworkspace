@@ -30,7 +30,7 @@ namespace hcui_e2e.Pages.Estimates
     private IWebElement _firstEstimate => _allEstimatesDisplayed.ElementAt(0);
     private IWebElement _noEstimatesTextDisplayed => WebDriver.FindElement(By.Id("noItemsMessage"));
     private IWebElement _clearSearchIcon => WebDriver.FindElement(By.CssSelector(".dx-datagrid-search-panel .dx-texteditor-buttons-container .dx-icon"));
-
+    private IWebElement _estimatesMenu => WebDriver.FindElement(By.Id("menuEstimates"));
 
     //Methods
     public bool IsCreateEstimateButtonDisplayed => _createEstimateButton.Displayed;
@@ -62,6 +62,11 @@ namespace hcui_e2e.Pages.Estimates
     {
       WaitHelper.WaitUntilElementIsVisible(By.Id("modalCancel"));
       ActionsHelper.Click(_cancelDeleteButton);
+    }
+
+    public void ClickEstimatesLink()
+    {
+      NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
     }
 
     public void EnterValueInFilterEstimatesTextbox(string value)
