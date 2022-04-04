@@ -93,22 +93,37 @@ export class NotificationsHandler {
 
         break;
       }
-      case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings:
-      case NOTIFICATION_COMMANDS.softDeleteTakeoff: {
+      case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
-
         this.setAnnotationsVisibility(message.actionParams, false);
         break;
       }
-      case NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings:
-      case NOTIFICATION_COMMANDS.restoreTakeoff: {
+      case NOTIFICATION_COMMANDS.softDeleteTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
+
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+        this.setAnnotationsVisibilityForActiveDrawing(takeoffIds, false);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
 
         this.setAnnotationsVisibility(message.actionParams, true);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.restoreTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
+
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+        this.setAnnotationsVisibilityForActiveDrawing(takeoffIds, true);
         break;
       }
       case NOTIFICATION_COMMANDS.unlinkTakeoff: {
@@ -137,6 +152,18 @@ export class NotificationsHandler {
 
     // this is needed for cancelling when user is linking existing takeoff and no tool is active
     this.activeCanvasService.clearNextTakeoff();
+  }
+
+  private setAnnotationsVisibilityForActiveDrawing(takeoffIds: string[], isVisible: boolean) {
+    this.drawingsFacade.selectedId$.pipe(take(1)).subscribe((drawingId) => {
+      const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId,
+          takeoffIds,
+        },
+      ];
+      this.setAnnotationsVisibility(drawingWithTakeOffIds, isVisible);
+    });
   }
 
   private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
