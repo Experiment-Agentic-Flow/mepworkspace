@@ -9,7 +9,7 @@ import { filter, skip, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../..';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { combineLatest, Subject } from 'rxjs';
 
 @Component({

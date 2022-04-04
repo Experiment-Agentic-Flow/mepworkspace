@@ -5,7 +5,7 @@
         class="navbar-selector"
         [breadcrumbs]="breadCrumbs"
         (selectedItem)="selectionIndexChanged($event)"
-        [ngClass]="{'disabled':navbarDisabled}"
+        [ngClass]="{ disabled: navbarDisabled }"
       ></mep-navbar-selector>
     </div>
     <div class="router-area">
@@ -16,7 +16,6 @@
         [primaryButtonTextName]="t(primaryButtonTextName)"
         [secondaryButtonTextName]="t('close')"
         [primaryButtonEnableState]="isPrimaryButtonEnabled"
-        (primaryMethod)="placeItem()"
         (secondaryMethod)="closeWindow()"
         [boundObjectName]="boundObjectName"
         [parsedValue]="parsedValue"
