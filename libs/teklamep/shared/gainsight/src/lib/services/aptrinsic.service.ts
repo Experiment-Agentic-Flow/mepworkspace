@@ -18,6 +18,8 @@ export class AptrinsicService {
    */
   aptrinsicTrack(event, parameters) {
     const aptrinsic = 'aptrinsic';
-    window[aptrinsic]('track', event, parameters);
+    if (window[aptrinsic]) {
+      window[aptrinsic]('track', event, parameters);
+    }
   }
 }
