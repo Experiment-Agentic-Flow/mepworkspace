@@ -1,3 +1,5 @@
+export const ISO_IMPERIAL_SCALE_ID = 'e069df0a16734ac69cdf3f6551949';
+export const ISO_METRIC_SCALE_ID = 'e069df0a16734ac69cdf3f6551940';
 export enum ScaleType {
   Metric,
   Imperial,

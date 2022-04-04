@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  COMMAND,
+  ISO_IMPERIAL_SCALE_ID,
+  ISO_METRIC_SCALE_ID,
+  ScaleType
+} from '@hcworkspace/data-models/estimate-models';
 import {
   Annotation,
   CalibrationKnownLength,
@@ -1727,7 +1733,8 @@ export class CanvasManager {
     }
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;
-    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale);
+    const isIsoMode = [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(Config.DRAWINGSCALE.id);
+    this.setIsoMode(isIsoMode);
   }
 
   setDrawingRotation(rotation: number) {
