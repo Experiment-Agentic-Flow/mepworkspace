@@ -38,7 +38,6 @@ import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -125,7 +124,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
-  keyboardShortcuts: KeyboardShortcuts;
 
   isLinkTakeoffToastShown = false;
   linkTakeoffToastContent: string;
@@ -520,10 +518,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
-
-      this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
-      this.keyboardShortcuts = shortcuts;
-    });
 
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
