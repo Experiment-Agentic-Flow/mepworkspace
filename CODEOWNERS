@@ -91,6 +91,7 @@ libs/shared/drawings                                                @@Estimation
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
 libs/shared/autocount/	                                          @@Panthers @@Phoenix @@Galaxy
 libs/shared/contacts/	                                            @@Bizet
+libs/hcui/shared/content/                                          @@Willow
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
 libs/shared/feature-flags/                             	          @@Beethoven

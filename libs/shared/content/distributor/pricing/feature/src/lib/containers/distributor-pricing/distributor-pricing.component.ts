@@ -45,7 +45,8 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
         withLatestFrom(this.stateService.startingBreadcrumb$),
         filter(([correlationId, breadcrumbs]) => !correlationId && breadcrumbs?.length > 0),
         map(([_, breadcrumbs]) => breadcrumbs[0].path),
-        take(1)
+        take(1),
+        takeUntil(this.unsubscribe)
       )
       .subscribe((path) => {
           this.router.navigate([path]);

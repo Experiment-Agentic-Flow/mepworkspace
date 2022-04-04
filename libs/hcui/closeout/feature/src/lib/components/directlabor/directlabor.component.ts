@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -28,7 +28,7 @@ export class DirectlaborComponent implements OnInit {
 
   ngOnInit() {
     this.closeoutFacade.labor$.subscribe(data => {
-      this.laborModel = _.cloneDeep(data);
+      this.laborModel = cloneDeep(data);
     });
   }
 

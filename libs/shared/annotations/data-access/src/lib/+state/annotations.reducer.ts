@@ -49,8 +49,8 @@ import {
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import * as _ from 'lodash';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
+import cloneDeep from 'lodash/cloneDeep';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -381,7 +381,7 @@ export function annotationsReducer(
             const updateAnnotationGroups = updatedGroups.filter((group) => takeoffId === group.estimateLineItemId);
             updateAnnotationGroups.forEach((group) => {
               isCanvasRefreshEnabled = false;
-              const updatedGroup = _.cloneDeep(group);
+              const updatedGroup = cloneDeep(group);
               updatedGroup.annotations.forEach((annotation) => {
                 annotation.visible = action.isVisible;
                 annotation.hidden = !action.isVisible;
@@ -488,7 +488,7 @@ export function annotationsReducer(
             return;
           }
 
-          const annotationGroupClone = _.cloneDeep(annotationGroup);
+          const annotationGroupClone = cloneDeep(annotationGroup);
           annotationGroupClone.estimateLineItemId = null;
 
           annotationGroupClone.annotations.forEach((annotation) => {

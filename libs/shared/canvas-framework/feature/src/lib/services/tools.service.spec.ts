@@ -48,7 +48,8 @@ describe('ToolsService', () => {
     showPointText$: of(),
     enableDebugTool$: of(),
     selectedDrawing$: of(),
-    keyboardShortcuts$: of()
+    keyboardShortcuts$: of(),
+    enableLinkedViewTool$: of()
   };
 
   let toolsProvider: ToolsProvider;
@@ -251,6 +252,7 @@ describe('ToolsService', () => {
       stateService.enableDimensionTool$ = of(true);
       stateService.enableHighlighterTool$ = of(true);
       stateService.enableArrowTool$ = of(true);
+      stateService.enableLinkedViewTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
 
@@ -263,6 +265,7 @@ describe('ToolsService', () => {
         toolsProvider.highlighterLine,
         toolsProvider.highlighter,
         toolsProvider.dimensionLine,
+        toolsProvider.linkedView
       ]);
     });
 
@@ -288,6 +291,12 @@ describe('ToolsService', () => {
       stateService.enableHighlighterTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
       expect(tools).not.toContain(toolsProvider.highlighterLine);
+    });
+
+    it('should not include linkedView if not enabled', () => {
+      stateService.enableLinkedViewTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.linkedView);
     });
   });
 

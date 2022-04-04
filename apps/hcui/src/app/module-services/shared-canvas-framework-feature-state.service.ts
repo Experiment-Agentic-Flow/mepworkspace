@@ -9,7 +9,8 @@ import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -45,6 +46,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
+  enableLinkedViewTool$: Observable<boolean>;
 
   constructor(
       private licenseFacade: LicenseFacade,
@@ -92,6 +94,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableLinkedViewTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_LinkedViews || environmentFeatures.linkedViews)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)

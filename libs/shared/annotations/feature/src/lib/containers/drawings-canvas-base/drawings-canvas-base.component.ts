@@ -32,7 +32,8 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
@@ -40,7 +41,7 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -581,6 +582,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
       this.cancelMerge();
+      this.cancelSplit();
       this.isScaleSet = !!activeScale;
       const scaleToSet = this.isScaleSet
         ? activeScale
@@ -593,6 +595,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
       if (command?.category === TOOL_CATEGORY.annotations) {
         this.cancelMerge();
+        this.cancelSplit();
       }
 
       if (command?.executeImmediately) {
@@ -640,7 +643,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.cancelRun();
     this.cancelMerge();
-
+    this.cancelSplit();
     this.continueMultiPageRun(selectedDrawing);
   };
 
@@ -679,6 +682,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
+
+    //cancel merge and split if another annotation tool is selected
+    if (command.category === TOOL_CATEGORY.annotations){
+      this.cancelMerge();
+      this.cancelSplit();
+    }
+
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
@@ -1129,7 +1139,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     let annotationGroup: AnnotationGroup;
 
     if (existingGroup) {
-      const groupClone = _.cloneDeep(existingGroup);
+      const groupClone = cloneDeep(existingGroup);
       annotationGroup = {
         ...groupClone,
         ...partialGroup,
@@ -1220,6 +1230,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
     this.cancelMerge();
+    this.cancelSplit();
   }
 
   onAutoCountPanelCancelled(): void {
@@ -1302,6 +1313,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onSplitModeCancelled(): void {
+    this.cancelSplit();
+  }
+
+  cancelSplit() {
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
   }
@@ -1379,6 +1394,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
     this.cancelMerge();
+    this.cancelSplit();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
     const objects = filteredAnnotationGroups

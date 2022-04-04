@@ -107,6 +107,7 @@ export enum COMMAND {
   setCalibrateKnownLength = 'setCalibrateKnownLength',
   cleanupCalibration = 'cleanupCalibration',
   updateRun = 'updateRun',
+  linkedView = 'linkedView',
   /**
    * Command to export svg markup of all annotations on canvas.
    * @fires CANVAS_CALLBACK.svgExported

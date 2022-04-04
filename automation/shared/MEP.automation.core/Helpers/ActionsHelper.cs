@@ -32,6 +32,11 @@ namespace MEP.automation.core.Helper
       _waitHelper.WaitUntilElementIsVisible(locator);
       actions.MoveToElement(elementName);
     }
+    public void DoubleClick(IWebElement elementName)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.MoveToElement(elementName).DoubleClick(elementName).Perform();
+    }
 
     public string ReturnText(IWebElement elementName, By locator)
     {
