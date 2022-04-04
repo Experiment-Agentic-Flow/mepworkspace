@@ -68,13 +68,13 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
     if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.mode === 'single') {
-      const columns = this.gridOptions.columns.filter((column) => column.dataField !== rowSelectorColumn.dataField);
+      const columns = this.gridOptions.columns.filter((column) => column.name !== rowSelectorColumn.name);
       this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
     }
 
     this.loadCustomCellTemplates(this.gridOptions.columns);
     this.applySummaryTotalsStyles();
-    this.applyReadOnlyColumnStyles();
+    this.applyReadOnlyColumnStyles(this.gridOptions.columns);
 
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
@@ -98,7 +98,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     const gridInstance = e.component.instance();
     if (
       e.rowIndex !== undefined &&
-      e.column?.dataField === rowSelectorColumn.dataField &&
+      e.column?.name === rowSelectorColumn.name &&
       gridInstance.getSelectedRowKeys().length === 1 &&
       gridInstance.getSelectedRowKeys()[0] === gridInstance.getKeyByRowIndex(e.rowIndex)
     ) {
@@ -163,20 +163,23 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private applyColumnGroupings() {
     this.dxGrid.instance.beginUpdate();
     this.gridOptions.columns.forEach((column) => {
-      const groupIndex = this.groupByColumns.indexOf(column.dataField);
-      this.dxGrid.instance.columnOption(column.dataField, 'groupIndex', groupIndex > -1 ? groupIndex : undefined);
+      const groupIndex = this.groupByColumns.indexOf(column.name);
+      this.dxGrid.instance.columnOption(column.name, 'groupIndex', groupIndex > -1 ? groupIndex : undefined);
     });
     this.dxGrid.instance.endUpdate();
 
     this.setCustomComponentsGroupingApplied();
   }
 
-  private applyReadOnlyColumnStyles() {
-    this.gridOptions.columns.forEach((column: Column ) => {
+  private applyReadOnlyColumnStyles(columns) {
+    columns.forEach((column: Column) => {
       column.cssClass = addOrRemoveReadOnlyCSS(
         this.gridOptions.editing?.allowUpdating && column.allowEditing,
         column.cssClass
       );
+      if (column.columns) {
+        this.applyReadOnlyColumnStyles(column.columns);
+      }
     });
   }
 
@@ -259,7 +262,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
     this.allGroups = this.gridOptions.columns
       .filter((column) => column.allowGrouping)
-      .map((columnWithGrouping) => ({ id: columnWithGrouping.dataField, name: columnWithGrouping.caption }))
+      .map((columnWithGrouping) => ({ id: columnWithGrouping.name, name: columnWithGrouping.caption }))
       .sort((grouping1, grouping2) => (grouping1.name > grouping2.name ? 1 : -1));
 
     gridToolbarItems.unshift({
@@ -275,18 +278,37 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   private setupGridColumnPickerItems() {
     this.columnPickerItems = [];
-    const visibleColumns = this.dxGrid.instance.getVisibleColumns();
-    this.gridOptions.columns
+    let visibleColumns = this.dxGrid.instance.getVisibleColumns();
+    let i = 0;
+    let isvisibleLevelColumnsBand= false;
+    do {
+      const visibleLevelColumnsBand = this.dxGrid.instance.getVisibleColumns(i).filter((column) => column.isBand);
+      if (visibleLevelColumnsBand.length > 0) {
+        isvisibleLevelColumnsBand = true;
+        visibleColumns = [...visibleColumns, ...visibleLevelColumnsBand];
+      } else{
+        isvisibleLevelColumnsBand = false;
+      }
+      i++;
+    } while (isvisibleLevelColumnsBand);
+
+    this.setupColumnPickerItems(this.columnPickerItems, this.gridOptions.columns, visibleColumns);
+    this.columnPickerItems = this.columnPickerItems.sort((a, b) => a.text.localeCompare(b.text));
+  }
+
+  private setupColumnPickerItems(columnPickerItems, columns, visibleColumns) {
+    columns
       .filter((column) => column.showInColumnChooser && column.visible)
       .forEach((column) => {
-        this.columnPickerItems.push({
-          key: column.dataField,
+        columnPickerItems.push({
+          key: column.name,
           text: column.caption,
-          isSelected: !!visibleColumns.find((vc) => vc.dataField === column.dataField),
+          isSelected: !!visibleColumns.find((vc) => vc.name === column.name),
         });
+        if (column.columns) {
+          this.setupColumnPickerItems(columnPickerItems, column.columns, visibleColumns);
+        }
       });
-
-    this.columnPickerItems = this.columnPickerItems.sort((a, b) => a.text.localeCompare(b.text));
   }
 
   private setupConsumerToolbarItems(gridToolbarItems) {
@@ -357,7 +379,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         .getVisibleColumns()
         .filter((column: Column) => column.groupIndex > -1)
         .sort((column1: Column, column2: Column) => column1.groupIndex - column2.groupIndex)
-        .map((column: Column) => column.dataField);
+        .map((column: Column) => column.name);
       this.setCustomComponentsGroupingApplied();
 
       if (this.isGroupingApplied) {
