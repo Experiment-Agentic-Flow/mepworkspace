@@ -28,6 +28,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedFiltersModule } from '@hcworkspace/teklamep/shared/filters';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
+import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
   { path: 'selector', component: SelectorComponent },
@@ -53,6 +54,7 @@ const routes: Routes = [
     TeklamepSharedEntityListModule,
     TeklamepSharedStateModule,
     TeklamepSharedFiltersModule,
+    TeklamepSharedGainsightModule,
   ],
   declarations: [
     ContentBrowserShellComponent,
