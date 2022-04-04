@@ -1,0 +1,37 @@
+export class ClassicExtensionItem {
+  public catalogNumber = '';
+  public costAdjPercent = '';
+  public date = '';
+  public dbLabor = '';
+  public description = '';
+  public discPercent = '';
+  public labAdjPercent = '';
+  public labor = '';
+  public laborCondition = '';
+  public laborUnit = '';
+  public linkPrice = '';
+  public manufacturerName = '';
+  public materialCondition = '';
+  public netCost = '';
+  public priceCode = '';
+  public priceUnit = '';
+  public quantity = '';
+  public quickTakeoffCode = '';
+  public reference = '';
+  public sortCode1 = '';
+  public sortCode2 = '';
+  public sortCode3 = '';
+  public sortCode4 = '';
+  public sortCode5 = '';
+  public sortCode6 = '';
+  public sortCode7 = '';
+  public sortCode8 = '';
+  public supplierCode = '';
+  public supplierName = '';
+  public totalHours = '';
+  public totalMaterial = '';
+  public totalWeight = '';
+  public tradePrice = '';
+  public weight = '';
+  public weightUnit = '';
+}
