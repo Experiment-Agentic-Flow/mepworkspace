@@ -98,10 +98,12 @@ describe('FiltersComponent', () => {
 
   it('resetFilters', () => {
     spyOn(component.resetFiltersSubject, 'next');
+    spyOn(component.resetFiltersAdditionalAction, 'emit');
 
     component.resetFilters();
 
     expect(component.resetFiltersSubject.next).toHaveBeenCalledTimes(1);
+    expect(component.resetFiltersAdditionalAction.emit).toHaveBeenCalledTimes(1);
   });
 
   it('selectionChangedFilter', () => {

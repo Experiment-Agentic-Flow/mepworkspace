@@ -3,12 +3,8 @@ import { HttpClient, HttpHeaders, HttpRequest, HttpEvent } from '@angular/common
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operators';
 import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
-import { Drawing, TransformMatrix } from '../models/drawing-model';
-import { UploadRequestResponse } from '../models/upload-request-response';
-import { UploadRequest } from '../models/upload-request';
+import { Drawing, TransformMatrix, UploadRequestResponse, UploadRequest, StatusType } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { StatusType } from '../models/status-type';
-
 export interface UploadDocument {
   documentId: string;
   estimateId: string;

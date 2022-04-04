@@ -9,7 +9,7 @@ import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworks
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { DrawingListModel } from '../../models/drawing-list.model';
+import { DrawingListModel } from '@hcworkspace/shared/drawings/model';
 
 
 describe('DrawingListComponent', () => {
