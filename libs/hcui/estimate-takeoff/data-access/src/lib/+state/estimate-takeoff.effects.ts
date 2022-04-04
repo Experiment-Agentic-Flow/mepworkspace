@@ -8,7 +8,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { EstimateLineItem, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -17,7 +17,8 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private stateService: StateService
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -88,8 +89,12 @@ export class EstimateTakeoffEffects {
         EstimateTakeoffActions.deleteAssemblyItem,
         EstimateTakeoffActions.addAssemblyItem
       ),
-      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
-      filter(([action, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
+      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isLengthCountAssembliesEnabled$),
+      filter(
+        ([action, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
+          selectedEstimateLineItem.isAssembly &&
+          !isLengthCountAssembliesEnabled
+      ),
       switchMap(([action, selectedEstimateLineItem]) => {
         return this.estimateItemService
           .calculateAssemblyPriceLabor(selectedEstimateLineItem.quantity, selectedEstimateLineItem)
@@ -104,6 +109,36 @@ export class EstimateTakeoffEffects {
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
           );
+      })
+    )
+  );
+
+  calculateLengthCountAssemblyPriceLabor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        EstimateTakeoffActions.updateSelectedAssemblyQuantities,
+        EstimateTakeoffActions.updateAssemblyItem,
+        EstimateTakeoffActions.deleteAssemblyItem,
+        EstimateTakeoffActions.addAssemblyItem
+      ),
+      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isLengthCountAssembliesEnabled$),
+      filter(
+        ([action, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
+          selectedEstimateLineItem.isAssembly &&
+          isLengthCountAssembliesEnabled
+      ),
+      switchMap(([action, selectedEstimateLineItem]) => {
+        return this.estimateItemService.calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem).pipe(
+          map((response) => {
+            return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
+          }),
+          catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+            );
+            return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+          })
+        );
       })
     )
   );
