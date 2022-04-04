@@ -13,5 +13,18 @@
   <dxi-column dataField="id" [visible]="false"></dxi-column>
   <dxi-column dataField="parentId" [visible]="false"></dxi-column>
   <dxi-column dataField="folderName" [visible]="true"></dxi-column>
+  <dxi-column
+    dataField=""
+    [visible]="true"
+    fixed="true"
+    fixedPosition="right"
+    width="25"
+    cellTemplate="cellTemplate"
+  ></dxi-column>
+
+  <div *dxTemplate="let cell of 'cellTemplate'">
+    <img *ngIf="isSelected(cell.rowIndex, cell.component)" class="checked-cell" src="/assets/images/checked.svg" />
+  </div>
+
   <dxo-load-panel [enabled]="false"> </dxo-load-panel>
 </dx-tree-list>

@@ -10,4 +10,13 @@
       background-color: $col_gray_light;
     }
   }
+
+  .dx-treelist-rowsview .dx-row > td{
+    border:none;
+  }
+
+  .dx-treelist-rowsview .dx-selection.dx-row > td {
+     border:none;
+     background-color: $col_gray_light;
+  }
 }
