@@ -13,6 +13,7 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   consumerKey: '',
+  contentProcurementManagerURI: 'https://services.trimbleplatform.ninja/contentprocurementmanager/bom',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',

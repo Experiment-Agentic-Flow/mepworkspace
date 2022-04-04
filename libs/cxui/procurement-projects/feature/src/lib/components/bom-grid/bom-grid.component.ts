@@ -17,7 +17,6 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { mockBomItemData } from './bom-grid-data.mock';
 import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
 import { BomGridConfig } from './configuration/bom-grid.config';
 
