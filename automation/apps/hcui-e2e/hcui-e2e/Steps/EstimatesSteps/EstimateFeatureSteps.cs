@@ -1,5 +1,4 @@
-using hcui_e2e.Pages;
-using hcui_e2e.Pages.Navigation;
+using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Utils;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -20,7 +19,6 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private EstimatesPage _estimatesPage;
     private EstimateHelper _estimateHelper;
     private WebDriverManager _webDriverManager;
-    private NavigationPage _navigationPage;
     private EstimateSetUp _estimateSetUp;
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -29,13 +27,12 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public string cancelEditEstimateName = "CancelEditCreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public EstimateFeatureSteps( ProjectHelper projectHelper, EstimatesPage estimatesPage, EstimateHelper estimateHelper,
-      WebDriverManager webDriverManager, NavigationPage navigationPage, ScenarioContext scenarioContext)
+      WebDriverManager webDriverManager, ScenarioContext scenarioContext)
     {
       _projectHelper = projectHelper;
       _estimatesPage = estimatesPage;
       _estimateHelper = estimateHelper;
       _webDriverManager = webDriverManager;
-      _navigationPage = navigationPage;
       _estimateSetUp = new EstimateSetUp(scenarioContext);
     }
    
@@ -63,14 +60,14 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate details are displayed in estimates overview page grid")]
     public void ThenEstimateDetailsAreDisplayedInEstimatesOverviewPageGrid()
     {
-      _navigationPage.ClickEstimatesMenu();
+      _estimatesPage.ClickEstimatesLink();
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
     }
 
     [When(@"Estimator click create estimate,enter valid data and click on cancel button")]
     public void WhenEstimatorClickCreateEstimateEnterValidDataAndClickOnCancelButton()
     {
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenrioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CancelCreateEstimate(_estimateSetUp.ScenrioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
     }
 
     [Then(@"Estimate is not created and remains in estimates overview page")]
@@ -83,7 +80,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"Estimator double click on the estimate in the grid")]
     public void WhenEstimatorDoubleClickOnTheEstimateInTheGrid()
     {
-      _navigationPage.ClickEstimatesMenu();
+      _estimatesPage.ClickEstimatesLink();
       _estimateHelper.OpenEstimate(createEstimateName);
       Thread.Sleep(3000);
     }
@@ -105,7 +102,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"Estimator click on the estimate in the grid and click on edit icon")]
     public void WhenEstimatorClickOnTheEstimateInTheGridAndClickOnEditIcon()
     {
-      _navigationPage.ClickEstimatesMenu();
+      _estimatesPage.ClickEstimatesLink();
       _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
       _estimatesPage.ClickEditEstimateButton();
     }
@@ -138,7 +135,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"Estimator click on the estimate in the grid and click on delete icon")]
     public void WhenEstimatorClickOnTheEstimateInTheGridAndClickOnDeleteIcon()
     {
-      _navigationPage.ClickEstimatesMenu();
+      _estimatesPage.ClickEstimatesLink();
       _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
       _estimatesPage.ClickDeleteEstimateButton();
     }
