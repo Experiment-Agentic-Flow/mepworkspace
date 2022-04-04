@@ -7,7 +7,7 @@ import {
   WbsNode,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 

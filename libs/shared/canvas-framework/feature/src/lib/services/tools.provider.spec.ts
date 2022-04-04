@@ -62,6 +62,14 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('linkedView', () => {
+    it('should define COMMAND.drawAnnotation', () => {
+      const canvasCommand = toolsProvider.linkedView;
+      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
+      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.linkedView);
+    });
+  });
+
   describe('linkedPointGroup', () => {
     it('should use existing pointGroup tool and draw annotations', () => {
       const canvasCommand = toolsProvider.linkedPointGroup;

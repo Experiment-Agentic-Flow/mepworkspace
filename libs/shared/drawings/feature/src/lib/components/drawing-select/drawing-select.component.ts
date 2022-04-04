@@ -2,7 +2,8 @@ import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angu
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model'
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 
 @Component({

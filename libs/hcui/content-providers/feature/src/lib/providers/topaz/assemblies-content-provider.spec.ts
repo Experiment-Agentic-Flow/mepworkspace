@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 import {
@@ -11,6 +11,7 @@ import {
   AssemblySearchService,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { StateService } from '../../application-services/state.service';
 
 describe('AssembliesContentProvider', () => {
   beforeEach(() => {
@@ -21,6 +22,10 @@ describe('AssembliesContentProvider', () => {
       },
     };
 
+    const stateServiceStub: StateService = MockService(StateService, {
+      isLengthCountAssembliesEnabled$: EMPTY
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -29,6 +34,7 @@ describe('AssembliesContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblySearchAdapter, useFactory: () => MockService(AssemblySearchAdapter) },
         { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
+        { provide: StateService, useValue: stateServiceStub },
       ],
     });
   });
@@ -308,6 +314,67 @@ describe('AssembliesContentProvider', () => {
       );
     });
 
+    it('should map the details of the selected length and count assembly components', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      searchAdapter.cachedSearchResults = [];
+      searchAdapter.cachedLengthCountSearchResults = [];
+
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+
+      const assemblyDetails = {
+        assemblyId: '42336',
+        name: '100A 480V SERVICE',
+        components: [
+          {
+            componentId: 'component-id',
+            componentGroup: undefined,
+            productClass: 'component-type',
+            productName: 'component-name',
+            productLine: undefined,
+            productType: 'undefined',
+            manufacturerName: 'component-manufacturer',
+            componentName: 'component-size',
+            catalogNumber: 'component-catalog-number',
+            quantity: 12,
+            material: 'component-material',
+            measureType: 'count',
+            pricing: undefined,
+            labor: undefined,
+            unitPrice: 0,
+            laborHours: 0
+          },
+        ],
+      };
+
+      spyOn(assemblySearchService, 'searchAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
+
+      const emits: ContentItem[] = [];
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+      expect(emits[0].children).toEqual(
+        jasmine.arrayContaining([
+          jasmine.objectContaining({
+            catalog: Catalog.Assemblies,
+            catalogNumber: 'component-catalog-number',
+            itemId: 'component-id',
+            itemType: 'component-type',
+            manufacturerName: 'component-manufacturer',
+            size: 'component-size',
+            itemDescription: 'component-name',
+            measureType: ItemMeasureType.Count,
+            materialName: 'component-material',
+            priceLaborUnitMeasure: '',
+            quantity: 12,
+            unitPrice: 0,
+            laborHours: 0,
+          }),
+        ])
+      );
+    });
+
     describe('Assembly components size mapping', () => {
       it('should have no size for an assembly component if component name is undefined', () => {
         const searchAdapter = TestBed.inject(AssemblySearchAdapter);
@@ -428,19 +495,39 @@ describe('AssembliesContentProvider', () => {
 
       [
         {
+          isLengthCountAssembliesEnabled: false,
           component: { traser: { column3Price: 50, uom: 'C' }, accubid: { labor: 3.2, uom: 'E' } },
           expected: { priceLaborUnit: 100, laborHours: 320 },
         },
         {
+          isLengthCountAssembliesEnabled: false,
           component: { traser: { column3Price: 5, uom: 'C' }, accubid: { labor: 14, uom: 'M' } },
           expected: { priceLaborUnit: 1000, unitPrice: 50 },
         },
         {
+          isLengthCountAssembliesEnabled: false,
           component: { traser: { column3Price: 50, uom: 'C' }, accubid: { labor: 3.2, uom: 'C' } },
+          expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50 },
+        },
+        {
+          isLengthCountAssembliesEnabled: true,
+          component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'E' } },
+          expected: { priceLaborUnit: 100, laborHours: 320 },
+        },
+        {
+          isLengthCountAssembliesEnabled: true,
+          component: { pricing: { list: 5, uom: 'C' }, labor: { value: 14, uom: 'M' } },
+          expected: { priceLaborUnit: 1000, unitPrice: 50 },
+        },
+        {
+          isLengthCountAssembliesEnabled: true,
+          component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'C' } },
           expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50 },
         },
       ].forEach((testCase: any) => {
         it(`should maintain a single priceLaborUnit value the selected assembly child component when the price 7 labor uom values differ`, () => {
+          const stateService: StateService = TestBed.inject(StateService);
+          stateService.isLengthCountAssembliesEnabled$ = of(testCase.isLengthCountAssembliesEnabled);
           const searchAdapter = TestBed.inject(AssemblySearchAdapter);
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];

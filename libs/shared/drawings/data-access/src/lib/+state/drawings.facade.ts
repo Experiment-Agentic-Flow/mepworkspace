@@ -29,8 +29,7 @@ import {
 import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
-import { UploadRequest } from '../models/upload-request';
-import { StatusType } from '../models/status-type';
+import { UploadRequest, StatusType } from '@hcworkspace/shared/drawings/model';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 

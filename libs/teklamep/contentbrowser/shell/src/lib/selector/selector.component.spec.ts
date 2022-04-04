@@ -14,6 +14,8 @@ import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { GridSelectionListComponent } from '../grid-selection-list/grid-selection-list.component';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { AptrinsicService, TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
 
 describe('SelectorComponent', () => {
   let component: SelectorComponent;
@@ -116,14 +118,23 @@ describe('SelectorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectorComponent, GridSelectionListComponent],
-      imports: [RouterTestingModule, SharedContentSearchUiModule],
-      providers: [provideMockStore({ initialState: mockedState })],
+      imports: [RouterTestingModule, SharedContentSearchUiModule, TeklamepSharedGainsightModule],
+      providers: [
+        provideMockStore({ initialState: mockedState }),
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
+      ],
     }).compileComponents();
     store = TestBed.inject<Store<{ TreeView: TreeViewState; Error: ErrorState }>>(Store) as MockStore<{
       TreeView: TreeViewState;
       Error: ErrorState;
     }>;
     contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
+    TestBed.inject(AptrinsicService);
   });
 
   beforeEach(() => {
@@ -167,10 +178,12 @@ describe('SelectorComponent', () => {
       },
     });
     const spy = spyOn(contentBrowserFacade, 'loadManufacturersAndDisciplines').and.callFake(() => {});
+    const aptrinsicSpy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     component.ngOnInit();
 
     expect(spy).toHaveBeenCalledTimes(1);
+    expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaCatalogButton, {});
   });
 
   it('initialize with edit mode', () => {
@@ -185,11 +198,13 @@ describe('SelectorComponent', () => {
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue('someTrimbleId');
     const spy = spyOn(contentBrowserFacade, 'InitializeEditMode').and.callFake(() => {});
     const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
+    const aptrinsicSpy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     component.ngOnInit();
 
     expect(spy).toHaveBeenCalledTimes(1);
     expect(setErrorSpy).toHaveBeenCalledTimes(1);
+    expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaEditButton, {});
   });
 
   it('initialize with preselected component group', () => {
@@ -204,11 +219,13 @@ describe('SelectorComponent', () => {
     spyOnProperty(UserConfig, 'PreselectedComponentGroup', 'get').and.returnValue('someComponentGroup');
     const spy = spyOn(contentBrowserFacade, 'LoadPreselectedComponentGroup').and.callFake(() => {});
     const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
+    const aptrinsicSpy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     component.ngOnInit();
 
     expect(spy).toHaveBeenCalledTimes(1);
     expect(setErrorSpy).toHaveBeenCalledTimes(1);
+    expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaComponentGroupButton, {});
   });
 
   it('initialize with preselected product type', () => {
@@ -223,11 +240,13 @@ describe('SelectorComponent', () => {
     spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('someProductType');
     const spy = spyOn(contentBrowserFacade, 'LoadPreselectedProductType').and.callFake(() => {});
     const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
+    const aptrinsicSpy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     component.ngOnInit();
 
     expect(spy).toHaveBeenCalledTimes(1);
     expect(setErrorSpy).toHaveBeenCalledTimes(1);
+    expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaSpecificCategoryButton, {});
   });
 
   it('should expand', () => {
@@ -235,9 +254,12 @@ describe('SelectorComponent', () => {
     const expectedResult = [testEvent];
 
     spyOn(contentBrowserFacade, 'updateSelectedFilters');
+    spyOn(component as any, 'trackSelectedOption');
+
     component.itemExpanded(testEvent);
 
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
+    expect((component as any).trackSelectedOption).toHaveBeenCalledTimes(1);
   });
 
   it('should collapse', () => {
@@ -261,10 +283,12 @@ describe('SelectorComponent', () => {
     });
 
     spyOn(contentBrowserFacade, 'updateSelectedFilters').and.callFake(() => {});
+    spyOn(component as any, 'trackSelectedOption').and.callFake(() => {});
 
     component.selectionChanged([filtersMock[1].children[1].id]);
 
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledTimes(1);
+    expect((component as any).trackSelectedOption).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -280,6 +304,23 @@ describe('SelectorComponent', () => {
 
       expect(component.disableUiInteractions).toHaveBeenCalledTimes(expectedDisableCalls);
     });
+
+  it('trackSelectedOption', () => {
+    const selectionId = 'someId';
+    const heading = 'heading';
+    component.filterCategories = [
+      { filterHeading: heading, id: selectionId, filterKey: 'someKey', hasChildren: false },
+    ];
+
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+    (component as any).trackSelectedOption([selectionId]);
+
+    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+      AptrinsicConstants.selectOptionInTreeView(heading),
+      {}
+    );
+  });
 
   it('disableUiInteractions', () => {
     component.filterCategories = [{ filterHeading: 'heading', filterKey: 'key', hasChildren: true, id: 'id' }];
