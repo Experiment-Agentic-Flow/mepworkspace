@@ -1,10 +1,10 @@
 import { Action } from '@ngrx/store';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing, TransformMatrix } from '../models/drawing-model';
+import { Drawing, TransformMatrix } from '../../../../model/src/lib/models/drawing-model';
 
-import { UploadRequestResponse } from '../models/upload-request-response';
-import { UploadRequest } from '../models/upload-request';
-import { Page } from '../models/conversion-result';
+import { UploadRequestResponse } from '../../../../model/src/lib/models/upload-request-response';
+import { UploadRequest } from '../../../../model/src/lib/models/upload-request';
+import { Page } from '../../../../model/src/lib/models/conversion-result';
 import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 
 export enum DrawingsActionTypes {

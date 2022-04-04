@@ -1,12 +1,12 @@
-import { ApierrorComponent } from './apierror/apierror.component';
-import { RedirectGuard } from './services/redirect.guard';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
+import { AssembliesComponent, AssemblyBuilderComponent } from '@hcworkspace/ctui/assemblies/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { AssembliesContainerComponent } from '@hcworkspace/ctui/assemblies/feature';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { RedirectGuard } from './services/redirect.guard';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -16,7 +16,21 @@ const routes: Routes = [
   {
     path: 'assemblies',
     canActivate: [MepAuthenticateGuard],
-    component: AssembliesContainerComponent,
+    component: AssembliesComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'assembly-builder',
+    canActivate: [MepAuthenticateGuard],
+    component: AssemblyBuilderComponent,
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -47,15 +61,15 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
-      data: {
-        topBarElements: <TopBarElements>{
-          isToggleAndTitleHidden: true,
-          isApplicationIconInteractive: true,
-          isGainsightHidden: true,
-          isUserSettingsHidden: false,
-        },
-        isSidebarShown: false,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
       },
+      isSidebarShown: false,
+    },
   },
   {
     path: 'companysettings',
@@ -107,4 +121,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

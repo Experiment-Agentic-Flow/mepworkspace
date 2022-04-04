@@ -1,5 +1,5 @@
 import { CanvasStyleProperties, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 
 import { Observable } from 'rxjs';
@@ -57,4 +57,5 @@ export abstract class StateService {
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableManualLinkedCountTool$: Observable<boolean>;
   abstract enableManualLinkedLengthTool$: Observable<boolean>;
+  abstract enableLinkedViewTool$: Observable<boolean>;
 }

@@ -541,7 +541,10 @@
       "success": "Les annotations été fusionnées avec succès",
       "failure": "Les annotations n'ont pas été fusionnées avec succès"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]"
+    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -662,8 +665,8 @@
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
-      "priceUnit": "Unité de prix",
-      "laborUnit": "Unité de travail",
+      "priceQuantity": "Unité de prix",
+      "laborQuantity": "Unité de travail",
       "noData": "Pas de données",
       "noDataText": "Il n'y a pas d'articles à afficher.",
       "count": "Compte",
@@ -820,23 +823,32 @@
       "note": "Note",
       "highlighter": "Surligneur",
       "freeHandHighlighter": "Surligneur à main levée",
+      "linkedView": "Vue associée",
       "count": "Nombre",
       "length": "Longueur",
       "currentDrawing": "Dessin actuel",
       "pan": "Vue panoramique",
-      "select": "[Select]",
+      "select": "Sélectionner",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
       "actualSize": "Taille réelle",
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount": "[Auto Count]",
+      "autoCount": "Comptage automatique",
       "activatePolarMode": "Activer le mode polaire",
       "deactivatePolarMode": "Désactiver le mode polaire",
       "searchResults": "Résultats de recherche",
       "activateCrosshair": "Afficher les pointeurs",
-      "deactivateCrosshair": "Masquer les pointeurs"
+      "deactivateCrosshair": "Masquer les pointeurs",
+      "keyboardShortcuts": "Raccourcis clavier:",
+      "showOrHideHelpMenu": "Afficher/masquer ce menu d'aide",
+      "autoCountSearch": "Nouvelle recherche de comptage automatique",
+      "disconnect": "Mesure de longueur déconnectée",
+      "uncount": "Points non comptés",
+      "undo": "Annuler",
+      "copy": "Copier",
+      "paste": "Coller"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1054,11 +1066,11 @@
     "area": "Zone",
     "rectangleWorkspaceLabel": "Espace de travail",
     "polygonWorkspaceLabel": "Espace de travail polygone",
-    "calibratedScaleName": "[Calibrated]",
+    "calibratedScaleName": "Calibré",
     "stickyNoteText": "Entrer votre note",
     "drawingCompare": "Comparaison de dessins",
     "selection": {
-      "onlyPoints": "[Only points can be selected]",
+      "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
     },
     "copy-paste": {

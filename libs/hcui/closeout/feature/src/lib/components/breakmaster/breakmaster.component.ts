@@ -1,7 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
-import * as _ from 'lodash';
 import { Breakdown, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -29,7 +28,11 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   showWbsBreakdown4: boolean;
   estimateId: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService,  private estimatesFacade: HcuiEstimatesFacade) {}
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private translocoService: TranslocoService,
+    private estimatesFacade: HcuiEstimatesFacade
+  ) {}
 
   ngOnInit() {
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
@@ -74,8 +77,8 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     this.determineSelectedBreakdown();
     this.breakdownPayloadModelCopy.selectedBreakdown = this.breakdownType;
     this.isV2Estimate
-        ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy, this.estimateId)
-        : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
+      ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy, this.estimateId)
+      : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
   }
 
   private determineSelectedBreakdown() {

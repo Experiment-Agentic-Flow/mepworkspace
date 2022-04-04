@@ -20,7 +20,7 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
@@ -173,7 +173,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
   }
 
   addCustomItemToAssembly() {
-    const selectedCustomItem = _.cloneDeep(this.selectedCustomItems[0]);
+    const selectedCustomItem = cloneDeep(this.selectedCustomItems[0]);
     selectedCustomItem.id = Guid.create().toString();
     selectedCustomItem.quantity = 1;
     selectedCustomItem.laborTotal = 0;

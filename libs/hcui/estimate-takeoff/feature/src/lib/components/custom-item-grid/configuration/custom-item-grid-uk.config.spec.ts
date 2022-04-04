@@ -49,8 +49,8 @@ describe('CustomItemGridUkConfig', () => {
       'unitPrice',
       'labor',
       'priceLaborUnit',
-      'priceUnit',
-      'laborUnit',
+      'priceQuantity',
+      'laborQuantity',
     ];
     const config = TestBed.inject(CustomItemGridUkConfig);
 

@@ -63,9 +63,7 @@
 <div id="takeoffMasterContainer" class="takeoff-master-container">
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
-      id="deleteTakeoffItemDialog"
       #deleteTakeoffDialog
-      class="delete-dialog graphical-takeoff-dialog"
       [height]="'auto'"
       [width]="'auto'"
       [showTitle]="true"
@@ -76,6 +74,7 @@
       [showCloseButton]="false"
       [(visible)]="isDeleteTakeoffDialogVisible"
       (onHidden)="hideDeleteTakeoffDialog()"
+      [wrapperAttr]="{ id: 'deleteTakeoffItemDialog', class: 'delete-dialog graphical-takeoff-dialog' }"
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
@@ -167,10 +166,11 @@
       >
       </mep-annotation-filters-panel>
 
-   
-      <div *ngIf="showViews" ></div>
+
+      <mep-views-panel *ngIf="showViews" >
+      </mep-views-panel>
     </ng-template>
-    
+
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
@@ -187,6 +187,7 @@
   ></mep-drawing-view-toolbar>
 
   <mep-canvas
+    *ngIf="!isPhysicalDrawing"
     id="canvas"
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="getDefaultUserSettings(this.userId)"
@@ -204,6 +205,20 @@
     [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
+
+  <mep-infographic
+    *ngIf="isPhysicalDrawing"
+    id="physicalDrawingInfographic"
+    [title]="'drawings.physicalDrawing' | transloco"
+    [message]="'drawings.physicalDrawingPlaceholder' | transloco"
+    imageSrc="assets/estimation/images/physical-drawing.svg"
+    imageHeight="160"
+    imageWidth="120"
+    imageStroke="#197CB6"
+    imageFill="#197CB6"
+    imageStrokeWidth="0"
+  >
+  </mep-infographic>
 
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
@@ -255,7 +270,7 @@
 </mep-annotation-properties>
 
 <mep-autocount-side-panel
-  [isOpen]="isAutoCountPanelOpen"  
+  [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"
@@ -291,7 +306,7 @@
 ></mep-annotation-split-toast>
 
 <mep-quantity-popup
-  [showQuantityPopup]="showQuantityPopup"
+  [showQuantityPopup]="!isIsoQuantityHandled"
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>

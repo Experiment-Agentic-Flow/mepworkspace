@@ -20,7 +20,7 @@ import {
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Subject } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 
 @Injectable()
@@ -276,14 +276,14 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     dataField: 'priceQuantity',
     alignment: 'right',
     allowEditing: false,
-    caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
+    caption: this.translocoService.translate('estimateTakeoff.grid.priceQuantity'),
   });
 
   laborUnit = createColumnOptions({
     dataField: 'laborQuantity',
     alignment: 'right',
     allowEditing: false,
-    caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
+    caption: this.translocoService.translate('estimateTakeoff.grid.laborQuantity'),
   });
 
   totalPrice = createColumnOptions({

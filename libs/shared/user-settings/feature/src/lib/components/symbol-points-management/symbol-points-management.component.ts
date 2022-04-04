@@ -3,7 +3,8 @@ import { StateService } from '../../application-services/state.service';
 import { map } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Observable } from 'rxjs';
+import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
+
 @Component({
   selector: 'mep-symbol-points-management',
   templateUrl: './symbol-points-management.component.html',
@@ -12,7 +13,9 @@ import { Observable } from 'rxjs';
 export class SymbolPointsManagementComponent implements OnInit {
   selectedSymbolPointIds$;
   dataSource$;
-  constructor(private stateService: StateService) {}
+  constructor(private stateService: StateService, fabricExtensionsService: FabricExtensionsService) {
+    fabricExtensionsService.initialize();
+  }
 
   ngOnInit() {
     this.selectedSymbolPointIds$ = this.stateService.selectedSymbolPointIds$;
