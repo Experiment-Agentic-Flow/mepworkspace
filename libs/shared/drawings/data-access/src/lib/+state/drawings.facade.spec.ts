@@ -5,7 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Drawing } from '../models/drawing-model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {

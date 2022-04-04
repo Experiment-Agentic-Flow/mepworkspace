@@ -1,0 +1,27 @@
+
+.nav-link {
+  .left-nav-icon {
+    position: relative;
+
+    .badge {
+      position: absolute;
+      left: 37px;
+      top: 14px;
+    }
+  }
+
+  i.custom-icon {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background-image: url("/assets/images/ca_icon.svg");
+    background-position: center center;
+    background-repeat: no-repeat;
+  }
+}
+
+.nav-link.active {
+  i.custom-icon {
+    background-image: url("/assets/images/ca_icon_white.svg");
+  }
+}

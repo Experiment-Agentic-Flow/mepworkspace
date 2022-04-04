@@ -1,0 +1,30 @@
+:host {
+  height: 100%;
+}
+
+.modus-body {
+  height: 100%;
+}
+
+.modus-body.sidebar-collapse .modus-sidebar {
+  width: 0;
+  flex-basis: 0;
+  flex-grow: 0;
+  border-width: 0;
+}
+
+.sidebar-open {
+  & #mainSidebar {
+    position: sticky;
+    top: 0;
+    height: unset;
+    flex-basis: 175px;
+  }
+}
+
+.sidebar-closed {
+  & #mainSidebar {
+    position: sticky;
+    top: 0;
+  }
+}

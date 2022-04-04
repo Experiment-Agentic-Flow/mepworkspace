@@ -3,7 +3,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
@@ -47,7 +47,7 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
     );
 
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.updatedBreakdownPayload = _.cloneDeep(data);
+      this.updatedBreakdownPayload = cloneDeep(data);
     });
 
   }

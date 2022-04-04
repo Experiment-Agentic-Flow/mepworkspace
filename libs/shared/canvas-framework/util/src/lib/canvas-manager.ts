@@ -19,7 +19,8 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
-import _ from 'lodash';
+import sortBy from 'lodash/sortBy';
+import includes from 'lodash/includes';
 import { Subject } from 'rxjs';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -72,7 +73,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 
 @Injectable({
@@ -121,7 +122,7 @@ export class CanvasManager {
     const _this = this;
 
     var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
-    objects = _.sortBy(objects, ['groupId', 'ordinal']);
+    objects = sortBy(objects, ['groupId', 'ordinal']);
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         if (objects[obj].type !== 'line' && objects[obj].decorations && objects[obj].decorations.length > 0)
@@ -131,7 +132,7 @@ export class CanvasManager {
 
     objects = objectsToBind || ActiveCanvas.canvas.getObjects();
 
-    objects = _.sortBy(objects, ['groupId', 'ordinal']);
+    objects = sortBy(objects, ['groupId', 'ordinal']);
     var currentElevation = 0;
     var currentGroupId = '';
     var elevationChanged = false;
@@ -1448,7 +1449,7 @@ export class CanvasManager {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (_.includes(takeoffIds, objects[obj].takeoffId)) {
+        if (includes(takeoffIds, objects[obj].takeoffId)) {
           objects[obj].set({ visible: true, hidden: false });
           if (objects[obj].decorations) objects[obj].showDecorations(true);
           resultsToSave.push(objects[obj]);

@@ -1,4 +1,5 @@
-import _ from 'lodash';
+import sortBy from 'lodash/sortBy';
+import groupBy from 'lodash/groupBy';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import Selector from './selector';
 import ActiveCanvas from '../+state/active-canvas';
@@ -39,7 +40,7 @@ export default class WorkspaceUtil {
   updateWorkspaceOnObjects(annotations: any[]) {
     const objectsToSave = new Set();
 
-    let processingObjects = _.groupBy(annotations, 'groupId');
+    let processingObjects = groupBy(annotations, 'groupId');
 
     for (let key in processingObjects) {
       if (processingObjects.hasOwnProperty(key)) {
@@ -114,7 +115,7 @@ export default class WorkspaceUtil {
     objects.forEach((o) => o.setCoords());
 
     let collidingObjects = [],
-      groupedObjects = _.groupBy(objects, 'groupId');
+      groupedObjects = groupBy(objects, 'groupId');
 
     for (let key in groupedObjects) {
       if (groupedObjects.hasOwnProperty(key)) {
@@ -135,7 +136,7 @@ export default class WorkspaceUtil {
     const workspacePoints = this.getWorkspacePoints(workspace);
 
     if (annotations.length > 0 && workspacePoints.length > 0) {
-      annotations = _.sortBy(annotations, 'ordinal');
+      annotations = sortBy(annotations, 'ordinal');
 
       let annotation = annotations[0];
       let length = annotations.length;

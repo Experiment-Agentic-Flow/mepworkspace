@@ -13,7 +13,7 @@ import {
   BreakdownPayloadModel,
   LaborHoursBreakdown,
 } from '../models';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';
@@ -229,7 +229,7 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateLaborPricingModelUsingLineItemSuccess, (state, action) => {
-    const finalPricing = _.cloneDeep(state.finalPricing);
+    const finalPricing = cloneDeep(state.finalPricing);
 
     finalPricing.footerProjectTotal = action.data.projectTotal;
     finalPricing.laborPricing = {
@@ -255,7 +255,7 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess, (state, action) => {
-    const finalPricing = _.cloneDeep(state.finalPricing);
+    const finalPricing = cloneDeep(state.finalPricing);
 
     finalPricing.footerProjectTotal = action.data.projectTotal;
 
@@ -279,7 +279,7 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess, (state, action) => {
-    const finalPricing = _.cloneDeep(state.finalPricing);
+    const finalPricing = cloneDeep(state.finalPricing);
 
     finalPricing.footerProjectTotal = action.data.projectTotal;
 
@@ -303,7 +303,7 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess, (state, action) => {
-    const finalPricing = _.cloneDeep(state.finalPricing);
+    const finalPricing = cloneDeep(state.finalPricing);
 
     finalPricing.footerProjectTotal = action.data.projectTotal;
 
@@ -327,7 +327,7 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateTotalsUsingLineItemSuccess, (state, action) => {
-    const finalPricing = _.cloneDeep(state.finalPricing);
+    const finalPricing = cloneDeep(state.finalPricing);
 
     finalPricing.footerProjectTotal = action.data.projectTotal;
     finalPricing.footerTax = action.data.tax;
@@ -590,7 +590,7 @@ export function closeoutReducer(
 
     case CloseoutActions.CloseoutActionTypes.RentalEquipmentUpdated: {
 
-      const finalPricing = _.cloneDeep(state.finalPricing);
+      const finalPricing = cloneDeep(state.finalPricing);
 
       finalPricing.footerProjectTotal =action.payload.projectTotal;
       finalPricing.rentalEquipmentPricing = {
@@ -617,7 +617,7 @@ export function closeoutReducer(
     }
 
     case CloseoutActions.CloseoutActionTypes.MaterialPricingUpdated: {
-      const finalPricing = _.cloneDeep(state.finalPricing);
+      const finalPricing = cloneDeep(state.finalPricing);
 
       finalPricing.footerProjectTotal = action.payload.projectTotal;
       finalPricing.materialPricing = {
@@ -644,7 +644,7 @@ export function closeoutReducer(
       break;
     }
     case CloseoutActions.CloseoutActionTypes.LaborPricingUpdated: {
-      const finalPricing = _.cloneDeep(state.finalPricing);
+      const finalPricing = cloneDeep(state.finalPricing);
 
       finalPricing.footerProjectTotal = action.payload.projectTotal;
       finalPricing.laborPricing = {
@@ -680,7 +680,7 @@ export function closeoutReducer(
       break;
     }
     case CloseoutActions.CloseoutActionTypes.FinalPricingTotalsUpdated: {
-      const finalPricing = _.cloneDeep(state.finalPricing);
+      const finalPricing = cloneDeep(state.finalPricing);
 
       finalPricing.footerProjectTotal = action.payload.projectTotal;
       finalPricing.footerTax = action.payload.tax;
@@ -697,7 +697,7 @@ export function closeoutReducer(
     }
 
     case CloseoutActions.CloseoutActionTypes.GeneralExpenseUpdated: {
-      const finalPricing = _.cloneDeep(state.finalPricing);
+      const finalPricing = cloneDeep(state.finalPricing);
 
       finalPricing.footerProjectTotal= action.payload.projectTotal;
       finalPricing.generalExpensePricing = {
@@ -732,7 +732,7 @@ export function closeoutReducer(
     }
 
     case CloseoutActions.CloseoutActionTypes.SubContractorUpdated: {
-      const finalPricing = _.cloneDeep(state.finalPricing);
+      const finalPricing = cloneDeep(state.finalPricing);
 
       finalPricing.footerProjectTotal = action.payload.projectTotal;
       finalPricing.subContractorsPricing = {

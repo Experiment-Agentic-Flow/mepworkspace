@@ -2,7 +2,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as LayersActions from './layers.actions';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerNode } from '../models/layerNode';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const LAYERS_FEATURE_KEY = 'layers';
 
@@ -185,7 +185,7 @@ const layersReducer = createReducer(
   }),
   on(LayersActions.setLayerStyleSuccess, (state, action) => {
     const targetLayerIndex = state.layers.findIndex((x) => x.id === action.layerId);
-    const layer = _.cloneDeep(state.layers[targetLayerIndex]) as LayerNode;
+    const layer = cloneDeep(state.layers[targetLayerIndex]) as LayerNode;
     layer.metadata = {
       ...layer.metadata,
       styleReferenceId: action.styleId,

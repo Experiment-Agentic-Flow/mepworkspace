@@ -2,7 +2,7 @@ import { takeWhile, map, take } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
@@ -246,14 +246,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   private streamCanvas() {
     this.takeoffFacade.canvasMetrics$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.activeAnnotations = _.cloneDeep(data);
+      this.activeAnnotations = cloneDeep(data);
     });
   }
 
   //devnote: this is the ticksheet grid datasource
   private streamAuditTrial() {
     this.takeoffFacade.auditTrail$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.activeAuditTrail = _.cloneDeep(data);
+      this.activeAuditTrail = cloneDeep(data);
     });
   }
 

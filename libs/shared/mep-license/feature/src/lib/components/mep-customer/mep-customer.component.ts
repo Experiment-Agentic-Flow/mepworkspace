@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, filter, first } from 'rxjs/operators';
 import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-mep-customer',
@@ -29,7 +29,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
         first()
       )
       .subscribe((data) => {
-        this.customers =  _.cloneDeep(data);
+        this.customers =  cloneDeep(data);
       });
 
     this.customerFacade.selectedCustomer$

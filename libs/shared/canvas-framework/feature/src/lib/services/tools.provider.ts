@@ -244,6 +244,21 @@ export class ToolsProvider {
     };
   }
 
+  get linkedView() {
+    return {
+      id: 'canvasLinkedView',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.linkedView'),
+      tool: { name: CANVAS_OBJECT_GROUP_TYPE.linkedView},      
+      cssIcon: 'ticons ticons-link',
+      enabled: true,
+      active: false
+    };
+  }
+
   get highlighter() {
     return {
       id: 'canvasFreeHandHighlighter',

@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
-import * as _ from 'lodash';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
+import cloneDeep from 'lodash/cloneDeep';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -100,7 +100,7 @@ export class DrawingCompareProcessor {
     if (!imageObject) {
       return;
     }
-    imageObject = _.cloneDeep(imageObject);
+    imageObject = cloneDeep(imageObject);
     const identityMatrix: TransformMatrix = {
       a: 1,
       b: 0,
