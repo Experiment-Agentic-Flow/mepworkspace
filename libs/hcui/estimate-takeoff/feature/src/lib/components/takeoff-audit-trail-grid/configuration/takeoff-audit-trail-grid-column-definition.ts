@@ -149,6 +149,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     ],
     allowSorting: false,
     allowFiltering: true,
+    showInColumnChooser: false,
     calculateFilterExpression: this.lengthFilterExpression,
   });
 
@@ -178,6 +179,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     ],
     allowSorting: false,
     allowFiltering: true,
+    showInColumnChooser: false,
     calculateFilterExpression: this.countFilterExpression,
   });
 
