@@ -57,6 +57,7 @@ describe('NotificationsHandler', () => {
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.styles$ = NEVER;
+    stylesFacade.toggleCreateStyleForLayerDialog = () => {};
     spyOnAllFunctions(stylesFacade);
 
     router = MockService(Router);
@@ -368,6 +369,36 @@ describe('NotificationsHandler', () => {
             expect(layersFacade.editLayer).toHaveBeenCalledWith(layerName, 'styleId2');
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
+
+          it('should launch create style modal if style does not exist', () => {
+            const layerName = 'layerName';
+            const layerId = 'layerId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+            stylesFacade.styles$ = of([]);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
+          });
         });
       });
     });
@@ -548,7 +579,7 @@ describe('NotificationsHandler', () => {
     describe('setJobActive', () => {
       it('should navigate to job page with job id as parameter', () => {
         estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-        estimatesFacade.nextSelectedEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
+        estimatesFacade.nextEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,
@@ -563,7 +594,7 @@ describe('NotificationsHandler', () => {
       it('should not navigate to job page when job is already selected', () => {
         const setJobId = 'test-jobId';
         estimatesFacade.selectedEstimateId$ = of(setJobId);
-        estimatesFacade.nextSelectedEstimate$ = of(null);
+        estimatesFacade.nextEstimate$ = of(null);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,
@@ -578,7 +609,7 @@ describe('NotificationsHandler', () => {
       it('should not navigate to job page when job was already set as next selected job', () => {
         const setJobId = 'test-jobId';
         estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-        estimatesFacade.nextSelectedEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+        estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.setJobActive,
@@ -591,47 +622,102 @@ describe('NotificationsHandler', () => {
       });
     });
 
-    describe('softDeleteTakeoffsOnDrawings', () => {
-      it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-          actionParams: [
-            {
-              drawingId: 'test-drawingId',
-              takeoffIds: ['test-takeoffId'],
-            },
-          ],
-        });
-        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
-          [
-            {
-              drawingId: 'test-drawingId',
-              takeoffIds: ['test-takeoffId'],
-            },
-          ],
-          false
-        );
-      });
-
-      [null, undefined].forEach((actionParams) => {
-        it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are ${actionParams}`, () => {
+    describe('softDeleteTakeoffs/restoreTakeoffs', () => {
+      [
+        { command: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, expected: false },
+        { command: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings, expected: true },
+      ].forEach((testCase) => {
+        it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
           notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-            actionParams: actionParams,
+            action: testCase.command,
+            actionParams: [
+              {
+                drawingId: 'test-drawingId',
+                takeoffIds: ['test-takeoffId'],
+              },
+            ],
           });
-          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
+            [
+              {
+                drawingId: 'test-drawingId',
+                takeoffIds: ['test-takeoffId'],
+              },
+            ],
+            testCase.expected
+          );
         });
       });
 
-      it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are not array', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-          actionParams: {
-            drawingId: 'test-drawingId',
-            takeoffIds: ['test-takeoffId'],
-          },
+      [
+        { command: NOTIFICATION_COMMANDS.softDeleteTakeoff, expected: false },
+        { command: NOTIFICATION_COMMANDS.restoreTakeoff, expected: true },
+      ].forEach((testCase) => {
+        it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
+          drawingsFacade.selectedId$ = of('active_drawing_id');
+          notificationsHandler.handle({
+            action: testCase.command,
+            actionParams: {
+              takeoffId: ['test-takeoffId'],
+            },
+          });
+          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
+            [
+              {
+                drawingId: 'active_drawing_id',
+                takeoffIds: ['test-takeoffId'],
+              },
+            ],
+            testCase.expected
+          );
         });
-        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
+
+      [
+        NOTIFICATION_COMMANDS.softDeleteTakeoff,
+        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+        NOTIFICATION_COMMANDS.restoreTakeoff,
+        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings,
+      ].forEach((command) => {
+        [null, undefined].forEach((actionParams) => {
+          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParamters are ${actionParams}`, () => {
+            notificationsHandler.handle({
+              action: command,
+              actionParams: actionParams,
+            });
+            expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+          });
+        });
+      });
+
+      [NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings].forEach(
+        (command) => {
+          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParamters are not array`, () => {
+            notificationsHandler.handle({
+              action: command,
+              actionParams: {
+                drawingId: 'test-drawingId',
+                takeoffIds: ['test-takeoffId'],
+              },
+            });
+            expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+          });
+        }
+      );
+
+      [null, undefined, 'test-takeoffId'].forEach((value) => {
+        [NOTIFICATION_COMMANDS.softDeleteTakeoff, NOTIFICATION_COMMANDS.restoreTakeoff].forEach((command) => {
+          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade and selectedId from drawingsFacade for command ${command} if actionParamters are not array`, () => {
+            notificationsHandler.handle({
+              action: command,
+              actionParams: {
+                takeoffIds: value,
+              },
+            });
+
+            expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+          });
+        });
       });
     });
 
@@ -667,6 +753,53 @@ describe('NotificationsHandler', () => {
 
           expect(canvasManager.cancelRun).toHaveBeenCalledWith(!Boolean(takeoffId));
         });
+      });
+    });
+
+    describe('cancelTakeoff', () => {
+      it('should call cancelRun from canvasManager and clearNextTakeoff from activeCanvasService', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.cancelTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+          },
+        });
+
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.clearNextTakeoff as jasmine.Spy);
+      });
+    });
+
+    describe('selectTakeoff', () => {
+      it('should select annotations by takeoffId if canvas is initialized', () => {
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.selectTakeoff,
+          actionParams: {
+            takeoffId: ['test-takeoffId1', 'test-takeoffId2'],
+          },
+        });
+
+        expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(
+          ['test-takeoffId1', 'test-takeoffId2'],
+          true
+        );
+      });
+
+      it('should not select annotations by takeoffId if canvas is not initialized', () => {
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isInitializedCanvasManager', 'get').and.returnValue(false);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.selectTakeoff,
+          actionParams: {
+            takeoffId: ['test-takeoffId1', 'test-takeoffId2'],
+          },
+        });
+
+        expect(canvasManager.selectAllObjectsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
   });

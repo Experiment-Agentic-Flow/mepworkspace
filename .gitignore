@@ -63,7 +63,7 @@ bld/
 *.obj
 
 
-**/reports
+**/testreports
 
 apps/hcui-e2e/.env
 .favorites.json

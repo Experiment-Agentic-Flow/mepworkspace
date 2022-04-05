@@ -28,11 +28,6 @@ export default class Config {
   static showAdderAndElevation = true;
   static renderShadows = true;
 
-  static keybindings = {
-    uncount: 'Shift',
-    disconnect: 'g',
-    polar: 'Control',
-  };
 
   static showSegmentLength = true;
   static showPointText = true;

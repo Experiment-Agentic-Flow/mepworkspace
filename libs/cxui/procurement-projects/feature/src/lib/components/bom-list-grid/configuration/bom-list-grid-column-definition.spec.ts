@@ -19,7 +19,7 @@ describe('BomListGridColumnDefinition', () => {
         propertyName: 'bomName',
         expected: {
           allowResizing: false,
-          dataField: 'bomName',
+          dataField: 'name',
           sortOrder: 'asc',
           cssClass: 'read-only-cell',
           minWidth: 100,
@@ -29,7 +29,7 @@ describe('BomListGridColumnDefinition', () => {
         propertyName: 'bomDescription',
         expected: {
           allowResizing: false,
-          dataField: 'bomDescription',
+          dataField: 'description',
           cssClass: 'read-only-cell',
           minWidth: 200,
         },
@@ -46,7 +46,7 @@ describe('BomListGridColumnDefinition', () => {
         propertyName: 'createDate',
         expected: {
           allowResizing: false,
-          dataField: 'createDate',
+          dataField: 'createdDate',
           cssClass: 'read-only-cell',
           dataType: 'date',
         },
@@ -55,7 +55,7 @@ describe('BomListGridColumnDefinition', () => {
         propertyName: 'createdBy',
         expected: {
           allowResizing: false,
-          dataField: 'createdBy',
+          dataField: 'createdByName',
           cssClass: 'read-only-cell',
         },
       },

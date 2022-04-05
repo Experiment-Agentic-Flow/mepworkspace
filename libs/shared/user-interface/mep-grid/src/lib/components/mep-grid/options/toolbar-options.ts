@@ -1,6 +1,6 @@
 import { Properties } from 'devextreme/ui/toolbar';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface MEPToolbarOptions extends Omit<Properties , 'items'> {
   toolbarItemClicked?: (e: string) => any;
@@ -17,6 +17,6 @@ export const defaultToolbarOptions: MEPToolbarOptions = {
 };
 
 export const createToolbarOptions = (options?: Partial<MEPToolbarOptions>): MEPToolbarOptions => {
-  const newDefaultToolbarOptions = _.cloneDeep(defaultToolbarOptions);
+  const newDefaultToolbarOptions = cloneDeep(defaultToolbarOptions);
   return { ...newDefaultToolbarOptions, ...options };
 };

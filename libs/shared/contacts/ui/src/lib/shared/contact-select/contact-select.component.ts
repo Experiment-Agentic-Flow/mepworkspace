@@ -4,7 +4,7 @@ import { Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-contact-select',
@@ -33,7 +33,7 @@ export class ContactSelectComponent implements OnInit {
 
   ngOnInit() {
     this.sortedContacts$ = this.contacts$.pipe(
-      map((data) => _.cloneDeep(data).sort((a, b) => this.compareContacts(a, b)))
+      map((data) => cloneDeep(data).sort((a, b) => this.compareContacts(a, b)))
     );
     this.contactSelectForm = this.formBuilder.group({
       selectedContactsFormControl: new FormControl(null, [

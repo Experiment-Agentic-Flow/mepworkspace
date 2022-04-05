@@ -13,6 +13,8 @@ import { takeUntil } from 'rxjs/operators';
 import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { Subject, Subscription } from 'rxjs';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 @Injectable({
   providedIn: 'root',
 })
@@ -28,7 +30,9 @@ export class AnnotationSplitProcessor implements OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
-    private pendingSelectionManager: PendingSelectionManager
+    private pendingSelectionManager: PendingSelectionManager,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
   ) {}
 
   splitAnnotationGroup(event: any) {
@@ -101,7 +105,16 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.subscription = this.pendingSelectionManager.annotationsSelected$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selections) => {
-        if(selections.firstItemSelected.groupId === selections.secondItemSelected.groupId) {
+        if (selections.firstItemSelected.id === selections.secondItemSelected.id){
+          this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitSelectADifferentPoint'));
+        }
+        else if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId){
+          this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
+        }        
+        else {
+          //Stops the subscription from emitting after a valid second item has been selected
+          this.subscription.unsubscribe();
+          this.temporaryPoint = null;
           this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);
         }
       });
@@ -119,9 +132,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       this.setNewGroupProperties(obj, newGroupId);
     });
 
-    selectedAnnotationGroup.forEach((obj, index) => {
-      obj.ordinal = index + 1; // Fix ordinals for split groups
-    });
+    this.updateOrdinalValues(selectedAnnotationGroup);
 
     const line =
       newGroup[newGroup.length - 1].type === CANVAS_OBJECT_TYPE.line
@@ -331,6 +342,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       this.annotationDeleteProcessor.deleteObject(this.temporaryPoint);
       this.utilities.clearSelection();
       this.utilities.selectObjectsByGroup(this.temporaryPoint.groupId);
+      this.temporaryPoint = null;
     }
   }
 
