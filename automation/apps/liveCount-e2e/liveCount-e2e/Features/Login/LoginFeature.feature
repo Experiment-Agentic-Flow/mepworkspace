@@ -7,7 +7,7 @@ Scenario: Lcc Logon with valid credentials
 
   Examples: 
   	| regionIndustry |
-		| CAElec         |
+		| LcSelenium     |
 
 Scenario: Cancel Sign Out from LCC via Jobs Page
   Given the user for <regionIndustry> has logged in
@@ -18,7 +18,7 @@ Scenario: Cancel Sign Out from LCC via Jobs Page
 
   Examples: 
   	| regionIndustry |
-		| CAElec         |
+		| LcSelenium     |
 
 
 Scenario: Complete Sign Out from LCC via Jobs Page
@@ -30,4 +30,4 @@ Scenario: Complete Sign Out from LCC via Jobs Page
 
     Examples: 
   	| regionIndustry |
-		| CAElec         |
+		| LcSelenium     |
