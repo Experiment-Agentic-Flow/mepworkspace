@@ -37,7 +37,7 @@ export class FolderTreeComponent implements OnInit {
     }
     const selectedRowKeys = tree.getSelectedRowKeys();
     if (selectedRowKeys?.length > 0) {
-      return selectedRowKeys[0] == currentRowKey;
+      return selectedRowKeys[0] === currentRowKey;
     }
     return false;
   }
