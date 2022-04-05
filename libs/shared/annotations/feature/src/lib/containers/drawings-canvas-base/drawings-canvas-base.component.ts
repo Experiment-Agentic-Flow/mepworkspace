@@ -695,7 +695,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.cancelSplit();
     }
 
-    if (command.tool?.name === "linkedView"){
+    if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView){
       this.linkedViewService.resetTemporaryLinkedViews();
       this.updateActiveAnnotations(this.annotationGroups);
     }

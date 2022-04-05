@@ -27,8 +27,6 @@ import PointGroupTool from './point-group';
  *
  */
 export class LinkedViewTool extends PointGroupTool {  
-  
-  paused = ActiveTool.tool.paused;
 
   constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
     super(dataSerializer, utilities, decoration);
@@ -58,7 +56,7 @@ export class LinkedViewTool extends PointGroupTool {
 
     this.options.ordinal = this.options.ordinal + 1;
 
-    if (!this.paused) {
+    if (!ActiveTool.tool.paused) {
       let pCoords: { x: number; y: number };
 
       if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
