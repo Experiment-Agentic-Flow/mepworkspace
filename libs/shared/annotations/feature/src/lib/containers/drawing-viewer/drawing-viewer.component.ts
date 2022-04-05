@@ -178,6 +178,7 @@ export class DrawingViewerComponent implements OnInit {
       let shouldInclude = true;
 
       //Users
+      
       // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
       const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
       const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
