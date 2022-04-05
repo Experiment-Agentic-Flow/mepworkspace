@@ -32,17 +32,13 @@ export class AssemblyDetailsGridColumnDefinition {
     allowSorting: false,
     allowSearch: false,
     allowFiltering: false,
-
   });
 
-  qty = createColumnOptions({
-    dataField: 'qty',
+  quantity = createColumnOptions({
+    dataField: 'quantity',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
-    cssClass: 'read-only-cell',
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
-
   });
-
 }

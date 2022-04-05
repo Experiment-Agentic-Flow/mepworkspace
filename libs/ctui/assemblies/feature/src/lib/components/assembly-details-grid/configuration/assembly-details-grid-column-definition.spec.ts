@@ -16,7 +16,7 @@ describe('AssembliesGridColumnDefinition', () => {
         { dataField: 'itemDescription' },
         { dataField: 'size' },
         { dataField: 'base' },
-        { dataField: 'qty' },
+        { dataField: 'quantity' },
       ],
     };
     const gridConfigStub = MockService(AssemblyDetailsGridConfig, {
@@ -45,7 +45,7 @@ describe('AssembliesGridColumnDefinition', () => {
     describe('Grid options', () => {
       it('should set the right columns for the grid and the editing mode to cell', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const dataFields = ['itemDescription', 'size', 'base', 'qty'];
+        const dataFields = ['itemDescription', 'size', 'base', 'quantity'];
 
         dataFields.forEach((dataField, index) => {
           expect(mepGrid.gridOptions.columns[index].dataField).toEqual(dataField);

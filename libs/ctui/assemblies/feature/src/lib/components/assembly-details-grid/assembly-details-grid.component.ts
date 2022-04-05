@@ -22,9 +22,11 @@ export class AssemblyDetailsGridComponent implements OnInit {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
-      columnRenderingMode: 'virtual',
+      mode: 'virtual',
+      rowRenderingMode: 'virtual',
     });
 
     this.gridOptions.dataSource = [
@@ -32,7 +34,7 @@ export class AssemblyDetailsGridComponent implements OnInit {
         itemDescription: 'Item description',
         size: '1/2',
         base: 'Cnt',
-        qty: 10,
+        quantity: 10,
       },
     ];
   }
