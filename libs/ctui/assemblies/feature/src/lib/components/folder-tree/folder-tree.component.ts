@@ -32,14 +32,7 @@ export class FolderTreeComponent implements OnInit {
   ngOnInit() { }
 
   isRowSelected(currentRowKey: string, tree: any) {
-    if (!tree) {
-      return false;
-    }
-    const selectedRowKeys = tree.getSelectedRowKeys();
-    if (selectedRowKeys?.length > 0) {
-      return selectedRowKeys[0] === currentRowKey;
-    }
-    return false;
+    return tree?.isRowSelected(currentRowKey);
   }
 
   onSelectionChanged(e) {

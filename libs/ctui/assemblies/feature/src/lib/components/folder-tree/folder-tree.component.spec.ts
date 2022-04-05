@@ -169,9 +169,9 @@ describe('FolderTreeComponent', () => {
       component = fixture.componentInstance;
 
       const treeMock = {
-        getSelectedRowKeys() { }
+        isRowSelected(){return false;}
       }
-      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'getSelectedRowKeys').and.returnValue(undefined);
+      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').and.returnValue(false);
       const result = component.isRowSelected("123", treeMock);
 
       expect(result).toBeFalsy();
@@ -183,9 +183,9 @@ describe('FolderTreeComponent', () => {
       component = fixture.componentInstance;
 
       const treeMock = {
-        getSelectedRowKeys() { return []; }
+        isRowSelected() { return false; }
       }
-      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'getSelectedRowKeys').and.returnValue(["123456789"]);
+      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').withArgs("123456789").and.returnValue(true);
       const result = component.isRowSelected("123456789", treeMock);
 
       expect(result).toBeTruthy();
