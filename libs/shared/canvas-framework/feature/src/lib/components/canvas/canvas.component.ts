@@ -71,7 +71,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
   @Input() isInDrawingCompareMode = false;
-  @Input() detachedMode: boolean;
+  @Input() detachedMode: boolean = false;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -157,7 +157,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     else {
       this.canvasManager.changeMode({ name: MODES.select });
     }
-    this.canvasManager.changeMode({ name: MODES.select });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedStyle => {

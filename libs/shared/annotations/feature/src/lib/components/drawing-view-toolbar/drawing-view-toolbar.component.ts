@@ -34,9 +34,8 @@ export class DrawingViewToolbarComponent implements OnInit {
    }
  
   ngOnInit() {
-    if(this.detachedMode){
-      const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut', 'canvasToolZoomActualSize', 'canvasToolFitToWindow']
-      this.navigationTools = this.navigationTools.filter(el => tools.includes(el?.id));
+    if (this.detachedMode) {
+      this.navigationTools = this.navigationTools.filter(el => el.id !== 'canvasToolSelect');
     }
   
     if (this.isInDrawingCompareMode) {
