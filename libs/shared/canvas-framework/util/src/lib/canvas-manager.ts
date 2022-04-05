@@ -1811,7 +1811,7 @@ export class CanvasManager {
         (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
         delete imageOptions.angle;
       }
-      image.setOptions(imageOptions);
+      image?.setOptions(imageOptions);
       CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
       this.fitToViewport();
       this.loadedDrawingUrl.next(imageUrl);

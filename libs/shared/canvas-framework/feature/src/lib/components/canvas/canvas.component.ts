@@ -71,6 +71,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
   @Input() isInDrawingCompareMode = false;
+  @Input() detachedMode: boolean;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -150,7 +151,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (this.activeAnnotations) {
       this.processAnnotationsChange();
     }
-
+    if (this.detachedMode) {
+      this.canvasManager.changeMode({ name: MODES.pan });
+    }
+    else {
+      this.canvasManager.changeMode({ name: MODES.select });
+    }
     this.canvasManager.changeMode({ name: MODES.select });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
@@ -206,8 +212,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   calculateCanvasSize() {
-    const height = this.masterContainerElement.offsetHeight;
-    const width = this.masterContainerElement.offsetWidth;
+    const height = this.masterContainerElement?.offsetHeight;
+    const width = this.masterContainerElement?.offsetWidth;
     return { width: width, height: height };
   }
 
@@ -244,7 +250,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
               this.currentRotation = 0;
               this.processAnnotationsChange();
-              this.canvasManager.changeMode({ name: MODES.select });
+              if (!this.detachedMode)
+                this.canvasManager.changeMode({ name: MODES.select });
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
               const selectedId = this.canvasManager.getMergedAnnotationId();
