@@ -111,7 +111,7 @@ describe('Service: ProjectsSharedStateService', () => {
     expect(distributorPricingFacade.publishPricingItems).toHaveBeenCalledWith('mep', 'mob-id-1', pricingItems);
   });
 
-  it('should set "sessionToken$" to value of "sessionToken$" observale in the mep authenticate facade', () => {
+  it('should set "sessionToken$" to value of "sessionToken$" observable in the mep authenticate facade', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.sessionToken$ = of(<any>{ accessToken: 'Access Token' });
 

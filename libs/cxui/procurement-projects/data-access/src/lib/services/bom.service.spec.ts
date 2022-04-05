@@ -150,7 +150,7 @@ describe('BomService', () => {
     });
   });
 
-  it('should handle all request error', () => {
+  it('should handle request error', () => {
     const bomService = TestBed.inject(BomService);
     const logsFacade = TestBed.inject(LogsFacade);
 
