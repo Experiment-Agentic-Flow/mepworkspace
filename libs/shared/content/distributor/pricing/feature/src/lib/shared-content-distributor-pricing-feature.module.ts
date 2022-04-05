@@ -16,6 +16,7 @@ import { DistributorPriceCellTemplateComponent } from './templates/distributor-p
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedContentDistributorPricingStatusModule } from './shared-content-distributor-pricing-status.module';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MenuTypeResolverService } from './services/menu-type-resolver.service';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -29,9 +30,8 @@ export const distributorsPricingFeatureRoutes: Route[] = [
       {
         path: 'pricing-results',
         component: PricingResultsComponent,
-        data: {
-          menuType: 'Estimates',
-          menuItemIds: ['menuSummary'],
+        resolve: {
+          menuType: MenuTypeResolverService,
         },
       },
     ],
@@ -50,7 +50,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedContentDistributorManagementFeatureModule,
     UtilsCommonModule,
     SharedContentDistributorPricingStatusModule,
-    SharedUserInterfaceMepToolbarModule
+    SharedUserInterfaceMepToolbarModule,
   ],
   declarations: [
     DistributorPricingComponent,
