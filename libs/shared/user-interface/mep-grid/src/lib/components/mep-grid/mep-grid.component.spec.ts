@@ -725,7 +725,7 @@ describe('MEPGridComponent', () => {
       const gridOptions = <any>{
         columns: [
           {
-            dataField: 'itemId',
+            name: 'itemId',
           },
         ],
         selection: {
@@ -746,7 +746,7 @@ describe('MEPGridComponent', () => {
       };
       const args = <any>{
         rowIndex: 1,
-        column: { dataField: 'rowSelector' },
+        column: { name: 'rowSelector' },
         component: {
           instance() {
             return gridInstance;
@@ -1418,19 +1418,19 @@ describe('MEPGridComponent', () => {
         component.gridOptions.columns = [
           {
             caption: '',
-            dataField: 'columnA',
+            name: 'columnA',
             showInColumnChooser: true,
             visible: true,
           },
           {
             caption: '',
-            dataField: 'columnB',
+            name: 'columnB',
             showInColumnChooser: true,
             visible: true,
           },
           {
             caption: '',
-            dataField: 'columnC',
+            name: 'columnC',
             showInColumnChooser: true,
             visible: true,
           },
@@ -1438,7 +1438,7 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
-        grid.instance.getVisibleColumns = () => [{ dataField: 'columnA' }, { dataField: 'columnB' }];
+        grid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnB' }];
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
 
@@ -1456,13 +1456,13 @@ describe('MEPGridComponent', () => {
         component.gridOptions.columns = [
           {
             caption: '',
-            dataField: 'columnA',
+            name: 'columnA',
             showInColumnChooser: true,
             visible: true,
           },
           {
             caption: '',
-            dataField: 'columnB',
+            name: 'columnB',
             showInColumnChooser: true,
             visible: true,
           },
@@ -1470,7 +1470,7 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
-        grid.instance = { getVisibleColumns: () => [{ dataField: 'columnA' }] } as any;
+        grid.instance = { getVisibleColumns: () => [{ name: 'columnA' }] } as any;
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
 
@@ -1575,6 +1575,7 @@ describe('MEPGridComponent', () => {
         columns: [
           {
             dataField: 'itemType',
+            name: 'itemType',
             caption: 'Item Type',
             allowGrouping: true,
             customCellTemplate: {
@@ -1584,12 +1585,14 @@ describe('MEPGridComponent', () => {
           },
           {
             dataField: 'supplier',
+            name: 'supplier',
             caption: 'Supplier',
             allowGrouping: true,
           },
           ,
           {
             dataField: 'area',
+            name: 'area',
             caption: 'Area',
             allowGrouping: true,
           },
@@ -1785,15 +1788,15 @@ describe('MEPGridComponent', () => {
           getVisibleColumns: () => {
             return [
               {
-                dataField: 'itemType',
+                name: 'itemType',
                 groupIndex: 1,
               },
               {
-                dataField: 'supplier',
+                name: 'supplier',
                 groupIndex: 0,
               },
               {
-                dataField: 'itemDescription',
+                name: 'itemDescription',
               },
             ];
           },
