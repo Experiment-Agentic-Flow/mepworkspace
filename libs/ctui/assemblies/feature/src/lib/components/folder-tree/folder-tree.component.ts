@@ -31,15 +31,14 @@ export class FolderTreeComponent implements OnInit {
 
   ngOnInit() { }
 
-  isSelected(rowIndex: number, tree: any) {
+  isRowSelected(currentRowKey: string, tree: any) {
     if (!tree) {
       return false;
     }
     const selectedRowKeys = tree.getSelectedRowKeys();
     if (selectedRowKeys?.length > 0) {
-      return tree.getRowIndexByKey(selectedRowKeys[0]) == rowIndex;
+      return selectedRowKeys[0] == currentRowKey;
     }
-
     return false;
   }
 
