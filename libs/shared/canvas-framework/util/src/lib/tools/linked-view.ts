@@ -26,7 +26,7 @@ import PointGroupTool from './point-group';
  *            self.CALLBACK.cancelRunCallBack
  *
  */
-export class LinkedViewTool extends PointGroupTool {  
+export default class LinkedViewTool extends PointGroupTool {  
 
   constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
     super(dataSerializer, utilities, decoration);

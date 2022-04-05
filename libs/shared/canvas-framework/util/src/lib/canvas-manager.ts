@@ -59,7 +59,7 @@ import ConnectedLineTool from './tools/connected-line';
 import DimensionLineTool from './tools/dimension-line';
 import HighlighterTool from './tools/highlighter';
 import HighlighterLineTool from './tools/highlighter-line';
-import { LinkedViewTool } from './tools/linked-view';
+import LinkedViewTool from './tools/linked-view';
 import PaintBrushTool from './tools/paint-brush';
 import PatternSearchTool from './tools/pattern-search';
 import PointGroupTool from './tools/point-group';
