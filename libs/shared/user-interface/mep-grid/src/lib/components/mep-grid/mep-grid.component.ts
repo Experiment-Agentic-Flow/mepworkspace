@@ -374,7 +374,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   private loadColumnGroupingState() {
-    if (this.gridOptions.toolbarOptions.showColumnGrouping) {
+    if (this.gridOptions.toolbarOptions?.showColumnGrouping) {
       this.groupByColumns = this.dxGrid.instance
         .getVisibleColumns()
         .filter((column: Column) => column.groupIndex > -1)
