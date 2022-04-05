@@ -24,11 +24,19 @@ describe('AptrinsicService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should call track', () => {
+  it('aptrinsicTrack', () => {
     window[aptrinsic] = () => {};
     spyOn(window as any, aptrinsic).and.callFake(() => {});
     service.aptrinsicTrack({}, {});
     expect(window[aptrinsic]).toHaveBeenCalledTimes(1);
     expect(window[aptrinsic]).toHaveBeenCalledWith('track', {}, {});
+  });
+
+  it('aptrinsicTrack null track function', () => {
+    const event = 'someEvent';
+    const parameters = 'someParameters';
+    window[aptrinsic] = undefined;
+    service.aptrinsicTrack(event as any, parameters as any);
+    expect(window[aptrinsic]).toBeUndefined();
   });
 });
