@@ -41,7 +41,7 @@ import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import { TokenParserService } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';

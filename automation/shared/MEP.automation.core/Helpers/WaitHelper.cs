@@ -39,5 +39,9 @@ namespace MEP.automation.core.Helper
       _wait.Timeout = TimeSpan.FromSeconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.InvisibilityOfElementLocated(locator));
     }
+    public void WaitUntilElementStalenessOf(IWebElement element)
+    {
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.StalenessOf(element));
+    }
   }
 }

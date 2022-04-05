@@ -23,7 +23,6 @@
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="isNoDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
-    [keybindings]="getDefaultKeybindings()"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -167,7 +166,8 @@
       </mep-annotation-filters-panel>
 
 
-      <div *ngIf="showViews" ></div>
+      <mep-views-panel *ngIf="showViews" >
+      </mep-views-panel>
     </ng-template>
 
   </mep-slider-panel>
@@ -182,7 +182,6 @@
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
     (viewsSelected)="onViewsSelected($event)"
-    [keybindings]="navBindings"
   ></mep-drawing-view-toolbar>
 
   <mep-canvas

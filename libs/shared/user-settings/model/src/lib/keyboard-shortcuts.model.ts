@@ -11,4 +11,5 @@ export interface KeyboardShortcuts {
   undo: string,
   copy: string,
   paste: string,
+  fitToWindow: string,
 }

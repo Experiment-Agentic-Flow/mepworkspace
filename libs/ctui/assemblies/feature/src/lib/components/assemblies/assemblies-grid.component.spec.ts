@@ -8,6 +8,7 @@ import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-inter
 import { By } from '@angular/platform-browser';
 import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { of } from 'rxjs';
+import { Router } from '@angular/router';
 
 describe('AssembliesGridComponent', () => {
   let component: AssembliesGridComponent;
@@ -30,6 +31,10 @@ describe('AssembliesGridComponent', () => {
       },
     });
 
+    const routerStub: Router = <any>{
+      navigateByUrl() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [AssembliesGridComponent, MockComponent(MEPGridComponent)],
@@ -37,6 +42,7 @@ describe('AssembliesGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
         { provide: AssembliesService, useFactory: () => assembliesServiceStub },
+        { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
     }).compileComponents();
   });
@@ -77,5 +83,20 @@ describe('AssembliesGridComponent', () => {
   it('should not set selectedFolderValue when selectedFolder is undefined ', () => {
     component.selectedFolder = undefined;
     expect(component.selectedFolderValue).toEqual(undefined);
+  });
+
+  describe('onRowDblClick', () => {
+    it('should navigate to assembly builder page on onRowDblClick', () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      const routerStub = <Router>TestBed.inject(Router);
+      const routeSpy = spyOn(routerStub, 'navigateByUrl');
+
+      const expected = 'test';
+      const fakeEvent = { data: { id: expected } };
+
+      component.onRowDblClick(fakeEvent);
+      expect(routeSpy).toHaveBeenCalledWith(`/assembly-builder/${expected}`);
+    });
   });
 });

@@ -1,10 +1,14 @@
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+
+import { BomConfig } from '../config/bomConfig';
 import { BomService } from './bom.service';
 
 describe('BomService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [BomService],
+      imports: [HttpClientTestingModule],
+      providers: [BomService, { provide: BomConfig, useValue: {} }],
     });
   });
 
@@ -13,24 +17,15 @@ describe('BomService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return a mock list of boms when getBomList is called', () => {
+  it('should get boms', () => {
     const service: BomService = TestBed.inject(BomService);
-    let results = [];
-    const resultToReturn = <any>{
-      bomName: 'test BOM',
-      bomDescription: 'Description of the test BOM',
-      sourceType: 'Estimation MEP',
-      createDate: new Date(),
-      createdBy: 'John',
-      lastUpdatedDate: new Date(),
-      projectId: null,
-    };
+    const configStub: BomConfig = TestBed.inject(BomConfig);
+    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager/bom';
 
-    service.getBoms().subscribe((result) => {
-      results = result;
-    });
+    service.getBoms('id').subscribe();
 
-    expect(results.length).toEqual(4);
-    expect(results[0]).toEqual(resultToReturn);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const req = httpTestingController.expectOne('http://contentprocurementmanager/bom/id');
+    expect(req.request.method).toEqual('GET');
   });
 });

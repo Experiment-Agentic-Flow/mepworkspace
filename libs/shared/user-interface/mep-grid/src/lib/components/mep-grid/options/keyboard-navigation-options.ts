@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface dxKeyboardNavigationOptions {
   editOnKeyPress?: boolean;
@@ -16,6 +16,6 @@ export const defaultKeyboardNavigationOptions: dxKeyboardNavigationOptions = {};
 export const createKeyboardNavigationOptions = (
   options?: Partial<dxKeyboardNavigationOptions>
 ): dxKeyboardNavigationOptions => {
-  const newDefaultKeyboardNavigationOptions = _.cloneDeep(defaultKeyboardNavigationOptions);
+  const newDefaultKeyboardNavigationOptions = cloneDeep(defaultKeyboardNavigationOptions);
   return { ...newDefaultKeyboardNavigationOptions, ...options };
 };
