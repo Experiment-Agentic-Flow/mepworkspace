@@ -1,6 +1,6 @@
 import { Catalog, ContentItemSize, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -245,7 +245,7 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.deleteAssemblyItem.type: {
       const index = state.selectedEstimateLineItem.children.findIndex((x) => x.id === action.assemblyItem.id);
-      const lineItemChildren = _.cloneDeep(state.selectedEstimateLineItem.children);
+      const lineItemChildren = cloneDeep(state.selectedEstimateLineItem.children);
       lineItemChildren.splice(index, 1),
         (state = {
           ...state,
@@ -259,7 +259,7 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.addAssemblyItem.type: {
-      const lineItemChildrens = _.cloneDeep(state.selectedEstimateLineItem.children);
+      const lineItemChildrens = cloneDeep(state.selectedEstimateLineItem.children);
       lineItemChildrens.unshift(action.assemblyItem);
       state = {
         ...state,

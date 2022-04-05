@@ -59,6 +59,12 @@ export class NotificationsHandler {
 
         break;
       }
+      case NOTIFICATION_COMMANDS.cancelTakeoff: {
+        const { takeoffId } = message.actionParams;
+
+        this.cancelTakeoff(takeoffId);
+        break;
+      }
       case NOTIFICATION_COMMANDS.updateAccessToken: {
         const { accessToken } = message.actionParams;
         this.mepAuthenticateFacade.updateAccessToken(accessToken);
@@ -75,8 +81,8 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.setJobActive: {
-        const { id } = message.actionParams;        
-        combineLatest([this.estimatesFacade.nextSelectedEstimate$, this.estimatesFacade.selectedEstimateId$])
+        const { id } = message.actionParams;
+        combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
           .pipe(take(1))
           .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
             const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
@@ -91,10 +97,33 @@ export class NotificationsHandler {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
+        this.setAnnotationsVisibility(message.actionParams, false);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.softDeleteTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
 
-        const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = message.actionParams;
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+        this.setAnnotationsVisibilityForActiveDrawing(takeoffIds, false);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings: {
+        if (!message.actionParams || !Array.isArray(message.actionParams)) {
+          return;
+        }
 
-        this.setAnnotationsVisibility(drawingWithTakeOffIds, false);
+        this.setAnnotationsVisibility(message.actionParams, true);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.restoreTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
+
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+        this.setAnnotationsVisibilityForActiveDrawing(takeoffIds, true);
         break;
       }
       case NOTIFICATION_COMMANDS.unlinkTakeoff: {
@@ -105,11 +134,38 @@ export class NotificationsHandler {
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
+      case NOTIFICATION_COMMANDS.selectTakeoff: {
+        const takeoffId: string[] = message.actionParams.takeoffId;
+
+        if (this.activeCanvasService.isInitializedCanvasManager) {
+          this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
+        }
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
       }
     }
+  }
+
+  private cancelTakeoff(takeoffId: string) {
+    this.canvasManager.cancelRun(takeoffId !== null);
+
+    // this is needed for cancelling when user is linking existing takeoff and no tool is active
+    this.activeCanvasService.clearNextTakeoff();
+  }
+
+  private setAnnotationsVisibilityForActiveDrawing(takeoffIds: string[], isVisible: boolean) {
+    this.drawingsFacade.selectedId$.pipe(take(1)).subscribe((drawingId) => {
+      const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId,
+          takeoffIds,
+        },
+      ];
+      this.setAnnotationsVisibility(drawingWithTakeOffIds, isVisible);
+    });
   }
 
   private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
@@ -226,6 +282,8 @@ export class NotificationsHandler {
         if (style) {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
+        } else {
+          this.stylesFacade.toggleCreateStyleForLayerDialog(true, layer.id, layer.nodeName);
         }
       });
   }

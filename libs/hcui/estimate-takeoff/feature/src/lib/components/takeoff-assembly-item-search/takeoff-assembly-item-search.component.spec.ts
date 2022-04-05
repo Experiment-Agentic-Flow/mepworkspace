@@ -19,7 +19,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @Component({

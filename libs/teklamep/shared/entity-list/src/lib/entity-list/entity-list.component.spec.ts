@@ -27,10 +27,6 @@ describe('EntityListComponent', () => {
       ],
       providers: [
         {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
-        {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,

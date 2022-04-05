@@ -39,6 +39,8 @@ export class LayersOrganizerService {
   createTree(treeToCreate: LayerTreeToCreate): Observable<TC.ServiceResponse<LayerTreeResponse>> {
     this.validateConfiguration();
 
+    const aclPrincipal = this.layersConfig.applicationName === 'livecount-next' ? '*' : `account:${treeToCreate.accountPolicyClaim}`
+
     const treeRequest: TC.CreateTreeRequest = {
       id: treeToCreate.id,
       type: 'MEP Estimation Layers',
@@ -47,7 +49,7 @@ export class LayersOrganizerService {
         statements: [
           {
             effect: 'Allow',
-            principal: `account:${treeToCreate.accountPolicyClaim}`,
+            principal: aclPrincipal,
             action: '*',
             resource: '*',
           },
@@ -92,7 +94,7 @@ export class LayersOrganizerService {
       name: layerNode.nodeName,
       metadata: layerNode.metadata
     };
-    return from(this.organizerClient.updateNode(layerNode.forestId, layerNode.treeId,layerNode.id, nodeRequest));
+    return from(this.organizerClient.updateNode(layerNode.forestId, layerNode.treeId, layerNode.id, nodeRequest));
   }
 
   //Connect Organizer does not handle the activations and claims refresh when a user first request resources on organizer API and this cause authorization issues
@@ -117,7 +119,7 @@ export class LayersOrganizerService {
   }
 
   refreshClaimsCache() {
-    return this.httpClient.get<any>(this.layersConfig.organizerURI + 'me?refresh=true');
+    return this.httpClient.get<any>(this.layersConfig.organizerURI + 'me?refresh=true&all=true&wait=true');
   }
 
   refreshConnectActivations() {

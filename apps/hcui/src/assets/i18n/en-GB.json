@@ -540,7 +540,10 @@
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
     },
-    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)"
+    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -661,8 +664,8 @@
       "pricePer": "Price per",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
-      "priceUnit": "Price Unit",
-      "laborUnit": "Labour Unit",
+      "priceQuantity": "Price Unit",
+      "laborQuantity": "Labour Unit",
       "noData": "No data",
       "noDataText": "There are no items to display.",
       "count": "Count",
@@ -820,6 +823,7 @@
       "note": "Note",
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
+      "linkedView": "Linked View",
       "count": "Count",
       "length": "Length",
       "currentDrawing": "Current Drawing",
@@ -836,7 +840,15 @@
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
       "activateCrosshair": "Show Crosshairs",
-      "deactivateCrosshair": "Hide Crosshairs"
+      "deactivateCrosshair": "Hide Crosshairs",
+      "keyboardShortcuts": "Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "Show / hide this help menu",
+      "autoCountSearch": "New Auto Count Search",
+      "disconnect": "Disconnected Length Measurement",
+      "uncount": "Uncounted Points",
+      "undo": "Undo",
+      "copy": "Copy",
+      "paste": "Paste"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

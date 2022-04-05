@@ -8,7 +8,10 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'canvas-toolbar',
@@ -18,7 +21,6 @@ import { takeWhile } from 'rxjs/operators';
 export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() tools: Array<CanvasCommand>;
   @Input() filter: TOOL_CATEGORY = null;
-  @Input() keybindings: any;
   @Input() orientation: string;
   @Input() activeCommand: CanvasCommand;
   @Input() readOnly: boolean;
@@ -31,7 +33,12 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   orientationClass = 'btn-group';
   alive = true;
 
-  constructor(private hotkeysService: HotkeysService, private activeCanvasService: ActiveCanvasService) {}
+  constructor(
+    private hotkeysService: HotkeysService,
+    private activeCanvasService: ActiveCanvasService,
+    private stateService: StateService,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit() {
     if (this.filter) {
@@ -40,9 +47,9 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
 
     this.orientationClass = this.stackVertical ? 'btn-group-vertical' : 'btn-group';
 
-    if (this.keybindings) {
-      this.bindKeys(this.tools, this.keybindings);
-    }
+    this.stateService.keyboardShortcuts$.pipe(take(1)).subscribe((keybindings) => {
+      this.bindKeys(this.tools, keybindings);
+    });
 
     this.activeCanvasService.annotationMode.pipe(takeWhile(() => this.alive)).subscribe((value) => {
       this.tools.forEach((tool) => {
@@ -111,7 +118,10 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     this.toolSelectedEvent.emit(activeTool);
   }
 
-  bindKeys(tools: Array<CanvasCommand>, keybindings) {
+  bindKeys(tools: Array<CanvasCommand>, keybindings: KeyboardShortcuts) {
+    if(this.hotkeysService.hotkeys[0].description === 'Show / hide this help menu'){
+      this.hotkeysService.hotkeys[0].description = this.translocoService.translate('takeoff.footer.showOrHideHelpMenu');
+    }
     for (const tool of tools) {
       if (tool.hotkey) {
         const binding = keybindings[tool.hotkey];
@@ -148,9 +158,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.keybindings) {
-      this.unbindKeys(this.tools);
-    }
+    this.unbindKeys(this.tools);
     this.alive = false;
   }
 }

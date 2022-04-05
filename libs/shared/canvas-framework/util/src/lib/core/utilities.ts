@@ -7,7 +7,6 @@ import {
   StyleConstants,
 } from '@hcworkspace/shared/annotations/util';
 import { Object as FabricObject } from 'fabric/fabric-impl';
-import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -26,7 +25,6 @@ import { ScaleType } from '@hcworkspace/data-models/estimate-models';
   providedIn: 'root',
 })
 export default class Utilities {
-
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
@@ -627,17 +625,6 @@ export default class Utilities {
       }
       return group;
     }
-  }
-
-  selectObjectsByTakeoff(takeoffId: string) {
-    var group = Selector.getObjectsByTakeoffId(takeoffId);
-
-    for (var item in group) {
-      if (group.hasOwnProperty(item)) {
-        this.selectObjectsByGroup(group[0].groupId);
-      }
-    }
-    return group;
   }
 
   connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {

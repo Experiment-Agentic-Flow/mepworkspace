@@ -44,10 +44,11 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly drawingCompareSettings: {
-    drawingCompareURI: string;
+    drawingCompareAutoURI: string;
+    drawingCompareManualURI: string;
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
-  },
+  };
   readonly termsCommonTag: string;
   readonly lmpURI: string;
 }
@@ -86,6 +87,7 @@ interface IEnvironmentFeatures {
   subJobs: boolean;
   selectionOutline: boolean;
   pinnedViews: boolean;
+  linkedViews: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

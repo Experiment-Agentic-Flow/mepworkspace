@@ -104,10 +104,6 @@ describe('EntityDetailsComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         },
-        {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(EntityDetailsComponent);
@@ -176,22 +172,26 @@ describe('EntityDetailsComponent', () => {
     component.selectedIndex = (component as any).index3D;
     component.tabs[1].disabled = false;
     spyOn(component, 'view3D');
+    spyOn(component.switchTo3dAdditionalAction, 'emit');
     component.hideWebGlViewer = true;
     component.tabPanelSectionChanged();
     expect(component.defaultIndex).toEqual((component as any).index3D);
     expect(component.view3D).toHaveBeenCalledTimes(1);
     expect(component.hideWebGlViewer).toBe(false);
+    expect(component.switchTo3dAdditionalAction.emit).toHaveBeenCalledTimes(1);
   });
 
   it('tabPanelSectionChanged when 3D tab is disabled - selected tab image', () => {
     component.selectedIndex = (component as any).indexImage;
     component.tabs[1].disabled = false;
     spyOn(component, 'viewImage');
+    spyOn(component.switchToImageAdditionalAction, 'emit');
     component.hideWebGlViewer = false;
     component.tabPanelSectionChanged();
     expect(component.defaultIndex).toEqual((component as any).indexImage);
     expect(component.viewImage).toHaveBeenCalledTimes(1);
     expect(component.hideWebGlViewer).toBe(true);
+    expect(component.switchToImageAdditionalAction.emit).toHaveBeenCalledTimes(1);
   });
 
   it('getGeometryAsFile', async () => {

@@ -3,7 +3,8 @@ import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
 import { map, take, takeWhile, tap } from 'rxjs/operators';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -68,7 +69,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing || d.imagePath === null), ...converting as Drawing[],])
+      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing || !(d.imagePath || d.pngPath)), ...converting as Drawing[],])
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$]).pipe(takeWhile(() => this.alive))
@@ -77,7 +78,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
           const oldScale = oldScales.find(x => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find(x => x.id === oldScale?.id);
           const scale = allScales.find(x => x.id === drawing?.scaleId);
-          if (!drawing.imagePath) {
+          if (!(drawing.imagePath || drawing.pngPath)) {
             drawing.createdDate = null;
           }
           if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
@@ -258,7 +259,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       if (row.data?.scale?.scaleType === ScaleType.Calibrated) {
         editorOptions.dataSource = [...scalesData, row.data?.scale]
       }
-      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations || row.data?.imagePath === null) {
+      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations || !(row.data?.imagePath || row.data?.pngPath)) {
         editorOptions.disabled = true
       }
       else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
@@ -383,7 +384,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []) {
-    const selectedDrawings = this.drawings.filter(x => selectedDrawingIds.includes(x.id) && x.imagePath !== null);
+    const selectedDrawings = this.drawings.filter(x => selectedDrawingIds.includes(x.id) && x.imagePath && x.pngPath);
     const filteredDrawingIds = selectedDrawings.map(f => f.id);
 
     if (!filteredDrawingIds.length || !scale) {

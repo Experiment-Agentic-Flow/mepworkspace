@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { ToolbarComponent } from './toolbar.component';
 import { DxTooltipModule } from 'devextreme-angular';
-import { HotkeyModule, HotkeysService } from 'angular2-hotkeys';
+import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import {
   TOOL_CATEGORY,
   KEY_BINDING_ACTION,
@@ -12,12 +12,16 @@ import {
 import { SimpleChange } from '@angular/core';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, NEVER, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
   let fixture: ComponentFixture<ToolbarComponent>;
   let activeCanvasService: ActiveCanvasService;
+  let stateService: StateService;
   let selectTool;
   let panTool;
   let annotationTool;
@@ -35,12 +39,16 @@ describe('ToolbarComponent', () => {
       activeCanvasService.polarMode$ = of(false);
       activeCanvasService.pointText$ = of(false);
       activeCanvasService.isCrossHairEnabled$ = of(false);
+      stateService = MockService(StateService);
+      stateService.keyboardShortcuts$ = NEVER;
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
-        imports: [DxTooltipModule, HotkeyModule],
+        imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
         providers: [
-          { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { }, hotkeys:[] }) },
+          { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { }, hotkeys:[{description: 'Show / hide this help menu'}] }) },
           { provide: ActiveCanvasService, useValue: activeCanvasService },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: StateService, useValue: stateService },
         ],
       }).compileComponents();
     })
@@ -50,18 +58,6 @@ describe('ToolbarComponent', () => {
     fixture = TestBed.createComponent(ToolbarComponent);
     component = fixture.componentInstance;
     component.orientation = 'vertical';
-    const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = 'p';
-    bindings[KEY_BINDING_ACTION.select] = 's';
-    bindings[KEY_BINDING_ACTION.count] = 'c';
-    bindings[KEY_BINDING_ACTION.length] = 'l';
-    bindings[KEY_BINDING_ACTION.polygon] = 'a';
-    bindings[KEY_BINDING_ACTION.search] = 'f';
-    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
-    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
-    bindings[KEY_BINDING_ACTION.adder] = 'Space';
-    bindings[KEY_BINDING_ACTION.polar] = 'Control';
-    component.keybindings = bindings;
     component.tools = [
       {
         // Select Mode (default)
@@ -156,7 +152,7 @@ describe('ToolbarComponent', () => {
         name: 'Debug Tools',
         state: false,
         enabled: true,
-        active: false
+        active: false,
       },
       {
         id: '8',
@@ -167,8 +163,8 @@ describe('ToolbarComponent', () => {
         name: 'Crosshair Tools',
         state: false,
         enabled: true,
-        active: false
-      }
+        active: false,
+      },
     ];
 
     component.isAutoCountResultsEnabled = false;
@@ -184,7 +180,7 @@ describe('ToolbarComponent', () => {
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
-    spyOn(component, 'bindKeys').and.callThrough();
+    spyOn(component, 'activateTool').and.callThrough();
     spyOn(window.console, 'log');
     fixture.detectChanges();
   });
@@ -216,7 +212,37 @@ describe('ToolbarComponent', () => {
   });
 
   it('should bind hotkeys if keybindings provided', () => {
-    expect(component.bindKeys).toHaveBeenCalled();
+    const hotKeysService = TestBed.inject(HotkeysService);
+    spyOn(hotKeysService, 'add');
+
+    const defaultKeyboardShortcuts = {
+      [KEY_BINDING_ACTION.pan]: 'p',
+      [KEY_BINDING_ACTION.select]: 's',
+    } as KeyboardShortcuts;
+    const keyboardShorcutsSubject = new BehaviorSubject<KeyboardShortcuts>(defaultKeyboardShortcuts);
+    stateService.keyboardShortcuts$ = keyboardShorcutsSubject;
+    component.ngOnInit();
+
+    const allCalls = (hotKeysService.add as jasmine.Spy).calls.all();
+
+    const selectHotkey = allCalls[0].args[0] as Hotkey;
+    selectHotkey.callback({} as KeyboardEvent, '');
+    expect(component.activateTool).toHaveBeenCalledWith(selectTool);
+    expect(selectHotkey.combo).toEqual([defaultKeyboardShortcuts[KEY_BINDING_ACTION.select]]);
+    expect(selectHotkey.description).toEqual((selectTool as CanvasCommand).name);
+
+    const panHotkey = allCalls[1].args[0] as Hotkey;
+    panHotkey.callback({} as KeyboardEvent, '');
+    expect(component.activateTool).toHaveBeenCalledWith(panTool);
+    expect(panHotkey.combo).toEqual([defaultKeyboardShortcuts[KEY_BINDING_ACTION.pan]]);
+    expect(panHotkey.description).toEqual((panTool as CanvasCommand).name);
+  });
+
+  it('should not bind hotkeys if no keybindings provided', () => {
+    const hotKeysService = TestBed.inject(HotkeysService);
+    spyOn(hotKeysService, 'add');
+    component.ngOnInit();
+    expect(hotKeysService.add).not.toHaveBeenCalled();
   });
 
   describe('onInit', () => {
@@ -348,7 +374,7 @@ describe('ToolbarComponent', () => {
         name: 'name',
         cssIcon: 'css',
         id: 'aaa',
-        tool: { name: 'dimensionLine' }
+        tool: { name: 'dimensionLine' },
       };
       component.isIsometric = true;
       const result = component.disableTool(mockCommand);
@@ -359,12 +385,12 @@ describe('ToolbarComponent', () => {
   });
 
   describe('unbindKeys', () => {
-    it('should unbind the hotkeys for the given tools', () =>{
+    it('should unbind the hotkeys for the given tools', () => {
       const hotKeysService = TestBed.inject(HotkeysService);
       spyOn(hotKeysService, 'remove');
 
       //Mock the result from the hotkeysService.hotkeys.find method
-      spyOn(hotKeysService.hotkeys, 'find').and.returnValue(<any>{ description: 'KEY-TEST'});
+      spyOn(hotKeysService.hotkeys, 'find').and.returnValue(<any>{ description: 'KEY-TEST' });
       component.unbindKeys(component.tools);
       expect(hotKeysService.remove).toHaveBeenCalled();
     });

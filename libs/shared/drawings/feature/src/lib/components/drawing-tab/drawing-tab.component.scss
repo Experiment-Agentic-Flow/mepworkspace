@@ -169,7 +169,7 @@ i.drawing-select-toggle {
 }
 
 .drawing-option i {
-    font-size: 16px;
+    font-size: 18px;
     align-self: start;
 }
 
@@ -200,4 +200,23 @@ i.drawing-select-toggle {
 #btnClear{
     font-size: 16px;
     top: 8px;
+}
+
+
+:host ::ng-deep .ng-select .ng-dropdown-panel {
+    z-index: 1500;
+}
+
+.drawing-option-newTab {
+    margin-left: auto;
+    > a {
+        color:  $col_blue_dark;
+        &:hover {
+            text-decoration: none;
+        }
+    }
+}
+
+:host ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option{
+    border-bottom: 1px solid $col_gray_1;
 }

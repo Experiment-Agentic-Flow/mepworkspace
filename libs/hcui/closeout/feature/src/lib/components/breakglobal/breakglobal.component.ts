@@ -1,17 +1,21 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { map, takeWhile } from "rxjs/operators";
+import { map, takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesGlobalFactors } from '@hcworkspace/hcui/closeout/data-access';
-import { GlobalFactors, BreakdownPayloadModel, NewGlobalFactorsViewModel } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  GlobalFactors,
+  BreakdownPayloadModel,
+  NewGlobalFactorsViewModel,
+} from '@hcworkspace/hcui/closeout/data-access';
 @Component({
   selector: 'mep-breakglobal',
   templateUrl: './breakglobal.component.html',
-  styleUrls: ['./breakglobal.component.scss']
+  styleUrls: ['./breakglobal.component.scss'],
 })
 export class BreakglobalComponent implements OnInit, OnDestroy {
   @Input() subSectionShown: boolean;
@@ -26,29 +30,31 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
   globalBreakColumnWidths = {
     en: { initialHours: 90, globalFactor: 95, globalAdjHours: 130, totalGlobalHours: 130 },
     de: { initialHours: 111, globalFactor: 107, globalAdjHours: 145, totalGlobalHours: 158 },
-    fr: { initialHours: 107, globalFactor: 100, globalAdjHours: 133, totalGlobalHours: 158 }
-  }
+    fr: { initialHours: 107, globalFactor: 100, globalAdjHours: 133, totalGlobalHours: 158 },
+  };
   globalAdjHours: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService) {}
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
 
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
-      map(data => new DataSource({
-        store: new ArrayStore({
-          data: data.globalFactors.map(globalFactorItem => new NewGlobalFactorsViewModel(globalFactorItem)),
-          key: this.keyFieldName,
-          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-        })
-      }))
+      map(
+        (data) =>
+          new DataSource({
+            store: new ArrayStore({
+              data: data.globalFactors.map((globalFactorItem) => new NewGlobalFactorsViewModel(globalFactorItem)),
+              key: this.keyFieldName,
+              onUpdating: (key, update) => this.dataSourceUpdating(key, update),
+            }),
+          })
+      )
     );
 
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.updatedBreakdownPayload = _.cloneDeep(data);;
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+      this.updatedBreakdownPayload = cloneDeep(data);
     });
-
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<GlobalFactors, UpdatablePropertyNamesGlobalFactors>>) {
@@ -58,10 +64,10 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
   }
 
   onEditorPreparing(e) {
-    if (e.dataField === "globalFactor" && e.parentType === "dataRow") {
+    if (e.dataField === 'globalFactor' && e.parentType === 'dataRow') {
       e.editorOptions.onFocusIn = function (args) {
         args.element.querySelector('.dx-texteditor-input').select();
-      }
+      };
     }
   }
 
@@ -73,13 +79,12 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
     const language = this._getBrowserCultureLang().toLowerCase();
     let dashIndex = language.indexOf('-');
 
-    let baseLang = dashIndex == -1 ? language : language.substr(0,dashIndex);
+    let baseLang = dashIndex == -1 ? language : language.substr(0, dashIndex);
     let currentLangWidths = this.globalBreakColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
 
-    if(currentLangWidths == null || currentLangWidths == undefined) {
+    if (currentLangWidths == null || currentLangWidths == undefined) {
       currentLangWidths = this.globalBreakColumnWidths.en; // english default
     }
     return currentLangWidths;
   }
-
 }
