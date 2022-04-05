@@ -1,11 +1,12 @@
 import { Injectable } from "@angular/core";
 import { AnnotationsService } from "@hcworkspace/shared/annotations/data-access";
 import { AnnotationGroup } from "@hcworkspace/shared/annotations/model";
-import { Drawing, DrawingsService } from "@hcworkspace/shared/drawings/data-access";
+import { DrawingsService } from "@hcworkspace/shared/drawings/data-access";
 import { ComponentStore } from '@ngrx/component-store'
 import { EMPTY, Observable } from "rxjs";
 import { catchError, switchMap, tap } from "rxjs/operators";
 import { ToastService } from '@hcworkspace/utils-common';
+import { Drawing } from "@hcworkspace/shared/drawings/model";
 
 export interface DrawingViewerState {
   annotations: AnnotationGroup[];
@@ -16,14 +17,14 @@ export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
   constructor(private annotationsService: AnnotationsService, private drawingService: DrawingsService, private toastService: ToastService) {
     super({ annotations: [], drawingsList: [] });
   }
-  readonly annotations$: Observable<AnnotationGroup[]> = this.select(state => state.annotations);
-  readonly drawingsList$: Observable<Drawing[]> = this.select(state => state.drawingsList);
+  annotations$: Observable<AnnotationGroup[]> = this.select(state => state.annotations);
+  drawingsList$: Observable<Drawing[]> = this.select(state => state.drawingsList);
 
-  selectedDrawing(selectedDrawingId: string) {
-    return this.select((state) => state.drawingsList.find(m => m.id === selectedDrawingId));
+  getSelectedDrawing(getSelectedDrawing: string) {
+    return this.select((state) => state.drawingsList.find(m => m.id === getSelectedDrawing));
   }
 
-  readonly loadAnnoationsForDrawing = this.effect((drawingId$: Observable<string>) => {
+  loadAnnotationsForDrawing = this.effect((drawingId$: Observable<string>) => {
     return drawingId$.pipe(
       switchMap((id) => this.annotationsService.loadAnnotationsForDrawing(id).pipe(
         tap({
@@ -37,7 +38,7 @@ export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
     );
   });
 
-  readonly loadDrawingsForEstimate = this.effect((estimateId$: Observable<string>) => {
+  loadDrawingsForEstimate = this.effect((estimateId$: Observable<string>) => {
     return estimateId$.pipe(
       switchMap((id) => this.drawingService.getDrawingsForEstimate(id).pipe(
         tap({
@@ -51,11 +52,11 @@ export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
     );
   });
 
-  readonly updateAnnotations = this.updater((state, annotations: AnnotationGroup[]) => ({
+  updateAnnotations = this.updater((state, annotations: AnnotationGroup[]) => ({
     ...state, annotations
   }));
 
-  readonly updateDrawings = this.updater((state, drawingsList: Drawing[]) => ({
+  updateDrawings = this.updater((state, drawingsList: Drawing[]) => ({
     ...state, drawingsList
   }));
 }
