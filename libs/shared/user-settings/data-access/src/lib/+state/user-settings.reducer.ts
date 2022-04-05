@@ -54,8 +54,18 @@ const sharedSettingsReducer = createReducer(
   })),
 
   on(SharedSettingsActions.LoadUserSettingsSuccess, (state: SettingsState, action) => {
-    let settings
+    let settings: UserAppData;
     if (action.payload) {
+      const keyboardShortcuts: KeyboardShortcuts = {...action.defaultKeyboardShortcuts};
+      if (action.payload.keyboardShortcuts) {
+        Object.keys(keyboardShortcuts).forEach(key => {
+          const keyboardShortcut = action.payload.keyboardShortcuts[key];
+          if (keyboardShortcut) {
+            keyboardShortcuts[key] = keyboardShortcut;
+          }
+        });
+      }
+
       settings = {
         ...action.payload,
         canvasSettings: {
@@ -69,7 +79,7 @@ const sharedSettingsReducer = createReducer(
           outlineColor: action.payload.canvasSettings.outlineColor ?? defaultData.canvasSettings.outlineColor,
           strokeWidth: action.payload.canvasSettings.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
         },
-        keyboardShortcuts: action.payload.keyboardShortcuts ?? action.defaultKeyboardShortcuts
+        keyboardShortcuts,
       }
     }
     return {
