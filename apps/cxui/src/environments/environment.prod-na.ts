@@ -1,5 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -15,10 +16,12 @@ export const environment: IEnvironment = {
   consumerKey: '',
   contentProcurementManagerURI: 'https://services.trimbleplatform.ninja/contentprocurementmanager/bom',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
+  contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager/bom',
   distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: '',
   loggerURI: '',
   logoutUrl: '',
@@ -32,5 +35,4 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpaasUrl: '',
   type: 'prod',
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}]
 };

@@ -80,7 +80,8 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
-    pinnedViews: false
+    pinnedViews: false,
+    linkedViews: false
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

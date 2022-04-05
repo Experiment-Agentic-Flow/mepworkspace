@@ -3,8 +3,7 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Page } from '../models/conversion-result';
-import { Drawing } from '../models/drawing-model';
+import { Page, Drawing } from '@hcworkspace/shared/drawings/model';
 import {
   CalibratedScaleSaved,
   ClearSelectedDrawing,

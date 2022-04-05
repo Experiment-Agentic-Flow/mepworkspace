@@ -1,7 +1,8 @@
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { BomDataAccessConfig } from '../config/bom.config';
+import { BomConfig } from '../config/bomConfig';
 import { BomService } from './bom.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import * as $ from 'jquery';
@@ -35,9 +36,10 @@ describe('BomService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
       providers: [
         BomService,
-        { provide: BomDataAccessConfig, useValue: {} },
+        { provide: BomConfig, useValue: {} },
         { provide: LogsFacade, useValue: logsFacadeStub },
         provideMockStore(),
       ],
@@ -49,25 +51,16 @@ describe('BomService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return a mock list of boms when getBomList is called', () => {
+  it('should get boms', () => {
     const service: BomService = TestBed.inject(BomService);
-    let results = [];
-    const resultToReturn = <any>{
-      bomName: 'test BOM',
-      bomDescription: 'Description of the test BOM',
-      sourceType: 'Estimation MEP',
-      createDate: new Date(),
-      createdBy: 'John',
-      lastUpdatedDate: new Date(),
-      projectId: null,
-    };
+    const configStub: BomConfig = TestBed.inject(BomConfig);
+    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager/bom';
 
-    service.getBoms().subscribe((result) => {
-      results = result;
-    });
+    service.getBoms('id').subscribe();
 
-    expect(results.length).toEqual(4);
-    expect(results[0]).toEqual(resultToReturn);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const req = httpTestingController.expectOne('http://contentprocurementmanager/bom/id');
+    expect(req.request.method).toEqual('GET');
   });
 
   describe('getDataSourceConfiguration', () => {
@@ -102,7 +95,7 @@ describe('BomService', () => {
     });
 
     it('should be configured to load bom items for the specified bom', () => {
-      const config: BomDataAccessConfig = TestBed.inject(BomDataAccessConfig);
+      const config: BomConfig = TestBed.inject(BomConfig);
       config.contentProcurementManagerURI = 'http://contentprocurement';
 
       const bomService = TestBed.inject(BomService);
@@ -117,7 +110,7 @@ describe('BomService', () => {
     });
 
     it('should be configured to dispatch an action to flag that the bom items grid has loaded', async () => {
-      const env: BomDataAccessConfig = TestBed.inject(BomDataAccessConfig);
+      const env: BomConfig = TestBed.inject(BomConfig);
       env.contentProcurementManagerURI = 'http://contentprocurement';
 
       const store = TestBed.inject(MockStore);
@@ -139,7 +132,7 @@ describe('BomService', () => {
 
   describe('onBeforeSend', () => {
     it('should amend token on header before making request', () => {
-      const config: BomDataAccessConfig = TestBed.inject(BomDataAccessConfig);
+      const config: BomConfig = TestBed.inject(BomConfig);
       config.contentProcurementManagerURI = 'http://contentprocurement';
 
       const bomService = TestBed.inject(BomService);

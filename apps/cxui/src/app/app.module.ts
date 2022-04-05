@@ -1,14 +1,25 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { CxuiProcurementProjectsFeatureModule, ManageProcurementProjectService } from '@hcworkspace/cxui/procurement-projects/feature';
+import {
+  BomConfig,
+  CxuiProcurementProjectsDataAccessModule,
+  ProcurementProjectsService,
+} from '@hcworkspace/cxui/procurement-projects/data-access';
+import {
+  CxuiProcurementProjectsFeatureModule,
+  ManageProcurementProjectService,
+  StateService as ProjectFeatureStateServiceInterface,
+} from '@hcworkspace/cxui/procurement-projects/feature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
-import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
+import {
+  SharedContentDistributorManagementDataAccessModule,
+} from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   MepFeatureApi,
@@ -22,15 +33,11 @@ import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-lice
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/projects/data-access';
 import {
-  ProjectsConfig,
-  ProjectsService
-} from '@hcworkspace/shared/projects/data-access';
-import { CxuiProcurementProjectsDataAccessModule, ProcurementProjectsService } from '@hcworkspace/cxui/procurement-projects/data-access';
-import { StateService as ProjectFeatureStateServiceInterface } from '@hcworkspace/cxui/procurement-projects/feature';
-
-import { ManageProjectService, StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
-
+  ManageProjectService,
+  StateService as ProjectSharedFeatureStateServiceInterface,
+} from '@hcworkspace/shared/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -42,6 +49,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DataPersistence } from '@nrwl/angular';
+
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
@@ -49,6 +57,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { bomConfig } from './module-configs/bom.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -71,7 +80,6 @@ import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/sh
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { bomDataAccessConfig } from './module-configs/bom.config';
 
 @NgModule({
   declarations: [AppComponent, ApierrorComponent],
@@ -115,6 +123,10 @@ import { bomDataAccessConfig } from './module-configs/bom.config';
       provide: ManageProjectService,
       useExisting: ManageProcurementProjectService
     },
+    {
+      provide: BomConfig,
+      useValue: bomConfig,
+    },
   ],
   imports: [
     BrowserModule,
@@ -150,7 +162,7 @@ import { bomDataAccessConfig } from './module-configs/bom.config';
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
-    CxuiProcurementProjectsDataAccessModule.forRoot(bomDataAccessConfig),
+    CxuiProcurementProjectsDataAccessModule.forRoot(bomConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     CxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),

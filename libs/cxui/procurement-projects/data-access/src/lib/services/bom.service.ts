@@ -1,65 +1,27 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BomModel, BomRequestOptions } from '@hcworkspace/cxui/procurement-projects/model';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import { of } from 'rxjs';
 import { loadBomItemsSuccess } from '../+state/projects.actions';
-import { BomDataAccessConfig } from '../config/bom.config';
 import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/projects/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
+import { BomConfig } from '../config/bomConfig';
 
 @Injectable({
   providedIn: 'root',
 })
 export class BomService {
   constructor(
-    private bomConfig: BomDataAccessConfig,
+    private httpClient: HttpClient,
+    private config: BomConfig,
     private store: Store<ProjectsPartialState>,
     private logsFacade: LogsFacade
   ) {}
-
-  getBoms() {
-    const bomList: BomModel[] = [
-      {
-        bomName: 'test BOM',
-        bomDescription: 'Description of the test BOM',
-        sourceType: 'Estimation MEP',
-        createDate: new Date(),
-        createdBy: 'John',
-        lastUpdatedDate: new Date(),
-        projectId: null,
-      },
-      {
-        bomName: 'BOM 1234',
-        bomDescription: 'wonderful serenity',
-        sourceType: 'Estimation MEP',
-        createDate: new Date(),
-        createdBy: 'Caroline',
-        lastUpdatedDate: new Date(),
-        projectId: null,
-      },
-      {
-        bomName: 'BOM 674',
-        bomDescription: 'countless indescribable forms of the insects and flies',
-        sourceType: 'Estimation MEP',
-        createDate: new Date(),
-        createdBy: 'William',
-        lastUpdatedDate: new Date(),
-        projectId: null,
-      },
-      {
-        bomName: 'name',
-        bomDescription: 'another BOM',
-        sourceType: 'Estimation MEP',
-        createDate: new Date(),
-        createdBy: 'Oliver',
-        lastUpdatedDate: new Date(),
-        projectId: null,
-      },
-    ];
-    return of(bomList);
+  getBoms( projectId:string) {
+    return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/${projectId}`);
   }
 
   getDataSourceConfiguration(requestOptions: BomRequestOptions): { store: CustomStore; dataSource: DataSource } {
@@ -69,7 +31,7 @@ export class BomService {
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.bomConfig.contentProcurementManagerURI}/bom-items/${requestOptions.bomId}`,
+      loadUrl: `${this.config.contentProcurementManagerURI}/bom-items/${requestOptions.bomId}`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
