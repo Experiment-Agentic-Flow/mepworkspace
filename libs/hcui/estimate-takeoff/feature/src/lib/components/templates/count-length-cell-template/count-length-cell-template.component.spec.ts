@@ -315,4 +315,83 @@ describe('CountLengthCellTemplateComponent', () => {
       expect(annotationIcon).toBeNull();
     }));
   });
+  [
+    {
+      name: 'length',
+      measureType: ItemMeasureType.Count,
+      quantity: 2,
+      annotationGroupId: null,
+    },
+    {
+      name: 'count',
+      measureType: ItemMeasureType.Length,
+      quantity: 3,
+      annotationGroupId: null,
+    },
+  ].forEach((testcase) => {
+    it('should set `read-only-cell` ngClass when ItemMeasureType is different from column name ', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      const dataSourceRow = {
+        measureType: testcase.measureType,
+        quantity: testcase.quantity,
+        annotationGroupId: testcase.annotationGroupId,
+      };
+      component.dataSource = [dataSourceRow];
+      component.columns = [
+        {
+          dataField: 'quantity',
+          name: testcase.name,
+          cellTemplate: 'countLengthTemplate',
+        },
+      ];
+
+      fixture.detectChanges();
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.count-length-template') as HTMLDivElement;
+
+      expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
+    }));
+  });
+
+  [
+    {
+      name: 'count',
+      measureType: ItemMeasureType.Count,
+      quantity: 2,
+      annotationGroupId: null,
+    },
+    {
+      name: 'length',
+      measureType: ItemMeasureType.Length,
+      quantity: 3,
+      annotationGroupId: null,
+    },
+  ].forEach((testcase) => {
+    it('should not set `read-only-cell` ngClass when ItemMeasureType is the same with the column name ', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      const dataSourceRow = {
+        measureType: testcase.measureType,
+        quantity: testcase.quantity,
+        annotationGroupId: testcase.annotationGroupId,
+      };
+      component.dataSource = [dataSourceRow];
+      component.columns = [
+        {
+          dataField: 'quantity',
+          name: testcase.name,
+          cellTemplate: 'countLengthTemplate',
+        },
+      ];
+
+      fixture.detectChanges();
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.count-length-template') as HTMLDivElement;
+
+      expect(cellTemplate.attributes.getNamedItem('class').value).not.toContain('read-only-cell');
+    }));
+  });
 });

@@ -11,6 +11,8 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
+  isEmptyCell: boolean;
+  
   constructor() {
     super();
   }
@@ -36,6 +38,9 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
       (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
     ) {
       quantityToDisplay = quantity;
+      this.isEmptyCell = false;
+    } else {
+      this.isEmptyCell = true;
     }
 
     return quantityToDisplay;
