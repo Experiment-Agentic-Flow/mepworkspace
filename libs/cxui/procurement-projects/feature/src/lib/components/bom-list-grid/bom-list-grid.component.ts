@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 
@@ -17,7 +18,7 @@ import { BomListGridConfig } from './configuration/bom-list-grid-config';
 export class BomListGridComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
-
+  
   constructor(
     private gridConfig: BomListGridConfig,
     private translocoService: TranslocoService,
@@ -25,7 +26,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.cxuiProjectsFacade.loadBoms();
     this.setupGridOptions();
     this.setupDatasource();
   }
