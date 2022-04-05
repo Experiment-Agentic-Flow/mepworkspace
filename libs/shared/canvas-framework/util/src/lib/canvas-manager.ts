@@ -850,6 +850,12 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas.clear();
   }
 
+  setIsLinkedViewToolPaused(paused){
+    if (ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView){
+      ActiveTool.tool.paused = paused;
+    }
+  }
+
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
     const options = {
       groupId: secondarySearchArea.searchId,

@@ -54,6 +54,7 @@ import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/l
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { LinkedViewService } from '../../services/linked-view.service';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -67,6 +68,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let stylesFacade: StylesFacade;
+  let linkedViewService: LinkedViewService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -298,6 +300,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
 
+    linkedViewService = MockService(LinkedViewService);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
@@ -373,6 +377,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
+        { provide: LinkedViewService, useFactory: () => linkedViewService },
       ]
     }).compileComponents();
 
@@ -974,6 +979,12 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should open the drawing compare dialog if command is canvasDrawingCompare', () => {
         spyOn(component, 'showDrawingComparePopup');
+        component.onToolSelected(toolsProvider['drawingCompare']);
+        expect(component.showDrawingComparePopup).toHaveBeenCalled();
+      });
+
+      it('should reset the linked view process and remove and temporary linked views on the canvas ', () => {
+        spyOn(component, 'updateActiveAnnotations');
         component.onToolSelected(toolsProvider['drawingCompare']);
         expect(component.showDrawingComparePopup).toHaveBeenCalled();
       });
