@@ -89,7 +89,7 @@ export class LinkedViewTool extends PointGroupTool {
         CallbackHandler.invoke({
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           type: 'notify',
-          data: { tool: this,viewData: [this.dataSerializer.serializeObject(linkView)] },
+          data: { viewData: [this.dataSerializer.serializeObject(linkView)] },
         });
        
         ActiveCanvas.canvas.requestRenderAll();

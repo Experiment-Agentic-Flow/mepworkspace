@@ -985,7 +985,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK.linkedViewPointPlaced:
-        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.viewData),event.data.tool);     
+        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.viewData));     
         break;
     }
   }
