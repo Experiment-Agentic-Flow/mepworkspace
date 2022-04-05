@@ -13,7 +13,7 @@
       title="{{tool.state && tool.onName ? tool.onName : tool.name }}"
       [disabled]="!tool.enabled || readOnly || disableTool(tool)"
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
-      (click)="activateTool(tool, $event)"
+      (click)="activateTool(tool)"
     >
       <i *ngIf="tool.cssIcon" [ngClass]="tool.cssIcon"></i>
       <svg-icon *ngIf="tool.svgIcon" class="canvas-toolbar-svg-icon" [src]="tool.svgIcon"></svg-icon>

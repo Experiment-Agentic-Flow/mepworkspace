@@ -23,8 +23,8 @@ export class CxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(CxuiProjectsActions.deleteProjectDistributor(relationshipId));
   }
 
-  loadBoms() {
-    this.store.dispatch(CxuiProjectsActions.loadBoms());
+  loadBoms(projectId: string) {
+    this.store.dispatch(CxuiProjectsActions.loadBoms(projectId));
   }
 
   getProject(projectId: string) {
