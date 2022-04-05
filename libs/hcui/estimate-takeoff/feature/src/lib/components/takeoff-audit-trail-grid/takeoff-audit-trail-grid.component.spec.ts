@@ -1467,7 +1467,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.isQuantityColumnEnabled).toBeFalsy();
     });
 
-    it('should hide `count` and `length` and display `quantity` column when isQuantityColumnEnabled$ is false', () => {
+    it('should hide `countlength` and display `quantity` column when isQuantityColumnEnabled$ is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isQuantityColumnEnabled$ = of(false);
 
@@ -1480,17 +1480,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'count',
-        'showInColumnChooser',
-        false
-      );
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'length',
-        'showInColumnChooser',
-        false
-      );
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'quantityCountLength',
+        'countlength',
         'showInColumnChooser',
         false
       );
@@ -1520,7 +1510,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       );
     });
 
-    it('should hide `count` and `length` and display `quantity` field in column chooser when isQuantityColumnEnabled$ is false', () => {
+    it('should hide `countlength` and display `quantity` field in column chooser when isQuantityColumnEnabled$ is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isQuantityColumnEnabled$ = of(false);
 
@@ -1533,12 +1523,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'count',
-        'showInColumnChooser',
-        false
-      );
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'length',
+        'countlength',
         'showInColumnChooser',
         false
       );
