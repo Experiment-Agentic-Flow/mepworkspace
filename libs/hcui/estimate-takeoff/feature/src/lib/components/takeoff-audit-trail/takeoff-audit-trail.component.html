@@ -11,7 +11,7 @@
   </mep-takeoff-audit-trail-grid>
 
   <mep-takeoff-duplicate-item
-    *ngIf="isDuplicateTakeoffPanelOpen"
+    *ngIf="isDuplicateTakeoffPanelOpen && (!(isLengthCountAssembliesEnabled$ | async) || ((isLengthCountAssembliesEnabled$ | async) && !duplicateItem?.isAssembly))"
     [duplicateItem]="duplicateItem"
     [(isOpen)]="isDuplicateTakeoffPanelOpen"
     [topPosition]="duplicatePanelTopPosition"
@@ -20,6 +20,17 @@
     (duplicationSuccess)="onDuplicationSuccess()"
   >
   </mep-takeoff-duplicate-item>
+
+  <mep-takeoff-duplicate-assembly-item
+    *ngIf="isDuplicateTakeoffPanelOpen && (isLengthCountAssembliesEnabled$ | async) && duplicateItem?.isAssembly"
+    [duplicateItem]="duplicateItem"
+    [(isOpen)]="isDuplicateTakeoffPanelOpen"
+    [topPosition]="duplicatePanelTopPosition"
+    (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
+    [isDrawingSelectionEnabled]="hasGraphicalTakeoff"
+    (duplicationSuccess)="onDuplicationSuccess()"
+  >
+  </mep-takeoff-duplicate-assembly-item>
 
   <mep-takeoff-replace-item
     *ngIf="isReplaceTakeoffPanelOpen"
