@@ -7,8 +7,8 @@ Scenario: Create new LC job with undefined name
 	Then failed validation message is presented
 
   Examples: 
-    | regionIndustry |
-    | CAElec         |
+    | regionIndustry  |
+    | LcSelenium      |
 
 Scenario: Create new LC job
   Given the user for <regionIndustry> has logged in
@@ -18,7 +18,7 @@ Scenario: Create new LC job
   And the created date is defined
 
     Examples: 
-    | regionIndustry | unitOfMeasure                |
-    | CAElec         | Imperial (feet, inches)      |
-    | CAElec         | Metric (centimeters, meters) |
+    | regionIndustry     | unitOfMeasure                |
+    | LcSelenium         | Imperial (feet, inches)      |
+    | LcSelenium         | Metric (centimeters, meters) |
 

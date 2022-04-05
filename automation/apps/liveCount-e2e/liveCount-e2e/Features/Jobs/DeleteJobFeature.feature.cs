@@ -85,8 +85,8 @@ namespace liveCount_e2e.Features.Jobs
         [Xunit.SkippableTheoryAttribute(DisplayName="Cancel deletion of existing job")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Delete Job")]
         [Xunit.TraitAttribute("Description", "Cancel deletion of existing job")]
-        [Xunit.InlineDataAttribute("CAElec", "Imperial (feet, inches)", new string[0])]
-        [Xunit.InlineDataAttribute("CAElec", "Metric (centimeters, meters)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
         public void CancelDeletionOfExistingJob(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
@@ -126,8 +126,8 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="Complete deletion of existing job")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Delete Job")]
         [Xunit.TraitAttribute("Description", "Complete deletion of existing job")]
-        [Xunit.InlineDataAttribute("CAElec", "Imperial (feet, inches)", new string[0])]
-        [Xunit.InlineDataAttribute("CAElec", "Metric (centimeters, meters)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
         public void CompleteDeletionOfExistingJob(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;

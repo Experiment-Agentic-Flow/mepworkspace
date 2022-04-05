@@ -85,7 +85,7 @@ namespace liveCount_e2e.Features.Login
         [Xunit.SkippableTheoryAttribute(DisplayName="Lcc Logon with valid credentials")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Login")]
         [Xunit.TraitAttribute("Description", "Lcc Logon with valid credentials")]
-        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", new string[0])]
         public void LccLogonWithValidCredentials(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
@@ -115,7 +115,7 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Sign Out from LCC via Jobs Page")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Login")]
         [Xunit.TraitAttribute("Description", "Cancel Sign Out from LCC via Jobs Page")]
-        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", new string[0])]
         public void CancelSignOutFromLCCViaJobsPage(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
@@ -154,7 +154,7 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="Complete Sign Out from LCC via Jobs Page")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Login")]
         [Xunit.TraitAttribute("Description", "Complete Sign Out from LCC via Jobs Page")]
-        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", new string[0])]
         public void CompleteSignOutFromLCCViaJobsPage(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;

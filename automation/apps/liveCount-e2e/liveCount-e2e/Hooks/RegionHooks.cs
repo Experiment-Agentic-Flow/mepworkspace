@@ -19,8 +19,10 @@ namespace liveCount_e2e.Hooks
     }
     public enum RegionIndustry
     {
-      CAElec
-      //UKLcc
+      LcSelenium,
+      LcPerformance,
+      LcQaDaniel,
+      LcQaRyan
     }
 
     [BeforeScenario()]

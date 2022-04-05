@@ -85,7 +85,7 @@ namespace liveCount_e2e.Features.Jobs
         [Xunit.SkippableTheoryAttribute(DisplayName="Create new LC job with undefined name")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Create Job")]
         [Xunit.TraitAttribute("Description", "Create new LC job with undefined name")]
-        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", new string[0])]
         public void CreateNewLCJobWithUndefinedName(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
@@ -118,8 +118,8 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="Create new LC job")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Create Job")]
         [Xunit.TraitAttribute("Description", "Create new LC job")]
-        [Xunit.InlineDataAttribute("CAElec", "Imperial (feet, inches)", new string[0])]
-        [Xunit.InlineDataAttribute("CAElec", "Metric (centimeters, meters)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
         public void CreateNewLCJob(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
