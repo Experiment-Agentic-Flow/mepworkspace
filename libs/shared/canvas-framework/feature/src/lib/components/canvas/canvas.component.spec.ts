@@ -426,7 +426,6 @@ describe('CanvasComponent', () => {
         'activeUser',
         'activeIndustry',
         'activeLayer',
-        'keybindings',
         'subJobId'
       ];
       options.forEach((opt) => {
