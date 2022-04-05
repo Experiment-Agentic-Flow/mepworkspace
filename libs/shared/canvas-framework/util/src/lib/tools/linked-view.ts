@@ -28,7 +28,7 @@ import PointGroupTool from './point-group';
  */
 export class LinkedViewTool extends PointGroupTool {  
   
-  paused = false;
+  paused = ActiveTool.tool.paused;
 
   constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
     super(dataSerializer, utilities, decoration);

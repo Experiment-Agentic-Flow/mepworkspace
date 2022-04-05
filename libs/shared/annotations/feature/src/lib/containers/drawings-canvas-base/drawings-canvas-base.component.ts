@@ -391,7 +391,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
-        
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
         this.updateAnnotationFilterCategories();
@@ -690,16 +689,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-
-    if (command.tool?.name === "linkedView"){
-      this.linkedViewService.resetTemporaryLinkedViews();
-      this.updateActiveAnnotations(this.annotationGroups);
-    }
-
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations){
       this.cancelMerge();
       this.cancelSplit();
+    }
+
+    if (command.tool?.name === "linkedView"){
+      this.linkedViewService.resetTemporaryLinkedViews();
+      this.updateActiveAnnotations(this.annotationGroups);
     }
 
     if (command.tool) {
