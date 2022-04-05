@@ -9,6 +9,8 @@ import { select, Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
   selector: 'mep-grid-selection-list',
@@ -21,8 +23,8 @@ export class GridSelectionListComponent implements OnInit {
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
-    private router: Router,
-    private readonly errorStore: Store<fromSharedState.ErrorState>
+    private readonly errorStore: Store<fromSharedState.ErrorState>,
+    private readonly aptrinsicService: AptrinsicService
   ) {
     combineLatest([contentBrowserFacade.filterCategories$, contentBrowserFacade.selectedFilterCategories$]).subscribe(
       ([filterCategories, selectedFilterCategories]) => {
@@ -42,8 +44,19 @@ export class GridSelectionListComponent implements OnInit {
   }
 
   public selectItem(filterId: string) {
+    this.trackSelectedOption(filterId, this.filterCategories);
     this.selectedCategoriesIds.push(filterId);
     this.contentBrowserFacade.updateSelectedFilters(this.selectedCategoriesIds);
+  }
+
+  /**
+   * Track selected item for gainsight
+   * @param selectionId
+   * @param filterOptions
+   */
+  private trackSelectedOption(selectionId: string, filterOptions: SearchFilterCategory[]) {
+    const option = filterOptions.find((item) => item.id === selectionId)?.filterHeading;
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectOptionInImageView(option), {});
   }
 
   /**

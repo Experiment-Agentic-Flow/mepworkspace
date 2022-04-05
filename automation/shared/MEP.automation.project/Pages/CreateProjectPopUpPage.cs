@@ -8,7 +8,7 @@ namespace MEP.automation.project.Pages
   public class CreateProjectPopUpPage : BasePageModel
   {
     private IWebElement _name => WebDriver.FindElement(By.Id("projectName"));
-    private IWebElement _createButton => WebDriver.FindElement(By.Id("btnCreateProject"));
+    public IWebElement _createButton => WebDriver.FindElement(By.Id("btnCreateProject"));
     private IWebElement _cancelButton => WebDriver.FindElement(By.Id("btnCancelProject"));
     private IWebElement _createProjectPopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
     public CreateProjectPopUpPage(WebDriverManager WebDriverManager) : base(WebDriverManager)

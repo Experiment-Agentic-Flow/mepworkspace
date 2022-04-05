@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
+import { SharedViewsFeatureModule } from '@hcworkspace/shared/views/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule, DxTooltipModule, DxNumberBoxModule, DxDataGridModule  } from 'devextreme-angular';
@@ -58,6 +59,7 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
     SharedUserInterfaceMepGridModule,
+    SharedViewsFeatureModule,
     SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
     SharedStylesFeatureModule,
