@@ -431,6 +431,26 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setIsLinkedViewToolPaused()', () => {
+    it('should set the linkedView tool paused property to the value passed in if the Activetool name is linkedView', () => {
+      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.paused = false;
+
+      canvasManager.setIsLinkedViewToolPaused(true);
+
+      expect(ActiveTool.tool.paused).toEqual(true);
+    });
+
+    it('should not set the linkedView tool paused property to the value passed in if the Activetool name is not linkedView', () => {
+      ActiveTool.tool.name = "different tool";
+      ActiveTool.tool.paused = false;
+      
+      canvasManager.setIsLinkedViewToolPaused(true);
+
+      expect(ActiveTool.tool.paused).toEqual(false);
+    });
+  });
+
   describe('clearMergedAnnotationId()', () => {
     it('should call clearMergedAnnotationId on the annotationMergeProcessor ', () => {
       canvasManager.clearMergedAnnotationId();
