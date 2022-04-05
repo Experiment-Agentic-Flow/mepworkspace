@@ -269,7 +269,6 @@ describe('CanvasManager', () => {
     Config.DRAWINGSCALE = Config.getDefaultScale();
 
     initOptions = {
-      keybindings: Config.keybindings,
       snapAngles: Config.snapAngles,
       callback: CallbackHandler.invoke,
     };
@@ -355,7 +354,6 @@ describe('CanvasManager', () => {
       [null, undefined, '', false, true].forEach((testCase) => {
         canvasManager.init({
           polarCountEnabled: testCase,
-          keybindings: Config.keybindings,
           snapAngles: Config.snapAngles,
           callback: CallbackHandler.invoke,
         });
@@ -374,7 +372,6 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'setPolarMode');
 
       canvasManager.init({
-        keybindings: Config.keybindings,
         snapAngles: Config.snapAngles,
         callback: CallbackHandler.invoke,
         canvasId: 'annotationCanvas',
@@ -3113,7 +3110,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
-  
+
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
