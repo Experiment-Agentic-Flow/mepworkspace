@@ -25,8 +25,8 @@ export class CxuiProjectsEffects extends ProjectsEffects {
   loadBoms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CxuiProjectsActions.loadBoms),
-      switchMap(() => {
-        return this.bomService.getBoms().pipe(
+      switchMap((action) => {
+        return this.bomService.getBoms(action.projectId).pipe(
           map((bomList) => {
             return CxuiProjectsActions.loadBomsSuccess({ boms: bomList });
           }),
