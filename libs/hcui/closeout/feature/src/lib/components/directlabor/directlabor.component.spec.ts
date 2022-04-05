@@ -9,7 +9,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import * as _ from 'lodash';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 

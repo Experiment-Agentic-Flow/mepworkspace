@@ -52,6 +52,17 @@ export class NotificationsSender implements OnDestroy {
         });
       }
     });
+
+    this.annotationsFacade.selectedAnnotationGroup$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedAnnotation) => {
+        if (selectedAnnotation?.estimateLineItemId) {
+          sendMessageCallback({
+            action: NOTIFICATION_COMMANDS.selectTakeoff,
+            actionParams: { takeoffId: [selectedAnnotation.estimateLineItemId] },
+          });
+        }
+      });
   }
 
   private getTakeoffData(groupIds: string[]) {

@@ -12,6 +12,7 @@ import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { ContentDataService, SearchFilterCategory, stringEmpty } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Router } from '@angular/router';
 import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { StateUtil } from './state.util';
 
 @Injectable({ providedIn: 'root' })
 export class ContentBrowserEffects {
@@ -79,7 +80,7 @@ export class ContentBrowserEffects {
         if (!selectedFilters.length) {
           return contentBrowserActions.changeSelectedManufacturerOrDiscipline();
         }
-        const headingsList = this.findHeadingById(action.selection, filterCategories);
+        const headingsList = StateUtil.findHeadingById(action.selection, filterCategories);
 
         if (headingsList.length === 2) {
           const children = await this.contentDataService.getManufacturerOrDisciplineFilteredList(headingsList);
@@ -250,7 +251,7 @@ export class ContentBrowserEffects {
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.filterCategories$),
       switchMap(async ([action, filterCategories]) => {
-        const headingsList = this.findHeadingById(action.selection, filterCategories);
+        const headingsList = StateUtil.findHeadingById(action.selection, filterCategories);
         const lastItemSelected = headingsList[headingsList.length - 1];
 
         if (headingsList.length === 2) {
@@ -279,18 +280,4 @@ export class ContentBrowserEffects {
       })
     )
   );
-
-  findHeadingById(ids: string[], filterCategories: SearchFilterCategory[]) {
-    const headingsList: string[] = [];
-    let context = filterCategories;
-    while (ids.length > 0) {
-      const item = context.find((child) => child.id === ids[0]);
-      headingsList.push(item.filterHeading);
-      if (item.hasChildren) {
-        context = item.children;
-      }
-      ids = ids.slice(1);
-    }
-    return headingsList;
-  }
 }

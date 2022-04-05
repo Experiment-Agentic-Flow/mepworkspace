@@ -19,3 +19,16 @@
 :host ::ng-deep #symbolPointList .dx-list-search{
     width: 200px;
 }
+
+.symbol-point-style-viewer {
+    vertical-align: middle;
+}
+
+:host ::ng-deep #preview-container > mep-point-style-viewer > canvas {
+    margin-top: 2px;
+    margin-left: -10px;
+}
+
+:host ::ng-deep #symbolPointList .dx-list-item-before-bag.dx-list-select-checkbox-container {
+    vertical-align: baseline;
+}

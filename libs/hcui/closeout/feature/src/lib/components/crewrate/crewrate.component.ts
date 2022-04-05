@@ -3,7 +3,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -32,7 +32,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
-      this.updatedLaborPayload = _.cloneDeep(data);
+      this.updatedLaborPayload = cloneDeep(data);
 
       this.dataSource = new DataSource({
         store: new ArrayStore(
