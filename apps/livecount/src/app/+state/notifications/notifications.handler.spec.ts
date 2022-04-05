@@ -708,7 +708,6 @@ describe('NotificationsHandler', () => {
       [null, undefined, 'test-takeoffId'].forEach((value) => {
         [NOTIFICATION_COMMANDS.softDeleteTakeoff, NOTIFICATION_COMMANDS.restoreTakeoff].forEach((command) => {
           it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade and selectedId from drawingsFacade for command ${command} if actionParamters are not array`, () => {
-
             notificationsHandler.handle({
               action: command,
               actionParams: {
@@ -772,9 +771,10 @@ describe('NotificationsHandler', () => {
     });
 
     describe('selectTakeoff', () => {
-      it('should select annotations by takeoffId', () => {
-        activeCanvasService.initializedCanvasManager$ = of(true);
-        
+      it('should select annotations by takeoffId if canvas is initialized', () => {
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.selectTakeoff,
           actionParams: {
@@ -786,6 +786,20 @@ describe('NotificationsHandler', () => {
           ['test-takeoffId1', 'test-takeoffId2'],
           true
         );
+      });
+
+      it('should not select annotations by takeoffId if canvas is not initialized', () => {
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isInitializedCanvasManager', 'get').and.returnValue(false);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.selectTakeoff,
+          actionParams: {
+            takeoffId: ['test-takeoffId1', 'test-takeoffId2'],
+          },
+        });
+
+        expect(canvasManager.selectAllObjectsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
   });
