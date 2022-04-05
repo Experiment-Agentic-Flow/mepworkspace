@@ -1,19 +1,13 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '../application-services/state.service';
 import { AnnotationGroup, LinkedViewStep } from '@hcworkspace/shared/annotations/model';
-import { take } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
-import { CanvasManager, LinkedViewTool} from '@hcworkspace/shared/canvas-framework/util';
-
+import { CanvasManager} from '@hcworkspace/shared/canvas-framework/util';
 @Injectable({
   providedIn: 'root'
 })
 export class LinkedViewService {
  
   temporaryLinks: AnnotationGroup[] = []
-  private currentStep: LinkedViewStep = LinkedViewStep.notStarted;
-  private linkedViewTool: LinkedViewTool;
-
+  private currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
 
   constructor(private canvasManager: CanvasManager) {
   }
@@ -27,9 +21,8 @@ export class LinkedViewService {
     }
   }
 
-  linkAdded(linkedViewAnnotationGroup, linkedViewTool){
-    this.temporaryLinks.push(linkedViewAnnotationGroup);
-    this.linkedViewTool = linkedViewTool;
+  linkAdded(linkedViewAnnotationGroup){
+    this.temporaryLinks.push(linkedViewAnnotationGroup);   
     this.canvasManager.setIsLinkedViewToolPaused(true)
     this.setCurrentStep();
   }
@@ -40,8 +33,7 @@ export class LinkedViewService {
   
   resetTemporaryLinkedViews(){
     this.temporaryLinks = [];
-    this.canvasManager.setIsLinkedViewToolPaused(false);
-    this.linkedViewTool = null;
+    this.canvasManager.setIsLinkedViewToolPaused(false);    
     this.currentStep = LinkedViewStep.notStarted
   }
 
