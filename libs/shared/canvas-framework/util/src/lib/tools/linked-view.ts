@@ -20,51 +20,29 @@ import PointGroupTool from './point-group';
  *  This tool creates a hover status for the link point that is captured in the events.cursor.js handler
  *
  *  Callbacks:
- *            self.CALLBACK.getCurrentRunCallBack
- *            self.CALLBACK.linkedViewInitialPointPlaced
- *            self.CALLBACK.linkedViewSecondaryPointPlaced
- *            self.CALLBACK.cancelRunCallBack
- *
+ *            CANVAS_CALLBACK.linkedViewPointPlaced
  */
-export default class LinkedViewTool extends PointGroupTool {  
-
+export default class LinkedViewTool extends PointGroupTool {
   constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
     super(dataSerializer, utilities, decoration);
   }
 
-  protected getDefaultOptions() {
-    return {
-      groupId: '',
-      groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
-      ordinal: 0,
-      counted: true,
-      decorationText: null,
-      takeoffId: null,
-      pointText: null,
-    };
-  }
-
+  
   onMouseUp(event) {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
-    if (!this.options.groupId) {
-      this.options.groupId = ObjectUtils.generateGuid();
-      ActiveTool.tool.groupId = this.options.groupId;
-    }    
-
-    this.options.ordinal = this.options.ordinal + 1;
-
     if (!ActiveTool.tool.paused) {
-      let pCoords: { x: number; y: number };
+      this.options.ordinal = this.options.ordinal + 1;
+      this.options.groupType = AnnotationsConstants.GROUP_TYPE.linkedView;
 
-      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
-        const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
-        pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
-      } else {
-        pCoords = ActiveCanvas.canvas.getPointer(event.e);
-      }
+      if (!this.options.groupId) {
+        this.options.groupId = ObjectUtils.generateGuid();
+        ActiveTool.tool.groupId = this.options.groupId;
+      } 
+
+      let pCoords = ActiveCanvas.canvas.getPointer(event.e);
 
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
@@ -95,6 +73,13 @@ export default class LinkedViewTool extends PointGroupTool {
         ActiveCanvas.canvas.requestRenderAll();
       });
     }
+    else{
+      this.options = this.resetOptions();
+    }
+  }
+
+  resetOptions() {
+    return super.resetOptions();
   }
 
   onKeyDown(event) {}
