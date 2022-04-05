@@ -1,32 +1,54 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { distinctUntilChanged, map } from 'rxjs/operators';
-import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
-import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import ActiveCanvas from 'libs/shared/canvas-framework/util/src/lib/+state/active-canvas';
-import { LinkedViewStep } from 'libs/shared/canvas-framework/util/src/lib/models/linked-view-step';
-import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, LinkedViewStep } from '@hcworkspace/shared/annotations/model';
+import { take } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
+import { LinkedViewTool} from '@hcworkspace/shared/canvas-framework/util';
+
 @Injectable({
   providedIn: 'root'
 })
 export class LinkedViewService {
  
   temporaryLinks: AnnotationGroup[] = []
-  currentStep: LinkedViewStep = LinkedViewStep.notStarted;
+  private currentStep: LinkedViewStep = LinkedViewStep.notStarted;
+  private linkedViewTool: LinkedViewTool;
 
 
-  constructor(private canvasManager: CanvasManager, private annotationSerializer: AnnotationSerializer) {
+  constructor(private stateService: StateService) {
   }
 
-  linkAdded(linkedViewAnnotationGroup){
-      
+  private setCurrentStep(){
+    if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
+      this.currentStep = LinkedViewStep.firstLinkAdded;
+    }
+    else{
+      this.currentStep = LinkedViewStep.secondLinkAdded;
+    }
+  }
 
-      
-      this.temporaryLinks.push(linkedViewAnnotationGroup)
-    
+  linkAdded(linkedViewAnnotationGroup, linkedViewTool){
+    this.temporaryLinks.push(linkedViewAnnotationGroup);
+    this.linkedViewTool = linkedViewTool;
+    this.setIsLinkedViewToolPaused(true)
+    this.setCurrentStep();
+  }
+
+  getTemporaryLinksForDrawing(drawingId){
+    return this.temporaryLinks.filter(x => x.drawingId === drawingId);
+  }
+  
+  resetTemporaryLinkedViews(){
+    this.temporaryLinks = [];
+    this.setIsLinkedViewToolPaused(false);
+    this.linkedViewTool = null;
+    this.currentStep = LinkedViewStep.notStarted
+  }
+
+  setIsLinkedViewToolPaused(paused){
+    if (!!this.linkedViewTool){
+      this.linkedViewTool.paused = paused;
+    }
   }
 
 }

@@ -1,7 +1,5 @@
 import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { ItemsList } from '@ng-select/ng-select/lib/items-list';
-import { Canvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -12,7 +10,6 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
-import { LinkedViewStep } from '../models/linked-view-step';
 import PointGroupTool from './point-group';
 
 /** LinkedView Tool
@@ -29,22 +26,24 @@ import PointGroupTool from './point-group';
  *            self.CALLBACK.cancelRunCallBack
  *
  */
-export default class LinkedViewTool extends PointGroupTool {
+export class LinkedViewTool extends PointGroupTool {  
   
-  private currentStep: LinkedViewStep = LinkedViewStep.notStarted;
+  paused = false;
 
   constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
     super(dataSerializer, utilities, decoration);
   }
 
-
-  setCurrentStep(){
-    if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
-      this.currentStep = LinkedViewStep.firstLinkAdded;
-    }
-    else{
-      this.currentStep = LinkedViewStep.secondLinkAdded;
-    }
+  protected getDefaultOptions() {
+    return {
+      groupId: '',
+      groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+      ordinal: 0,
+      counted: true,
+      decorationText: null,
+      takeoffId: null,
+      pointText: null,
+    };
   }
 
   onMouseUp(event) {
@@ -55,18 +54,11 @@ export default class LinkedViewTool extends PointGroupTool {
     if (!this.options.groupId) {
       this.options.groupId = ObjectUtils.generateGuid();
       ActiveTool.tool.groupId = this.options.groupId;
-    }
-
-    this.setCurrentStep();
-    
+    }    
 
     this.options.ordinal = this.options.ordinal + 1;
 
-    const currentPoints = ActiveCanvas.canvas.getObjects();
-    const pointsForThisStep = currentPoints.filter((point) => point.name === this.currentStep);
-   
-
-    if (currentPoints.filter((point) => point.name === this.currentStep).length < 1) {
+    if (!this.paused) {
       let pCoords: { x: number; y: number };
 
       if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
@@ -93,15 +85,13 @@ export default class LinkedViewTool extends PointGroupTool {
         const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
         linkView.scaleToWidth(50);
         linkView.scaleToHeight(50);
-        
-        linkView.name = this.currentStep;
 
         ActiveCanvas.canvas.add(linkView);
         this.objectsToSave.push(linkView);        
         CallbackHandler.invoke({
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           type: 'notify',
-          data: { linkedViewStep: this.currentStep, viewData: [this.dataSerializer.serializeObject(linkView)] },
+          data: { tool: this,viewData: [this.dataSerializer.serializeObject(linkView)] },
         });
        
         ActiveCanvas.canvas.requestRenderAll();
