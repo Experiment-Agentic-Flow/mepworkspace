@@ -3,6 +3,7 @@ import {
   CanvasCallback,
   CanvasCommand,
   CANVAS_CALLBACK,
+  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   KEY_BINDING_ACTION,
   Scale,
@@ -390,9 +391,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
-        if (this.linkedViewService.temporaryLinks.length > 0){
-          this.annotationGroups.push(this.linkedViewService.temporaryLinks[0]);
-        }
+        
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
         this.updateAnnotationFilterCategories();
@@ -692,6 +691,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onToolSelected(command: CanvasCommand) {
 
+    if (command.tool?.name === "linkedView"){
+      this.linkedViewService.resetTemporaryLinkedViews();
+      this.updateActiveAnnotations(this.annotationGroups);
+    }
+
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations){
       this.cancelMerge();
@@ -983,7 +987,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK.linkedViewPointPlaced:
-        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.viewData));
+        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.viewData),event.data.tool);     
         break;
     }
   }
@@ -1428,9 +1432,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelSplit();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
-    const objects = filteredAnnotationGroups
-      .map((group) => this.annotationSerializer.ungroup(group))
-      .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
+    this.updateActiveAnnotations(filteredAnnotationGroups);
+  }
+
+  updateActiveAnnotations(filteredAnnotationGroups){
+     //remove any temporary linked views
+     filteredAnnotationGroups = filteredAnnotationGroups.filter(x => x.groupType !== CANVAS_OBJECT_GROUP_TYPE.linkedView);
+     //add any temporary linked views
+     filteredAnnotationGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
+
+     const objects = filteredAnnotationGroups
+    .map((group) => this.annotationSerializer.ungroup(group))
+    .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
     // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
