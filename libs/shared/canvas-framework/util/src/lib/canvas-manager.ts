@@ -315,7 +315,6 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUser;
     ActiveCanvas.activeLayer = options.activeLayer;
     ActiveCanvas.activeIndustry = options.activeIndustry;
-    Config.keybindings = options.keybindings;
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation !== false;

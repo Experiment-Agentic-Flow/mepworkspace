@@ -8,6 +8,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { By } from '@angular/platform-browser';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { EMPTY, of } from 'rxjs';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -15,7 +16,7 @@ describe('BomListGridComponent', () => {
 
   beforeEach(async () => {
     const mockGridOptions = <MEPGridOptions>{
-      columns: [{ dataField: 'bomName' }, { dataField: 'bomDescription' }],
+      columns: [{ dataField: 'name' }, { dataField: 'description' }],
       onContentReady: undefined,
     };
     const gridConfigStub = MockService(BomListGridConfig, {
@@ -24,6 +25,7 @@ describe('BomListGridComponent', () => {
       },
     });
     const cxuiProjectsFacade: CxuiProjectsFacade = <any>{
+      selectedProject$: of(<ProjectResponse>{}),
       boms$: EMPTY,
       loadBoms() {},
     };
@@ -58,6 +60,7 @@ describe('BomListGridComponent', () => {
       ];
       const cxuiProjectsFacade = TestBed.inject(CxuiProjectsFacade);
       cxuiProjectsFacade.boms$ = of(boms);
+      cxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
 
@@ -67,7 +70,7 @@ describe('BomListGridComponent', () => {
 
     it('should set the right columns for the grid and the editing mode to cell', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const dataFields = ['bomName', 'bomDescription'];
+      const dataFields = ['name', 'description'];
 
       dataFields.forEach((dataField, index) => {
         expect(mepGrid.gridOptions.columns[index].dataField).toEqual(dataField);
