@@ -64,7 +64,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   systems = null;
   scales = null;
   takeoffItems = null;
-  keybindings = null;
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   displaySelectedObjectBar = false;
   displayHoverPanel = false;
@@ -137,7 +136,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   ngOnInit() {
     // active user settings is still mocked
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
-    this.keybindings = this.activeUserSettings.keybindings;
 
     this.streamSelectedDrawing();
     this.streamActiveScale();

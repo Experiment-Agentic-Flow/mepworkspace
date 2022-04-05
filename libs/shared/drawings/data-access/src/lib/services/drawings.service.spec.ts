@@ -3,7 +3,7 @@ import { DrawingsService } from './drawings.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { Drawing } from '../models/drawing-model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingService', () => {
