@@ -137,16 +137,10 @@ export enum KEY_BINDING_ACTION {
   search = 'search',
   disconnect = 'disconnect',
   uncount = 'uncount',
-  adder = 'adder',
   polar = 'polar',
-  endRun = 'endRun',
-  cancelRun = 'cancelRun',
-  setElevation = 'setElevation',
   undo = 'undo',
   copy = 'copy',
   paste = 'paste',
-  copyAnnotations = 'copyAnnotations',
-  pasteAnnotations = 'pasteAnnotations',
   fitToWindow = 'fitToWindow',
 }
 
