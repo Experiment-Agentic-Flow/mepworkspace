@@ -130,11 +130,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.toolbarOptions?.visible) {
       this.setupConsumerToolbarItems(e.toolbarOptions.items);
 
-      if (this.gridOptions.toolbarOptions?.showColumnGrouping) {
+      if (this.gridOptions.toolbarOptions.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(e.toolbarOptions.items);
       }
 
-      if (this.gridOptions.toolbarOptions?.showColumnPicker) {
+      if (this.gridOptions.toolbarOptions.showColumnPicker) {
         this.setupGridColumnPicker(e.toolbarOptions.items);
       }
     }
