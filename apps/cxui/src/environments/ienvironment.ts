@@ -13,9 +13,13 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectURI: string;
   readonly consumerKey: string;
+  readonly contentPricingSignalrURI: string;
+  readonly contentProcurementManagerURI: string;
   readonly distributorManagementURI: string;
+  readonly distributorPricingURI: string;
   readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
+  readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
@@ -29,9 +33,6 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly tpaasUrl: string;
   readonly type: string;
-  readonly licenseFeatures: Array<Feature>;
-  readonly distributorPricingURI: string;
-  readonly contentPricingSignalrURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -48,10 +49,12 @@ export class IEnvironmentTest implements IEnvironment {
   connectURI = null;
   consumerKey = null;
   contentPricingSignalrURI = null;
+  contentProcurementManagerURI = null;
   distributorManagementURI = null;
   distributorPricingURI = null;
   extendedProjectsURI = null;
   featureFlagURI = null;
+  licenseFeatures = null;
   licenseURI = null;
   loggerURI = null;
   logoutUrl = null;
@@ -65,5 +68,4 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   tpaasUrl = null;
   type = null;
-  licenseFeatures = null;
 }
