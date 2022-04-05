@@ -11,6 +11,8 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { Store } from '@ngrx/store';
 import { using } from 'jasmine-test-cases';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 
 describe('GridSelectionListComponent', () => {
   let component: GridSelectionListComponent;
@@ -86,7 +88,15 @@ describe('GridSelectionListComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [GridSelectionListComponent],
       imports: [RouterTestingModule],
-      providers: [provideMockStore({ initialState: mockedState })],
+      providers: [
+        provideMockStore({ initialState: mockedState }),
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
+      ],
     }).compileComponents();
     store = TestBed.inject<Store<{ TreeView: TreeViewState; Error: ErrorState }>>(Store) as MockStore<{
       TreeView: TreeViewState;
@@ -127,15 +137,17 @@ describe('GridSelectionListComponent', () => {
   });
 
   using
-    .cases([filtersMock, filtersMock[0].id, 1], [filtersMock[0].children, filtersMock[0].children[0].id, 1])
-    .it('select item', (currentFilters, selectedId, facadeUpdateCalls) => {
+    .cases([filtersMock, filtersMock[0].id], [filtersMock[0].children, filtersMock[0].children[0].id])
+    .it('select item', (currentFilters, selectedId) => {
       spyOn(contentBrowserFacade, 'updateSelectedFilters').and.callFake(() => {});
+      spyOn(component as any, 'trackSelectedOption').and.callFake(() => {});
 
       component.filterCategories = currentFilters;
 
       component.selectItem(selectedId);
 
-      expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledTimes(facadeUpdateCalls);
+      expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledTimes(1);
+      expect((component as any).trackSelectedOption).toHaveBeenCalledTimes(1);
     });
 
   using
@@ -151,6 +163,24 @@ describe('GridSelectionListComponent', () => {
 
       expect(component.disableUiInteractions).toHaveBeenCalledTimes(expectedDisableCalls);
     });
+
+  [
+    { selectionId: 'someId', expectedOption: 'heading' },
+    { selectionId: 'someOtherId', expectedOption: undefined },
+  ].forEach((args) => {
+    it('trackSelectedOption', () => {
+      const searchFilterCategories = [{ filterHeading: 'heading', id: 'someId' }];
+
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+      (component as any).trackSelectedOption(args.selectionId, searchFilterCategories);
+
+      expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        AptrinsicConstants.selectOptionInImageView(args.expectedOption),
+        {}
+      );
+    });
+  });
 
   it('disableUiInteractions', () => {
     component.filterCategories = [{ id: 'id', hasChildren: true, filterKey: 'key', filterHeading: 'heading' }];

@@ -210,4 +210,14 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
+  describe('enableLinkedViewTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LinkedViews: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableLinkedViewTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

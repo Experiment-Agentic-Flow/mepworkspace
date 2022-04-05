@@ -18,7 +18,7 @@ export const deleteProjectDistributor = createAction('[Projects] Delete Distribu
 
 // export const deleteProjectDistributorFailure = createAction('[Projects] Delete Distributor Failure');
 
-export const loadBoms = createAction('[Projects] Load Boms');
+export const loadBoms = createAction('[Projects] Load Boms', (projectId: string) => ({ projectId }));
 
 export const loadBomsSuccess = createAction('[Projects] Load Boms Success', props<{ boms: BomModel[] }>());
 

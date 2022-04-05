@@ -82,7 +82,7 @@ export class AnnotationMergeProcessor {
   }
 
   mergeAnnotationGroups(firstItemSelected, secondItemSelected) {
-  
+
     const firstGroupSelected = Selector.getObjectGroup(firstItemSelected?.groupId);
     const secondGroupSelected = Selector.getObjectGroup(secondItemSelected?.groupId);
 
@@ -100,7 +100,7 @@ export class AnnotationMergeProcessor {
     const groupToDeleteId = firstPointOfEndGroup.groupId;
 
     const commonPropertySet = ObjectFactory.getActiveProperties();
-    const propertySetSource = firstPointOfEndGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
+    const propertySetSource = firstPointOfEndGroup.takeoffId && !lastPointOfStartGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
     ['groupId', 'industry', 'layer', 'layerId', 'opacity', 'subJobId', 'takeoffId', 'takeoffItem'].forEach((prop) => {
       commonPropertySet[prop] = propertySetSource[prop];
     });

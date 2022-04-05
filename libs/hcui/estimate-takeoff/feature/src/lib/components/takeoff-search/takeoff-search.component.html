@@ -28,7 +28,7 @@
     *ngIf="(showAddTakeoffPanel$ | async) && (this.isLengthCountAssembliesEnabled$ | async) && (this.selectedLineItem$ | async)?.isAssembly"
     id="takeoffAddAssembly"
     [isOpen]="showAddTakeoffPanel$ | async"
-    [panelHeight]="'calc(100% - 39px)'"
+    [panelHeight]="'calc(100% - 86px)'"
     [panelTopPosition]="'39px'"
     (componentReady)="onTakeoffItemComponentReady($event)"
     (isOpenChange)="onTakeoffItemOpenChange($event)"

@@ -12,25 +12,25 @@ describe('SharedUserSettingsStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
     isEUContent$: of(),
-    defaultMeasurementUnits$: of()
-  }
+    defaultMeasurementUnits$: of(),
+  };
 
   const symbolpointsFacadeStub = {
     allSymbolPoints$: of(),
-    loadSymbolPoints() { },
+    loadSymbolPoints() {},
     selectedSymbolPointIds$: of(),
-    loadSelectedSymbolPointIds() { },
-    saveSelectedSymbolPointIds() { }
-  }
+    loadSelectedSymbolPointIds() {},
+    saveSelectedSymbolPointIds() {},
+  };
 
   const applicationSettingsFacadeStub = {
     companySettings$: of(),
-    setDefaultMeasurementUnits() { }
-  }
-  
+    setDefaultMeasurementUnits() {},
+  };
+
   const sharedUserSettingsDataAccessStateServiceStub = {
-    defaultKeyboardShortcuts$: of()
-  }
+    defaultKeyboardShortcuts$: of(),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -39,8 +39,11 @@ describe('SharedUserSettingsStateService', () => {
         { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
-        { provide: SharedUserSettingsDataAccessStateService, useFactory: () => sharedUserSettingsDataAccessStateServiceStub }
-      ]
+        {
+          provide: SharedUserSettingsDataAccessStateService,
+          useFactory: () => sharedUserSettingsDataAccessStateServiceStub,
+        },
+      ],
     });
   });
 
@@ -51,7 +54,7 @@ describe('SharedUserSettingsStateService', () => {
       symbolPointsFacadeStub.allSymbolPoints$ = hot('a', { a: symbolPoints });
       const subject = TestBed.inject(SharedUserSettingsStateService);
       expect(subject.allSymbolPoints$).toBeObservable(hot('a', { a: symbolPoints }));
-    })
+    });
   });
 
   describe('selectedSymbolPointIds$', () => {
@@ -61,12 +64,12 @@ describe('SharedUserSettingsStateService', () => {
       symbolPointsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: selectedSymbolPointIDs });
       const subject = TestBed.inject(SharedUserSettingsStateService);
       expect(subject.selectedSymbolPointIds$).toBeObservable(hot('a', { a: selectedSymbolPointIDs }));
-    })
+    });
   });
 
   it('should call loadSymbolPointIDs on loadAllSymbolPoints()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService);
     spyOn(symbolPointsFacadeStub, 'loadSymbolPoints').and.callThrough();
     service.loadAllSymbolPoints();
     expect(symbolPointsFacadeStub.loadSymbolPoints).toHaveBeenCalled();
@@ -74,7 +77,7 @@ describe('SharedUserSettingsStateService', () => {
 
   it('should call loadSelectedSymbolPointIds on loadSelectedSymbolPointIds()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService);
     spyOn(symbolPointsFacadeStub, 'loadSelectedSymbolPointIds').and.callThrough();
     service.loadSelectedSymbolPointIds();
     expect(symbolPointsFacadeStub.loadSelectedSymbolPointIds).toHaveBeenCalled();
@@ -82,7 +85,7 @@ describe('SharedUserSettingsStateService', () => {
 
   it('should call saveSelectedSymbolPointIds on updateSelectedSymbolPointIds()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService);
     spyOn(symbolPointsFacadeStub, 'saveSelectedSymbolPointIds').and.callThrough();
     const selectedIDs = ['1', '2'];
     service.updateSelectedSymbolPointIds(selectedIDs);
@@ -155,10 +158,9 @@ describe('SharedUserSettingsStateService', () => {
     );
   });
 
-
   it('should call setDefaultMeasurementUnits', () => {
     const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService);
     spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
     service.setDefaultMeasurementUnits('UsScale');
 
@@ -190,8 +192,9 @@ describe('SharedUserSettingsStateService', () => {
       [KEY_BINDING_ACTION.polar]: 'ctrl',
       [KEY_BINDING_ACTION.undo]: 'esc',
       [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
-    }
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v',
+      [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
+    };
     const subject = TestBed.inject(SharedUserSettingsStateService);
     subject.defaultKeyboardShortcuts$ = of(defaultKeyboardShortcuts);
 

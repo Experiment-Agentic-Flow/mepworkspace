@@ -14,7 +14,7 @@ import {
   ContentDataService,
   stabiContributorName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
-import { FilterData } from '@hcworkspace/teklamep/shared/filters';
+import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { first } from 'rxjs/operators';
@@ -32,6 +32,8 @@ import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
 import { AccessoriesMapper } from './categories/accessories-mapper';
 import { AirCurtainMapper } from './categories/air-curtain-mapper';
 import { ManifoldMapper } from './categories/manifold-mapper';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -61,7 +63,8 @@ export class DetailsComponent implements OnInit {
   constructor(
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private readonly contentBrowserFacade: ContentBrowserFacade,
-    private readonly dataService: ContentDataService
+    private readonly dataService: ContentDataService,
+    private readonly aptrinsicService: AptrinsicService
   ) {
     this.contentbrowserPropertiesPipe = new ContentbrowserPropertiesPipe(dataService);
   }
@@ -142,7 +145,7 @@ export class DetailsComponent implements OnInit {
 
   private createCategoryMapper(): ICategoryMapper {
     const productType = this.filterProperties.productType.toLocaleUpperCase();
-    
+
     switch (true) {
       case productType.includes('VALVE'): {
         return new ValveMapper(this.filterManager);
@@ -234,6 +237,8 @@ export class DetailsComponent implements OnInit {
                 };
               }
             });
+        } else {
+          this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.noGeometryItemSelected, {});
         }
       }
     }
@@ -266,6 +271,8 @@ export class DetailsComponent implements OnInit {
         : event.selection.map((item) => item.originalName)
       : event.selection.originalName;
 
+    this.trackFilters(selectedValue, filter);
+
     const updated = this.filterManager.tryUpdateMainFilters(
       this.filterProperties,
       filter.propertyPath.path,
@@ -282,5 +289,23 @@ export class DetailsComponent implements OnInit {
       this.filterManager.updateAvailableFilterData(selectedValue, filter);
     }
     this.contentBrowserFacade.updateFilters(this.filterProperties);
+  }
+
+  trackFilters(selection: string | string[], filter: CbDropdownFilter | CbSliderFilter) {
+    this.aptrinsicService.aptrinsicTrack(
+      !!selection ? AptrinsicConstants.selectFilter(filter.label) : AptrinsicConstants.deselectFilter(filter.label),
+      {
+        [AptrinsicConstants.filterType]: FilterType[filter.filterType],
+        [AptrinsicConstants.selectedFilterValues]: selection,
+      }
+    );
+  }
+
+  resetFiltersTrack() {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.resetFilters, {});
+  }
+
+  switchToImageOr3dTrack(option: string) {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.switchToImageOr3D(option), {});
   }
 }
