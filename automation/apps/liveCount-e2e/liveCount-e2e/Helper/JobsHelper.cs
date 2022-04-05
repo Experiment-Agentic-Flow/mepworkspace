@@ -37,9 +37,9 @@ namespace liveCount_e2e.Helper
       JobsPage jobsPage = new JobsPage(_webDriverManager);
       DeleteJobPopUpPage deleteJobPopUpPage = new DeleteJobPopUpPage(_webDriverManager);
 
-      var foo = jobsPage.IsFirstJobDisplayed();
+      var firstJobDisplayed = jobsPage.IsFirstJobDisplayed();
 
-      if (foo == true)
+      if (firstJobDisplayed == true)
       {
         var count = jobsPage.CountOfAllJobsDisplayed();
 
