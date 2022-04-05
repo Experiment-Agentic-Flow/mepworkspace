@@ -986,10 +986,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
-        //const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const linkedViewService = TestBed.inject(LinkedViewService);
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        //annotationsFacade.annotationGroups$ = of(groups);
         
         spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
         spyOn(component, 'updateActiveAnnotations').and.callFake((annotationGroups) => {});
@@ -1002,10 +1000,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not reset the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
-        //const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const linkedViewService = TestBed.inject(LinkedViewService);
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        //annotationsFacade.annotationGroups$ = of(groups);
         
         spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
         spyOn(component, 'updateActiveAnnotations').and.callFake((annotationGroups) => {});

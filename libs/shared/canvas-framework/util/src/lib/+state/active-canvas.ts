@@ -2,7 +2,6 @@ import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
-import { LinkedViewStep } from '../../../../../annotations/model/src/lib/linked-view-step';
 
 export default class ActiveCanvas {
   static backgroundCanvas: AnnotationCanvas;
@@ -95,7 +94,6 @@ export default class ActiveCanvas {
   static isElevationMode = false;
 
   static manualAlignStep: ManualAlignStep = null;
-  static linkedViewStep: LinkedViewStep = LinkedViewStep.notStarted;
 
   static groupMode = true;
   static nextLinkedView: any = null;

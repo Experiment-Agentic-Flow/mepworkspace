@@ -7,12 +7,12 @@ import { CanvasManager} from '@hcworkspace/shared/canvas-framework/util';
 export class LinkedViewService {
  
   temporaryLinks: AnnotationGroup[] = []
-  private currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
+  currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
 
   constructor(private canvasManager: CanvasManager) {
   }
 
-  private setCurrentStep(){
+  setCurrentStep(){
     if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
       this.currentStep = LinkedViewStep.firstLinkAdded;
     }

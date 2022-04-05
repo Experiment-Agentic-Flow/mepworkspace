@@ -190,8 +190,7 @@ describe('CanvasManager', () => {
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
-    spyOn(CircleTool, 'bindToolCircle');
-    spyOn(LinkedViewTool, 'bindToolLinkedView');
+    spyOn(CircleTool, 'bindToolCircle');    
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
@@ -340,6 +339,7 @@ describe('CanvasManager', () => {
       expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
+        jasmine.any(LinkedViewTool),
         jasmine.any(RectangleWorkspaceTool),
         jasmine.any(PointGroupTool),
         jasmine.any(PointGroupDrawingCompareTool),
@@ -347,7 +347,7 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
-        jasmine.any(ArrowLineTool),
+        jasmine.any(ArrowLineTool)
       ]);
     });
 
