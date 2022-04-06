@@ -161,29 +161,19 @@ describe('LinkedViewTool', () => {
   });
 
   describe('cancelRun', () => {
-    [true, false].forEach((external) => {
-      it('should remove the unsaved linkedViews from the canvas', () => {
-        (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-        (CallbackHandler.invoke as jasmine.Spy).calls.reset();
+    it('should remove the unsaved linkedViews from the canvas', () => {
+      (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
+      (CallbackHandler.invoke as jasmine.Spy).calls.reset();
 
-        linkedViewTool.cancelRun({ isExternal: external });
+      linkedViewTool.cancelRun({ isExternal: null });
 
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-
-      });
-
-      it('should do nothing if external is null', () => {
-        (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-        (CallbackHandler.invoke as jasmine.Spy).calls.reset();
-
-        linkedViewTool.cancelRun({ isExternal: null });
-
-        expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-
-      });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
+
     
   });
+  
 });
+
 
 

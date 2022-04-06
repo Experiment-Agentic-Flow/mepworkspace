@@ -101,14 +101,12 @@ export default class LinkedViewTool extends AnnotationTool {
   }
 
   cancelRun(args: { isExternal?: boolean; }): void {
-    if (args.isExternal !== null){
-      this.objectsToSave.forEach((annotation, index) => {
-        ObjectUtils.destroy(annotation);
-      });
+    this.objectsToSave.forEach((annotation, index) => {
+      ObjectUtils.destroy(annotation);
+    });
 
-      this.canvas.requestRenderAll();
-      this.resetToolState();
-    }
+    this.canvas.requestRenderAll();
+    this.resetToolState();
   }
 }
 
