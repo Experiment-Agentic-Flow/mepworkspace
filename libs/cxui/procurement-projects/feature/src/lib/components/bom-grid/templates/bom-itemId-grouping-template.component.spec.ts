@@ -29,7 +29,7 @@ describe('BomItemIdGroupingTemplateComponent', () => {
           data: {
               items: [
                   {
-                      manufacturer: 'Manufacturer',
+                      manufacturerName: 'Manufacturer',
                       catalogNumber: 'Catalog Number',
                       itemDescription: 'Item Description',
                       itemType: 'Item Type'
@@ -47,7 +47,7 @@ describe('BomItemIdGroupingTemplateComponent', () => {
             data: {
                 collapsedItems: [
                     {
-                        manufacturer: 'Manufacturer',
+                        manufacturerName: 'Manufacturer',
                         catalogNumber: 'Catalog Number',
                         itemDescription: 'Item Description',
                         itemType: 'Item Type'
