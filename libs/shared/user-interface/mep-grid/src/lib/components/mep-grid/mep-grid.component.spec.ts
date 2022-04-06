@@ -443,7 +443,7 @@ describe('MEPGridComponent', () => {
       expect(totalLabelContainer.children[0].className).toEqual('overall-total-label');
     }));
 
-    it('should not add the totals label within the footer when not have proper class on event element', fakeAsync(() => {
+    it('should not add the totals label within the footer when the event element does not have the proper class set', fakeAsync(() => {
       const grid = document.createElement('div');
       const totalFooter = document.createElement('div');
       totalFooter.className = 'dx-datagrid-total-footer';
@@ -730,7 +730,7 @@ describe('MEPGridComponent', () => {
         expect(gridToolbar.toolbarOptions.items).toEqual([]);
       });
 
-      it(`should set the grid toolbar if is present column piker`, () => {
+      it(`should set the grid toolbar if column picker it is defined`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           editing: {
@@ -760,7 +760,7 @@ describe('MEPGridComponent', () => {
         expect(gridToolbar.toolbarOptions.items).toEqual([{ template: '123456', id: 'columnPicker' }]);
       });
 
-      it(`should set the grid toolbar if is present columnGrouping`, () => {
+      it(`should set the grid toolbar if columnGrouping it's defined`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           editing: {
