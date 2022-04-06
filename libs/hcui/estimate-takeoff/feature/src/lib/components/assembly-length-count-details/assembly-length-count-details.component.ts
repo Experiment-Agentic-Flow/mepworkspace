@@ -59,7 +59,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
       this.deselectRow
         .pipe(
           takeUntil(this.unsubscribe$),
-          filter((shouldDeslectRow) => shouldDeslectRow)
+          filter((shouldDeselectRow) => shouldDeselectRow)
         )
         .subscribe(() => {
           this.mepGrid?.dxGrid?.instance.deselectAll();
@@ -113,7 +113,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
       this.columnDefinitions.base,
       this.columnDefinitions.howMany,
       this.columnDefinitions.howOften,
-      this.columnDefinitions.total,
+      this.columnDefinitions.totalQuantity,
     ];
   }
 
@@ -126,7 +126,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.allowColumnReordering = false;
 
     this.gridOptions.columns.find((column) => {
-      return column.dataField === this.columnDefinitions.total.dataField;
+      return column.dataField === this.columnDefinitions.totalQuantity.dataField;
     }).calculateCellValue = (data) => {
       return this.assemblyCalculationService.calculateTotal(data, this.lengthQuantity, this.countQuantity);
     };
@@ -181,12 +181,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   };
 
   private getAssemblyType(assemblyItems: EstimateLineItem[]) {
-    const countItem = assemblyItems.find(
-      (item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Count
-    );
-    const lenghtItem = assemblyItems.find(
-      (item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Length
-    );
+    const countItem = assemblyItems.find((item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Count);
+    const lenghtItem = assemblyItems.find((item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Length);
 
     if (countItem && lenghtItem) {
       return AssemblyType.LengthAndCount;

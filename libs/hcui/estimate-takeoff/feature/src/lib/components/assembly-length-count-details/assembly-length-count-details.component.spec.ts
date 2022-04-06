@@ -20,10 +20,10 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   const assemblyLengthCountItemsGridDefinitionStub = <AssemblyLengthCountItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
     sizeString: { dataField: 'sizeString' },
-    base: { dataField: 'base' },
-    howMany: { dataField: 'quantity' },
-    howOften: { dataField: 'howOften' },
-    total: { dataField: 'total' },
+    base: { dataField: 'measureType' },
+    howMany: { dataField: 'assemblyItemQuantity' },
+    howOften: { dataField: 'assemblyItemFrequency' },
+    totalQuantity: { dataField: 'quantity' },
   };
 
   const assemblyCalculationServiceStub = MockService(AssemblyCalculationService, {
@@ -97,10 +97,10 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.columns.length).toBe(6);
     expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
     expect(component.gridOptions.columns[1].dataField).toEqual('sizeString');
-    expect(component.gridOptions.columns[2].dataField).toEqual('base');
-    expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
-    expect(component.gridOptions.columns[4].dataField).toEqual('howOften');
-    expect(component.gridOptions.columns[5].dataField).toEqual('total');
+    expect(component.gridOptions.columns[2].dataField).toEqual('measureType');
+    expect(component.gridOptions.columns[3].dataField).toEqual('assemblyItemQuantity');
+    expect(component.gridOptions.columns[4].dataField).toEqual('assemblyItemFrequency');
+    expect(component.gridOptions.columns[5].dataField).toEqual('quantity');
   });
 
   it('should configure gridOptions', () => {
@@ -181,14 +181,14 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         {
           id: '1',
           itemDescription: 'item-a',
-          quantity: 10,
+          assemblyItemQuantity: 10,
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
         {
           id: '2',
           itemDescription: 'item-b',
-          quantity: 50,
+          assemblyItemQuantity: 50,
           measureType: ItemMeasureType.Count,
           assemblyItemFrequency: 5,
         },
@@ -200,11 +200,11 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.ngOnChanges({
         assemblyQuantity: new SimpleChange(0, component.lengthQuantity, true),
       });
-      const calculateTotal = component.gridOptions.columns.find((c) => c.dataField === 'total').calculateCellValue;
+      const calculateTotalQuantity = component.gridOptions.columns.find((c) => c.dataField === 'quantity').calculateCellValue;
 
       const rowTotals = [];
       (component.gridOptions.dataSource as []).forEach((assemblyItemRow) => {
-        rowTotals.push(calculateTotal(assemblyItemRow));
+        rowTotals.push(calculateTotalQuantity(assemblyItemRow));
         expect(calculateTotalSpy).toHaveBeenCalledWith(assemblyItemRow, component.lengthQuantity, component.countQuantity);
       });
 
@@ -225,14 +225,14 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         {
           id: '1',
           itemDescription: 'item-a',
-          quantity: 0,
+          assemblyItemQuantity: 0,
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
         {
           id: '2',
           itemDescription: 'item-b',
-          quantity: 0,
+          assemblyItemQuantity: 0,
           measureType: ItemMeasureType.Count,
           assemblyItemFrequency: 5,
         },
@@ -241,11 +241,11 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         assemblyItems: new SimpleChange([], component.assemblyItems, true),
       });
 
-      const calculateTotal = component.gridOptions.columns.find((c) => c.dataField === 'total').calculateCellValue;
+      const calculateTotalQuantity = component.gridOptions.columns.find((c) => c.dataField === 'quantity').calculateCellValue;
 
       const rowTotals = [];
       (component.gridOptions.dataSource as []).forEach((assemblyItemRow) => {
-        rowTotals.push(calculateTotal(assemblyItemRow));
+        rowTotals.push(calculateTotalQuantity(assemblyItemRow));
       });
 
       expect(rowTotals[0]).toEqual(0);
