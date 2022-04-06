@@ -37,5 +37,9 @@ export class LinkedViewService {
     this.currentStep = LinkedViewStep.notStarted
   }
 
+  isRunInProgress(): boolean{
+    return this.currentStep === LinkedViewStep.firstLinkAdded || this.currentStep === LinkedViewStep.secondLinkAdded;
+  }
+
 
 }

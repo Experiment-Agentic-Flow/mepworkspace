@@ -3135,6 +3135,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.cancelSplit).toHaveBeenCalled();
     });
 
+    it('should not call cancel run command if a linkedView run is in progress', () => {
+      const selectedDrawing = {};
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      spyOn(linkedViewService,"isRunInProgress").and.returnValue(true);
+
+     
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(canvasManager.cancelRun as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
     it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
       const selectedDrawing = <any>{ id: "drawing-id", scale: {id:'test-1'} };
 

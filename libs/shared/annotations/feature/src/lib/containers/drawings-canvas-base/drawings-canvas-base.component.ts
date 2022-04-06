@@ -1566,7 +1566,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private cancelRun(): void {
-    this.canvasManager.cancelRun(null);
+    if (!this.linkedViewService.isRunInProgress()){
+      this.canvasManager.cancelRun(null);
+    }
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
