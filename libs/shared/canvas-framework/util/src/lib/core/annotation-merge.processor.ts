@@ -74,6 +74,11 @@ export class AnnotationMergeProcessor {
       return false;
     }
 
+    if (firstGroupSelected[0].takeoffId && secondGroupSelected[0].takeoffId) {
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.cannotBothBeLinked'));
+      return false;
+    }
+
     if (!AnnotationObjectInfo.supportMerge(firstGroupSelected)) {
       return false;
     }

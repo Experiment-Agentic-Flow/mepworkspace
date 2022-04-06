@@ -154,6 +154,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
+  @Input() hasBottomPanel: boolean;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
