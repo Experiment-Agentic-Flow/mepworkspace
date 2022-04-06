@@ -4,7 +4,7 @@ import { BomModel, BomRequestOptions } from '@hcworkspace/cxui/procurement-proje
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import { loadBomItemsSuccess } from '../+state/projects.actions';
+import { loadBomLinesSuccess } from '../+state/projects.actions';
 import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/projects/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -31,7 +31,7 @@ export class BomService {
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.config.contentProcurementManagerURI}/bom-items/${requestOptions.bomId}`,
+      loadUrl: `${this.config.contentProcurementManagerURI}/bom-lines/${requestOptions.bomId}`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -39,7 +39,7 @@ export class BomService {
     const dataSource = new DataSource({
       store: store,
       reshapeOnPush: true,
-      onChanged: () => this.store.dispatch(loadBomItemsSuccess()),
+      onChanged: () => this.store.dispatch(loadBomLinesSuccess()),
       filter: ['bomId', '=', requestOptions.bomId],
     });
     return { store, dataSource };

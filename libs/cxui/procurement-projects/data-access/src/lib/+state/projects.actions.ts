@@ -24,4 +24,4 @@ export const loadBomsSuccess = createAction('[Projects] Load Boms Success', prop
 
 export const loadBomsFailure = createAction('[Projects] Load Boms Failure', props<{ errorMessage: any }>());
 
-export const loadBomItemsSuccess = createAction('[Projects] Load Bom Items Success');
+export const loadBomLinesSuccess = createAction('[Projects] Load Bom Lines Success');

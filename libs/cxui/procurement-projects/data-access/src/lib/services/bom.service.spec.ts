@@ -6,7 +6,7 @@ import { BomConfig } from '../config/bomConfig';
 import { BomService } from './bom.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import * as $ from 'jquery';
-import { loadBomItemsSuccess } from '../+state/projects.actions';
+import { loadBomLinesSuccess } from '../+state/projects.actions';
 import CustomStore from 'devextreme/data/custom_store';
 
 describe('BomService', () => {
@@ -94,7 +94,7 @@ describe('BomService', () => {
       result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
     });
 
-    it('should be configured to load bom items for the specified bom', () => {
+    it('should be configured to load bom lines for the specified bom', () => {
       const config: BomConfig = TestBed.inject(BomConfig);
       config.contentProcurementManagerURI = 'http://contentprocurement';
 
@@ -104,12 +104,12 @@ describe('BomService', () => {
 
       const datasourceConfig = bomService.getDataSourceConfiguration({ bomId: '1', authorizationToken: 'token' });
 
-      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://contentprocurement/bom-items/1');
+      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://contentprocurement/bom-lines/1');
 
       expect(datasourceConfig.dataSource.filter()).toEqual(['bomId', '=', '1']);
     });
 
-    it('should be configured to dispatch an action to flag that the bom items grid has loaded', async () => {
+    it('should be configured to dispatch an action to flag that the bom lines grid has loaded', async () => {
       const env: BomConfig = TestBed.inject(BomConfig);
       env.contentProcurementManagerURI = 'http://contentprocurement';
 
@@ -126,7 +126,7 @@ describe('BomService', () => {
       });
       await config.dataSource.load();
 
-      expect(store.dispatch).toHaveBeenCalledWith(loadBomItemsSuccess());
+      expect(store.dispatch).toHaveBeenCalledWith(loadBomLinesSuccess());
     });
   });
 
