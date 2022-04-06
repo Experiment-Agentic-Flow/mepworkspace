@@ -1,0 +1,94 @@
+/*
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
+
+export const environment = {
+  // General App Settings
+  appName: 'Construction Analytics',
+  clientId: '89128a2d-18ed-44eb-a39d-b6a64d6b4e96',
+  appId: '5efa5b67-64b4-46c7-bbed-d9680ddbe12a',
+  production: false,
+  debug: false,
+  newRelicScriptPath: 'assets/scripts/newRelicDevScript.js',
+  gainsightScriptPath: 'assets/scripts/gainsightDevScript.js',
+  showAuthDebug: false,
+  tosVersion: '2',
+  warningBeforeLogoutLengthInMilliseconds: 300000,
+  defaultRouterPath: '/reports',
+
+  // Authentication
+  // eslint-disable-next-line max-len
+  authenticationUrl: 'https://stg-services.trimbleplatform.ninja',
+  tidUrl: 'https://stage.id.trimblecloud.com',
+  oidcIssuer: 'https://identity-stg.trimble.com',
+  productId: '84e44fb8-77d1-4cbd-8899-8311a4d14ddd',
+  tidAppName: 'Construction_Analytics_Portal_Dev',
+  postLogoutRedirectUri: 'https://dev-analyticsportal.mepdevelopment.net/',
+  oidcRedirectUri: 'https://dev-analyticsportal.mepdevelopment.net/session',
+  oidcClientId: 'mdVInGpPjji3d_gAQ1EQaANA78Ya',
+  oidcScope: 'openid',
+  sessionUrl: 'https://api-stg-usw2.trimblepaas.com/mep_authorization_stg-v1.0',
+  logoutUrl:
+    // eslint-disable-next-line max-len
+    'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-analyticsportal.mepdevelopment.net%2Flogin',
+
+  // Feature override flags
+  showProfitAiFeature: true,
+  showContactsFeature: true,
+
+  // Web Service Urls
+  reportServiceUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/',
+  notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
+  userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
+  customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
+  profitEstimationServiceUrl: 'https://dev-analyticsprofitestimationservice.mepdevelopment.net/',
+
+  // Reports
+  workspaceId: '68fef881-5c13-4cd3-b9fc-42f651515f9a',
+
+  // Version URLs
+  portalVersionUrl: 'https://dev-analyticsportal.mepdevelopment.net/version.json',
+  notificationVersionUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/Service/Health',
+  userVersionUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/Service/Health',
+  estimationVersionUrl: 'https://dev-analyticsprofitestimationservice.mepdevelopment.net/Service/Health',
+
+  // Email Settings
+  emailApiUrl: 'https://dev-analyticscoreservice.mepdevelopment.net/Email',
+  emailFromAddress: 'noreply@trimble.com',
+  emailToAddress: 'analytics-testing-ug@trimble.com',
+  supportEmailAddress: 'analytics@trimble.com',
+
+  // 3rd Party Keys
+  gainsightTagKey: 'AP-M7YDAYZDRIWI-2-4',
+  googleAnalyticsKey: 'UA-164176717-3',
+  logRocketKey: '60xrnx/trimble-analytics',
+
+  // Report IDs for Home Components
+
+  homeReportIds: {
+    manufacturer: {
+      ads: '427f0abf-9fed-4bab-81af-de208703ca79',
+      downloads: '966fa176-7b2b-45a1-b44f-e219ca3c31d0',
+      marketShare: '676df841-8d4d-40d0-aaf5-d979642932fd',
+      quoteLosses: '9497e9d8-52b3-49cb-8505-fe133d66a4c9',
+      quoteWins: '9de0234c-86ba-4cf9-8147-4a375b3f8bfe',
+      score: '982a1de6-2a10-4a48-82ef-de3e1c46d147',
+      search: 'baa38f06-e148-4293-9d7d-fd2360e4c4e4',
+    }
+  }
+};

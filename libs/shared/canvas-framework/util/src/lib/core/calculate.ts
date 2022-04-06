@@ -477,11 +477,18 @@ export default class Calculate {
     }
   }
 
+  // TODO: consider removing this. If needed, use the top and left values from determineBoundingBox()
   public static determineTopLeft(imgCoordinates: any) {
      //top left is always a value with both x and y being a negative number
     const aCoords: any = Object.values(imgCoordinates);  
     const topLeft = aCoords.find(point => point.x < 0 && point.y < 0);
     return topLeft ?? imgCoordinates.tl;
+  }
+
+  public static determineBoundingBox(imgCoordinates: any) {
+    const {bl, br, tl, tr} = imgCoordinates;
+    const boundingBox = (fabric.util as any).makeBoundingBoxFromPoints([bl, br, tl, tr]);
+    return boundingBox;
   }
 
   public static is90DegreesRotation(rotation: number): boolean {
@@ -503,28 +510,5 @@ export default class Calculate {
     
     return { x, y };
   }
-
-  //Determine if an image has been rotated so that its height is now its width and visa versa
-  public static transposeWidthAndHeight(imgCoordinates, imageHeight, imageWidth){
-    const aCoords: any = Object.values(imgCoordinates);
-    let averageX = 0;
-    let averageY = 0;
-
-    aCoords.forEach(point => {
-      averageX = averageX + Math.abs(point.x);
-      averageY = averageY + Math.abs(point.y);
-    });
-
-    //drawing was originally landscape so determine if the height is now greater than the width
-    if (imageWidth > imageHeight){
-      return averageY > averageX;
-    }
-
-    //drawing was originally potrait so determine if the width is now greater than the height
-    return averageX > averageY;
-    
-  }
-
-
 
 }

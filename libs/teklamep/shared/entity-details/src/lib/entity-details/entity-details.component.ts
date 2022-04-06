@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChild, ElementRef, Input, PipeTransform } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Input, PipeTransform, Output, EventEmitter } from '@angular/core';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { HttpClient } from '@angular/common/http';
 
@@ -39,6 +39,9 @@ export class EntityDetailsComponent implements OnInit {
     this.tabs[this.indexImage].disabled = true;
     this.unloadWebGlViewer();
   }
+  @Output() switchTo3dAdditionalAction = new EventEmitter<any>();
+  @Output() switchToImageAdditionalAction = new EventEmitter<any>();
+
   get entity() {
     return this._entity;
   }
@@ -105,8 +108,10 @@ export class EntityDetailsComponent implements OnInit {
    */
   toggleView() {
     if (this.selectedIndex === this.indexImage) {
+      this.switchToImageAdditionalAction.emit();
       this.viewImage();
     } else {
+      this.switchTo3dAdditionalAction.emit();
       this.view3D();
     }
   }

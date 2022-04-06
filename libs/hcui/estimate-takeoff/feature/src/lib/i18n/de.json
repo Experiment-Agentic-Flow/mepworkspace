@@ -1,6 +1,19 @@
 {
   "assemblyDetails": {
+    "header": "Baugruppeninformationen",
+    "noItems": "Keine Baugruppenelemente gefunden",
+    "deleteAssemblyItem": "Baugruppenelement löschen",
+    "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+    "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+    "addAssemblyItem": "Baugruppenelement hinzufügen",
+    "description": "Beschreibung der Baugruppe",
+    "size": "Abmessung",
+    "base": "Basis",
+    "howMany": "Wie viele",
+    "howOften": "Wie oft",
+    "quantity": "Menge",
     "count": "Anzahl",
-    "length": "Länge"
+    "length": "Länge",
+    "assemblyItemFrequencyValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
   }
 }
