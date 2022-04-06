@@ -47,6 +47,29 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
+  createAssembly(assembly: EstimateLineItem) {
+    const assemblyLength = assembly.assemblyLength;
+    const assemblyCount = assembly.assemblyCount;
+
+    assembly.children = <any>assembly.children.map(
+      (child) =>
+        <any>{ ...child,
+          discountMultiplier: child.discountMultiplier,
+          quantity: this.assemblyCalculationService.calculateTotal(
+            child,
+            assemblyLength,
+            assemblyCount
+          ),
+          unitPrice: child.unitPrice,
+          priceLaborUnit: child.priceLaborUnit,
+          labor: child.labor,
+          assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length ? assemblyLength : null,
+          assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count ? assemblyCount : null
+        }
+    )
+    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
+  }
+
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
@@ -111,10 +134,7 @@ export class EstimateLineItemService {
     formData.append('key', estimateLineItemId);
     formData.append('values', JSON.stringify({ quantity: quantityNum }));
 
-    return this.httpClient.put(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      formData
-    );
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
   }
 
   replaceEstimateLineItem(requestData) {
@@ -130,10 +150,7 @@ export class EstimateLineItemService {
       substituteItem: requestData.selectedLineItem,
     };
 
-    return this.httpClient.put(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`,
-      request
-    );
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`, request);
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
@@ -305,6 +322,7 @@ export class EstimateLineItemService {
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
       assemblyItemFrequency: 1,
+      assemblyItemQuantity: contentItem.quantity ?? 0,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,
