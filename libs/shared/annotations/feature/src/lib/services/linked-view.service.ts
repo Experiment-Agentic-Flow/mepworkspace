@@ -23,7 +23,7 @@ export class LinkedViewService {
 
   linkAdded(linkedViewAnnotationGroup){
     this.temporaryLinks.push(linkedViewAnnotationGroup);   
-    this.canvasManager.setIsLinkedViewToolPaused(true)
+    this.canvasManager.pauseActiveTool()
     this.setCurrentStep();
   }
 
@@ -33,7 +33,7 @@ export class LinkedViewService {
   
   resetTemporaryLinkedViews(){
     this.temporaryLinks = [];
-    this.canvasManager.setIsLinkedViewToolPaused(false);    
+    this.canvasManager.resumeActiveTool();    
     this.currentStep = LinkedViewStep.notStarted
   }
 

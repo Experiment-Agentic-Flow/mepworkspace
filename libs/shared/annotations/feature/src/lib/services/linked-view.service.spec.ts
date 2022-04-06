@@ -24,17 +24,17 @@ describe('LinkedViewService', () => {
   });
 
   describe('linkAdded', () => {
-    it('should add the annotation group to the list of tempprary links and pause the linkView tool and set the current step ', () => {     
+    it('should add the annotation group to the list of temporary links and pause the linkView tool and set the current step ', () => {     
       const service = TestBed.inject(LinkedViewService);
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, "setIsLinkedViewToolPaused");
+      spyOn(canvasManager, "pauseActiveTool");
       spyOn(service,"setCurrentStep");
     
      
       service.linkAdded({id: "1234"})
 
       expect(service.setCurrentStep).toHaveBeenCalled();
-      expect(canvasManager.setIsLinkedViewToolPaused).toHaveBeenCalledWith(true);
+      expect(canvasManager.pauseActiveTool).toHaveBeenCalledWith();
       expect(service.temporaryLinks).toEqual(<any>[{id: "1234"}]);
     });
   });
@@ -56,13 +56,13 @@ describe('LinkedViewService', () => {
       const service = TestBed.inject(LinkedViewService);       
       service.temporaryLinks = <any>[{id: "1234", drawingId: "draw_1"}, {id: "78910", drawingId: "draw_2"}]   
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, "setIsLinkedViewToolPaused"); 
+      spyOn(canvasManager, "resumeActiveTool"); 
       service.currentStep = LinkedViewStep.firstLinkAdded;
       
       service.resetTemporaryLinkedViews();
 
       expect(service.currentStep).toEqual(LinkedViewStep.notStarted);
-      expect(canvasManager.setIsLinkedViewToolPaused).toHaveBeenCalledWith(false);
+      expect(canvasManager.resetActiveTool).toHaveBeenCalled()
       expect(service.temporaryLinks.length).toBe(0);
     });
   });

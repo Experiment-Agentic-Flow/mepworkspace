@@ -431,21 +431,23 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('setIsLinkedViewToolPaused()', () => {
-    it('should set the linkedView tool paused property to the value passed in if the Activetool name is linkedView', () => {
+  describe('pauseActiveTool()', () => {
+    it('should set the ActiveTool.tool.paused property to true', () => {
       ActiveTool.tool.name = "linkedView";
       ActiveTool.tool.paused = false;
 
-      canvasManager.setIsLinkedViewToolPaused(true);
+      canvasManager.pauseActiveTool();
 
       expect(ActiveTool.tool.paused).toEqual(true);
     });
+  });
 
-    it('should not set the linkedView tool paused property to the value passed in if the Activetool name is not linkedView', () => {
-      ActiveTool.tool.name = "different tool";
-      ActiveTool.tool.paused = false;
-      
-      canvasManager.setIsLinkedViewToolPaused(true);
+  describe('resumeActiveTool()', () => {
+    it('should set the ActiveTool.tool.paused property to false', () => {
+      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.paused = true;
+
+      canvasManager.resumeActiveTool();
 
       expect(ActiveTool.tool.paused).toEqual(false);
     });
