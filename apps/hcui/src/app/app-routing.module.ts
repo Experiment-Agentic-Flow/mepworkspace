@@ -164,6 +164,12 @@ const appRoutes: Routes = [
     path: 'drawing-viewer',
     component: DrawingViewerComponent,
     data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
     isSidebarShown: false,
     }
   },
