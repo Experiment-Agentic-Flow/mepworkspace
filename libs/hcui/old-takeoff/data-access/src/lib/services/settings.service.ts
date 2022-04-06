@@ -1,26 +1,10 @@
 import { Injectable } from '@angular/core';
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SettingsService {
   constructor() {}
-
-  getDefaultKeybindings() {
-    const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = 'p';
-    bindings[KEY_BINDING_ACTION.select] = 's';
-    bindings[KEY_BINDING_ACTION.count] = 'c';
-    bindings[KEY_BINDING_ACTION.length] = 'l';
-    bindings[KEY_BINDING_ACTION.polygon] = 'a';
-    bindings[KEY_BINDING_ACTION.search] = 'f';
-    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
-    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
-    bindings[KEY_BINDING_ACTION.adder] = 'Space';
-    bindings[KEY_BINDING_ACTION.polar] = 'Control';
-    return bindings;
-  }
 
   getDefaultUserSettings(userId) {
     const userSettings = {
@@ -34,7 +18,6 @@ export class SettingsService {
       shadowsEnabled: false,
       adderValue: 0,
       showOnDrawing: true,
-      keybindings: this.getDefaultKeybindings(),      
     };
 
     return userSettings;
