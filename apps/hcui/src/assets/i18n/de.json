@@ -725,6 +725,7 @@
     "duplicateItem": {
       "cancel": "Abbrechen",
       "duplicate": "Duplizieren",
+      "duplicateAssemblyItem": "[Duplicate Assembly]",
       "duplicateItem": "Artikel duplizieren",
       "quantity": "Menge",
       "quantityPlaceholder": "Menge eingeben",

@@ -1,7 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 /* mep-slider overrides */
-:host ::ng-deep #duplicateTakeoffItemPanel {
+:host ::ng-deep #duplicateAssemblyItemPanel {
   .side-panel {
     margin-top: 48px;
   }
@@ -24,7 +24,7 @@
 }
 /* /mep-slider overrides */
 
-#duplicateTakeoffItemPanel {
+#duplicateAssemblyItemPanel {
   .panel-title {
     height: 100%;
     width: 100%;
@@ -42,14 +42,22 @@
     &.theme-input-label {
       margin-bottom: 4px;
     }
+    &#duplicateAssemblyCountLength {
+      margin: auto;
+    }
   }
 }
-:host ::ng-deep #duplicateTakeoffItemPanel {
+:host ::ng-deep #duplicateAssemblyItemPanel {
   .wbs-list {
     margin-top: 15px;
   }
   .form-disabled {
     pointer-events: none;
     opacity: 0.6;
+  }
+  #duplicateAssemblyCountLength {
+    .length-count-form {
+      margin-bottom: 0;
+    }
   }
 }
