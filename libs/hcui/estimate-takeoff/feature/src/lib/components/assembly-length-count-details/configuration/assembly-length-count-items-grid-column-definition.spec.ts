@@ -62,7 +62,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'quantity',
+          dataField: 'assemblyItemQuantity',
           width: '15%',
           editorOptions: { format: '#0.00', step: 0 },
           validationRules: [
@@ -88,13 +88,14 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           validationRules: [
             {
               type: 'range',
-              min: 0.0,
+              min: 0.01,
+              message: 'en.estimateTakeoffFeature.assemblyDetails.assemblyItemFrequencyValidationRangeMessage',
             },
           ],
         },
       },
       {
-        column: 'total',
+        column: 'totalQuantity',
         expected: {
           alignment: 'right',
           allowEditing: false,
@@ -102,7 +103,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowSorting: false,
           allowReordering: false,
           cellTemplate: 'precisionOneCell',
-          dataField: 'total',
+          dataField: 'quantity',
           width: '12%',
         },
       },
@@ -140,7 +141,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
     it('should check the cellTemplate definition for total column', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
 
-      expect(assemblyGridDefinition.total.cellTemplate).toEqual('precisionOneCell');
+      expect(assemblyGridDefinition.totalQuantity.cellTemplate).toEqual('precisionOneCell');
     });
 
     it('should have two decimal places for howMany column value', () => {

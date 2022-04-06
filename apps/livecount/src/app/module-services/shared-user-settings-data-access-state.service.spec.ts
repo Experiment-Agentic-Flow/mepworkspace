@@ -6,9 +6,7 @@ import { SharedUserSettingsDataAccessStateService } from './shared-user-settings
 describe('SharedUserSettingsDataAccessStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        SharedUserSettingsDataAccessStateService
-      ]
+      providers: [SharedUserSettingsDataAccessStateService],
     });
   });
 
@@ -31,13 +29,13 @@ describe('SharedUserSettingsDataAccessStateService', () => {
       [KEY_BINDING_ACTION.polar]: 'ctrl',
       [KEY_BINDING_ACTION.undo]: 'esc',
       [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
-    }
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v',
+      [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
+    };
     const subject = TestBed.inject(SharedUserSettingsDataAccessStateService);
     subject.defaultKeyboardShortcuts$ = of(defaultKeyboardShortcuts);
 
     subject.defaultKeyboardShortcuts$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual(defaultKeyboardShortcuts);
   });
-
 });
