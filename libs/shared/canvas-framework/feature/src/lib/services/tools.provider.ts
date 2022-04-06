@@ -115,7 +115,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('fitToWindow.svg'),
       enabled: true,
       active: false,
-      hotkey: null,
+      hotkey: KEY_BINDING_ACTION.fitToWindow,
     };
   }
 
@@ -282,7 +282,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: 'Manual Align Drawing',
-      tool: { 
+      tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
         pointStyleSVG: this.assetPath('gps_fixed.svg'),
         drawingCompare: true
@@ -611,7 +611,7 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.disconnect,
     };
   }
-  
+
   get uncount(): CanvasCommand {
     return {
       id: 'uncount',
@@ -627,7 +627,7 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.uncount,
     };
   }
-  
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;

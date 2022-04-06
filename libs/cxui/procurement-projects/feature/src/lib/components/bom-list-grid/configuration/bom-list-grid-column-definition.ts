@@ -9,7 +9,7 @@ export class BomListGridColumnDefinition {
   bomName = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.bomName'),
-    dataField: 'bomName',
+    dataField: 'name',
     sortOrder: 'asc',
     minWidth: 100,
     cssClass: 'read-only-cell',
@@ -18,7 +18,7 @@ export class BomListGridColumnDefinition {
   bomDescription = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.bomDescription'),
-    dataField: 'bomDescription',
+    dataField: 'description',
     cssClass: 'read-only-cell',
     minWidth: 200,
   });
@@ -33,7 +33,7 @@ export class BomListGridColumnDefinition {
   createDate = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createDate'),
-    dataField: 'createDate',
+    dataField: 'createdDate',
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.dateFormat'),
@@ -42,7 +42,7 @@ export class BomListGridColumnDefinition {
   createdBy = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createdBy'),
-    dataField: 'createdBy',
+    dataField: 'createdByName',
     cssClass: 'read-only-cell',
   });
 

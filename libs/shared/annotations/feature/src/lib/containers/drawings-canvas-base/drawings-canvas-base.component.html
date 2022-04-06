@@ -23,7 +23,6 @@
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="isNoDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
-    [keybindings]="getDefaultKeybindings()"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -183,7 +182,6 @@
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
     (viewsSelected)="onViewsSelected($event)"
-    [keybindings]="navBindings"
   ></mep-drawing-view-toolbar>
 
   <mep-canvas

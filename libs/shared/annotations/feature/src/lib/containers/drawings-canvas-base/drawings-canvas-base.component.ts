@@ -38,7 +38,6 @@ import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -125,8 +124,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
-  keyboardShortcuts: KeyboardShortcuts;
-  public navBindings;
 
   isLinkTakeoffToastShown = false;
   linkTakeoffToastContent: string;
@@ -260,10 +257,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
-    this.navBindings = {
-      'pan': this.getDefaultKeybindings()[KEY_BINDING_ACTION.pan],
-      'select': this.getDefaultKeybindings()[KEY_BINDING_ACTION.select]
-    };
   }
   getScalesData() {
     this.scales$ = combineLatest([
@@ -525,10 +518,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
-
-      this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
-      this.keyboardShortcuts = shortcuts;
-    });
 
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
@@ -1195,24 +1184,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  getDefaultKeybindings() {
-    const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = this.keyboardShortcuts.pan;
-    bindings[KEY_BINDING_ACTION.select] = this.keyboardShortcuts.select;
-    bindings[KEY_BINDING_ACTION.count] = this.keyboardShortcuts.count;
-    bindings[KEY_BINDING_ACTION.length] = this.keyboardShortcuts.length;
-    bindings[KEY_BINDING_ACTION.polygon] = this.keyboardShortcuts.polygon;
-    bindings[KEY_BINDING_ACTION.search] = this.keyboardShortcuts.search;
-    bindings[KEY_BINDING_ACTION.disconnect] = this.keyboardShortcuts.disconnect;
-    bindings[KEY_BINDING_ACTION.uncount] = this.keyboardShortcuts.uncount;
-    bindings[KEY_BINDING_ACTION.undo] = this.keyboardShortcuts.undo;
-    bindings[KEY_BINDING_ACTION.polar] = this.keyboardShortcuts.polar;
-    bindings[KEY_BINDING_ACTION.copy] = this.keyboardShortcuts.copy;
-    bindings[KEY_BINDING_ACTION.paste] = this.keyboardShortcuts.paste;
-    bindings[KEY_BINDING_ACTION.adder] = 'Space';
-    return bindings;
-  }
-
   //Feed these values in from the settings management epic
   getDefaultUserSettings(userId) {
     return {
@@ -1226,7 +1197,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       shadowsEnabled: false,
       adderValue: 10,
       showOnDrawing: true,
-      keybindings: this.getDefaultKeybindings(),
       subJobId: this.selectedSubJob?.id
     };
   }

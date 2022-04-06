@@ -11,6 +11,8 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
+  isEmptyCell: boolean;
+  
   constructor() {
     super();
   }
@@ -21,11 +23,24 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     const columnName = cellData.column.name;
     const quantity = cellData.data.quantity;
 
-    if (
+    // measureType is null for length and count assemblies
+    if (measureType == null) {
+      const assemblyCount = cellData.data.assemblyCount;
+      const assemblyLength = cellData.data.assemblyLength;
+      if (columnName === 'count') {
+        quantityToDisplay = assemblyCount;
+      }
+      if (columnName === 'length') {
+        quantityToDisplay = assemblyLength;
+      }
+    } else if (
       (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'count') ||
       (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
     ) {
       quantityToDisplay = quantity;
+      this.isEmptyCell = false;
+    } else {
+      this.isEmptyCell = true;
     }
 
     return quantityToDisplay;
