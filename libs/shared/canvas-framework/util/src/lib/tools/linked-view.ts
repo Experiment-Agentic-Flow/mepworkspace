@@ -11,6 +11,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import PointGroupTool from './point-group';
+import { AnnotationTool } from './tool.annotation';
 
 /** LinkedView Tool
  *  Creates a link between annotations on the same or different drawings
@@ -22,11 +23,25 @@ import PointGroupTool from './point-group';
  *  Callbacks:
  *            CANVAS_CALLBACK.linkedViewPointPlaced
  */
-export default class LinkedViewTool extends PointGroupTool {
-  constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
-    super(dataSerializer, utilities, decoration);
+export default class LinkedViewTool extends AnnotationTool {
+  private objectsToSave: any[] = [];
+  
+  
+  constructor(private dataSerializer: DataSerializer) {
+    super();
   }
 
+  protected getDefaultOptions() {
+    return {
+      groupId: '',
+      groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+      ordinal: 0,
+      counted: true,
+      decorationText: null,
+      takeoffId: null,
+      pointText: null,
+    };
+  }
   
   onMouseUp(event) {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
@@ -34,9 +49,8 @@ export default class LinkedViewTool extends PointGroupTool {
     }
 
     if (!ActiveTool.tool.paused) {
-      this.options.ordinal = this.options.ordinal + 1;
-      this.options.groupType = AnnotationsConstants.GROUP_TYPE.linkedView;
-
+      this.options.ordinal = this.options.ordinal + 1;      
+      
       if (!this.options.groupId) {
         this.options.groupId = ObjectUtils.generateGuid();
         ActiveTool.tool.groupId = this.options.groupId;
@@ -90,7 +104,12 @@ export default class LinkedViewTool extends PointGroupTool {
 
   cancelRun(args: { isExternal?: boolean; }): void {
     if (args.isExternal !== null){
-      super.cancelRun(args);
+      this.objectsToSave.forEach((annotation, index) => {
+        ObjectUtils.destroy(annotation);
+      });
+
+      this.canvas.requestRenderAll();
+      this.resetToolState();
     }
   }
 }
