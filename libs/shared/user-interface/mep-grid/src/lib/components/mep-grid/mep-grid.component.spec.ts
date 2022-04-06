@@ -229,7 +229,9 @@ describe('MEPGridComponent', () => {
 
         const templateElement = fixture.debugElement.query(By.directive(MockCellTemplateComponent));
         expect(templateElement).toBeTruthy();
-        expect((fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).cellTemplate).toEqual('cell-template');
+        expect((fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).cellTemplate).toEqual(
+          'cell-template'
+        );
       });
 
       it(`should create the editCellTemplate and configure the editCellTemplate name`, () => {
@@ -2047,7 +2049,7 @@ describe('MEPGridComponent', () => {
 
     it('should trim the values when grid cell contains more input fields', () => {
       component.gridOptions.trimValues = true;
-      const event = { newData: { catalogNumber: [' value 1 ', ' value 2 ', ' value 3 ']} };
+      const event = { newData: { catalogNumber: [' value 1 ', ' value 2 ', ' value 3 '] } };
       const key = Object.keys(event.newData)[0];
       component.onRowUpdating(event);
       expect(event.newData[key]).toEqual(['value 1', 'value 2', 'value 3']);
