@@ -485,13 +485,6 @@ describe('TakeoffComponent', () => {
       expect(component.handleLinkedViewInitial).toHaveBeenCalled();
     });
 
-    it('should handle notifyUser linkedViewSecondaryPointPlaced', () => {
-      spyOn(component, 'handleLinkedViewSecondary');
-      const event = { name: CANVAS_CALLBACK.linkedViewSecondaryPointPlaced, data: {} };
-      component.onNotifyUser(event);
-      expect(component.handleLinkedViewSecondary).toHaveBeenCalled();
-    });
-
     //refactor out notify from takeoff, change to call logger service
     // it('should handle notifyUser notifyActionPreventedCallBack', () => {
     //   notify = TestBed.inject(notify);

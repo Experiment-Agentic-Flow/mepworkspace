@@ -850,10 +850,14 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas.clear();
   }
 
-  setIsLinkedViewToolPaused(paused){
-    if (ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView){
-      ActiveTool.tool.paused = paused;
-    }
+  //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
+  pauseActiveTool(){
+    ActiveTool.tool.paused = true;
+    
+  }
+
+  resumeActiveTool(){
+    ActiveTool.tool.paused = false;
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {

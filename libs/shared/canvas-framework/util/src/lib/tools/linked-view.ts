@@ -96,8 +96,6 @@ export default class LinkedViewTool extends AnnotationTool {
     return super.resetOptions();
   }
 
-  onKeyDown(event) {}
-
   isActive(): boolean {
     return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView;
   }
