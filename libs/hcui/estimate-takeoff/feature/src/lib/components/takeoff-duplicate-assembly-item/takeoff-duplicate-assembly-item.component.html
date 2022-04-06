@@ -1,6 +1,6 @@
 <ng-container *transloco="let t; read: 'estimateTakeoff.duplicateItem'">
   <mep-slider-panel
-    id="duplicateTakeoffItemPanel"
+    id="duplicateAssemblyItemPanel"
     class="duplicate-panel"
     [canTrapFocus]="true"
     [panelWidth]="382"
@@ -16,7 +16,7 @@
     mepBusySize="medium"
   >
     <ng-template #headerTitleTemplate>
-      <h2 id="duplicateTakeoffTitle" class="panel-title">Title</h2>
+      <h2 id="duplicateAssemblyTitle" class="panel-title">{{ t('duplicateAssemblyItem') }}</h2>
     </ng-template>
 
     <ng-template #panelContent>
@@ -27,29 +27,12 @@
         [ngClass]="{ 'form-disabled': isFormDisabled }"
       >
         <mep-takeoff-item-basic-detail [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
-        <div class="form-group" id="duplicateItemQuantity">
-          <label id="duplicateItemQuantityLabel" class="theme-input-label theme-input-required-asterisk">
-            {{ t('quantity') }}
-          </label>
-          <dx-number-box
-            id="quantityInput"
-            class="dx-number-input"
-            formControlName="quantity"
-            (onValueChanged)="onQuantityChanged($event)"
-            valueChangeEvent="keyup"
-            format="#,##0.##"
-            mepClearButton
-            [placeholder]="t('quantityPlaceholder')"
-            [alwaysShowClearButton]="true"
-          >
-          </dx-number-box>
-          <div class="theme-input-error-message" *ngIf="quantity.invalid && (quantity.dirty || quantity.touched)">
-            <div id="duplicateQuantityValidationRangeError">
-              {{
-                quantity.errors.equalsZero ? t('quantityZeroValidationMessage') : t('quantityValidationRangeMessage')
-              }}
-            </div>
-          </div>
+        <div class="form-group" id="duplicateAssemblyCountLength">
+          <mep-length-count-assembly
+          [countValue]="duplicateItem?.assemblyCount"
+          [lengthValue]="duplicateItem?.assemblyLength"
+          [assemblyType]="duplicateItem?.assemblyType"
+        ></mep-length-count-assembly>
         </div>
         <div class="form-group">
           <label id="duplicateItemDrawingLabel" class="theme-input-label">{{ t('drawing') }} </label>
@@ -92,7 +75,7 @@
         type="button"
         class="theme-button-primary submit-button"
         (click)="onDuplicateButtonClicked()"
-        [disabled]="duplicateDisabled"
+        [disabled]="isLengthCountFormInvalid$ | async"
       >
         {{ t('duplicate') }}
       </button>
