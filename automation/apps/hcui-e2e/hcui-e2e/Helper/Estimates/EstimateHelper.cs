@@ -1,7 +1,12 @@
 using hcui_e2e.Pages;
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.core;
+using Newtonsoft.Json;
 using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using TechTalk.SpecFlow;
 
 namespace MEP.automation.estimate.Helper.Estimates
 {
@@ -9,113 +14,118 @@ namespace MEP.automation.estimate.Helper.Estimates
   {
     private WebDriverManager _webDriverManager;
     private EstimatesPage _estimatesPage;
-    private CreateEstimatePopUpPage _createEstimatePopUpPage;
-    private EditEstimatePopUpPage _editEstimatePopUpPage;
+    private EstimatePopUpPage _estimatePopUpPage;
+    private ScenarioContext _scenarioContext;
+    public CreateEstimateDataModel Estimate;
+    public string ScenarioRegionIndustry;
 
-    public EstimateHelper(WebDriverManager webDriverManager)
+    public EstimateHelper(WebDriverManager webDriverManager, ScenarioContext scenarioContext)
     {
       _webDriverManager = webDriverManager;
       _estimatesPage = new EstimatesPage(webDriverManager);
-      _createEstimatePopUpPage = new CreateEstimatePopUpPage(webDriverManager);
-      _editEstimatePopUpPage = new EditEstimatePopUpPage(webDriverManager);
-  }
+      _estimatePopUpPage = new EstimatePopUpPage(webDriverManager);
+      _scenarioContext = scenarioContext;
+      Estimate = JsonConvert.DeserializeObject<CreateEstimateDataModel>(File.ReadAllText(@"../../../TestData/estimateData.json"));
+      ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+    }
 
     public string GetUrl()
     {
       return _webDriverManager.WebDriver.Url;
     }
+
     public void CreateEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
     {
       _estimatesPage.ClickCreateEstimateButton();
 
-      _createEstimatePopUpPage.EnterEstimateName(estimateName);
+      _estimatePopUpPage.EnterEstimateName(estimateName);
 
-      _createEstimatePopUpPage.EnterEstimateId(estimateId);
+      _estimatePopUpPage.EnterEstimateId(estimateId);
 
-      _createEstimatePopUpPage.SelectStatus(status);
+      _estimatePopUpPage.SelectStatus(status);
 
       submitDate = DateTime.Today.ToString("MM/dd/yyyy");
-      _createEstimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
 
       if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
       {
-        _createEstimatePopUpPage.SelectContentLanguage(contentLanguage);
+        _estimatePopUpPage.SelectContentLanguage(contentLanguage);
       }
 
       if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
       {
-        _createEstimatePopUpPage.SelectLaborUnits(laborUnits);
-        _createEstimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+        _estimatePopUpPage.SelectLaborUnits(laborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
       }
      
-      _createEstimatePopUpPage.ClickCreateButton();
+      _estimatePopUpPage.ClickCreateButton();
     }
 
     public void CancelCreateEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
     {
       _estimatesPage.ClickCreateEstimateButton();
 
-      _createEstimatePopUpPage.EnterEstimateName(estimateName);
+      _estimatePopUpPage.EnterEstimateName(estimateName);
 
-      _createEstimatePopUpPage.EnterEstimateId(estimateId);
+      _estimatePopUpPage.EnterEstimateId(estimateId);
 
-      _createEstimatePopUpPage.SelectStatus(status);
+      _estimatePopUpPage.SelectStatus(status);
 
       submitDate = DateTime.Today.ToString("MM/dd/yyyy");
-      _createEstimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
 
       if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
       {
-        _createEstimatePopUpPage.SelectContentLanguage(contentLanguage);
+        _estimatePopUpPage.SelectContentLanguage(contentLanguage);
       }
 
       if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
       {
-        _createEstimatePopUpPage.SelectLaborUnits(laborUnits);
-        _createEstimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+        _estimatePopUpPage.SelectLaborUnits(laborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
       }
 
-      _createEstimatePopUpPage.ClickCancelButton();
+      _estimatePopUpPage.ClickCancelButton();
     }
 
     public void EditEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string laborUnits, string measurementUnits)
     {
-      _createEstimatePopUpPage.EnterEstimateName(estimateName);
+      _estimatePopUpPage.EnterEstimateName(estimateName);
 
-      _createEstimatePopUpPage.EnterEstimateId(estimateId);
+      _estimatePopUpPage.EnterEstimateId(estimateId);
 
-      _createEstimatePopUpPage.SelectStatus(status);
+      _estimatePopUpPage.SelectStatus(status);
 
       submitDate = DateTime.Today.ToString("MM/dd/yyyy");
-      _createEstimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
 
       if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
       {
-        _createEstimatePopUpPage.SelectLaborUnits(laborUnits);
-        _createEstimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+        _estimatePopUpPage.SelectLaborUnits(laborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
       }
 
-      _editEstimatePopUpPage.ClickSaveButton();
+      _estimatePopUpPage.ClickSaveButton();
     }
 
     public void CancelEditEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string laborUnits, string measurementUnits)
     {
-      _createEstimatePopUpPage.EnterEstimateName(estimateName);
+      _estimatePopUpPage.EnterEstimateName(estimateName);
 
-      _createEstimatePopUpPage.EnterEstimateId(estimateId);
+      _estimatePopUpPage.EnterEstimateId(estimateId);
 
-      _createEstimatePopUpPage.SelectStatus(status);
+      _estimatePopUpPage.SelectStatus(status);
 
       submitDate = DateTime.Today.ToString("MM/dd/yyyy");
-      _createEstimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
 
       if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
       {
-        _createEstimatePopUpPage.SelectLaborUnits(laborUnits);
-        _createEstimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+        _estimatePopUpPage.SelectLaborUnits(laborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
       }
 
-      _editEstimatePopUpPage.ClickCancelButton();
+      _estimatePopUpPage.ClickCancelButton();
     }
 
     public void OpenEstimate(string estimateName)

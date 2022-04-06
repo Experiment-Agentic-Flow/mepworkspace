@@ -1,5 +1,4 @@
 using hcui_e2e.Pages.Estimates;
-using hcui_e2e.Utils;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
@@ -19,7 +18,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private EstimatesPage _estimatesPage;
     private EstimateHelper _estimateHelper;
     private WebDriverManager _webDriverManager;
-    private EstimateSetUp _estimateSetUp;
+    private EstimateHelper _estimateSetUp;
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string cancelCreateEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -33,7 +32,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimatesPage = estimatesPage;
       _estimateHelper = estimateHelper;
       _webDriverManager = webDriverManager;
-      _estimateSetUp = new EstimateSetUp(scenarioContext);
+      _estimateSetUp = new EstimateHelper(webDriverManager,scenarioContext);
     }
    
     [Given(@"Estimator created a project")]
@@ -45,7 +44,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"Estimator click create estimate,enter valid data and click on create button")]
     public void WhenEstimatorClickCreateEstimateEnterValidDataAndClickOnCreateButton()
     {
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenrioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
       Thread.Sleep(3000);
     }
 
@@ -67,7 +66,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"Estimator click create estimate,enter valid data and click on cancel button")]
     public void WhenEstimatorClickCreateEstimateEnterValidDataAndClickOnCancelButton()
     {
-      _estimateHelper.CancelCreateEstimate(_estimateSetUp.ScenrioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CancelCreateEstimate(_estimateSetUp.ScenarioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
     }
 
     [Then(@"Estimate is not created and remains in estimates overview page")]
@@ -97,7 +96,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void EstimatorCreatedAProjectAndCreatedAnEstimate()
     {
       _projectHelper.CreateProject("ProjectTest");
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenrioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
     }
     [When(@"Estimator click on the estimate in the grid and click on edit icon")]
     public void WhenEstimatorClickOnTheEstimateInTheGridAndClickOnEditIcon()
@@ -110,7 +109,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Update data in the fields and click on save button")]
     public void ThenUpdateDataInTheFieldsAndClickOnSaveButton()
     {
-      _estimateHelper.EditEstimate(_estimateSetUp.ScenrioRegionIndustry, editEstimateName, estimateId, _estimateSetUp.Estimate.Status["won"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["MetricUnit"]);
+      _estimateHelper.EditEstimate(_estimateSetUp.ScenarioRegionIndustry, editEstimateName, estimateId, _estimateSetUp.Estimate.Status["won"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["MetricUnit"]);
     }
 
     [Then(@"Updated estimate details are displayed in estimate overview page grid")]
@@ -123,7 +122,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"Update data in the fields and click on cancel button")]
     public void WhenUpdateDataInTheFieldsAndClickOnCancelButton()
     {
-      _estimateHelper.CancelEditEstimate(_estimateSetUp.ScenrioRegionIndustry, cancelEditEstimateName, estimateId, _estimateSetUp.Estimate.Status["won"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["MetricUnit"]);
+      _estimateHelper.CancelEditEstimate(_estimateSetUp.ScenarioRegionIndustry, cancelEditEstimateName, estimateId, _estimateSetUp.Estimate.Status["won"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["MetricUnit"]);
     }
 
     [Then(@"Updated estimate details are not displayed in estimate overview page grid")]

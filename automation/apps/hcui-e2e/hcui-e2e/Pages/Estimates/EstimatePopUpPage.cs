@@ -6,28 +6,6 @@ using System.Linq;
 
 namespace hcui_e2e.Pages
 {
-  public class EstimateLaborUnits
-  {
-    public const string TrimbleLabor = "Trimble Labor";
-    public const string McaaLabor = "MCAA Labor";
-  }
-  public class EstimateMeasurementUnits
-  {
-    public const string ImperialUnit = "Imperial (feet, inches)";
-    public const string MetricUnit = "Metric (centimeters, meters)";
-  }
-  public class EstimateContentLanguage
-  {
-    public const string French = "French (Switzerland)";
-    public const string German = "German (Switzerland)";
-  }
-  public class EstimateStatus
-  {
-    public const string Won = "Won";
-    public const string Lost = "Lost";
-    public const string Draft = "Draft";
-    public const string Submitted = "Submitted";
-  }
   public class CreateEstimateDataModel
   {
     public string BidDateTime { get; set; }
@@ -37,9 +15,9 @@ namespace hcui_e2e.Pages
     public Dictionary<string, string> MeasurementUnits { get; set; }
   }
 
-  public class CreateEstimatePopUpPage : BasePageModel
-  {
-    public CreateEstimatePopUpPage(WebDriverManager webDriverManager) : base(webDriverManager)
+  public class EstimatePopUpPage : BasePageModel
+  { 
+    public EstimatePopUpPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
 
@@ -96,6 +74,10 @@ namespace hcui_e2e.Pages
       ActionsHelper.Click(_laborUnitsDropdown);
     }
     public void ClickCreateButton()
+    {
+      ActionsHelper.Click(_createButton);
+    }
+    public void ClickSaveButton()
     {
       ActionsHelper.Click(_createButton);
     }
