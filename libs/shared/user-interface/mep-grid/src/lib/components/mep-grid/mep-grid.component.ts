@@ -281,6 +281,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     let visibleColumns = this.dxGrid.instance.getVisibleColumns();
     let i = 0;
     let isvisibleLevelColumnsBand = false;
+    //add bands columns from all levels to visible columns
     do {
       const visibleLevelColumnsBand = this.dxGrid.instance.getVisibleColumns(i).filter((column) => column.isBand);
       if (visibleLevelColumnsBand.length > 0) {
