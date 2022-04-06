@@ -1643,4 +1643,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog(false);
   }
+
+  onLinkedViewToastCancelled(): void {
+    console.log('onLinkedViewToastCancelled');
+  }
+
+  onLinkedViewNextBtnClicked(): void {
+    console.log('onLinkedViewNextBtnClicked');
+  }
+
 }
