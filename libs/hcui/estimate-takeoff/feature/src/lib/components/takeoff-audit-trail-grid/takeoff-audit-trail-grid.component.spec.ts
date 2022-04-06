@@ -1510,30 +1510,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       );
     });
 
-    it('should hide `countlength` and display `quantity` field in column chooser when isQuantityColumnEnabled$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(false);
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-
-      fixture.detectChanges();
-
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'countlength',
-        'showInColumnChooser',
-        false
-      );
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'quantity',
-        'showInColumnChooser',
-        true
-      );
-    });
-
     it('should hide `quantity` field in column chooser when isQuantityColumnEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isQuantityColumnEnabled$ = of(true);
