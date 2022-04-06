@@ -6,6 +6,7 @@ import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworksp
 import { takeUntil } from 'rxjs/operators';
 import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -31,6 +32,7 @@ export class AssembliesGridComponent implements OnInit, OnDestroy {
   constructor(
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
+    private router: Router
   ) {
     this.setupGridOptions();
   }
@@ -55,7 +57,12 @@ export class AssembliesGridComponent implements OnInit, OnDestroy {
       showScrollbar: 'onHover',
       columnRenderingMode: 'virtual',
     });
+    this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
+
+  onRowDblClick = (e) => {
+    this.router.navigateByUrl(`/assembly-builder/${e.data.id}`);
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

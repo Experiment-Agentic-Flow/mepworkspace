@@ -124,7 +124,7 @@ describe('SharedAnnotationStateService', () => {
 
   describe('Swap Drawings', () => {
     it('Should call drawingsFacade.swapDrawings', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
 
       const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
       const subject = TestBed.inject(SharedAnnotationStateService);
@@ -441,8 +441,8 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
     });
 
-  }); 
-  
+  });
+
   describe('isometricScale$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -468,7 +468,8 @@ describe('SharedAnnotationStateService', () => {
       [KEY_BINDING_ACTION.polar]: 'ctrl',
       [KEY_BINDING_ACTION.undo]: 'esc',
       [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v',
+      [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0'
     }
     const settingsFacadeStub = TestBed.inject(SharedUserSettingsFacade);
     settingsFacadeStub.keyboardShortcuts$ = of(keyboardShortcuts);

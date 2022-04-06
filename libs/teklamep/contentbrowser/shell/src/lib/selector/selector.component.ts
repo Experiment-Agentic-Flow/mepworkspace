@@ -9,6 +9,9 @@ import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { select, Store } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { StateUtil } from '../+state/state.util';
 
 @Component({
   selector: 'mep-selector',
@@ -23,7 +26,8 @@ export class SelectorComponent implements OnInit {
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
-    private readonly errorStore: Store<fromSharedState.ErrorState>
+    private readonly errorStore: Store<fromSharedState.ErrorState>,
+    private readonly aptrinsicService: AptrinsicService
   ) {}
 
   ngOnInit(): void {
@@ -40,23 +44,28 @@ export class SelectorComponent implements OnInit {
     this.setError();
     if (UserConfig.TrimbleIdForEdit) {
       this.contentBrowserFacade.InitializeEditMode(UserConfig.TrimbleIdForEdit);
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaEditButton, {});
       return;
     }
     if (UserConfig.PreselectedComponentGroup) {
       this.contentBrowserFacade.LoadPreselectedComponentGroup(UserConfig.PreselectedComponentGroup);
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaComponentGroupButton, {});
       return;
     }
     if (UserConfig.PreselectedProductType) {
       this.contentBrowserFacade.LoadPreselectedProductType(UserConfig.PreselectedProductType);
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaSpecificCategoryButton, {});
       return;
     }
 
     if (!this.hasPreviousSelection && this.filterCategories.length === 0) {
       this.contentBrowserFacade.loadManufacturersAndDisciplines();
     }
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaCatalogButton, {});
   }
 
   itemExpanded(event: any) {
+    this.trackSelectedOption([event]);
     this.contentBrowserFacade.updateSelectedFilters([event]);
   }
 
@@ -68,6 +77,16 @@ export class SelectorComponent implements OnInit {
 
   selectionChanged(event: any) {
     this.contentBrowserFacade.updateSelectedFilters(event);
+    this.trackSelectedOption(event);
+  }
+
+  /**
+   * Track selected item for gainsight
+   * @param ids
+   */
+  private trackSelectedOption(ids: string[]) {
+    const headings = StateUtil.findHeadingById(ids, this.filterCategories);
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectOptionInTreeView(headings[headings.length - 1]), {});
   }
 
   /**

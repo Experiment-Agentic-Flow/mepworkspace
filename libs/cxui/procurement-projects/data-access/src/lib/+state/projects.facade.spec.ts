@@ -70,9 +70,9 @@ describe('ProjectsFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(CxuiProjectsFacade);
 
-      subject.loadBoms();
+      subject.loadBoms("id");
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(CxuiProjectsActions.loadBoms());
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CxuiProjectsActions.loadBoms("id"));
     });
 
     it('should return list of boms', () => {
