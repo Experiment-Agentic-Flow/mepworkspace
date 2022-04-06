@@ -1,27 +1,13 @@
 
 import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths, PointTexts, verticalLength, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths, PointTexts, verticalLength, KeyboardShortcuts, UserAppData } from '@hcworkspace/shared/user-settings/model';
 import * as UserSettingsActions from '../+state/user-settings.actions';
 
 import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';
 
 describe('SharedUserSettingsDataAccess Reducer', () => {
   const userData = { 'canvasSettings': { 'verticalLength': verticalLength.elevation, 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected,  showVerticalLength: VerticalLengths.showAlways, showPointText: PointTexts.showAlways, 'showOnCanvas': true, showOutline: true, outlineColor: '#fbad26', strokeWidth: 3, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
-  const defaultKeybindings: KeyboardShortcuts = <any>{
-    [KEY_BINDING_ACTION.pan]: 'p',
-    [KEY_BINDING_ACTION.select]: 's',
-    [KEY_BINDING_ACTION.count]: 'c',
-    [KEY_BINDING_ACTION.length]: 'l',
-    [KEY_BINDING_ACTION.polygon]: 'a',
-    [KEY_BINDING_ACTION.search]: 'f',
-    [KEY_BINDING_ACTION.disconnect]: 'g',
-    [KEY_BINDING_ACTION.uncount]: 'shift',
-    [KEY_BINDING_ACTION.polar]: 'ctrl',
-    [KEY_BINDING_ACTION.undo]: 'esc',
-    [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-    [KEY_BINDING_ACTION.paste]: '',
-    [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0'
-  }
+  let defaultKeyboardShortcuts: KeyboardShortcuts;
   const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings, keyboardShortcuts: KeyboardShortcuts } = {
     canvasSettings: {
       verticalLength: verticalLength.adder,
@@ -42,7 +28,23 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
     keyboardShortcuts: undefined
   }
 
-  beforeEach(() => { });
+  beforeEach(() => {
+    defaultKeyboardShortcuts = {
+      [KEY_BINDING_ACTION.pan]: 'p',
+      [KEY_BINDING_ACTION.select]: 's',
+      [KEY_BINDING_ACTION.count]: 'c',
+      [KEY_BINDING_ACTION.length]: 'l',
+      [KEY_BINDING_ACTION.polygon]: 'a',
+      [KEY_BINDING_ACTION.search]: 'f',
+      [KEY_BINDING_ACTION.disconnect]: 'g',
+      [KEY_BINDING_ACTION.uncount]: 'shift',
+      [KEY_BINDING_ACTION.polar]: 'ctrl',
+      [KEY_BINDING_ACTION.undo]: 'esc',
+      [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+      [KEY_BINDING_ACTION.paste]: '',
+      [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
+    };
+  });
 
   describe('default', () => {
     it('should return init state', () => {
@@ -76,23 +78,27 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
   describe('LoadUserSettingsSuccess', () => {
     it('should call LoadUserSettingsSuccess', () => {
       const mockPayload = userData;
-      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload, defaultKeyboardShortcuts: defaultKeybindings });
+      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload, defaultKeyboardShortcuts: defaultKeyboardShortcuts });
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.settings).toEqual({ ...mockPayload, keyboardShortcuts: defaultKeybindings });
+      expect(result.settings).toEqual({ ...mockPayload, keyboardShortcuts: defaultKeyboardShortcuts });
       expect(result.isUserSettingsLoaded).toBeTruthy();
     });
 
     it('should call LoadUserSettingsSuccess and assign default values', () => {
-      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: null, defaultKeyboardShortcuts: defaultKeybindings });
+      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: null, defaultKeyboardShortcuts: defaultKeyboardShortcuts });
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.settings).toEqual({ ...defaultData, keyboardShortcuts: defaultKeybindings });
+      expect(result.settings).toEqual({ ...defaultData, keyboardShortcuts: defaultKeyboardShortcuts });
       expect(result.isUserSettingsLoaded).toBeTruthy();
     });
 
-    it('should call LoadUserSettingsSuccess and assign default value to segment length', () => {
-      const mockPayload = {
+    it('should call LoadUserSettingsSuccess and assign default value to missing settings', () => {
+      defaultKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.pan]: 'p',
+        [KEY_BINDING_ACTION.select]: 's',
+      };
+      const serverUserAppData: UserAppData = {
         canvasSettings: {
           verticalLength:null,
           adderValue: null,
@@ -108,12 +114,15 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           outlineColor: null,
           strokeWidth: null
         },
-        keyboardShortcuts: defaultKeybindings
+        keyboardShortcuts: {
+          [KEY_BINDING_ACTION.pan]: 'ctrl+p',
+          [KEY_BINDING_ACTION.count]: 'ctrl+c',
+        },
       }
-      const settings = {
-        ...mockPayload,
+      const expectedUserAppData: UserAppData = {
+        ...serverUserAppData,
         canvasSettings: {
-          ...mockPayload.canvasSettings,
+          ...serverUserAppData.canvasSettings,
           verticalLength: defaultData.canvasSettings.verticalLength,
           showSegmentLength: defaultData.canvasSettings.showSegmentLength,
           showVerticalLength: defaultData.canvasSettings.showVerticalLength,
@@ -123,12 +132,16 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           outlineColor: defaultData.canvasSettings.outlineColor,
           strokeWidth: defaultData.canvasSettings.strokeWidth
         },
-        keyboardShortcuts: defaultKeybindings
+        keyboardShortcuts: {
+          [KEY_BINDING_ACTION.pan]: 'ctrl+p', // should override default with payload value
+          [KEY_BINDING_ACTION.select]: 's', // should include select even if it is not in payload
+          // should not include count because it is not among defaults
+        },
       }
-      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload, defaultKeyboardShortcuts: defaultKeybindings});
+      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: serverUserAppData, defaultKeyboardShortcuts });
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.settings).toEqual(settings);
+      expect(result.settings).toEqual(expectedUserAppData);
     });
   });
 
