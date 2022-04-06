@@ -16,6 +16,7 @@ export class BomItemIdGroupingTemplateComponent extends BaseCellTemplateComponen
 
   displayItemSummary = (rowData) => {
     const item = rowData.data.items ? rowData.data.items[0] : rowData.data.collapsedItems[0];
-    return item.manufacturerName + ' / ' + item.catalogNumber + ' / ' + item.itemDescription + ' / ' + item.itemType;
+
+    return [item.manufacturerName, item.catalogNumber, item.itemDescription, item.itemType].filter(Boolean).join(" / ");
   };
 }
