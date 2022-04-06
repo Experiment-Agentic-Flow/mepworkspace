@@ -130,6 +130,9 @@ this.ScenarioInitialize(scenarioInfo);
 #line 7
   testRunner.Then("Project is created and displayed in project overview page grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
+#line 8
+  testRunner.And("Project details are displayed in project overview page grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
             }
             this.ScenarioCleanup();
         }
