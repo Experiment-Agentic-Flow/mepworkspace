@@ -5,5 +5,11 @@
       "createdBy":"Créé par",
       "modificationDate": "Date de modification",
       "modifiedBy":"Modifié par"
+    },
+    "assemblyDetailsGrid": {
+      "itemDescription": "Description de l'élément",
+      "size": "Taille",
+      "base":"Base",
+      "qty": "Qté"
     }
 }
