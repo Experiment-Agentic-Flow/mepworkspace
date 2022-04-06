@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
 
@@ -71,6 +71,8 @@ export class BomGridColumnDefinition {
 
   lastUpdated = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.lastUpdated'),
+    dataType: 'date',
+    format: getDateFormatter(false, this.translocoService.getActiveLang()),
     dataField: 'lastUpdatedDate',
     alignment: 'left'
   });

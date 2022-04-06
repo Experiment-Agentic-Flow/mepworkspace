@@ -30,7 +30,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private applicationId = 'mep'; // Need to inject this as a token
-  private bomId = 'a2072c8b-a8bb-4399-a27d-5ae86eb3c8e1'; // Need to get the real BOM id
+  private bomId = '73bfe32a-37f1-4fe6-ac16-24f22750dcac'; // Need to get the real BOM id
   requestOptions: BomRequestOptions = {
     bomId: undefined,
     authorizationToken: undefined,

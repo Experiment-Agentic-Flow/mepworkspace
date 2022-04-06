@@ -105,7 +105,7 @@ describe('BomGridComponent', () => {
     it('should create the custom store for the bom items datagrid', () => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
-      const BOM_ID = 'a2072c8b-a8bb-4399-a27d-5ae86eb3c8e1';
+      const BOM_ID = '73bfe32a-37f1-4fe6-ac16-24f22750dcac';
 
       const bomService = TestBed.inject(BomService);
       spyOn(bomService, 'getDataSourceConfiguration')

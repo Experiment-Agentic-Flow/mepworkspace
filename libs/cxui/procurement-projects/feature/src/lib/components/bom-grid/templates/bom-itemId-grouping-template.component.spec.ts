@@ -31,13 +31,13 @@ describe('BomItemIdGroupingTemplateComponent', () => {
                   {
                       manufacturerName: 'Manufacturer',
                       catalogNumber: 'Catalog Number',
-                      itemDescription: 'Item Description',
+                      itemDescription: undefined,
                       itemType: 'Item Type'
                   }
               ]
           }
       };
-      const expectedResult = 'Manufacturer / Catalog Number / Item Description / Item Type';
+      const expectedResult = 'Manufacturer / Catalog Number / Item Type';
 
       expect(component.displayItemSummary(rowData)).toEqual(expectedResult);
     });
@@ -49,13 +49,13 @@ describe('BomItemIdGroupingTemplateComponent', () => {
                     {
                         manufacturerName: 'Manufacturer',
                         catalogNumber: 'Catalog Number',
-                        itemDescription: 'Item Description',
+                        itemDescription: undefined,
                         itemType: 'Item Type'
                     }
                 ]
             }
         };
-        const expectedResult = 'Manufacturer / Catalog Number / Item Description / Item Type';
+        const expectedResult = 'Manufacturer / Catalog Number / Item Type';
   
         expect(component.displayItemSummary(rowData)).toEqual(expectedResult);
     });
