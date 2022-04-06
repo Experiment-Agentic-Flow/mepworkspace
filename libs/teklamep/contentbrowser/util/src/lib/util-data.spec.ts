@@ -4,10 +4,11 @@
 
 import {
   dnUnit,
+  inchUnit,
+  mmUnit,
   getDiameterDisplayName,
   getDiameterGroupName,
-  inchUnit,
-  mmUnit
+  getLowerCaseDisplayName
 } from '@hcworkspace/teklamep/contentbrowser/util';
 
 describe('UtilData', () => {
@@ -30,6 +31,19 @@ describe('UtilData', () => {
   ].forEach((args) => {
     it('getDiameterDisplayName', () => {
       const name = getDiameterDisplayName(args.itemName);
+
+      expect(name).toEqual(args.expectedDisplayName);
+    });
+  });
+
+  [
+    { itemName: 'STANDARD', expectedDisplayName: 'Standard' },
+    { itemName: 'DYNAMIC', expectedDisplayName: 'Dynamic' },
+    { itemName: 'STANDARD_NOCONTROL', expectedDisplayName: 'Standard nocontrol' },
+    { itemName: 'STANDARD-NOCONTROL', expectedDisplayName: 'Standard nocontrol' },
+  ].forEach((args) => {
+    it('getLowerCaseDisplayName', () => {
+      const name = getLowerCaseDisplayName(args.itemName);
 
       expect(name).toEqual(args.expectedDisplayName);
     });

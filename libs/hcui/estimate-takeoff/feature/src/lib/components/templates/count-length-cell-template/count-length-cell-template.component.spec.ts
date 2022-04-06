@@ -104,6 +104,58 @@ describe('CountLengthCellTemplateComponent', () => {
     }));
   });
 
+  it('should return assemblyCount if measureType is null and columnName is Count when getCellText is called', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      measureType: null,
+      assemblyCount: 10,
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'quantity',
+        name: 'count',
+        cellTemplate: 'countLengthTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.count-length-template') as HTMLDivElement;
+
+    expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0'); //rowIndex
+    expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('quantity');
+    expect(cellTemplate.attributes.getNamedItem('title').value).toEqual(dataSourceRow.assemblyCount.toString());
+  }));
+
+  it('should return assemblyLength if measureType is null and columnName is Length when getCellText is called', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      measureType: null,
+      assemblyLength: 10,
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'quantity',
+        name: 'length',
+        cellTemplate: 'countLengthTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.count-length-template') as HTMLDivElement;
+
+    expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0'); //rowIndex
+    expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('quantity');
+    expect(cellTemplate.attributes.getNamedItem('title').value).toEqual(dataSourceRow.assemblyLength.toString());
+  }));
+
   [
     {
       name: 'count',
