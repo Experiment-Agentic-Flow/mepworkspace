@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
@@ -6,7 +6,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   templateUrl: './calibrate-drawing-pane.component.html',
   styleUrls: ['./calibrate-drawing-pane.component.scss']
 })
-export class CalibrateDrawingPaneComponent implements OnInit {
+export class CalibrateDrawingPaneComponent implements OnInit, OnChanges {
 
   paneForm: FormGroup;
   paneInputAsNumber: number;
@@ -36,19 +36,21 @@ export class CalibrateDrawingPaneComponent implements OnInit {
     this.paneForm = this.formBuilder.group({
       paneInput: [this.paneInputAsNumber, [Validators.min(0.001), Validators.max(9999999999.999), Validators.pattern('\d+([.]\d+)?')]]
     });
+
+  }
+
+  public ngOnChanges(changes: SimpleChanges){
+    if(this.isInputRequired && !this.disableSubmit) {
+      this.isSubmitDisabled = !!(this.paneInputAsNumber < 1 || this.paneInput.errors);
+    }
   }
 
   public get paneInput() {
     return this.paneForm.get('paneInput') || undefined;
   }
 
-  cancel($event) {
-    this.onCancel.emit($event);
-  }
-
-  submit($event) {
-    this.onSubmit.emit($event);
-  }
+  cancel = ($event) => this.onCancel.emit($event);
+  submit = ($event) => this.onSubmit.emit($event);
 
   clearPaneInput() {
     this.paneForm.reset();
