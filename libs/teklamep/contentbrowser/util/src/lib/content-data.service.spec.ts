@@ -338,6 +338,151 @@ describe('ContentDataService', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  [
+    {
+      data: { trimbnail: 'trimbnailUrl', thumbnail: 'thumbnailUrl' },
+      expectedElement: { image: 'thumbnailUrl', trimbimUrl: 'trimbnailUrl', displayText: undefined },
+    },
+    { data: undefined, expectedElement: { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' } },
+  ].forEach((testCase) => {
+    it('setMateriaImageAndGeometry', () => {
+      const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
+      const materiaContributors = { data: testCase.data };
+      spyOn(service as any, 'getComponentContributors').and.returnValue(materiaContributors);
+
+      service.setMateriaImageAndGeometry(element);
+
+      expect(element).toEqual(testCase.expectedElement);
+    });
+  });
+
+  it('setMateriaImageAndGeometry - undefined', () => {
+    const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
+    const materiaContributors = undefined;
+    spyOn(service as any, 'getComponentContributors').and.returnValue(materiaContributors);
+
+    service.setMateriaImageAndGeometry(element);
+
+    expect(element.image).toEqual(undefined);
+    expect(element.trimbimUrl).toEqual(undefined);
+    expect(element.displayText).toEqual('noGeometry');
+  });
+
+  [
+    {
+      stabiFiles: [
+        { fileId: 'id1', filePath: 'trimbim.trb' },
+        { fileId: 'id2', filePath: 'image.png' },
+      ],
+      filePath: 'trimbim.trb',
+      fileIdentifier1: 'id1',
+      fileIdentifier2: 'id2',
+      expectedImage: 'imageUrl',
+      expectedTrimbim: 'trimbimUrl',
+      expectedDisplayText: undefined,
+      expectedGetComponentFilesCalls: 1,
+    },
+    {
+      stabiFiles: [],
+      filePath: 'trimbim.trb',
+      fileIdentifier1: 'id3',
+      fileIdentifier2: 'id4',
+      expectedImage: undefined,
+      expectedTrimbim: undefined,
+      expectedDisplayText: 'noGeometry',
+      expectedGetComponentFilesCalls: 0,
+    },
+    {
+      stabiFiles: [
+        { fileId: 'id1', filePath: 'trimbim.exe' },
+        { fileId: 'id2', filePath: 'image.png' },
+      ],
+      filePath: 'trimbim.exe',
+      fileIdentifier1: 'id3',
+      fileIdentifier2: 'id4',
+      expectedImage: undefined,
+      expectedTrimbim: undefined,
+      expectedDisplayText: 'noGeometry',
+      expectedGetComponentFilesCalls: 1,
+    },
+  ].forEach((testCase) => {
+    it('setStabiImageAndGeometry', () => {
+      const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
+      const stabiContributors = {
+        files: testCase.stabiFiles,
+      };
+
+      const fileResponse: FileResponse = {
+        itemCount: 2,
+        items: [
+          {
+            identifier: testCase.fileIdentifier1,
+            item: { downloadUrl: 'trimbimUrl', filePath: testCase.filePath, fileId: 'fileId1', md5: 'md51', size: 1 },
+          },
+          {
+            identifier: testCase.fileIdentifier2,
+            item: { downloadUrl: 'imageUrl', filePath: 'image.png', fileId: 'fileId2', md5: 'md52', size: 1 },
+          },
+        ],
+        missingCount: 0,
+        requestCount: 2,
+      };
+      spyOn(service, 'getComponentContributors').and.returnValue(stabiContributors);
+      spyOn(service, 'getComponentFiles').and.returnValue(of(fileResponse));
+
+      service.setStabiImageAndGeometry(element);
+
+      expect(service.getComponentContributors).toHaveBeenCalledTimes(1);
+      expect(service.getComponentFiles).toHaveBeenCalledTimes(testCase.expectedGetComponentFilesCalls);
+      expect(element.image).toEqual(testCase.expectedImage);
+      expect(element.trimbimUrl).toEqual(testCase.expectedTrimbim);
+      expect(element.displayText).toBe(testCase.expectedDisplayText);
+    });
+  });
+
+  [
+    {
+      stabiMembers: {
+        trimbimUrl: 'defined',
+        image: 'defined',
+        displayText: undefined,
+      },
+
+      materiaMembers: {
+        trimbimUrl: undefined,
+        image: undefined,
+        displayText: 'noGeometry',
+      },
+    },
+    {
+      stabiMembers: {
+        trimbimUrl: undefined,
+        image: undefined,
+        displayText: 'noGeometry',
+      },
+      materiaMembers: {
+        trimbimUrl: 'defined',
+        image: 'defined',
+        displayText: undefined,
+      },
+    },
+  ].forEach((testCase) => {
+    it('setImageAndGeometry', () => {
+      const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
+      const expectedElement = { trimbimUrl: 'defined', image: 'defined', displayText: undefined };
+      spyOn(service as any, 'setStabiImageAndGeometry').and.callFake((entity: any) => {
+        Object.assign(entity, testCase.stabiMembers);
+      });
+      spyOn(service as any, 'setMateriaImageAndGeometry').and.callFake((entity: any) => {
+        Object.assign(entity, testCase.materiaMembers);
+      });
+
+      service.setImageAndGeometry(element);
+
+      expect(element).toEqual(expectedElement);
+    });
+  });
+
   it('getPaginatedDataByFilters', async () => {
     const testData = {
       items: [
@@ -362,58 +507,32 @@ describe('ContentDataService', () => {
           id: 'test_2',
           contributors: [
             {
-              provider: 'stabi',
-              files: [
-                {
-                  fileId: 'imageId2',
-                },
-                {
-                  fileId: 'tirmbimId2',
-                },
-              ],
+              provider: 'materia',
+              data: {
+                thumbnail: 'thumbnailUrl',
+                trimbnail: 'trimbnailUrl',
+              },
             },
           ],
         },
       ],
     };
 
-    const file: FileResponse = {
-      itemCount: 1,
-      items: [
-        {
-          identifier: 'id',
-          item: {
-            downloadUrl: 'trimbimUrl',
-            fileId: 'test',
-            filePath: 'test.trb',
-            md5: 'md51',
-            size: 1,
-          },
-        },
-      ],
-      missingCount: 0,
-      requestCount: 1,
-    };
-
-    const stabiContributors = {
-      files: [{ filedId: 'test', filePath: 'test.trb' }],
-    };
-
     spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
     spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
     spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
-    spyOn(service as any, 'getComponentFiles').and.returnValue(of(file));
-    spyOn(service as any, 'getComponentContributors').and.returnValue(stabiContributors);
+    spyOn(service as any, 'setImageAndGeometry').and.callFake((element: any) => {
+      element.displayText = undefined;
+    });
 
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
     expect(result.data[0].displayText).toBeUndefined();
-    expect(result.data[0].trimbimUrl).toEqual('trimbimUrl');
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+    expect(service.setImageAndGeometry).toHaveBeenCalledTimes(2);
   });
 
   it('getPaginatedDataByFilters - No geometry', async () => {
@@ -426,70 +545,12 @@ describe('ContentDataService', () => {
               provider: 'stabi',
               files: [],
             },
-          ],
-        },
-        {
-          id: 'test_2',
-          contributors: [
             {
-              provider: 'stabi',
-              files: [],
-            },
-          ],
-        },
-      ],
-    };
-
-    const file: FileResponse = {
-      itemCount: 1,
-      items: [
-        {
-          identifier: 'id',
-          item: {
-            downloadUrl: 'trimbimUrl',
-            fileId: 'test',
-            filePath: '',
-            md5: 'md51',
-            size: 1,
-          },
-        },
-      ],
-      missingCount: 0,
-      requestCount: 1,
-    };
-
-    const stabiContributors = {
-      files: [{ filedId: 'test', filePath: '' }],
-    };
-
-    spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
-    spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
-    spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
-    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
-    spyOn(service as any, 'getComponentFiles').and.returnValue(of(file));
-    spyOn(service as any, 'getComponentContributors').and.returnValue(stabiContributors);
-    spyOn(service, 'setImageAndTrimbim').and.callFake(() => {});
-
-    const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
-
-    expect(result.data.length).toEqual(2);
-    expect(result.data[0].displayText).toEqual('noGeometry');
-    expect(result.data[0].trimbimUrl).toBeUndefined();
-    expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
-    expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
-    expect(service.setImageAndTrimbim).toHaveBeenCalledTimes(2);
-  });
-
-  it('getPaginatedDataByFilters - NoFiles', async () => {
-    const testData = {
-      items: [
-        {
-          id: 'test_1',
-          contributors: [
-            {
-              provider: 'stabi',
-              files: [],
+              provider: 'materia',
+              data: {
+                thumbnail: undefined,
+                trimbnail: undefined,
+              },
             },
           ],
         },
@@ -500,6 +561,13 @@ describe('ContentDataService', () => {
               provider: 'stabi',
               files: [],
             },
+            {
+              provider: 'materia',
+              data: {
+                thumbnail: undefined,
+                trimbnail: undefined,
+              },
+            },
           ],
         },
       ],
@@ -509,17 +577,20 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
     spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
-    spyOn(service as any, 'getComponentFiles');
+    spyOn(service as any, 'setImageAndGeometry').and.callFake((element: any) => {
+      element.displayText = 'noGeometry';
+      element.trimbimUrl = undefined;
+      element.image = undefined;
+    });
 
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
-    expect(result.data[0].image).toBeUndefined();
-    expect(result.data[0].trimbimUrl).toBeUndefined();
     expect(result.data[0].displayText).toEqual('noGeometry');
+    expect(result.data[0].trimbimUrl).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+    expect(service.setImageAndGeometry).toHaveBeenCalledTimes(2);
   });
 
   it('getPaginatedDataByFilters - WithCache', async () => {
@@ -568,14 +639,14 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(testData);
     spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.callFake(() => {});
-    spyOn(service as any, 'getComponentFiles').and.callFake(() => {});
+    spyOn(service as any, 'setImageAndGeometry').and.callFake(() => {});
 
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
     expect(result.data[0].displayText).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
-    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
+    expect((service as any).setImageAndGeometry).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
   });
 
@@ -584,17 +655,17 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(null);
     spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(null));
-    spyOn(service as any, 'getComponentFiles').and.callFake(() => {});
+    spyOn(service as any, 'setImageAndGeometry').and.callFake(() => {});
 
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(0);
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
+    expect((service as any).setImageAndGeometry).toHaveBeenCalledTimes(0);
   });
 
-  it('setImageAndTrimbim', () => {
+  it('setImageAndTrimbimFromFileResponse', () => {
     const fileItem: FileItem = {
       identifier: 'id',
       item: {
@@ -614,13 +685,13 @@ describe('ContentDataService', () => {
 
     const element: any = { id: 'someElement' };
 
-    service.setImageAndTrimbim(testFileResponse, element);
+    service.setImageAndTrimbimFromFileResponse(testFileResponse, element);
 
     expect(element.image).toEqual('imageUrl');
     expect(element.trimbimUrl).toEqual('trimbimUrl');
   });
 
-  it('setImageAndTrimbim - no files', () => {
+  it('setImageAndTrimbimFromFileResponse - no files', () => {
     const testFileResponse: FileResponse = {
       itemCount: 1,
       items: [],
@@ -630,18 +701,18 @@ describe('ContentDataService', () => {
 
     const element: any = { id: 'someElement' };
 
-    service.setImageAndTrimbim(testFileResponse, element);
+    service.setImageAndTrimbimFromFileResponse(testFileResponse, element);
 
     expect(element.image).toEqual(undefined);
     expect(element.trimbimUrl).toEqual(undefined);
   });
 
-  it('setImageAndTrimbim - null response', () => {
+  it('setImageAndTrimbimFromFileResponse - null response', () => {
     const element: any = { id: 'someElement' };
 
     const elementCoppy: any = { ...element };
 
-    service.setImageAndTrimbim(null, element);
+    service.setImageAndTrimbimFromFileResponse(null, element);
 
     expect(element.image).not.toBeDefined();
     expect(element.trimbimUrl).not.toBeDefined();

@@ -229,6 +229,26 @@ describe('EntityDetailsComponent', () => {
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 
+  [
+    {
+      product: { image: undefined, trimbimUrl: 'test' },
+      expectedSelectedIndex: 1,
+    },
+    {
+      product: { image: 'test', trimbimUrl: undefined },
+      expectedSelectedIndex: 0,
+    },
+  ].forEach((testCase) => {
+    it('checkAvailableIndex', () => {
+      component.entity = testCase.product;
+      component.selectedIndex = 0;
+
+      (component as any).checkAvailableIndex();
+
+      expect(component.selectedIndex).toEqual(testCase.expectedSelectedIndex);
+    });
+  });
+
   using.cases([unknown, 0], ['validUrl', 1]).it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
     component.viewerParent = new ElementRef(document.createElement('div'));
     spyOn(component.viewerParent.nativeElement, 'appendChild');
@@ -282,6 +302,7 @@ describe('EntityDetailsComponent', () => {
         component.entity = entity;
         spyOn(component as any, 'loadWebGlViewer');
         spyOn(component as any, 'unloadWebGlViewer');
+        spyOn(component as any, 'checkAvailableIndex');
         spyOn(component, 'viewImage');
         spyOn(component, 'view3D');
         component.tabs[(component as any).index3D].disabled = tab3DStatus;
