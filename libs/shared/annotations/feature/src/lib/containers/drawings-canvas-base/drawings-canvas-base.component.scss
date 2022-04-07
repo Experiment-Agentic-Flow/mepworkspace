@@ -66,11 +66,19 @@
   cursor: crosshair !important;
 }
 
-.takeoff-master-container {
+.hcui-canvas-container {
   height: calc(100vh - 154px);
   width: 100%;
   background-color: white;
   position: relative;
+}
+
+.livecount-canvas-container {
+  height: calc(100vh - 105px);
+  width: 100%;
+  background-color: white;
+  position: relative;
+  overflow-y: hidden;
 }
 
 .action-bar {

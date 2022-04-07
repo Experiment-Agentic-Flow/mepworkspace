@@ -7,7 +7,7 @@ import { DrawingCompareMode } from '@hcworkspace/shared/annotations/model';
   styleUrls: ['./alignment-success-toast.component.scss']
 })
 export class AlignmentSuccessToastComponent {
-  @Input() drawingCompareMode: boolean;
+  @Input() drawingCompareMode: DrawingCompareMode;
   
   DrawingCompareMode: any = DrawingCompareMode;
 }
