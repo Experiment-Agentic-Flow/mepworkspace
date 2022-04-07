@@ -19,7 +19,7 @@
         },
         "main": "apps/analytics-portal/src/main.ts",
         "polyfills": "apps/analytics-portal/src/polyfills.ts",
-        "tsConfig": "tsconfig.app.json",
+        "tsConfig": "apps/analytics-portal/tsconfig.app.json",
         "assets": [
           "apps/analytics-portal/src/favicon.ico",
           "apps/analytics-portal/src/assets",
