@@ -97,7 +97,7 @@ describe('ContentService', () => {
       };
       const fittingsFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductType,
-        values: PropertyMapping.ProductTypeNameMap.get(fitting),
+        values: PropertyMapping.ProductTypeNameMap.get(fitting)(),
       };
       const productLineFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductLine,
