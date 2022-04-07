@@ -229,7 +229,9 @@ describe('MEPGridComponent', () => {
 
         const templateElement = fixture.debugElement.query(By.directive(MockCellTemplateComponent));
         expect(templateElement).toBeTruthy();
-        expect((fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).cellTemplate).toEqual('cell-template');
+        expect((fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).cellTemplate).toEqual(
+          'cell-template'
+        );
       });
 
       it(`should create the editCellTemplate and configure the editCellTemplate name`, () => {
@@ -441,6 +443,37 @@ describe('MEPGridComponent', () => {
       expect(totalLabelContainer.children[0].className).toEqual('overall-total-label');
     }));
 
+    it('should not add the totals label within the footer when the event element does not have the proper class set', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const totalFooter = document.createElement('div');
+      totalFooter.className = 'dx-datagrid-total-footer';
+      const totalLabelContainer = document.createElement('div');
+      totalLabelContainer.className = 'dx-datagrid-new-content';
+      totalFooter.append(totalLabelContainer);
+      grid.append(totalFooter);
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        summary: { totalsLabelText: 'Totals' },
+        columns: [],
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+      };
+      fixture.detectChanges();
+
+      fixture.componentInstance.onGridContentReady(contentReadyEventArgs);
+      tick(5);
+
+      expect(totalLabelContainer.innerText).toEqual('');
+    }));
+
     it('should not add the totals label within the footer when summary in null', fakeAsync(() => {
       const grid = document.createElement('div');
       const totalFooter = document.createElement('div');
@@ -624,13 +657,39 @@ describe('MEPGridComponent', () => {
           },
           columns: [
             {
-              dataField: 'itemId',
+              name: 'itemId',
             },
           ],
           toolbarOptions: {
             items: [{ template: '123456' }],
             visible: false,
           },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        const gridToolbar = {
+          toolbarOptions: {
+            items: [],
+          },
+        };
+        fixture.componentInstance.onToolbarPreparing(gridToolbar);
+
+        expect(gridToolbar.toolbarOptions.items).toEqual([]);
+      });
+
+      it(`should not set the grid toolbar if toolbarOptions is null`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          editing: {
+            allowUpdating: false,
+          },
+          columns: [
+            {
+              name: 'itemId',
+            },
+          ],
+          toolbarOptions: null,
           filterRow: {},
         };
         fixture.detectChanges();
@@ -669,6 +728,66 @@ describe('MEPGridComponent', () => {
         fixture.componentInstance.onToolbarPreparing(gridToolbar);
 
         expect(gridToolbar.toolbarOptions.items).toEqual([]);
+      });
+
+      it(`should set the grid toolbar if column picker it is defined`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          editing: {
+            allowUpdating: false,
+          },
+          columns: [
+            {
+              name: 'itemId',
+            },
+          ],
+          toolbarOptions: {
+            items: [{ template: '123456', id: 'columnPicker' }],
+            visible: true,
+            showColumnPicker: true,
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        const gridToolbar = {
+          toolbarOptions: {
+            items: [],
+          },
+        };
+        fixture.componentInstance.onToolbarPreparing(gridToolbar);
+
+        expect(gridToolbar.toolbarOptions.items).toEqual([{ template: '123456', id: 'columnPicker' }]);
+      });
+
+      it(`should set the grid toolbar if columnGrouping it's defined`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          editing: {
+            allowUpdating: false,
+          },
+          columns: [
+            {
+              name: 'itemId',
+            },
+          ],
+          toolbarOptions: {
+            items: [{ template: '123456', id: 'columnGrouping' }],
+            visible: true,
+            showColumnGrouping: true,
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        const gridToolbar = {
+          toolbarOptions: {
+            items: [],
+          },
+        };
+        fixture.componentInstance.onToolbarPreparing(gridToolbar);
+
+        expect(gridToolbar.toolbarOptions.items).toEqual([{ template: '123456', id: 'columnGrouping' }]);
       });
     });
 
@@ -725,7 +844,7 @@ describe('MEPGridComponent', () => {
       const gridOptions = <any>{
         columns: [
           {
-            dataField: 'itemId',
+            name: 'itemId',
           },
         ],
         selection: {
@@ -746,7 +865,7 @@ describe('MEPGridComponent', () => {
       };
       const args = <any>{
         rowIndex: 1,
-        column: { dataField: 'rowSelector' },
+        column: { name: 'rowSelector' },
         component: {
           instance() {
             return gridInstance;
@@ -758,43 +877,45 @@ describe('MEPGridComponent', () => {
       expect(args.component.instance().repaintRows).toHaveBeenCalledWith([1]);
     });
 
-    it('should not change the currently selected row when user clicks off the grid', () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      const gridOptions = <any>{
-        columns: [
-          {
-            dataField: 'itemId',
+    [{ rowIndex: undefined }, { rowIndex: 1 }].forEach((testCase) => {
+      it('should not change the currently selected row when user clicks off the grid', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+        const gridOptions = <any>{
+          columns: [
+            {
+              dataField: 'itemId',
+            },
+          ],
+          selection: {
+            showRowSelector: true,
+            mode: 'single',
           },
-        ],
-        selection: {
-          showRowSelector: true,
-          mode: 'single',
-        },
-        toolbarOptions: { showColumnGrouping: false },
-        filterRow: {},
-      };
-      component.gridOptions = gridOptions;
-      fixture.detectChanges();
+          toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
+        };
+        component.gridOptions = gridOptions;
+        fixture.detectChanges();
 
-      const gridInstance = {
-        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
-        clearSelection: jasmine.createSpy('clearSelection'),
-        repaintRows: jasmine.createSpy('repaintRows'),
-        getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-1'),
-      };
-      const args = <any>{
-        rowIndex: undefined,
-        column: undefined,
-        component: {
-          instance() {
-            return gridInstance;
+        const gridInstance = {
+          getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
+          clearSelection: jasmine.createSpy('clearSelection'),
+          repaintRows: jasmine.createSpy('repaintRows'),
+          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-1'),
+        };
+        const args = <any>{
+          rowIndex: testCase.rowIndex,
+          column: null,
+          component: {
+            instance() {
+              return gridInstance;
+            },
           },
-        },
-      };
-      component.onCellClick(args);
-      expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
-      expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
+        };
+        component.onCellClick(args);
+        expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
+        expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
+      });
     });
 
     it('should not clear selection when rowselector cell click of row which is not already selected row', () => {
@@ -1389,18 +1510,18 @@ describe('MEPGridComponent', () => {
       it('should exclude columns that are configured NOT to be visible', () => {
         component.gridOptions.columns = [
           {
-            dataField: 'columnA',
+            name: 'columnA',
             visible: true,
           },
           {
-            dataField: 'columnB',
+            name: 'columnB',
             visible: false,
           },
         ];
         fixture.detectChanges();
 
         const grid = queryDxGrid();
-        grid.instance.getVisibleColumns = () => [{ dataField: 'columnA' }];
+        grid.instance.getVisibleColumns = () => [{ name: 'columnA' }];
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
 
@@ -1418,19 +1539,19 @@ describe('MEPGridComponent', () => {
         component.gridOptions.columns = [
           {
             caption: '',
-            dataField: 'columnA',
+            name: 'columnA',
             showInColumnChooser: true,
             visible: true,
           },
           {
             caption: '',
-            dataField: 'columnB',
+            name: 'columnB',
             showInColumnChooser: true,
             visible: true,
           },
           {
             caption: '',
-            dataField: 'columnC',
+            name: 'columnC',
             showInColumnChooser: true,
             visible: true,
           },
@@ -1438,7 +1559,7 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
-        grid.instance.getVisibleColumns = () => [{ dataField: 'columnA' }, { dataField: 'columnB' }];
+        grid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnB' }];
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
 
@@ -1452,17 +1573,75 @@ describe('MEPGridComponent', () => {
         ]);
       });
 
-      it('should show columns that are currently visible as selected', () => {
+      it('should show also band columns that have been hidden as de-selected', () => {
         component.gridOptions.columns = [
           {
             caption: '',
-            dataField: 'columnA',
+            name: 'columnA',
             showInColumnChooser: true,
             visible: true,
           },
           {
             caption: '',
-            dataField: 'columnB',
+            name: 'columnBand',
+            showInColumnChooser: true,
+            visible: true,
+            columns: [
+              {
+                caption: '',
+                name: 'columnC',
+                showInColumnChooser: true,
+                visible: true,
+              },
+              {
+                caption: '',
+                name: 'columnD',
+                showInColumnChooser: true,
+                visible: true,
+              },
+            ],
+          },
+        ];
+        fixture.detectChanges();
+
+        component.dxGrid = <any>{
+          instance: {
+            on: jasmine.createSpy('on'),
+            getVisibleColumns: (key: any) => {
+              if (key === null) {
+                return [{ name: 'columnA' }];
+              } else if (key === 0) {
+                return [{ name: 'columnA' }, { name: 'columnB', isBand: true }];
+              }
+              return [];
+            },
+          },
+        };
+
+        const toolbarEventArg = { toolbarOptions: { items: [] } };
+        fixture.componentInstance.onToolbarPreparing(toolbarEventArg);
+
+        // Act
+        const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnPickerActionId);
+        columnPickerItem.itemClicked();
+
+        // Assert
+        expect(component.columnPickerItems.filter((c) => c.key === 'columnBand')).toEqual([
+          { key: 'columnBand', text: '', isSelected: false },
+        ]);
+      });
+
+      it('should show columns that are currently visible as selected', () => {
+        component.gridOptions.columns = [
+          {
+            caption: '',
+            name: 'columnA',
+            showInColumnChooser: true,
+            visible: true,
+          },
+          {
+            caption: '',
+            name: 'columnB',
             showInColumnChooser: true,
             visible: true,
           },
@@ -1470,7 +1649,7 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
-        grid.instance = { getVisibleColumns: () => [{ dataField: 'columnA' }] } as any;
+        grid.instance = { getVisibleColumns: () => [{ name: 'columnA' }] } as any;
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
 
@@ -1575,6 +1754,7 @@ describe('MEPGridComponent', () => {
         columns: [
           {
             dataField: 'itemType',
+            name: 'itemType',
             caption: 'Item Type',
             allowGrouping: true,
             customCellTemplate: {
@@ -1584,12 +1764,14 @@ describe('MEPGridComponent', () => {
           },
           {
             dataField: 'supplier',
+            name: 'supplier',
             caption: 'Supplier',
             allowGrouping: true,
           },
           ,
           {
             dataField: 'area',
+            name: 'area',
             caption: 'Area',
             allowGrouping: true,
           },
@@ -1785,15 +1967,15 @@ describe('MEPGridComponent', () => {
           getVisibleColumns: () => {
             return [
               {
-                dataField: 'itemType',
+                name: 'itemType',
                 groupIndex: 1,
               },
               {
-                dataField: 'supplier',
+                name: 'supplier',
                 groupIndex: 0,
               },
               {
-                dataField: 'itemDescription',
+                name: 'itemDescription',
               },
             ];
           },
@@ -1867,7 +2049,7 @@ describe('MEPGridComponent', () => {
 
     it('should trim the values when grid cell contains more input fields', () => {
       component.gridOptions.trimValues = true;
-      const event = { newData: { catalogNumber: [' value 1 ', ' value 2 ', ' value 3 ']} };
+      const event = { newData: { catalogNumber: [' value 1 ', ' value 2 ', ' value 3 '] } };
       const key = Object.keys(event.newData)[0];
       component.onRowUpdating(event);
       expect(event.newData[key]).toEqual(['value 1', 'value 2', 'value 3']);
