@@ -116,6 +116,9 @@ export class TopazSearchService {
       if (mappedData.pricePerUnit in uoms) {
         mappedData.pricePerUnit = uoms[mappedData.pricePerUnit].toString();
       }
+      if (mappedData.laborUnit in uoms) {
+        mappedData.laborUnit = uoms[mappedData.laborUnit].toString();
+      }
 
       // Topaz contains components that have a mismatch between the labor and material price uom quantity
       // Multiply up the smaller of the two in order to keep a single pricePerUnit divisor.
