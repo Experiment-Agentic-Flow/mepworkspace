@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { forkJoin, Observable, of } from 'rxjs';
 import { concatMap, map, mergeMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
@@ -110,8 +110,10 @@ export class ContentService implements IContentService {
     }
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
-        if (fitting.toLocaleUpperCase() === 'BEND') {
-          return data.filter((item) => !item.product.name.includes('Flexible'));
+        if (!UserConfig.FeatureFlags[UserConfig.showBendablePipes]) {
+          if (fitting.toLocaleUpperCase() === 'BEND') {
+            return data.filter((item) => !item.product.name.includes('Flexible'));
+          }
         }
         return data;
       })
