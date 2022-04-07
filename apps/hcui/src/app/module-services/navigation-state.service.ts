@@ -19,7 +19,7 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
 
-  //using v2 licensing + application settings for hcui, should provided v3 for cxui or other new apps
+  //using v2 licensing + application settings for hcui, should provided v3 for sxui or other new apps
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,

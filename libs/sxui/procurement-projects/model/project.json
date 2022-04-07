@@ -1,0 +1,37 @@
+{
+  "projectType": "library",
+  "root": "libs/sxui/procurement-projects/model",
+  "sourceRoot": "libs/sxui/procurement-projects/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/sxui/procurement-projects/model/**/*.ts",
+          "libs/sxui/procurement-projects/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/procurement-projects/model/src/test.ts",
+        "tsConfig": "libs/sxui/procurement-projects/model/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/procurement-projects/model/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/sxui-procurement-projects-model"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": [
+    "scope:sxui",
+    "type:model"
+  ]
+}
