@@ -349,104 +349,23 @@ describe('Calculate', () => {
     });
   });
 
-  describe('transposeWidthAndHeight', () => {
-    describe('drawing originally potrait', () => {
-      it('should return true if the average absolute x value is greater than the average absolute y value and the drawing height is greater than the width', () => {
-        const imgCoordinates = <any>{
-          tl: {
-            x: -100,
-            y: 20,
-          },
-          br: {
-            x: -20,
-            y: 100,
-          },
-          bl: {
-            x: -50,
-            y: 40,
-          },
-          tr: {
-            x: -70,
-            y: 60,
-          },
-        };
-  
-        const isLandscape = Calculate.transposeWidthAndHeight(imgCoordinates,1000,500);
-        expect(isLandscape).toEqual(true);      
-      });
+  describe('determineBoundingBox', () => {
+    it('should calculate a bounding box that reflects the maximum space occupied by the image on the canvas and return top, left, width, and height', () => {
+      const boxSpy = spyOn(fabric.util as any, 'makeBoundingBoxFromPoints').and.callThrough();
 
-      it('should return false if the average absolute y value is greater than the average absolute x value and the drawing height is greater than the width', () => {
-        const imgCoordinates = <any>{
-          tl: {
-            y: -100,
-            x: 20,
-          },
-          br: {
-            y: -20,
-            x: 100,
-          },
-          bl: {
-            y: -50,
-            x: 40,
-          },
-          tr: {
-            y: -70,
-            x: 60,
-          },
-        };
+      const coords = {
+        tl: { x: -250, y: -500 },
+        tr: { x: 250, y: -500 },
+        br: { x: 250, y: 500 },
+        bl: { x: -250, y: 500 }
+      };
 
-        const isLandscape = Calculate.transposeWidthAndHeight(imgCoordinates,1000,500);
-        expect(isLandscape).toEqual(false);      
-      });
-    })
-    describe('drawing originally landscape', () => {
-      it('should return false if the average absolute x value is greater than the average absolute y value and the drawing width is greater than the height', () => {
-        const imgCoordinates = <any>{
-          tl: {
-            x: -100,
-            y: 20,
-          },
-          br: {
-            x: -20,
-            y: 100,
-          },
-          bl: {
-            x: -50,
-            y: 40,
-          },
-          tr: {
-            x: -70,
-            y: 60,
-          },
-        };
-  
-        const isLandscape = Calculate.transposeWidthAndHeight(imgCoordinates,500,1000);
-        expect(isLandscape).toEqual(false);      
-      });
+      const expected = { top: -500, left: -250, width: 500, height: 1000 };
 
-      it('should return true if the average absolute y value is greater than the average absolute x value and the drawing width is greater than the height', () => {
-        const imgCoordinates = <any>{
-          tl: {
-            y: -100,
-            x: 20,
-          },
-          br: {
-            y: -20,
-            x: 100,
-          },
-          bl: {
-            y: -50,
-            x: 40,
-          },
-          tr: {
-            y: -70,
-            x: 60,
-          },
-        };
+      const result = Calculate.determineBoundingBox(coords);
 
-        const isLandscape = Calculate.transposeWidthAndHeight(imgCoordinates,500,1000);
-        expect(isLandscape).toEqual(true);      
-      });
+      expect(result).toEqual(expected);
+      expect(boxSpy).toHaveBeenCalledWith([coords.bl, coords.br, coords.tl, coords.tr]);
     });
   });
 });

@@ -10,7 +10,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   @Input() originalDrawingName: string;
   @Input() revisedDrawingName: string;
-  @Input() drawingCompareMode: boolean; 
+  @Input() drawingCompareMode: DrawingCompareMode; 
 
   @Output() cancelDrawingCompareMode = new EventEmitter<any>();
   @Output() activateManualAlignMode = new EventEmitter<any>();
