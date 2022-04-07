@@ -54,7 +54,7 @@ describe('DiscoverySearchService', () => {
       usCatalogueNumber: 'abc1',
       canCatalogueNumber: 'abc1',
       trimbleLabor: 1.11,
-      laborUnit: 'C',
+      laborUnit: '100',
       usPrice: 11.11,
       canPrice: 11.11,
       netPrice: 11.11,
@@ -454,15 +454,16 @@ describe('DiscoverySearchService', () => {
 
       it('should map "uom" to "laborUnit"', () => {
         const subject = TestBed.inject(DiscoverySearchService);
+        mockTopazItemResponse.contributors[0].data = { accubidLabor: 1.11, uom: 'M ' } as any;
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.laborUnit).toEqual(mockTopazItemResponse.accubid.uom);
+        expect(result.laborUnit).toEqual('1000');
       });
 
       it('should remove whitespace when mapping "uom" to "laborUnit"', () => {
         const subject = TestBed.inject(DiscoverySearchService);
+        mockTopazItemResponse.contributors[0].data = { accubidLabor: 1.11, uom: 'M' } as any;
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        mockTopazItemResponse.accubid.uom = 'C ';
-        expect(result.laborUnit).toEqual('C');
+        expect(result.laborUnit).toEqual('1000');
       });
     });
 
