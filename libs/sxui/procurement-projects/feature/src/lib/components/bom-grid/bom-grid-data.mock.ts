@@ -86,7 +86,7 @@ export const mockBomItemData: BomItemModel[] = [
   },
   {
     bomId: 'befe781c-66a1-40a0-97ed-c1ab2a59ec59',
-    itemId: '339b7c38-42d3-4857-a294-4c5ac90dfb5d',
+    itemId: 'c96634f6-2f1e-dc4d-9b89-e31316e52c03',
     catalog: 'TopazNaElectrical',
     catalogNumber: 'B22-120GLV',
     estimatePrice: 49.27,

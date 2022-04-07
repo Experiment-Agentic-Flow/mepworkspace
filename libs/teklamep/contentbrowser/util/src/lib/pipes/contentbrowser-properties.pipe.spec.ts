@@ -42,6 +42,9 @@ describe('ContentbrowserPropertiesPipe', () => {
     externalLength1: '1',
     externalLength2: '2',
     pressureStage: '10',
+    diameter1Description: '20',
+    diameter1DescriptionDN: 'DN20',
+    diameter1DescriptionIN: "20''",
     diameter2Description: '12',
     diameter2DescriptionDN: 'DN12',
     diameter2DescriptionIN: "12''",
@@ -191,6 +194,32 @@ describe('ContentbrowserPropertiesPipe', () => {
       expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
       expect(result).toEqual(expectedReturnValue);
     });
+
+    [
+      { itemName: noPropValue, expectedDisplayName: unknown },
+      {
+        itemName: mockedProduct["diameter1Description"],
+        expectedDisplayName: '20 mm',
+      },
+      {
+        itemName: mockedProduct["diameter1DescriptionDN"],
+        expectedDisplayName: 'DN 20',
+      },
+      {
+        itemName: mockedProduct["diameter1DescriptionIN"],
+        expectedDisplayName: '20 in',
+      },
+    ].forEach((args) => {
+      it("should return the correct diameter1 value", () => {
+        const contentDataServiceStubSpy = spyOn(contentDataServiceStub,"getProperty").and.returnValue(args.itemName);
+        const path = ComponentPropertyPathConstants.diameter1DescriptionPath;
+    
+        const result = pipe.transform(mockedCatalog, path.path);
+    
+        expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
+        expect(result).toEqual(args.expectedDisplayName);
+      });
+    });    
 
   using
     .cases(
