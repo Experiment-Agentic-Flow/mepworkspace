@@ -122,7 +122,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   showDuplicateItemPanel(): boolean {
-    if((!this.isLengthCountAssembliesEnabled || (this.isLengthCountAssembliesEnabled && !this.duplicateItem?.isAssembly))) {
+    if((!this.isLengthCountAssembliesEnabled || (this.isLengthCountAssembliesEnabled && !(this.duplicateItem?.isAssembly)))) {
       return true;
     }
     return false;

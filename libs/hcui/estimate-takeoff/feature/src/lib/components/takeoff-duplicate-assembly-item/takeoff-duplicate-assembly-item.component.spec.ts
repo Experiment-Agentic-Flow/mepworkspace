@@ -10,7 +10,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angul
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { AssemblyType, EstimateLineItem, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { ClearButtonDirective } from '@hcworkspace/shared/ui';
-import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -73,7 +73,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
           MockComponent(PricingLaborComponent),
           MockComponent(DrawingSelectionComponent),
           MockDirective(ClearButtonDirective),
-          MockComponent(ManageExtendedWbsComponent),
           MockComponent(WbsExtendedSelectionComponent),
           MockLengthCountComponent,
         ],
@@ -318,7 +317,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     });
   });
 
-  describe('Assembly price labor calulation', () => {
+  describe('Assembly price labor calculation', () => {
     it('should NOT be called if duplicating assembly details fetching failed', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <EstimateLineItem>{
