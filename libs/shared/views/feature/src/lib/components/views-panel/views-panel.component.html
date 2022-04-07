@@ -4,25 +4,27 @@
       class="save-view-form theme-input-label"
       id="saveViewForm"
       [formGroup]="saveViewForm"
-      (ngSubmit)="onSubmit($event)"
+      (ngSubmit)="onSubmit(saveViewForm.controls['saveViewInput'])"
     >
-      <label class="save-view-label" id="saveViewLabel">{{ t('newViewLabel') }}</label>
-      <input
-        id="saveViewInput"
-        class="save-view-input input-with-clear theme-input"
-        [class.invalid]="invalidViewName()"
-        name="saveViewInput"
-        formControlName="saveViewInput"
-        [placeholder]="t('newViewPlaceholder')"
-        maxlength="255"
-      />
       <div>
-        <label class="theme-input-error-message" *ngIf="invalidViewName()">
-          {{ t('invalidViewName') }}
-        </label>
+        <label class="save-view-label" id="saveViewLabel">{{ t('newViewLabel') }}</label>
+        <input
+          id="saveViewInput"
+          class="save-view-input input-with-clear theme-input"
+          [class.invalid]="saveViewForm?.controls['saveViewInput']?.errors"
+          name="saveViewInput"
+          formControlName="saveViewInput"
+          [placeholder]="t('newViewPlaceholder')"
+          maxlength="255"
+          autocomplete="off"
+        />
+        <ng-container *ngIf="saveViewForm.controls['saveViewInput']?.errors">
+          <label class="theme-input-error-message" *ngIf="saveViewForm.controls['saveViewInput']?.errors?.duplicate">
+            {{ t('invalidViewName') }}
+          </label>
+        </ng-container>
       </div>
-
-      <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="submit">
+      <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="button" (click)="onSubmit(saveViewForm.controls['saveViewInput'])">
         {{ t('newViewSaveButton') }}
       </button>
     </form>
