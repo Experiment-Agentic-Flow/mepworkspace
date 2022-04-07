@@ -27,6 +27,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   manualAlignStep1Annotations: Annotation[] = [];
   manualAlignStep2Annotations: Annotation[] = [];
   isInManualAlignMode = false;
+  isManualAlignModeInitialized = false;
   manualAlignStep: ManualAlignStep = null;
   isNextBtnEnabledStep1 = false;
   isNextBtnEnabledStep2 = false;
@@ -101,12 +102,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
   onActivateManualAlignMode() {
     this.resetManualAlignValues();
-    this.manualAlignStep = ManualAlignStep.step1;
-    this.canvasManager.activateManualAlignmentMode();
-    this.onToolSelected(this.toolsProvider.manualDrawingAlign);
     this.isInManualAlignMode = true;
-    this.drawingCompareMode = DrawingCompareMode.manual;
-    this.showAlignmentSuccessToast = false;
   }
 
   onCopyAllAnnotations() {
@@ -134,28 +130,38 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.toggleSpinner.emit(true);
     this.showAlignmentSuccessToast = true;
     this.isInManualAlignMode = false;
+    this.isManualAlignModeInitialized = false;
     this.canvasManager.endRun(false);
 
-      const points = [];
+    const points = [];
 
-      const originalDrawingCoordsPoint1 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[0].left,this.manualAlignStep1Annotations[0].top,ImageName.original)
-      const originalDrawingCoordsPoint2 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[1].left,this.manualAlignStep1Annotations[1].top,ImageName.original);
-      const revisedDrawingCoordsPoint1 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[0].left,this.manualAlignStep2Annotations[0].top,ImageName.revised);
-      const revisedDrawingCoordsPoint2 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[1].left,this.manualAlignStep2Annotations[1].top,ImageName.revised);
+    const originalDrawingCoordsPoint1 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[0].left,this.manualAlignStep1Annotations[0].top,ImageName.original)
+    const originalDrawingCoordsPoint2 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[1].left,this.manualAlignStep1Annotations[1].top,ImageName.original);
+    const revisedDrawingCoordsPoint1 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[0].left,this.manualAlignStep2Annotations[0].top,ImageName.revised);
+    const revisedDrawingCoordsPoint2 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[1].left,this.manualAlignStep2Annotations[1].top,ImageName.revised);
 
-      points.push({key: "a",value: originalDrawingCoordsPoint1.x});
-      points.push({key: "b",value: originalDrawingCoordsPoint1.y});
-      points.push({key: "c",value: originalDrawingCoordsPoint2.x});
-      points.push({key: "d",value: originalDrawingCoordsPoint2.y});
-      points.push({key: "e",value: revisedDrawingCoordsPoint1.x});
-      points.push({key: "f",value: revisedDrawingCoordsPoint1.y});
-      points.push({key: "g",value: revisedDrawingCoordsPoint2.x});
-      points.push({key: "h",value: revisedDrawingCoordsPoint2.y});
+    points.push({key: "a",value: originalDrawingCoordsPoint1.x});
+    points.push({key: "b",value: originalDrawingCoordsPoint1.y});
+    points.push({key: "c",value: originalDrawingCoordsPoint2.x});
+    points.push({key: "d",value: originalDrawingCoordsPoint2.y});
+    points.push({key: "e",value: revisedDrawingCoordsPoint1.x});
+    points.push({key: "f",value: revisedDrawingCoordsPoint1.y});
+    points.push({key: "g",value: revisedDrawingCoordsPoint2.x});
+    points.push({key: "h",value: revisedDrawingCoordsPoint2.y});
 
-     this.annotationsFacade.manuallyAlignDrawings(points);
+    this.annotationsFacade.manuallyAlignDrawings(points);
   }
 
   onCanvasResized() {
+    // Runs after we start manual alignment from onActivateManualAlignMode()
+    if (this.isInManualAlignMode && !this.isManualAlignModeInitialized) {
+      this.showAlignmentSuccessToast = false;
+      this.drawingCompareMode = DrawingCompareMode.manual;
+      this.manualAlignStep = ManualAlignStep.step1;
+      this.canvasManager.activateManualAlignmentMode();
+      this.onToolSelected(this.toolsProvider.manualDrawingAlign);
+      this.isManualAlignModeInitialized = true;
+    }
   }
 
   onActivateStep2ManualAlignMode() {
@@ -196,6 +202,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
   private resetManualAlignValues() {
     this.isInManualAlignMode = false;
+    this.isManualAlignModeInitialized = false;
     this.manualAlignStep1Annotations = [];
     this.manualAlignStep2Annotations = [];
     this.isNextBtnEnabledStep1 = false;

@@ -32,6 +32,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   @Input() isSliderOpened: boolean;
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Input('panelWidth') panelWidth: string = null;
   @Output() closeManageWbsSlider = new EventEmitter();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

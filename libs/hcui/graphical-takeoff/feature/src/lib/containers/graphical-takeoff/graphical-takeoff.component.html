@@ -6,6 +6,7 @@
   <ng-container *ngIf="!isDrawingCompareMode">
     <mep-drawings-canvas-base
       [selectedItemId]="estimateLineItemId"
+      [hasBottomPanel]="true"
       (scaleChanged)="onScaleChanged($event)"
       (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
       (canvasCallback)="onCanvasCallback($event)"
