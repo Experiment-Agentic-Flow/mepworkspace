@@ -149,7 +149,7 @@ export class EntityDetailsComponent implements OnInit {
   }
 
   /**
-   * Changing selected index only if the value for the current one in undefined or unknown
+   * Changing selected index only if the value for the current one is undefined or unknown
    */
   private checkAvailableIndex() {
     const properties = ['image', 'trimbimUrl'];
