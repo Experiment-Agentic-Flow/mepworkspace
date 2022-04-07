@@ -43,7 +43,7 @@ The navigation state service class is where you should set the menu options like
 ![](images-documentation/routing.png)
 - add images, language keys
 
-Implementation example: [Implementation of shared navigation in cxui app](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/5883/overview)
+Implementation example: [Implementation of shared navigation in sxui app](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/5883/overview)
 
 #### User Settings Menu
 
