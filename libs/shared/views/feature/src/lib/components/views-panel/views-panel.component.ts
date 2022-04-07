@@ -12,7 +12,7 @@ export class ViewsPanelComponent implements OnInit {
 
   constructor(private _fb: FormBuilder) {}
 
-  collection = ['name1', 'name2', 'NAME 3'];
+  viewsList = ['name1', 'name2', 'NAME3'];
 
   ngOnInit(): void {
     this.saveViewForm = this._fb.group({
@@ -21,15 +21,14 @@ export class ViewsPanelComponent implements OnInit {
   }
 
   onSubmit(control: FormControl) {
-    if(this.checkIsNameUnique(control)) {
+    /* if(this.isViewNameUnique(control)) {
       console.log('save views');
-    }
+    } */
+    this.isViewNameUnique(control);
   }
 
-
-  private checkIsNameUnique(control: FormControl) {
-
-    if (this.collection.some(viewName => viewName === control.value)) {
+  isViewNameUnique(control: FormControl) {
+    if (this.viewsList.some(viewName => viewName === control.value)) {
       control.setErrors({duplicate: true});
       return false;
     }
