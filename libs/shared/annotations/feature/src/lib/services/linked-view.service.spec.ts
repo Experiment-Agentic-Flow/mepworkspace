@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LinkedViewStep } from '@hcworkspace/shared/annotations/model';
+import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { LinkedViewService } from './linked-view.service';
@@ -96,12 +96,12 @@ describe('LinkedViewService', () => {
     });
   });
 
-  describe('isRunInProgress', () => {
+  describe('isLinkingInProgress', () => {
     it('should return true if the current step is firstLinkAdded', () => {     
       const service = TestBed.inject(LinkedViewService);     
       service.currentStep = LinkedViewStep.firstLinkAdded;
       
-      const inProgress = service.isRunInProgress();
+      const inProgress = service.isLinkingInProgress();
 
       expect(inProgress).toEqual(true);
     });
@@ -110,7 +110,7 @@ describe('LinkedViewService', () => {
       const service = TestBed.inject(LinkedViewService);     
       service.currentStep = LinkedViewStep.secondLinkAdded;
       
-      const inProgress = service.isRunInProgress();
+      const inProgress = service.isLinkingInProgress();
 
       expect(inProgress).toEqual(true);
     });
@@ -120,7 +120,7 @@ describe('LinkedViewService', () => {
       const service = TestBed.inject(LinkedViewService);     
       service.currentStep = LinkedViewStep.notStarted;
       
-      const inProgress = service.isRunInProgress();
+      const inProgress = service.isLinkingInProgress();
 
       expect(inProgress).toEqual(false);
     });
@@ -129,7 +129,7 @@ describe('LinkedViewService', () => {
       const service = TestBed.inject(LinkedViewService);     
       service.currentStep = null;
       
-      const inProgress = service.isRunInProgress();
+      const inProgress = service.isLinkingInProgress();
 
       expect(inProgress).toEqual(false);
     });

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, LinkedViewStep } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager} from '@hcworkspace/shared/canvas-framework/util';
+import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 @Injectable({
   providedIn: 'root'
 })
@@ -37,7 +38,7 @@ export class LinkedViewService {
     this.currentStep = LinkedViewStep.notStarted
   }
 
-  isRunInProgress(): boolean{
+  isLinkingInProgress(): boolean{
     return this.currentStep === LinkedViewStep.firstLinkAdded || this.currentStep === LinkedViewStep.secondLinkAdded;
   }
 

@@ -3,14 +3,10 @@ import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotatio
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
+import { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
-import { PolarUtils } from '../core/utilities.polar';
-import PointGroupTool from './point-group';
 import { AnnotationTool } from './tool.annotation';
 
 /** LinkedView Tool
@@ -61,13 +57,7 @@ export default class LinkedViewTool extends AnnotationTool {
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
       fabric.loadSVGFromURL(svgPath, (objects) => {
-        objects[0].set({
-          fill: '#009ad9',
-        });
-
-        objects[1].set({
-          fill: '#009ad9',
-        });
+        objects.forEach(obj => obj.fill = '#009ad9');
         this.options.width = 384;
         this.options.height = 384;
         this.options.locked = true;
@@ -81,7 +71,7 @@ export default class LinkedViewTool extends AnnotationTool {
         CallbackHandler.invoke({
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           type: 'notify',
-          data: { viewData: [this.dataSerializer.serializeObject(linkView)] },
+          data: { linkData: [this.dataSerializer.serializeObject(linkView)] },
         });
        
         ActiveCanvas.canvas.requestRenderAll();
