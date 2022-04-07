@@ -688,7 +688,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView){
       this.linkedViewService.resetTemporaryLinkedViews();
-      this.updateActiveAnnotations(this.annotationGroups);
+      this.onAnnotationFilterChange({ state: this.annotationFilterState });
     }
 
     if (command.tool) {
@@ -976,7 +976,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK.linkedViewPointPlaced:
-        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.viewData));     
+        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData));     
         break;
     }
   }
@@ -1402,18 +1402,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelSplit();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
-    this.updateActiveAnnotations(filteredAnnotationGroups);
-  }
-
-  updateActiveAnnotations(filteredAnnotationGroups){
-     //remove any temporary linked views
-     filteredAnnotationGroups = filteredAnnotationGroups.filter(x => x.groupType !== CANVAS_OBJECT_GROUP_TYPE.linkedView);
-     //add any temporary linked views
-     filteredAnnotationGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
-
-     const objects = filteredAnnotationGroups
-    .map((group) => this.annotationSerializer.ungroup(group))
-    .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
+    const objects = filteredAnnotationGroups
+      .map((group) => this.annotationSerializer.ungroup(group))
+      .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
     // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
@@ -1457,6 +1448,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       return shouldInclude;
     });
+
+    filteredGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
 
     return filteredGroups;
   }
@@ -1538,7 +1531,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private cancelRun(): void {
-    if (!this.linkedViewService.isRunInProgress()){
+    if (!this.linkedViewService.isLinkingInProgress()){
       this.canvasManager.cancelRun(null);
     }
   }

@@ -1,6 +1,4 @@
-import { TestBed } from '@angular/core/testing';
 import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
-import { ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -16,7 +14,6 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import LinkedViewTool from './linked-view';
-import PointGroupDrawingCompareTool from './point-group-drawing-compare';
 
 describe('LinkedViewTool', () => {
   let dataSerializer: DataSerializer;
@@ -58,7 +55,7 @@ describe('LinkedViewTool', () => {
     describe('if anything but left mouse clicked', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
-        ActiveTool.tool.drawingCompare = false;
+       
         spyOn(fabric, 'loadSVGFromURL');
         linkedViewTool.onMouseUp({ e: event });
         expect(fabric.loadSVGFromURL).not.toHaveBeenCalled();
@@ -127,7 +124,7 @@ describe('LinkedViewTool', () => {
               {
                 name: CANVAS_CALLBACK.linkedViewPointPlaced,
                 type: 'notify',
-                data: { viewData: [{ id: '12345' }] },
+                data: { linkData: [{ id: '12345' }] },
               }
             );
     
