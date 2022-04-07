@@ -20,6 +20,7 @@ import {
   defaultKnownLength,
   DEFAULT_LAYER,
   DrawingCompareConfig,
+  LinkedViewStep,
   UNKNOWN_USER,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -185,6 +186,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
+
+  linkedViewStep: typeof LinkedViewStep = LinkedViewStep;
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
