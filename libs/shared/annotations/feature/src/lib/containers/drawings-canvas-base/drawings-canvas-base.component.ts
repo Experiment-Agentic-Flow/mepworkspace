@@ -19,6 +19,7 @@ import {
   defaultKnownLength,
   DEFAULT_LAYER,
   DrawingCompareConfig,
+  LinkedViewStep,
   UNKNOWN_USER,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -51,6 +52,7 @@ import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LinkedViewService } from '../../services/linked-view.service';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -184,6 +186,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
 
+  linkedViewStep: typeof LinkedViewStep = LinkedViewStep;
+
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
   public get isMultiPageRunInprogress(): boolean {
@@ -224,7 +228,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
     private toastService: ToastService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    public linkedViewService: LinkedViewService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -1644,13 +1649,4 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog(false);
   }
-
-  onLinkedViewToastCancelled(): void {
-    console.log('onLinkedViewToastCancelled');
-  }
-
-  onLinkedViewNextBtnClicked(): void {
-    console.log('onLinkedViewNextBtnClicked');
-  }
-
 }

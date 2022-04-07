@@ -343,7 +343,5 @@
 </dx-popup>
 
 <mep-linked-view-toast 
-  [isShown]="true" 
-  (toastCancelled)="onLinkedViewToastCancelled()"
-  (nextButtonClicked)="onLinkedViewNextBtnClicked()"
+  [isShown]="(linkedViewService.linkAdded$ | async) === linkedViewStep.firstLinkAdded"
 ></mep-linked-view-toast>
