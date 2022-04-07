@@ -1,11 +1,15 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map, take, tap, filter, switchMap } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCreateToolbarItem,
+  defaultCustomButtonToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
@@ -19,6 +23,7 @@ import {
 import CustomStore from 'devextreme/data/custom_store';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { scopeName } from '../../transloco.scope';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -64,7 +69,9 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     private gridConfig: AddDistributorGridConfig,
     private translocoService: TranslocoService,
     private dialog: DialogService,
-    private distributorManagementService: DistributorManagementService
+    private distributorManagementService: DistributorManagementService,
+    private stateService: StateService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -131,6 +138,18 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       (e.toolbarOptions.elementAttr = { id: 'distributorsGridToolbar', class: 'mep-toolbar' });
     options.toolbarOptions.visible = true;
     options.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.stateService.isRecommendDistributorsEnabled$.pipe(
+          map((recommendDistributorsEnabled) => !recommendDistributorsEnabled)
+        ),
+        id: 'recommendSupplier',
+        itemClicked: () => {
+          this.onRecommendSupplierClicked();
+        },
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('distributorManagement.addDistributors.recommendSupplier'),
+      },
       {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
@@ -199,6 +218,10 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.mepGrid.dxGrid?.instance.refresh();
       });
+  }
+
+  private onRecommendSupplierClicked() {
+    this.router.navigate(['/mydistributors/recommendSupplier']);
   }
 
   ngOnDestroy() {

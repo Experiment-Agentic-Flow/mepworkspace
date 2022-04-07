@@ -210,6 +210,8 @@ import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
+import { StateService as DistributorManagementFeatureStateServiceInterface } from '../../../../libs/shared/content/distributor/management/feature/src/lib/application-services/state.service';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -330,6 +332,7 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
     },
+    { provide: DistributorManagementFeatureStateServiceInterface, useExisting: DistributorManagementFeatureStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
