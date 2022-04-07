@@ -40,6 +40,8 @@ describe('WbsExtendedSelectionComponent', () => {
           },
         ]);
       },
+      defaultNodeCopies$: of(),
+      deletedWbsNodes$: of()
     };
 
     const wbsStateService: WbsStateService = <any>{
@@ -1916,5 +1918,15 @@ describe('WbsExtendedSelectionComponent', () => {
       const manageExtendedWbsComponent = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
       expect(manageExtendedWbsComponent).toBeNull();
     });
+  });
+
+  it('should set the manage panel width', () => {
+    component.managePanelWidth = '581';
+    component.onManageWbsClicked();
+    fixture.detectChanges();
+
+    const manageExtendedWbsComponent = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent)).injector.get(ManageExtendedWbsComponent);
+
+    expect(manageExtendedWbsComponent.panelWidth).toEqual('581');
   });
 });
