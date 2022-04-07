@@ -1,0 +1,159 @@
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import {
+  createScrollOptions,
+  createSelectionOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { mockBomItemData } from './bom-grid-data.mock';
+import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
+import { BomGridConfig } from './configuration/bom-grid.config';
+
+@Component({
+  selector: 'mep-sxui-bom-grid',
+  templateUrl: './bom-grid.component.html',
+  styleUrls: ['./bom-grid.component.scss'],
+  providers: [BomGridConfig, BomGridColumnDefinition],
+})
+export class BomGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
+  private applicationId = 'mep'; // Need to inject this as a token
+
+  gridOptions: MEPGridOptions;
+  selectedRows$ = new BehaviorSubject<any[]>([]);
+  private unsubscribe$ = new Subject();
+  isBusy = false;
+
+  constructor(
+    private gridConfig: BomGridConfig,
+    private translocoService: TranslocoService,
+    private router: Router,
+    private stateService: StateService,
+    private toastService: ToastService
+  ) {}
+
+  ngOnInit(): void {
+    this.setupGridOptions();
+    this.setupToolbarOptions();
+  }
+
+  setupGridOptions(): void {
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.width = '100%';
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      mode: 'virtual',
+      rowRenderingMode: 'virtual',
+    });
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      showCheckBoxesMode: 'always',
+      allowSelectAll: true,
+    });
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.dataSource = mockBomItemData;
+
+    // event handlers
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+  }
+
+  private setupToolbarOptions() {
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'bom-get-supplier-prices',
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.pricing.getPrice'),
+        itemClicked: () => {
+          this.onGetPricesClicked();
+        },
+        tooltipText$: this.selectedRows$.asObservable().pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+                ? this.translocoService.translate('procurementProjects.projectDetails.bomGrid.pricing.getPrice')
+                : 'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
+            );
+          })
+        ),
+        disableItem$: this.selectedRows$.asObservable().pipe(
+          map((rows) => {
+            return !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
+          })
+        ),
+      },
+    ];
+  }
+
+  private onSelectionChanged = (event) => {
+    this.selectedRows$.next(event.selectedRowsData || []);
+  };
+
+  private onGetPricesClicked() {
+    this.isBusy = true;
+    this.stateService.publishItemsForDistributorPricing(
+      this.applicationId,
+      this.selectedRows$.value[0].bomId, //Should be replaced with selected bom id from state
+      <PricingItem[]>(
+        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+      )
+    );
+
+    this.stateService.isPublishItemsForDistributorPricingSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.router.navigate(['/pricing']);
+      });
+
+    this.stateService.isPublishItemsForDistributorPricingFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.isBusy = false;
+        this.toastService.error(
+          this.translocoService.translate(
+            'procurementProjects.projectDetails.bomGrid.pricing.getPriceRequestFailedMessage'
+          )
+        );
+      });
+  }
+
+  private mapDistributorPricingItem(item): PricingItem {
+    const pricingItem: PricingItem = {
+      itemDescription: item.itemDescription,
+      quantity: item.requiredQuantity,
+      size: item.sizeString,
+      uom: item.uom,
+      budget: item.estimatePrice,
+      identifier: item.itemId,
+      source: undefined,
+    };
+    switch (item.catalog) {
+      case Catalog.Luckins:
+        pricingItem.source = IdentifierSource.LUCKINS;
+        break;
+      case Catalog.BuildingData:
+        pricingItem.source = IdentifierSource.BUILDINGDATA;
+        break;
+      default:
+        pricingItem.source = IdentifierSource.TOPAZID;
+    }
+    return pricingItem;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+}
