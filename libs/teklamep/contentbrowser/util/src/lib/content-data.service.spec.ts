@@ -342,17 +342,23 @@ describe('ContentDataService', () => {
     {
       data: { trimbnail: 'trimbnailUrl', thumbnail: 'thumbnailUrl' },
       expectedElement: { image: 'thumbnailUrl', trimbimUrl: 'trimbnailUrl', displayText: undefined },
+      expectedReturnValue: true,
     },
-    { data: undefined, expectedElement: { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' } },
+    {
+      data: undefined,
+      expectedElement: { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' },
+      expectedReturnValue: false,
+    },
   ].forEach((testCase) => {
     it('setMateriaImageAndGeometry', () => {
       const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
       const materiaContributors = { data: testCase.data };
       spyOn(service as any, 'getComponentContributors').and.returnValue(materiaContributors);
 
-      service.setMateriaImageAndGeometry(element);
+      const returnValue = service.setMateriaImageAndGeometry(element);
 
       expect(element).toEqual(testCase.expectedElement);
+      expect(returnValue).toEqual(testCase.expectedReturnValue);
     });
   });
 
@@ -453,6 +459,7 @@ describe('ContentDataService', () => {
         image: undefined,
         displayText: 'noGeometry',
       },
+      materiaReturnValue: false,
     },
     {
       stabiMembers: {
@@ -465,6 +472,7 @@ describe('ContentDataService', () => {
         image: 'defined',
         displayText: undefined,
       },
+      materiaReturnValue: true,
     },
   ].forEach((testCase) => {
     it('setImageAndGeometry', () => {
@@ -475,6 +483,7 @@ describe('ContentDataService', () => {
       });
       spyOn(service as any, 'setMateriaImageAndGeometry').and.callFake((entity: any) => {
         Object.assign(entity, testCase.materiaMembers);
+        return testCase.materiaReturnValue;
       });
 
       service.setImageAndGeometry(element);

@@ -289,13 +289,15 @@ export class ContentDataService {
     return source.contributors.find((contributor) => contributor.provider === contributorName);
   }
 
-  setMateriaImageAndGeometry(element: any) {
+  setMateriaImageAndGeometry(element: any): boolean {
     const materiaContributors = this.getComponentContributors(element, materiaContributorName);
     if (materiaContributors) {
       element.trimbimUrl = materiaContributors.data?.trimbnail;
       element.image = materiaContributors.data?.thumbnail;
       element.displayText = element.trimbimUrl ? undefined : 'noGeometry';
     }
+
+    return element.displayText !== 'noGeometry';
   }
 
   setStabiImageAndGeometry(element: any) {
@@ -319,8 +321,7 @@ export class ContentDataService {
 
   setImageAndGeometry(element: any) {
     element.displayText = 'noGeometry';
-    this.setMateriaImageAndGeometry(element);
-    if (element.displayText === 'noGeometry') {
+    if (!this.setMateriaImageAndGeometry(element)) {
       this.setStabiImageAndGeometry(element);
     }
   }
