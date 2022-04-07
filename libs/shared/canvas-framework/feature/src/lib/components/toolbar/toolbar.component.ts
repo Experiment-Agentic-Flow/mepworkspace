@@ -122,24 +122,27 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     if(this.hotkeysService.hotkeys[0].description === 'Show / hide this help menu'){
       this.hotkeysService.hotkeys[0].description = this.translocoService.translate('takeoff.footer.showOrHideHelpMenu');
     }
-    for (const tool of tools) {
-      if (tool.hotkey) {
-        const binding = keybindings[tool.hotkey];
-        this.hotkeysService.add(
-          new Hotkey(
-            binding,
-            (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-              const e: ExtendedKeyboardEvent = event;
-              e.returnValue = false; // Prevent bubbling
-              this.activateTool(tool);
-              return e;
-            },
-            undefined,
-            tool.name
-          )
-        );
+
+    tools.forEach((tool) => {
+      const binding = tool.hotkey && keybindings[tool.hotkey];
+      if (!binding) {
+        return;
       }
-    }
+
+      this.hotkeysService.add(
+        new Hotkey(
+          binding,
+          (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+            const e: ExtendedKeyboardEvent = event;
+            e.returnValue = false; // Prevent bubbling
+            this.activateTool(tool);
+            return e;
+          },
+          undefined,
+          tool.name
+        )
+      );
+    });
   }
 
   unbindKeys(tools: Array<CanvasCommand>) {

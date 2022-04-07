@@ -16,7 +16,7 @@ describe('BomListGridConfig', () => {
   });
 
   it('should provide the right columns to Bom List grid', () => {
-    const dataFields = ['bomName', 'bomDescription', 'sourceType', 'createDate', 'createdBy', 'lastUpdatedDate'];
+    const dataFields = ['name', 'description', 'sourceType', 'createdDate', 'createdByName', 'lastUpdatedDate'];
     const config = TestBed.inject(BomListGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

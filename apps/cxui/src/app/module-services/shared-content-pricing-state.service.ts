@@ -11,6 +11,7 @@ export class SharedContentPricingStateService extends StateService {
 
   pricingRoute = '/pricing';
   priceResultsRoute = '/pricing/pricing-results';
+  menuType = 'Home';
 
   constructor(mepAuthenticateFacade: MepAuthenticateFacade) {
     super();
