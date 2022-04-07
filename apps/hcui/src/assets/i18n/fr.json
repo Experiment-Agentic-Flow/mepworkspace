@@ -725,7 +725,6 @@
       "cancel": "Annuler",
       "duplicate": "Dupliquer",
       "duplicateItem": "Dupliquer l'article",
-      "duplicateAssemblyItem": "[Duplicate Assembly]",
       "quantity": "Quantité",
       "quantityPlaceholder": "Saisir la quantité",
       "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",

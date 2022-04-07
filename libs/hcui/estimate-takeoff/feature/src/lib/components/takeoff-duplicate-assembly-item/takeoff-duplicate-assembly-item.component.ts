@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import {
-  AssemblyType,
   EstimateLineItem,
   Origin,
   WbsNode,
@@ -24,8 +23,8 @@ import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/h
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, merge, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
-import { catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { catchError, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
@@ -44,7 +43,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   @Input() isDrawingSelectionEnabled = false;
   @Output() duplicationSuccess = new EventEmitter();
 
-  assemblyType$: Observable<AssemblyType>;
   itemDetails: TakeoffItemBasicDetail;
   priceLabor: PriceLaborQuantity;
   currencySymbol$: Observable<string>;
@@ -59,7 +57,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   isFormDisabled = false;
   selectedItems: WbsNode[];
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
-  private formReady$ = new BehaviorSubject(false);
 
   get countControl() {
     return this.lengthCountAssemblyComponent?.lengthCountForm?.get('count');
@@ -67,6 +64,10 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
 
   get lengthControl() {
     return this.lengthCountAssemblyComponent?.lengthCountForm?.get('length');
+  }
+
+  get duplicateDisabled() {
+    return this.isFormDisabled || this.isCountControlInvalid() || this.isLengthControlInvalid();
   }
 
   constructor(
@@ -79,6 +80,8 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     private takeoffWbsService: TakeoffWbsBuilderService
   ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
+  }
+  ngAfterViewInit() {
   }
 
   ngOnChanges(changes) {
@@ -136,22 +139,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     });
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
-
-    this.isLengthCountFormInvalid$ = this.formReady$.asObservable().pipe(
-      switchMap(() => {
-        const countStatusChanges$ = this.countControl?.statusChanges ?? of(undefined);
-        const lengthStatusChanges$ = this.lengthControl?.statusChanges ?? of(undefined);
-        return merge(this.duplicateAuditTrailForm.statusChanges, countStatusChanges$, lengthStatusChanges$).pipe(
-          map(() => {
-            return this.isFormDisabled || this.isCountControlInvalid() || this.isLengthControlInvalid();
-          })
-        );
-      })
-    );
-  }
-
-  ngAfterViewInit(): void {
-    this.formReady$.next(true);
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {

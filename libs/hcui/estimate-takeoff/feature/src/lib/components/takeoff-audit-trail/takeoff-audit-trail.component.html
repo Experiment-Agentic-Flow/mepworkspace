@@ -11,7 +11,7 @@
   </mep-takeoff-audit-trail-grid>
 
   <mep-takeoff-duplicate-item
-    *ngIf="isDuplicateTakeoffPanelOpen && (!(isLengthCountAssembliesEnabled$ | async) || ((isLengthCountAssembliesEnabled$ | async) && !duplicateItem?.isAssembly))"
+    *ngIf="isDuplicateTakeoffPanelOpen && showDuplicateItemPanel()"
     [duplicateItem]="duplicateItem"
     [(isOpen)]="isDuplicateTakeoffPanelOpen"
     [topPosition]="duplicatePanelTopPosition"
@@ -22,7 +22,7 @@
   </mep-takeoff-duplicate-item>
 
   <mep-takeoff-duplicate-assembly-item
-    *ngIf="isDuplicateTakeoffPanelOpen && (isLengthCountAssembliesEnabled$ | async) && duplicateItem?.isAssembly"
+    *ngIf="isDuplicateTakeoffPanelOpen && !showDuplicateItemPanel()"
     [duplicateItem]="duplicateItem"
     [(isOpen)]="isDuplicateTakeoffPanelOpen"
     [topPosition]="duplicatePanelTopPosition"

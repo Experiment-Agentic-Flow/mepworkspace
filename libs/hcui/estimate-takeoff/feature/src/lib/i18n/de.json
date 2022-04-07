@@ -15,5 +15,11 @@
     "count": "Anzahl",
     "length": "Länge",
     "assemblyItemFrequencyValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
+  },
+  "duplicateAssembly": {
+    "duplicateAssemblyItem": "[Duplicate Assembly]",
+    "drawing": "Zeichnung",
+    "cancel": "Abbrechen",
+    "duplicate": "Duplizieren"
   }
 }

@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; read: 'estimateTakeoff.duplicateItem'">
+<ng-container *transloco="let t; read: 'estimateTakeoffFeature.duplicateAssembly'">
   <mep-slider-panel
     id="duplicateAssemblyItemPanel"
     class="duplicate-panel"
@@ -75,7 +75,7 @@
         type="button"
         class="theme-button-primary submit-button"
         (click)="onDuplicateButtonClicked()"
-        [disabled]="isLengthCountFormInvalid$ | async"
+        [disabled]="duplicateDisabled"
       >
         {{ t('duplicate') }}
       </button>

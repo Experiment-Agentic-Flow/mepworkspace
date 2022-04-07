@@ -10,6 +10,7 @@ import { By } from '@angular/platform-browser';
 import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -35,6 +36,9 @@ describe('TakeoffAuditTrailComponent', () => {
     get featureReplaceLineItem$() {
       return of();
     },
+    get isLengthCountAssembliesEnabled$() {
+      return of();
+    },
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -48,6 +52,7 @@ describe('TakeoffAuditTrailComponent', () => {
         TakeoffAuditTrailComponent,
         MockComponent(TakeoffAuditTrailGridComponent),
         MockComponent(TakeoffDuplicateItemComponent),
+        MockComponent(TakeoffDuplicateAssemblyItemComponent),
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(TakeoffAuditTrailAttachmentsComponent),
       ],
@@ -77,6 +82,30 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(component.alive).toBeFalsy();
+  });
+
+  describe('isLengthCountAssembliesEnabled$', () => {
+    it('should set isLengthCountAssembliesEnabled to true when LengthCountAssemblies feature enabled', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isLengthCountAssembliesEnabled$').and.returnValue(of(true));
+  
+      component.ngOnInit();
+  
+      expect(component.isLengthCountAssembliesEnabled).toBeTruthy();
+    });
+  
+    it('should set isLengthCountAssembliesEnabled to false when LengthCountAssemblies feature is not enabled', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isLengthCountAssembliesEnabled$').and.returnValue(of(false));
+  
+      component.ngOnInit();
+  
+      expect(component.isLengthCountAssembliesEnabled).toBeFalsy();
+    });
   });
 
   it('should call getDataSourceConfiguration on ngOnInit() with specified filterOptions', () => {
@@ -134,10 +163,7 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('Attachments', () => {
-
-
     it('should set the top position and height of takeoff audit trail attachments slider panel when the new application navigation is enabled', () => {
-
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       fixture.detectChanges();
 
@@ -190,20 +216,49 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('Duplicate takeoff', () => {
-    it('should open the duplicate takeoff item panel when there is a selection for duplication', () => {
+    it('should open the duplicate assembly takeoff item panel when there is a selection for duplication', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isLengthCountAssembliesEnabled$').and.returnValue(of(true));
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
 
       // Act
-      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>[{ id: 'item-id' }]);
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>[{ id: 'item-id', isAssembly: true }]);
       fixture.detectChanges();
 
-      const duplicatePanel = fixture.debugElement
-        .query(By.directive(TakeoffDuplicateItemComponent))
-        .injector.get(TakeoffDuplicateItemComponent);
+      const duplicateAssemblyPanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateAssemblyItemComponent))
+        .injector.get(TakeoffDuplicateAssemblyItemComponent);
 
-      expect(duplicatePanel.isOpen).toBeTruthy();
+      expect(duplicateAssemblyPanel.isOpen).toBeTruthy();
+    });
+
+    [
+      { isLengthCountAssembliesEnabled: true, isAssembly: false },
+      { isLengthCountAssembliesEnabled: false, isAssembly: false },
+    ].forEach((testCase) => {
+      it('should open the duplicate takeoff item panel if it is not an assembly', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'isLengthCountAssembliesEnabled$').and.returnValue(
+          of(testCase.isLengthCountAssembliesEnabled)
+        );
+        const auditTrailGrid = fixture.debugElement
+          .query(By.directive(TakeoffAuditTrailGridComponent))
+          .injector.get(TakeoffAuditTrailGridComponent);
+
+        // Act
+        auditTrailGrid.duplicateSelectedRowClicked.emit(<any>[{ id: 'item-id', isAssembly: testCase.isAssembly }]);
+        fixture.detectChanges();
+
+        const duplicatePanel = fixture.debugElement
+          .query(By.directive(TakeoffDuplicateItemComponent))
+          .injector.get(TakeoffDuplicateItemComponent);
+
+        expect(duplicatePanel.isOpen).toBeTruthy();
+      });
     });
 
     it('should set the item for duplication on the duplicate takeoff item panel', () => {

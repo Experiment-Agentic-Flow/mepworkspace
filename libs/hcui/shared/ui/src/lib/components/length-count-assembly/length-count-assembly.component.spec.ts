@@ -176,6 +176,22 @@ describe('LengthCountAssemblyComponent', () => {
   });
 
   [
+    { countValue: 0, lengthValue: 12, lengthNumericRepresentation: 12, countNumericRepresentation: null },
+    { countValue: 12, lengthValue: 0, lengthNumericRepresentation: null, countNumericRepresentation: 12 },
+  ].forEach((testData) => {
+    it('should display blank length or count when input value is 0', () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.countValue = testData.countValue;
+      component.lengthValue = testData.lengthValue;
+      fixture.detectChanges();
+
+      expect(component.lengthNumericRepresentation).toEqual(testData.lengthNumericRepresentation);
+      expect(component.countNumericRepresentation).toEqual(testData.countNumericRepresentation);
+    });
+  });
+
+  [
     { isWithCountItems: false, isWithLengthItems: true, countValue: undefined, lengthValue: 12 },
     { isWithCountItems: true, isWithLengthItems: false, countValue: 12, lengthValue: undefined },
     { isWithCountItems: true, isWithLengthItems: true, countValue: 12, lengthValue: 123 },
