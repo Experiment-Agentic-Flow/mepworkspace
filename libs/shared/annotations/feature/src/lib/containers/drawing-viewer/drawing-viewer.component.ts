@@ -69,8 +69,8 @@ export class DrawingViewerComponent implements OnInit {
     private estimateFacade: EstimatesFacade,
     private annotationSerializer: AnnotationSerializer,
     private translocoService: TranslocoService,
-    private drawingViewerStore: DrawingViewerStore,
-    private activeRoute: ActivatedRoute
+    public drawingViewerStore: DrawingViewerStore,
+    public activeRoute: ActivatedRoute
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
