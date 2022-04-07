@@ -70,6 +70,17 @@ describe('ProjectsGridColumnDefinition', () => {
           sortOrder: 'desc',
         },
       },
+      {
+        propertyName: 'projectOwnership',
+        expected: {
+          dataField: 'projectOwnership',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          minWidth: 100,
+          width: '20%',
+          calculateCellValue: () => 'calculateCellValue',
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -81,9 +92,32 @@ describe('ProjectsGridColumnDefinition', () => {
         const definitions = TestBed.inject(ProjectsGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
-          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          if (key !== 'calculateCellValue') {
+            expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          }
         });
       });
     });
+  });
+
+  it(`should return the right value for calculateCellValue`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(ProjectsGridColumnDefinition);
+    const testRowData = {
+      license:
+      {
+        accounts: [
+          {
+            name: "testName",
+            source: "testSource"
+          }
+        ]
+      }
+    }
+    expect(definitions['projectOwnership'].calculateCellValue(testRowData)).toEqual('testName | testSource');
   });
 });
