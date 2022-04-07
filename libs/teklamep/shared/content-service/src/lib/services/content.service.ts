@@ -42,7 +42,7 @@ export class ContentService implements IContentService {
     };
     const fittingsFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductType,
-      values: [].concat(...fittings.map((fitting) => PropertyMapping.ProductTypeNameMap.get(fitting))),
+      values: [].concat(...fittings.map((fitting) => PropertyMapping.ProductTypeNameMap.get(fitting)())),
     };
     let manufacturersList = [];
     return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
@@ -94,7 +94,7 @@ export class ContentService implements IContentService {
     };
     const fittingsFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductType,
-      values: PropertyMapping.ProductTypeNameMap.get(fitting),
+      values: PropertyMapping.ProductTypeNameMap.get(fitting)(),
     };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
