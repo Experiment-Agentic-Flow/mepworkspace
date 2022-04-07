@@ -104,7 +104,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('estimateTakeoff.duplicateItem.duplicateAssemblyItem', undefined, 'en')
+      .withArgs('estimateTakeoffFeature.duplicateAssembly.duplicateAssemblyItem', undefined, 'en')
       .and.returnValue('translated-title');
 
     const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
@@ -437,7 +437,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.duplicate', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateAssembly.duplicate', undefined, 'en')
         .and.returnValue('translated-duplicate-button-text');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
@@ -942,7 +942,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.cancel', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateAssembly.cancel', undefined, 'en')
         .and.returnValue('translated-cancel-button-text');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
@@ -1026,7 +1026,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.drawing', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateAssembly.drawing', undefined, 'en')
         .and.returnValue('translated-drawing');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
