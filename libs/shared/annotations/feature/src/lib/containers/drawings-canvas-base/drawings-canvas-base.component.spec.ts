@@ -975,14 +975,14 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
         const linkedViewService = TestBed.inject(LinkedViewService);
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        
+        component.annotationFilterState = new AnnotationFilterState();
         spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
-        spyOn(component, 'updateActiveAnnotations').and.callFake((annotationGroups) => {});
+        spyOn(component, 'onAnnotationFilterChange');
        
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedView']);
 
-        expect(component.updateActiveAnnotations).toHaveBeenCalledWith(groups);
+        expect(component.onAnnotationFilterChange).toHaveBeenCalledWith({ state: component.annotationFilterState });
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
 
@@ -991,11 +991,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
         
         spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
-        spyOn(component, 'updateActiveAnnotations').and.callFake((annotationGroups) => {});
+        spyOn(component, 'onAnnotationFilterChange');
                
         component.onToolSelected(toolsProvider['autoCount']);
 
-        expect(component.updateActiveAnnotations).not.toHaveBeenCalled()
+        expect(component.onAnnotationFilterChange).not.toHaveBeenCalled()
         expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
       });
     });
@@ -1921,7 +1921,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const event = { 
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           data: {
-            viewData: [{id: 123456, groupId: "group_123", groupType: "linkedView"}]
+            linkData: [{id: 123456, groupId: "group_123", groupType: "linkedView"}]
           } 
         };
 
@@ -3020,33 +3020,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     })
   });
 
-  describe('updateActiveAnnotations', () => {
-    it('remove any existing linked views and replace with the current temporary views for that drawing', () => {
-      const linkedViewService = TestBed.inject(LinkedViewService);
-      const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
-      const mockObject2 = { ...mockObject, id: 'foo43' };
-      const mockObject3 = { ...mockObject, id: 'object_3' };
-      const mockAnnotationGroups = [
-        { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' }, groupType: "linkedView" },
-        { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } }
-      ] as AnnotationGroup[];  
-      linkedViewService.getTemporaryLinksForDrawing = jasmine.createSpy('getTemporaryLinksForDrawing').and.returnValue([{ id: '4', annotations: [mockObject3]}]);
-      annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.callFake((group) => {
-        const result = group.annotations.map((annotation) => {
-          const annotationClone: Annotation = { ...annotation };
-          return annotationClone;
-        });
-        return result;
-      });
-      
-      component.activeDrawing = <any>{id: "draw_123"}
-      component.updateActiveAnnotations(mockAnnotationGroups);
-
-      expect(linkedViewService.getTemporaryLinksForDrawing).toHaveBeenCalledWith("draw_123");        
-      expect(component.activeAnnotations).toEqual({ objects: [mockObject2, mockObject3] });
-    });
-  })
-
   describe('onSelectedDrawingChanged', () => {
     it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
       const selectedDrawing = {
@@ -3125,7 +3098,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should not call cancel run command if a linkedView run is in progress', () => {
       const selectedDrawing = {};
       const linkedViewService = TestBed.inject(LinkedViewService);
-      spyOn(linkedViewService,"isRunInProgress").and.returnValue(true);
+      spyOn(linkedViewService,"isLinkingInProgress").and.returnValue(true);
 
      
       component.onSelectedDrawingChanged(selectedDrawing);
@@ -3806,6 +3779,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(result.length).toBe(1);
         expect(result[0].id).toBe('2');
+      });
+
+      it('should add linked views for the drawing once the filtering is complete', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        linkedViewService.getTemporaryLinksForDrawing = jasmine.createSpy('getTemporaryLinksForDrawing').and.returnValue([{ id: '4'}]);
+        
+        component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'rectangle' }] }] as AnnotationGroup[];
+        state.showLinked = false;
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(2);
+        expect(result[0].id).toBe('2');
+        expect(result[1].id).toBe('4');
       });
 
       it('should filter out Unlinked annotations if filterChangeEvent state has showUnlinked as false', () => {
