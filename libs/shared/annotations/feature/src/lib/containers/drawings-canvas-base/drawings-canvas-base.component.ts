@@ -186,7 +186,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
 
-  linkedViewStep: typeof LinkedViewStep = LinkedViewStep;
+  isLinkedViewSnackBarShown$  = this.linkedViewService.linkAdded$
+    .pipe(takeUntil(this.unsubscribe),
+    map((linkedViewStep) => linkedViewStep === LinkedViewStep.firstLinkAdded))
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
@@ -229,7 +231,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private estimateFacade: EstimatesFacade,
     private toastService: ToastService,
     private stylesFacade: StylesFacade,
-    public linkedViewService: LinkedViewService
+    private linkedViewService: LinkedViewService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
