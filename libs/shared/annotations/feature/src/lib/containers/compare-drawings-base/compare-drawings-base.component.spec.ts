@@ -204,13 +204,72 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
+  describe('onCanvasResized()', () => {
+    describe('after setting isInManualAlignMode to true', () => {
+      it(`should set manual align mode to initialized and call activateManualAlignmentMode(), and call onToolSelected() with manual alignment pointgroup tool`, () => {
+        component.isInManualAlignMode = true;
+        component.isManualAlignModeInitialized = false;
+        component.showAlignmentSuccessToast = true;
+        component.drawingCompareMode = null;
+        spyOn(canvasManager, 'activateManualAlignmentMode');
+        spyOn(component, 'onToolSelected');
+  
+        component.onCanvasResized();
+  
+        expect(canvasManager.activateManualAlignmentMode).toHaveBeenCalled();
+        expect(component.onToolSelected).toHaveBeenCalledWith(toolsProvider.manualDrawingAlign);
+        expect(component.manualAlignStep).toBe(ManualAlignStep.step1);
+        expect(component.isManualAlignModeInitialized).toBe(true);
+        expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
+        expect(component.showAlignmentSuccessToast).toBe(false);
+      });
+    });
+
+    describe('when there are no valid values', () => {
+      [
+        { isInMode: true, isModeInitialized: true },
+        { isInMode: false, isModeInitialized: false }
+      ]
+      .forEach(({isInMode, isModeInitialized}) => {
+        it(`should do nothing when isInManualAlignMode is ${isInMode} and isManualAlignModeInitialized is ${isModeInitialized}`, () => {
+          component.isInManualAlignMode = isInMode;
+          component.isManualAlignModeInitialized = isModeInitialized;
+          component.manualAlignStep = null;
+          component.showAlignmentSuccessToast = true;
+          component.drawingCompareMode = DrawingCompareMode.auto;
+          spyOn(canvasManager, 'activateManualAlignmentMode');
+          spyOn(component, 'onToolSelected');
+  
+          component.onCanvasResized();
+  
+          expect(component.manualAlignStep).toBe(null);
+          expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
+          expect(component.showAlignmentSuccessToast).toBe(true);
+          expect(canvasManager.activateManualAlignmentMode).not.toHaveBeenCalled();
+          expect(component.onToolSelected).not.toHaveBeenCalled();
+        });
+      });
+    });
+  });
+
   describe('onActivateManualAlignMode()', () => {
+    it('should reset manual alignment values', () => {
+      component.onActivateManualAlignMode();
+
+      expect(component.isManualAlignModeInitialized).toBe(false);
+      expect(component.isNextBtnEnabledStep1).toBe(false);
+      expect(component.isNextBtnEnabledStep2).toBe(false);
+      expect(component.manualAlignStep).toBe(null);
+      expect(component.manualAlignStep1Annotations).toEqual([]);
+      expect(component.manualAlignStep2Annotations).toEqual([]);
+    });
+
     it('should set isInManualAlignMode to true', () => {
       component.isInManualAlignMode = false;
+
       component.onActivateManualAlignMode();
+
       expect(component.isInManualAlignMode).toBe(true);
-      expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
-      expect(component.showAlignmentSuccessToast).toBe(false);
     });
   });
 
@@ -419,12 +478,14 @@ describe('CompareDrawingsBaseComponent', () => {
       spyOn(canvasManager, 'endRun');
       component.showAlignmentSuccessToast = false
       component.isInManualAlignMode = true;
+      component.isManualAlignModeInitialized = true;
 
       component.onManualAlignmentComplete();
 
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
       expect(component.showAlignmentSuccessToast).toBe(true);
       expect(component.isInManualAlignMode).toBe(false);
+      expect(component.isManualAlignModeInitialized).toBe(false);
       expect(canvasManager.endRun).toHaveBeenCalledWith(false);
     });
 
