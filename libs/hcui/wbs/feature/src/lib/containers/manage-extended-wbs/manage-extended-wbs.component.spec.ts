@@ -1110,4 +1110,13 @@ describe('ManageExtendedWbsComponent', () => {
       });
     });
   });
+
+  it('should set the the panel width', () => {
+    let sliderPanel = fixture.debugElement.query(By.directive(SliderPanelComponent)).injector.get(SliderPanelComponent);
+
+    component.panelWidth = '581';
+    fixture.detectChanges();
+
+    expect(sliderPanel.panelWidth).toEqual('581');
+  });
 });
