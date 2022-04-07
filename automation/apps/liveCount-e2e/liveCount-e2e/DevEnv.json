@@ -1,0 +1,39 @@
+{
+  "Environment": {
+    "BaseUrl": "https://dev-livecountapp.mepdevelopment.com",
+    "Logins": [
+      {
+        "RegionIndustryId": "LcSelenium",
+        "CompanyName": "LcSelenium",
+        "UserName": "LCSelenium@trimbleautomation.com",
+        "Password": "iHKOaDX2idydWq1lGwYTqKAgigodXyGm",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "LcPerformance",
+        "CompanyName": "LcPerformance",
+        "UserName": "LCPerformance@trimbleautomation.com",
+        "Password": "DEoeMvGqNKjquh17iQnaOB5ogJt9M7ds",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "LcQaDaniel",
+        "CompanyName": "LcQaDaniel",
+        "UserName": "DanielBoariu_Selenium@trimbleautomation.com",
+        "Password": "OwqDuKZhqPfgZORQJXI19UR5KFxGJEsU",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "LcQaRyan",
+        "CompanyName": "LcQaRyan",
+        "UserName": "RyanKamp_Selenium@trimbleautomation.com",
+        "Password": "JH4GWbpS25H7W50CpgxrngsSF2vNuOyR",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      }
+    ]
+  }
+}

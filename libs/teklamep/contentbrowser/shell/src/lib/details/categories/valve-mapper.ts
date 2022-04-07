@@ -8,6 +8,7 @@ import {
   displayPNPressureStage,
   getDiameterDisplayName,
   getDiameterGroupName,
+  getLowerCaseDisplayName
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
@@ -55,7 +56,9 @@ export class ValveMapper extends DefaultMapper {
       true,
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.subcategoryPath),
-      sortAlphabeticallyWithNumbersFunction
+      sortAlphabeticallyWithNumbersFunction,
+      undefined,
+      getLowerCaseDisplayName
     );
   }
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemFrequencyCellTemplateComponent, AssemblyQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/ui';
-import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
@@ -61,7 +61,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.howMany'),
-    dataField: 'quantity',
+    dataField: 'assemblyItemQuantity',
     customCellTemplate: {
       templateName: 'assemblyquantitycelltemplate',
       component: AssemblyQuantityCellTemplateComponent,
@@ -92,13 +92,14 @@ export class AssemblyLengthCountItemsGridDefinition {
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({
-        min: 0.0,
+        min: 0.01,
+        message: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.assemblyItemFrequencyValidationRangeMessage'),
       }),
     ],
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
   });
 
-  total = createColumnOptions({
+  totalQuantity = createColumnOptions({
     alignment: 'right',
     allowEditing: false,
     allowResizing: false,
@@ -106,7 +107,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.quantity'),
     cellTemplate: 'precisionOneCell',
-    dataField: 'total',
+    dataField: 'quantity',
     width: '12%',
   });
 

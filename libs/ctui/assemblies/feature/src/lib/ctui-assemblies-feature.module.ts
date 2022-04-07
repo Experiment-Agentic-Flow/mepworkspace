@@ -1,3 +1,4 @@
+import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
 import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { CommonModule } from '@angular/common';
@@ -25,7 +26,7 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
     SharedUiModule,
     CtuiAssembliesModelModule
   ],
-  declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent, AssemblyBuilderComponent, AssemblyDetailsComponent, AssemblyContentSearchComponent],
+  declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent, AssemblyBuilderComponent, AssemblyDetailsComponent, AssemblyContentSearchComponent, AssemblyDetailsGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

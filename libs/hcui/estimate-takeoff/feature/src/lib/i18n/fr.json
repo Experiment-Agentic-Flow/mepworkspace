@@ -13,6 +13,7 @@
     "howOften": "Fréquence",
     "quantity": "Quantité",
     "count": "Nombre",
-    "length": "Longueur"
+    "length": "Longueur",
+    "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0"
   }
 }
