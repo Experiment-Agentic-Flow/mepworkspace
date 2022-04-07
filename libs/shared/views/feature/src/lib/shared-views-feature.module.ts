@@ -5,9 +5,17 @@ import { ViewsPanelComponent } from './components/views-panel/views-panel.compon
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
-  imports: [CommonModule, SharedStylesFeatureModule, TranslocoModule, SharedUiModule],
+  imports: [
+    CommonModule,
+    SharedStylesFeatureModule,
+    TranslocoModule,
+    SharedUiModule,
+    FormsModule,
+    ReactiveFormsModule
+  ],
   declarations: [ViewsPanelComponent],
   exports: [ViewsPanelComponent],
   providers: [
