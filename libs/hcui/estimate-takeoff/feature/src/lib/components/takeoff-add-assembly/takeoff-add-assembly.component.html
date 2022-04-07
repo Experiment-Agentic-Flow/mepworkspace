@@ -57,7 +57,12 @@
           (lengthEdited)="onLengthEdited($event)"          
         ></mep-length-count-assembly>
 
-        <mep-wbs-extended-selection #wbsExtendedSelection [form]="addAssemblyForm"> </mep-wbs-extended-selection>
+        <mep-wbs-extended-selection
+          #wbsExtendedSelection
+          [form]="addAssemblyForm"
+          [managePanelWidth]="581"
+        >
+        </mep-wbs-extended-selection>
 
         <mep-assembly-length-count-details
           [assemblyItems]="estimateLineItem?.children"
