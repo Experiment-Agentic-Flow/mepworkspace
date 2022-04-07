@@ -220,12 +220,14 @@ describe('TakeoffAuditTrailComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isLengthCountAssembliesEnabled$').and.returnValue(of(true));
+      fixture.detectChanges();
+
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
 
       // Act
-      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>[{ id: 'item-id', isAssembly: true }]);
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ id: 'item-id', isAssembly: true });
       fixture.detectChanges();
 
       const duplicateAssemblyPanel = fixture.debugElement
@@ -250,7 +252,7 @@ describe('TakeoffAuditTrailComponent', () => {
           .injector.get(TakeoffAuditTrailGridComponent);
 
         // Act
-        auditTrailGrid.duplicateSelectedRowClicked.emit(<any>[{ id: 'item-id', isAssembly: testCase.isAssembly }]);
+        auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ id: 'item-id', isAssembly: testCase.isAssembly });
         fixture.detectChanges();
 
         const duplicatePanel = fixture.debugElement
