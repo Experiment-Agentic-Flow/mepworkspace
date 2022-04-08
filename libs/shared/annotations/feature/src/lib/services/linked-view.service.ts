@@ -12,8 +12,8 @@ export class LinkedViewService {
   temporaryLinks: {linkedViewAnnotationGroup: AnnotationGroup,  viewport: TransformMatrix}[] = []
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
 
-  onLinkAdded: BehaviorSubject<LinkedViewStep> = new BehaviorSubject(LinkedViewStep.notStarted);
-  linkAdded$ = this.onLinkAdded.asObservable();
+  onCurrentStepChanged: BehaviorSubject<LinkedViewStep> = new BehaviorSubject(LinkedViewStep.notStarted);
+  currentStep$ = this.onCurrentStepChanged.asObservable();
 
   constructor(private canvasManager: CanvasManager) {}
 
@@ -30,7 +30,7 @@ export class LinkedViewService {
     this.temporaryLinks.push({linkedViewAnnotationGroup,viewport});   
     this.canvasManager.pauseActiveTool()
     this.setCurrentStep();
-    this.onLinkAdded.next(this.currentStep);
+    this.onCurrentStepChanged.next(this.currentStep);
   }
 
   getTemporaryLinksForDrawing(drawingId){
@@ -42,9 +42,10 @@ export class LinkedViewService {
     this.temporaryLinks = [];
     this.canvasManager.resumeActiveTool();    
     this.currentStep = LinkedViewStep.notStarted
+    this.onCurrentStepChanged.next(this.currentStep);
   }
 
   isLinkingInProgress(): boolean{
-    return this.currentStep === LinkedViewStep.firstLinkAdded || this.currentStep === LinkedViewStep.secondLinkAdded;
+    return this.currentStep === LinkedViewStep.firstLinkAdded;
   }
 }
