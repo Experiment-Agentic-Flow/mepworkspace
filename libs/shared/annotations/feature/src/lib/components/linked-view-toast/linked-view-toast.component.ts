@@ -5,16 +5,12 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   templateUrl: './linked-view-toast.component.html',
   styleUrls: ['./linked-view-toast.component.scss']
 })
-export class LinkedViewToastComponent implements OnInit {
+export class LinkedViewToastComponent {
 
-  @Input() isShown: boolean;
+  @Input() visible: boolean;
 
   @Output() toastCancelled = new EventEmitter();
   @Output() nextButtonClicked = new EventEmitter();
-
-  constructor() {}
-
-  ngOnInit(): void {}
 
   onToastCancelled(): void {
     this.toastCancelled.emit();
