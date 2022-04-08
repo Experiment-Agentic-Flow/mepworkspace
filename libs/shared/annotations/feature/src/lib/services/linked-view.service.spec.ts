@@ -29,15 +29,15 @@ describe('LinkedViewService', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(canvasManager, "pauseActiveTool");
       spyOn(service,"setCurrentStep");
-      spyOn(service.onLinkAdded, "next");
+      spyOn(service.onCurrentStepChanged, "next");
     
      
-      service.linkAdded({id: "1234"})
+      service.linkAdded(<any>{id: "1234"}, {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445});
 
       expect(service.setCurrentStep).toHaveBeenCalled();
       expect(canvasManager.pauseActiveTool).toHaveBeenCalledWith();
-      expect(service.temporaryLinks).toEqual(<any>[{id: "1234"}]);
-      expect(service.onLinkAdded.next).toHaveBeenCalledWith(service.currentStep);
+      expect(service.temporaryLinks).toEqual(<any>[{linked{id: "1234"}, {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445}}]);
+      expect(service.onCurrentStepChanged.next).toHaveBeenCalledWith(service.currentStep);
     });
   });
 
