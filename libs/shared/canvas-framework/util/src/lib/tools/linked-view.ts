@@ -101,5 +101,9 @@ export default class LinkedViewTool extends AnnotationTool {
     this.canvas.requestRenderAll();
     this.resetToolState();
   }
+
+  endRun() {
+    this.resetToolState();
+  }
 }
 
