@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BomGridComponent } from './bom-grid.component';
@@ -12,10 +12,9 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { BomService } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
-import { BomGridConfig } from './configuration/bom-grid.config';
 
 describe('BomGridComponent', () => {
   let component: BomGridComponent;
