@@ -34,14 +34,14 @@ export class CalibrateDrawingPaneComponent implements OnInit, OnChanges {
     }
 
     this.paneForm = this.formBuilder.group({
-      paneInput: [this.paneInputAsNumber, [Validators.min(0.001), Validators.max(9999999999.999), Validators.pattern('\d+([.]\d+)?')]]
+      paneInput: [this.paneInputAsNumber, [Validators.min(0.001), Validators.max(9999999999.999)]]
     });
 
   }
 
   public ngOnChanges(changes: SimpleChanges){
     if(this.isInputRequired && !this.disableSubmit) {
-      this.isSubmitDisabled = !!(this.paneInputAsNumber < 1 || this.paneInput.errors);
+      this.isSubmitDisabled = !!(this.paneInput.value <= 0 || this.paneInput.errors);
     }
   }
 
