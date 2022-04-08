@@ -21,17 +21,24 @@ export class LinkedViewService {
     if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
       this.currentStep = LinkedViewStep.firstLinkAdded;
     }
-    else{
+    else if (this.currentStep === LinkedViewStep.firstLinkAdded){
       this.currentStep = LinkedViewStep.secondLinkAdded;
     }
+    else{
+      this.currentStep = LinkedViewStep.notStarted;
+    }
+
+    this.onCurrentStepChanged.next(this.currentStep);
   }
 
   linkAdded(linkedViewAnnotationGroup: AnnotationGroup,viewport: TransformMatrix){
     this.temporaryLinks.push({linkedViewAnnotationGroup,viewport});   
-    this.canvasManager.pauseActiveTool()
     this.setCurrentStep();
-    this.onCurrentStepChanged.next(this.currentStep);
-    
+   
+    if (this.currentStep === LinkedViewStep.firstLinkAdded){
+      this.canvasManager.pauseActiveTool()
+    }
+
     if (this.currentStep === LinkedViewStep.secondLinkAdded){
       this.canvasManager.endRun(false);
     }
