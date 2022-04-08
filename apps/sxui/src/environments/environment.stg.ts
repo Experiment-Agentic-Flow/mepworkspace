@@ -1,0 +1,38 @@
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+
+import { IEnvironment } from './ienvironment';
+
+export const environment: IEnvironment = {
+  applicationHome: 'projects',
+  applicationId: 'construction-xchange',
+  applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
+  aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
+  authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
+  authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
+  clientIdQ: '&client_id=',
+  connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
+  contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
+  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager/bom',
+  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
+  distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
+  extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects',
+  featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseURI: '',
+  loggerURI: '',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  logRocketKey: 'nrtgow/construction-xchange',
+  productId: '95dd6a01-315b-4f64-b915-27222d3a2a24',
+  production: true,
+  redirectUrl: 'https://stg-sxui.trimbleplatform.ninja/login',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  showToasts: true,
+  termsCommonTag: 'MEP-COMMON',
+  termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
+  type: 'stg',
+};
