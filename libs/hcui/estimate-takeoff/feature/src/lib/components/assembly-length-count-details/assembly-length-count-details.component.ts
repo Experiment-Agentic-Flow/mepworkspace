@@ -1,11 +1,15 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
-import { defaultAddToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultAddToolbarItem,
+  defaultDeleteToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
@@ -14,26 +18,35 @@ import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/d
   templateUrl: './assembly-length-count-details.component.html',
   styleUrls: ['./assembly-length-count-details.component.scss'],
 })
-export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
+export class AssemblyLengthCountDetailsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  unsubscribe$ = new Subject();
 
-  @Input() userId: string = undefined;
+  @Input() annotationGroupId: string;
   @Input() assemblyItems: EstimateLineItem[];
+  @Input() assemblyType = AssemblyType.Count;
   @Input() countQuantity = 0;
   @Input() lengthQuantity = 0;
-  @Input() deselectRow: Observable<boolean>;
-  @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
+  @Input() userId: string = undefined;
+
+  @Output() deleteItemClicked = new EventEmitter<{
+    assemblyItem: EstimateLineItem;
+    assemblyType: AssemblyType;
+  }>();
   @Output() addItemClicked = new EventEmitter<void>();
-  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
-  @Output() assemblyTypeChanged = new EventEmitter<AssemblyType>();
+  @Output() assemblyItemChanged = new EventEmitter<{
+    assemblyItem: EstimateLineItem;
+    assemblyType: AssemblyType;
+  }>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
+  private unsubscribe$ = new Subject();
 
-  gridOptions: MEPGridOptions;
   assemblyDetailsHeading = '';
   assemblyDetailsStorageKey: string = undefined;
+  gridOptions: MEPGridOptions;
   minimumAssemblyItemsRequied = 1;
+  resetAssemblyType = false;
+  selectedRowIndex = -1;
 
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
@@ -49,38 +62,60 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.setupGridOptions();
+    this.gridOptions.dataSource = this.assemblyItems;
 
     if (this.userId) {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
     this.assemblyDetailsHeading = this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.header');
-
-    if (this.deselectRow) {
-      this.deselectRow
-        .pipe(
-          takeUntil(this.unsubscribe$),
-          filter((shouldDeselectRow) => shouldDeselectRow)
-        )
-        .subscribe(() => {
-          this.mepGrid?.dxGrid?.instance.deselectAll();
-        });
-    }
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (!changes) {
+  deleteAssembly(estimateLineItem: EstimateLineItem) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.mepGrid?.dxGrid?.instance.deleteRow(this.selectedRowIndex);
+        this.mepGrid?.dxGrid?.instance.deselectAll();
+      }
+    });
+  }
+
+  onSelectionChanged = (e: {
+    selectedRowsData: EstimateLineItem[];
+    component: { getRowIndexByKey: (arg0: any) => number };
+    selectedRowKeys: any[];
+  }) => {
+    this.selectedRows.next(e.selectedRowsData);
+    this.selectedRowIndex = this.mepGrid?.dxGrid?.instance.getRowIndexByKey(e.selectedRowKeys[0]);
+  };
+
+  onRowRemoved = (event) => {
+    this.handleAssemblyTypeChanges(this.mepGrid?.dxGrid?.instance?.getDataSource()?.items());
+    if (this.resetAssemblyType) {
+      this.deleteItemClicked.emit({
+        assemblyItem: event.data,
+        assemblyType: this.assemblyType,
+      });
       return;
     }
-
-    if (changes.assemblyItems) {
-      this.gridOptions.dataSource = changes.assemblyItems.currentValue;
-      const assemblyType = this.getAssemblyType(changes.assemblyItems.currentValue);
-      this.assemblyTypeChanged.emit(assemblyType);
-    }
-  }
+    this.deleteItemClicked.emit({
+      assemblyItem: event.data,
+      assemblyType: null,
+    });
+  };
 
   onRowUpdated = (event) => {
-    this.assemblyItemChanged.emit(event.data);
+    if (this.resetAssemblyType) {
+      this.assemblyItemChanged.emit({
+        assemblyItem: event.data,
+        assemblyType: this.assemblyType,
+      });
+      return;
+    }
+    this.assemblyItemChanged.emit({
+      assemblyItem: event.data,
+      assemblyType: null,
+    });
   };
 
   onRowUpdating = (event) => {
@@ -90,17 +125,19 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     if (event.newData.assemblyItemFrequency) {
       event.oldData.assemblyItemFrequencyManuallyChanged = true;
     }
+    if (event.newData.measureType) {
+      const currentAssemblyComponent = { ...this.assemblyItems.find((item) => item.id === event.oldData.id) };
+      currentAssemblyComponent.measureType = event.newData.measureType;
+      const assemblyItemsUpdated = this.assemblyItems.filter((item) => item.id !== currentAssemblyComponent.id);
+      assemblyItemsUpdated.push(currentAssemblyComponent);
+
+      this.handleAssemblyTypeChanges(assemblyItemsUpdated);
+    }
   };
 
-  deleteAssembly(estimateLineItem: EstimateLineItem) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
-        this.deleteItemClicked.emit(estimateLineItem);
-        this.mepGrid?.dxGrid?.instance.deselectAll();
-      }
-    });
-  }
+  onToolbarPreparing = (event) => {
+    event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
@@ -119,6 +156,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   private setupGridOptions() {
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.noDataText = this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.noItems');
     this.gridOptions.selection.showRowSelector = true;
@@ -131,9 +169,10 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
       return this.assemblyCalculationService.calculateTotal(data, this.lengthQuantity, this.countQuantity);
     };
 
+    this.gridOptions.onRowRemoved = this.onRowRemoved;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onRowUpdating = this.onRowUpdating;
-
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
@@ -170,15 +209,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
         },
       },
     ];
-
-    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
-      this.selectedRows.next(e.selectedRowsData);
-    };
   }
-
-  onToolbarPreparing = (event) => {
-    event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
-  };
 
   private getAssemblyType(assemblyItems: EstimateLineItem[]) {
     const countItem = assemblyItems.find((item) => item.measureType.toLocaleLowerCase() === ItemMeasureType.Count);
@@ -192,6 +223,15 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
       } else {
         return AssemblyType.Length;
       }
+    }
+  }
+
+  private handleAssemblyTypeChanges(assemblyItems: EstimateLineItem[]) {
+    this.resetAssemblyType = false;
+    const assemblyTypeUpdated = this.getAssemblyType(assemblyItems);
+    if (assemblyTypeUpdated !== this.assemblyType) {
+      this.resetAssemblyType = true;
+      this.assemblyType = assemblyTypeUpdated;
     }
   }
 }
