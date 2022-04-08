@@ -28,7 +28,10 @@ export const environment: IEnvironment = {
     // return 'http://localhost:50013/estimatedata/estimate';
   },
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
-  drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
+  get drawingsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/drawings';
+    // return "http://localhost:29791/drawings";
+  },
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
     drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
