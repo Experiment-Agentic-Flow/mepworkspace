@@ -53,6 +53,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { LinkedViewService } from '../../services/linked-view.service';
+import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -185,6 +186,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
+
+  isLinkedViewSnackBarShown$: Observable<boolean>;
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
@@ -320,6 +323,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
+    
+    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkAdded$?.pipe(
+      takeUntil(this.unsubscribe),
+      map((linkedViewStep) => linkedViewStep === LinkedViewStep.firstLinkAdded)
+    )
   }
 
   startSubscriptions() {
