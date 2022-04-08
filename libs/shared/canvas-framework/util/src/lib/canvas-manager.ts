@@ -2073,4 +2073,8 @@ export class CanvasManager {
   toggleUncounted() {
     UncountUtils.isUncountedIsActive = true;
   }
+
+  getViewportTransform() {
+    return ActiveCanvas.canvas.viewportTransform;
+  }
 }
