@@ -1,3 +1,4 @@
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
@@ -11,36 +12,33 @@ namespace MEP.automation.core.Helper
     public WaitHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
+      _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
-    public void WaitUntilUrlContains(string urlText, int maxWaitMs)
+    public void WaitUntilUrlContains(string urlText, double maxWaitMs = Times.MINUTE)
     {
-      _wait.Timeout = TimeSpan.FromSeconds(maxWaitMs);
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains(urlText));
-      _wait.Timeout = TimeSpan.FromSeconds(300);
     }
-    public void WaitUntilElementToBeClickable(IWebElement elementName)
+    public void WaitUntilElementToBeClickable(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementToBeClickable(elementName));
     }
-    public void WaitUntilElementIsVisible(By locator)
+
+    public void WaitUntilElementIsVisible(By locator, double maxWaitMs = Times.MINUTE)
     {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementIsVisible(locator));
     }
 
-    public void WaitUntilElementIsVisible(By locator, int maxWaitMs)
+    public void WaitUntilElementIsInvisible(By locator, double maxWaitMs = Times.MINUTE)
     {
-      _wait.Timeout = TimeSpan.FromSeconds(maxWaitMs);
-      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementIsVisible(locator));
-    }
-
-    public void WaitUntilElementIsInvisible(By locator, int maxWaitMs)
-    {
-      _wait.Timeout = TimeSpan.FromSeconds(maxWaitMs);
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.InvisibilityOfElementLocated(locator));
     }
-    public void WaitUntilElementStalenessOf(IWebElement element)
+    public void WaitUntilElementStalenessOf(IWebElement element, double maxWaitMs = Times.MINUTE)
     {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.StalenessOf(element));
     }
   }
