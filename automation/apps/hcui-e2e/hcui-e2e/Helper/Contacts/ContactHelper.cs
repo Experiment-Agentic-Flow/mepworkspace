@@ -1,6 +1,7 @@
 using hcui_e2e.Pages.Contacts;
 using MEP.automation.core;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -21,10 +22,11 @@ namespace hcui_e2e.Helper.Contacts
     }
     public void CreateContact()
     {
-      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@".\Contacts.json"))[0];
-      ContactsPage contactsPage = new ContactsPage(_webDriverManager); 
+      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[0];
+      ContactsPage contactsPage = new ContactsPage(_webDriverManager);
+      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
       contactsPage.ClickMenuContacts();
-      waitHelper.WaitUntilUrlContains("contacts", 60);
+      waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
       contactsPage.ClickCreateContactButton();
       contactsPage.EnterFirstName(contacts.FirstName);
       contactsPage.EnterLastName(contacts.LastName);
@@ -51,7 +53,7 @@ namespace hcui_e2e.Helper.Contacts
         contactsPage.ClickFirstContactName();
         contactsPage.ClickDeleteButton();
         contactsPage.ClickYesDeleteButton();
-        Thread.Sleep(100);
+        Thread.Sleep(Times.ONE_HUNDRED_MS);
       }
     }
     public void UpdateContact()
@@ -59,9 +61,9 @@ namespace hcui_e2e.Helper.Contacts
       Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
       ContactsPage contactsPage = new ContactsPage(_webDriverManager);
       contactsPage.ClickMenuProjects();
-      waitHelper.WaitUntilUrlContains("projects", 60);
+      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
       contactsPage.ClickMenuContacts();
-      waitHelper.WaitUntilUrlContains("contacts", 60);
+      waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
       contactsPage.ClickFirstContactName();
       contactsPage.ClickEditButton();
       contactsPage.EnterFirstName(updatedContacts.FirstName);
