@@ -54,6 +54,7 @@ import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/l
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { LinkedViewService } from '../../services/linked-view.service';
 import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -68,6 +69,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let stylesFacade: StylesFacade;
+  let linkedViewService: LinkedViewService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -286,6 +288,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
 
+    linkedViewService = MockService(LinkedViewService);
+    spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
@@ -362,6 +367,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
+        { provide: LinkedViewService, useFactory: () => linkedViewService },
       ]
     }).compileComponents();
 
@@ -965,6 +971,33 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'showDrawingComparePopup');
         component.onToolSelected(toolsProvider['drawingCompare']);
         expect(component.showDrawingComparePopup).toHaveBeenCalled();
+      });
+
+      it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+        component.annotationFilterState = new AnnotationFilterState();
+        spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
+        spyOn(component, 'onAnnotationFilterChange');
+       
+        component.annotationGroups = groups;
+        component.onToolSelected(toolsProvider['linkedView']);
+
+        expect(component.onAnnotationFilterChange).toHaveBeenCalledWith({ state: component.annotationFilterState });
+        expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
+      });
+
+      it('should not reset the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+        
+        spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
+        spyOn(component, 'onAnnotationFilterChange');
+               
+        component.onToolSelected(toolsProvider['autoCount']);
+
+        expect(component.onAnnotationFilterChange).not.toHaveBeenCalled()
+        expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
       });
     });
 
@@ -1877,6 +1910,25 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onNotifyUser(event);
 
         expect(activateSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('linkedViewPointPlaced Callback', () => {
+      it('should convert the annotations to an annotation group and call linkAdded on the linkedViewService', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        spyOn(linkedViewService, "linkAdded").and.callFake((annotationGroup) => {});
+        component.annotationGroups = [];        
+        component.activeDrawing = <any>{id:"draw_123"};
+        const event = { 
+          name: CANVAS_CALLBACK.linkedViewPointPlaced,
+          data: {
+            linkData: [{id: 123456, groupId: "group_123", groupType: "linkedView"}]
+          } 
+        };
+
+        component.onNotifyUser(event);
+
+        expect(linkedViewService.linkAdded).toHaveBeenCalledWith(jasmine.objectContaining({drawingId: "draw_123", id: "group_123"}))
       });
     });
 
@@ -3044,6 +3096,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.cancelSplit).toHaveBeenCalled();
     });
 
+    it('should not call cancel run command if a linkedView run is in progress', () => {
+      const selectedDrawing = {};
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      spyOn(linkedViewService,"isLinkingInProgress").and.returnValue(true);
+
+     
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(canvasManager.cancelRun as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
     it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
       const selectedDrawing = <any>{ id: "drawing-id", scale: {id:'test-1'} };
 
@@ -3717,6 +3780,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(result.length).toBe(1);
         expect(result[0].id).toBe('2');
+      });
+
+      it('should add linked views for the drawing once the filtering is complete', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        linkedViewService.getTemporaryLinksForDrawing = jasmine.createSpy('getTemporaryLinksForDrawing').and.returnValue([{ id: '4'}]);
+        
+        component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'rectangle' }] }] as AnnotationGroup[];
+        state.showLinked = false;
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(2);
+        expect(result[0].id).toBe('2');
+        expect(result[1].id).toBe('4');
       });
 
       it('should filter out Unlinked annotations if filterChangeEvent state has showUnlinked as false', () => {

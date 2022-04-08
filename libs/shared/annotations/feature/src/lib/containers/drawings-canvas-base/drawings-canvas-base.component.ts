@@ -3,6 +3,7 @@ import {
   CanvasCallback,
   CanvasCommand,
   CANVAS_CALLBACK,
+  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   KEY_BINDING_ACTION,
   Scale,
@@ -684,11 +685,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations){
       this.cancelMerge();
       this.cancelSplit();
+    }
+
+    if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView){
+      this.linkedViewService.resetTemporaryLinkedViews();
+      this.onAnnotationFilterChange({ state: this.annotationFilterState });
     }
 
     if (command.tool) {
@@ -974,6 +979,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
+        break;
+      case CANVAS_CALLBACK.linkedViewPointPlaced:
+        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData));     
         break;
     }
   }
@@ -1446,6 +1454,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return shouldInclude;
     });
 
+    filteredGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
+
     return filteredGroups;
   }
 
@@ -1526,7 +1536,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private cancelRun(): void {
-    this.canvasManager.cancelRun(null);
+    if (!this.linkedViewService.isLinkingInProgress()){
+      this.canvasManager.cancelRun(null);
+    }
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
