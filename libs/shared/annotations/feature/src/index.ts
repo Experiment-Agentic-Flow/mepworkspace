@@ -1,4 +1,5 @@
 export * from './lib/shared-annotations-feature.module';
+export * from './lib/containers/drawing-viewer/drawing-viewer.module';
 export * from './lib/containers/drawings-canvas-base/drawings-canvas-base.component';
 export * from './lib/containers/drawing-viewer/drawing-viewer.component';
 export * from './lib/application-services/state.service';
