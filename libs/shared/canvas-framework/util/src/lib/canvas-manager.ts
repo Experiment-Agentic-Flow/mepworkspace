@@ -326,8 +326,6 @@ export class CanvasManager {
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
 
     //callbacks
-    CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
-    CallbackHandler.linkedViewSecondaryPointPlaced = options.linkedViewSecondaryPointPlaced;
     CallbackHandler.deleteRemoteAnnotationById = options.deleteAnnotationById;
     CallbackHandler.invoke = options.callback;
 
@@ -352,13 +350,13 @@ export class CanvasManager {
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
-    LinkedViewTool.bindToolLinkedView(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
+      new LinkedViewTool(this.dataSerializer),
       new RectangleWorkspaceTool(this.utilities),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
@@ -520,36 +518,24 @@ export class CanvasManager {
       height: ActiveCanvas.backgroundCanvas.getHeight(),
     };
 
-    // important: each time we setViewport ensure we start out with zoom (re)set to 1
-    // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
+    // when setting viewport always start with zoom set to 1 otherwise calcViewportBoundaries() will use previous zoom value
     ActiveCanvas.setZoom(1);
 
-    // passing true argument returns absolute coordinates (aCoords)
     const imgCoordinates = image.calcCoords(true);
+    const boundingBox = Calculate.determineBoundingBox(imgCoordinates);
 
-    // use derived values for img width and height in case image has rotation value
-    let derivedImgWidth = image.width * image.scaleX;
-    let derivedImgHeight = image.height * image.scaleY;
-
-    //Allow for images that have been rotated around 90 degrees or -90
-    if (Calculate.transposeWidthAndHeight(imgCoordinates, image.height, image.width)) {
-      // transpose width and height
-      derivedImgWidth = image.height * image.scaleY;
-      derivedImgHeight = image.width * image.scaleX;
-    }
-    const zoom = this.determineZoom(derivedImgHeight, derivedImgWidth, viewport, 1);
+    const zoom = this.determineZoom(boundingBox.height, boundingBox.width, viewport, 1);
 
     if (centerDrawing) {
-      // top-left of the drawing is actually found in different location names depending on rotation
-      const imgTopLeftPosition = Calculate.determineTopLeft(imgCoordinates);
+      // TODO: remove absoluteOffsetX and zoomedTakeoffListWidth when possible. This is the "audit trail" in old graphical takeoff.
+      const zoomedTakeoffListWidth = absoluteOffsetX / zoom;
 
       const zoomedViewPortWidth = viewport.width / zoom;
-      const zoomedTakeoffListWidth = absoluteOffsetX / zoom; // the list of items that have been taken-off on left side in old graphical takeoff
-      const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth) / 2 + zoomedTakeoffListWidth;
-      let panToLocationX = imgTopLeftPosition.x - offsetX;
-      let panToLocationY = imgTopLeftPosition.y;
+      const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - boundingBox.width) / 2 + zoomedTakeoffListWidth;
+      const panX = boundingBox.left - offsetX;
+      const panY = boundingBox.top;
 
-      const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
+      const panToLocation = new fabric.Point(panX, panY);
 
       // move the viewport so that top-left of viewport matches the given canvas coordinates
       ActiveCanvas.absolutePan(panToLocation);
@@ -564,17 +550,15 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  private determineZoom(derivedImgHeight: number, derivedImgWidth: number, viewport: any, zoom: number) {
-    const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
-    if (isPortraitOrientation) {
-      // portrait image, using height comparison should result in safe reduction/enlargement to display on monitor
-      zoom = viewport.height / derivedImgHeight;
+  private determineZoom(height: number, width: number, viewport: any, zoom: number) {
+    const isPortrait = height > width;
+    if (isPortrait) {
+      zoom = viewport.height / height;
     } else {
-      // landscape image, compare width first
-      zoom = viewport.width / derivedImgWidth;
-      let newHeight = derivedImgHeight * zoom;
+      zoom = viewport.width / width;
+      const newHeight = height * zoom;
       if (newHeight > viewport.height) {
-        zoom = viewport.height / derivedImgHeight;
+        zoom = viewport.height / height;
       }
     }
     return zoom;
@@ -849,6 +833,16 @@ export class CanvasManager {
     }
 
     ActiveCanvas.foregroundCanvas.clear();
+  }
+
+  //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
+  pauseActiveTool(){
+    ActiveTool.tool.paused = true;
+    
+  }
+
+  resumeActiveTool(){
+    ActiveTool.tool.paused = false;
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
