@@ -233,11 +233,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private linkedViewService: LinkedViewService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkAdded$
-    .pipe(
-      takeUntil(this.unsubscribe),
-      map((linkedViewStep) => linkedViewStep === LinkedViewStep.firstLinkAdded)
-    )
   }
 
   @HostListener('window:keyup', ['$event'])
@@ -328,6 +323,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
+    
+    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkAdded$?.pipe(
+      takeUntil(this.unsubscribe),
+      map((linkedViewStep) => linkedViewStep === LinkedViewStep.firstLinkAdded)
+    )
   }
 
   startSubscriptions() {

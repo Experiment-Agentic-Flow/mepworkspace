@@ -1,5 +1,5 @@
 <div class="linkedViewNextStepToastContainer" *transloco="let t; read: 'linkedView.nextStepToast'">
-    <mep-toast-notification id="linkedViewNextStepToast" [isShown]="isShown" [toastType]="'snack-info'">
+    <mep-toast-notification id="linkedViewNextStepToast" [isShown]="visible" [toastType]="'snack-info'">
   
       <ng-template #toastContent>
         <div>{{ t('content') }}</div>
