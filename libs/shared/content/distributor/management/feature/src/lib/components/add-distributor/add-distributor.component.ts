@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, take, tap, filter, switchMap } from 'rxjs/operators';
+import { map, take, tap, filter, switchMap, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
@@ -113,7 +113,8 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
                 (distributor) => <SearchedDistributor>{ ...distributor, status: 'Available' }
               ),
             }
-        )
+        ),
+        takeUntil(this.unsubscribe$)
       )
       .toPromise()
       .then((response: any) => {
@@ -141,7 +142,8 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       {
         ...defaultCustomButtonToolbarItem,
         hideItem$: this.stateService.isRecommendDistributorsEnabled$.pipe(
-          map((recommendDistributorsEnabled) => !recommendDistributorsEnabled)
+          map((recommendDistributorsEnabled) => !recommendDistributorsEnabled),
+          takeUntil(this.unsubscribe$)
         ),
         id: 'recommendSupplier',
         itemClicked: () => {
@@ -161,12 +163,14 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
               : this.translocoService.translateObject(
                   'distributorManagement.addDistributors.addConnectionDisabledTooltip'
                 )
-          )
+          ),
+          takeUntil(this.unsubscribe$)
         ),
         disableItem$: this.selectedRows$.pipe(
           map((rows) => {
             return rows.length === 0 || rows[0].status !== DistributorStatus.Available;
-          })
+          }),
+          takeUntil(this.unsubscribe$)
         ),
         itemClicked: (e) => this.onAddConnectionButtonClicked(),
       },
@@ -213,7 +217,8 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
           return requestDialogue.afterClosed$;
         }),
         take(1),
-        filter((success) => success)
+        filter((success) => success),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
         this.mepGrid.dxGrid?.instance.refresh();
