@@ -77,4 +77,14 @@ export class ProjectsGridColumnDefinition {
       component: ModifiedByCellTemplateComponent,
     },
   });
+
+  projectOwnership = createColumnOptions({
+    dataField: 'projectOwnership',
+    caption: this.translocoService.translate('projects.projectOwnership'),
+    cssClass: 'read-only-cell',
+    minWidth: 100,
+    width: '20%',
+    calculateCellValue: (rowData) =>
+      [rowData.license.accounts[0].name, rowData.license.accounts[0].source].join(' | ').trim(),
+  });
 }
