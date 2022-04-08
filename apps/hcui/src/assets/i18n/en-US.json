@@ -1658,5 +1658,12 @@
     "sites": "Sites",
     "attachments": "Attachments",
     "projects": "Projects"
+  },
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Press Next button when ready to place second node and then place second node",
+      "nextButton": "Next",
+      "cancelButton": "Cancel"
+    }
   }
 }
