@@ -1,27 +1,30 @@
+import { IdentifierType } from "../../common";
 import { UUID } from "../../UUID";
 import { decodeBase64ToFloats } from "./base64-floats";
 import { KDTree } from "./kdtree";
 import { decodeBase64ToDoubles } from "./base64-doubles";
 export class ConnectIdentifierResolver {
-    constructor(entities, boundingBoxesByEntities, tolerance, modelScaling) {
+    constructor() {
         // always stored as ifcGuid (e.g. "1IUceS00MY_p4pE3CtDJGp")
         this.entitiesByIfcGuids = new Map();
         this.entitiesByStrings = new Map();
         this.entitiesBySpatialHashes = new Map();
         this.entitiesByBoundingBoxes = new Map();
-        let bbIndex = 0;
-        const bbValues = [];
-        let shIndex = 0;
-        const shValues = [];
+        this.bbIndex = 0;
+        this.bbValues = [];
+        this.shIndex = 0;
+        this.shValues = [];
+    }
+    addEntities(entities, boundingBoxesByEntities, tolerance, modelScaling) {
         for (const entity of entities) {
-            if (entity.identifierType === 0 /* Guid */) {
+            if (entity.identifierType === IdentifierType.Guid) {
                 // should be unique
                 const entityId = entity.id;
                 const uuid = entity.identifier;
                 const ifcGuid = uuid.ifcGuid;
                 this.entitiesByIfcGuids.set(ifcGuid, entityId);
             }
-            else if (entity.identifierType === 1 /* String */) {
+            else if (entity.identifierType === IdentifierType.String) {
                 // not guaranteed to be unique, can have multiple entries for each id
                 const entityId = entity.id;
                 const id = entity.identifier;
@@ -33,7 +36,7 @@ export class ConnectIdentifierResolver {
                     this.entitiesByStrings.set(id, [entityId]);
                 }
             }
-            else if (entity.identifierType === 3 /* DwgHandle */) {
+            else if (entity.identifierType === IdentifierType.DwgHandle) {
                 // not guaranteed to be unique, can have multiple entries for each id
                 const entityId = entity.id;
                 const id = entity.identifier;
@@ -45,38 +48,38 @@ export class ConnectIdentifierResolver {
                     this.entitiesByStrings.set(id, [entityId]);
                 }
             }
-            else if (entity.identifierType === 2 /* SpatialHash */) {
+            else if (entity.identifierType === IdentifierType.SpatialHash) {
                 // not guaranteed to be unique, can have multiple entries for each id
                 const entityId = entity.id;
                 const spatialHash = entity.identifier;
                 if (spatialHash.length === 11) {
                     for (let i = 0; i < spatialHash.length; ++i) {
-                        shValues[shValues.length] = spatialHash[i];
+                        this.shValues.push(spatialHash[i]);
                     }
-                    this.entitiesBySpatialHashes.set(shIndex++, entityId);
+                    this.entitiesBySpatialHashes.set(this.shIndex++, entityId);
                 }
             }
-            else if (entity.identifierType === 4 /* None */) {
+            else if (entity.identifierType === IdentifierType.None) {
                 // not guaranteed to be unique, can have multiple entries for each id
                 const entityId = entity.id;
                 const bbox = boundingBoxesByEntities[entityId];
                 // TODO: check validity somehow?
                 if (bbox) {
-                    bbValues[bbValues.length] = bbox.min.x;
-                    bbValues[bbValues.length] = bbox.min.y;
-                    bbValues[bbValues.length] = bbox.min.z;
-                    bbValues[bbValues.length] = bbox.max.x;
-                    bbValues[bbValues.length] = bbox.max.y;
-                    bbValues[bbValues.length] = bbox.max.z;
-                    this.entitiesByBoundingBoxes.set(bbIndex++, entityId);
+                    this.bbValues.push(bbox.min.x);
+                    this.bbValues.push(bbox.min.y);
+                    this.bbValues.push(bbox.min.z);
+                    this.bbValues.push(bbox.max.x);
+                    this.bbValues.push(bbox.max.y);
+                    this.bbValues.push(bbox.max.z);
+                    this.entitiesByBoundingBoxes.set(this.bbIndex++, entityId);
                 }
             }
         }
-        if (shValues.length > 0) {
-            this._spatialHashTree = new KDTree(shValues, 11);
+        if (this.shValues.length > 0) {
+            this._spatialHashTree = new KDTree(this.shValues, 11);
         }
-        if (bbValues.length > 0) {
-            this._boundingBoxTree = new KDTree(bbValues, 6);
+        if (this.bbValues.length > 0) {
+            this._boundingBoxTree = new KDTree(this.bbValues, 6);
         }
         this._epsilon = tolerance / modelScaling;
     }

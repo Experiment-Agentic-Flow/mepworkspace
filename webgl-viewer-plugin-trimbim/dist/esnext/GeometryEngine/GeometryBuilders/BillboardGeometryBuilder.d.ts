@@ -1,32 +1,38 @@
-import { GeometryBuilder, Geometry, ObjectGeometryContainer } from "./GeometryBuilder";
+import { GeometryBuilder, GeometryData, GeometryDataPrototype } from "./GeometryBuilder";
 import { HitPoint } from "../HitPoint";
-import { Trimble } from "../../TrimBim_generated";
 import { ObjectType } from "../../Model/ModelBuilderTypes";
-import { TrimbimGeometryType } from "../../interfaces";
-import { Frustum, Ray } from "../ThreeMath";
-import Fbs = Trimble.Technology.TrimBim.Fbs;
+import { TrimbimGeometryType } from "../../common";
+import { Frustum, Ray } from "three";
+import { GeometryType } from "@technology/webgl-viewer/dist/esnext/common";
+import { TextureManager } from "../TextureManager";
+import { BillboardText, ModelGeometry, TextStyle, TexturedBillboard } from "../../TrimBim_generated";
 declare abstract class BillboardGeometryBuilder extends GeometryBuilder {
     abstract readonly geometryType: TrimbimGeometryType;
-    producedType: ObjectType.POINT | ObjectType.ATTENUATED_POINT;
-    abstract build(point: Fbs.TexturedBillboard | Fbs.BillboardText, bufferGeometry: Geometry): Geometry;
-    abstract calculateBufferSizes(mesh: any): Geometry;
-    abstract getGeometryContainer(geometryIndex: number, buildIfEmpty: boolean): ObjectGeometryContainer;
-    prepareModelTypes(): void;
+    createGeometryPrototype(mesh: any, objectType: ObjectType): GeometryDataPrototype;
     pick(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[];
-    pickSurface(geometryIndex: number, ray: Ray): HitPoint[];
-    pickEdge(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[];
+    pickFace(geometryIndex: number, ray: Ray): HitPoint[];
+    pickLine(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[];
     pickPoint(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[];
 }
 export declare class TexturedBillboardGeometryBuilder extends BillboardGeometryBuilder {
     readonly geometryType = TrimbimGeometryType.TexturedBillboard;
-    build(point: Fbs.TexturedBillboard, bufferGeometry: Geometry): Geometry;
-    calculateBufferSizes(mesh: any): Geometry;
-    getGeometryContainer(geometryIndex: number, buildIfEmpty?: boolean): ObjectGeometryContainer;
+    readonly snapGeometryType = GeometryType.POINT;
+    private texturedBillboard;
+    createGeometryPrototypes(): void;
+    build(point: TexturedBillboard, bufferGeometry: GeometryData): void;
+    getGeometries(geometryIndex: number, buildIfEmpty?: boolean): GeometryData;
 }
 export declare class BillboardTextGeometryBuilder extends BillboardGeometryBuilder {
+    private textureManager;
     readonly geometryType = TrimbimGeometryType.BillboardText;
-    build(point: Fbs.BillboardText, bufferGeometry: Geometry): Geometry;
-    calculateBufferSizes(mesh: any): Geometry;
-    getGeometryContainer: (geometryIndex: number, buildIfEmpty?: boolean) => ObjectGeometryContainer;
+    readonly snapGeometryType = GeometryType.POINT;
+    private textureDescs;
+    private billboardText;
+    private textStyle;
+    constructor(modelId: string, geometry: ModelGeometry, textureManager: TextureManager);
+    createGeometryPrototypes(): Promise<void>;
+    protected build(billboardText: BillboardText, geometry: GeometryData): GeometryData;
+    protected buildText(billboardText: BillboardText, textStyle: TextStyle, textIndex: number, geometry: GeometryData): void;
+    getGeometries(geometryIndex: number, buildIfEmpty?: boolean): GeometryData;
 }
 export {};
