@@ -1658,5 +1658,12 @@
     "sites": "Standorte",
     "attachments": "Anhänge",
     "projects": "Projekte"
+  },
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Drücken Sie die Taste Weiter, wenn Sie bereit sind, den zweiten Knoten zu platzieren, und platzieren Sie dann den zweiten Knoten",
+      "nextButton": "Weiter",
+      "cancelButton": "Abbrechen"
+    }
   }
 }
