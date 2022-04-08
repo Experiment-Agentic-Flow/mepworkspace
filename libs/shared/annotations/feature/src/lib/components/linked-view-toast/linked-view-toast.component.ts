@@ -2,8 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-linked-view-toast',
-  templateUrl: './linked-view-toast.component.html',
-  styleUrls: ['./linked-view-toast.component.scss']
+  templateUrl: './linked-view-toast.component.html'
 })
 export class LinkedViewToastComponent {
 
