@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { BomService } from '@hcworkspace/cxui/procurement-projects/data-access';
-import { BomRequestOptions } from '@hcworkspace/cxui/procurement-projects/model';
+import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
