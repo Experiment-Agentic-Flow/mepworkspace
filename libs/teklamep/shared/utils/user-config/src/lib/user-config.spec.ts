@@ -34,6 +34,7 @@ describe('UserConfig', () => {
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
+          featureFlags: '{"test":true}',
         },
         'testToken',
         'testBoundObject',
@@ -42,6 +43,7 @@ describe('UserConfig', () => {
         'testPreselectedComponentGroup',
         'testPreselectedProductType',
         'testdiscipline',
+        { test: true },
         'inputObject',
         true,
       ],
@@ -54,6 +56,7 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         Discipline.Piping.toLocaleLowerCase(),
+        {},
         'inputObject',
         false,
       ],
@@ -66,6 +69,7 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         Discipline.Piping.toLocaleLowerCase(),
+        {},
         'inputObject',
         false,
       ],
@@ -78,6 +82,7 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         Discipline.Piping.toLocaleLowerCase(),
+        {},
         'wrongInputObjectName',
         false,
       ]
@@ -93,6 +98,7 @@ describe('UserConfig', () => {
         preselectedComponentGroup,
         preselectedProductType,
         discipline,
+        featureFlags,
         inputObjectName,
         isDisciplineGiven
       ) => {
@@ -113,6 +119,7 @@ describe('UserConfig', () => {
         expect(UserConfig.Discipline).toBe(discipline);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
+        expect(UserConfig.FeatureFlags).toEqual(featureFlags);
         expect(resultObjectName).toBe(resultObject);
         expect(UserConfig.StringEmpty).toEqual('');
       }
@@ -174,6 +181,15 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?e2etoken=${e2eAccessToken}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
+    });
+
+  using
+    .cases(['true', true], ['', undefined])
+    .it('Set show bendable pipes from URL', (showBendablePipes, expectedShowBendablePipes) => {
+      (UserConfig as any).featureFlags = {};
+      const params = new URL(`http://test.com/?showbendablepipes=${showBendablePipes}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.FeatureFlags[UserConfig.showBendablePipes]).toEqual(expectedShowBendablePipes);
     });
 
   it('resetEditTrimbleId', () => {
