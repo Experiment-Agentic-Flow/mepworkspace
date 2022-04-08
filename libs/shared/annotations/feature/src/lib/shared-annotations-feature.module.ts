@@ -43,6 +43,7 @@ import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
+import { LinkedViewToastComponent } from './components/linked-view-toast/linked-view-toast.component';
 
 @NgModule({
   imports: [
@@ -95,7 +96,8 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     ManualAlignToastComponent,
     AnnotationSplitToastComponent,
     LinkTakeoffToastComponent,
-    ScaleChangeNotificationPopUpComponent
+    ScaleChangeNotificationPopUpComponent,
+    LinkedViewToastComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

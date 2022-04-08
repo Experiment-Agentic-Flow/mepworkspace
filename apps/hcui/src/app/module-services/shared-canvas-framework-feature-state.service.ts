@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { combineLatest, Observable, of } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { map, pluck } from 'rxjs/operators';
@@ -45,6 +45,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showPointText$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
+  keyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableLinkedViewTool$: Observable<boolean>;
 
   constructor(
@@ -159,5 +160,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       }
     ));
 
+    this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
   }
 }

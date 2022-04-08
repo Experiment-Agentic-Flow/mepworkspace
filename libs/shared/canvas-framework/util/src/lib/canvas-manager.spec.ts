@@ -190,8 +190,7 @@ describe('CanvasManager', () => {
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
-    spyOn(CircleTool, 'bindToolCircle');
-    spyOn(LinkedViewTool, 'bindToolLinkedView');
+    spyOn(CircleTool, 'bindToolCircle');    
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
@@ -269,7 +268,6 @@ describe('CanvasManager', () => {
     Config.DRAWINGSCALE = Config.getDefaultScale();
 
     initOptions = {
-      keybindings: Config.keybindings,
       snapAngles: Config.snapAngles,
       callback: CallbackHandler.invoke,
     };
@@ -340,6 +338,7 @@ describe('CanvasManager', () => {
       expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
+        jasmine.any(LinkedViewTool),
         jasmine.any(RectangleWorkspaceTool),
         jasmine.any(PointGroupTool),
         jasmine.any(PointGroupDrawingCompareTool),
@@ -347,7 +346,7 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
-        jasmine.any(ArrowLineTool),
+        jasmine.any(ArrowLineTool)
       ]);
     });
 
@@ -355,7 +354,6 @@ describe('CanvasManager', () => {
       [null, undefined, '', false, true].forEach((testCase) => {
         canvasManager.init({
           polarCountEnabled: testCase,
-          keybindings: Config.keybindings,
           snapAngles: Config.snapAngles,
           callback: CallbackHandler.invoke,
         });
@@ -374,7 +372,6 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'setPolarMode');
 
       canvasManager.init({
-        keybindings: Config.keybindings,
         snapAngles: Config.snapAngles,
         callback: CallbackHandler.invoke,
         canvasId: 'annotationCanvas',
@@ -428,6 +425,28 @@ describe('CanvasManager', () => {
       annotationMergeProcessor.getMergedAnnotationId = jasmine.createSpy().and.returnValue('123456');
 
       expect(canvasManager.getMergedAnnotationId()).toEqual('123456');
+    });
+  });
+
+  describe('pauseActiveTool()', () => {
+    it('should set the ActiveTool.tool.paused property to true', () => {
+      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.paused = false;
+
+      canvasManager.pauseActiveTool();
+
+      expect(ActiveTool.tool.paused).toEqual(true);
+    });
+  });
+
+  describe('resumeActiveTool()', () => {
+    it('should set the ActiveTool.tool.paused property to false', () => {
+      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.paused = true;
+
+      canvasManager.resumeActiveTool();
+
+      expect(ActiveTool.tool.paused).toEqual(false);
     });
   });
 
@@ -1060,9 +1079,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
     });
 
-    it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
-      spyOn(Calculate, 'transposeWidthAndHeight').and.returnValue(false);
-
+    it(`should adjust pan and zoom to fit the provided image in the viewport (landscape image)`, () => {
       const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
         expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
         (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
@@ -1099,71 +1116,34 @@ describe('CanvasManager', () => {
       expect(pan.y).toBeCloseTo(expectedPanY);
     });
 
-    it(`should multiply the image height and width by their x and y scale factors when determining the image height and width`, () => {
+    it(`should adjust pan and zoom to fit the provided image in the viewport (portrait image)`, () => {
       const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
         expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
         (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
         return {
-          tl: { x: -692.5908253021454, y: -1054.037466466336 },
-          tr: { x: 933.5686510943584, y: -1095.7711427047734 },
-          bl: { x: -633.5686510943584, y: 1245.7711427047734 },
-          br: { x: 992.5908253021454, y: 1204.037466466336 },
+          tl: { x: -250, y: -500 },
+          tr: { x: 250, y: -500 },
+          br: { x: 250, y: 500 },
+          bl: { x: -250, y: 500 },
         };
       });
 
       const mockImage = {
         calcCoords,
-        angle: -1.4701133458457059,
-        width: 1123,
-        height: 1587,
-        scaleX: 1.448332599451669,
-        scaleY: 1.4496319190807414,
-      } as any as fabric.Image;
-      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1516);
-      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(856);
-
-      canvasManager.fitImageToViewport(mockImage);
-      const expectedZoom = 0.37208237178838305;
-      const expectedPanX = -1916.5353867503386;
-      const expectedPanY = -1054.037466466336;
-
-      const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
-      expect(zoom).toBeCloseTo(expectedZoom);
-
-      const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
-      expect(pan.x).toBeCloseTo(expectedPanX);
-      expect(pan.y).toBeCloseTo(expectedPanY);
-    });
-
-    it(`should set image height to image Width and image width to image height if drawing is rotated `, () => {
-      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
-        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
-        return {
-          tl: { x: -1002, y: 939 },
-          tr: { x: -1002, y: -789 },
-          bl: { x: 1302, y: 939 },
-          br: { x: 1302, y: -789 },
-        };
-      });
-
-      spyOn(Calculate, 'transposeWidthAndHeight').and.returnValue(true);
-
-      const mockImage = {
-        calcCoords,
-        angle: -90,
-        width: 1728,
-        height: 2304,
+        angle: 0,
+        width: 500,
+        height: 1000,
         scaleX: 1,
         scaleY: 1,
       } as any as fabric.Image;
-      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1516);
-      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(856);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(1771);
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(897);
 
       canvasManager.fitImageToViewport(mockImage);
-      const expectedZoom = 0.49537037037037035;
-      const expectedPanX = -1380.1682242990655;
-      const expectedPanY = -789;
+
+      const expectedZoom = 1.771;
+      const expectedPanX = -253.24675324675326;
+      const expectedPanY = -500;
 
       const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
       expect(zoom).toBeCloseTo(expectedZoom);
@@ -3113,7 +3093,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
-  
+
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();

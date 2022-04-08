@@ -125,7 +125,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       detached: false,
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
-      keybindings: this.userSettings ? this.userSettings.keybindings : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
       adderValue: this.adderValue,

@@ -1565,7 +1565,7 @@
     "quantityZeroValidationMessage": "La quantité ne peut pas être 0"
   },
   "pricingLabor": {
-    "priceUnit": "Prix à l'unité",
+    "priceUnit": "Unité de prix",
     "laborUnit": "Unité de travail",
     "pricingAndLabor": "Prix et Main-d'œuvre",
     "price": "Prix",
@@ -1658,5 +1658,12 @@
     "sites": "Sites",
     "attachments": "Pièces jointes",
     "projects": "Projets"
+  },
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Appuyez sur le bouton «Suivant» lorsque vous êtes prêt à placer le deuxième nœud pour ensuite le placer",
+      "nextButton": "Suivant ",
+      "cancelButton": "Annuler"
+    }
   }
 }

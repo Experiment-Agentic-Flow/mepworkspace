@@ -5,16 +5,16 @@
   grid-auto-flow: column;
   grid-gap: 52px 0;
   grid-template-rows: repeat(6, 20px);
-  grid-template-columns: repeat(2, minmax(30%, 30%));
+  grid-template-columns: repeat(3, minmax(30%, 30%));
   padding: 25px 25px 35px 15px;
   min-height: 470px;
   margin: 0px;
   @media only screen and (max-width: 995px) {
-    grid-template-columns: repeat(2, minmax(30%, 50%));
+    grid-template-columns: repeat(3, minmax(30%, 50%));
   }
   @media only screen and (max-width: 425px) {
     grid-template-columns: 100%;
-    grid-template-rows: repeat(12, 20px);
+    grid-template-rows: repeat(13, 20px);
   }
 }
 

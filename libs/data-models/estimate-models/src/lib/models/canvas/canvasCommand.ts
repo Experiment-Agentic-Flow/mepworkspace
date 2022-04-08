@@ -30,15 +30,15 @@ export interface CanvasCommand {
 }
 
 export interface CanvasCommandRequest {
-  command: string,
-  commandArgs: any,
-  message: string
+  command: string;
+  commandArgs: any;
+  message: string;
 }
 
 export interface CanvasCallback {
-  name: CANVAS_CALLBACK,
-  type: CANVAS_CALLBACK_TYPE,
-  data: any
+  name: CANVAS_CALLBACK;
+  type: CANVAS_CALLBACK_TYPE;
+  data: any;
 }
 
 export enum TOOL_TYPE {
@@ -50,13 +50,13 @@ export enum TOOL_TYPE {
   drawing = 'drawing',
   simple = 'simple',
   state = 'state',
-  debug = 'debug'
+  debug = 'debug',
 }
 
 export enum CANVAS_INPUT {
   edit = 'edit',
   search = 'search',
-  notSelectable = 'notSelectable'
+  notSelectable = 'notSelectable',
 }
 
 export enum TOOL_CATEGORY {
@@ -66,7 +66,7 @@ export enum TOOL_CATEGORY {
   commands = 'commands',
   singleUseCommand = 'singleUseCommand',
   drawing = 'drawing',
-  debug = 'debug'
+  debug = 'debug',
 }
 
 export enum COMMAND {
@@ -114,18 +114,18 @@ export enum COMMAND {
    */
   svgExport = 'svgExport',
   resetActiveTool = 'resetActiveTool',
-  updateObjectCountById = "updateObjectCountById",
-  updateObjectLengthById = "updateObjectLengthById",
-  updateObjectLayer = "updateObjectLayer",
-  drawReviewResults = "drawReviewResults",
-  drawSearchResults = "drawSearchResults",
+  updateObjectCountById = 'updateObjectCountById',
+  updateObjectLengthById = 'updateObjectLengthById',
+  updateObjectLayer = 'updateObjectLayer',
+  drawReviewResults = 'drawReviewResults',
+  drawSearchResults = 'drawSearchResults',
   updateTotalIsoLength = 'updateTotalIsoLength',
   toggleDebugTools = 'toggleDebugTools',
   toggleDisconnect = 'toggleDisconnect',
   toggleUncounted = 'toggleUncounted',
   copy = 'copy',
   paste = 'paste',
-  undo = 'undo'
+  undo = 'undo',
 }
 
 export enum KEY_BINDING_ACTION {
@@ -137,16 +137,11 @@ export enum KEY_BINDING_ACTION {
   search = 'search',
   disconnect = 'disconnect',
   uncount = 'uncount',
-  adder = 'adder',
   polar = 'polar',
-  endRun = 'endRun',
-  cancelRun = 'cancelRun',
-  setElevation = 'setElevation',
   undo = 'undo',
   copy = 'copy',
   paste = 'paste',
-  copyAnnotations = 'copyAnnotations',
-  pasteAnnotations = 'pasteAnnotations'
+  fitToWindow = 'fitToWindow',
 }
 
 export enum CANVAS_CALLBACK {
@@ -157,8 +152,7 @@ export enum CANVAS_CALLBACK {
   continueRunCallBack = 'continueRunCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
-  linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
-  linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
+  linkedViewPointPlaced = 'linkedViewPointPlaced',  
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
@@ -173,7 +167,7 @@ export enum CANVAS_CALLBACK {
   getCurrentRunCallBack = 'getCurrentRunCallBack',
   /** Expected data: {svg: string} */
   svgExportedCallback = 'svgExportedCallback',
-  deleteAnnotationCallBack ='deleteAnnotationCallBack',
+  deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
   createWorkspaceCallback = 'createWorkspaceCallback',
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
@@ -198,5 +192,5 @@ export enum CANVAS_CALLBACK_TYPE {
   notify = 'notify',
   keyboard = 'keyboard',
   switchCanvas = 'switchCanvas',
-  other = 'other'
+  other = 'other',
 }

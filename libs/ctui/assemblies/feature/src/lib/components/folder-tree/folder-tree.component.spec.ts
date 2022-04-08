@@ -50,13 +50,13 @@ describe('FolderTreeComponent', () => {
     const dxTreeElement = fixture.debugElement.query(By.css('#assembliesTreeList'));
     const columns = dxTreeElement.nativeElement.querySelectorAll('dxi-column');
 
-    const expectedColumnFields = { id: false, parentId: false, folderName: true };
+    const expectedColumnFieldsNameAndVisibilityPair = { id: false, parentId: false, folderName: true, _: true };
 
-    expect(columns.length).toEqual(3);
+    expect(columns.length).toEqual(4);
     columns.forEach(col => {
       const dataField = col.getAttribute('datafield');
       const visibility = col.visible;
-      expect(visibility).toEqual(expectedColumnFields[dataField]);
+      expect(visibility).toEqual(expectedColumnFieldsNameAndVisibilityPair[dataField]);
     });
   });
 
@@ -138,15 +138,58 @@ describe('FolderTreeComponent', () => {
     });
   });
 
-  it('should emit the row selection event when call onSelectionChanged', () => {
-    const fixture = TestBed.createComponent(FolderTreeComponent);
-    component = fixture.componentInstance;
-    const spyOnSelectedFolderChanged = spyOn(component.selectedFolder, 'emit');
+  describe('onSelectionChanged', () => {
+    it('should emit the row selection event when call onSelectionChanged', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      const spyOnSelectedFolderChanged = spyOn(component.selectedFolder, 'emit');
 
-    const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
+      const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
-    component.onSelectionChanged(<any>{ selectedRowKeys: [assembliesFolders] });
-    fixture.detectChanges();
-    expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(1);
+      component.onSelectionChanged(<any>{ selectedRowKeys: [assembliesFolders] });
+      fixture.detectChanges();
+      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('isRowSelected', () => {
+    [null, undefined].forEach((value) =>
+      it('should return false when tree component is ${value}', () => {
+        const fixture = TestBed.createComponent(FolderTreeComponent);
+        component = fixture.componentInstance;
+
+        const result = component.isRowSelected("", value);
+
+        expect(result).toBeFalsy();
+      })
+    );
+
+    it('should return false when tree component has no selected row key', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+
+      const treeMock = {
+        isRowSelected(){return false;}
+      }
+      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').and.returnValue(false);
+      const result = component.isRowSelected("123", treeMock);
+
+      expect(result).toBeFalsy();
+      expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return false when tree component has no selected row key', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+
+      const treeMock = {
+        isRowSelected() { return false; }
+      }
+      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').withArgs("123456789").and.returnValue(true);
+      const result = component.isRowSelected("123456789", treeMock);
+
+      expect(result).toBeTruthy();
+      expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
+    });
   });
 });

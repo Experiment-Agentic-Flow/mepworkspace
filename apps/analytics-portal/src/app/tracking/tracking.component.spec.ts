@@ -146,4 +146,13 @@ describe('TrackingComponent', () => {
     expect(component.insertGoogleAnalytics).toHaveBeenCalled();
   });
 
+  it('should set the src attribute when there is a a gainsight element', async () => {
+    const gainsightElement = document.createElement('div');
+    gainsightElement.setAttribute('id', 'gainsight-script');
+    document.body.appendChild(gainsightElement);
+
+    component.ngOnInit();
+
+    expect(gainsightElement.getAttribute('src')).toBe(environment.gainsightScriptPath);
+  });
 });

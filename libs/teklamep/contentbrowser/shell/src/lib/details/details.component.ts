@@ -40,7 +40,6 @@ import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
   styleUrls: ['./details.component.scss'],
 })
 export class DetailsComponent implements OnInit {
-  representationFiles: { trimbimUrl: string; image: string } = { image: undefined, trimbimUrl: undefined };
   showDetailProperties: DetailProperty[] = [];
   showListProperties: DetailProperty[] = [];
 
@@ -68,7 +67,6 @@ export class DetailsComponent implements OnInit {
   ) {
     this.contentbrowserPropertiesPipe = new ContentbrowserPropertiesPipe(dataService);
   }
-
   ngOnInit() {
     ContentDataService.components.haveloaded = false;
     this.setError();
@@ -79,14 +77,7 @@ export class DetailsComponent implements OnInit {
       this.contentBrowserFacade.editEntity$.pipe(first((item) => item.componentId)).subscribe((editEntity) => {
         this.firstTimeEdit = true;
         this.editProduct = editEntity;
-        const stabiContributors = this.dataService.getComponentContributors(editEntity, stabiContributorName);
-        const fileIds = stabiContributors.files.map((item) => item.fileId);
-        if (fileIds.length) {
-          this.dataService
-            .getComponentFiles(fileIds)
-            .pipe(first())
-            .subscribe((file) => this.dataService.setImageAndTrimbim(file, this.editProduct));
-        }
+        this.dataService.setImageAndGeometry(this.editProduct);
       });
       UserConfig.resetEditTrimbleId();
     }
@@ -214,30 +205,12 @@ export class DetailsComponent implements OnInit {
 
   selectEntity(entity: any) {
     this.product = entity;
+
     if (entity) {
       this.firstTimeEdit = false;
-      if (entity.image || entity.trimbimUrl) {
-        this.representationFiles = {
-          trimbimUrl: entity.trimbimUrl ? entity.trimbimUrl : undefined,
-          image: entity.image ? entity.image : undefined,
-        };
-      } else {
-        const stabiContributors = this.dataService.getComponentContributors(this.product, stabiContributorName);
-        const fileIds = stabiContributors.files.map((item) => item.fileId);
-        if (fileIds.length) {
-          this.dataService
-            .getComponentFiles(fileIds)
-            .pipe(first())
-            .subscribe((file) => {
-              if (file.items && fileIds.includes(file.items[0].identifier)) {
-                this.dataService.setImageAndTrimbim(file, this.product);
-                this.representationFiles = {
-                  trimbimUrl: this.product.trimbimUrl,
-                  image: this.product.image,
-                };
-              }
-            });
-        } else {
+      if (!(entity.image || entity.trimbimUrl)) {
+        this.dataService.setImageAndGeometry(this.product);
+        if (this.product.displayText === 'noGeometry') {
           this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.noGeometryItemSelected, {});
         }
       }
