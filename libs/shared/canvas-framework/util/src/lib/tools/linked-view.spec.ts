@@ -14,6 +14,7 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import LinkedViewTool from './linked-view';
+import { AnnotationTool } from './tool.annotation';
 
 describe('LinkedViewTool', () => {
   let dataSerializer: DataSerializer;
@@ -30,6 +31,7 @@ describe('LinkedViewTool', () => {
     linkedViewTool = new LinkedViewTool(dataSerializer);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     linkedViewTool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();
@@ -74,16 +76,12 @@ describe('LinkedViewTool', () => {
       });
 
       describe('if active tool is not paused', () => {
-        beforeEach(() => {
-         
-         
-        });
-
         it('should set the Active.tool.groupId to the generatedId if an id hasnt already been set', (done) => {
           ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";         
           const event = new MouseEvent('test', { button: 0 });   
           spyOn(ObjectUtils,"generateGuid"); 
-          
+          spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
+
           spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
             callback([new fabric.Object(), new fabric.Object()],null);
             done();
@@ -97,7 +95,8 @@ describe('LinkedViewTool', () => {
         it('should get the pointer from the mouse event', (done) => {         
           const event = new MouseEvent('test', { button: 0 });   
           spyOn(ObjectUtils,"generateGuid"); 
-          
+          spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
+                    
           spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
             callback([new fabric.Object(), new fabric.Object()],null);
             done();
@@ -109,9 +108,10 @@ describe('LinkedViewTool', () => {
         });
       
 
-        it('should load play2 SVG Icon', (done) => {
+        it('should load play2 SVG Icon and invoke linkedViewPointPlaced callback and render the canvas', (done) => {
           ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";         
           const event = new MouseEvent('test', { button: 0 });    
+          spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
 
           spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
             expect(CallbackHandler.invoke).not.toHaveBeenCalled();
@@ -124,7 +124,10 @@ describe('LinkedViewTool', () => {
               {
                 name: CANVAS_CALLBACK.linkedViewPointPlaced,
                 type: 'notify',
-                data: { linkData: [{ id: '12345' }] },
+                data: { 
+                  linkData: [{ id: '12345' }],
+                  viewData: {zoomValue: 123, absolutePanX: 456, absolutePanY: 789}
+                },
               }
             );
     
@@ -134,6 +137,7 @@ describe('LinkedViewTool', () => {
           linkedViewTool.onMouseUp({ e: event });
          
           expect(fabric.loadSVGFromURL).toHaveBeenCalled();
+          expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
         });
       });
     });
@@ -159,17 +163,30 @@ describe('LinkedViewTool', () => {
 
   describe('cancelRun', () => {
     it('should remove the unsaved linkedViews from the canvas', () => {
-      (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-      (CallbackHandler.invoke as jasmine.Spy).calls.reset();
-
-      linkedViewTool.cancelRun({ isExternal: null });
+      linkedViewTool.cancelRun({ isExternal: null });    
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
-
-    
   });
-  
+
+  describe('cancelRun', () => {
+    it('should remove the unsaved linkedViews from the canvas, request the canvas to render and reset the tools state', () => {
+      spyOn(linkedViewTool,"getDefaultOptions");
+      linkedViewTool.cancelRun({ isExternal: null });    
+
+      expect(linkedViewTool.getDefaultOptions).toHaveBeenCalled()
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('endRun', () => {
+    it('should reset the tools state', () => {
+      spyOn(linkedViewTool,"getDefaultOptions");
+      linkedViewTool.endRun();    
+
+      expect(linkedViewTool.getDefaultOptions).toHaveBeenCalled()
+    });
+  });
 });
 
 

@@ -1349,11 +1349,19 @@ describe('CanvasManager', () => {
         });
       })
     );
+
+    it(`it should not error if the canvas is null`, () => {
+      ActiveCanvas.canvas = null;
+      ActiveCanvas.foregroundCanvas = null;
+
+      expect(canvasManager.cancelRun).not.toThrow();
+    })
   });
 
   describe('endRun()', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
+        spyOn(canvasManager,"resumeActiveTool");
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1361,6 +1369,7 @@ describe('CanvasManager', () => {
         };
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
         expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
+        expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
   });

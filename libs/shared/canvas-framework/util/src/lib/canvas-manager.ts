@@ -1630,6 +1630,7 @@ export class CanvasManager {
     this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+    this.resumeActiveTool();
   }
 
   endCurrentPageRun(continueRun: boolean) {
