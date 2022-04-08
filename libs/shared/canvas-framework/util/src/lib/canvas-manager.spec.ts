@@ -1,5 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND,  ScaleType} from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -15,6 +15,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -1561,9 +1562,18 @@ describe('CanvasManager', () => {
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
-    it('should call setIsoMode in setDrawingScale', () => {
+    it('should call setIsoMode with false in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
+      spyOn(canvasManager, 'setIsoMode');
+      canvasManager.setDrawingScale(newScale);
+      expect(canvasManager.setIsoMode).toHaveBeenCalledWith(false);
+    });
+
+    it('should call setIsoMode with true in setDrawingScale', () => {
+      const newScale = Config.getDefaultScale();
+      newScale.scaleType = ScaleType.NoScale;
+      newScale.id = ISO_METRIC_SCALE_ID
       spyOn(canvasManager, 'setIsoMode');
       canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
@@ -3113,7 +3123,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
-  
+
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
