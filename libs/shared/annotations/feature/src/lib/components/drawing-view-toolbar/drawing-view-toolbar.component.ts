@@ -28,11 +28,11 @@ export class DrawingViewToolbarComponent implements OnInit {
   featureFlagData$ = this.stateService.featureFlagData$;
 
   constructor(
-    toolsService: ToolsService,   
+    toolsService: ToolsService,
     private stateService: StateService ) {
       this.navigationTools = toolsService.getNavigationTools();
    }
- 
+
   ngOnInit() {
     if (this.detachedMode) {
       this.navigationTools = this.navigationTools.filter(el => el.id !== 'canvasToolSelect');

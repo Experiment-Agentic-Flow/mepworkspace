@@ -63,10 +63,24 @@ describe('ToolsProvider', () => {
   });
 
   describe('linkedView', () => {
-    it('should define COMMAND.drawAnnotation', () => {
+    it('should get linked view command', () => {
       const canvasCommand = toolsProvider.linkedView;
-      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
-      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.linkedView);
+      
+      expect(canvasCommand).toEqual({
+        id: 'canvasLinkedView',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: 'en.takeoff.footer.linkedView',       
+        tool: { 
+          name: CANVAS_OBJECT_GROUP_TYPE.linkedView,
+          pointStyleSVG: '/assets/estimation/images/play2.svg',
+        },      
+        cssIcon: 'ticons ticons-link',
+        enabled: true,
+        active: false
+      });
     });
   });
 

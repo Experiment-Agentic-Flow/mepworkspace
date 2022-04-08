@@ -54,6 +54,8 @@ import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/l
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { LinkedViewService } from '../../services/linked-view.service';
+import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -67,6 +69,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let stylesFacade: StylesFacade;
+  let linkedViewService: LinkedViewService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -253,20 +256,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       updateCounts: jasmine.createSpy('updateCounts'),
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
-      keyboardShortcuts$: of({
-        [KEY_BINDING_ACTION.pan]: 'p',
-        [KEY_BINDING_ACTION.select]: 's',
-        [KEY_BINDING_ACTION.count]: 'c',
-        [KEY_BINDING_ACTION.length]: 'l',
-        [KEY_BINDING_ACTION.polygon]: 'a',
-        [KEY_BINDING_ACTION.search]: 'f',
-        [KEY_BINDING_ACTION.disconnect]: 'g',
-        [KEY_BINDING_ACTION.uncount]: 'shift',
-        [KEY_BINDING_ACTION.polar]: 'ctrl',
-        [KEY_BINDING_ACTION.undo]: 'esc',
-        [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-        [KEY_BINDING_ACTION.paste]: 'ctrl+v'
-      })
+      keyboardShortcuts$: of(),
     };
 
     scalesService = <any>{
@@ -297,6 +287,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.activeTool$ = new BehaviorSubject("");
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
+
+    linkedViewService = MockService(LinkedViewService);
+    spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -355,7 +348,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AnnotationSplitToastComponent),
         MockComponent(LinkTakeoffToastComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
-        MockComponent(MepInfographicComponent)
+        MockComponent(MepInfographicComponent),
+        MockComponent(LinkedViewToastComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -373,6 +367,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
+        { provide: LinkedViewService, useFactory: () => linkedViewService },
       ]
     }).compileComponents();
 
@@ -977,6 +972,33 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onToolSelected(toolsProvider['drawingCompare']);
         expect(component.showDrawingComparePopup).toHaveBeenCalled();
       });
+
+      it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+        component.annotationFilterState = new AnnotationFilterState();
+        spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
+        spyOn(component, 'onAnnotationFilterChange');
+       
+        component.annotationGroups = groups;
+        component.onToolSelected(toolsProvider['linkedView']);
+
+        expect(component.onAnnotationFilterChange).toHaveBeenCalledWith({ state: component.annotationFilterState });
+        expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
+      });
+
+      it('should not reset the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+        
+        spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
+        spyOn(component, 'onAnnotationFilterChange');
+               
+        component.onToolSelected(toolsProvider['autoCount']);
+
+        expect(component.onAnnotationFilterChange).not.toHaveBeenCalled()
+        expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
+      });
     });
 
     describe('processCommand', () => {
@@ -1001,23 +1023,23 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('cancelSplit', () => {
-      it('should call cancelSplit operation when you choose a differerent annotation tool',  () => {   
+      it('should call cancelSplit operation when you choose a differerent annotation tool',  () => {
         const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
-        
+
         spyOn(component, 'cancelSplit');
         component.onToolSelected(dummyCanvasCommand);
-  
+
         expect(component.cancelSplit).toHaveBeenCalled();
       });
     });
 
     describe('cancelMerge', () => {
-      it('should call cancelMerge operation when you choose a differerent annotation tool',  () => {   
+      it('should call cancelMerge operation when you choose a differerent annotation tool',  () => {
         const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
 
         spyOn(component, 'cancelMerge');
         component.onToolSelected(dummyCanvasCommand);
-  
+
         expect(component.cancelMerge).toHaveBeenCalled();
       });
     });
@@ -1891,6 +1913,25 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('linkedViewPointPlaced Callback', () => {
+      it('should convert the annotations to an annotation group and call linkAdded on the linkedViewService', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        spyOn(linkedViewService, "linkAdded").and.callFake((annotationGroup) => {});
+        component.annotationGroups = [];        
+        component.activeDrawing = <any>{id:"draw_123"};
+        const event = { 
+          name: CANVAS_CALLBACK.linkedViewPointPlaced,
+          data: {
+            linkData: [{id: 123456, groupId: "group_123", groupType: "linkedView"}]
+          } 
+        };
+
+        component.onNotifyUser(event);
+
+        expect(linkedViewService.linkAdded).toHaveBeenCalledWith(jasmine.objectContaining({drawingId: "draw_123", id: "group_123"}))
+      });
+    });
+
     describe('toggleAutoCountResults', () => {
       it('should toggle isAnnotationPropertiesOpen on toggleAutoCountResults', () => {
         const event = { name: CANVAS_CALLBACK.toggleAutoCountResultsCallback };
@@ -2392,7 +2433,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
           };
-          
+
           const spyToggleQuantityPopup = spyOn<any>(component, 'toggleQuantityPopup');
           component.isIsometric = true;
           component.annotationGroups = <any>[{ id: '1' }];
@@ -2910,7 +2951,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onFilterSelected', () => {
-    it(`should set isFilterAndViewsPanelOpen to the value of the event arg 
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
     and set the panel title to annotation filters and set showViews to False
     and set showFilters to true`, () => {
       component.showViews = true;
@@ -2928,7 +2969,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onViewsSelected', () => {
-    it(`should set isFilterAndViewsPanelOpen to the value of the event arg 
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
     and set the panel title to views and set showFilters to False
     and set showViews to true`, () => {
       component.showViews = false;
@@ -2946,9 +2987,9 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onFilterAndViewsPanelClose', () => {
-    it(`should call onFilterAndViewsPanelClose and set isFilterAndViewsPanelOpen to false and 
+    it(`should call onFilterAndViewsPanelClose and set isFilterAndViewsPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar when close it pressed on the slider panel`,  () => {
-      const deselectSpy = spyOn(component.drawingViewToolbarComponent,"deselectFiltersAndViews");     
+      const deselectSpy = spyOn(component.drawingViewToolbarComponent,"deselectFiltersAndViews");
       component.isFilterAndViewsPanelOpen = true;
 
       component.onFilterAndViewsPanelClose();
@@ -3053,6 +3094,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
       expect(component.cancelMerge).toHaveBeenCalled();
       expect(component.cancelSplit).toHaveBeenCalled();
+    });
+
+    it('should not call cancel run command if a linkedView run is in progress', () => {
+      const selectedDrawing = {};
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      spyOn(linkedViewService,"isLinkingInProgress").and.returnValue(true);
+
+     
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(canvasManager.cancelRun as jasmine.Spy).not.toHaveBeenCalled();
     });
 
     it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
@@ -3730,6 +3782,21 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result[0].id).toBe('2');
       });
 
+      it('should add linked views for the drawing once the filtering is complete', () => {
+        const linkedViewService = TestBed.inject(LinkedViewService);
+        linkedViewService.getTemporaryLinksForDrawing = jasmine.createSpy('getTemporaryLinksForDrawing').and.returnValue([{ id: '4'}]);
+        
+        component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'rectangle' }] }] as AnnotationGroup[];
+        state.showLinked = false;
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(2);
+        expect(result[0].id).toBe('2');
+        expect(result[1].id).toBe('4');
+      });
+
       it('should filter out Unlinked annotations if filterChangeEvent state has showUnlinked as false', () => {
         component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'connectedLine' }] }] as AnnotationGroup[];
         state.showUnlinked = false;
@@ -4225,7 +4292,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
         annotations: []
       });
-      
+
       const toggleQuantityPopupSpy = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
 
       component.quantityEventData = fakeEvent.data;
@@ -4244,7 +4311,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const fakeEvent = {
         action: 'save',
         objects: mockObject
-      };      
+      };
       component.quantityEventData = fakeEvent;
       component.isIsoQuantityHandled = false;
       component.onQuantityCanceled();
@@ -4253,7 +4320,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.onQuantityCanceled();
 
-      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledTimes(1);      
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledTimes(1);
     });
 
     it('should not call cancelGroup after onQuantitySubmitted', fakeAsync(() => {
@@ -4276,7 +4343,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       flush();
 
       expect(canvasManager.cancelGroup as jasmine.Spy).not.toHaveBeenCalled();
-      
+
     }));
 
     it('should call cancelGroup after onDataChanged', () => {
@@ -4286,8 +4353,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       const fakeEvent = {
         action: 'save',
         data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
-      };      
-      
+      };
+
       component.isIsometric = true;
       component.annotationGroups = <any>[{ id: '1' }];
       component.quantityEventData = fakeEvent.data;
@@ -4295,8 +4362,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onDataChanged(fakeEvent);
       component.onQuantityCanceled();
 
-      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);      
-      
+      expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
+
     });
 
   });

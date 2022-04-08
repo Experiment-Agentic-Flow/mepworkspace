@@ -1,5 +1,6 @@
-import { Observable } from "rxjs";
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract defaultKeyboardShortcuts$: Observable<any>;
+  abstract defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
 }

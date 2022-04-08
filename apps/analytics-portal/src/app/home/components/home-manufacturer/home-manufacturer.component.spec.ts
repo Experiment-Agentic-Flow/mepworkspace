@@ -54,7 +54,17 @@ describe('HomeManufacturerComponent', () => {
     state.setEffectiveRole(CustomerRole.internal);
     state.setEffectiveParentCustomerId('999');
     state.setEffectiveChildCustomerId('999');
-    component.initReportsInternal();
+    component.ngAfterViewInit();
     expect(spy).toHaveBeenCalledTimes(7);
   });
+  it('should call isChildCustomerSelected when internal role is not selected', () => {
+    const spy = spyOn(component, 'isChildCustomerSelected');
+    const state = TestBed.inject(StateService);
+    state.setCurrentUser(MockFactory.getMockUserManufacturer());
+    state.setEffectiveRole(CustomerRole.manufacturer);
+    state.setEffectiveParentCustomerId('999');
+    state.setEffectiveChildCustomerId('999');
+    component.initReportsInternal();
+    expect(spy).toHaveBeenCalled();
+  })
 });

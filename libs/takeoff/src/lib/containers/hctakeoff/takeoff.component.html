@@ -218,7 +218,6 @@
         <div class="control-section-navigate">
           <canvas-toolbar
             [tools]="tools"
-            [keybindings]="keybindings"
             [filter]="TOOL_CATEGORY.views"
             (toolSelectedEvent)="onToolSelected($event)"
             [activeCommand]="activeCommand"
@@ -240,7 +239,6 @@
         <canvas-toolbar
           [readOnly]="runActive$ | async"
           [tools]="tools"
-          [keybindings]="keybindings"
           [filter]="TOOL_CATEGORY.annotations"
           (toolSelectedEvent)="onToolSelected($event)"
         >
