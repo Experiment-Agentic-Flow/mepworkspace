@@ -8,7 +8,7 @@ import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcwo
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { BusyDirective, ToastService } from '@hcworkspace/utils-common';
-import { TranslocoPipe, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -908,7 +908,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   it('onCountEdited should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
     const expectedLengthValue = 5;
-    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: 7 };
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
 
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
@@ -921,6 +921,23 @@ describe('TakeoffAddAssemblyComponent', () => {
     component.onCountEdited(countValueReceived);
 
     expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, countValueReceived);
+  });
+
+  it('onCountEdited the current length value and the count value should be set from the estimateLineItem for the drawn items', () => {
+    const expectedLengthValue = 5;
+    const expectedCountValue = 7;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: expectedCountValue };
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.onCountEdited(3);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
   });
 
   it('onLengthEdited should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
@@ -938,5 +955,22 @@ describe('TakeoffAddAssemblyComponent', () => {
     component.onLengthEdited(lengthValueReceived);
 
     expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(lengthValueReceived, expectedCountValue);
+  });
+
+  it('onLengthEdited the current count value and the length value should be set from the estimateLineItem for the drawn items', () => {
+    const expectedLengthValue = 5;
+    const expectedCountValue = 7;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: expectedCountValue };
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.onLengthEdited(3);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
   });
 });
