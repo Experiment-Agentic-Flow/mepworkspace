@@ -127,6 +127,7 @@ export class EntityDetailsComponent implements OnInit {
       this.toggleView();
       this.unloadWebGlViewer();
       this.loadWebGlViewer();
+      this.checkAvailableIndex();
     } else {
       if (!this._entity) {
         // if entity is null/ undefined (when no selection is made in the product list), we don't load the 3D viewer plugin yet
@@ -144,6 +145,16 @@ export class EntityDetailsComponent implements OnInit {
       this.tabs[this.indexImage].disabled = false;
     } else {
       this.tabs[this.indexImage].disabled = true;
+    }
+  }
+
+  /**
+   * Changing selected index only if the value for the current one is undefined or unknown
+   */
+  private checkAvailableIndex() {
+    const properties = ['image', 'trimbimUrl'];
+    if (!this.entity[properties[this.selectedIndex]] || this.entity[properties[this.selectedIndex]] === 'unknown') {
+      this.selectedIndex = this.selectedIndex ? 0 : 1;
     }
   }
 
