@@ -3,7 +3,6 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
-import { DrawingViewerComponent } from '@hcworkspace/shared/annotations/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
@@ -153,7 +152,8 @@ const routes: Routes = [
   },
   {
     path: 'drawing-viewer',
-    component: DrawingViewerComponent,
+    loadChildren: () =>
+      import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,

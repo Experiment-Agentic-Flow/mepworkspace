@@ -5,9 +5,10 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ComponentStore } from '@ngrx/component-store';
 import { cold } from 'jasmine-marbles';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { DrawingViewerStore } from './drawing-viewer.component.store';
-import {  provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
 
 describe('DrawingViewerStore', () => {
   let annotationsServiceStub: AnnotationsService = <any>{
@@ -18,11 +19,14 @@ describe('DrawingViewerStore', () => {
     getDrawingsForEstimate(estimateId) { }
   };
 
-  const initialState = { annotations: [{ id: 'test' }], drawingsList: [{ id: 'test' }] }
   const toastServiceStub = <any>{
     error() { },
   };
-
+  class MockStore {
+    public select(obj) {
+      return of({ drawingsList: [{ id: 'test' }] })
+    }
+  }
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -30,10 +34,11 @@ describe('DrawingViewerStore', () => {
         DrawingViewerStore,
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-        { provide: ComponentStore, useFactory: () => provideMockStore({ initialState }), },
+        { provide: Store, useClass: MockStore },
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
-    })
+    }),
+
   );
 
   it('should be created', () => {
