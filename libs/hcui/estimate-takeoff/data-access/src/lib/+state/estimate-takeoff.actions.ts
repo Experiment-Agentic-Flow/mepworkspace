@@ -1,5 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
-import { ContentItemSize, EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
@@ -124,6 +124,16 @@ export const createLineItemsSuccess = createAction(
   props<{ lineItems: EstimateLineItem[] }>()
 );
 
+export const deleteAssemblyComponentItem = createAction(
+  '[EstimateTakeoff]  Delete Assembly Component Item',
+  props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
+);
+
+export const updateAssemblyComponentItem = createAction(
+  '[EstimateTakeoff]  Update Assembly Component Item',
+  props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
+);
+
 const estimateTakeoffActions = union({
   addAssemblyItem,
   calculateAssemblyPriceLaborSuccess,
@@ -149,12 +159,14 @@ const estimateTakeoffActions = union({
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
   updateAssemblyItem,
-  setIsAuditTrailLoaded: resetIsAuditTrailLoaded,
+  resetIsAuditTrailLoaded,
   auditTrailLoadedSuccess,
   setIsAutoFittingsToggled,
   generateAutoFittingsWithLineItems,
   createLineItems,
   createLineItemsSuccess,
+  deleteAssemblyComponentItem,
+  updateAssemblyComponentItem
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
