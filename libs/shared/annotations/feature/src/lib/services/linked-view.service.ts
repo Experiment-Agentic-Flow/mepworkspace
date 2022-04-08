@@ -3,16 +3,16 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager} from '@hcworkspace/shared/canvas-framework/util';
 import { BehaviorSubject } from 'rxjs';
 import { LinkedViewStep } from '@hcworkspace/shared/views/model';
-
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 @Injectable({
   providedIn: 'root'
 })
 export class LinkedViewService {
-
-  temporaryLinks: AnnotationGroup[] = []
+ 
+  temporaryLinks: {linkedViewAnnotationGroup: AnnotationGroup,  viewport: TransformMatrix}[] = []
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
 
-  onLinkAdded: BehaviorSubject<LinkedViewStep> = new BehaviorSubject(this.currentStep);
+  onLinkAdded: BehaviorSubject<LinkedViewStep> = new BehaviorSubject(LinkedViewStep.notStarted);
   linkAdded$ = this.onLinkAdded.asObservable();
 
   constructor(private canvasManager: CanvasManager) {}
@@ -26,15 +26,16 @@ export class LinkedViewService {
     }
   }
 
-  linkAdded(linkedViewAnnotationGroup){
-    this.temporaryLinks.push(linkedViewAnnotationGroup);   
+  linkAdded(linkedViewAnnotationGroup: AnnotationGroup,viewport: TransformMatrix){
+    this.temporaryLinks.push({linkedViewAnnotationGroup,viewport});   
     this.canvasManager.pauseActiveTool()
     this.setCurrentStep();
     this.onLinkAdded.next(this.currentStep);
   }
 
   getTemporaryLinksForDrawing(drawingId){
-    return this.temporaryLinks.filter(x => x.drawingId === drawingId);
+    return this.temporaryLinks.filter(x => x.linkedViewAnnotationGroup.drawingId === drawingId)
+    .map(temporaryLink => temporaryLink.linkedViewAnnotationGroup);
   }
   
   resetTemporaryLinkedViews(){
