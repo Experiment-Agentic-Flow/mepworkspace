@@ -1,22 +1,21 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 import { CanvasManager} from '@hcworkspace/shared/canvas-framework/util';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
+import { LinkedViewStep } from '@hcworkspace/shared/views/model';
+
 @Injectable({
   providedIn: 'root'
 })
 export class LinkedViewService {
- 
+
   temporaryLinks: AnnotationGroup[] = []
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
 
-  onLinkAdded: BehaviorSubject<LinkedViewStep> = new BehaviorSubject(LinkedViewStep.firstLinkAdded);
+  onLinkAdded: BehaviorSubject<LinkedViewStep> = new BehaviorSubject(this.currentStep);
   linkAdded$ = this.onLinkAdded.asObservable();
- 
 
-  constructor(private canvasManager: CanvasManager) {
-  }
+  constructor(private canvasManager: CanvasManager) {}
 
   setCurrentStep(){
     if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
@@ -31,6 +30,7 @@ export class LinkedViewService {
     this.temporaryLinks.push(linkedViewAnnotationGroup);   
     this.canvasManager.pauseActiveTool()
     this.setCurrentStep();
+    this.onLinkAdded.next(this.currentStep);
   }
 
   getTemporaryLinksForDrawing(drawingId){
@@ -46,7 +46,4 @@ export class LinkedViewService {
   isLinkingInProgress(): boolean{
     return this.currentStep === LinkedViewStep.firstLinkAdded || this.currentStep === LinkedViewStep.secondLinkAdded;
   }
-
-
 }
- 
