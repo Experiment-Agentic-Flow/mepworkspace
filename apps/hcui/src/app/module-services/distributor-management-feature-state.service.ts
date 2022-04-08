@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { StateService } from '../../../../../libs/shared/content/distributor/management/feature/src/lib/application-services/state.service';
+import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
 
 @Injectable({ providedIn: 'root' })
 export class DistributorManagementFeatureStateService extends StateService {
