@@ -190,8 +190,7 @@ describe('CanvasManager', () => {
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
-    spyOn(CircleTool, 'bindToolCircle');
-    spyOn(LinkedViewTool, 'bindToolLinkedView');
+    spyOn(CircleTool, 'bindToolCircle');    
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
@@ -339,6 +338,7 @@ describe('CanvasManager', () => {
       expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
+        jasmine.any(LinkedViewTool),
         jasmine.any(RectangleWorkspaceTool),
         jasmine.any(PointGroupTool),
         jasmine.any(PointGroupDrawingCompareTool),
@@ -346,7 +346,7 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
-        jasmine.any(ArrowLineTool),
+        jasmine.any(ArrowLineTool)
       ]);
     });
 
@@ -425,6 +425,28 @@ describe('CanvasManager', () => {
       annotationMergeProcessor.getMergedAnnotationId = jasmine.createSpy().and.returnValue('123456');
 
       expect(canvasManager.getMergedAnnotationId()).toEqual('123456');
+    });
+  });
+
+  describe('pauseActiveTool()', () => {
+    it('should set the ActiveTool.tool.paused property to true', () => {
+      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.paused = false;
+
+      canvasManager.pauseActiveTool();
+
+      expect(ActiveTool.tool.paused).toEqual(true);
+    });
+  });
+
+  describe('resumeActiveTool()', () => {
+    it('should set the ActiveTool.tool.paused property to false', () => {
+      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.paused = true;
+
+      canvasManager.resumeActiveTool();
+
+      expect(ActiveTool.tool.paused).toEqual(false);
     });
   });
 
@@ -1193,6 +1215,17 @@ describe('CanvasManager', () => {
       });
 
       canvasManager.setBackgroundImage('image-url', 90);
+    });
+
+    it('should include the crossOrigin option to ensure a CORS request is made', (done) => {
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        expect(_options).toEqual({ crossOrigin: 'anonymous' });
+        done();
+        return ActiveCanvas.canvas;
+      });
+
+      canvasManager.setBackgroundImage('image-url');
     });
 
     it('should apply the transform matrix to the image if one has been set', (done) => {

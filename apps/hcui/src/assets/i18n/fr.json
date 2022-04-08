@@ -1658,5 +1658,12 @@
     "sites": "Sites",
     "attachments": "Pièces jointes",
     "projects": "Projets"
+  },
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Appuyez sur le bouton «Suivant» lorsque vous êtes prêt à placer le deuxième nœud pour ensuite le placer",
+      "nextButton": "Suivant ",
+      "cancelButton": "Annuler"
+    }
   }
 }
