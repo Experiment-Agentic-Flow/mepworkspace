@@ -31,6 +31,10 @@ export class LinkedViewService {
     this.canvasManager.pauseActiveTool()
     this.setCurrentStep();
     this.onCurrentStepChanged.next(this.currentStep);
+    
+    if (this.currentStep === LinkedViewStep.secondLinkAdded){
+      this.canvasManager.endRun(false);
+    }
   }
 
   getTemporaryLinksForDrawing(drawingId){

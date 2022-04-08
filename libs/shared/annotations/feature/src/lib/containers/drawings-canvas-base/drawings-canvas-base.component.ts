@@ -328,13 +328,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe),
       map((linkedViewStep) => linkedViewStep === LinkedViewStep.firstLinkAdded)
     )
-
-    this.linkedViewService.currentStep$?.pipe(
-      takeUntil(this.unsubscribe),
-      filter((linkedViewStep) => linkedViewStep === LinkedViewStep.secondLinkAdded)
-      ).subscribe(() => {
-        this.canvasManager.endRun(false);
-      });
   }
 
   onLinkedViewNextBtnClicked(){
