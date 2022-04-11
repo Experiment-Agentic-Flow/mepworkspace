@@ -1,5 +1,4 @@
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -20,7 +19,7 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: '',
   loggerURI: '',
   logoutUrl: '',
@@ -28,7 +27,8 @@ export const environment: IEnvironment = {
   productId: '',
   production: true,
   redirectUrl: '',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
