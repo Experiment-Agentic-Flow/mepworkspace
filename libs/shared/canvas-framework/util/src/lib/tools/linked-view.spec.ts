@@ -44,7 +44,8 @@ describe('LinkedViewTool', () => {
       id:"1234"
     })
     spyOn(CallbackHandler, 'invoke');
-    spyOn(dataSerializer,"serializeObject").and.returnValue(<any>{id:"12345"})          
+    spyOn(dataSerializer,"serializeObject").and.returnValue(<any>{id:"12345"})       
+    spyOn(Utilities,"resetActiveTool").and.returnValue();   
   });
 
   afterEach(() => {
