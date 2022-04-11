@@ -23,3 +23,5 @@ export const loadBoms = createAction('[Projects] Load Boms', (projectId: string)
 export const loadBomsSuccess = createAction('[Projects] Load Boms Success', props<{ boms: BomModel[] }>());
 
 export const loadBomsFailure = createAction('[Projects] Load Boms Failure', props<{ errorMessage: any }>());
+
+export const loadBomLinesSuccess = createAction('[Projects] Load Bom Lines Success');
