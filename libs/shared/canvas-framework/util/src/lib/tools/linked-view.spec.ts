@@ -164,13 +164,14 @@ describe('LinkedViewTool', () => {
 
   describe('cancelRun', () => {
     it('should remove the unsaved linkedViews from the canvas', () => {
+      const proto = Object.getPrototypeOf(linkedViewTool);
+      spyOn(proto, 'resetToolState');
+
       linkedViewTool.cancelRun({ isExternal: null });    
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
-  });
 
-  describe('cancelRun', () => {
     it('should remove the unsaved linkedViews from the canvas, request the canvas to render and reset the tools state', () => {
       const proto = Object.getPrototypeOf(linkedViewTool);
       spyOn(proto, 'resetToolState');
