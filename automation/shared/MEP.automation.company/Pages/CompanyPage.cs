@@ -16,6 +16,6 @@ namespace MEP.automation.company.Pages
     }
     public void ClickContinueButton() => ActionsHelper.Click(_continueButton);
     public void ClickCustomerDropdownArrow() => ActionsHelper.Click(_customerDropdownArrow);
-    public void SelectCompany(string companyName) => ActionsHelper.Click(_allCompanies.First(x => x.Text == companyName));
+    public void SelectCompany(string companyName) => ActionsHelper.ClickSpecificRecord(_allCompanies, companyName);
   }
 }

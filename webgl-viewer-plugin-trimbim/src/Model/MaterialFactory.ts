@@ -1,54 +1,76 @@
 import {
-    Side, DoubleSide, FrontSide,
+    DoubleSide,
+    FrontSide,
+    LinearFilter,
+    LinearMipmapLinearFilter,
+    LineDashedMaterialParameters, Material,
+    MaterialParameters, MeshBasicMaterial,
     RepeatWrapping,
-    LineBasicMaterial, MaterialParameters,
-    Texture, CanvasTexture,
-    Vector2,
+    Texture,
 } from "three";
-import { ClipPlane } from "../Tools/ClipPlane";
+import {WVMeshMaterial, WVMeshMaterialParameters} from "@technology/webgl-viewer/dist/esnext/Rendering/WVMeshMaterial";
+import {AddGeometryAction, ObjectType, SetBatchStateAction} from "./ModelBuilderTypes";
 import {
-    ViewerMeshMaterial,
-    ViewerMeshMaterialParameters
-} from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/ViewerMeshMaterial";
-import { IAdd, IMetaMaterial, ObjectType } from "./ModelBuilderTypes";
-import { Settings } from "@technology/webgl-viewer/dist/esnext/Viewer/Settings";
-import {
-    ViewerPointsMaterial,
-    ViewerPointsMaterialParameters
-} from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/ViewerPointsMaterial";
-import { Trimble } from "../TrimBim_generated";
-import { RenderingManager } from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/RenderingManager";
-import { toImage } from "@technology/webgl-viewer/dist/esnext/Viewer/Helpers/Utils";
-import { getChecksum } from "@technology/webgl-viewer/dist/esnext/Viewer/Helpers/Checksum";
-import Fbs = Trimble.Technology.TrimBim.Fbs;
-import { TextStyle, TrimbimSettings } from "../interfaces";
-import { ViewerMaterial } from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/ViewerMaterial";
+    WVPointsMaterial,
+    WVPointsMaterialParameters
+} from "@technology/webgl-viewer/dist/esnext/Rendering/WVPointsMaterial";
+import {RenderingManager} from "@technology/webgl-viewer/dist/esnext/Rendering/RenderingManager";
+import {toImage} from "@technology/webgl-viewer/dist/esnext/Helpers/utils";
+import {Checksum} from "@technology/webgl-viewer/dist/esnext/Helpers/Checksum";
+import {IMetaMaterial, LineStyle, Sidedness} from "../common";
+import {WVMaterial} from "@technology/webgl-viewer/dist/esnext/Rendering/WVMaterial";
+import {WVLineMaterial} from "@technology/webgl-viewer/dist/esnext/Rendering/WVLineMaterial";
+import {WVCamera} from "@technology/webgl-viewer/dist/esnext/Rendering/WVCamera";
+import {SettingsDispatcher} from "@technology/webgl-viewer/dist/esnext/SettingsDispatcher";
+import {Settings} from "@technology/webgl-viewer/dist/esnext/common";
+import {disposeImage} from "@technology/webgl-viewer/dist/esnext/Helpers/common-utils";
+import {TextureType} from "../TrimBim_generated";
+import {LODLevel} from "../GeometryEngine/LODingGeometryManager";
 
 export class MaterialFactory {
-    private materialHashes = new Map<number, SupportedMaterial>();      // hash -> material
-    private materialsByModel = new Map<string, Set<number>>();          // modelId -> hash[]
-    private textureByMaterial = new Map<string, Texture>();             // modelId+materialId -> Texture
+    private materialByHash = new Map<number, SupportedMaterial>();      // hash -> material
+    private hashesByModelId = new Map<string, Set<number>>();           // modelId -> hash[]
+    private modelClipping = new Map<string, boolean>();
+    private textures = new Map<string, Map<number, Texture>>();         // modelId -> textureId -> Texture
     private _intersectingClipPlanes = false;
     private _loadingImagesCount: number = 0;
+    private lastTextTextureId = -1;
+    private checksum = new Checksum();
+    private canvasContext2D: CanvasRenderingContext2D;
+    private clipPlaneCutsEnabled = false;
+    private readonly hoverMaterial: MeshBasicMaterial;
 
     constructor(
-        private _clipPlanes: ClipPlane[],
-        private _settings: Settings,
-        private _trimbimSettings: TrimbimSettings,
-        private _renderingManager: RenderingManager
-    ) { }
+        protected _settingsDispatcher: SettingsDispatcher<Settings>,
+        protected _renderingManager: RenderingManager,
+        protected camera: WVCamera,
+    ) {
+        const canvas = document.createElement("canvas") as HTMLCanvasElement;
+        canvas.width = 3;
+        canvas.height = 3;
+        this.canvasContext2D = canvas.getContext("2d");
 
-    private forEachMaterial(callback: (mat: ViewerMaterial) => void): void {
-        for (const material of this.materialHashes.values()) {
-            const mat = material as ViewerMaterial;
-            if (mat.isViewerMaterial) callback(mat);
+        this.hoverMaterial = new MeshBasicMaterial({
+            color: _settingsDispatcher.settings.hoverColor,
+            transparent: true,
+            opacity: 0.1,
+            depthWrite: false,
+            side: DoubleSide
+        });
+        this.hoverMaterial.clippingPlanes = this._renderingManager.clippingPlanes;
+    }
+
+    private forEachMaterial(callback: (mat: WVMaterial) => void): void {
+        for (const material of this.materialByHash.values()) {
+            const mat = material as WVMaterial;
+            if (mat.isWVMaterial) callback(mat);
         }
     }
 
-    private forEachMeshMaterial(callback: (mat: ViewerMeshMaterial) => void): void {
-        for (const material of this.materialHashes.values()) {
-            const mat = material as ViewerMeshMaterial;
-            if (mat.isViewerMeshMaterial) callback(mat);
+    private forEachMeshMaterial(callback: (mat: WVMeshMaterial) => void): void {
+        for (const material of this.materialByHash.values()) {
+            const mat = material as WVMeshMaterial;
+            if (mat.isWVMeshMaterial) callback(mat);
         }
     }
 
@@ -61,131 +83,94 @@ export class MaterialFactory {
         this.forEachMaterial(m => m.setIntersection(state));
     }
 
-    public setMeshMaterialsSidedness(side: Side, ignoreTextured: boolean): void {
-        this.forEachMeshMaterial(m => m.setSidedness(side, ignoreTextured));
+    public enableClipPlaneCuts(): void {
+        this.clipPlaneCutsEnabled = true;
+        this.forEachMeshMaterial(m => m.enableCuts());
     }
 
-    public restoreMeshMaterialsSidedness(): void {
-        this.forEachMeshMaterial(m => m.restoreOriginalSidedness());
+    public disableClipPlaneCuts(): void {
+        this.clipPlaneCutsEnabled = false;
+        this.forEachMeshMaterial(m => m.disableCuts());
     }
 
-    private _toMaterialParameters(meta: IMetaMaterial): MaterialParameters {
+    public setMaterialClipping(modelId: string, isClippble: boolean): void {
+        this.modelClipping.set(modelId, isClippble);
+        const hashes = this.hashesByModelId.get(modelId);
+        if (!hashes) return;
+        hashes.forEach(h =>
+            isClippble ? (this.materialByHash.get(h) as WVMaterial).clippingPlanes = this._renderingManager.clippingPlanes
+                : (this.materialByHash.get(h) as WVMaterial).clippingPlanes = []
+        );
+    }
+
+    protected _toMaterialParameters(meta: IMetaMaterial): MaterialParameters {
+        const opacity = meta.opacity !== undefined ? meta.opacity : 1;
         return {
-            opacity: meta.opacity !== undefined ? meta.opacity : 1,
-            transparent: meta.transparent,
-            clippingPlanes: this._clipPlanes as any,
+            opacity: opacity,
+            transparent: meta.transparent || opacity < 1, // make easier to use opacity parameter
+            clippingPlanes: this._renderingManager.clippingPlanes,
             clipIntersection: this.intersectingClipPlanes
         };
     }
 
-    private _toMeshMaterialParameters(meta: IMetaMaterial, map: Texture): ViewerMeshMaterialParameters {
+    protected _toMeshMaterialParameters(meta: IMetaMaterial, map: Texture, instancing: boolean): WVMeshMaterialParameters {
         const p = this._toMaterialParameters(meta);
-        // for performance reasons, render mesh textures opaque by default
-        if (this._trimbimSettings.transparentMeshTextures === undefined || this._trimbimSettings.transparentMeshTextures === false) p.transparent = p.opacity < 1;
         const mp = {
             color: meta.color,
             map: map,
-            // Fbs.Sidedness.BackFace is rendered as FrontSide by design
-            side: meta.side === Fbs.Sidedness.Double ? DoubleSide : FrontSide,
+            // Sidedness.BackFace is rendered as FrontSide by design
+            side: meta.side === Sidedness.Double ? DoubleSide : FrontSide,
             // SketchUp has double-sided materials with different parameters on each side, those are converted to 2 layer geometry in trimbim
-            isDoubleGeometryPart: meta.side === Fbs.Sidedness.BackFace || meta.side === Fbs.Sidedness.FrontFace,
+            isDoubleGeometryPart: meta.side === Sidedness.BackFace || meta.side === Sidedness.FrontFace,
+            instancing: instancing,
+            physical: {
+                metalness: meta.metalness,
+                roughness: meta.roughness
+            }
         };
-        return Object.assign(mp, p) as ViewerMeshMaterialParameters;
+        return Object.assign(mp, p) as WVMeshMaterialParameters;
     }
 
-    private createMeshMaterial(parameters: MaterialGenerationParameters): SupportedMaterial {
-        const { metaMaterial, map } = parameters;
-        const p = this._toMeshMaterialParameters(metaMaterial, map);
-        return ViewerMeshMaterial.createSettingsAwareMaterial(this._settings, p, this._renderingManager.uniforms);
+    protected createMeshMaterial(parameters: MaterialGenerationParameters): SupportedMaterial {
+        const p = this._toMeshMaterialParameters(parameters.metaMaterial, parameters.map, parameters.instancing);
+        const mat = WVMeshMaterial.createSettingsAwareMaterial(this._settingsDispatcher, this._renderingManager, this.camera, p);
+        if (this.clipPlaneCutsEnabled) mat.enableCuts();
+        return mat;
     }
 
-    private createLineMaterial(parameters: MaterialGenerationParameters): SupportedMaterial {
+    protected createLineMaterial(parameters: MaterialGenerationParameters, lodLevel: LODLevel): SupportedMaterial {
         const { metaMaterial } = parameters;
-        const p = Object.assign({color: metaMaterial.color}, this._toMaterialParameters(metaMaterial));
-        return new LineBasicMaterial(p);
+        // make color slightly darker for line lods to make transition from meshes with dark edge lines look smoother
+        const color = lodLevel === LODLevel.Line ? metaMaterial.color.clone().multiplyScalar(this._settingsDispatcher.settings.renderEdges ? 0.6 : 0.85) : metaMaterial.color;
+        const p = Object.assign({
+            color: color
+        }, this._toMaterialParameters(metaMaterial)) as LineDashedMaterialParameters;
+
+        if (metaMaterial.lineStyle !== LineStyle.Normal && metaMaterial.lineStyle !== undefined) {
+            // All other line styles are treated as dashed (TODO: Add support for all other line styles)
+            p.dashSize = 1;
+            p.gapSize = 0.5;
+            p.scale = 1;
+        }
+        return new WVLineMaterial(p, this._renderingManager.uniforms);
     }
 
-    private createPointMaterial(parameters: MaterialGenerationParameters): SupportedMaterial {
-        const { metaMaterial, map, isAttenuated = false, text, textStyle } = parameters;
+    protected createPointMaterial(parameters: MaterialGenerationParameters): SupportedMaterial {
+        const { metaMaterial, map, isAttenuated = false, transparent } = parameters;
         const p = Object.assign({
             color: metaMaterial.color,
             map: map,
             useSizeBuffer: true
-        } as ViewerPointsMaterialParameters, this._toMaterialParameters(metaMaterial));
+        } as WVPointsMaterialParameters, this._toMaterialParameters(metaMaterial));
 
-        if (text) {
-            const textTexture = MaterialFactory.createTextTexture(text, textStyle, metaMaterial);
-            p.map = textTexture.texture;
-            p.transparent = true;
-            p.useSizeBuffer = false;
-            p.size = p.map.image.width / 2;
-            p.offset = new Vector2();
+        // override by generated texture
+        if (transparent !== undefined) p.transparent = transparent;
 
-            // Currently only supporting the 9 principal alignments. Defaulting to top-left.
-            const alignment = (1 <= textStyle.alignment && textStyle.alignment <= 9) ?
-                textStyle.alignment : Fbs.AlignmentType.LeftTop;
-            const hAlign = (~~((alignment-1) / 3))*0.5;
-            const vAlign = (~~((alignment-1) % 3))*0.5;
-            p.offset.set(
-                 p.size + textTexture.bbWidth * (-hAlign + textStyle.horizontalAlign),  // x-offset
-                -p.size + textTexture.bbHeight * (vAlign - textStyle.verticalAlign)     // y-offset
-            );
-        }
-
-        const pointMaterial = new ViewerPointsMaterial(p, this._renderingManager.uniforms);
+        const pointMaterial = new WVPointsMaterial(p, this._renderingManager.uniforms);
         pointMaterial.sizeAttenuation = isAttenuated;
 
         return pointMaterial;
     }
-
-    private static createTextTexture = (() => {
-        return (text: string, textStyle: TextStyle, metaMaterial: IMetaMaterial): TextTexture => {
-
-            // NB: canvas could be reused, but this requires that WebGLRenderer.compile() be called
-            // after each Texture creation. Like below:
-            // this.renderer.compile(this._api.scene, this._camera.value);
-            const ctx = document.createElement('canvas').getContext('2d');
-
-            const lineSpace = 1.2;
-            const lines = text.split(/\r?\n/);
-            const scaledSize = textStyle.size * 2;  // Required for retina displays
-            const fontString = `${ scaledSize }px ${textStyle.font}`;
-            ctx.font = fontString;
-            const metrics = ctx.measureText(text);
-
-            let lineHeight = scaledSize*lineSpace;
-            let bbAscent = scaledSize;
-            // Calculating the correct measures for exact BB alignment (not supported in FF & Edge):
-            if ("actualBoundingBoxAscent" in metrics && "actualBoundingBoxDescent" in metrics) {
-                bbAscent = metrics.actualBoundingBoxAscent;
-                lineHeight = bbAscent + metrics.actualBoundingBoxDescent;
-            }
-
-            const height = scaledSize * 1.2 * (lines.length - 1) + lineHeight;
-
-            let width = 0;
-            for (const l of lines){
-                const w = ctx.measureText(l).width;
-                if (w > width) width = w;
-            }
-
-            ctx.canvas.width = Math.max(width, height);
-            ctx.canvas.height = Math.max(width, height);
-            ctx.font = fontString;
-            ctx.fillStyle = "#" + (0x1000000 | (metaMaterial.color || 0)).toString(16).slice(-6);
-            ctx.globalAlpha = !isNaN(metaMaterial.opacity) ? metaMaterial.opacity : 1;
-
-            for (let i=0; i<lines.length; ++i) {
-                ctx.fillText(lines[i], 0, bbAscent + i*scaledSize*lineSpace);
-            }
-
-            return {
-                texture: new CanvasTexture(ctx.canvas),
-                bbWidth: width,
-                bbHeight: height,
-            } as TextTexture;
-        }
-    })();
 
     isLoadingImages(): boolean {
         return this._loadingImagesCount > 0;
@@ -194,105 +179,133 @@ export class MaterialFactory {
     /**
      * Returns a viewer material (SupportedMaterial) corresponding to the given parameters.
      * The materials are cached and created lazily on demand.
-     * @param materialId The TrimBim material ID (has to be unique within the given model)
+     * @param action The Add action corresponding to the material request
      * @param meta The MetaMaterial describing the material
-     * @param geometryAction The Add action
      */
-    public getMaterial(materialId: number, meta: IMetaMaterial, geometryAction: IAdd): SupportedMaterial {
-        const idObj = {
-            modelId: geometryAction.modelId,
-            metaMaterialId: materialId,
-            objectType: geometryAction.objectType,
-            text: geometryAction.text,
-            textStyle: geometryAction.textStyle,
-        } as IdObject;
-        const hash = getChecksum(idObj);
-        return this.queryCache(hash, meta, geometryAction);
+    public getMaterial(action: AddGeometryAction | SetBatchStateAction, meta: IMetaMaterial): SupportedMaterial {
+        this.checksum
+            .clear()
+            .add(action.modelId)
+            .add(action.objectType)
+            .add(meta)
+            .add(action.textureId)
+            .add((action as any).templateId !== undefined); // gpu instancing
+
+        return this.queryCache(this.checksum.get(), meta, action);
     }
 
-    private queryCache(hash: number, meta: IMetaMaterial, geometryAction: IAdd): SupportedMaterial {
-        const modelId = geometryAction.modelId;
+    private queryCache(hash: number, meta: IMetaMaterial, action: AddGeometryAction | SetBatchStateAction): SupportedMaterial {
+        const modelId = action.modelId;
 
         // Cache hit: Just return
-        if (this.materialHashes.has(hash)) return this.materialHashes.get(hash);
+        if (this.materialByHash.has(hash)) return this.materialByHash.get(hash);
 
         // Cache miss: Generate the material, add to cache and return
-        const material = this.generateMaterial(meta, geometryAction);
-        this.materialHashes.set(hash, material);
-        if (!this.materialsByModel.has(modelId)) this.materialsByModel.set(modelId, new Set<number>());
-        this.materialsByModel.get(modelId).add(hash);
+        const material = this.generateMaterial(meta, action);
+        if (this.modelClipping.has(action.modelId) && !this.modelClipping.get(action.modelId)) material.clippingPlanes = [];
+        this.materialByHash.set(hash, material);
+        if (!this.hashesByModelId.has(modelId)) this.hashesByModelId.set(modelId, new Set<number>());
+        this.hashesByModelId.get(modelId).add(hash);
         return material;
     }
 
-    private generateMaterial(meta: IMetaMaterial, action: IAdd): SupportedMaterial {
+    private generateMaterial(meta: IMetaMaterial, action: AddGeometryAction | SetBatchStateAction): SupportedMaterial {
         const params: MaterialGenerationParameters = { metaMaterial: meta };
-        if (meta.image !== undefined) {
-            if (this.textureByMaterial.has(action.modelId + action.materialId)) {
-                params.map = this.textureByMaterial.get(action.modelId + action.materialId);
-            } else if (typeof meta.image === "number") {
-                params.map = this.textureByMaterial.get(action.modelId + meta.image);
-            } else {
-                const texture = new Texture();
-                this.textureByMaterial.set(action.modelId + action.materialId, texture);
-                params.map = texture;
-                texture.wrapS = RepeatWrapping;
-                texture.wrapT = RepeatWrapping;
 
-                this._loadingImagesCount++;
-                toImage(new Blob([meta.image])).then(image => {
-                    texture.image = image;
-                    texture.needsUpdate = true;
-                    this._renderingManager.redraw();
-                    this._loadingImagesCount--;
-                });
-            }
+        let textureId = meta.textureId;
+        if (action.textureId !== undefined) {
+            // generated texture (text texture)
+            textureId = action.textureId;
+            params.transparent = true; // text texture always transparent
         }
+        if (textureId !== undefined)
+            params.map = this.textures.get(action.modelId).get(textureId);
         params.isAttenuated = action.objectType === ObjectType.ATTENUATED_POINT;
-        if (action.text) {
-            params.text = action.text;
-            params.textStyle = action.textStyle;
-        }
+        params.instancing = (action as any).templateId !== undefined;
 
-        let material: SupportedMaterial;
-
-        if (action.objectType === ObjectType.MESH) material = this.createMeshMaterial(params);
-        else if (action.objectType === ObjectType.LINE) material = this.createLineMaterial(params);
-        else material = this.createPointMaterial(params);
-        return material;
+        if (action.objectType === ObjectType.MESH) return this.createMeshMaterial(params);
+        else if (action.objectType === ObjectType.LINE) return this.createLineMaterial(params, action.lodLevel);
+        else return this.createPointMaterial(params);
     }
 
-    public disposeModel(modelId: string): void {
-        if (!this.materialsByModel.has(modelId)) return;
-        const hashes = this.materialsByModel.get(modelId);
-        for (const h of hashes) {
-            this.materialHashes.get(h).dispose();
-            this.materialHashes.delete(h);
+    private addModelTexture(modelId: string, textureId: number, texture: Texture): void {
+        let modelTextures = this.textures.get(modelId);
+        if (!modelTextures) {
+            modelTextures = new Map();
+            this.textures.set(modelId, modelTextures);
         }
-        this.materialsByModel.delete(modelId);
+        modelTextures.set(textureId, texture);
+    }
+
+    async addTexture(modelId: string, textureId: number, image: Int8Array, imageFormat: TextureType): Promise<boolean> {
+        const texture = new Texture();
+        texture.wrapS = RepeatWrapping;
+        texture.wrapT = RepeatWrapping;
+        texture.generateMipmaps = true;
+        texture.anisotropy = 6;
+        texture.magFilter = LinearFilter;
+        texture.minFilter = LinearMipmapLinearFilter;
+        this.addModelTexture(modelId, textureId, texture);
+
+        this._loadingImagesCount++;
+        const img = await toImage(new Blob([image]));
+
+        texture.image = img;
+        texture.needsUpdate = true;
+        texture.onUpdate = disposeImage;
+        this._renderingManager.redraw();
+        this._loadingImagesCount--;
+
+        // Jpeg is never transparent
+        return imageFormat !== TextureType.JPeg && this.isTransparent(img);
+    }
+
+    isTransparent(img: ImageBitmap | HTMLImageElement): boolean {
+        this.canvasContext2D.clearRect(0, 0, 3, 3);
+        this.canvasContext2D.drawImage(img, 0, 0, 3, 3);
+        const data = this.canvasContext2D.getImageData(0, 0, 3, 3).data;
+        let t = false;
+        for (let i = 3; i < data.length; i += 4)
+            t = t || data[i] < 255;
+        return t;
+    }
+
+    addTextTexture(modelId: string, texture: Texture): number {
+        const textureId = this.lastTextTextureId--;
+        this.addModelTexture(modelId, textureId, texture);
+        return textureId;
+    }
+
+    toMaterialArray(material: Material): Material | Material[] {
+        return [material, this.hoverMaterial];
+    }
+
+    disposeModel(modelId: string): void {
+        const hashes = this.hashesByModelId.get(modelId);
+        if (hashes) {
+            for (const h of hashes) {
+                this.materialByHash.get(h).dispose();
+                this.materialByHash.delete(h);
+            }
+            this.hashesByModelId.delete(modelId);
+        }
+
+        const textures = this.textures.get(modelId);
+        if (textures) {
+            for (const t of textures.values())
+                t.dispose();
+            this.textures.delete(modelId);
+        }
     }
 
 }
 
-type SupportedMaterial = ViewerMeshMaterial | LineBasicMaterial | ViewerPointsMaterial;
+export type SupportedMaterial = WVMeshMaterial | WVLineMaterial | WVPointsMaterial;
 
-interface IdObject {
-    modelId: string;
-    metaMaterialId: number;
-    objectType: ObjectType;
-    text?: string;
-    textStyle?: TextStyle;
-}
-
-interface MaterialGenerationParameters {
-    metaMaterial: IMetaMaterial,
-    map?: Texture,
-    isAttenuated?: boolean,
-    text?: string,
-    textStyle?: TextStyle,
-}
-
-interface TextTexture {
-    texture: Texture,
-    bbWidth: number,
-    bbHeight: number,
+export interface MaterialGenerationParameters {
+    metaMaterial: IMetaMaterial;
+    map?: Texture;
+    transparent?: boolean;
+    isAttenuated?: boolean;
+    instancing?: boolean;
 }

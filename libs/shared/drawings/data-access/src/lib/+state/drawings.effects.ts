@@ -45,6 +45,9 @@ import {
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingsError,
+  UpdateCustomerForDrawingsOfEstimate,
+  UpdateCustomerForDrawingsOfEstimateSuccess,
+  UpdateCustomerForDrawingsOfEstimateError,
   EditDrawingNameSuccess,
   EditDrawingScaleSuccess,
   EditDrawingOrderSuccess,
@@ -154,6 +157,23 @@ export class DrawingsEffects implements OnInitEffects {
       sampleTime(4000),
       switchMap((action) => {
         return of(new RefreshDrawings(action.estimateId));
+      })
+    )
+  );
+
+  updateCustomerForDrawingsOfEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<UpdateCustomerForDrawingsOfEstimate>(DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimate),
+      switchMap((action) => {
+        return this.drawingService.updateCustomerForDrawingsOfEstimate(action.estimateId).pipe(
+          map((result) => {
+            return new UpdateCustomerForDrawingsOfEstimateSuccess(action.estimateId, result.drawingsUpdatedCount);
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(new UpdateCustomerForDrawingsOfEstimateError(error, action.estimateId));
+          })
+        );
       })
     )
   );
