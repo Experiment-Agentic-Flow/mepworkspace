@@ -16,8 +16,8 @@ export class ViewsService {
 
   getViewsForEstimate(estimateId: string): Observable<any>{
    //return this.http.get(this.env.viewsURI);
-   //return this.httpClient.get<View[]>(this.env.viewsURI + "/" + estimateId);
-   return of(this.dummyDataViews);
+   return this.httpClient.get<View[]>(this.env.viewsURI + "/" + estimateId);
+   //return of(this.dummyDataViews);
   }
 
   createPinnedView(view): Observable<any>{
