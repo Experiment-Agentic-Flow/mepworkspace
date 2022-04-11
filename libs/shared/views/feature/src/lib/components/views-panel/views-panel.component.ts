@@ -12,7 +12,47 @@ export class ViewsPanelComponent implements OnInit {
 
   constructor(private _fb: FormBuilder) {}
 
-  viewsList = ['name1', 'name2', 'NAME3'];
+  viewsList = [
+    {
+      "id": "1",
+      "ViewPort": "",
+      "estimateJobId": "",
+      "comapnyId": "",
+      "creationDate": "",
+      "drawingId": "",
+      "name": "name1",
+      "userId": "",
+      "userName": "",
+      "linkedViewId": "",
+      "annotationGroupId": ""
+    },
+    {
+      "id": "1",
+      "ViewPort": "",
+      "estimateJobId": "",
+      "comapnyId": "",
+      "creationDate": "",
+      "drawingId": "",
+      "name": "name2",
+      "userId": "",
+      "userName": "",
+      "linkedViewId": "",
+      "annotationGroupId": ""
+    },
+    {
+      "id": "1",
+      "ViewPort": "",
+      "estimateJobId": "",
+      "comapnyId": "",
+      "creationDate": "",
+      "drawingId": "",
+      "name": "NAME3",
+      "userId": "",
+      "userName": "",
+      "linkedViewId": "",
+      "annotationGroupId": ""
+    }
+  ];
 
   ngOnInit(): void {
     this.saveViewForm = this._fb.group({
@@ -28,7 +68,7 @@ export class ViewsPanelComponent implements OnInit {
   }
 
   isViewNameUnique(control: FormControl) {
-    if (this.viewsList.some(viewName => viewName === control.value)) {
+    if (this.viewsList.some(viewName => viewName.name === control.value)) {
       control.setErrors({duplicate: true});
       return false;
     }

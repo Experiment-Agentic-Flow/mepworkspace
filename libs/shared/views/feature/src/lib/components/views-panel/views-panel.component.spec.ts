@@ -7,8 +7,50 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 describe('AnnotationFiltersPanelComponent', () => {
   let component: ViewsPanelComponent;
   let fixture: ComponentFixture<ViewsPanelComponent>;
-
+  const viewsListMock = [
+    {
+      "id": "1",
+      "ViewPort": "",
+      "estimateJobId": "",
+      "comapnyId": "",
+      "creationDate": "",
+      "drawingId": "",
+      "name": "name1",
+      "userId": "",
+      "userName": "",
+      "linkedViewId": "",
+      "annotationGroupId": ""
+    },
+    {
+      "id": "1",
+      "ViewPort": "",
+      "estimateJobId": "",
+      "comapnyId": "",
+      "creationDate": "",
+      "drawingId": "",
+      "name": "name2",
+      "userId": "",
+      "userName": "",
+      "linkedViewId": "",
+      "annotationGroupId": ""
+    },
+    {
+      "id": "1",
+      "ViewPort": "",
+      "estimateJobId": "",
+      "comapnyId": "",
+      "creationDate": "",
+      "drawingId": "",
+      "name": "NAME3",
+      "userId": "",
+      "userName": "",
+      "linkedViewId": "",
+      "annotationGroupId": ""
+    }
+  ]
+  
   beforeEach(async () => {
+    
     await TestBed.configureTestingModule({
       declarations: [ViewsPanelComponent],
       imports: [FormsModule, ReactiveFormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -47,7 +89,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         setErrors: () => {}
       }
       spyOn(control, 'setErrors');
-      component.viewsList = ['name1', 'name2', 'NAME3'];
+      component.viewsList = viewsListMock;
       const isUnique = component.isViewNameUnique(<any>control);
 
       expect(control.setErrors).toHaveBeenCalledWith({duplicate: true});
@@ -61,7 +103,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         setErrors: () => {}
       }
       spyOn(control, 'setErrors');
-      component.viewsList = ['name1', 'name2', 'NAME3'];
+      component.viewsList = viewsListMock;
       const isUnique = component.isViewNameUnique(<any>control);
 
       expect(control.setErrors).toHaveBeenCalledWith(null);
