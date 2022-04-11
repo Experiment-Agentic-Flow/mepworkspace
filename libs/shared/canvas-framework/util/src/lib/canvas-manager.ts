@@ -1797,18 +1797,22 @@ export class CanvasManager {
       angle: rotation,
     };
 
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(imageUrl, () => {
-      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-      if (transformMatrix) {
-        const { a, b, c, d, tx, ty } = transformMatrix;
-        (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
-        delete imageOptions.angle;
-      }
-      image.setOptions(imageOptions);
-      CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-      this.fitToViewport();
-      this.loadedDrawingUrl.next(imageUrl);
-    });
+    ActiveCanvas.backgroundCanvas.setBackgroundImage(
+      imageUrl,
+      () => {
+        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+        if (transformMatrix) {
+          const { a, b, c, d, tx, ty } = transformMatrix;
+          (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+          delete imageOptions.angle;
+        }
+        image.setOptions(imageOptions);
+        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+        this.fitToViewport();
+        this.loadedDrawingUrl.next(imageUrl);
+      },
+      { crossOrigin: 'anonymous' }
+    );
   }
 
   drawPaths(paths: any) {

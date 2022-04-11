@@ -1217,6 +1217,17 @@ describe('CanvasManager', () => {
       canvasManager.setBackgroundImage('image-url', 90);
     });
 
+    it('should include the crossOrigin option to ensure a CORS request is made', (done) => {
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        expect(_options).toEqual({ crossOrigin: 'anonymous' });
+        done();
+        return ActiveCanvas.canvas;
+      });
+
+      canvasManager.setBackgroundImage('image-url');
+    });
+
     it('should apply the transform matrix to the image if one has been set', (done) => {
       (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       const mockImage = {
