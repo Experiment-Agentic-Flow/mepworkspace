@@ -8,10 +8,8 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 import { ScalesService } from '../../services/scales.service';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
-import { AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 import { ActivatedRoute } from '@angular/router';
@@ -34,26 +32,16 @@ export class DrawingViewerComponent implements OnInit {
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
-  annotationFiltersInUse = false;
   annotationFilterState: AnnotationFilterState;
   public annotationGroups: AnnotationGroup[];
-  public annotationLayers: LayerNode[] = [];
-  public annotationUsers: AnnotationUser[] = [];
   public canvasRefreshEnabled: boolean;
   drawingChanged = false;
   drawings$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingAndScale$: Observable<Drawing>;
   drawingSearchText$ = this.drawingSearchText.asObservable();
-  filterAndViewsPanelTitleText: string;
-  isFilterAndViewsPanelOpen = false;
-  isMergeToastShown = false;
-  isSplitToastShown = false;
-  layers: LayerNode[];
   public selectedScale$: Observable<Scale>;
   private selectedSubJob: SubJob;
-  showViews = false;
-  showFilters = false;
   tabs = [
     {
       name: 'tab1',
@@ -68,7 +56,6 @@ export class DrawingViewerComponent implements OnInit {
     private scalesService: ScalesService,
     private estimateFacade: EstimatesFacade,
     private annotationSerializer: AnnotationSerializer,
-    private translocoService: TranslocoService,
     public drawingViewerStore: DrawingViewerStore,
     public activeRoute: ActivatedRoute
   ) {
@@ -85,31 +72,12 @@ export class DrawingViewerComponent implements OnInit {
       }
     });
 
-    this.setDefaultAnnotationFilterState();
     this.startSubscriptions();
     this.defineObservables();
-  }
-
-  setDefaultAnnotationFilterState() {
     this.annotationFilterState = new AnnotationFilterState();
-    if (this.annotationUsers?.length > 0) {
-      this.annotationUsers.forEach((user) => {
-        this.annotationFilterState.users[user.id] = true;
-      });
-    }
-    if (this.annotationLayers?.length > 0) {
-      this.annotationLayers.forEach((layer) => {
-        this.annotationFilterState.layers[layer.id] = true;
-      });
-    }
-    this.annotationFiltersInUse = false;
   }
 
   startSubscriptions() {
-    this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
-      this.layers = layers;
-      this.updateAnnotationFilterCategories();
-    });
     this.drawingViewerStore.getSelectedDrawing(this.activeDrawingId)
       .pipe((takeUntil(this.unsubscribe)),
         filter((drawing) => !!drawing)
@@ -119,7 +87,6 @@ export class DrawingViewerComponent implements OnInit {
         this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
         this.drawingViewerStore.loadAnnotationsForDrawing(this.activeDrawingId);
-
       });
     combineLatest([
       this.drawingViewerStore.annotations$,
@@ -129,13 +96,7 @@ export class DrawingViewerComponent implements OnInit {
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
-        this.isMergeToastShown = false;
-        this.isSplitToastShown = false;
-        this.updateAnnotationFilterCategories();
-        if (this.drawingChanged) {
-          this.setDefaultAnnotationFilterState();
-        }
-        this.onAnnotationFilterChange({ state: this.annotationFilterState });
+        this.onAnnotationFilterChange();
       });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
@@ -148,120 +109,8 @@ export class DrawingViewerComponent implements OnInit {
     });
   }
 
-  updateAnnotationFilterCategories() {
-    if (this.annotationGroups) {
-      const foundUsers: AnnotationUser[] = [];
-      const foundLayers: LayerNode[] = [];
-      const newStateUsers = {};
-      const newStateLayers = {};
-      this.annotationGroups.forEach((group) => {
-        if (group.annotations.some((annotation) => annotation.hidden !== true)) {
-          // if unknown user, i18n value for name will be set in filter panel component
-          const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
-          const seenUser = foundUsers.some((user) => user.id === tempUser.id);
-          if (!seenUser) {
-            foundUsers.push(tempUser);
-            newStateUsers[tempUser.id] = true;
-          }
-
-          const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
-          const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
-          if (!seenLayer && tempLayer && this.layers) {
-            foundLayers.push(this.layers.find((l) => l?.id === tempLayer));
-            newStateLayers[tempLayer] = true;
-          }
-        }
-      });
-      this.annotationFilterState.users = { ...newStateUsers, ...this.annotationFilterState.users };
-      this.annotationUsers = foundUsers;
-
-      this.annotationFilterState.layers = { ...newStateLayers, ...this.annotationFilterState.layers };
-      this.annotationLayers = foundLayers;
-    }
-  }
-
-  doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
-    const filteredGroups = this.annotationGroups.filter((group) => {
-      let shouldInclude = true;
-      //Users
-      // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
-      const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
-      const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
-
-      if (!matchesSelectedUser && !matchesUnknownUser) {
-        shouldInclude = false;
-      }
-
-      //Layers
-      const matchesSelectedLayer =
-        !!group.annotations[0].layerId && !!filterChangeEvent.state.layers[group.annotations[0].layerId];
-      const matchesDefaultLayer = !group.annotations[0].layerId && !!filterChangeEvent.state.layers[DEFAULT_LAYER];
-
-      if (!matchesSelectedLayer && !matchesDefaultLayer) {
-        shouldInclude = false;
-      }
-
-      // Annotation Type
-      const matchesNonTakeoff =
-        (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!filterChangeEvent.state.showNonTakeoff;
-      const matchesLinkedTakeoff = this.isLinked(group) && !!filterChangeEvent.state.showLinked;
-      const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!filterChangeEvent.state.showUnlinked;
-
-      if (!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
-        shouldInclude = false;
-      }
-      return shouldInclude;
-    });
-    return filteredGroups;
-  }
-
-  private isLinked(group: AnnotationGroup) {
-    return group.annotations?.some(
-      (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId
-    );
-  }
-
-  private isUnlinked(group: AnnotationGroup) {
-    return group.annotations?.some(
-      (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId
-    );
-  }
-
-  private isNonTakeoff(group: AnnotationGroup) {
-    return group.annotations?.some(
-      (annotation) =>
-        !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation)
-    );
-  }
-
-  onFilterSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-    this.showViews = false;
-    this.showFilters = true;
-  }
-
-  onViewsSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-    this.showViews = true;
-    this.showFilters = false;
-  }
-
-  onFilterAndViewsPanelClose() {
-    this.isFilterAndViewsPanelOpen = false;
-    this.drawingViewToolbarComponent.deselectFiltersAndViews();
-  }
-
-  private isWorkspace(group: AnnotationGroup) {
-    return group.annotations?.some((annotation) => AnnotationObjectInfo.isWorkspace(annotation));
-  }
-
-  onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
-    //this.cancelMerge();
-    const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
-
-    const objects = filteredAnnotationGroups
+  onAnnotationFilterChange() {
+    const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
     // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
@@ -269,18 +118,6 @@ export class DrawingViewerComponent implements OnInit {
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
-    this.annotationFiltersInUse = this.checkFiltersInUse();
-  }
-
-  checkFiltersInUse() {
-    const state = this.annotationFilterState;
-    const usersFiltered = Object.values(state.users).some((val) => !val);
-    const layersFiltered = Object.values(state.layers).some((val) => !val);
-    const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
-    if (this.hasVisibleAnnotations) {
-      return usersFiltered || layersFiltered || othersFiltered;
-    }
-    return false;
   }
 
   get hasVisibleAnnotations(): boolean {
