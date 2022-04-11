@@ -111,12 +111,25 @@ describe('ActiveCanvasService', () => {
         expect(item).toBeTruthy();
       });
     });
+
+    it('should set isInitializedCanvasManager to true', () => {
+      activeCanvasService.setInitializedCanvasManager();
+
+      expect(activeCanvasService.isInitializedCanvasManager).toEqual(true);
+    });
+
+    it('should set isInitializedCanvasManager to false', () => {
+      activeCanvasService.resetInitializedCanvasManager();
+
+      expect(activeCanvasService.isInitializedCanvasManager).toEqual(false);
+    });
+
   });
 
   describe('resetInitializedCanvasManager()', () => {
     it('should reset initialized canvas manager', () => {
       activeCanvasService.resetInitializedCanvasManager();
-      
+
       activeCanvasService.initializedCanvasManager$.subscribe((item) => {
         expect(item).toBeFalsy();
       });

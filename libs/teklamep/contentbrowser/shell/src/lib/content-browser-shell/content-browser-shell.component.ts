@@ -2,17 +2,18 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
-import { EntityState } from '../+state/content-browser.reducer';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { combineLatest } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { Router } from '@angular/router';
+import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -20,6 +21,13 @@ import { Router } from '@angular/router';
   styleUrls: ['./content-browser-shell.component.scss'],
 })
 export class ContentBrowserShellComponent implements OnInit {
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnloadHandler() {
+    if (!this.alreadyClosed) {
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByXButton, {});
+    }
+  }
+
   primaryButtonTextName = 'place';
   boundObjectName: string;
   parsedValue: string;
@@ -30,6 +38,7 @@ export class ContentBrowserShellComponent implements OnInit {
   navbarDisabled = false;
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
+  alreadyClosed = false;
 
   private selectedItem: any;
   private currentWarning: { name: string; type: string };
@@ -39,6 +48,8 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private readonly handlerService: ErrorHandlerService,
+    private readonly identifyService: IdentifyService,
+    private readonly aptrinsicService: AptrinsicService,
     private router: Router
   ) {
     combineLatest([
@@ -53,6 +64,8 @@ export class ContentBrowserShellComponent implements OnInit {
   ngOnInit(): void {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
+
+    this.setupGainsight();
     this.setError();
     this.setSelectedItem();
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
@@ -60,6 +73,15 @@ export class ContentBrowserShellComponent implements OnInit {
       this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
       this.primaryButtonTextName = 'edit';
     }
+  }
+
+  /**
+   * Sets the user details and
+   */
+  private setupGainsight() {
+    this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
+      this.identifyService.setupAptrinsic(user, IdentifyService.defaultCBAccount);
+    });
   }
 
   /**
@@ -114,7 +136,11 @@ export class ContentBrowserShellComponent implements OnInit {
   private setSelectedItem() {
     this.contentBrowserFacade.selectedEntity$.subscribe((selectedEntity) => {
       this.selectedItem = selectedEntity;
-      this.isPrimaryButtonEnabled = this.selectedItem && Object.keys(this.selectedItem).length !== 0 && !this.selectedItem.displayText && this.selectedItem.componentId !== this.trimbleIdForEdit
+      this.isPrimaryButtonEnabled =
+        this.selectedItem &&
+        Object.keys(this.selectedItem).length !== 0 &&
+        !this.selectedItem.displayText &&
+        this.selectedItem.componentId !== this.trimbleIdForEdit
           ? true
           : false;
 
@@ -134,7 +160,8 @@ export class ContentBrowserShellComponent implements OnInit {
     });
   }
 
-  closeWindow(): void {}
-
-  placeItem(): void {}
+  closeWindow(): void {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
+    this.alreadyClosed = true;
+  }
 }

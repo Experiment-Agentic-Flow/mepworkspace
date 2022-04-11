@@ -2,6 +2,7 @@
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <ng-container *ngIf="!isDrawingCompareMode">
     <mep-drawings-canvas-base
+      [hasBottomPanel]="false"
       (canvasCallback)="onCanvasCallback($event)"
       (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"

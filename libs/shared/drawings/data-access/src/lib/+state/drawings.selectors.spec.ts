@@ -3,7 +3,7 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Drawing } from '../models/drawing-model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 import { drawingsQuery } from './drawings.selectors';
 

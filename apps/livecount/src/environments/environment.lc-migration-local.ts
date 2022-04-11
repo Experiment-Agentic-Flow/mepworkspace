@@ -8,24 +8,15 @@ export const environment: IEnvironment = {
     applicationId: 'livecount-next',
     production: false,
 
-    get applicationSettingsURI() {
-      return 'https://dev-services.trimbleplatform.ninja/applicationsettings'
-    },
-    get scalesURI() {
-      return 'https://dev-services.trimbleplatform.ninja/drawings/scales'
-    },
-    get annotationsURI() {
-      return 'https://dev-services.trimbleplatform.ninja/annotations'
-    },
-    get annotationsStylesURI() {
-      return 'https://dev-services.trimbleplatform.ninja/annotationsstyles'
-    },
-    get drawingsURI() {
-      return 'https://dev-services.trimbleplatform.ninja/drawings'
-    },
+    applicationSettingsURI: 'https://dev-migration-services.trimbleplatform.ninja/applicationsettings',
+    scalesURI: 'https://dev-migration-services.trimbleplatform.ninja/drawings/scales',
+    annotationsURI: 'https://dev-migration-services.trimbleplatform.ninja/annotations',
+    annotationsStylesURI: 'https://dev-migration-services.trimbleplatform.ninja/annotationsstyles',
+    drawingsURI: 'https://dev-migration-services.trimbleplatform.ninja/drawings',
+
     get estimateDataURI() {
-      return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
+      return 'https://dev-migration-services.trimbleplatform.ninja/estimatedata/estimate';
       // return 'http://localhost:50013/estimatedata/estimate';
-    },
+    }
   }
 };

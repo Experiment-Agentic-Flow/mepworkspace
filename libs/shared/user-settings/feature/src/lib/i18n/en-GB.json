@@ -28,7 +28,7 @@
     "polarSettings": "Polar Settings",
     "polarAngles": "Polar Angles",
     "polarCountEnabled": "Turn Polar Mode off while counting",
-    "only": "only"
+    "only": "{{value}} only"
   },
   "symbolPoints": {
     "applyChanges": "Apply Changes",
@@ -74,6 +74,7 @@
     "undo": "Undo",
     "copy": "Copy",
     "paste": "Paste",
+    "fitToWindow": "Fit to Window",
     "previous": "Previous",
     "save": "Save",
     "cancel": "Cancel",

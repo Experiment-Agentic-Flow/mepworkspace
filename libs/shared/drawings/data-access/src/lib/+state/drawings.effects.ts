@@ -69,7 +69,7 @@ import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
-import { Page } from '../models/conversion-result';
+import { Page } from '../../../../model/src/lib/models/conversion-result';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';

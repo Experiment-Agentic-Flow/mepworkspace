@@ -114,6 +114,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
         else {
           //Stops the subscription from emitting after a valid second item has been selected
           this.subscription.unsubscribe();
+          this.temporaryPoint = null;
           this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);
         }
       });
@@ -341,6 +342,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       this.annotationDeleteProcessor.deleteObject(this.temporaryPoint);
       this.utilities.clearSelection();
       this.utilities.selectObjectsByGroup(this.temporaryPoint.groupId);
+      this.temporaryPoint = null;
     }
   }
 

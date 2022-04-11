@@ -1,13 +1,13 @@
-import { BufferGeometry, Intersection, Material, Points, Raycaster } from "three";
-import { CameraSubject } from "../Viewer/CameraSubject";
-export declare class RaycastablePoints extends Points {
-    protected _camera: CameraSubject;
+import { Intersection, Material, Points, Raycaster } from "three";
+import { WVCamera } from "../Rendering/WVCamera";
+export declare class RaycastablePoints<TMaterial extends Material | Material[]> extends Points {
+    protected _camera: WVCamera;
     protected _container: HTMLElement;
     pointSize?: number;
-    geometry: BufferGeometry;
     private sphere;
     private intersectPoint;
-    constructor(_camera: CameraSubject, _container: HTMLElement, pointSize?: number, material?: Material);
+    private point;
+    constructor(_camera: WVCamera, _container: HTMLElement, pointSize?: number, material?: TMaterial);
     raycast(raycaster: Raycaster, intersects: Intersection[]): void;
     private _getWorldSize;
     private _raycastPoint;
