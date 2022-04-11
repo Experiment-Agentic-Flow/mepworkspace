@@ -46,29 +46,42 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   }
 
   onSubmit(e) {
-    const transfromRaw = this.canvasManager.getViewportTransform();
-    const newTransform = {
-      a: transfromRaw[0],
-      b: transfromRaw[1],
-      c: transfromRaw[2],
-      d: transfromRaw[3],
-      tx: transfromRaw[4],
-      ty: transfromRaw[5],
+    if (this.isViewNameUnique()) {
+      const transfromRaw = this.canvasManager.getViewportTransform();
+      const newTransform = {
+        a: transfromRaw[0],
+        b: transfromRaw[1],
+        c: transfromRaw[2],
+        d: transfromRaw[3],
+        tx: transfromRaw[4],
+        ty: transfromRaw[5],
+      }
+  
+      const viewToAdd: View = {
+        id: null,
+        viewport: newTransform,
+        estimateJobId: this.estimateJobId,
+        companyId: null,
+        creationDate: new Date(),
+        drawingId: this.drawingId,
+        name: this.saveViewForm.get('name').value,
+        userId: null,
+        userName: null
+      };
+      this.scrollToBottomOnViewUpdate = true;
+      this.viewsFacade.createView(viewToAdd);
     }
+  }
 
-    const viewToAdd: View = {
-      id: null,
-      viewport: newTransform,
-      estimateJobId: this.estimateJobId,
-      companyId: null,
-      creationDate: new Date(),
-      drawingId: this.drawingId,
-      name: this.saveViewForm.get('name').value,
-      userId: null,
-      userName: null
-    };
-    this.scrollToBottomOnViewUpdate = true;
-    this.viewsFacade.createView(viewToAdd);
+  isViewNameUnique() {
+    const control = this.saveViewForm.controls['name']
+    if (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value)) {
+      control.setErrors({duplicate: true});
+      return false;
+    }
+    
+    control.setErrors(null);
+    return true;
   }
 
 }

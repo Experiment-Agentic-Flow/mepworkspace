@@ -26,13 +26,13 @@
           mepClearButton
           autocomplete="off"
         />
-        <ng-container *ngIf="saveViewForm.controls['saveViewInput']?.errors">
-          <label class="theme-input-error-message" *ngIf="saveViewForm.controls['saveViewInput']?.errors?.duplicate">
+        <ng-container *ngIf="saveViewForm.controls['name']?.errors">
+          <label class="theme-input-error-message" *ngIf="saveViewForm.controls['name']?.errors?.duplicate">
             {{ t('invalidViewName') }}
           </label>
         </ng-container>
       </div>
-      <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="button" (click)="onSubmit(saveViewForm.controls['saveViewInput'])">
+      <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="button" (click)="onSubmit(saveViewForm.controls['name'])">
         {{ t('newViewSaveButton') }}
       </button>
     </form>
