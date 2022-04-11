@@ -27,6 +27,6 @@ export interface DiscoveryItemViewModel {
   canPrice: number;
   netPrice: number;
   unitPrice: number;
-  priceQuantity:number;
-  laborQuantity:number;
+  priceQuantity: number;
+  laborQuantity: number;
 }
