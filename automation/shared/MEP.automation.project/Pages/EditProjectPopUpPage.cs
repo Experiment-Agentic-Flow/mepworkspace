@@ -17,17 +17,8 @@ namespace MEP.automation.project.Pages
     public EditProjectPopUpPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
-    public void EnterProjectName(string ProjectName)
-    {
-      ActionsHelper.SendKeys(_name, ProjectName);
-    }
-    public void ClickSaveButton()
-    {
-      ActionsHelper.Click(_saveButton);
-    }
-    public void ClickCancelButton()
-    {
-      ActionsHelper.Click(_cancelButton);
-    }
+    public void EnterProjectName(string ProjectName) => ActionsHelper.SendKeys(_name, ProjectName);
+    public void ClickSaveButton() => ActionsHelper.Click(_saveButton);
+    public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
   }
 }

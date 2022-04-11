@@ -171,7 +171,9 @@
       </mep-annotation-filters-panel>
 
 
-      <mep-views-panel *ngIf="showViews" >
+      <mep-views-panel *ngIf="showViews" 
+        [drawingId]="activeDrawing.id"
+        [estimateJobId]="selectedEstimateId">
       </mep-views-panel>
     </ng-template>
 
@@ -341,3 +343,7 @@
 >
   <mep-new-style [style]="style"></mep-new-style>
 </dx-popup>
+
+<mep-linked-view-toast 
+  [visible]="isLinkedViewSnackBarShown$ | async"
+></mep-linked-view-toast>

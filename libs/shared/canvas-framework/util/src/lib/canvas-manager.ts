@@ -326,8 +326,6 @@ export class CanvasManager {
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
 
     //callbacks
-    CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
-    CallbackHandler.linkedViewSecondaryPointPlaced = options.linkedViewSecondaryPointPlaced;
     CallbackHandler.deleteRemoteAnnotationById = options.deleteAnnotationById;
     CallbackHandler.invoke = options.callback;
 
@@ -352,13 +350,13 @@ export class CanvasManager {
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
-    LinkedViewTool.bindToolLinkedView(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
+      new LinkedViewTool(this.dataSerializer),
       new RectangleWorkspaceTool(this.utilities),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
@@ -835,6 +833,16 @@ export class CanvasManager {
     }
 
     ActiveCanvas.foregroundCanvas.clear();
+  }
+
+  //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
+  pauseActiveTool(){
+    ActiveTool.tool.paused = true;
+    
+  }
+
+  resumeActiveTool(){
+    ActiveTool.tool.paused = false;
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
@@ -1789,18 +1797,22 @@ export class CanvasManager {
       angle: rotation,
     };
 
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(imageUrl, () => {
-      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-      if (transformMatrix) {
-        const { a, b, c, d, tx, ty } = transformMatrix;
-        (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
-        delete imageOptions.angle;
-      }
-      image.setOptions(imageOptions);
-      CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-      this.fitToViewport();
-      this.loadedDrawingUrl.next(imageUrl);
-    });
+    ActiveCanvas.backgroundCanvas.setBackgroundImage(
+      imageUrl,
+      () => {
+        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+        if (transformMatrix) {
+          const { a, b, c, d, tx, ty } = transformMatrix;
+          (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+          delete imageOptions.angle;
+        }
+        image.setOptions(imageOptions);
+        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+        this.fitToViewport();
+        this.loadedDrawingUrl.next(imageUrl);
+      },
+      { crossOrigin: 'anonymous' }
+    );
   }
 
   drawPaths(paths: any) {
@@ -2054,5 +2066,9 @@ export class CanvasManager {
 
   toggleUncounted() {
     UncountUtils.isUncountedIsActive = true;
+  }
+
+  getViewportTransform() {
+    return ActiveCanvas.canvas.viewportTransform;
   }
 }
