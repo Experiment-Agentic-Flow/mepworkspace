@@ -46,8 +46,7 @@ describe('LinkedViewService', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(canvasManager, "pauseActiveTool");     
       
-      spyOn(canvasManager,"endRun")
-      spyOn(service.onCurrentStepChanged, "next");
+      spyOn(canvasManager,"endRun")      
     
       const expectedResult = <any>[
         {
@@ -57,7 +56,8 @@ describe('LinkedViewService', () => {
     
       service.linkAdded(<any>{id: "1234"}, {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445});
 
-      expect(service.onCurrentStepChanged.next).toHaveBeenCalledWith(LinkedViewStep.firstLinkAdded);
+      expect(canvasManager.pauseActiveTool).toHaveBeenCalled();
+      expect(canvasManager.endRun).not.toHaveBeenCalled();
     });
 
     it('should call end run if the current step after adding a link is secondLinkAdded and resume the active tool', () => {     
@@ -65,8 +65,7 @@ describe('LinkedViewService', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       service.currentStep = LinkedViewStep.firstLinkAdded;
       spyOn(canvasManager, "pauseActiveTool");     
-      spyOn(canvasManager,"endRun");    
-      spyOn(service.onCurrentStepChanged, "next");
+      spyOn(canvasManager,"endRun");      
     
       const expectedResult = <any>[
         {
@@ -77,8 +76,7 @@ describe('LinkedViewService', () => {
       service.linkAdded(<any>{id: "1234"}, {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445});
 
       expect(canvasManager.pauseActiveTool).not.toHaveBeenCalled();    
-      expect(service.temporaryLinks).toEqual(expectedResult);
-      expect(service.onCurrentStepChanged.next).toHaveBeenCalledWith(LinkedViewStep.secondLinkAdded);
+      expect(service.temporaryLinks).toEqual(expectedResult);   
       expect(canvasManager.endRun).toHaveBeenCalledWith(false);
 
     });

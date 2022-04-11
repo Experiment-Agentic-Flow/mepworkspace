@@ -492,9 +492,9 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('isLinkedViewSnackBarShown$',() => {
-    it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.currentStep$ is firstLinkAdded',() => {
+    it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.linkingInProgress$ is true',() => {
       const linkedViewService = TestBed.inject(LinkedViewService);
-      linkedViewService.currentStep$ = of(LinkedViewStep.firstLinkAdded);
+      linkedViewService.linkingInProgress$ = of(true);
 
       component.defineObservables();
 
@@ -503,9 +503,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    it('Should set isLinkedViewSnackBarShown$ to false if linkedViewService.currentStep$ is secondLinkedAdded',() => {
+    it('Should set isLinkedViewSnackBarShown$ to false if linkedViewService.linkingInProgress$ is false',() => {
       const linkedViewService = TestBed.inject(LinkedViewService);
-      linkedViewService.currentStep$ = of(LinkedViewStep.secondLinkAdded);
+      linkedViewService.linkingInProgress$ = of(false);
 
       component.defineObservables();
 
@@ -513,18 +513,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(visible).toBe(false);
       });
     });
-
-    it('Should set isLinkedViewSnackBarShown$ to false if linkedViewService.currentStep$ is notStarted',() => {
-      const linkedViewService = TestBed.inject(LinkedViewService);
-      linkedViewService.currentStep$ = of(LinkedViewStep.notStarted);
-
-      component.defineObservables();
-
-      component.isLinkedViewSnackBarShown$.subscribe((visible) => {
-        expect(visible).toBe(false);
-      });
-    })
-
   });
 
   describe('onLinkedViewNextBtnClicked',() => {
@@ -539,7 +527,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onLinkedViewCancelled',() => {
-    it('Should force a cancel run and reset any current linked views in progress ',() => {
+    it('Should cancel run and reset any current linked views in progress ',() => {
       const canvasManager = TestBed.inject(CanvasManager);
       const linkedViewService = TestBed.inject(LinkedViewService);
       spyOn(linkedViewService,'resetTemporaryLinkedViews');
