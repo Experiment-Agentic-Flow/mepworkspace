@@ -324,10 +324,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
     this.getScalesData();
     
-    this.isLinkedViewSnackBarShown$ = this.linkedViewService.currentStep$?.pipe(
-      takeUntil(this.unsubscribe),
-      map((linkedViewStep) => linkedViewStep === LinkedViewStep.firstLinkAdded)
-    )
+    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe));
   }
 
   onLinkedViewNextBtnClicked(){
@@ -335,8 +332,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onLinkedViewCancelled(){
-    this.cancelRun(true);
     this.linkedViewService.resetTemporaryLinkedViews();
+    this.cancelRun();
+    
   }
 
   startSubscriptions() {
@@ -1557,8 +1555,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-  private cancelRun(force?: boolean): void {
-    if (!this.linkedViewService.isLinkingInProgress() || force === true){
+  private cancelRun(): void {
+    if (!this.linkedViewService.isLinkingInProgress()){
       this.canvasManager.cancelRun(null);
     }
   }

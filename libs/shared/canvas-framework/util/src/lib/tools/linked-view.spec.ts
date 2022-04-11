@@ -171,20 +171,24 @@ describe('LinkedViewTool', () => {
 
   describe('cancelRun', () => {
     it('should remove the unsaved linkedViews from the canvas, request the canvas to render and reset the tools state', () => {
-      spyOn(linkedViewTool,"getDefaultOptions");
+      const proto = Object.getPrototypeOf(linkedViewTool);
+      spyOn(proto, 'resetToolState');
+      
       linkedViewTool.cancelRun({ isExternal: null });    
 
-      expect(linkedViewTool.getDefaultOptions).toHaveBeenCalled()
+      expect(Object.getPrototypeOf(linkedViewTool).resetToolState).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
   describe('endRun', () => {
     it('should reset the tools state', () => {
-      spyOn(linkedViewTool,"getDefaultOptions");
+      const proto = Object.getPrototypeOf(linkedViewTool);
+      spyOn(proto, 'resetToolState');
+      
       linkedViewTool.endRun();    
 
-      expect(linkedViewTool.getDefaultOptions).toHaveBeenCalled()
+      expect(Object.getPrototypeOf(linkedViewTool).resetToolState).toHaveBeenCalled();     
     });
   });
 });

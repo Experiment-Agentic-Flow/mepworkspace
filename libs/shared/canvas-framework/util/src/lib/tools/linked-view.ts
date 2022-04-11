@@ -27,7 +27,7 @@ export default class LinkedViewTool extends AnnotationTool {
     super();
   }
 
-  getDefaultOptions() {
+  protected getDefaultOptions() {
     return {
       groupId: '',
       groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
