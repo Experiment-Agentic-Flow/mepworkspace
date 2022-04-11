@@ -8,14 +8,6 @@
   z-index: 1600;
 }
 
-#canvas-toolbar {
-  height: 33px;
-  width: 100%;
-  background-color: white;
-  border: 1px solid $col_gray_2;
-  z-index: 1600;
-}
-
 #baseTakeoffMasterContainer {
   height: 100%;
   width: 100%;
@@ -67,10 +59,11 @@
 }
 
 .takeoff-master-container {
-  height: calc(100vh - 154px);
+  height: calc(100vh - 73px);
   width: 100%;
-  background-color: white;
+  background-color: $col_white;
   position: relative;
+  overflow-y: hidden;
 }
 
 .action-bar {
@@ -90,24 +83,6 @@
   position: absolute;
   z-index: 2000;
   transition: width 0.3s;
-}
-
-:host ::ng-deep #filterAnnotationsPanel {
-  #sidePanel .title {
-    font-size: 14px;
-    color: $col_gray_8;
-    padding: 8px;
-    margin: 4px 0 0 0;
-  }
-
-  .header {
-    background-color: $col_gray_light;
-    height: 38px;
-  }
-  #closePanel{
-    margin: 2px 0px 0 0;
-    background-color: $col_gray_light;
-  }
 }
 
 ::ng-deep .scale-change-notification-dialog {

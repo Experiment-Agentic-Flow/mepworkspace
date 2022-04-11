@@ -122,7 +122,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       jobId: this.appSettings ? this.appSettings.jobId : '',
       jobName: this.appSettings ? this.appSettings.jobName : '',
       activeUser: this.userSettings ? this.userSettings.userId : '',
-      detached: false,
+      detached: this.detachedMode,
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
@@ -150,13 +150,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (this.activeAnnotations) {
       this.processAnnotationsChange();
     }
-    if (this.detachedMode) {
-      this.canvasManager.changeMode({ name: MODES.pan });
-    }
-    else {
       this.canvasManager.changeMode({ name: MODES.select });
-    }
-
+    
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedStyle => {
         selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
@@ -210,8 +205,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   calculateCanvasSize() {
-    const height = this.masterContainerElement?.offsetHeight;
-    const width = this.masterContainerElement?.offsetWidth;
+    const height = this.masterContainerElement.offsetHeight;
+    const width = this.masterContainerElement.offsetWidth;
     return { width: width, height: height };
   }
 
