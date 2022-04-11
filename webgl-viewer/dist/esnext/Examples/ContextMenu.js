@@ -1,11 +1,22 @@
-import { SelectionTool } from "../Viewer/Tools/SelectionTool";
+import { SelectionTool } from "../Tools/SelectionTool";
+import { PickingTool } from "../Tools/PickingTool";
 export class ContextMenu {
     constructor(element, viewer) {
         this.element = element;
         this.viewer = viewer;
-        this.viewer.addEventListener("pick" /* Pick */, e => this.onPick(e));
+        this.selectionTool = this.viewer.tools.get(SelectionTool);
+        this.viewer.tools.get(PickingTool).enabled = true;
+        this.subscribePicks();
         this.viewer.addEventListener("navigationstart" /* NavigationStart */, () => this.hide());
         this.viewer.addEventListener("dragstart" /* DragStart */, () => this.hide());
+        document.addEventListener("keydown", (e) => {
+            if (e.code === "Escape" /* Escape */)
+                this.hide();
+        });
+    }
+    subscribePicks() {
+        // use WebglViewerEventName.PickMultiClick i.e. if you need to react to both, single and double click (triple?)
+        this.viewer.addEventListener("pick" /* Pick */, e => this.onPick(e));
     }
     initContent(eventDetail) {
         this.element.textContent = eventDetail.modelId + " : " + eventDetail.id;
@@ -15,21 +26,26 @@ export class ContextMenu {
         element.style.left = (eventDetail.screenPosition.x - element.clientWidth / 2) + "px";
         element.style.top = (eventDetail.screenPosition.y - element.clientHeight - 50) + "px";
         // prevent deselection when user clicks elsewhere to close context menu
-        this.viewer.tools.get(SelectionTool).mouseButton = -1;
-        this.viewer.tools.get(SelectionTool).touchCount = -1;
+        this.switchSelectionTool(false);
     }
     isShown() {
         return this.element.style.display !== "none";
     }
     hide() {
-        this.element.style.display = "none";
-        this.viewer.tools.get(SelectionTool).mouseButton = 0 /* left */;
-        this.viewer.tools.get(SelectionTool).touchCount = 1;
+        if (this.isShown()) {
+            this.element.style.display = "none";
+            this.switchSelectionTool(true);
+        }
+    }
+    switchSelectionTool(enabled) {
+        setTimeout(() => (this.selectionTool.enabled = enabled), 0);
     }
     onPick(e) {
         if (e.detail.modelId && !this.isShown()) {
-            this.initContent(e.detail);
-            this.show(e.detail, this.element);
+            if (this.selectionTool.enabled) {
+                this.initContent(e.detail);
+                this.show(e.detail, this.element);
+            }
         }
         else
             this.hide();

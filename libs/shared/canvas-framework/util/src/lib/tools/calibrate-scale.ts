@@ -46,7 +46,7 @@ export default class CalibrateScaleTool {
 
           var connection: ObjectConnection[] = [{ attach: 'start', line: line }];
           circle = ObjectFactory.buildCircle(options, line.x1, line.y1);
-          _connection.connect(circle, connection);
+          _connection.connect(circle, connection, true);
           ActiveCanvas.canvas.add(circle);
           ActiveCanvas.canvas.add(line);
         } else if (runStarted === true) {
@@ -55,7 +55,7 @@ export default class CalibrateScaleTool {
           var connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
 
           circle2 = ObjectFactory.buildCircle(options, line.x2, line.y2);
-          _connection.connect(circle2, connections2);
+          _connection.connect(circle2, connections2, true);
           runStarted = false;
           ActiveCanvas.canvas.add(circle2);
           ActiveCanvas.canvas.requestRenderAll();
