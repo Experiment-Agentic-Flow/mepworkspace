@@ -1,5 +1,6 @@
 using MEP.automation.authentication.Pages;
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium.Support.UI;
 using System;
 
@@ -16,7 +17,7 @@ namespace MEP.automation.authentication.Helper
     {
       LoginPage loginPage = new LoginPage(_webDriverManager);
 
-      WebDriverWait wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(300));
+      WebDriverWait wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
       wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains("test-automation-stg"));
 
       loginPage.EnterUserName(userName);

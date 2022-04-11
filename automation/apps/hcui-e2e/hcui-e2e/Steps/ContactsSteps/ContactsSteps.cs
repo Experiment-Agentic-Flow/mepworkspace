@@ -32,7 +32,7 @@ namespace hcui_e2e.Steps.ContactsSteps
     [Then(@"the contact is created")]
     public void ThenTheContactIsCreated()
     {
-      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@".\Contacts.json"))[0];
+      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[0];
       _contactsPage.NameDisplayedValue().ShouldBe(contacts.VisibleName);
       _contactsPage.EmailDisplayedValue().ShouldBe(contacts.VisibleEmail);
       _contactsPage.CompanyDisplayedValue().ShouldBe(contacts.VisibleCompany);
@@ -62,7 +62,7 @@ namespace hcui_e2e.Steps.ContactsSteps
     [Then(@"the contact is edited")]
     public void ThenTheContactAreEdited()
     {
-      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@".\Contacts.json"))[1];
+      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
       _contactsPage.NameDisplayedValue().ShouldBe(updatedContacts.VisibleName);
       _contactsPage.EmailDisplayedValue().ShouldBe(updatedContacts.VisibleEmail);
       _contactsPage.CompanyDisplayedValue().ShouldBe(updatedContacts.VisibleCompany);

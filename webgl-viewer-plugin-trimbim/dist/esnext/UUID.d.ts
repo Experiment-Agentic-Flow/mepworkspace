@@ -1,6 +1,5 @@
-import * as interfaces from "./interfaces";
 export declare const Base64ConversionTable: string[];
-export declare class UUID implements interfaces.UUID {
+export declare class UUID {
     data: Uint8Array;
     type: string;
     constructor({ data, ifcGuid, msGuid }: {
@@ -12,7 +11,7 @@ export declare class UUID implements interfaces.UUID {
         type: string;
         data: string;
     }): void;
-    equals(uuid2: interfaces.UUID): boolean;
+    equals(uuid2: UUID): boolean;
     toString(): string;
     get msGuid(): string;
     setMsGuid(guid: string): void;
