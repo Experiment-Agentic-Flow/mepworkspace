@@ -1,16 +1,14 @@
-import { Selection } from "@technology/webgl-viewer/dist/esnext/Viewer/Selection";
-import { Selection as ISelection, SelectionTool } from "@technology/webgl-viewer/dist/esnext/interfaces";
-import { HierarchyType, TrimbimPlugin } from "../interfaces";
-export declare class HierarchySelection extends Selection {
-    private selection;
-    private trimbimPlugin;
+import { HierarchyType } from "../common";
+import { WebglViewer } from "@technology/webgl-viewer/dist/esnext/WebglViewer";
+import { ISelectionTool } from "@technology/webgl-viewer/dist/esnext/common";
+export declare class HierarchySelection {
+    private viewer;
     private selectionTools;
     hierarchyType: HierarchyType;
     private _enabled;
     get enabled(): boolean;
     set enabled(value: boolean);
-    constructor(selection: ISelection, trimbimPlugin: TrimbimPlugin, selectionTools: SelectionTool[]);
-    private convertToHierarchy;
+    constructor(viewer: WebglViewer, selectionTools: ISelectionTool[]);
     private onSelectionChange;
     private selectHierarchy;
 }
