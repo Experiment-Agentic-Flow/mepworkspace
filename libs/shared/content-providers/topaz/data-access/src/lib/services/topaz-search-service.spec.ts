@@ -388,9 +388,9 @@ describe('TopazSearchService', () => {
 
       it('should map "uom" to "laborUnit"', () => {
         const subject = TestBed.inject(TopazSearchService);
-        mockTopazItemResponse.accubid.uom = 'M ';
+        mockTopazItemResponse.accubid.uom = 'M';
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.laborUnit).toEqual('M');
+        expect(result.laborUnit).toEqual(mockTopazItemResponse.accubid.uom);
       });
 
       it('should remove whitespace when mapping "uom" to "laborUnit"', () => {
@@ -455,7 +455,7 @@ describe('TopazSearchService', () => {
         const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
         delete mockModified.traser.uomQuantity;
         const result = subject.mapTopazResponseToViewModel(mockModified);
-        expect(result.priceQuantity).toEqual(undefined); 
+        expect(result.priceQuantity).toEqual(undefined);
       });
     });
 
