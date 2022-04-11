@@ -469,7 +469,7 @@ describe('DiscoverySearchService', () => {
         const subject = TestBed.inject(DiscoverySearchService);
         mockTopazItemResponse.contributors[0].data = { accubidLabor: 1.11, uom: 'M' } as any;
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.laborUnit).toEqual('M');
+        expect(result.laborUnit).toEqual(mockTopazItemResponse.accubid.uom);
       });
 
       it('should remove whitespace when mapping "uom" to "laborUnit"', () => {

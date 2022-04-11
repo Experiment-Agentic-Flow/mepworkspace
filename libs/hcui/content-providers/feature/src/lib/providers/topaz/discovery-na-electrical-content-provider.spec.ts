@@ -273,6 +273,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           manufacturerName: 'manufacturer',
           usCatalogueNumber: 'catalog-number',
           product: 'item-type',
+          pricePerUnit: '',
           priceQuantity: undefined,
           laborQuantity: undefined,
         })
