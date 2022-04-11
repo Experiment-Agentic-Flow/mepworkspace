@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  COMMAND
+} from '@hcworkspace/data-models/estimate-models';
 import {
   Annotation,
   CalibrationKnownLength,
@@ -15,6 +18,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -1720,7 +1724,8 @@ export class CanvasManager {
     }
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;
-    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale);
+    const isIsoMode = [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(Config.DRAWINGSCALE.id);
+    this.setIsoMode(isIsoMode);
   }
 
   setDrawingRotation(rotation: number) {
