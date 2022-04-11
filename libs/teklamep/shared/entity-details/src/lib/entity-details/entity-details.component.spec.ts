@@ -12,7 +12,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { ElementRef } from '@angular/core';
 
-import { LoadOptions } from '@technology/webgl-viewer/dist/esnext/interfaces';
 import { DetailProperty } from './details-property';
 
 const unknown = 'Unknown';
@@ -255,7 +254,7 @@ describe('EntityDetailsComponent', () => {
     spyOn(component as any, 'getGeometryAsFile').and.returnValue(Promise.resolve({ a: new File([], 'filename') }));
     component.viewer = {
       // eslint-disable-next-line @typescript-eslint/naming-convention, no-underscore-dangle, id-blacklist, id-match
-      load(_file: File, _settings: LoadOptions): Promise<never> {
+      load(_file: File, _settings): Promise<never> {
         return null;
       },
     } as any;
@@ -263,7 +262,7 @@ describe('EntityDetailsComponent', () => {
     component.entity.trimbimUrl = trimbimUrl;
     spyOn(component.viewer, 'load').and.returnValue(
       new Promise((resolve, reject) => {
-        resolve();
+        resolve(null);
         reject();
       })
     );

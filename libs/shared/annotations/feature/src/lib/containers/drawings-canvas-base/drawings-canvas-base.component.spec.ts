@@ -55,7 +55,7 @@ import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-ch
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { group } from 'console';
+import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -348,7 +348,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AnnotationSplitToastComponent),
         MockComponent(LinkTakeoffToastComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
-        MockComponent(MepInfographicComponent)
+        MockComponent(MepInfographicComponent),
+        MockComponent(LinkedViewToastComponent)
       ],
       imports: [
         TranslocoTestingModule],

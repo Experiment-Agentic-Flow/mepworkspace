@@ -1,19 +1,20 @@
 import { BRepGeometryBuilder } from "./BRepGeometryBuilder";
 import { getTestModel } from "../ModelLoading.spec";
-import { Ray, Vector3 } from "../ThreeMath";
+import { Ray, Vector3 } from "three";
 import { expect } from "chai";
-import { TrimbimGeometryType } from "../../interfaces";
+import { TrimbimGeometryType } from "../../common";
 
 describe("BRepGeometryBuilder", () => {
     let brepsHandler: BRepGeometryBuilder;
 
     before(async () => {
-        const model = await getTestModel();
+        const model = await getTestModel("Column_02_AC15.trb");
 
-        brepsHandler = new BRepGeometryBuilder(model.geometry());
+        brepsHandler = new BRepGeometryBuilder("zzz", model.geometry());
+        brepsHandler.createGeometryPrototypes();
 
         const poly = model.geometry().bReps(0);
-        brepsHandler.buffers.push(brepsHandler.calculateBufferSizes(poly));
+        (brepsHandler as any).geometryPrototypes.push(brepsHandler.createGeometryPrototype(poly));
     });
 
     it("should return geometry type BREP", () => {
@@ -21,7 +22,7 @@ describe("BRepGeometryBuilder", () => {
     });
 
     it("should generate meshes", () => {
-        brepsHandler.getGeometryContainer(0);
+        brepsHandler.getGeometries(0);
     });
 
     it("should be able to raycast", () => {
@@ -32,13 +33,13 @@ describe("BRepGeometryBuilder", () => {
             -0.23372600516585026
         );
         const ray = new Ray(origin, direction);
-        let hits = brepsHandler.pickSurface(17, ray);
+        let hits = brepsHandler.pickFace(17, ray);
         expect(hits.length).to.equal(0);
 
         origin.set(0.05320116257007612, -7.202530760749946, 4.935651507620476);
         direction.set(-0.018675660350090658, 0.9721231270881795, -0.23372600516585026);
 
-        hits = brepsHandler.pickSurface(9, ray);
+        hits = brepsHandler.pickFace(9, ray);
         expect(hits.length).to.equal(2);
         expect(hits[0]).to.eql({
             normal: new Vector3(0, -1, 0),
