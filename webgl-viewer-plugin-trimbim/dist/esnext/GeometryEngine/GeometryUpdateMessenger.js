@@ -1,6 +1,7 @@
 export class GeometryUpdateMessenger {
-    constructor(modelId) {
+    constructor(modelId, messenger) {
         this.modelId = modelId;
+        this.messenger = messenger;
         this.actions = [];
         this.intervalId = setInterval(() => this.update(), 50);
     }
@@ -13,27 +14,38 @@ export class GeometryUpdateMessenger {
         if (this.actions.length === 0)
             return;
         const message = {
-            type: 0 /* UPDATE_GEOMETRY */,
+            type: 2 /* UPDATE_GEOMETRY */,
             modelId: this.modelId,
             actions: this.actions
         };
         this.actions = [];
+        this.messenger.request(message, GeometryUpdateMessenger.getTransferables(message));
+    }
+    static getTransferables(message) {
         const transfer = [];
         for (const action of message.actions) {
-            if (action.actionType === 1 /* ADD */) {
-                if (action.positions)
-                    transfer.push(action.positions.buffer);
-                if (action.indices)
-                    transfer.push(action.indices.buffer);
-                if (action.normals)
-                    transfer.push(action.normals.buffer);
-                if (action.uvs)
-                    transfer.push(action.uvs.buffer);
-                if (action.pointSizes)
-                    transfer.push(action.pointSizes.buffer);
+            if (action.actionType === 0 /* ADD_BATCH */) {
+                const a = action;
+                if (a.positions)
+                    transfer.push(a.positions.buffer);
+                if (a.indices)
+                    transfer.push(a.indices.buffer);
+                if (a.normals)
+                    transfer.push(a.normals.buffer);
+                if (a.uvs)
+                    transfer.push(a.uvs.buffer);
+                if (a.pointUvs)
+                    transfer.push(a.pointUvs.buffer);
+                if (a.pointSizes)
+                    transfer.push(a.pointSizes.buffer);
+                if (a.ids)
+                    transfer.push(a.ids.buffer);
             }
         }
-        postMessage(message, transfer);
+        return transfer;
+    }
+    removePendingUpdateFinishedAction() {
+        this.actions = this.actions.filter(a => a.actionType !== 3 /* UPDATE_FINISHED */);
     }
     dispose() {
         clearInterval(this.intervalId);

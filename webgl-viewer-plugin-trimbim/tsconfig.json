@@ -3,7 +3,7 @@
     "compilerOptions": {
         "baseUrl": ".",
         "paths": {
-            "@technology/webgl-viewer/dist/esnext/*": ["../Viewer/src/*"]
+            "@technology/webgl-viewer/dist/esnext/*": ["../webgl-viewer/src/*"]
         }
     }
 }
