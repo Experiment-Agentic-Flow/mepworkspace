@@ -985,14 +985,6 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
   });
 
-  it('sholud call changemode when detachedMode is true', () => {
-    component.detachedMode = true;
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.canvasManager.changeMode).toHaveBeenCalled();
-  });
-
   describe('crosshairMode', () => {
     [false, true]
       .forEach((status) =>
