@@ -43,5 +43,10 @@ namespace MEP.automation.core.Helper
     {
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.StalenessOf(element));
     }
+
+    public void WaitUntilTextToBePresentInElement(IWebElement element, string text)
+    {
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.TextToBePresentInElement(element, text));
+    }
   }
 }

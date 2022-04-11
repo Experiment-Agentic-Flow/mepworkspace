@@ -28,7 +28,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Given(@"the user deletes all existing jobs")]
     public void GivenTheUserDeletesAllExistingJobs()
     {
-      _jobsHelper.DeleteAllJobs();
+      //_jobsHelper.DeleteAllJobs();
     }
 
     [When(@"the user creates a new job without name")]

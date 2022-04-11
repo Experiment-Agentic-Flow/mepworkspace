@@ -26,6 +26,7 @@ namespace liveCount_e2e.Pages
       public int CountOfAllJobsDisplayed() => ActionsHelper.ReturnCount(AllJobsDisplayed, By.CssSelector("[data-test-field=\"name\"]"), 10);
       public bool IsFirstJobDisplayed() => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"), 10);
       public void ClickFirstJobDisplayed() => ActionsHelper.Click(AllJobsDisplayed.ElementAt(0));
+      public void DoubleClickFirstJobDisplayed() => ActionsHelper.DoubleClick(AllJobsDisplayed.ElementAt(0));
       public string ReturnTextCreatedDate() => ActionsHelper.ReturnText(AllJobsCreatedDate.ElementAt(0), By.CssSelector("[data-test-field=\"createdDate\"]"));
       public bool IsCreateJobButtonDisplayed() => ActionsHelper.IsElementVisible(By.Id("createEstimate"), 10);
       public void ClickCreateJobButton() => ActionsHelper.Click(CreateJobButton);
