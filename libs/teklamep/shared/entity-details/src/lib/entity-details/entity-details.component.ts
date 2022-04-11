@@ -13,8 +13,9 @@ import { HttpClient } from '@angular/common/http';
 // from package(.lock).json: "ismobilejs": "^1.0.2", "lit-element": "^2.1.0", "three": "0.112.0"
 // from tsconfig.json: "skipLibCheck": true
 // webgl assets from angular.json
-import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
+import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/WebglViewer';
 import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
+import { Color } from 'three/src/math/Color';
 
 @Component({
   selector: 'mep-entity-details',
@@ -183,7 +184,10 @@ export class EntityDetailsComponent implements OnInit {
     console.log = () => {};
     const viewer = new WebglViewer({
       useWebgl2: false,
-      background: this.whiteColorHexaDecimal,
+      background: {
+        topColor: new Color(1, 1, 1),
+        bottomColor: new Color(1, 1, 1),
+      },
     }).addPlugin(new TrimbimPlugin());
 
     // we enable consolelog once again

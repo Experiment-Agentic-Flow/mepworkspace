@@ -1,76 +1,71 @@
+import {GeometryBuilder, GeometryData, GeometryDataPrototype, normalLength} from "./GeometryBuilder";
+import {Frustum, Plane, Ray, Triangle, Vector3} from "three";
+import {ObjectType} from "../../Model/ModelBuilderTypes";
+import {HitPoint} from "../HitPoint";
+import {TrimbimGeometryType} from "../../common";
+import {GeometryType} from "@technology/webgl-viewer/dist/esnext/common";
 import {
-    GeometryBuilder,
-    Geometry,
-    ObjectGeometryContainer
-} from "./GeometryBuilder";
-
-import { Trimble } from "../../TrimBim_generated";
-import Fbs = Trimble.Technology.TrimBim.Fbs;
-import { Ray, Vector3, Triangle, Frustum } from "../ThreeMath";
-import { ObjectType } from "../../Model/ModelBuilderTypes";
-import { HitPoint } from "../HitPoint";
-import { TrimbimGeometryType } from "../../interfaces";
+    IndexedVertex, IndexedVertex8, ModelGeometry,
+    TexturedTriangleMesh,
+    TexturedTriangleMesh8,
+    TriangleMesh,
+    TriangleMesh8,
+    UV,
+    Vec3f
+} from "../../TrimBim_generated";
 
 export class MeshGeometryBuilder extends GeometryBuilder {
-    readonly geometryType: TrimbimGeometryType = TrimbimGeometryType.TriangleMesh;
-    readonly producedType: ObjectType = ObjectType.MESH;
+    override geometryType = TrimbimGeometryType.TriangleMesh;
+    override readonly snapGeometryType = GeometryType.MESH;
 
-    triangleMeshes: (n: number) => Fbs.TriangleMesh | Fbs.TriangleMesh8 | Fbs.TexturedTriangleMesh | Fbs.TexturedTriangleMesh8 = this.geometry.triangleMeshes.bind(this.geometry);
+    triangleMeshes: (n: number) => TriangleMesh | TriangleMesh8 | TexturedTriangleMesh | TexturedTriangleMesh8 = this.geometry.triangleMeshes.bind(this.geometry);
 
-    constructor(geometry: Trimble.Technology.TrimBim.Fbs.ModelGeometry) {
-        super(geometry);
-        this.prepareModelTypes();
-    }
-
-    public getGeometryContainer(geometryIndex: number, buildIfEmpty: boolean = true): ObjectGeometryContainer {
-        const geometry = this.buffers[geometryIndex];
-
-        if (!geometry.vertices && buildIfEmpty) {
+    public getGeometries(geometryIndex: number, buildIfEmpty: boolean = true): GeometryData {
+        const geometry = this.getCachedGeometryData(geometryIndex);
+        if (!geometry.positions && buildIfEmpty) {
             const mesh = this.triangleMeshes(geometryIndex);
-            this.buffers[geometryIndex] = this.build(mesh, geometry);
+            this.build(mesh, geometry);
+            this.calculateMemSizeAndCache(geometryIndex, geometry);
         }
-
-        return { geometry: geometry, producedType: this.producedType };
+        return geometry;
     }
 
-    prepareModelTypes(): void {
+    createGeometryPrototypes(): void {
+        this.initGeometryCache(this.geometry.triangleMeshesLength());
+        const mesh = new TriangleMesh();
         for (let i = 0, l = this.geometry.triangleMeshesLength(); i < l; i++) {
-            const mesh = this.geometry.triangleMeshes(i);
-            this.buffers.push(this.calculateBufferSizes(mesh));
+            this.geometry.triangleMeshes(i, mesh);
+            this.setGeometryPrototype(i, this.createGeometryPrototype(mesh));
         }
     }
 
-    calculateBufferSizes(
+    createGeometryPrototype(
         mesh:
-            | Fbs.TriangleMesh
-            | Fbs.TriangleMesh8
-            | Fbs.TexturedTriangleMesh
-            | Fbs.TexturedTriangleMesh8
-    ): Geometry {
+            | TriangleMesh
+            | TriangleMesh8
+            | TexturedTriangleMesh
+            | TexturedTriangleMesh8
+    ): GeometryDataPrototype {
         const indicesLength = mesh.indicesLength();
+        const verticesLength = mesh.verticesLength();
 
-        if (indicesLength > 65535) {
-            throw new Error("Indices buffer larger than 65535");
-        }
-
-        if (mesh instanceof Fbs.TriangleMesh || mesh instanceof Fbs.TriangleMesh8) {
+        if (mesh instanceof TriangleMesh || mesh instanceof TriangleMesh8) {
             return {
+                objectType: ObjectType.MESH,
                 indicesLength: indicesLength,
-                verticesLength: mesh.verticesLength() * 3,
-                normalsLength: mesh.verticesLength() * 3,
-                uvsLength: 0,
-                pointSizesLength: 0,
+                positionsLength: verticesLength * 3,
+                normalsLength: verticesLength * 3
             };
         } else if (
-            mesh instanceof Fbs.TexturedTriangleMesh ||
-            mesh instanceof Fbs.TexturedTriangleMesh8
+            mesh instanceof TexturedTriangleMesh ||
+            mesh instanceof TexturedTriangleMesh8
         ) {
             return {
+                objectType: ObjectType.MESH,
                 indicesLength: indicesLength,
-                verticesLength: mesh.verticesLength() * 3,
-                normalsLength: mesh.verticesLength() * 3,
-                uvsLength: indicesLength * 2,
-                pointSizesLength: 0
+                positionsLength: verticesLength * 3,
+                normalsLength: verticesLength * 3,
+                uvsLength: verticesLength * 2
             };
         }
     }
@@ -80,12 +75,12 @@ export class MeshGeometryBuilder extends GeometryBuilder {
      */
     build(
         mesh:
-            Fbs.TriangleMesh
-            | Fbs.TriangleMesh8,
-        bufferGeometry: Geometry
-    ): Geometry {
-        const pos = new Fbs.Vec3f();
-        const normal = new Fbs.Vec3f();
+            TriangleMesh
+            | TriangleMesh8,
+        bufferGeometry: GeometryData
+    ): void {
+        const pos = new Vec3f();
+        const normal = new Vec3f();
         const vertex = createIndexedVertex(this.geometryType);
 
         const verticesLength = mesh.verticesLength();
@@ -98,31 +93,29 @@ export class MeshGeometryBuilder extends GeometryBuilder {
             mesh.positions(vertex.positionIndex(), pos);
             mesh.normals(vertex.normalIndex(), normal);
 
-            vertices[i * 3    ] = pos.x();
+            vertices[i * 3] = pos.x();
             vertices[i * 3 + 1] = pos.y();
             vertices[i * 3 + 2] = pos.z();
 
-            normals[i * 3    ] = normal.x() * 32767;
-            normals[i * 3 + 1] = normal.y() * 32767;
-            normals[i * 3 + 2] = normal.z() * 32767;
+            normals[i * 3] = normal.x() * normalLength;
+            normals[i * 3 + 1] = normal.y() * normalLength;
+            normals[i * 3 + 2] = normal.z() * normalLength;
         }
 
         bufferGeometry.indices = indices;
-        bufferGeometry.vertices = vertices;
+        bufferGeometry.positions = vertices;
         bufferGeometry.normals = normals;
         bufferGeometry.uvs = new Float32Array(0);
-
-        return bufferGeometry;
     }
 
     buildTexured(
-        mesh: Fbs.TexturedTriangleMesh | Fbs.TexturedTriangleMesh8,
+        mesh: TexturedTriangleMesh | TexturedTriangleMesh8,
         type: TrimbimGeometryType,
-        bufferGeometry: Geometry
-    ): Geometry {
-        const pos = new Fbs.Vec3f();
-        const normal = new Fbs.Vec3f();
-        const uv = new Fbs.UV();
+        bufferGeometry: GeometryData
+    ): void {
+        const pos = new Vec3f();
+        const normal = new Vec3f();
+        const uv = new UV();
         const vertex = createIndexedVertex(type);
 
         const verticesLength = mesh.verticesLength();
@@ -141,27 +134,25 @@ export class MeshGeometryBuilder extends GeometryBuilder {
             vertices[i * 3 + 1] = pos.y();
             vertices[i * 3 + 2] = pos.z();
 
-            normals[i * 3] = normal.x() * 32767;
-            normals[i * 3 + 1] = normal.y() * 32767;
-            normals[i * 3 + 2] = normal.z() * 32767;
+            normals[i * 3] = normal.x() * normalLength;
+            normals[i * 3 + 1] = normal.y() * normalLength;
+            normals[i * 3 + 2] = normal.z() * normalLength;
 
             uvs[i * 2] = uv.u();
             uvs[i * 2 + 1] = uv.v();
         }
 
         bufferGeometry.indices = indices;
-        bufferGeometry.vertices = vertices;
+        bufferGeometry.positions = vertices;
         bufferGeometry.normals = normals;
         bufferGeometry.uvs = uvs;
-
-        return bufferGeometry;
     }
 
     getVertex = (() => {
-        const pos = new Fbs.Vec3f();
-        let vertex: Fbs.IndexedVertex;
+        const pos = new Vec3f();
+        let vertex: IndexedVertex;
 
-        return (mesh: Fbs.TexturedTriangleMesh | Fbs.TexturedTriangleMesh8 | Fbs.TriangleMesh | Fbs.TriangleMesh8, type: TrimbimGeometryType, i: number, out: Vector3): void => {
+        return (mesh: TexturedTriangleMesh | TexturedTriangleMesh8 | TriangleMesh | TriangleMesh8, type: TrimbimGeometryType, i: number, out: Vector3): void => {
             const index = mesh.indices(i);
             if (!vertex) vertex = createIndexedVertex(type);
             mesh.vertices(index, vertex);
@@ -171,10 +162,10 @@ export class MeshGeometryBuilder extends GeometryBuilder {
     })();
 
     pick(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[] {
-        return this.pickSurface(geometryIndex, ray);
+        return this.pickFace(geometryIndex, ray);
     }
 
-    pickSurface = (() => {
+    pickFace = (() => {
         const vecA = new Vector3();
         const vecB = new Vector3();
         const vecC = new Vector3();
@@ -204,11 +195,12 @@ export class MeshGeometryBuilder extends GeometryBuilder {
         };
     })();
 
-    pickEdge = (() => {
+    pickLine = (() => {
         const vecA = new Vector3();
         const vecB = new Vector3();
         const vecC = new Vector3();
         const point = new Vector3();
+        const plane = new Plane();
 
         return (meshIndex: number, ray: Ray, frustum: Frustum): HitPoint[] => {
             const mesh = getMesh(meshIndex, this.geometryType, this.geometry);
@@ -216,19 +208,20 @@ export class MeshGeometryBuilder extends GeometryBuilder {
 
             const result: HitPoint[] = [];
 
-            const addPoint = (v1: Vector3, v2: Vector3): void => {
+            const addPoint = (v1: Vector3, v2: Vector3, normal: Vector3): void => {
                 if (frustum.containsPoint(point))
-                    result.push({point: point.clone(), normal: v1.clone().sub(v2).normalize()})
+                    result.push({ point: point.clone(), normal: normal.clone(), snapLineStart: v1.clone(), snapLineEnd: v2.clone() })
             };
 
             for (let i = 0; i < indicesLength; i += 3) {
                 this.getVertex(mesh, this.geometryType, i, vecA);
                 this.getVertex(mesh, this.geometryType, i + 1, vecB);
                 this.getVertex(mesh, this.geometryType, i + 2, vecC);
+                plane.setFromCoplanarPoints(vecA, vecB, vecC);
 
-                ray.distanceSqToSegment(vecA, vecB, undefined, point); addPoint(vecA, vecB);
-                ray.distanceSqToSegment(vecA, vecC, undefined, point); addPoint(vecA, vecC);
-                ray.distanceSqToSegment(vecB, vecC, undefined, point); addPoint(vecB, vecC);
+                ray.distanceSqToSegment(vecA, vecB, undefined, point); addPoint(vecA, vecB, plane.normal);
+                ray.distanceSqToSegment(vecA, vecC, undefined, point); addPoint(vecA, vecC, plane.normal);
+                ray.distanceSqToSegment(vecB, vecC, undefined, point); addPoint(vecB, vecC, plane.normal);
             }
 
             return result;
@@ -236,7 +229,7 @@ export class MeshGeometryBuilder extends GeometryBuilder {
     })();
 
     pickPoint = (() => {
-        const pos = new Fbs.Vec3f();
+        const pos = new Vec3f();
         const position = new Vector3();
 
         return (meshIndex: number, ray: Ray, frustum: Frustum): HitPoint[] => {
@@ -250,7 +243,7 @@ export class MeshGeometryBuilder extends GeometryBuilder {
                 position.set(pos.x(), pos.y(), pos.z());
 
                 if (frustum.containsPoint(position))
-                    result.push({point: position.clone()})
+                    result.push({ point: position.clone() })
             }
 
             return result;
@@ -258,17 +251,17 @@ export class MeshGeometryBuilder extends GeometryBuilder {
     })();
 }
 
-function createIndexedVertex(type: TrimbimGeometryType): Fbs.IndexedVertex {
+function createIndexedVertex(type: TrimbimGeometryType): IndexedVertex {
     if (type === TrimbimGeometryType.TriangleMesh8 || type === TrimbimGeometryType.TexturedTriangleMesh8) {
-        return new Fbs.IndexedVertex8();
+        return new IndexedVertex8();
     } else if (type === TrimbimGeometryType.TriangleMesh || type === TrimbimGeometryType.TexturedTriangleMesh) {
-        return new Fbs.IndexedVertex();
+        return new IndexedVertex();
     } else {
         throw new Error("Unkown index type for mesh");
     }
 }
 
-export function getMesh(idx: number, type: TrimbimGeometryType, geometry: Fbs.ModelGeometry): Fbs.TexturedTriangleMesh | Fbs.TexturedTriangleMesh8 | Fbs.TriangleMesh | Fbs.TriangleMesh8 {
+export function getMesh(idx: number, type: TrimbimGeometryType, geometry: ModelGeometry): TexturedTriangleMesh | TexturedTriangleMesh8 | TriangleMesh | TriangleMesh8 {
     if (type === TrimbimGeometryType.TriangleMesh8) {
         return geometry.triangleMeshes8(idx);
     } else if (type === TrimbimGeometryType.TriangleMesh) {
@@ -283,74 +276,78 @@ export function getMesh(idx: number, type: TrimbimGeometryType, geometry: Fbs.Mo
 }
 
 export class Mesh8GeometryBuilder extends MeshGeometryBuilder {
-    readonly geometryType = TrimbimGeometryType.TriangleMesh8;
+    override readonly geometryType = TrimbimGeometryType.TriangleMesh8;
 
-    constructor(geometry: Trimble.Technology.TrimBim.Fbs.ModelGeometry) {
-        super(geometry);
+    constructor(modelId: string, geometry: ModelGeometry) {
+        super(modelId, geometry);
         this.triangleMeshes = geometry.triangleMeshes8.bind(geometry);
-        this.prepareModelTypes();
+        this.createGeometryPrototypes();
     }
 
-    prepareModelTypes(): void {
+    override createGeometryPrototypes(): void {
+        this.initGeometryCache(this.geometry.triangleMeshes8Length());
+        const mesh = new TriangleMesh8();
         for (let i = 0, l = this.geometry.triangleMeshes8Length(); i < l; i++) {
-            const mesh = this.geometry.triangleMeshes8(i);
-            this.buffers.push(this.calculateBufferSizes(mesh));
+            this.geometry.triangleMeshes8(i, mesh);
+            this.setGeometryPrototype(i, this.createGeometryPrototype(mesh));
         }
     }
 }
 
 export class MeshTexturedGeometryBuilder extends MeshGeometryBuilder {
-    readonly geometryType = TrimbimGeometryType.TexturedTriangleMesh;
-    readonly producedType = ObjectType.MESH;
+    override readonly geometryType = TrimbimGeometryType.TexturedTriangleMesh;
 
-    constructor(geometry: Trimble.Technology.TrimBim.Fbs.ModelGeometry) {
-        super(geometry);
+    constructor(modelId: string, geometry: ModelGeometry) {
+        super(modelId, geometry);
         this.triangleMeshes = geometry.texturedTriangleMeshes.bind(geometry);
-        this.prepareModelTypes();
+        this.createGeometryPrototypes();
     }
 
-    prepareModelTypes(): void {
+    override createGeometryPrototypes(): void {
+        this.initGeometryCache(this.geometry.texturedTriangleMeshesLength());
+        const mesh = new TexturedTriangleMesh();
         for (let i = 0, l = this.geometry.texturedTriangleMeshesLength(); i < l; i++) {
-            const mesh = this.geometry.texturedTriangleMeshes(i);
-            this.buffers.push(
-                this.calculateBufferSizes(mesh)
-            );
+            this.geometry.texturedTriangleMeshes(i, mesh);
+            this.setGeometryPrototype(i, this.createGeometryPrototype(mesh));
         }
     }
 
-    getGeometryContainer(geometryIndex: number, buildIfEmpty: boolean = true): ObjectGeometryContainer {
-        const geometry = this.buffers[geometryIndex];
-        if (!geometry.vertices && buildIfEmpty) {
-            const mesh = this.triangleMeshes(geometryIndex) as Fbs.TexturedTriangleMesh;
-            this.buffers[geometryIndex] = this.buildTexured(mesh, this.geometryType, geometry);
+    override getGeometries(geometryIndex: number, buildIfEmpty: boolean = true): GeometryData {
+        const geometry = this.getCachedGeometryData(geometryIndex);
+        if (!geometry.positions && buildIfEmpty) {
+            const mesh = this.triangleMeshes(geometryIndex) as TexturedTriangleMesh;
+            this.buildTexured(mesh, this.geometryType, geometry);
+            this.calculateMemSizeAndCache(geometryIndex, geometry);
         }
-        return { geometry: geometry, producedType: this.producedType };
+        return geometry;
     }
 }
 
 export class Mesh8TexturedGeometryBuilder extends MeshGeometryBuilder {
-    readonly geometryType = TrimbimGeometryType.TexturedTriangleMesh8;
-    readonly producedType = ObjectType.MESH;
+    override readonly geometryType = TrimbimGeometryType.TexturedTriangleMesh8;
 
-    constructor(geometry: Trimble.Technology.TrimBim.Fbs.ModelGeometry) {
-        super(geometry);
+    constructor(modelId: string, geometry: ModelGeometry) {
+        super(modelId, geometry);
         this.triangleMeshes = geometry.texturedTriangleMeshes8.bind(geometry);
-        this.prepareModelTypes();
+        this.createGeometryPrototypes();
     }
 
-    prepareModelTypes(): void {
+    override createGeometryPrototypes(): void {
+        this.initGeometryCache(this.geometry.texturedTriangleMeshes8Length());
+        const mesh = new TexturedTriangleMesh8();
         for (let i = 0, l = this.geometry.texturedTriangleMeshes8Length(); i < l; i++) {
-            const mesh = this.geometry.texturedTriangleMeshes8(i);
-            this.buffers.push(this.calculateBufferSizes(mesh));
+            this.geometry.texturedTriangleMeshes8(i, mesh);
+            this.setGeometryPrototype(i, this.createGeometryPrototype(mesh));
         }
     }
 
-    getGeometryContainer(geometryIndex: number, buildIfEmpty: boolean = true): ObjectGeometryContainer {
-        let object: Geometry = this.buffers[geometryIndex];
-        if (!object.vertices && buildIfEmpty) {
-            const mesh = this.triangleMeshes(geometryIndex) as Fbs.TexturedTriangleMesh8;
-            this.buffers[geometryIndex] = this.buildTexured(mesh, this.geometryType, object);
+    override getGeometries(geometryIndex: number, buildIfEmpty: boolean = true): GeometryData {
+        const geometry = this.getCachedGeometryData(geometryIndex);
+        if (!geometry.positions && buildIfEmpty) {
+            const mesh = this.triangleMeshes(geometryIndex) as TexturedTriangleMesh8;
+            this.buildTexured(mesh, this.geometryType, geometry);
+            this.calculateMemSizeAndCache(geometryIndex, geometry);
         }
-        return { geometry: object, producedType: this.producedType };
+        return geometry;
     }
 }
