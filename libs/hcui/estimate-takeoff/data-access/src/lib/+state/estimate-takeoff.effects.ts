@@ -138,7 +138,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(
         EstimateTakeoffActions.updateSelectedAssemblyQuantities,
-        EstimateTakeoffActions.updateAssemblyItem,
+        EstimateTakeoffActions.updateAssemblyComponentItem,
         EstimateTakeoffActions.deleteAssemblyItem,
         EstimateTakeoffActions.addAssemblyItem
       ),
