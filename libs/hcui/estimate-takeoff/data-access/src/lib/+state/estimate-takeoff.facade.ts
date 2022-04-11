@@ -1,4 +1,4 @@
-import { ContentItemSize, EstimateLineItem, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -25,7 +25,7 @@ export class EstimateTakeoffFacade {
   addAssemblyItem(assemblyItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
   }
-  
+
   createAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createAssembly({ assembly }));
   }
@@ -100,5 +100,13 @@ export class EstimateTakeoffFacade {
 
   setIsAutoFittingsToggled(isAutoFittingsToggled: boolean) {
     this.store.dispatch(EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled }));
+  }
+
+  deleteAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+    this.store.dispatch(EstimateTakeoffActions.deleteAssemblyComponentItem({ updates }));
+  }
+
+  updateAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+    this.store.dispatch(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
   }
 }
