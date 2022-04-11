@@ -845,6 +845,40 @@ describe('Orchestration effects', () => {
     );
   });
 
+  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
+    const assemblyLineItem: EstimateLineItem = <any>{
+      estimateId: '123',
+      isAssembly: true,
+      children: [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+        },
+      ],
+      wbsMetadata: {
+        workBreakdown1: {
+          nodeId: 'nodeId',
+          forestId: 'forestId',
+          treeId: 'treeId',
+        },
+      },
+    };
+
+    actions$ = hot('a', {
+      a: EstimateTakeoffActions.createAssemblySuccess({
+        assembly: assemblyLineItem,
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.createAssemblySuccess$).toBeObservable(
+      hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: assemblyLineItem }) })
+    );
+  });
+
   describe('generateAutoFittingsWithLineItems$', () => {
     it('should dispatch generateAutomaticFittings action', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);

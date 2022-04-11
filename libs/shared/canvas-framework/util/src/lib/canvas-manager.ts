@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  COMMAND
+} from '@hcworkspace/data-models/estimate-models';
 import {
   Annotation,
   CalibrationKnownLength,
@@ -15,6 +18,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -326,8 +330,6 @@ export class CanvasManager {
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
 
     //callbacks
-    CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
-    CallbackHandler.linkedViewSecondaryPointPlaced = options.linkedViewSecondaryPointPlaced;
     CallbackHandler.deleteRemoteAnnotationById = options.deleteAnnotationById;
     CallbackHandler.invoke = options.callback;
 
@@ -352,13 +354,13 @@ export class CanvasManager {
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
-    LinkedViewTool.bindToolLinkedView(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
+      new LinkedViewTool(this.dataSerializer),
       new RectangleWorkspaceTool(this.utilities),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
@@ -835,6 +837,16 @@ export class CanvasManager {
     }
 
     ActiveCanvas.foregroundCanvas.clear();
+  }
+
+  //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
+  pauseActiveTool(){
+    ActiveTool.tool.paused = true;
+    
+  }
+
+  resumeActiveTool(){
+    ActiveTool.tool.paused = false;
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
@@ -1712,7 +1724,8 @@ export class CanvasManager {
     }
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;
-    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale);
+    const isIsoMode = [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(Config.DRAWINGSCALE.id);
+    this.setIsoMode(isIsoMode);
   }
 
   setDrawingRotation(rotation: number) {
@@ -1789,18 +1802,22 @@ export class CanvasManager {
       angle: rotation,
     };
 
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(imageUrl, () => {
-      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-      if (transformMatrix) {
-        const { a, b, c, d, tx, ty } = transformMatrix;
-        (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
-        delete imageOptions.angle;
-      }
-      image.setOptions(imageOptions);
-      CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-      this.fitToViewport();
-      this.loadedDrawingUrl.next(imageUrl);
-    });
+    ActiveCanvas.backgroundCanvas.setBackgroundImage(
+      imageUrl,
+      () => {
+        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+        if (transformMatrix) {
+          const { a, b, c, d, tx, ty } = transformMatrix;
+          (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+          delete imageOptions.angle;
+        }
+        image.setOptions(imageOptions);
+        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+        this.fitToViewport();
+        this.loadedDrawingUrl.next(imageUrl);
+      },
+      { crossOrigin: 'anonymous' }
+    );
   }
 
   drawPaths(paths: any) {
