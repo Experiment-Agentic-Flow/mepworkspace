@@ -1,21 +1,29 @@
 <div class="views-panel" *transloco="let t; read: 'sharedViews.views'">
-  <div class="view-section" id="saveViewSection">
+  <div 
+    class="view-section" 
+    id="saveViewSection" 
+    [mepSpinner]="!viewsLoaded"
+    mepSpinnerSize="large"
+    mepSpinnerPosition="centre"
+  >
     <form
       class="save-view-form theme-input-label"
       id="saveViewForm"
       [formGroup]="saveViewForm"
-      (ngSubmit)="onSubmit(saveViewForm.controls['saveViewInput'])"
+      (ngSubmit)="onSubmit($event)"
+      #submitViewForm="ngForm"
     >
       <div>
         <label class="save-view-label" id="saveViewLabel">{{ t('newViewLabel') }}</label>
         <input
-          id="saveViewInput"
+          id="view-name"
           class="save-view-input input-with-clear theme-input"
-          [class.invalid]="saveViewForm?.controls['saveViewInput']?.errors"
-          name="saveViewInput"
-          formControlName="saveViewInput"
-          [placeholder]="t('newViewPlaceholder')"
-          maxlength="255"
+          [class.invalid]="saveViewForm?.controls['name']?.errors"
+          name="name"
+          formControlName="name"
+          [placeholder]="t('newViewPlaceholder')"  
+          maxlength="100"
+          mepClearButton
           autocomplete="off"
         />
         <ng-container *ngIf="saveViewForm.controls['saveViewInput']?.errors">
@@ -39,5 +47,10 @@
       [placeholder]="t('viewFilterPlaceholder')"
       maxlength="255"
     />
+  </div>
+  <div class="view-section" id="viewListSection">
+    <div #viewList *ngFor="let v of allViews" class="view-name" title="{{v.name}}">
+      {{v.name}}
+    </div>
   </div>
 </div>

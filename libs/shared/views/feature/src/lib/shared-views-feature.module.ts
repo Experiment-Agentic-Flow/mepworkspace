@@ -8,14 +8,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    SharedStylesFeatureModule,
-    TranslocoModule,
-    SharedUiModule,
-    FormsModule,
-    ReactiveFormsModule
-  ],
+  imports: [CommonModule, SharedStylesFeatureModule, TranslocoModule, SharedUiModule, FormsModule, ReactiveFormsModule],
   declarations: [ViewsPanelComponent],
   exports: [ViewsPanelComponent],
   providers: [
