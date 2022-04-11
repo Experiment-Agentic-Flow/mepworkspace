@@ -83,5 +83,19 @@ namespace MEP.automation.core.Helper
         return false;
       }
     }
+
+    public bool IsElementTextPresent(IWebElement element, string text)
+    {
+      try
+        {
+        _waitHelper.WaitUntilTextToBePresentInElement(element, text);
+        return true;
+        }
+        catch (System.Exception)
+      {
+        return false;
+      }
+    }
+
   }
 }
