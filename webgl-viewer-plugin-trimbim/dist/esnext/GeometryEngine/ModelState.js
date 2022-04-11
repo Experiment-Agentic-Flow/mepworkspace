@@ -1,55 +1,72 @@
 export class ModelState {
-    constructor(geometryCount) {
-        this.pickPriorityOffset = 2;
-        this.pickPriorityMask = 3 << this.pickPriorityOffset;
-        this.state = new Uint8Array(geometryCount);
-        this.state.fill(1 /* VISIBILITY */);
+    constructor(length) {
+        this.length = length;
+        this.pickPriorityMask = 3 << 4 /* PICK_PRIORITY */;
+        this.state = new Uint8Array(length);
+        this.customMaterialIds = new Uint8Array(length);
     }
-    isVisible(instanceId) {
-        return this.is(instanceId, 1 /* VISIBILITY */);
+    isVisible(id) {
+        return this.is(id, 1 /* VISIBILITY */);
     }
-    isSelected(instanceId) {
-        return this.is(instanceId, 2 /* SELECTION */);
+    isSelected(id) {
+        return this.is(id, 2 /* SELECTION */);
     }
-    is(instanceId, stateType) {
-        return !!(this.state[instanceId] & stateType);
+    isHovered(id) {
+        return this.is(id, 3 /* HOVER */);
     }
-    getPickPriority(instanceId) {
-        return (this.state[instanceId] & this.pickPriorityMask) >> this.pickPriorityOffset;
+    is(id, stateType) {
+        const mask = 1 << stateType;
+        return !!(this.state[id] & mask);
     }
-    setVisibility(visible, instanceIds) {
-        for (let i = 0, l = instanceIds.length; i < l; i++) {
-            const mask = this.state[instanceIds[i]];
-            this.state[instanceIds[i]] = visible ? mask | 1 /* VISIBILITY */ : mask & ~1 /* VISIBILITY */;
-        }
+    set(id, stateType, value) {
+        const mask = 1 << stateType;
+        this.state[id] = value ? this.state[id] | mask : this.state[id] & ~mask;
+    }
+    getPickPriority(id) {
+        return (this.state[id] & this.pickPriorityMask) >> 4 /* PICK_PRIORITY */;
     }
     resetVisibility() {
         for (let i = 0, l = this.state.length; i < l; i++) {
-            this.state[i] = this.state[i] | 1 /* VISIBILITY */;
+            this.setVisible(i, true);
         }
     }
-    setPickPriority(pickPriority, instanceIds) {
-        const priorityValue = pickPriority << this.pickPriorityOffset;
-        for (let i = 0, l = instanceIds.length; i < l; i++) {
-            const mask = this.state[instanceIds[i]];
-            this.state[instanceIds[i]] = mask & ~this.pickPriorityMask | priorityValue;
-        }
+    setPickPriority(id, pickPriority) {
+        const priorityValue = pickPriority << 4 /* PICK_PRIORITY */;
+        const mask = this.state[id];
+        this.state[id] = mask & ~this.pickPriorityMask | priorityValue;
     }
     resetPickPriority() {
         for (let i = 0, l = this.state.length; i < l; i++) {
-            this.state[i] = this.state[i] & ~this.pickPriorityMask;
+            this.setPickPriority(i, 0 /* NORMAL */);
         }
     }
-    setSelection(selected, instanceIds) {
-        for (let i = 0, l = instanceIds.length; i < l; i++) {
-            const mask = this.state[instanceIds[i]];
-            this.state[instanceIds[i]] = selected ? mask | 2 /* SELECTION */ : mask & ~2 /* SELECTION */;
-        }
+    setVisible(id, visible) {
+        this.set(id, 1 /* VISIBILITY */, visible);
+    }
+    setSelected(id, selected) {
+        this.set(id, 2 /* SELECTION */, selected);
+    }
+    setHovered(id, hovered) {
+        this.set(id, 3 /* HOVER */, hovered);
     }
     clearSelection() {
         for (let i = 0, l = this.state.length; i < l; i++) {
-            this.state[i] = this.state[i] & ~2 /* SELECTION */;
+            this.setSelected(i, false);
         }
+    }
+    resetHovered() {
+        for (let i = 0, l = this.state.length; i < l; i++) {
+            this.setHovered(i, false);
+        }
+    }
+    resetMaterialIds() {
+        this.customMaterialIds.fill(0);
+    }
+    setCustomMaterialId(id, materialId) {
+        this.customMaterialIds[id] = materialId;
+    }
+    getCustomMaterialId(id) {
+        return this.customMaterialIds[id];
     }
 }
 //# sourceMappingURL=ModelState.js.map

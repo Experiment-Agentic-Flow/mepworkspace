@@ -26,6 +26,9 @@ describe('ProjectsGridConfig', () => {
     modifiedBy: {
       dataField: 'modifiedBy',
     },
+    projectOwnership: {
+      dataField: 'projectOwnership',
+    },
   };
 
   beforeEach(() => {
@@ -43,7 +46,7 @@ describe('ProjectsGridConfig', () => {
   });
 
   it('should provide the columns to the projects grid', () => {
-    const dataFields = ['name', 'startDate', 'endDate', 'createdOn', 'modifiedOn', 'modifiedBy'];
+    const dataFields = ['name', 'startDate', 'endDate', 'createdOn', 'modifiedOn', 'modifiedBy', 'projectOwnership'];
     const config = TestBed.inject(ProjectsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

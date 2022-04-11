@@ -35,6 +35,10 @@ export enum DrawingsActionTypes {
   DeleteDrawingsError = '[Drawings] Delete Drawings Error',
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
 
+  UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
+  UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
+  UpdateCustomerForDrawingsOfEstimateError = '[Drawings] Update Customer for Drawings of Estimate Error',
+
   SwapDrawings = '[Drawings] Swap Drawings',
   SwapDrawingsSuccess = '[Drawings] Swap Drawings Success',
   SwapDrawingsError = '[Drawings] Swap Drawings Error',
@@ -210,6 +214,21 @@ export class DeleteDrawingsError implements Action {
 export class DeleteDrawingsSuccess implements Action {
   readonly type= DrawingsActionTypes.DeleteDrawingsSuccess;
   constructor(public drawingIds: string[]) {}
+}
+
+export class UpdateCustomerForDrawingsOfEstimate implements Action {
+  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimate;
+  constructor(public estimateId: string) { }
+}
+
+export class UpdateCustomerForDrawingsOfEstimateSuccess implements Action {
+  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimateSuccess;
+  constructor(public estimateId: string, public drawingsUpdatedCount: number) { }
+}
+
+export class UpdateCustomerForDrawingsOfEstimateError implements Action {
+  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimateError;
+  constructor(public error: any, public estimateId: string) { }
 }
 
 export class EditDrawingName implements Action {

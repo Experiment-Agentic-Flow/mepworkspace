@@ -12,7 +12,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { ElementRef } from '@angular/core';
 
-import { LoadOptions } from '@technology/webgl-viewer/dist/esnext/interfaces';
 import { DetailProperty } from './details-property';
 
 const unknown = 'Unknown';
@@ -229,13 +228,33 @@ describe('EntityDetailsComponent', () => {
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 
+  [
+    {
+      product: { image: undefined, trimbimUrl: 'test' },
+      expectedSelectedIndex: 1,
+    },
+    {
+      product: { image: 'test', trimbimUrl: undefined },
+      expectedSelectedIndex: 0,
+    },
+  ].forEach((testCase) => {
+    it('checkAvailableIndex', () => {
+      component.entity = testCase.product;
+      component.selectedIndex = 0;
+
+      (component as any).checkAvailableIndex();
+
+      expect(component.selectedIndex).toEqual(testCase.expectedSelectedIndex);
+    });
+  });
+
   using.cases([unknown, 0], ['validUrl', 1]).it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
     component.viewerParent = new ElementRef(document.createElement('div'));
     spyOn(component.viewerParent.nativeElement, 'appendChild');
     spyOn(component as any, 'getGeometryAsFile').and.returnValue(Promise.resolve({ a: new File([], 'filename') }));
     component.viewer = {
       // eslint-disable-next-line @typescript-eslint/naming-convention, no-underscore-dangle, id-blacklist, id-match
-      load(_file: File, _settings: LoadOptions): Promise<never> {
+      load(_file: File, _settings): Promise<never> {
         return null;
       },
     } as any;
@@ -243,7 +262,7 @@ describe('EntityDetailsComponent', () => {
     component.entity.trimbimUrl = trimbimUrl;
     spyOn(component.viewer, 'load').and.returnValue(
       new Promise((resolve, reject) => {
-        resolve();
+        resolve(null);
         reject();
       })
     );
@@ -282,6 +301,7 @@ describe('EntityDetailsComponent', () => {
         component.entity = entity;
         spyOn(component as any, 'loadWebGlViewer');
         spyOn(component as any, 'unloadWebGlViewer');
+        spyOn(component as any, 'checkAvailableIndex');
         spyOn(component, 'viewImage');
         spyOn(component, 'view3D');
         component.tabs[(component as any).index3D].disabled = tab3DStatus;
