@@ -1,8 +1,8 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '../models/drawing-model';
-import { ConversionResult, Page } from '../models/conversion-result';
-import { UploadRequestResponse } from '../models/upload-request-response';
+import { Drawing } from '../../../../model/src/lib/models/drawing-model';
+import { ConversionResult, Page } from '../../../../model/src/lib/models/conversion-result';
+import { UploadRequestResponse } from '../../../../model/src/lib/models/upload-request-response';
 import cloneDeep from 'lodash/cloneDeep';
 import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 

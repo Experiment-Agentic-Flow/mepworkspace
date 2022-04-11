@@ -14,6 +14,7 @@ export class SharedContentPricingStateService extends StateService {
 
   pricingRoute = '/summary/pricing';
   priceResultsRoute = '/summary/pricing/pricing-results';
+  menuType = 'Estimates';
 
   constructor(
     navigationFacade: NavigationFacade,

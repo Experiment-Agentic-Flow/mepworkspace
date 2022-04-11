@@ -1,0 +1,43 @@
+import { Injectable } from '@angular/core';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ProjectsStateService extends StateService {
+  license$: Observable<TrimbleLicense>;
+  userId$: Observable<string>;
+  myDistributors$: Observable<MyDistributor[]>;
+  isPublishItemsForDistributorPricingSuccess$: Observable<any>;
+  isPublishItemsForDistributorPricingFailure$: Observable<any>;
+
+  constructor(
+    private licenseFacade: LicenseFacade,
+    private distributorManagementFacade: DistributorManagementFacade,
+    private distributorPricingFacade: DistributorPricingFacade
+  ) {
+    super();
+
+    this.license$ = this.licenseFacade.license$;
+    this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.Uuid));
+    this.myDistributors$ = this.distributorManagementFacade.myDistributors$;
+    this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
+    this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
+  }
+
+  loadMyDistributors() {
+    this.distributorManagementFacade.loadMyDistributors();
+  }
+
+  publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItems: PricingItem[]) {
+    this.distributorPricingFacade.publishPricingItems(applicationId, aggregateId, pricingItems);
+  }
+}

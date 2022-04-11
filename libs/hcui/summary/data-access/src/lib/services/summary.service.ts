@@ -5,7 +5,7 @@ import { SummaryDataAccessConfig } from '../config/summary.config';
 import { CompositeObjectPutModel } from '../models/composite-object-put-model';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 

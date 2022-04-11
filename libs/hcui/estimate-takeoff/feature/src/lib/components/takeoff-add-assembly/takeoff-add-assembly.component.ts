@@ -1,5 +1,5 @@
-import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { AssemblyType, EstimateLineItem, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
@@ -8,6 +8,9 @@ import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -15,50 +18,52 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
   styleUrls: ['./takeoff-add-assembly.component.scss'],
 })
 export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild(LengthCountAssemblyComponent) lengthCountAssembly: LengthCountAssemblyComponent;
+  @ViewChild(LengthCountAssemblyComponent) lengthCountComponent: LengthCountAssemblyComponent;
 
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
-
-  addAssemblyForm: FormGroup;
-  currencySymbol: string;
-  estimateLineItem: EstimateLineItem;
-  isImperialMeasurement: boolean;
-  isServerSideCalculationsEnabled: boolean;
-  priceLaborQuantity: PriceLaborQuantity;
-  userId: string = undefined;
-  isAssemblyItemSearchVisible = false;
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
-  isFormSubmitted = false;
-  isFormInvalid$;
-  assemblyType: AssemblyType;
-
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
-  private unsubscribe = new Subject();
-  private formReady$ = new BehaviorSubject(false);
+
+  addAssemblyForm: FormGroup;
   assemblyType$: Observable<AssemblyType>;
   countQuantity = 0;
+  currencySymbol: string;
+  estimateLineItem: EstimateLineItem;
+  isAssemblyItemSearchVisible = false;
+  isFormInvalid$: Observable<boolean>;
+  isFormSubmitted = false;
+  isImperialMeasurement: boolean;
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isServerSideCalculationsEnabled: boolean;
   lengthQuantity = 0;
+  priceLaborQuantity: PriceLaborQuantity;
+  userId: string = undefined;
+
+  private unsubscribe = new Subject();
+  private formReady$ = new BehaviorSubject(false);
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
   }
 
   get countControl() {
-    return this.lengthCountAssembly?.lengthCountForm?.get('count');
+    return this.lengthCountComponent?.lengthCountForm?.get('count');
   }
 
   get lengthControl() {
-    return this.lengthCountAssembly?.lengthCountForm?.get('length');
+    return this.lengthCountComponent?.lengthCountForm?.get('length');
   }
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimateLineItemService: EstimateLineItemService,
+    private takeoffWbsService: TakeoffWbsBuilderService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private stateService: StateService
   ) {}
@@ -94,8 +99,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
-        this.isOpen = false;
-        this.isOpenChange.emit(this.isOpen);
+        this.togglePanel(false);
       });
 
     this.estimateTakeoffFacade.selectedLineItem$
@@ -120,10 +124,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.componentReady.emit({
           estimateLineItem: lineItem,
           api: {
-            commit: null,
-            cancel: null,
+            commit: this.onCommitButtonClicked.bind(this),
+            cancel: this.clearAssemblyQuantities.bind(this),
             clearItemQuantity: this.clearAssemblyQuantities.bind(this),
-          }
+          },
         });
       });
 
@@ -155,39 +159,19 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.formReady$.next(true);
   }
 
+  ngOnDestroy() {
+    this.estimateTakeoffFacade.clearSelectedLineItem();
+    this.unsubscribe.next();
+  }
+
   onAssemblyDescriptionEndEdit() {
     const trimmedDescription = this.assemblyDescriptionControl.value.trim();
     this.assemblyDescriptionControl.setValue(trimmedDescription);
     this.estimateTakeoffFacade.updateSelectedLineItemDescription(trimmedDescription);
   }
 
-  uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
-    if (!control.value || !this.estimateLineItem.estimateId) {
-      return of(null);
-    }
-
-    return this.estimateLineItemService.assemblyItemExists(this.estimateLineItem.estimateId, control.value).pipe(
-      map((doesExist: boolean) => {
-        return doesExist ? { duplicatedDescription: true } : null;
-      }),
-      catchError(() => of(null))
-    );
-  }
-
-  ngOnDestroy() {
-    this.estimateTakeoffFacade.clearSelectedLineItem();
-    this.unsubscribe.next();
-  }
-
-  onPanelClosed() {
-    this.isOpen = false;
-    this.isOpenChange.emit(this.isOpen);
-    this.estimateTakeoffFacade.clearSelectedLineItem();
-    this.takeoffCancelled.emit();
-  }
-
-  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
 
   onAddAssemblyItemClicked() {
@@ -199,24 +183,85 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   onCancelButtonClicked() {
-    this.isOpen = false;
-    this.isOpenChange.emit(this.isOpen);
+    this.togglePanel();
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.takeoffCancelled.emit();
   }
 
+  onCommitButtonClicked() {
+    try {
+      this.isFormSubmitted = true;
+
+      if (this.addAssemblyForm.invalid || this.isCountControlInvalid() || this.isLengthControlInvalid()) {
+        return;
+      }
+
+      this.showBusy = true;
+      this.estimateLineItem.origin = Origin.Manual;
+      this.estimateLineItem.assemblyCount = this.countQuantity;
+      this.estimateLineItem.assemblyLength = this.lengthQuantity;
+
+      let wbsNodes: WbsNodeExtended[] = [];
+      if (this.addAssemblyForm.value.workBreakdowns != null) {
+        wbsNodes = Object.values(this.addAssemblyForm.value.workBreakdowns);
+      }
+      this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
+
+      this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
+      this.startAssemblyCommitSuccessStream();
+      this.startAssemblyCommitFailureStream();
+
+    } catch (error) {
+      this.showBusy = false;
+      this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+    }
+  }
+
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.countControl.setValue(count);
+    this.countControl?.setValue(count);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthControl?.value, count);
+  }
+
+  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
   }
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.lengthControl.setValue(length);
+    this.lengthControl?.setValue(length);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(length, this.countControl?.value);
   }
 
-  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  onPanelClosed() {
+    this.togglePanel();
+    this.estimateTakeoffFacade.clearSelectedLineItem();
+    this.takeoffCancelled.emit();
+  }
+
+  togglePanel(isVisible: boolean = false) {
+    this.isOpen = isVisible;
+    this.isOpenChange.emit(isVisible);
+  }
+
+  uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
+    if (!control.value || !this.estimateLineItem?.estimateId) {
+      return of(null);
+    }
+
+    return this.estimateLineItemService.assemblyItemExists(this.estimateLineItem.estimateId, control.value).pipe(
+      map((doesExist: boolean) => {
+        return doesExist ? { duplicatedDescription: true } : null;
+      }),
+      catchError(() => of(null))
+    );
+  }
+
+  private resetPanel() {
+    this.isFormSubmitted = false;
+    this.showBusy = false;
+    this.addAssemblyForm.reset();
+    this.clearAssemblyQuantities();
   }
 
   onAssemblyTypeChanged(assemblyType: AssemblyType) {
@@ -256,7 +301,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   private clearAssemblyQuantities() {
-    this.lengthCountAssembly?.resetForm();
+    this.lengthCountComponent?.resetForm();
   }
 
   private isCountControlInvalid() {
@@ -273,5 +318,29 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.lengthControl.invalid ||
       (this.lengthControl.value == null && !this.lengthControl.disabled)
     );
+  }
+
+  private startAssemblyCommitSuccessStream() {
+    this.estimateTakeoffFacade.isLineItemCreated$
+      .pipe(
+        filter((success) => success),
+        take(1),
+      )
+      .subscribe(() => {
+        this.resetPanel();
+        this.togglePanel();
+      });
+  }
+
+  private startAssemblyCommitFailureStream() {
+    this.estimateTakeoffFacade.isLineItemError$
+      .pipe(
+        filter((isError) => isError),
+        take(1),
+      )
+      .subscribe(() => {
+        this.showBusy = false;
+        this.isFormSubmitted = false;
+      });
   }
 }

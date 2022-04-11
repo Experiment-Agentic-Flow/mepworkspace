@@ -4,5 +4,6 @@ import { LayersConfig } from '@hcworkspace/shared/layers/data-access';
 export const layersConfig: LayersConfig = {
   organizerURI: environment.organizerURI,
   environmentType: environment.envType,
-  connectEcomURI: environment.connectEcomURI
+  connectEcomURI: environment.connectEcomURI,
+  applicationName: environment.applicationId,
 };

@@ -7,7 +7,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DrawingListModel } from '../../models/drawing-list.model';
+import { DrawingListModel } from '@hcworkspace/shared/drawings/model';
 
 @Directive({
   // eslint-disable-next-line @angular-eslint/directive-selector
