@@ -26,8 +26,8 @@ describe('TopazSearchService', () => {
       measureType: 'spam spam bacon eggs and spam',
       componentGroup: 'spam spam sausage eggs spam bacon and spam',
       description: 'hammer time',
-      accubid: { accubidLabor: 1.11, uom: 'C' },
-      traser: { column3Price: 11.11, uom: 'C' },
+      accubid: { accubidLabor: 1.11, uom: 'C', uomQuantity: 100 },
+      traser: { column3Price: 11.11, uom: 'C', uomQuantity: 100 },
     };
 
     mappedTopazViewModel = {
@@ -42,11 +42,13 @@ describe('TopazSearchService', () => {
       usCatalogueNumber: 'abc1',
       canCatalogueNumber: 'abc1',
       trimbleLabor: 1.11,
-      laborUnit: '100',
+      laborUnit: 'C',
       usPrice: 11.11,
       canPrice: 11.11,
       netPrice: 11.11,
       pricePerUnit: '100',
+      priceQuantity: 100,
+      laborQuantity: 100,
     };
 
     TestBed.configureTestingModule({
@@ -375,6 +377,7 @@ describe('TopazSearchService', () => {
         const result = subject.mapTopazResponseToViewModel(mockModified);
         expect('trimbleLabor' in result).toEqual(false);
         expect('laborUnit' in result).toEqual(false);
+        expect('laborQuantity' in result).toEqual(false);
       });
 
       it('should map "accubidLabor" to "trimbleLabor"', () => {
@@ -387,14 +390,21 @@ describe('TopazSearchService', () => {
         const subject = TestBed.inject(TopazSearchService);
         mockTopazItemResponse.accubid.uom = 'M ';
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.laborUnit).toEqual('1000');
+        expect(result.laborUnit).toEqual('M');
       });
 
       it('should remove whitespace when mapping "uom" to "laborUnit"', () => {
         const subject = TestBed.inject(TopazSearchService);
         mockTopazItemResponse.accubid.uom = 'C ';
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
-        expect(result.laborUnit).toEqual('100');
+        expect(result.laborUnit).toEqual('C');
+      });
+
+      it('should map "uomQuantity" to "laborQuantity"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        mockTopazItemResponse.accubid.uomQuantity = 100;
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.laborQuantity).toEqual(100);
       });
     });
 
@@ -407,6 +417,7 @@ describe('TopazSearchService', () => {
         expect('usPrice' in result).toEqual(false);
         expect('canPrice' in result).toEqual(false);
         expect('netPrice' in result).toEqual(false);
+        expect('priceQuantity' in result).toEqual(false);
         expect(result.pricePerUnit).toEqual('100'); // This comes from the "fallback" option to use accubid uom
       });
 
@@ -430,6 +441,21 @@ describe('TopazSearchService', () => {
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
         mockTopazItemResponse.traser.uom = ' C ';
         expect(result.pricePerUnit).toEqual('100');
+      });
+
+      it('should map "priceQuantity" to "uomQuantity"', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        mockTopazItemResponse.traser.uomQuantity = 100;
+        expect(result.priceQuantity).toEqual(100);
+      });
+
+      it('should set "priceQuantity" to undefined when uomQuantity not present', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
+        delete mockModified.traser.uomQuantity;
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect(result.priceQuantity).toEqual(undefined); 
       });
     });
 
