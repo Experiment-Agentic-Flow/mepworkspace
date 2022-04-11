@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TechTalk.SpecFlow;
+using MEP.automation.core.Helper;
 
 namespace hcui_e2e.Pages.Estimates
 {
@@ -13,9 +14,8 @@ namespace hcui_e2e.Pages.Estimates
   {
     public EstimatesPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-
     }
     private IWebElement createEstimateButton => WebDriver.FindElement(By.Id("createEstimate"));
-    public bool IsCreateEstimateButtonDisplayed => createEstimateButton.Displayed;
+    public bool IsCreateEstimateButtonDisplayed => ActionsHelper.IsElementDisplayed(createEstimateButton);
   }
 }

@@ -4,6 +4,7 @@ using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 
 namespace MEP.automation.project.Pages
 {
@@ -18,13 +19,14 @@ namespace MEP.automation.project.Pages
     public IWebElement ProjectsLink => WebDriver.FindElement(By.Id("menuProjects"));
     public IWebElement EditIcon => WebDriver.FindElement(By.Id("editButton"));
     public IWebElement DeleteIcon => WebDriver.FindElement(By.Id("deleteButton"));
-   
+    private IReadOnlyCollection<IWebElement> AllProjects => WebDriver.FindElements(By.CssSelector("div[data-test-field=name]"));
+
     //Methods
-    public bool IsUserProfileIconDisplayed => UserProfileIcon.Displayed;
-    public bool IsCreateProjectButtonDisplayed => CreateProjectButton.Displayed;
+    public bool IsUserProfileIconDisplayed => ActionsHelper.IsElementDisplayed(UserProfileIcon);
+    public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);
     public void ClickCreateProjectButton()
     {
-      WaitHelper.WaitUntilUrlContains("projects", 300);
+      WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
       ActionsHelper.Click(CreateProjectButton);
     }
 
@@ -42,34 +44,24 @@ namespace MEP.automation.project.Pages
       return isDisplayed;
     }
 
-    public int ReturnNumberOfProjects()
-    {
-      return WebDriver.FindElements(By.CssSelector("div[data-test-field=name]")).Count;
-    }
+    public int ReturnNumberOfProjects() => ActionsHelper.ReturnCount(AllProjects, By.CssSelector("div[data-test-field=name]"));
     public void ClickProjectsLink()
     {
       NavigationHelper.ClickOnNavigationLink(ProjectsLink);
-      WaitHelper.WaitUntilUrlContains("projects", 300);
+      WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
     }
     public void OpenProject(string projectName)
     {
       IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
-      ActionsHelper.DoubleClick(element);
+      ActionsHelper.DoubleClick(element, By.CssSelector("div[title='" + projectName + "']"));
     }
     public void ClickOnProjectName(string projectName)
     {
       IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
       ActionsHelper.Click(element);
     }
-
-    public void ClickEditIcon()
-    {
-      ActionsHelper.Click(EditIcon);
-    }
-    public void ClickDeleteIcon()
-    {
-      ActionsHelper.Click(DeleteIcon);
-    }
+    public void ClickEditIcon() => ActionsHelper.Click(EditIcon);
+    public void ClickDeleteIcon() => ActionsHelper.Click(DeleteIcon);
     public IWebElement returnElement(string projectName)
     {
       return WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
