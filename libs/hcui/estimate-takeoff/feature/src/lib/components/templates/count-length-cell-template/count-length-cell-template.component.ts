@@ -53,8 +53,19 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   showAnnotation(cellData) {
     const measureType = cellData.data.measureType;
     const columnName = cellData.column.name;
+    const assemblyType = cellData.data.assemblyType;
+    const assemblyCount = cellData.data.assemblyCount;
+    const assemblyLength = cellData.data.assemblyLength;
 
-    if (
+    // measureType is null for length and count assemblies
+    if (measureType == null || assemblyType) {
+      if (
+        ((columnName === 'count' && assemblyLength != 0) || (columnName === 'length' && assemblyCount != 0)) &&
+        assemblyType !== AssemblyType.LengthAndCount
+      ) {
+        return false;
+      }
+    } else if (
       (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'length') ||
       (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'count')
     ) {
