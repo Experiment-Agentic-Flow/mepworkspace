@@ -1,5 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
@@ -11,10 +13,10 @@ import {
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { mockBomItemData } from './bom-grid-data.mock';
 import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
 import { BomGridConfig } from './configuration/bom-grid.config';
 
@@ -28,7 +30,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private applicationId = 'mep'; // Need to inject this as a token
-
+  private bomId = '73bfe32a-37f1-4fe6-ac16-24f22750dcac'; // Need to get the real BOM id
+  requestOptions: BomRequestOptions = {
+    bomId: undefined,
+    authorizationToken: undefined,
+  };
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<any[]>([]);
   private unsubscribe$ = new Subject();
@@ -36,15 +42,30 @@ export class BomGridComponent implements OnInit, OnDestroy {
 
   constructor(
     private gridConfig: BomGridConfig,
+    private bomGridColumnDefinition: BomGridColumnDefinition,
+    private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private router: Router,
     private stateService: StateService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private bomService: BomService
   ) {}
 
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupToolbarOptions();
+
+    this.stateService.sessionToken$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((accessToken) => accessToken != null)
+      )
+      .subscribe((sessionToken) => {
+        this.requestOptions.authorizationToken = sessionToken.accessToken;
+        this.requestOptions.bomId = this.bomId;
+        const dataSourceConfig = this.bomService.getDataSourceConfiguration(this.requestOptions);
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;
+      });
   }
 
   setupGridOptions(): void {
@@ -61,9 +82,10 @@ export class BomGridComponent implements OnInit, OnDestroy {
       showCheckBoxesMode: 'always',
       allowSelectAll: true,
     });
+    this.gridOptions.summary = this.setupGroupingTotals();
+    this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
-    this.gridOptions.dataSource = mockBomItemData;
 
     // event handlers
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
@@ -97,6 +119,43 @@ export class BomGridComponent implements OnInit, OnDestroy {
       },
     ];
   }
+
+  private setupGroupingTotals() {
+    return {
+      groupItems: [
+        {
+          column: this.bomGridColumnDefinition.requiredQuantity.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.bomGridColumnDefinition.requiredQuantity.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+        },
+        {
+          column: this.bomGridColumnDefinition.orderedQuantity.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.bomGridColumnDefinition.orderedQuantity.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+        },
+        {
+          column: this.bomGridColumnDefinition.outstandingQuantity.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.bomGridColumnDefinition.outstandingQuantity.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+        },
+      ],
+    };
+  }
+
+  private localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
 
   private onSelectionChanged = (event) => {
     this.selectedRows$.next(event.selectedRowsData || []);

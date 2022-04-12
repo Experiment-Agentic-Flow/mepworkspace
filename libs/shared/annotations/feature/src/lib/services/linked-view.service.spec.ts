@@ -24,20 +24,61 @@ describe('LinkedViewService', () => {
   });
 
   describe('linkAdded', () => {
-    it('should add the annotation group to the list of temporary links and pause the linkView tool and set the current step ', () => {     
+    it('should add the annotation group and the viewPort matrix to the list of temporary links and set the current step', () => {
+      const service = TestBed.inject(LinkedViewService);
+          
+      spyOn(service,"setCurrentStep");
+
+      const expectedResult = <any>[
+        {
+          linkedViewAnnotationGroup: {id: "1234"}, 
+          viewport: {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445}
+        }]
+     
+      service.linkAdded(<any>{id: "1234"}, {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445});
+      
+      expect(service.temporaryLinks).toEqual(expectedResult);
+      expect(service.setCurrentStep).toHaveBeenCalled();
+    });
+
+    it('should pause the linkView tool if the currentstep after adding is firstLinkAdded', () => {
       const service = TestBed.inject(LinkedViewService);
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, "pauseActiveTool");
-      spyOn(service,"setCurrentStep");
-      spyOn(service.onLinkAdded, "next");
+      spyOn(canvasManager, "pauseActiveTool");     
+      
+      spyOn(canvasManager,"endRun")      
     
-     
-      service.linkAdded({id: "1234"})
+      const expectedResult = <any>[
+        {
+          linkedViewAnnotationGroup: {id: "1234"}, 
+          viewport: {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445}
+        }]
+    
+      service.linkAdded(<any>{id: "1234"}, {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445});
 
-      expect(service.setCurrentStep).toHaveBeenCalled();
-      expect(canvasManager.pauseActiveTool).toHaveBeenCalledWith();
-      expect(service.temporaryLinks).toEqual(<any>[{id: "1234"}]);
-      expect(service.onLinkAdded.next).toHaveBeenCalledWith(service.currentStep);
+      expect(canvasManager.pauseActiveTool).toHaveBeenCalled();
+      expect(canvasManager.endRun).not.toHaveBeenCalled();
+    });
+
+    it('should call end run if the current step after adding a link is secondLinkAdded and resume the active tool', () => {     
+      const service = TestBed.inject(LinkedViewService);
+      const canvasManager = TestBed.inject(CanvasManager);
+      service.currentStep = LinkedViewStep.firstLinkAdded;
+      spyOn(canvasManager, "pauseActiveTool");     
+      spyOn(canvasManager,"endRun");      
+    
+      const expectedResult = <any>[
+        {
+          linkedViewAnnotationGroup: {id: "1234"}, 
+          viewport: {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445}
+        }]
+     
+      service.linkAdded(<any>{id: "1234"}, {a: 0, b:1, c: 2, d: 3, tx: 123, ty: 3445});
+
+      expect(canvasManager.pauseActiveTool).not.toHaveBeenCalled();    
+      expect(service.temporaryLinks).toEqual(expectedResult);   
+      expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+
     });
   });
 
@@ -45,7 +86,10 @@ describe('LinkedViewService', () => {
     it('should return the links associated with a particular drawing', () => {     
       const service = TestBed.inject(LinkedViewService);      
       spyOn(service,"setCurrentStep");
-      service.temporaryLinks = <any>[{id: "1234", drawingId: "draw_1"}, {id: "78910", drawingId: "draw_2"}]
+      service.temporaryLinks = <any>[
+        {linkedViewAnnotationGroup: {id: "1234", drawingId: "draw_1"}, viewPort:{a: 123}}, 
+        {linkedViewAnnotationGroup: {id: "78910", drawingId: "draw_2"}, viewPort:{a: 567}}, 
+      ]
     
       const tempraryLinks = service.getTemporaryLinksForDrawing("draw_2");
 
@@ -96,6 +140,15 @@ describe('LinkedViewService', () => {
 
       expect(service.currentStep).toEqual(LinkedViewStep.secondLinkAdded);
     });
+
+    it('should set current step to notStarted if current step is secondLinkAdded', () => {     
+      const service = TestBed.inject(LinkedViewService);     
+      service.currentStep = LinkedViewStep.secondLinkAdded;
+      
+      service.setCurrentStep();
+
+      expect(service.currentStep).toEqual(LinkedViewStep.notStarted);
+    });
   });
 
   describe('isLinkingInProgress', () => {
@@ -108,13 +161,13 @@ describe('LinkedViewService', () => {
       expect(inProgress).toEqual(true);
     });
 
-    it('should return true if the current step is secondLinkAdded', () => {     
+    it('should return false if the current step is secondLinkAdded', () => {     
       const service = TestBed.inject(LinkedViewService);     
       service.currentStep = LinkedViewStep.secondLinkAdded;
       
       const inProgress = service.isLinkingInProgress();
 
-      expect(inProgress).toEqual(true);
+      expect(inProgress).toEqual(false);
     });
 
     

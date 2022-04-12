@@ -1,5 +1,3 @@
-import * as interfaces from "./interfaces";
-
 export const Base64ConversionTable = [
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
     "A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
@@ -10,7 +8,7 @@ export const Base64ConversionTable = [
     "y", "z", "_", "$"
 ];
 
-export class UUID implements interfaces.UUID {
+export class UUID {
     data: Uint8Array;
     public type = "UUID";
 
@@ -42,7 +40,7 @@ export class UUID implements interfaces.UUID {
         }
     }
 
-    equals(uuid2: interfaces.UUID) {
+    equals(uuid2: UUID) {
         for (let i = 0; i < 16; i++) {
             if (this.data[i] !== uuid2.data[i]) {
                 return false;

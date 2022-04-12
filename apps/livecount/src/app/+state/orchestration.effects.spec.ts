@@ -3,10 +3,16 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { LicenseFacade, loadFeatureFlagsByGroup, loadFeatureFlagsByGroupSuccess, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
+import {
+  LicenseFacade,
+  loadFeatureFlagsByGroup,
+  loadFeatureFlagsByGroupSuccess,
+  loadInitialFeatureFlagsSuccess,
+  loadLicenseSuccess,
+} from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
 import * as OrchestrationActions from './orchestration.actions';
@@ -14,13 +20,31 @@ import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as StylesActions from '@hcworkspace/shared/styles/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
-import { AppSettingsActionTypes, ClearCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SelectRegionForCompanySettings, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
+import {
+  AppSettingsActionTypes,
+  ClearCompanySettings,
+  CompanySettingsLoaded,
+  CompanySettingsSaved,
+  LoadCompanySettings,
+  SelectRegionForCompanySettings,
+  UpdateCompanySettingsLoading,
+} from '@hcworkspace/application-settings';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { MockService } from 'ng-mocks';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
+import {
+  RefreshDrawings,
+  UpdateCustomerForDrawingsOfEstimate,
+  UpdateCustomerForDrawingsOfEstimateSuccess,
+} from '@hcworkspace/shared/drawings/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
+  let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
+    estimatesFacade = MockService(EstimatesFacade);
+
     const licenseFacadeStub: LicenseFacade = <any>{
       get featureFlagData$() {
         return EMPTY;
@@ -42,6 +66,7 @@ describe('Orchestration effects', () => {
       providers: [
         OrchestrationEffects,
         { provide: MepAuthenticateFacade, useValue: <any>{} },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
@@ -59,9 +84,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: loadInitialFeatureFlagsSuccess });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.loadSettings$).toBeObservable(
-        hot('a', { a: new LoadCompanySettings() })
-      );
+      expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
     });
   });
 
@@ -82,7 +105,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(ab)', {
-          a:  loadFeatureFlagsByGroup({ region }),
+          a: loadFeatureFlagsByGroup({ region }),
           b: new UpdateCompanySettingsLoading(true),
         })
       );
@@ -96,7 +119,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(ab)', {
-          a:  loadFeatureFlagsByGroup({ region }),
+          a: loadFeatureFlagsByGroup({ region }),
           b: new UpdateCompanySettingsLoading(true),
         })
       );
@@ -115,7 +138,9 @@ describe('Orchestration effects', () => {
     it('should dispatch UpdateCompanySettingsLoading action on navigateToHome', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: OrchestrationActions.navigateToHome });
-      expect(subject.updateCompanySettingsLoading$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+      expect(subject.updateCompanySettingsLoading$).toBeObservable(
+        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+      );
     });
   });
 
@@ -394,6 +419,59 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+    });
+  });
+
+  describe('selectNextEstimate$', () => {
+    it('should update customer for drawings of selected estimate', () => {
+      estimatesFacade.selectedEstimate$ = of({ id: 'test-estimateId' } as Estimate);
+      actions$ = hot('a', { a: EstimateActions.selectNextEstimate() });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.selectNextEstimate$).toBeObservable(
+        hot('a', { a: new UpdateCustomerForDrawingsOfEstimate('test-estimateId') })
+      );
+    });
+  });
+
+  describe('updateCustomerForDrawingsOfEstimateSuccess$', () => {
+    it('should refresh drawings if at least one drawing was updated for the selected estimate', () => {
+      estimatesFacade.selectedEstimate$ = of({ id: 'test-estimateId' } as Estimate);
+      actions$ = hot('a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('test-estimateId', 1) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.updateCustomerForDrawingsOfEstimateSuccess$).toBeObservable(
+        hot('a', { a: new RefreshDrawings('test-estimateId') })
+      );
+    });
+
+    it('should not refresh drawings if no drawings were updated', () => {
+      estimatesFacade.selectedEstimate$ = of({ id: 'test-estimateId' } as Estimate);
+      actions$ = hot('a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('test-estimateId', 0) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.updateCustomerForDrawingsOfEstimateSuccess$).toBeObservable(hot('-'));
+    });
+
+    it('should not refresh drawings if no estimate is selected', () => {
+      estimatesFacade.selectedEstimate$ = of(null);
+      actions$ = hot('a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('test-estimateId', 1) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.updateCustomerForDrawingsOfEstimateSuccess$).toBeObservable(hot('-'));
+    });
+
+    it('should not refresh drawings if selected estimate is different', () => {
+      estimatesFacade.selectedEstimate$ = of({ id: 'NOT-test-estimateId' } as Estimate);
+      actions$ = hot('a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('test-estimateId', 1) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.updateCustomerForDrawingsOfEstimateSuccess$).toBeObservable(hot('-'));
     });
   });
 });
