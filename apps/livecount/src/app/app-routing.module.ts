@@ -151,7 +151,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'drawing-viewer',
+    path: ROUTE_PATHS.DRAWING_VIEWER,
     loadChildren: () =>
       import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
