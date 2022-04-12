@@ -21,7 +21,7 @@ export class FloorFCUMapper extends DefaultMapper {
     this.createLengthFilter();
     this.createHeightFilter();
     this.createWidthFilter();
-    this.createCoolingPowerAt20C712Slider();
+    this.createCoolingPowerAt25C712Slider();
     this.createHeatingPowerAt20C7560MediumSlider();
   }
 
@@ -73,9 +73,9 @@ export class FloorFCUMapper extends DefaultMapper {
     );
   }
 
-  private createCoolingPowerAt20C712Slider() {
+  private createCoolingPowerAt25C712Slider() {
     this.filterManager.createSliderFilter(
-      FiltersLabelsConstants.CoolingPowerAt20C712,
+      FiltersLabelsConstants.CoolingPowerAt25C712,
       PropertyConstants.coolingPower,
       PropertyConstants.stabiFilterCoolingPower,
       ComponentPropertyPathConstants.coolingPowerPath,
@@ -85,11 +85,11 @@ export class FloorFCUMapper extends DefaultMapper {
   
   private createHeatingPowerAt20C7560MediumSlider() {
     this.filterManager.createSliderFilter(
-      FiltersLabelsConstants.HeatingPowerAt20C7560,
-      PropertyConstants.heatingPowerAt207560,
-      PropertyConstants.stabiFilterHeatingPowerAt207560,
-      ComponentPropertyPathConstants.heatingPoweraAt207560Path,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.heatingPoweraAt207560Path)
+      FiltersLabelsConstants.HeatingPowerAt20C9070,
+      PropertyConstants.heatingPowerAt209070,
+      PropertyConstants.stabiFilterHeatingPowerAt209070,
+      ComponentPropertyPathConstants.heatingPoweraAt209070Path,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.heatingPoweraAt209070Path)
     );
   }
 
@@ -99,8 +99,8 @@ export class FloorFCUMapper extends DefaultMapper {
       DetailProperties.productSeries,
       DetailProperties.lengthXWidthXHeight,
       DetailProperties.articleNumber,
-      DetailProperties.coolingPowerAt20C712,
-      DetailProperties.heatingPowerAt20C7560,
+      DetailProperties.coolingPowerAt25C712,
+      DetailProperties.heatingPowerAt20C9070,
     ];
     return listMap;
   }
@@ -117,7 +117,7 @@ export class FloorFCUMapper extends DefaultMapper {
       DetailProperties.objectWidth,
       DetailProperties.objectHeight,
       DetailProperties.diameter,
-      DetailProperties.coolingPowerAt20C712,
+      DetailProperties.coolingPowerAt25C712,
       DetailProperties.heatingPowerAt20C7560,
       DetailProperties.heatingPowerAt20C9070,
       DetailProperties.hydronicResistance,
