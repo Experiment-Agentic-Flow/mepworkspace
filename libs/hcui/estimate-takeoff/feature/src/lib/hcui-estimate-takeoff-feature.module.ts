@@ -44,6 +44,7 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { AssemblyLengthCountDetailsComponent } from './components/assembly-length-count-details/assembly-length-count-details.component';
+import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -151,6 +152,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffAssemblyItemSearchComponent,
     TakeoffAddItemComponent,
     TakeoffDuplicateItemComponent,
+    TakeoffDuplicateAssemblyItemComponent,
     TakeoffCreateCustomItemComponent,
     TakeoffReplaceItemComponent,
     TakeoffItemToReplaceGridComponent,

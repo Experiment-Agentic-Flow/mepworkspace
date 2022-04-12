@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  COMMAND
+} from '@hcworkspace/data-models/estimate-models';
 import {
   Annotation,
   CalibrationKnownLength,
@@ -15,6 +18,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -1630,6 +1634,7 @@ export class CanvasManager {
     this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+    this.resumeActiveTool();
   }
 
   endCurrentPageRun(continueRun: boolean) {
@@ -1678,8 +1683,8 @@ export class CanvasManager {
 
   cancelRun(isExternal: boolean) {
     CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+    ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
+    ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
   cancelGroup(groupId: string, isExternal: boolean) {
@@ -1720,7 +1725,8 @@ export class CanvasManager {
     }
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;
-    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale);
+    const isIsoMode = [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(Config.DRAWINGSCALE.id);
+    this.setIsoMode(isIsoMode);
   }
 
   setDrawingRotation(rotation: number) {
