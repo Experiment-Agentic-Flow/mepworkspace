@@ -10,9 +10,9 @@ Scenario: Upload Single Page pdf
   And the uploaded date is defined
 
     Examples: 
-    | regionIndustry | unitOfMeasure                | drawing     | pages |
-    | LcQaRyan       | Imperial (feet, inches)      | SinglePage  | 1     |
-    | LcQaRyan       | Metric (centimeters, meters) | SinglePage  | 1     |
+    | regionIndustry   | unitOfMeasure                | drawing     | pages |
+    | LcSelenium       | Imperial (feet, inches)      | SinglePage  | 1     |
+    | LcSelenium       | Metric (centimeters, meters) | SinglePage  | 1     |
 
 Scenario: Upload Multiple Page pdf
   Given the user for <regionIndustry> has logged in
@@ -23,6 +23,6 @@ Scenario: Upload Multiple Page pdf
   And the uploaded date is defined for each drawing
 
       Examples: 
-    | regionIndustry | unitOfMeasure                | drawing     | pages |
-    | LcQaRyan       | Imperial (feet, inches)      | 4Page       | 4     |
-    | LcQaRyan       | Metric (centimeters, meters) | 4Page       | 4     |
+    | regionIndustry   | unitOfMeasure                | drawing     | pages |
+    | LcSelenium       | Imperial (feet, inches)      | 4Page       | 4     |
+    | LcSelenium       | Metric (centimeters, meters) | 4Page       | 4     |
