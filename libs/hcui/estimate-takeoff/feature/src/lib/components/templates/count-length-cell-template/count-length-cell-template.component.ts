@@ -11,7 +11,7 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  isEmptyCell: boolean;
+  isReadOnlyCell = true;
 
   constructor() {
     super();
@@ -23,39 +23,49 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     const assemblyType = cellData.data.assemblyType;
     const columnName = cellData.column.name;
     const quantity = cellData.data.quantity;
+    const isWithAnnotation = !!cellData.data.annotationGroupId;
     const assemblyCount = cellData.data.assemblyCount;
     const assemblyLength = cellData.data.assemblyLength;
+
+
 
     // measureType is null for length and count assemblies
     if (measureType == null || assemblyType) {
       if (columnName === 'count' && assemblyCount != 0) {
         quantityToDisplay = assemblyCount;
-        this.isEmptyCell = false;
+        this.isReadOnlyCell = false;
       } else if (columnName === 'length' && assemblyLength != 0) {
         quantityToDisplay = assemblyLength;
-        this.isEmptyCell = false;
-      } else {
-        this.isEmptyCell = true;
+        this.isReadOnlyCell = false;
       }
     } else if (
       (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'count') ||
       (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
     ) {
       quantityToDisplay = quantity;
-      this.isEmptyCell = false;
-    } else {
-      this.isEmptyCell = true;
+      this.isReadOnlyCell = false;
+    }
+
+    this.isReadOnlyCell = this.isReadOnlyCell || isWithAnnotation;
+
+    if (
+      (cellData.data.itemDescription == '2Counted 20A 125V GFCI Receptacle Flush Weatherproof' ||
+      cellData.data.itemDescription == 'Counted 20A 125V GFCI Receptacle Flush Weatherproof2') && columnName === 'length')
+     {
+      console.log('isReadonly=' + this.isReadOnlyCell + ' quantityToDisplay=' + quantityToDisplay);
     }
 
     return quantityToDisplay;
   }
 
   showAnnotation(cellData) {
-    const measureType = cellData.data.measureType;
+    const measureType = cellData.data.measureType; ;
     const columnName = cellData.column.name;
+    const isWithAnnotationGroupId = !!cellData.data.annotationGroupId;
     const assemblyType = cellData.data.assemblyType;
     const assemblyCount = cellData.data.assemblyCount;
     const assemblyLength = cellData.data.assemblyLength;
+    let isShowAnnotationEnable = true;
 
     // measureType is null for length and count assemblies
     if (measureType == null || assemblyType) {
@@ -63,15 +73,15 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
         ((columnName === 'count' && assemblyLength != 0) || (columnName === 'length' && assemblyCount != 0)) &&
         assemblyType !== AssemblyType.LengthAndCount
       ) {
-        return false;
+        isShowAnnotationEnable = false;
       }
     } else if (
       (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'length') ||
       (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'count')
     ) {
-      return false;
+      isShowAnnotationEnable = false;
     }
 
-    return true;
+    return isShowAnnotationEnable && isWithAnnotationGroupId;
   }
 }
