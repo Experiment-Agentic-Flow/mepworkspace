@@ -287,6 +287,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.activeTool$ = new BehaviorSubject("");
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
+    activeCanvasService.isCanvasDisabled$ = of(false);
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
@@ -383,6 +384,11 @@ describe('DrawingsCanvasBaseComponent', () => {
   it('activeDrawing$ should be stateService.selectedDrawing$', () => {
     // must be defined for use in template
     expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
+  });
+
+  it('activeDrawing$ should be activeCanvasService.isCanvasDisabled$', () => {
+    // must be defined for use in template
+    expect(component.isCanvasDisabled$).toBe(activeCanvasService.isCanvasDisabled$);
   });
 
   it('scales$ should be scaleService.scales$', () => {

@@ -65,6 +65,14 @@ export class NotificationsHandler {
         this.cancelTakeoff(takeoffId);
         break;
       }
+      case NOTIFICATION_COMMANDS.enableTakeoffEditing: {
+        this.activeCanvasService.enableCanvas();
+        return;
+      }
+      case NOTIFICATION_COMMANDS.disableTakeoffEditing: {
+        this.activeCanvasService.disableCanvas();
+        return;
+      }
       case NOTIFICATION_COMMANDS.updateAccessToken: {
         const { accessToken } = message.actionParams;
         this.mepAuthenticateFacade.updateAccessToken(accessToken);
