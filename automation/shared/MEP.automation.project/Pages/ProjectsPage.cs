@@ -30,6 +30,7 @@ namespace MEP.automation.project.Pages
     public void ClickCreateProjectButton()
     {
       WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("createButton"), Times.MINUTE);
       ActionsHelper.Click(CreateProjectButton);
     }
 
