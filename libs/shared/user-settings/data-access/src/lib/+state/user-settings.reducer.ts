@@ -13,11 +13,6 @@ export interface SettingsPartialState {
   readonly [USER_SETTINGS_FEATURE_KEY]: SettingsState;
 }
 
-export const initialState: SettingsState = {
-  isUserSettingsLoaded: false,
-  settings: <UserAppData>{},
-};
-
 export const defaultPerformanceData: PerformanceSettings = {
   performanceLevel: 'Default',
   useCaching: false,
@@ -25,6 +20,7 @@ export const defaultPerformanceData: PerformanceSettings = {
   isKeepCaching: false,
   cacheDuration: 500
 };
+
 const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings, keyboardShortcuts: KeyboardShortcuts } = {
   canvasSettings: {
     verticalLength: verticalLength.adder,
@@ -43,7 +39,12 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
   },
   performanceSettings: defaultPerformanceData,
   keyboardShortcuts: null
-}
+};
+
+export const initialState: SettingsState = {
+  isUserSettingsLoaded: false,
+  settings: defaultData,
+};
 
 const sharedSettingsReducer = createReducer(
   initialState,
@@ -53,8 +54,18 @@ const sharedSettingsReducer = createReducer(
   })),
 
   on(SharedSettingsActions.LoadUserSettingsSuccess, (state: SettingsState, action) => {
-    let settings
+    let settings: UserAppData;
     if (action.payload) {
+      const keyboardShortcuts: KeyboardShortcuts = {...action.defaultKeyboardShortcuts};
+      if (action.payload.keyboardShortcuts) {
+        Object.keys(keyboardShortcuts).forEach(key => {
+          const keyboardShortcut = action.payload.keyboardShortcuts[key];
+          if (keyboardShortcut) {
+            keyboardShortcuts[key] = keyboardShortcut;
+          }
+        });
+      }
+
       settings = {
         ...action.payload,
         canvasSettings: {
@@ -68,7 +79,7 @@ const sharedSettingsReducer = createReducer(
           outlineColor: action.payload.canvasSettings.outlineColor ?? defaultData.canvasSettings.outlineColor,
           strokeWidth: action.payload.canvasSettings.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
         },
-        keyboardShortcuts: action.payload.keyboardShortcuts ?? action.defaultKeyboardShortcuts
+        keyboardShortcuts,
       }
     }
     return {

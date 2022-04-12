@@ -26,7 +26,7 @@ import {
   width2Description,
   width3,
   width3Description,
-} from '@hcworkspace/teklamep/shared/data-access-msds';
+} from '@hcworkspace/teklamep/shared/content-service';
 import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 /**

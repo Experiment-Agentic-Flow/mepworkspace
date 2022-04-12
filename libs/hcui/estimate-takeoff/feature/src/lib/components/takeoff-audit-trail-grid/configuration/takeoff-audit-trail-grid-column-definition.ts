@@ -20,7 +20,7 @@ import {
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Subject } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 
 @Injectable()
@@ -133,7 +133,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       component: CountLengthCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
       createCustomRule({
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
@@ -149,6 +149,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     ],
     allowSorting: false,
     allowFiltering: true,
+    showInColumnChooser: false,
+    calculateFilterExpression: this.lengthFilterExpression,
   });
 
   count = createColumnOptions({
@@ -161,7 +163,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       component: CountLengthCellTemplateComponent,
     },
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
       createCustomRule({
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
@@ -177,6 +179,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     ],
     allowSorting: false,
     allowFiltering: true,
+    showInColumnChooser: false,
+    calculateFilterExpression: this.countFilterExpression,
   });
 
   quantityCountLength = createColumnOptions({
@@ -274,14 +278,14 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     dataField: 'priceQuantity',
     alignment: 'right',
     allowEditing: false,
-    caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
+    caption: this.translocoService.translate('estimateTakeoff.grid.priceQuantity'),
   });
 
   laborUnit = createColumnOptions({
     dataField: 'laborQuantity',
     alignment: 'right',
     allowEditing: false,
-    caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
+    caption: this.translocoService.translate('estimateTakeoff.grid.laborQuantity'),
   });
 
   totalPrice = createColumnOptions({
@@ -396,5 +400,21 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     }
     query.push(['drawingId', '=', matchingDrawingIds[matchingDrawingIds.length - 1]]);
     return query;
+  }
+
+  countFilterExpression() {
+    // 'this' keyword refers to the field's configuration
+    const field = this as any;
+
+    // Append the the measureType=count condition to the default filter
+    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']];
+  }
+
+  lengthFilterExpression() {
+    // 'this' keyword refers to the field's configuration
+    const field = this as any;
+
+    // Append the the measureType=length condition to the default filter
+    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']];
   }
 }

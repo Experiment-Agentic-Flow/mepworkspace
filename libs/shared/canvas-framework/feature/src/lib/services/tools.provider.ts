@@ -115,7 +115,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('fitToWindow.svg'),
       enabled: true,
       active: false,
-      hotkey: null,
+      hotkey: KEY_BINDING_ACTION.fitToWindow,
     };
   }
 
@@ -244,6 +244,24 @@ export class ToolsProvider {
     };
   }
 
+  get linkedView() {
+    return {
+      id: 'canvasLinkedView',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.linkedView'),
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.linkedView,
+        pointStyleSVG: this.assetPath('play2.svg'),
+      },
+      cssIcon: 'ticons ticons-link',
+      enabled: true,
+      active: false
+    };
+  }
+
   get highlighter() {
     return {
       id: 'canvasFreeHandHighlighter',
@@ -267,7 +285,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: 'Manual Align Drawing',
-      tool: { 
+      tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
         pointStyleSVG: this.assetPath('gps_fixed.svg'),
         drawingCompare: true
@@ -463,6 +481,7 @@ export class ToolsProvider {
       active: false,
       state: false,
       tool: { name: MODES.crosshair },
+      hotkey: KEY_BINDING_ACTION.crosshairs,
     };
   }
 
@@ -490,7 +509,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       invisible: true,
-      name: this.translocoService.translate('takeoff.footer.autoCount'),
+      name: this.translocoService.translate('takeoff.footer.autoCountSearch'),
       tool: {
         name: TOOLS.autoCount,
         isAddition: false,
@@ -540,7 +559,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.modes,
       command: COMMAND.copy,
       executeImmediately: true,
-      name: 'copy',
+      name: this.translocoService.translate('takeoff.footer.copy'),
       enabled: true,
       active: false,
       state: false,
@@ -556,7 +575,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.modes,
       command: COMMAND.paste,
       executeImmediately: true,
-      name: 'paste',
+      name: this.translocoService.translate('takeoff.footer.paste'),
       enabled: true,
       active: false,
       state: false,
@@ -572,7 +591,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.modes,
       command: COMMAND.undo,
       executeImmediately: true,
-      name: 'undo',
+      name: this.translocoService.translate('takeoff.footer.undo'),
       enabled: true,
       active: false,
       state: false,
@@ -587,7 +606,7 @@ export class ToolsProvider {
       type: TOOL_TYPE.toggle,
       category: TOOL_CATEGORY.modes,
       executeImmediately: true,
-      name: 'disconnect',
+      name: this.translocoService.translate('takeoff.footer.disconnect'),
       enabled: true,
       active: false,
       state: false,
@@ -596,14 +615,14 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.disconnect,
     };
   }
-  
+
   get uncount(): CanvasCommand {
     return {
       id: 'uncount',
       type: TOOL_TYPE.toggle,
       category: TOOL_CATEGORY.modes,
       executeImmediately: true,
-      name: 'uncount',
+      name: this.translocoService.translate('takeoff.footer.uncount'),
       enabled: true,
       active: false,
       state: false,
@@ -612,7 +631,7 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.uncount,
     };
   }
-  
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;

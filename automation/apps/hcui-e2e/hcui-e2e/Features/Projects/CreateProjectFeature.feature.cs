@@ -19,14 +19,14 @@ namespace hcui_e2e.Features.Projects
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [Xunit.TraitAttribute("Category", "AutomatedTests")]
+    [Xunit.TraitAttribute("Category", "Projects")]
     public partial class CreateProjectFeatureFeature : object, Xunit.IClassFixture<CreateProjectFeatureFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private string[] _featureTags = new string[] {
-                "AutomatedTests"};
+                "Projects"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
@@ -43,7 +43,7 @@ namespace hcui_e2e.Features.Projects
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
             TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Projects", "Create Project Feature", null, ProgrammingLanguage.CSharp, new string[] {
-                        "AutomatedTests"});
+                        "Projects"});
             testRunner.OnFeatureStart(featureInfo);
         }
         

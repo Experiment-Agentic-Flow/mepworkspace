@@ -28,7 +28,7 @@
     "polarSettings": "Paramètres polaires",
     "polarAngles": "Angles polaires",
     "polarCountEnabled": "Désactiver le mode polaire pendant le comptage",
-    "only": "[only]"
+    "only": "{{value}} uniquement"
   },
   "symbolPoints": {
     "applyChanges": "Appliquer les modifications",
@@ -74,6 +74,8 @@
     "undo": "Annuler",
     "copy": "Copier",
     "paste": "Coller",
+    "fitToWindow": "Adapter à la fenêtre",
+    "crosshairs": "Pointeurs",
     "previous": "Précédent",
     "save": "Enregistrer",
     "cancel": "Annuler",

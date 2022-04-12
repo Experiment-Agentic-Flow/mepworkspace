@@ -16,7 +16,7 @@ import {
   take,
   skipUntil,
 } from 'rxjs/operators';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
@@ -319,6 +319,15 @@ export class OrchestrationEffects {
         //get the first item in the list, but all the items should have the wbs populated with the same values
         const estimateLineItem = action.lineItems[0];
         return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem });
+      })
+    )
+  );
+
+  createAssemblySuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createAssemblySuccess),
+      map((action) => {
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.assembly });
       })
     )
   );

@@ -43,7 +43,8 @@ export interface IEnvironment {
   readonly drawingScalesURI: string;
   readonly drawingsURI: string;
   readonly drawingCompareSettings: {
-    drawingCompareURI: string;
+    drawingCompareAutoURI: string;
+    drawingCompareManualURI: string;
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
@@ -115,6 +116,7 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   selectionOutline: boolean;
   pinnedViews: boolean;
+  linkedViews: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

@@ -1,34 +1,49 @@
-import { GeometryBuilder, Geometry, ObjectGeometryContainer } from "./GeometryBuilder";
-import { Trimble } from "../../TrimBim_generated";
-
+import {GeometryBuilder, GeometryData, GeometryDataPrototype, normalLength} from "./GeometryBuilder";
 import {
-    intersectCylinder,
-    pickOnArc,
-    pickOnPolyline,
-    pickOnSegment,
-    forEachSegment,
     forEachArc,
     forEachPolyline,
-    get3DArcSectionsCount
-} from "../Pickers";
-import { Frustum, Quaternion, Ray, Vector3, Vector3Const } from "../ThreeMath";
+    forEachSegment,
+    get3DArcSectionsCount,
+    intersectCylinder,
+    pickOnArc,
+    pickOnSegment,
+    pickOnPolyline, LineSegmentPickCallback
+} from "../pick-utils";
+import {Frustum, Quaternion, Ray, Vector3} from "three";
+import {ObjectType} from "../../Model/ModelBuilderTypes";
+import {HitPoint} from "../HitPoint";
+import {TrimbimGeometryType} from "../../common";
+import {createCrossSections} from "./LinePrimitiveBuilder";
+import {GeometryType} from "@technology/webgl-viewer/dist/esnext/common";
+import {MAX_16BIT_SIZE, Vector3Const} from "@technology/webgl-viewer/dist/esnext/Helpers/common-utils";
+import {
+    Arc3f,
+    Directrix,
+    Line3d,
+    Line3f,
+    Polyline3f,
+    SegmentType,
+    SweptDiskSolidContainer
+} from "../../TrimBim_generated";
 
-import Fbs = Trimble.Technology.TrimBim.Fbs;
-import { ObjectType } from "../../Model/ModelBuilderTypes";
-import { HitPoint } from "../HitPoint";
-import Polyline3f = Trimble.Technology.TrimBim.Fbs.Polyline3f;
-import Directrix = Trimble.Technology.TrimBim.Fbs.Directrix;
-import { TrimbimGeometryType } from "../../interfaces";
+interface InterConnectionDetail {
+    position: Vector3;
+    type: SegmentType;
+    isStartSegment?: boolean;
+    isEndSegment?: boolean;
+}
 
 export class SweptDiskSolidGeometryBuilder extends GeometryBuilder {
-    public readonly geometryType = TrimbimGeometryType.SweptDiskSolid;
-    public readonly producedType = ObjectType.MESH;
-    private crossSectionPointCount = 5;
+    override readonly geometryType = TrimbimGeometryType.SweptDiskSolid;
+    override readonly snapGeometryType = GeometryType.MESH;
 
-    constructor(geometry: Trimble.Technology.TrimBim.Fbs.ModelGeometry) {
-        super(geometry);
-        this.prepareModelTypes();
-    }
+    private sds = new SweptDiskSolidContainer();
+    private directrix = new Directrix();
+    private arc = new Arc3f();
+    private polyline = new Polyline3f();
+
+    private positionPointer: number;
+    private indexPointer: number;
 
     private getCrossSectionsPointCount(radius: number, amplifier: number = 200): number {
         // Cross sections point depends on cross section radius
@@ -36,248 +51,372 @@ export class SweptDiskSolidGeometryBuilder extends GeometryBuilder {
         return Math.min(Math.max(count, 5), 30);
     }
 
-    getGeometryContainer(geometryIndex: number, buildIfEmpty: boolean = true): ObjectGeometryContainer {
-        const geometry = this.buffers[geometryIndex];
-
-        if (!geometry.vertices && buildIfEmpty) {
-            const line = this.geometry.sweptDiskSolids(geometryIndex);
-            this.buffers[geometryIndex] = this.build(line, geometry);
+    getGeometries(geometryIndex: number, buildIfEmpty: boolean = true): GeometryData[] {
+        const geometries = this.getCachedGeometryDatas(geometryIndex);
+        if (buildIfEmpty && geometries.length && !geometries[0].positions) {
+            this.build(this.geometry.sweptDiskSolids(geometryIndex, this.sds), geometries);
+            this.calculateMemSizeAndCache(geometryIndex, geometries);
         }
-
-        return { geometry: geometry, producedType: this.producedType };
+        return geometries;
     }
 
-    public prepareModelTypes(): void {
+    createGeometryPrototypes(): void {
+        this.initGeometryCache(this.geometry.sweptDiskSolidsLength());
         for (let i = 0, l = this.geometry.sweptDiskSolidsLength(); i < l; i++) {
-            const line = this.geometry.sweptDiskSolids(i);
-            this.buffers.push(this.calculateBufferSizes(line));
+            this.geometry.sweptDiskSolids(i, this.sds);
+            this.setGeometryPrototype(i, this.createGeometryPrototype(this.sds));
         }
     }
 
-    private polyline = new Polyline3f();
-    private directrix = new Directrix();
+    private createDirectrixPrototypes(
+        sds: SweptDiskSolidContainer,
+        i: number,
+        prototypes: GeometryDataPrototype[],
+    ): void {
+        const radius = sds.radius(i);
+        const directrix = sds.directrices(i, this.directrix);
+        const crossSectionPointCount = this.getCrossSectionsPointCount(radius);
 
-    calculateBufferSizes(sds: Fbs.SweptDiskSolidContainer): Geometry {
-        let linesCount = 0;
-        let arcsCount = 0;
-        let polylinesCount = 0;
-        let lineCrossSectionPointCount = 0;
-        let arcCrossSectionPointCount = 0;
-        let polylineCrossSectionPointCount = 0;
-        let arcStartEndCrossSectionPointCount = 0;
+        let curr: GeometryDataPrototype | undefined = prototypes[prototypes.length - 1];
 
-        for (let i = 0, l = sds.directricesLength(); i < l; i++) {
-            const directrix = sds.directrices(i, this.directrix);
-            const radius = sds.radius(i);
-            this.crossSectionPointCount = this.getCrossSectionsPointCount(radius);
-            linesCount += directrix.lineSegmentsLength();
-            arcsCount += directrix.arcsLength();
-            polylinesCount += directrix.polyLinesLength();
-            arcStartEndCrossSectionPointCount += directrix.arcsLength() * this.crossSectionPointCount * 2;
+        for (let j = 0; j < directrix.indexesLength(); j++) {
+            const segmentSize = this.calculateSegmentSize(directrix, j, crossSectionPointCount);
+            const firstComponent = !curr;   // Whether this is the very first directrix component for this instance
 
-            for (let j = 0; j < directrix.polyLinesLength(); j++) {
-                polylineCrossSectionPointCount += this.crossSectionPointCount * directrix.polyLines(j, this.polyline).pointsLength()
+            // If this directrix does not fit in current geometry object, create a new object and make it the current one:
+            if (firstComponent || !fitsIn16BitBuffer(curr.positionsLength / 3, segmentSize.verticesLength, crossSectionPointCount)) {
+
+                curr = {
+                    objectType: ObjectType.MESH,
+                    indicesLength: 0,
+                    positionsLength: 0,
+                    normalsLength: 0,
+                };
+                prototypes.push(curr);
+
+                // If a split has occurred within a directrix, the last cross section need to be copied to the new geometry buffer:
+                if (!firstComponent && j !== 0) {
+                    curr.positionsLength += crossSectionPointCount * 3;
+                    curr.normalsLength += crossSectionPointCount * 3;
+                    curr.indicesLength += (crossSectionPointCount - 2) * 3; // buildCrossSectionIndices() for previous section (isPreviousCrossSection = true)
+                }
+
             }
-            for (let a = 0; a < directrix.arcsLength(); a++) {
-                directrix.arcs(a, this.arc);
-                arcCrossSectionPointCount += this.crossSectionPointCount * get3DArcSectionsCount(this.arc);
-            }
-            for (let b = 0; b < directrix.lineSegmentsLength(); b++) {
-                lineCrossSectionPointCount += 2 * this.crossSectionPointCount;
-            }
+
+            curr.positionsLength += segmentSize.verticesLength * 3;
+            curr.normalsLength += segmentSize.verticesLength * 3;
+            curr.indicesLength += segmentSize.indicesLength;
         }
 
-        const totalGeometryCount = linesCount + arcsCount + polylinesCount;
-        const verticesLength = (lineCrossSectionPointCount + arcCrossSectionPointCount + polylineCrossSectionPointCount) * 3;
-        const indicesLength = (lineCrossSectionPointCount + (arcCrossSectionPointCount * 2 - arcStartEndCrossSectionPointCount) + polylineCrossSectionPointCount * 2) * 3
-            + (lineCrossSectionPointCount + arcStartEndCrossSectionPointCount + polylineCrossSectionPointCount * 2 - totalGeometryCount * 4) * 3
+    }
 
-        return {
-            indicesLength: indicesLength,
-            verticesLength: verticesLength,
-            normalsLength: verticesLength,
-            uvsLength: 0,
-            pointSizesLength: 0,
-            indexPointer: 0,
-            vertexPointer: 0,
-            normalPointer: 0
-        };
+    private calculateSegmentSize = (() => {
+        const size = { verticesLength: 0, indicesLength: 0};
+
+        return (directrix: Directrix, i: number, crossSectionPointCount: number): {verticesLength: number, indicesLength: number} => {
+            const type = directrix.types(i);
+            const index = directrix.indexes(i);
+
+            let segmentVertices = 0;
+            let segmentIndices = 0;
+            let crossSectionFaces = 0;
+            let interconnections = 0;
+
+            switch (type) {
+                case SegmentType.LineSegment: {
+                    segmentVertices = 2 * crossSectionPointCount;
+                    segmentIndices = 6 * crossSectionPointCount;
+                    crossSectionFaces = 2;
+                } break;
+                case SegmentType.PolyLine: {
+                    const polyline = directrix.polyLines(index, this.polyline);
+                    const lines = polyline.pointsLength() - 1;
+                    segmentVertices = 2 * lines * crossSectionPointCount;
+                    segmentIndices = 6 * lines * crossSectionPointCount;
+                    crossSectionFaces = 2 * lines;
+                } break;
+                case SegmentType.Arc: {
+                    const arc = directrix.arcs(index, this.arc);
+                    const corners = get3DArcSectionsCount(arc);    // The number of corners in the discretisation of the arc
+                    segmentVertices = crossSectionPointCount * corners;
+                    segmentIndices = 6 * crossSectionPointCount * (corners - 1);
+                    crossSectionFaces = 2;
+                    interconnections = 2;   // Upper bound
+                } break;
+            }
+
+            // Each cross section face is a regular n-gon, divided into n-2 triangles:
+            const crossSectionIndices = crossSectionFaces * (crossSectionPointCount - 2) * 3;
+
+            // Each interconnection consists of as many quads as points in the cross sections; each quad consists of two triangles:
+            const interConnectionIndices = interconnections * crossSectionPointCount * 6;
+
+            size.verticesLength = segmentVertices;
+            size.indicesLength = segmentIndices + crossSectionIndices + interConnectionIndices;
+            return size;
+        }
+    })();
+
+    createGeometryPrototype(sds: SweptDiskSolidContainer): GeometryDataPrototype[] {
+        const prototypes: GeometryDataPrototype[] = [];
+        for (let i = 0, l = sds.directricesLength(); i < l; i++) {
+            this.createDirectrixPrototypes(sds, i, prototypes);
+        }
+        return prototypes;
     }
 
     build(
-        sds: Fbs.SweptDiskSolidContainer,
-        buffer: Geometry
-    ): Geometry {
-        buffer.vertices = new Float32Array(buffer.verticesLength);
-        buffer.normals = new Int16Array(buffer.normalsLength);
-        if (buffer.verticesLength > 65535)
-            buffer.indices = new Uint32Array(buffer.indicesLength);
-        else
-            buffer.indices = new Uint16Array(buffer.indicesLength);
+        sds: SweptDiskSolidContainer,
+        buffers: GeometryData[]
+    ): void {
+        let bufferIndex = 0;
+        let prototypeVerticesLength = 0;   // Upper bound of the number of vertices, for buffer split.
+        let curr: GeometryData;
+        const interConnectionDetail = {} as InterConnectionDetail;
 
         for (let i = 0, l = sds.directricesLength(); i < l; i++) {
             const radius = sds.radius(i);
             const directrix = sds.directrices(i, this.directrix);
-            this.buildSegments(directrix, radius, buffer);
-            this.buildArcs(directrix, radius, buffer);
-            this.buildPolyLine(directrix, radius, buffer);
-        }
-        return buffer;
-    }
+            const crossSectionPointCount = this.getCrossSectionsPointCount(radius);
 
-    private polyPoint = new Vector3();
-    private nextPolyPoint = new Vector3();
-    private prevPolyPoint = new Vector3();
-    private buildPolyLine(lines: Fbs.Directrix, radius: number, buffer: Geometry): void {
-        this.crossSectionPointCount = this.getCrossSectionsPointCount(radius);
-        const length = lines.polyLinesLength();
-        for (let i = 0; i < length; i++) {
-            const polyline = lines.polyLines(i, this.polyline);
+            // Build directrix into current buffer:
+            for (let j = 0; j < directrix.indexesLength(); j++) {
+                const segmentSize = this.calculateSegmentSize(directrix, j, crossSectionPointCount);
+                const firstComponent = !curr;   // Whether this is the very first directrix component for this instance
 
-            this.polyPoint.set(polyline.points(0).x(), polyline.points(0).y(), polyline.points(0).z());
-            this.nextPolyPoint.set(polyline.points(1).x(), polyline.points(1).y(), polyline.points(1).z());
-            this.buildStartCrossSection(this.polyPoint, this.nextPolyPoint, radius, buffer);
+                // Segments within the directrix are interconnected:
+                if (j === 0) interConnectionDetail.isStartSegment = true;
+                if (j === directrix.indexesLength() - 1) interConnectionDetail.isEndSegment = true;
 
-            for (let j = 1, innerLength = polyline.pointsLength() - 1; j < innerLength; j++) {
-                this.polyPoint.set(polyline.points(j).x(), polyline.points(j).y(), polyline.points(j).z());
-                this.prevPolyPoint.set(polyline.points(j - 1).x(), polyline.points(j - 1).y(), polyline.points(j - 1).z());
-                this.nextPolyPoint.set(polyline.points(j + 1).x(), polyline.points(j + 1).y(), polyline.points(j + 1).z());
-                this.buildMidCrossSection(this.prevPolyPoint, this.polyPoint, this.nextPolyPoint, radius, buffer);
+                if (firstComponent || !fitsIn16BitBuffer(prototypeVerticesLength, segmentSize.verticesLength, crossSectionPointCount)) {
+                    curr = buffers[bufferIndex++];
+                    curr.positions = new Float32Array(curr.positionsLength);
+                    curr.normals = new Int16Array(curr.normalsLength);
+                    curr.indices = new Uint16Array(curr.indicesLength);
+
+                    // Resetting pointers:
+                    const prevPositionPointer = this.positionPointer;
+                    this.positionPointer = 0;
+                    this.indexPointer = 0;
+                    prototypeVerticesLength = 0;
+
+                    // If a split has occurred within a directrix, the last cross section need to be copied to the new geometry buffer:
+                    if (!firstComponent && j !== 0) {
+                        const prevBuffer = buffers[bufferIndex - 2];
+                        this.copyLastCrossSection(prevBuffer, curr, prevPositionPointer, crossSectionPointCount);
+                        prototypeVerticesLength += crossSectionPointCount;
+                    }
+                }
+
+                this.buildDirectrixSegment(directrix, j, curr, radius, crossSectionPointCount, interConnectionDetail);
+                prototypeVerticesLength += segmentSize.verticesLength; // Update upper bound of the number of vertices
             }
-
-            this.buildEndCrossSection(this.polyPoint, this.nextPolyPoint, radius, buffer);
         }
     }
 
-    private buildStartCrossSection(point: Vector3, nextPoint: Vector3, radius: number, buffer: Geometry): void {
+    private copyLastCrossSection(
+        src: GeometryData,
+        dst: GeometryData,
+        srcPositionPointer: number,     // Pointer to the end of the last cross section in src
+        crossSectionPointCount: number
+    ): void {
+        for (let k=-crossSectionPointCount * 3; k<0; ++k) {
+            dst.positions[this.positionPointer] = src.positions[srcPositionPointer + k];
+            dst.normals[this.positionPointer] = src.normals[srcPositionPointer + k];
+            this.positionPointer++;
+        }
+    }
+
+    private buildDirectrixSegment(
+        directrix: Directrix, segmentIndex: number, buffer: GeometryData, radius: number,
+        crossSectionPointCount: number, interConnectionDetail: InterConnectionDetail
+    ): void {
+        const type = directrix.types(segmentIndex);
+        const index = directrix.indexes(segmentIndex);
+        switch (type) {
+            case SegmentType.LineSegment:
+                this.buildLineSegment(directrix.lineSegments(index), radius, buffer, crossSectionPointCount, interConnectionDetail);
+                break;
+            case SegmentType.PolyLine:
+                this.buildPolyLine(directrix.polyLines(index), radius, buffer, crossSectionPointCount, interConnectionDetail);
+                break;
+            case SegmentType.Arc:
+                this.buildArc(directrix.arcs(index), radius, buffer, crossSectionPointCount, interConnectionDetail);
+                break;
+        }
+
+        interConnectionDetail.isStartSegment = false;
+        interConnectionDetail.isEndSegment = false;
+    }
+
+    private buildPolyLine(polyline: Polyline3f, radius: number, buffer: GeometryData, crossSectionPointCount: number, interConnectionDetail: InterConnectionDetail): void {
+        for (let j = 1, length = polyline.pointsLength(); j < length; j++) {
+            this.lineStart.set(polyline.points(j - 1).x(), polyline.points(j - 1).y(), polyline.points(j - 1).z());
+            this.lineEnd.set(polyline.points(j).x(), polyline.points(j).y(), polyline.points(j).z());
+            this.tmp.copy(this.lineEnd).sub(this.lineStart).normalize();
+            this.lineQuaternion.setFromUnitVectors(Vector3Const.up, this.tmp);
+
+            this.buildCrossSection(this.lineStart, radius, this.lineQuaternion, buffer, crossSectionPointCount);
+            //first line part
+            j === 1 ? this.connectFirstCrossSection(buffer, crossSectionPointCount, interConnectionDetail, this.lineStart, SegmentType.PolyLine) : this.buildCrossSectionIndices(buffer, crossSectionPointCount);
+            this.buildCrossSection(this.lineEnd, radius, this.lineQuaternion, buffer, crossSectionPointCount);
+            if (j !== (length - 1) || interConnectionDetail.isEndSegment)
+                this.buildCrossSectionIndices(buffer, crossSectionPointCount, true);
+            else {
+                interConnectionDetail.position = this.lineEnd;
+                interConnectionDetail.type = SegmentType.PolyLine;
+            }
+            this.connectCrossSections(buffer, crossSectionPointCount);
+        }
+    }
+
+    /**
+     * Builds triangles for the first cross section in a directrix segment. Depending on its
+     * position in the directrix, it can connect it to previous segment, or close off both itself
+     * and the end of the previous segment by building their cylinder bases.
+     */
+    private connectFirstCrossSection(buffer: GeometryData, crossSectionPointCount: number, interConnectionDetail: InterConnectionDetail, firstCrossSectionPosition: Vector3, type: SegmentType): void {
+        if (interConnectionDetail.isStartSegment) this.buildCrossSectionIndices(buffer, crossSectionPointCount);
+        else if (!isMatchType(interConnectionDetail.type, type) || (!IsConnected(interConnectionDetail.position, firstCrossSectionPosition))) {
+            this.buildCrossSectionIndices(buffer, crossSectionPointCount, true, true);
+            this.buildCrossSectionIndices(buffer, crossSectionPointCount);
+        }
+        else {
+            this.connectCrossSections(buffer, crossSectionPointCount);
+        }
+    }
+
+    private buildStartCrossSection(point: Vector3, nextPoint: Vector3, radius: number, buffer: GeometryData, crossSectionPointCount: number): void {
         this.tmp.copy(nextPoint).sub(point).normalize();
         this.lineQuaternion.setFromUnitVectors(Vector3Const.up, this.tmp);
-        this.buildCrossSection(point, radius, this.lineQuaternion, buffer);
-        this.buildCrossSectionIndices(buffer);
+        this.buildCrossSection(point, radius, this.lineQuaternion, buffer, crossSectionPointCount);
     }
 
-    private buildMidCrossSection(prevPoint: Vector3, point: Vector3, nextPoint: Vector3, radius: number, buffer: Geometry): void {
+    private buildMidCrossSection(prevPoint: Vector3, point: Vector3, nextPoint: Vector3, radius: number, buffer: GeometryData, crossSectionPointCount: number): void {
         this.tmp.copy(nextPoint).sub(prevPoint).normalize();
         this.lineQuaternion.setFromUnitVectors(Vector3Const.up, this.tmp);
-        this.buildCrossSection(point, radius, this.lineQuaternion, buffer);
-        this.connectCrossSections(buffer);
+        this.buildCrossSection(point, radius, this.lineQuaternion, buffer, crossSectionPointCount);
+        this.connectCrossSections(buffer, crossSectionPointCount);
     }
 
-    private buildEndCrossSection(point: Vector3, nextPoint: Vector3, radius: number, buffer: Geometry): void {
+    private buildEndCrossSection(point: Vector3, nextPoint: Vector3, radius: number, buffer: GeometryData, crossSectionPointCount: number): void {
         this.tmp.copy(nextPoint).sub(point).normalize();
         this.lineQuaternion.setFromUnitVectors(Vector3Const.up, this.tmp);
-        this.buildCrossSection(nextPoint, radius, this.lineQuaternion, buffer);
-        this.buildCrossSectionIndices(buffer, true);
-        this.connectCrossSections(buffer);
+        this.buildCrossSection(nextPoint, radius, this.lineQuaternion, buffer, crossSectionPointCount);
     }
 
     private arcCrossSections: Vector3[] = [];
-    private arc = new Trimble.Technology.TrimBim.Fbs.Arc3f();
+    private buildArc(arc: Arc3f, radius: number, buffer: GeometryData, crossSectionPointCount: number, interConnectionDetail: InterConnectionDetail): void {
+        const arcCrossSectionCount = get3DArcSectionsCount(arc);
+        this.arcCrossSections = createCrossSections(arc, arcCrossSectionCount);
 
-    private buildArcs(lines: Fbs.GraphicsContainer | Fbs.Directrix, radius: number, buffer: Geometry): void {
-        this.crossSectionPointCount = this.getCrossSectionsPointCount(radius);
-        for (let i = 0, l = lines.arcsLength(); i < l; i++) {
-            lines.arcs(i, this.arc);
-            const arcCrossSectionCount = get3DArcSectionsCount(this.arc);
-            this.arcCrossSections = createCrossSections(this.arc, arcCrossSectionCount);
-
-            this.buildStartCrossSection(this.arcCrossSections[0], this.arcCrossSections[1], radius, buffer);
-            for (let j = 0; j < arcCrossSectionCount - 2; j++) {
-                this.buildMidCrossSection(this.arcCrossSections[j], this.arcCrossSections[j + 1], this.arcCrossSections[j + 2], radius, buffer);
-            }
-            this.buildEndCrossSection(this.arcCrossSections[arcCrossSectionCount - 2], this.arcCrossSections[arcCrossSectionCount - 1], radius, buffer);
+        this.buildStartCrossSection(this.arcCrossSections[0], this.arcCrossSections[1], radius, buffer, crossSectionPointCount);
+        this.connectFirstCrossSection(buffer, crossSectionPointCount, interConnectionDetail, this.arcCrossSections[0], SegmentType.Arc);
+        for (let j = 0; j < arcCrossSectionCount - 2; j++) {
+            this.buildMidCrossSection(this.arcCrossSections[j], this.arcCrossSections[j + 1], this.arcCrossSections[j + 2], radius, buffer, crossSectionPointCount);
         }
-    }
-
-    private buildSegments(lines: Fbs.GraphicsContainer | Fbs.Directrix, radius: number, buffer: Geometry): void {
-        this.crossSectionPointCount = this.getCrossSectionsPointCount(radius);
-        const lineSegmentsLength = lines.lineSegmentsLength();
-        for (let i = 0; i < lineSegmentsLength; i++) {
-            const segment = lines.lineSegments(i);
-            this.buildLine(segment, radius, buffer);
+        this.buildEndCrossSection(this.arcCrossSections[arcCrossSectionCount - 2], this.arcCrossSections[arcCrossSectionCount - 1], radius, buffer, crossSectionPointCount);
+        if (interConnectionDetail.isEndSegment)
+            this.buildCrossSectionIndices(buffer, crossSectionPointCount, true);
+        else {
+            interConnectionDetail.position = this.arcCrossSections[arcCrossSectionCount - 1];
+            interConnectionDetail.type = SegmentType.Arc;
         }
+        this.connectCrossSections(buffer, crossSectionPointCount);
     }
 
     private lineStart = new Vector3();
     private lineEnd = new Vector3();
     private lineQuaternion = new Quaternion();
-    private buildLine(segment: Fbs.Line3d | Fbs.Line3f, radius: number, buffer: Geometry): void {
-        this.crossSectionPointCount = this.getCrossSectionsPointCount(radius);
+    private buildLineSegment(segment: Line3d | Line3f, radius: number, buffer: GeometryData, crossSectionPointCount: number, interConnectionDetail: InterConnectionDetail): void {
         const start = segment.start();
         const end = segment.end();
         this.lineStart.set(start.x(), start.y(), start.z());
         this.lineEnd.set(end.x(), end.y(), end.z());
         this.tmp.copy(this.lineEnd).sub(this.lineStart).normalize();
         this.lineQuaternion.setFromUnitVectors(Vector3Const.up, this.tmp);
-        this.buildCrossSection(this.lineStart, radius, this.lineQuaternion, buffer);
-        this.buildCrossSectionIndices(buffer);
-        this.buildCrossSection(this.lineEnd, radius, this.lineQuaternion, buffer);
-        this.buildCrossSectionIndices(buffer, true);
 
-        this.connectCrossSections(buffer);
+        this.buildCrossSection(this.lineStart, radius, this.lineQuaternion, buffer, crossSectionPointCount);
+        this.connectFirstCrossSection(buffer, crossSectionPointCount, interConnectionDetail, this.lineStart, SegmentType.LineSegment);
+
+        this.buildCrossSection(this.lineEnd, radius, this.lineQuaternion, buffer, crossSectionPointCount);
+        if (interConnectionDetail.isEndSegment)
+            this.buildCrossSectionIndices(buffer, crossSectionPointCount, true);
+        else {
+            interConnectionDetail.position = this.lineEnd;
+            interConnectionDetail.type = SegmentType.LineSegment;
+        }
+        this.connectCrossSections(buffer, crossSectionPointCount);
     }
 
     private crossSectionPoints: Vector3[];
     private tmp = new Vector3();
-    private buildCrossSection(position: Vector3, radius: number, quaternion: Quaternion, buffer: Geometry): void {
-        if (!this.crossSectionPoints || this.crossSectionPoints.length !== this.crossSectionPointCount) {
+    private buildCrossSection(position: Vector3, radius: number, quaternion: Quaternion, buffer: GeometryData, crossSectionPointCount: number): void {
+        this.updateCrossSectionsPoints(crossSectionPointCount);
+
+        for (let i = 0; i < crossSectionPointCount; i++) {
+            this.tmp.copy(this.crossSectionPoints[i]).multiplyScalar(radius).applyQuaternion(quaternion).add(position);
+            buffer.positions[this.positionPointer] = this.tmp.x;
+            buffer.positions[this.positionPointer + 1] = this.tmp.y;
+            buffer.positions[this.positionPointer + 2] = this.tmp.z;
+
+            this.tmp.copy(this.crossSectionPoints[i]).applyQuaternion(quaternion);
+            buffer.normals[this.positionPointer] = this.tmp.x * normalLength;
+            buffer.normals[this.positionPointer + 1] = this.tmp.y * normalLength;
+            buffer.normals[this.positionPointer + 2] = this.tmp.z * normalLength;
+
+            this.positionPointer += 3;
+        }
+    }
+
+    private updateCrossSectionsPoints(crossSectionPointCount: number): void {
+        if (!this.crossSectionPoints || this.crossSectionPoints.length !== crossSectionPointCount) {
             this.crossSectionPoints = [];
-            for (let i = 0; i < this.crossSectionPointCount; i++) {
-                const a = 2 * Math.PI * i / this.crossSectionPointCount;
+            for (let i = 0; i < crossSectionPointCount; i++) {
+                const a = 2 * Math.PI * i / crossSectionPointCount;
                 this.crossSectionPoints.push(new Vector3(Math.sin(a), Math.cos(a), 0));
             }
         }
+    }
 
-        for (let i = 0; i < this.crossSectionPointCount; i++) {
-            this.tmp.copy(this.crossSectionPoints[i]).multiplyScalar(radius).applyQuaternion(quaternion).add(position);
-            buffer.vertices[buffer.vertexPointer] = this.tmp.x;
-            buffer.vertices[buffer.vertexPointer + 1] = this.tmp.y;
-            buffer.vertices[buffer.vertexPointer + 2] = this.tmp.z;
-            buffer.vertexPointer += 3;
-
-            this.tmp.copy(this.crossSectionPoints[i]).applyQuaternion(quaternion);
-            buffer.normals[buffer.normalPointer] = this.tmp.x * 32767;
-            buffer.normals[buffer.normalPointer + 1] = this.tmp.y * 32767;
-            buffer.normals[buffer.normalPointer + 2] = this.tmp.z * 32767;
-            buffer.normalPointer += 3;
+    /**
+     * Builds the triangles for the inside of a cross section (the base of the cylinder)
+     */
+    private buildCrossSectionIndices(buffer: GeometryData, crossSectionPointCount: number, invertFaces: boolean = false, isPreviousCrossSection: boolean = false): void {
+        for (let i = 0; i < crossSectionPointCount - 2; i++) {
+            buffer.indices[this.indexPointer++] = this.positionPointer / 3 - crossSectionPointCount * (isPreviousCrossSection ? 2 : 1);
+            buffer.indices[this.indexPointer++] = this.positionPointer / 3 + i + (invertFaces ? 2 : 1) - crossSectionPointCount * (isPreviousCrossSection ? 2 : 1);
+            buffer.indices[this.indexPointer++] = this.positionPointer / 3 + i + (invertFaces ? 1 : 2) - crossSectionPointCount * (isPreviousCrossSection ? 2 : 1);
         }
     }
 
-    private buildCrossSectionIndices(buffer: Geometry, invertFaces: boolean = false): void {
-        for (let i = 0; i < this.crossSectionPointCount - 2; i++) {
-            buffer.indices[buffer.indexPointer] = buffer.vertexPointer / 3 - this.crossSectionPointCount;
-            buffer.indices[buffer.indexPointer + 1] = buffer.vertexPointer / 3 + i + (invertFaces ? 2 : 1) - this.crossSectionPointCount;
-            buffer.indices[buffer.indexPointer + 2] = buffer.vertexPointer / 3 + i + (invertFaces ? 1 : 2) - this.crossSectionPointCount;
-            buffer.indexPointer += 3;
+    /**
+     * Builds the triangles connecting one cross section with another (the mantle of the cylinder).
+     */
+    private connectCrossSections(buffer: GeometryData, crossSectionPointCount: number): void {
+        const vertexPointer1 = this.positionPointer / 3 - crossSectionPointCount;
+        const vertexPointer2 = vertexPointer1 - crossSectionPointCount;
+        for (let i = 0; i < crossSectionPointCount; i++) {
+            const nexti = (i + 1) % crossSectionPointCount;
+
+            buffer.indices[this.indexPointer++] = vertexPointer1 + i;
+            buffer.indices[this.indexPointer++] = vertexPointer1 + nexti;
+            buffer.indices[this.indexPointer++] = vertexPointer2 + i;
+
+            buffer.indices[this.indexPointer++] = vertexPointer2 + i;
+            buffer.indices[this.indexPointer++] = vertexPointer1 + nexti;
+            buffer.indices[this.indexPointer++] = vertexPointer2 + nexti;
         }
     }
 
-    private connectCrossSections(buffer: Geometry): void {
-        const vertexPointer1 = buffer.vertexPointer / 3 - this.crossSectionPointCount;
-        const vertexPointer2 = vertexPointer1 - this.crossSectionPointCount;
-        for (let i = 0; i < this.crossSectionPointCount; i++) {
-            const nexti = (i + 1) % this.crossSectionPointCount;
-
-            buffer.indices[buffer.indexPointer] = vertexPointer1 + i;
-            buffer.indices[buffer.indexPointer + 1] = vertexPointer1 + nexti;
-            buffer.indices[buffer.indexPointer + 2] = vertexPointer2 + i;
-            buffer.indexPointer += 3;
-
-            buffer.indices[buffer.indexPointer] = vertexPointer2 + i;
-            buffer.indices[buffer.indexPointer + 1] = vertexPointer1 + nexti;
-            buffer.indices[buffer.indexPointer + 2] = vertexPointer2 + nexti;
-            buffer.indexPointer += 3;
-        }
+    pickFace(geometryIndex: number, ray: Ray): HitPoint[] {
+        return;
     }
 
-    pick(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[] {
-        return this.pickSurface(geometryIndex, ray);
-    }
-
-    pickSurface = (() => {
+    pick = (() => {
         const hits: HitPoint[] = [];
-        const sds = new Fbs.SweptDiskSolidContainer();
-        const directrix = new Fbs.Directrix();
+        const sds = new SweptDiskSolidContainer();
+        const directrix = new Directrix();
 
         return (geometryIndex: number, ray: Ray): HitPoint[] => {
             hits.length = 0;
@@ -308,30 +447,40 @@ export class SweptDiskSolidGeometryBuilder extends GeometryBuilder {
         };
     })();
 
-    pickEdge = (() => {
+    pickLine = (() => {
         const hits: HitPoint[] = [];
-        const sds = new Fbs.SweptDiskSolidContainer();
-        const directrix = new Fbs.Directrix();
+        const sds = new SweptDiskSolidContainer();
+        const directrix = new Directrix();
 
         return (geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[] => {
             hits.length = 0;
             this.geometry.sweptDiskSolids(geometryIndex, sds);
 
+            const callback = ((pointOnRay: Vector3, pointOnSegment: Vector3, start: Vector3, end: Vector3) => {
+                if (!frustum.containsPoint(pointOnSegment)) return;
+
+                hits.push({
+                    point: pointOnSegment.clone(),
+                    snapLineStart: start.clone(),
+                    snapLineEnd: end.clone()
+                });
+            }) as LineSegmentPickCallback;
+
             for (let i = 0, l = sds.directricesLength(); i < l; i++) {
                 sds.directrices(i, directrix);
-                hits.push(...pickOnSegment(directrix, ray, Infinity));
-                hits.push(...pickOnArc(directrix, ray, Infinity, get3DArcSectionsCount));
-                hits.push(...pickOnPolyline(directrix, ray, Infinity));
+                pickOnSegment(directrix, ray, callback);
+                pickOnArc(directrix, ray, get3DArcSectionsCount, callback);
+                pickOnPolyline(directrix, ray, callback);
             }
 
-            return hits.filter(h => frustum.containsPoint(h.point));
+            return hits;
         };
     })();
 
     pickPoint = (() => {
         const hits: HitPoint[] = [];
-        const sds = new Fbs.SweptDiskSolidContainer();
-        const directrix = new Fbs.Directrix();
+        const sds = new SweptDiskSolidContainer();
+        const directrix = new Directrix();
 
         return (geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[] => {
             hits.length = 0;
@@ -359,42 +508,19 @@ export class SweptDiskSolidGeometryBuilder extends GeometryBuilder {
             return hits.filter(h => frustum.containsPoint(h.point));
         };
     })();
-
 }
 
+const IsConnected = (section1: Vector3, section2: Vector3) => {
+    return section1.distanceToSquared(section2) < 0.0001 * 0.0001;
+};
 
-export function createCrossSections(arc: Fbs.Arc3f, arcCrossSectionCount: number): Vector3[] {
-    const arcCenter = new Vector3();
-    const arcAxis = new Vector3();
-    const arcStart = new Vector3();
-    const arcEnd = new Vector3();
-    const arcMids: Vector3[] = [];
-    const arcCrossSections: Vector3[] = [];
+const isMatchType = (crossSectionType: SegmentType, nextCrossSectionType: SegmentType) =>
+    crossSectionType === SegmentType.Arc || nextCrossSectionType === SegmentType.Arc;
 
-    arcCenter.set(arc.center().x(), arc.center().y(), arc.center().z());
-    arcAxis.set(arc.axis().x(), arc.axis().y(), arc.axis().z());
-    arcStart.set(arc.refDirection().x(), arc.refDirection().y(), arc.refDirection().z());
-
-    for (let j = 0; j < arcCrossSectionCount - 2; j++) {
-        arcMids[j] = new Vector3();
-        arcMids[j].copy(arcStart);
-        arcMids[j].applyAxisAngle(arcAxis, arc.angle() * (j + 1) / (arcCrossSectionCount - 1));
-        arcMids[j].multiplyScalar(arc.radius());
-        arcMids[j].add(arcCenter);
-
-    }
-
-    arcEnd.copy(arcStart);
-    arcEnd.applyAxisAngle(arcAxis, arc.angle());
-    arcEnd.multiplyScalar(arc.radius());
-    arcEnd.add(arcCenter);
-
-    arcStart.multiplyScalar(arc.radius());
-    arcStart.add(arcCenter);
-
-    arcCrossSections.push(arcStart);
-    arcCrossSections.push(...arcMids);
-    arcCrossSections.push(arcEnd);
-
-    return arcCrossSections;
-}
+/**
+ * Calculates whether the given number of new vertices fit in a 16-bit GeometryData object.
+ * Room is left for an additional SweptDiskSolid cross section, required for connections between
+ * geometry splits.
+ */
+const fitsIn16BitBuffer = (verticesLength: number, newVertices: number, crossSectionPointCount: number): boolean =>
+    verticesLength + newVertices + crossSectionPointCount <= MAX_16BIT_SIZE;

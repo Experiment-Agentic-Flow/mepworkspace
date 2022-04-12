@@ -10,11 +10,11 @@ import {
 } from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { filter, takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 
 @Component({
@@ -27,6 +27,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   isAttachmentsSliderOpened$: Observable<boolean>;
+  isLengthCountAssembliesEnabled: boolean;
   auditTrail: DataSource;
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
@@ -48,6 +49,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.currencySymbol$ = this.stateService.currencySymbol$;
 
     this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
+
+    this.stateService.isLengthCountAssembliesEnabled$
+      .pipe(take(1))
+      .subscribe((isLengthCountAssembliesEnabled) => {
+        this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
+    });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
@@ -112,5 +119,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   refreshAuditTrail() {
     this.auditTrailGrid.refreshGrid();
+  }
+
+  showDuplicateItemPanel(): boolean {
+    if((!this.isLengthCountAssembliesEnabled || (this.isLengthCountAssembliesEnabled && !(this.duplicateItem?.isAssembly)))) {
+      return true;
+    }
+    return false;
   }
 }

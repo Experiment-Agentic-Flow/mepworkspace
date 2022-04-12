@@ -22,9 +22,10 @@ export const environment: IEnvironment = {
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40
+    drawingCompareFeaturePercent: 40,
   },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
@@ -75,7 +76,8 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
-    pinnedViews: false
+    pinnedViews: false,
+    linkedViews: false
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, V
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -32,6 +32,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   @Input() isSliderOpened: boolean;
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Input('panelWidth') panelWidth: string = null;
   @Output() closeManageWbsSlider = new EventEmitter();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

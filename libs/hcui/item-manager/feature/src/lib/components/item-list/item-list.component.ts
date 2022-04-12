@@ -8,7 +8,7 @@ import {
   ItemManagerFacade,
   ItemManagerObject,
   Origin,
-  PartViewModel
+  PartViewModel,
 } from '@hcworkspace/hcui/item-manager/data-access';
 import {
   createToolbarItem,
@@ -22,17 +22,16 @@ import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
-import * as _ from 'lodash';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { DialogFnsType } from '@hcworkspace/shared/util';
+
 @Component({
   selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',
-  styleUrls: ['./item-list.component.scss']
+  styleUrls: ['./item-list.component.scss'],
 })
-
 export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
   @ViewChild('createCustomItem') createCustomItem: CreateCustomItemComponent;
 
@@ -51,7 +50,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   materialsList$: Observable<string[]>;
   itemTypesList$: Observable<string[]>;
   manufacturersList$: Observable<string[]>;
-  selectCachedCreateCustomItemFormData$ : Observable<CustomItemFormModel>;
+  selectCachedCreateCustomItemFormData$: Observable<CustomItemFormModel>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
@@ -67,32 +66,38 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
-
     this.itemManagerFacade.resetFolderState();
 
-    this.appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
+    this.appSettingsFacade.companySettings$.pipe(takeWhile(() => this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
     });
 
     let id = this.route.snapshot.paramMap.get('listId');
-    this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists};
+    this.activeArea = { id: id, isItemList: true, type: AreaType.ItemLists };
 
-    this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(takeWhile( () => this.alive),
+    this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(
+      takeWhile(() => this.alive),
       distinctUntilChanged((previous, current) => {
-        return previous.parentFolders === current.parentFolders &&
+        return (
+          previous.parentFolders === current.parentFolders &&
           previous.childFolders === current.childFolders &&
           previous.isItemList === current.isItemList &&
           previous.name === current.name
+        );
       })
     );
 
     this.itemListParts$ = this.itemManagerFacade.partList$;
     this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
-    this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
-    this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
+    this.itemManagerFacade.selectedItemId$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((partId) => (this.selectedPartId = partId));
+    this.itemManagerFacade.selectedPartName$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((partName) => (this.selectedPartName = partName));
 
     this.itemManagerFacade.loadMaterialsList();
     this.itemManagerFacade.loadItemTypesList();
@@ -109,22 +114,20 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
   ngOnInit() {
     this.isDataLoaded = false;
-    
+
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
     this.itemManagerFacade.loadItemListParts(this.activeArea.id);
 
     combineLatest([this.itemManagerFacade.itemListLoaded$, this.itemManagerFacade.itemListPartsLoaded$])
-    .pipe(
-      filter(([itemListLoaded, itemListPartsLoaded]) => itemListLoaded && itemListPartsLoaded),
-      withLatestFrom(this.currentFolderInfo$),
-      takeWhile(() => this.alive)
-    )
-    .subscribe(
-      (([_, folderInfo]) => {
+      .pipe(
+        filter(([itemListLoaded, itemListPartsLoaded]) => itemListLoaded && itemListPartsLoaded),
+        withLatestFrom(this.currentFolderInfo$),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(([_, folderInfo]) => {
         this.populateNavItems(folderInfo);
         this.isDataLoaded = true;
-      })
-    )
+      });
   }
 
   setToolbarItems() {
@@ -132,24 +135,24 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
       createToolbarItem({
         ...defaultDeleteToolbarItem,
         tooltipText: this.translocoService.translate('itemManager.delete'),
-        disableItem$: this.menuItemDisabled$
-     }),
+        disableItem$: this.menuItemDisabled$,
+      }),
       createToolbarItem({
         ...defaultEditToolbarItem,
         tooltipText: this.translocoService.translate('itemManager.edit'),
-        disableItem$: this.menuItemDisabled$
+        disableItem$: this.menuItemDisabled$,
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
         disableItem$: of(false),
-        text: this.translocoService.translate('itemManager.createItem')
+        text: this.translocoService.translate('itemManager.createItem'),
       }),
     ] as MEPToolbarItem[];
   }
 
-  calculateQuantityIsValue = (rowData) :string => {
-    const i18nkeys = ['count-based','length-based'];
-    if ( rowData.quantityIs in i18nkeys ) {
+  calculateQuantityIsValue = (rowData): string => {
+    const i18nkeys = ['count-based', 'length-based'];
+    if (rowData.quantityIs in i18nkeys) {
       return this.translocoService.translate(`createCustomItem.${i18nkeys[rowData.quantityIs]}`);
     }
     return '';
@@ -167,18 +170,18 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
   populateNavItems(breadCrumbData: ItemManagerObject) {
     let crumbs = [];
-    this.itemManagerFacade.setHeader(breadCrumbData.isItemList ? breadCrumbData.name : "");
+    this.itemManagerFacade.setHeader(breadCrumbData.isItemList ? breadCrumbData.name : '');
     for (let i = breadCrumbData.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
         name: breadCrumbData.parentFolders[i].name,
         path:
           i == breadCrumbData.parentFolders.length - 1
             ? '/mycontent/'
-            : '/mycontent/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
+            : '/mycontent/' + breadCrumbData.parentFolders[i].id, // Path to root uses base path instead of id path
       });
     }
 
-    let child = breadCrumbData.childFolders.find(x => x.id === this.activeArea.id);
+    let child = breadCrumbData.childFolders.find((x) => x.id === this.activeArea.id);
     if (child) {
       crumbs.push({ name: child.name, path: '' });
     }
@@ -200,7 +203,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     if (this.selectedPartId) {
       const result = this.showDeleteConfirmationDialog(this.selectedPartName);
       if (result) {
-        result.show().then((dialogResult: any) =>{
+        result.show().then((dialogResult: any) => {
           if (dialogResult) {
             this.itemManagerFacade.deletePart(this.selectedPartId);
             this.clearSelectedItem(true);
@@ -212,28 +215,28 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
   showDeleteConfirmationDialog(itemDescription: string) {
     let title, message, confirmButtonLabel, cancelButtonLabel;
-      const translationRootKey = 'createCustomItem.deleteDialog';
-      title = this.translocoService.translate(`${translationRootKey}.title`);
-      message = this.translocoService.translate(`${translationRootKey}.message`, { itemDescription });
-      cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);
-      confirmButtonLabel = this.translocoService.translate(`${translationRootKey}.confirmButton`);
+    const translationRootKey = 'createCustomItem.deleteDialog';
+    title = this.translocoService.translate(`${translationRootKey}.title`);
+    message = this.translocoService.translate(`${translationRootKey}.message`, { itemDescription });
+    cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);
+    confirmButtonLabel = this.translocoService.translate(`${translationRootKey}.confirmButton`);
 
-    return  this.dialogFns.custom({
+    return this.dialogFns.custom({
       title,
       messageHtml: message,
       buttons: [
         <dxButtonOptions>{
           text: cancelButtonLabel,
           elementAttr: { class: 'modal-cancel-button' },
-          onClick: e =>  false
+          onClick: (e) => false,
         },
         <dxButtonOptions>{
           text: confirmButtonLabel,
           elementAttr: { class: 'modal-delete-button' },
-          onClick: e => true
-        }
+          onClick: (e) => true,
+        },
       ],
-      showTitle: true
+      showTitle: true,
     });
   }
 
@@ -275,12 +278,12 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   }
 
   onCancelEditClicked() {
-    if (this.selectedItemId){
+    if (this.selectedItemId) {
       this.closePanel();
     }
   }
 
-  importFiles(){
+  importFiles() {
     throw new Error('Method not implemented.');
   }
 

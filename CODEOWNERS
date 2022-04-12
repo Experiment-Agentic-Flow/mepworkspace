@@ -30,13 +30,13 @@ libs/teklamep/				   @@DaVinci
 
 apps/hcui-e2e/                 @@QAGroup
 apps/livecount-e2e/            @@QAPanthersGroup
-apps/cxui-e2e/                 @@QAGroup
+apps/sxui-e2e/                 @@QAGroup
 apps/ctui-e2e/                 @@QAGroup
 
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
-apps/cxui/                                                        @@Beethoven
+apps/sxui/                                                        @@Beethoven
 apps/ctui/                                                        @@Beethoven
 
 assets/estimation/                                                @@EstimationGroup
@@ -91,6 +91,7 @@ libs/shared/drawings                                                @@Estimation
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
 libs/shared/autocount/	                                          @@Panthers @@Phoenix @@Galaxy
 libs/shared/contacts/	                                            @@Bizet
+libs/hcui/shared/content/                                          @@Willow
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
 libs/shared/feature-flags/                             	          @@Beethoven

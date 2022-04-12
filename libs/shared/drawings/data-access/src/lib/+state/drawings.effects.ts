@@ -45,6 +45,9 @@ import {
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingsError,
+  UpdateCustomerForDrawingsOfEstimate,
+  UpdateCustomerForDrawingsOfEstimateSuccess,
+  UpdateCustomerForDrawingsOfEstimateError,
   EditDrawingNameSuccess,
   EditDrawingScaleSuccess,
   EditDrawingOrderSuccess,
@@ -61,15 +64,15 @@ import {
   LowPriorityRefreshDrawings,
   SwapDrawings,
   SwapDrawingsSuccess,
-  SwapDrawingsError,  
-  
+  SwapDrawingsError,
+
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
-import { Page } from '../models/conversion-result';
+import { Page } from '../../../../model/src/lib/models/conversion-result';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
@@ -121,7 +124,7 @@ export class DrawingsEffects implements OnInitEffects {
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((data) => {
             data = data.map((d) => {
-              d.isDigitalDrawing = true;
+              d.isDigitalDrawing = Boolean(d.imagePath && d.pngPath);
               return d;
             });
 
@@ -154,6 +157,23 @@ export class DrawingsEffects implements OnInitEffects {
       sampleTime(4000),
       switchMap((action) => {
         return of(new RefreshDrawings(action.estimateId));
+      })
+    )
+  );
+
+  updateCustomerForDrawingsOfEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<UpdateCustomerForDrawingsOfEstimate>(DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimate),
+      switchMap((action) => {
+        return this.drawingService.updateCustomerForDrawingsOfEstimate(action.estimateId).pipe(
+          map((result) => {
+            return new UpdateCustomerForDrawingsOfEstimateSuccess(action.estimateId, result.drawingsUpdatedCount);
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(new UpdateCustomerForDrawingsOfEstimateError(error, action.estimateId));
+          })
+        );
       })
     )
   );
@@ -281,7 +301,7 @@ export class DrawingsEffects implements OnInitEffects {
     })
   ));
 
- 
+
 
   swapDrawings$ = createEffect(() => this.actions$.pipe(
     ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),

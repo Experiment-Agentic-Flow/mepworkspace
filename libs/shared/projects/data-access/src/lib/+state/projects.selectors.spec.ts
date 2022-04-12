@@ -20,6 +20,7 @@ describe('Projects Selectors', () => {
         selectedProjectId: undefined,
         connectLicenseId: '',
         selectedProjectUsers: undefined,
+        selectedProject: undefined
       },
     };
   });
@@ -48,23 +49,11 @@ describe('Projects Selectors', () => {
   });
 
   it('getSelectedProject should return the current selected project', () => {
-    storeState.projects.selectedProjectId = 'test';
+    storeState.projects.selectedProject = <any>{test: 'test'};
     const result = projectsQuery.getSelectedProject(storeState);
-    expect(result).toEqual(projectsArray.find((project) => project.id === 'test'));
+    expect(result).toEqual(<any>{test: 'test'});
   });
 
-  it('getSelectedProject should return undefined if no projects are found with given id', () => {
-    storeState.projects.selectedProjectId = 'testNotFound';
-    const result = projectsQuery.getSelectedProject(storeState);
-    expect(result).toEqual(undefined);
-  });
-
-  it('getSelectedProject should return undefined if no projects are loaded', () => {
-    storeState.projects.selectedProjectId = 'test';
-    storeState.projects.projects = undefined;
-    const result = projectsQuery.getSelectedProject(storeState);
-    expect(result).toEqual(undefined);
-  });
 
   it('getSelectedProjectUsers should return the selected project users', () => {
     storeState.projects.selectedProjectUsers = <any>['asdf'];

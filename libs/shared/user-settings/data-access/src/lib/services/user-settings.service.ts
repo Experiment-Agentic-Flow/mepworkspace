@@ -16,9 +16,9 @@ export class UserSettingsService {
     private logsFacade: LogsFacade
   ) { }
 
-  getUserAppAndCustomerData(): Observable<UserAppData> {
+  getUserAppAndCustomerData() {
     const headers = this.getHeaders();
-    return this.httpClient.get<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata', { headers });
+    return this.httpClient.get<{ value: UserAppData }>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata', { headers });
   }
 
   saveUserAppAndCustomerData(data: UserAppData): Observable<UserAppData> {

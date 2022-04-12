@@ -19,7 +19,7 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
 
-  //using v2 licensing + application settings for hcui, should provided v3 for cxui or other new apps
+  //using v2 licensing + application settings for hcui, should provided v3 for sxui or other new apps
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
@@ -35,9 +35,15 @@ export class NavigationStateService implements StateService {
     this.showMyTrimbleAccountMenuLink$ = of(Boolean(environment.lmpURI));
     this.myTrimbleAccountURI$ = of(environment.lmpURI);
 
-    this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
-      filter(([menuType, isLoaded]) => menuType && isLoaded),
-      switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
+    this.menuOptions$ = combineLatest([
+      this.navigationFacade.menuType$,
+      this.navigationFacade.isMenuTypeLoaded$,
+      this.isAuthenticated$,
+    ]).pipe(
+      filter(([menuType, isLoaded, isAuthenticated]) => menuType && isLoaded && isAuthenticated),
+      switchMap(([menuType]) => {
+        return this.menuConfigFactory.getMenuOptions(menuType);
+      })
     );
   }
 

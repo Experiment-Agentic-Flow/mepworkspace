@@ -23,7 +23,6 @@
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="isNoDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
-    [keybindings]="getDefaultKeybindings()"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -60,12 +59,15 @@
   </mep-calibrate-drawing-pane>
 </div>
 
-<div id="takeoffMasterContainer" class="takeoff-master-container">
+<div id="takeoffMasterContainer"
+  [ngClass]="{
+    'livecount-canvas-container': !hasBottomPanel,
+    'hcui-canvas-container': hasBottomPanel
+  }"
+>
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
-      id="deleteTakeoffItemDialog"
       #deleteTakeoffDialog
-      class="delete-dialog graphical-takeoff-dialog"
       [height]="'auto'"
       [width]="'auto'"
       [showTitle]="true"
@@ -76,6 +78,7 @@
       [showCloseButton]="false"
       [(visible)]="isDeleteTakeoffDialogVisible"
       (onHidden)="hideDeleteTakeoffDialog()"
+      [wrapperAttr]="{ id: 'deleteTakeoffItemDialog', class: 'delete-dialog graphical-takeoff-dialog' }"
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
@@ -148,39 +151,46 @@
     [canTrapFocus]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
-    [isOpen]="isFilterPanelOpen"
+    [isOpen]="isFilterAndViewsPanelOpen"
     [panelHeight]="'calc(100% + 45px)'"
     [panelTopPosition]="'0px'"
     [panelWidth]="225"
-    [showCloseBtn]="false"
+    [showCloseBtn]="true"
+    (close)="onFilterAndViewsPanelClose()"
   >
     <ng-template #headerTitleTemplate>
-      <h2 class="title" id="headerTitle">{{ t('annotationFilters') }}</h2>
+      <h2 class="title" id="headerTitle">{{ filterAndViewsPanelTitleText }}</h2>
     </ng-template>
-    <ng-template #panelContent>
-      <mep-annotation-filters-panel
+    <ng-template #panelContent >
+      <mep-annotation-filters-panel *ngIf="showFilters"
         [users]="annotationUsers"
         [filterState]="annotationFilterState"
         [layers]="annotationLayers"
         (annotationFilterChange)="onAnnotationFilterChange($event)"
       >
       </mep-annotation-filters-panel>
+
+
+      <mep-views-panel *ngIf="showViews" >
+      </mep-views-panel>
     </ng-template>
+
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
     id="sidePanelToolbar"
-    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen || isDebugToolsPanelOpen }"
+    [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="!hasVisibleAnnotations && !annotationFiltersInUse && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
-    [keybindings]="navBindings"
+    (viewsSelected)="onViewsSelected($event)"
   ></mep-drawing-view-toolbar>
 
   <mep-canvas
+    *ngIf="!isPhysicalDrawing"
     id="canvas"
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="getDefaultUserSettings(this.userId)"
@@ -198,6 +208,20 @@
     [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
+
+  <mep-infographic
+    *ngIf="isPhysicalDrawing"
+    id="physicalDrawingInfographic"
+    [title]="'drawings.physicalDrawing' | transloco"
+    [message]="'drawings.physicalDrawingPlaceholder' | transloco"
+    imageSrc="assets/estimation/images/physical-drawing.svg"
+    imageHeight="160"
+    imageWidth="120"
+    imageStroke="#197CB6"
+    imageFill="#197CB6"
+    imageStrokeWidth="0"
+  >
+  </mep-infographic>
 
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
@@ -249,7 +273,7 @@
 </mep-annotation-properties>
 
 <mep-autocount-side-panel
-  [isOpen]="isAutoCountPanelOpen"  
+  [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"
@@ -285,7 +309,7 @@
 ></mep-annotation-split-toast>
 
 <mep-quantity-popup
-  [showQuantityPopup]="showQuantityPopup"
+  [showQuantityPopup]="!isIsoQuantityHandled"
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>
@@ -294,3 +318,32 @@
   [isShown]="isLinkTakeoffToastShown"
   [content]="linkTakeoffToastContent">
 </mep-link-takeoff-toast>
+
+<mep-scale-change-notification-pop-up
+  [visible]="showScaleChangeNotificationPopUp"
+  (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"
+  (scaleChangeNotificationCancelled)="onScaleChangeNotificationCancelled()"
+></mep-scale-change-notification-pop-up>
+
+<dx-popup
+  *ngIf="isStylePopupVisible$ | async"
+  [width]="450"
+  [height]="630"
+  [showTitle]="true"
+  title="Create Style"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  [showCloseButton]="true"
+  (onHiding)="onCreateStyleCanceled()"
+  [visible]="isStylePopupVisible$ | async"
+  [mepSpinner]="isStyleSaving$ | async"
+  mepSpinnerSize="large"
+>
+  <mep-new-style [style]="style"></mep-new-style>
+</dx-popup>
+
+<mep-linked-view-toast 
+  [visible]="isLinkedViewSnackBarShown$ | async"
+  (toastCancelled)="onLinkedViewCancelled($event)" 
+  (nextButtonClicked)="onLinkedViewNextBtnClicked($event)" 
+></mep-linked-view-toast>

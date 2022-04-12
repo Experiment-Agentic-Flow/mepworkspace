@@ -12,6 +12,7 @@ import { AlignmentSuccessToastComponent } from '../../components/alignment-succe
 import { StateService } from '../../..';
 import { of } from 'rxjs';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
+import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
@@ -92,32 +93,57 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(matrixSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should subscribe to drawingCompareMatrix$ and call loadDrawingsForCompare when the matrix in state changes', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(canvasManager, "loadDrawingsForCompare");
+    
 
-      const returnedMatrix = {
-        a: 5.456,
-        b: -0.09864,
-        c: 0.09864,
-        d: 5.456,
-        tx: 78.123456,
-        ty: 52.789123
-      };
+    describe('drawingCompareMatrix$', () => {
+      it('should subscribe to drawingCompareMatrix$ and call loadDrawingsForCompare when the matrix in state changes', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(canvasManager, "loadDrawingsForCompare");
+  
+        const returnedMatrix = {
+          a: 5.456,
+          b: -0.09864,
+          c: 0.09864,
+          d: 5.456,
+          tx: 78.123456,
+          ty: 52.789123
+        };
+  
+        const drawingCompareConfig = <any>{
+          originalDrawing: {id: "123456"},
+          revisedDrawing: {id: "5779877"}
+        }
+  
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
+        component.drawingCompareConfig = drawingCompareConfig;
+  
+        component.ngOnInit();
+  
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
+        expect(component.currentMatrix).toEqual(returnedMatrix);
+      });
 
-      const drawingCompareConfig = <any>{
-        originalDrawing: {id: "123456"},
-        revisedDrawing: {id: "5779877"}
-      }
+      it('should set the current matrix to null if the matrix in state is a blank object', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(canvasManager, "loadDrawingsForCompare");
 
-      annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
-      component.drawingCompareConfig = drawingCompareConfig;
+        const returnedMatrix = {};
 
-      component.ngOnInit();
+        const drawingCompareConfig = <any>{
+          originalDrawing: {id: "123456"},
+          revisedDrawing: {id: "5779877"}
+        }
 
-      expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
-      expect(component.currentMatrix).toEqual(returnedMatrix);
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
+        component.drawingCompareConfig = drawingCompareConfig;
+
+        component.ngOnInit();
+
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, null);
+        expect(component.currentMatrix).toBeNull();
+      });
     });
 
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {
@@ -125,7 +151,8 @@ describe('CompareDrawingsBaseComponent', () => {
       const alignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
       const annotationsConfig = TestBed.inject(AnnotationsConfig);
       annotationsConfig.drawingCompareSettings = {
-        drawingCompareURI: 'test',
+        drawingCompareAutoURI: 'testAuto',
+        drawingCompareManualURI: 'testManual',
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2
       };
@@ -146,12 +173,20 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('deactivateDrawingCompareMode()', () => {
-    it('should emit deactivate drawing compare event to graphical takeoff', () => {
+    it('should emit deactivate drawing compare event with success message if drawing compare is complete', () => {
       spyOn(component.deactivateDrawingCompare, 'emit');
 
       component.deactivateDrawingCompareMode(true);
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith('en.sharedAnnotations.drawingCompare.completeMsg');
+    });
+
+    it('should emit deactivate drawing compare event without success message if drawing compare is not complete', () => {
+      spyOn(component.deactivateDrawingCompare, 'emit');
+
+      component.deactivateDrawingCompareMode(false);
+
+      expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith(null);
     });
   });
 
@@ -169,13 +204,72 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
+  describe('onCanvasResized()', () => {
+    describe('after setting isInManualAlignMode to true', () => {
+      it(`should set manual align mode to initialized and call activateManualAlignmentMode(), and call onToolSelected() with manual alignment pointgroup tool`, () => {
+        component.isInManualAlignMode = true;
+        component.isManualAlignModeInitialized = false;
+        component.showAlignmentSuccessToast = true;
+        component.drawingCompareMode = null;
+        spyOn(canvasManager, 'activateManualAlignmentMode');
+        spyOn(component, 'onToolSelected');
+  
+        component.onCanvasResized();
+  
+        expect(canvasManager.activateManualAlignmentMode).toHaveBeenCalled();
+        expect(component.onToolSelected).toHaveBeenCalledWith(toolsProvider.manualDrawingAlign);
+        expect(component.manualAlignStep).toBe(ManualAlignStep.step1);
+        expect(component.isManualAlignModeInitialized).toBe(true);
+        expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
+        expect(component.showAlignmentSuccessToast).toBe(false);
+      });
+    });
+
+    describe('when there are no valid values', () => {
+      [
+        { isInMode: true, isModeInitialized: true },
+        { isInMode: false, isModeInitialized: false }
+      ]
+      .forEach(({isInMode, isModeInitialized}) => {
+        it(`should do nothing when isInManualAlignMode is ${isInMode} and isManualAlignModeInitialized is ${isModeInitialized}`, () => {
+          component.isInManualAlignMode = isInMode;
+          component.isManualAlignModeInitialized = isModeInitialized;
+          component.manualAlignStep = null;
+          component.showAlignmentSuccessToast = true;
+          component.drawingCompareMode = DrawingCompareMode.auto;
+          spyOn(canvasManager, 'activateManualAlignmentMode');
+          spyOn(component, 'onToolSelected');
+  
+          component.onCanvasResized();
+  
+          expect(component.manualAlignStep).toBe(null);
+          expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
+          expect(component.showAlignmentSuccessToast).toBe(true);
+          expect(canvasManager.activateManualAlignmentMode).not.toHaveBeenCalled();
+          expect(component.onToolSelected).not.toHaveBeenCalled();
+        });
+      });
+    });
+  });
+
   describe('onActivateManualAlignMode()', () => {
+    it('should reset manual alignment values', () => {
+      component.onActivateManualAlignMode();
+
+      expect(component.isManualAlignModeInitialized).toBe(false);
+      expect(component.isNextBtnEnabledStep1).toBe(false);
+      expect(component.isNextBtnEnabledStep2).toBe(false);
+      expect(component.manualAlignStep).toBe(null);
+      expect(component.manualAlignStep1Annotations).toEqual([]);
+      expect(component.manualAlignStep2Annotations).toEqual([]);
+    });
+
     it('should set isInManualAlignMode to true', () => {
       component.isInManualAlignMode = false;
+
       component.onActivateManualAlignMode();
+
       expect(component.isInManualAlignMode).toBe(true);
-      expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
-      expect(component.showAlignmentSuccessToast).toBe(false);
     });
   });
 
@@ -187,6 +281,16 @@ describe('CompareDrawingsBaseComponent', () => {
 
       expect(canvasManager.activateStep2ManualAlignmentMode).toHaveBeenCalled();
       expect(component.manualAlignStep).toBe(ManualAlignStep.step2);
+    });
+  });
+
+  describe('onCancelDrawingCompareMode()', () => {
+    it('should deactivate drawing compare by calling deactivateDrawingCompareMode()', () => {
+      const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
+
+      component.onCancelDrawingCompareMode();
+
+      expect(deactivateSpy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -233,18 +337,20 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onNotifyUser', () => {
-    let eventWithCurrentRunData;
+    let mockNotifyEvent;
+    let spinnerSpy;
     beforeEach(()=>{
-      eventWithCurrentRunData = { data: { currentRun: <any>[{id: '1'}, {id: '2'}] , ManualAlignStep: null} };
+      mockNotifyEvent = { data: { currentRun: <any>[{id: '1'}, {id: '2'}] , manualAlignStep: null}, name: 'abc123' };
       component.manualAlignStep = null;
       component.manualAlignStep1Annotations = null;
       component.manualAlignStep2Annotations = null;
       component.isNextBtnEnabledStep1 = false;
       component.isNextBtnEnabledStep2 = false;
+      spinnerSpy = spyOn(component.toggleSpinner, 'emit');
     });
 
     describe('when values are invalid', () => {
-      [null, {}, { data: undefined }].forEach(event => {
+      [null, {}].forEach(event => {
         it(`should do nothing when value for event is ${JSON.stringify(event)}`, () => {
           component.onNotifyUser(event);
 
@@ -252,53 +358,59 @@ describe('CompareDrawingsBaseComponent', () => {
           expect(component.manualAlignStep2Annotations).toBeFalsy();
           expect(component.isNextBtnEnabledStep1).toBe(false);
           expect(component.isNextBtnEnabledStep2).toBe(false);
+          expect(spinnerSpy).not.toHaveBeenCalled();
         });
       });
 
-      it(`should do nothing when there is no valid manualAlignStep`, () => {
-        component.onNotifyUser(eventWithCurrentRunData);
+      it('should not set annotation values or enable next buttons when there is no valid manualAlignStep', () => {
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.manualAlignStep1Annotations).toBeFalsy();
         expect(component.manualAlignStep2Annotations).toBeFalsy();
         expect(component.isNextBtnEnabledStep1).toBe(false);
         expect(component.isNextBtnEnabledStep2).toBe(false);
       });
+
+      it('should not show the loading spinner if the callback is not drawingsLoadedForCompareCallBack', () => {
+        component.onNotifyUser(mockNotifyEvent);
+
+        expect(spinnerSpy).not.toHaveBeenCalled();
+      });
     });
 
     describe('when in manual align step 1', () => {
       it('should store the reference point annotations from step 1', () => {
-        eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step1;
+        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
 
-        component.onNotifyUser(eventWithCurrentRunData);
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.manualAlignStep1Annotations.length).toBe(2);
-        expect(component.manualAlignStep1Annotations).toEqual(eventWithCurrentRunData.data.currentRun);
+        expect(component.manualAlignStep1Annotations).toEqual(mockNotifyEvent.data.currentRun);
       });
 
       it('should store an empty array if annotations from step 1 are falsy', () => {
-        eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step1;
-        eventWithCurrentRunData.data.currentRun = null;
+        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
+        mockNotifyEvent.data.currentRun = null;
 
-
-        component.onNotifyUser(eventWithCurrentRunData);
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.manualAlignStep1Annotations.length).toBe(0);
         expect(component.manualAlignStep1Annotations).toEqual([]);
       });
 
       it('should enable the next button to proceed to step 2 if there are two annotations', () => {
-        eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step1;
+        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
 
-        component.onNotifyUser(eventWithCurrentRunData);
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.isNextBtnEnabledStep1).toBe(true);
       });
 
       it('should NOT enable the next button to proceed to step 2 if there are not two annotations', () => {
-        eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step1;
-        eventWithCurrentRunData.data = { data: { currentRun: <any>[{id: '1'}] } };
+        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
+        mockNotifyEvent.data = { data: { currentRun: <any>[{id: '1'}] } };
 
-        component.onNotifyUser(eventWithCurrentRunData);
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.isNextBtnEnabledStep1).toBe(false);
       });
@@ -306,19 +418,19 @@ describe('CompareDrawingsBaseComponent', () => {
 
     describe('when in manual align step 2', () => {
       it('should store the reference point annotations from step 2', () => {
-        eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
+        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step2;
 
-        component.onNotifyUser(eventWithCurrentRunData);
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.manualAlignStep2Annotations.length).toBe(2);
-        expect(component.manualAlignStep2Annotations).toEqual(eventWithCurrentRunData.data.currentRun);
+        expect(component.manualAlignStep2Annotations).toEqual(mockNotifyEvent.data.currentRun);
       });
 
       it('should store an empty array if annotations from step 2 are falsy', () => {
-        eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
-        eventWithCurrentRunData.data.currentRun = null;
+        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step2;
+        mockNotifyEvent.data.currentRun = null;
 
-        component.onNotifyUser(eventWithCurrentRunData);
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.manualAlignStep2Annotations.length).toBe(0);
         expect(component.manualAlignStep2Annotations).toEqual([]);
@@ -326,33 +438,60 @@ describe('CompareDrawingsBaseComponent', () => {
       });
 
       it('should enable the next button to proceed beyond step 2 if there are two annotations', () => {
-        eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
+        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step2;
 
-        component.onNotifyUser(eventWithCurrentRunData);
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.isNextBtnEnabledStep2).toBe(true);
       });
 
       it('should NOT enable the next button to proceed beyond step 2 if there are not two annotations', () => {
-        eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
-        eventWithCurrentRunData = { data: { currentRun: <any>[{id: '1'}] } };
+        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step2;
+        mockNotifyEvent = { data: { currentRun: <any>[{id: '1'}] } };
 
-        component.onNotifyUser(eventWithCurrentRunData);
+        component.onNotifyUser(mockNotifyEvent);
 
         expect(component.isNextBtnEnabledStep2).toBe(false);
       });
     });
+
+    describe('when drawings have finished loading on the canvas', () => {
+      it('should hide the loading spinner', () => {
+        mockNotifyEvent.name = CANVAS_CALLBACK.drawingsLoadedForCompareCallBack;
+
+        component.onNotifyUser(mockNotifyEvent);
+
+        expect(spinnerSpy).toHaveBeenCalledWith(false);
+      });
+    });
+    
   });
 
   describe('onManualAlignmentComplete()', () => {
-    it('should call manuallyAlignDrawing with the 4 points that were set', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(canvasManager, "endRun");
-      spyOn(annotationsFacade,"manuallyAlignDrawings");
-
+    it('should show the loading spinner and disable manual alignment mode', () => {
+      component.manualAlignStep1Annotations = <any>[{left: 10, top: 5}, {left: 500, top: 200}];
+      component.manualAlignStep2Annotations = [...component.manualAlignStep1Annotations];
+      spyOn(Calculate,"getCoordinatesWithOriginTopLeft").and.callFake((left,top, imageName) => {
+        return {x: left,y: top};
+      })
+      spyOn(component.toggleSpinner, 'emit');
+      spyOn(canvasManager, 'endRun');
       component.showAlignmentSuccessToast = false
       component.isInManualAlignMode = true;
+      component.isManualAlignModeInitialized = true;
+
+      component.onManualAlignmentComplete();
+
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
+      expect(component.showAlignmentSuccessToast).toBe(true);
+      expect(component.isInManualAlignMode).toBe(false);
+      expect(component.isManualAlignModeInitialized).toBe(false);
+      expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+    });
+
+    it('should call manuallyAlignDrawing with the 4 points that were set', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade,"manuallyAlignDrawings");
 
       component.manualAlignStep1Annotations = [
         <any>{left: 10, top: 5},
@@ -380,9 +519,6 @@ describe('CompareDrawingsBaseComponent', () => {
 
       component.onManualAlignmentComplete();
 
-      expect(component.isInManualAlignMode).toBe(false);
-      expect(component.showAlignmentSuccessToast).toBe(true);
-      expect(canvasManager.endRun).toHaveBeenCalledWith(false);
       expect(annotationsFacade.manuallyAlignDrawings).toHaveBeenCalledWith(result);
     });
   });
@@ -425,6 +561,18 @@ describe('CompareDrawingsBaseComponent', () => {
       component.onCopyAllAnnotations();
 
       expect(cloneUnlinkSpy).toHaveBeenCalledWith("orig_1234", "rev_5678");
+    });
+
+    it('should show the loading spinner', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isDrawingsLoaded$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+      component.drawingCompareConfig = <any>{ originalDrawing: { id: "orig_1234", name: 'Original_Drawing' }, revisedDrawing: {id: "rev_5678", name: 'Revised' } };
+      const spinnerSpy = spyOn(component.toggleSpinner, 'emit');
+
+      component.onCopyAllAnnotations();
+
+      expect(spinnerSpy).toHaveBeenCalledWith(true);
     });
 
     [

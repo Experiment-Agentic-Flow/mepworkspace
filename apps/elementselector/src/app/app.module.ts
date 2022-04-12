@@ -19,7 +19,7 @@ import {
 import { environment } from '../environments/environment';
 import { httpLoader } from './transloco.loader';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
-import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/content-service';
+import { AuthorizationInterceptor, CacheInterceptor } from '@hcworkspace/teklamep/shared/content-service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -55,8 +55,12 @@ import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/content-s
       useClass: HttpErrorInterceptor,
       multi: true,
     },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: CacheInterceptor,
+      multi: true,
+    },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
-    { provide: 'msdsApiUrl', useValue: environment.apiUrl },
     { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     httpLoader,

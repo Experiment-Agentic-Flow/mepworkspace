@@ -1,6 +1,8 @@
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MEP.automation.core.Helper
 {
@@ -13,33 +15,39 @@ namespace MEP.automation.core.Helper
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
-    public void Click(IWebElement elementName)
+    public void Click(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
-      _waitHelper.WaitUntilElementToBeClickable(elementName);
+      _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
       elementName.Click();
     }
-    public void SendKeys(IWebElement elementName, string Text)
+    public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
-      Click(elementName);
+      Click(elementName, maxWaitMs);
       elementName.Clear();
       elementName.SendKeys(Text);
     }
 
-    public void MoveToElement(IWebElement elementName, By locator)
+    public void MoveToElement(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
 
-      _waitHelper.WaitUntilElementIsVisible(locator);
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       actions.MoveToElement(elementName);
     }
-
-    public string ReturnText(IWebElement elementName, By locator)
+    public void DoubleClick(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
-      _waitHelper.WaitUntilElementIsVisible(locator);
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.MoveToElement(elementName).DoubleClick(elementName).Perform();
+    }
+
+    public string ReturnText(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Text;
     }
 
-    public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, int maxWaitMs)
+    public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       try
       {        
@@ -48,12 +56,11 @@ namespace MEP.automation.core.Helper
       }
       catch (System.Exception)
       {
-
         return 0;
       }      
     }
 
-    public bool IsElementInvisible(By locator, int maxWaitMs)
+    public bool IsElementInvisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       try
       {
@@ -66,7 +73,7 @@ namespace MEP.automation.core.Helper
       }      
     }
 
-    public bool IsElementVisible(By locator, int maxWaitMs)
+    public bool IsElementVisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       try
       {
@@ -77,6 +84,18 @@ namespace MEP.automation.core.Helper
       {
         return false;
       }
+    }
+
+    public bool IsElementDisplayed(IWebElement elementName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
+      return elementName.Displayed;
+    }
+
+    public void ClickSpecificRecord(IReadOnlyCollection<IWebElement> elementNames, string recordName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementToBeClickable(elementNames.ElementAt(0), maxWaitMs);
+      elementNames.First(x => x.Text == recordName).Click();
     }
   }
 }

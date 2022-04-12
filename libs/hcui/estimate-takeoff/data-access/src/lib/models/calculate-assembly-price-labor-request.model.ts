@@ -1,5 +1,5 @@
 export interface CalculateAssemblyPriceLaborRequest {
-  assemblyQuantity: number,
+  assemblyQuantity?: number,
   assemblyContents: [
     {
       discountMultiplier: number,

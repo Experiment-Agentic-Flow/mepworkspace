@@ -11,7 +11,7 @@
         [data]="filter.data"
         [filterData]="filter"
         [resetFiltersSubject]="resetFiltersSubject"
-        [disabledFilters]="disabledFilters"
+        [disabled]="disabledFilters"
         (selected)="selectionChangeFilter($event, filter)"
       ></mep-dropdown>
     </div>
@@ -20,7 +20,7 @@
         [data]="filter.data"
         [filterData]="filter"
         [resetFiltersSubject]="resetFiltersSubject"
-        [filterDisabled]="disabledFilters"
+        [disabled]="disabledFilters"
         (selection)="selectionChangeFilter($event, filter)"
       ></mep-slider>
     </div>

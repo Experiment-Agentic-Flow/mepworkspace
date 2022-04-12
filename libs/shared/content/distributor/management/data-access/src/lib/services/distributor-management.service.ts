@@ -40,7 +40,7 @@ export class DistributorManagementService {
             })
           )
         ),
-        map((pagedDistributorResponse) => pagedDistributorResponse.items)
+        map((pagedDistributorResponse) => pagedDistributorResponse?.items || [])
       );
   }
 

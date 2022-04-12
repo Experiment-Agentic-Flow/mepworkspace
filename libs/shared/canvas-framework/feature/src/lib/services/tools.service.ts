@@ -33,6 +33,7 @@ export class ToolsService implements OnDestroy {
   private enableAreaTool = false;
   private enablePolarMode = false;
   private enableDebugTool = false;
+  private enableLinkedViewTool = false;
   alive = true;
 
   constructor(
@@ -85,6 +86,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
+    });
+    stateService.enableLinkedViewTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLinkedViewTool) => {
+      this.enableLinkedViewTool = enableLinkedViewTool;
     });
   }
 
@@ -582,6 +586,9 @@ export class ToolsService implements OnDestroy {
     }
     if (this.enableDimensionTool) {
       tools.push(this.toolsProvider.dimensionLine);
+    }
+    if (this.enableLinkedViewTool) {
+      tools.push(this.toolsProvider.linkedView);
     }
 
     return tools;

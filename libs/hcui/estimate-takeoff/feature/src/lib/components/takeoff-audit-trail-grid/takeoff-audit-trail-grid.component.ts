@@ -38,7 +38,7 @@ import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -325,9 +325,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe((isQuantityColumnEnabled) => {
         this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isQuantityColumnEnabled);
         if (!isQuantityColumnEnabled) {
-          this.mepGrid?.dxGrid?.instance.columnOption('quantityCountLength', 'showInColumnChooser', false);
-          this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', false);
-          this.mepGrid?.dxGrid?.instance.columnOption('length', 'showInColumnChooser', false);
+          this.mepGrid?.dxGrid?.instance.columnOption('countlength', 'showInColumnChooser', false);
         }
       });
   }
