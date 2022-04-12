@@ -12,7 +12,7 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Page } from '../models/conversion-result';
+import { Page } from '@hcworkspace/shared/drawings/model';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
@@ -67,6 +67,9 @@ import {
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
+  UpdateCustomerForDrawingsOfEstimate,
+  UpdateCustomerForDrawingsOfEstimateError,
+  UpdateCustomerForDrawingsOfEstimateSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
 } from './drawings.actions';
@@ -222,8 +225,8 @@ describe('DrawingsEffects', () => {
       expect(emissions).toEqual([
         new DrawingsLoaded(
           <any>jasmine.arrayContaining([
-            { id: 'A', isDigitalDrawing: true },
-            { id: 'B', isDigitalDrawing: true },
+            { id: 'A', isDigitalDrawing: false },
+            { id: 'B', isDigitalDrawing: false },
           ])
         ),
       ]);
@@ -242,8 +245,8 @@ describe('DrawingsEffects', () => {
       expect(emissions).toEqual([
         new RefreshDrawingsSuccess(
           <any>jasmine.arrayContaining([
-            { id: 'A', isDigitalDrawing: true },
-            { id: 'B', isDigitalDrawing: true },
+            { id: 'A', isDigitalDrawing: false },
+            { id: 'B', isDigitalDrawing: false },
           ])
         ),
       ]);
@@ -296,6 +299,32 @@ describe('DrawingsEffects', () => {
       expect(subject.loadDrawings$).toBeObservable(hot('-a-|', { a: new DrawingsLoadError('error loading drawings') }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('updateCustomerForDrawingsOfEstimate$', () => {
+    it('should emit success if successfully updates customer for drawings of given estimate', () => {
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateCustomerForDrawingsOfEstimate').and.returnValue(cold('-a|', { a: { drawingsUpdatedCount: 1 } }));
+
+      actions$ = hot('-a', { a: new UpdateCustomerForDrawingsOfEstimate('estimate-id') });
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.updateCustomerForDrawingsOfEstimate$).toBeObservable(
+        hot('--a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('estimate-id', 1) })
+      );
+    });
+
+    it('should emit error if it fails to update customer for drawings of given estimate', () => {
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateCustomerForDrawingsOfEstimate').and.returnValue(cold('-#', {}, '😢'));
+
+      actions$ = hot('-a', { a: new UpdateCustomerForDrawingsOfEstimate('estimate-id') });
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.updateCustomerForDrawingsOfEstimate$).toBeObservable(
+        hot('--a', { a: new UpdateCustomerForDrawingsOfEstimateError('😢', 'estimate-id') })
+      );
     });
   });
 
@@ -1310,7 +1339,7 @@ describe('DrawingsEffects', () => {
         throwError('swap drawing error')
       );
       actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6}) });
-   
+
       expect(effects.swapDrawings$).toBeObservable(
         hot('a', { a: new SwapDrawingsError() })
       );

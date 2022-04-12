@@ -10,7 +10,7 @@ import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -107,7 +107,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         },
       },
       {
@@ -122,7 +122,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         },
       },
       {
@@ -616,4 +616,54 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       });
     })
   );
+
+  describe('countFilterExpression', () => {
+    [
+      {
+        value: ['quantity', '=', '2'],
+        expectedQuery: [['quantity', '=', '2'], 'and', ['measureType', '=', 'count']],
+      },
+      {
+        value: ['quantity', '>', '4'],
+        expectedQuery: [['quantity', '>', '4'], 'and', ['measureType', '=', 'count']],
+      },
+    ].forEach((testCase) => {
+      it('should return a query with all items that fill initial condition and have measure type count', () => {
+        const definitions = <any>TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        definitions.count.defaultCalculateFilterExpression = <any>{
+          apply() {
+            return testCase.value;
+          },
+        };
+        const result = definitions.count.calculateFilterExpression();
+
+        expect(result).toEqual(testCase.expectedQuery);
+      });
+    });
+  });
+
+  describe('lengthFilterExpression', () => {
+    [
+      {
+        value: ['quantity', '=', '2'],
+        expectedQuery: [['quantity', '=', '2'], 'and', ['measureType', '=', 'length']],
+      },
+      {
+        value: ['quantity', '>', '4'],
+        expectedQuery: [['quantity', '>', '4'], 'and', ['measureType', '=', 'length']],
+      },
+    ].forEach((testCase) => {
+      it('should return a query with all items that fill initial condition and have measure type length', () => {
+        const definitions = <any>TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        definitions.length.defaultCalculateFilterExpression = <any>{
+          apply() {
+            return testCase.value;
+          },
+        };
+        const result = definitions.length.calculateFilterExpression();
+
+        expect(result).toEqual(testCase.expectedQuery);
+      });
+    });
+  });
 });

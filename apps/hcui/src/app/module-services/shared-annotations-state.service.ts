@@ -3,7 +3,8 @@ import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estim
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";

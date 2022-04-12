@@ -6,6 +6,18 @@ describe('EstimateTakeoff Actions', () => {
     expect(EstimateTakeoffActions.estimateTakeoffError().type).toBe('[EstimateTakeoff] Error');
   });
 
+  it('should return createAssembly action', () => {
+    expect(EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Create Assembly'
+    );
+  });
+
+  it('should return createAssemblySuccess action', () => {
+    expect(EstimateTakeoffActions.createAssemblySuccess({ assembly: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Create Assembly Success'
+    );
+  });
+
   it('should return createLineItem action', () => {
     expect(EstimateTakeoffActions.createLineItem({ item: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff] Create Line Item'

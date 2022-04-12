@@ -68,6 +68,34 @@ describe('DistributorManagementService', () => {
       httpTestingController.verify();
     });
 
+    it('should provide an empty list of distributors when the response is 204 and has no response payload', () => {
+      const dummyDistributors: Paginated<MyDistributor> = <any>{
+        items: [
+          {
+            distributorId: '1',
+            name: 'Distributor one',
+          },
+          {
+            distributorId: '2',
+            name: 'Distributor two',
+          },
+        ],
+      };
+
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = [];
+      distributorManagementService.getMyDistributors().subscribe((data) => {
+        emits = data;
+      });
+
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      req.flush(null);
+      expect(emits).toEqual([]);
+      httpTestingController.verify();
+    });
+
     it('should be a GET call to get distributors uri', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

@@ -10,7 +10,7 @@ import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-m
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { AbstractControl, FormGroup, FormControl } from '@angular/forms';
 import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -23,6 +23,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() isSimpleMode = false;
   @Input() selectedItems: WbsNode[];
   @Input() form: FormGroup = null;
+  @Input('managePanelWidth') managePanelWidth: string = '382';
 
   @Output() itemSelected = new EventEmitter();
 

@@ -86,8 +86,7 @@ export default class Constants {
     cancelRunCallBack: 'cancelRunCallBack',
     endRunCallBack: 'endRunCallBack',
     displayVerticalInputCallback: 'displayVerticalInputCallback',
-    linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
-    linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
+    linkedViewPointPlaced: 'linkedViewInitialPointPlaced',    
     updateAnnotationReviewCallback: 'updateAnnotationReviewCallback',
     svgExportedCallback: 'svgExportedCallback',
     annotationsExtracted: 'annotationsExtracted',
@@ -102,6 +101,7 @@ export default class Constants {
     runContinuedSuccessfullyCallBack: 'runContinuedSuccessfullyCallBack',
     updateCountCallback: 'updateCountCallback',
     toggleDebugToolsCallback: 'toggleDebugToolsCallback',
+    drawingsLoadedForCompareCallBack: 'drawingsLoadedForCompareCallBack'
   };
 
   static EVENTS = {

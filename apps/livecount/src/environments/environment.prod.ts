@@ -24,9 +24,10 @@ export const environment: IEnvironment = {
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
-    drawingCompareURI: '',
+    drawingCompareAutoURI: '',
+    drawingCompareManualURI: '',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40,
+    drawingCompareFeaturePercent: 40
   },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
@@ -79,7 +80,8 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
-    pinnedViews: false
+    pinnedViews: false,
+    linkedViews: false
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

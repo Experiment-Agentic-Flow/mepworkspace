@@ -6,7 +6,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
@@ -112,7 +112,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe((data) => {
-        this.finalPricingPayloadModel = _.cloneDeep(data);
+        this.finalPricingPayloadModel = cloneDeep(data);
         this.finalPricingState = data;
       });
   }

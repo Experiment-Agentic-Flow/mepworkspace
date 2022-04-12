@@ -19,12 +19,14 @@ namespace hcui_e2e.Features.Estimate
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
+    [Xunit.TraitAttribute("Category", "smoke")]
     public partial class EstimateFeatureFeature : object, Xunit.IClassFixture<EstimateFeatureFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private string[] _featureTags = new string[] {
+                "smoke",
                 "ignore"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
@@ -42,6 +44,7 @@ namespace hcui_e2e.Features.Estimate
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
             TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Estimate", "EstimateFeature", null, ProgrammingLanguage.CSharp, new string[] {
+                        "smoke",
                         "ignore"});
             testRunner.OnFeatureStart(featureInfo);
         }

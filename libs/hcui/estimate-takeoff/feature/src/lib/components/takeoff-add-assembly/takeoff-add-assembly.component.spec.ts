@@ -1,13 +1,13 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Catalog, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, AssemblyType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective, ToastService } from '@hcworkspace/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
@@ -15,11 +15,12 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { AssemblyLengthCountDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { AssemblyLengthCountDetailsComponent } from '../assembly-length-count-details/assembly-length-count-details.component';
 import { By } from '@angular/platform-browser';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { Component, forwardRef } from '@angular/core';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -62,6 +63,10 @@ describe('TakeoffAddAssemblyComponent', () => {
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
   });
 
+  const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+    setWbsPropertiesForLineItem: () => {}
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
@@ -86,7 +91,9 @@ describe('TakeoffAddAssemblyComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     })
     .compileComponents();
@@ -438,28 +445,20 @@ describe('TakeoffAddAssemblyComponent', () => {
     it('should update the item count value when changed', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
-      const countControlStub = new FormControl('count', []);
-      countControlStub.setValue = jasmine.createSpy('setValue');
-      spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
 
       fixture.detectChanges();
       component.onCountEdited(3);
 
-      expect(countControlStub.setValue).toHaveBeenCalledWith(3);
       expect(component.countQuantity).toEqual(3);
     });
 
     it('should update the item length value when changed', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
-      const lengthControlStub = new FormControl('length', []);
-      lengthControlStub.setValue = jasmine.createSpy('setValue');
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
 
       fixture.detectChanges();
       component.onLengthEdited(3);
 
-      expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
       expect(component.lengthQuantity).toEqual(3);
     });
 
@@ -482,11 +481,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       const valueSubject = new Subject();
       spyOnProperty(component, 'countControl').and.returnValue({
         invalid: false,
-        valueChanges: valueSubject.asObservable(), // inital value on load.
+        valueChanges: valueSubject.asObservable(), // initial value on load.
       });
       spyOnProperty(component, 'lengthControl').and.returnValue({
         invalid: false,
-        valueChanges: valueSubject.asObservable(), // inital value on load.
+        valueChanges: valueSubject.asObservable(), // initial value on load.
       });
       fixture.detectChanges();
 
@@ -609,12 +608,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       const component = fixture.componentInstance;
       const componentReadySpy = spyOn(component.componentReady, 'emit');
       fixture.detectChanges();
-      component.lengthCountAssembly = <any>{ resetForm: jasmine.createSpy('resetForm') };
+      component.lengthCountComponent = <any>{ resetForm: jasmine.createSpy('resetForm') };
       const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
 
       componentReadyEventArgs.api.clearItemQuantity();
 
-      expect(component.lengthCountAssembly.resetForm).toHaveBeenCalled();
+      expect(component.lengthCountComponent.resetForm).toHaveBeenCalled();
     });
   });
 
@@ -633,5 +632,345 @@ describe('TakeoffAddAssemblyComponent', () => {
     component.assemblyType$.subscribe(d => resultData.push(d));
 
     expect(resultData[0]).toEqual(AssemblyType.LengthAndCount);
+  });
+
+  describe('onCommitButtonClicked', () => {
+    it('should not set the assembly properties and execute the calls if form is null', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.addAssemblyForm = null;
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+    });
+
+    it('should not set the assembly properties and execute the calls if form is invalid', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setErrors({ required: true });
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+    });
+
+    it('should not submit form if line item have errors', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(false);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <EstimateLineItem>{
+        isAssembly: true,
+        estimateId: '992923',
+      };
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(false);
+      expect(ceateAssemblySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not set the assembly properties and execute the calls if count control is not valid', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOnProperty(component, 'countControl').and.returnValue({
+        invalid: true,
+      });
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+    });
+
+    it('should not set the assembly properties and execute the calls if length control is not valid', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOnProperty(component, 'lengthControl').and.returnValue({
+        invalid: true,
+      });
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+    });
+
+    it('should set the assembly properties and execute the service calls when success', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(true);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <EstimateLineItem>{
+        isAssembly: true,
+        estimateId: '992923',
+      };
+
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+      countControl.valueChanges.next(2);
+      lengthControl.valueChanges.next(7);
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(false);
+      expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
+      expect(component.estimateLineItem.assemblyCount).toEqual(component.countQuantity);
+      expect(component.estimateLineItem.assemblyLength).toEqual(component.countQuantity);
+
+      expect(ceateAssemblySpy).toHaveBeenCalledTimes(1);
+      expect(ceateAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
+    });
+
+    it('should display toast error and stop spinner when an error happens during commit', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(false);
+      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const toastService = TestBed.inject(ToastService);
+
+      spyOn(toastService, 'error');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      //make this null to fake an error
+      component.estimateLineItem = null;
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+
+      component.onCommitButtonClicked();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(component.showBusy).toBe(false);
+
+      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith('en.estimateTakeoff.insertItem.failedInsert');
+    });
+
+    it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {
+      const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+      const spyOnSetWbsProperties = spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <EstimateLineItem>{
+        isAssembly: true,
+        estimateId: '992923',
+      };
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+
+      const expectedWbsNodeList = [
+        {
+          id: '12',
+          treeId: 'tr12',
+          nodeName: 'node1_test',
+          forestId: 'forest_test',
+          treeName: 'Work Breakdown',
+        },
+      ];
+
+      const workBreakdownsGroup = {
+        WorkBreakdown2: expectedWbsNodeList[0],
+      };
+
+      component.addAssemblyForm = new FormBuilder().group({
+        ...component.estimateLineItem,
+        workBreakdowns: workBreakdownsGroup,
+      });
+      spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+    });
+
+    it('should call setWbsPropertiesForLineItem with empty wbs node list when workBreakdowns group has no values', () => {
+      const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+      const spyOnSetWbsProperties = spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <EstimateLineItem>{
+        isAssembly: true,
+        estimateId: '992923',
+      };
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      component.addAssemblyForm = new FormBuilder().group({
+        ...component.estimateLineItem,
+        workBreakdowns: null,
+      });
+      spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, []);
+    });
+  });
+
+  it('onCountEdited should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
+    const expectedLengthValue = 5;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    const countValueReceived = 3;
+    component.onCountEdited(countValueReceived);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, countValueReceived);
+  });
+
+  it('onCountEdited the current length value and the count value should be set from the estimateLineItem for the drawn items', () => {
+    const expectedLengthValue = 5;
+    const expectedCountValue = 7;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: expectedCountValue };
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.onCountEdited(3);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
+  });
+
+  it('onLengthEdited should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
+    const expectedCountValue = 7;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue };
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    const lengthValueReceived = 3;
+    component.onLengthEdited(lengthValueReceived);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(lengthValueReceived, expectedCountValue);
+  });
+
+  it('onLengthEdited the current count value and the length value should be set from the estimateLineItem for the drawn items', () => {
+    const expectedLengthValue = 5;
+    const expectedCountValue = 7;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: expectedCountValue };
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.onLengthEdited(3);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
   });
 });

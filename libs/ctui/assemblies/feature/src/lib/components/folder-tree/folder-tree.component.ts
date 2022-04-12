@@ -1,17 +1,42 @@
-import { Component, OnInit } from '@angular/core';
-import { AssembliesService, AssemblyFolder } from '../../services/assemblies.service';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
 
+export const ROOT_FOLDER = "root";
 @Component({
   selector: 'mep-folder-tree',
   templateUrl: './folder-tree.component.html',
   styleUrls: ['./folder-tree.component.scss'],
 })
 export class FolderTreeComponent implements OnInit {
-  assembliesFoldersDataSource: AssemblyFolder[];
+  rootFolderPath = ROOT_FOLDER;
+  @Output() selectedFolder = new EventEmitter<AssemblyFolder>();
+  assembliesFoldersDataSource: any = {};
 
-  constructor(service: AssembliesService) {
-    this.assembliesFoldersDataSource = service.getAssembliesFolders();
+  constructor(private service: AssembliesService) {
+    this.assembliesFoldersDataSource = {
+      key: "id",
+      load(loadOptions) {
+        if (loadOptions?.parentIds) {
+          let parentKey = loadOptions.parentIds[loadOptions.parentIds.length - 1];
+
+          if (parentKey == ROOT_FOLDER) {
+            return service.getAssembliesForFolderByParentPath().toPromise();
+          }
+          return service.getAssembliesForFolderByParentId(parentKey).toPromise();
+        }
+      }
+    };
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
+
+  isRowSelected(currentRowKey: string, tree: any) {
+    return tree?.isRowSelected(currentRowKey);
+  }
+
+  onSelectionChanged(e) {
+    const item = e.selectedRowsData || [];
+    this.selectedFolder.emit(item[0]);
+  }
 }

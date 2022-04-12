@@ -2,7 +2,7 @@ import { Type } from '@angular/core';
 import { MEPCellTemplate } from '../templates/common/common-cell-templates.component';
 import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-templates.component';
 import { Column } from 'devextreme/ui/data_grid';
-import * as _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerCellTemplate'> {
   /**
@@ -31,6 +31,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   cellTemplate: 'defaultCell',
   columns: undefined,
   dataField: undefined,
+  name: undefined,
   groupCellTemplate: 'groupedHeaderCell',
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,
@@ -51,7 +52,7 @@ export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColu
   if (!options.dataField && !options.columns) {
     throw new Error("specified column options missing property 'dataField'");
   }
-  const newDefaultColumnOptions = _.cloneDeep(defaultColumnOptions);
+  const newDefaultColumnOptions = cloneDeep(defaultColumnOptions);
   return { ...newDefaultColumnOptions, ...options };
 };
 
@@ -68,6 +69,7 @@ export const addOrRemoveReadOnlyCSS = (canEdit: boolean, className: string) => {
 export const rowSelectorColumn: MEPColumnOptions = createColumnOptions({
   width: '16px',
   dataField: 'rowSelector',
+  name: 'rowSelector',
   allowSorting: false,
   allowResizing: false,
   allowReordering: false,

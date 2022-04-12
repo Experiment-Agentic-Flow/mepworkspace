@@ -9,7 +9,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DistributorPricingComponent } from './distributor-pricing.component';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Component({ template: '' })
@@ -43,6 +43,7 @@ describe('DistributorPricingComponent', () => {
 
       const mockPricingFacade = MockService(DistributorPricingFacade, {
         isApplyingPrices$: EMPTY,
+        correlationId$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -190,6 +191,85 @@ describe('DistributorPricingComponent', () => {
 
       // assert
       expect(pricingFacade.pricingRequestCancelled).not.toHaveBeenCalled();
+    });
+
+    it('should navigate the user back to the configured start route when a correlation id does not exist at load', () => {
+      const pricingFacade = TestBed.inject(DistributorPricingFacade);
+      pricingFacade.correlationId$ = of(undefined);
+
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
+
+      const router = TestBed.inject(Router);
+      router.navigate = jasmine.createSpy('navigate');
+
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+     
+      // act
+      fixture.detectChanges();
+
+      // assert
+      expect(router.navigate).toHaveBeenCalledWith(['start-path']);
+    });
+
+    it('should NOT navigate the user back to the configured start route when a correlation id exists at load', () => {
+      const pricingFacade = TestBed.inject(DistributorPricingFacade);
+      pricingFacade.correlationId$ = of('correlation-id');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
+
+      const router = TestBed.inject(Router);
+      router.navigate = jasmine.createSpy('navigate');
+
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+     
+      // act
+      fixture.detectChanges();
+
+      // assert
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should NOT navigate the user back to the configured start route when a start route does not exist', () => {
+      const pricingFacade = TestBed.inject(DistributorPricingFacade);
+      pricingFacade.correlationId$ = of(undefined);
+
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of(undefined);
+
+      const router = TestBed.inject(Router);
+      router.navigate = jasmine.createSpy('navigate');
+
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+     
+      // act
+      fixture.detectChanges();
+
+      // assert
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+    
+    it('should NOT navigate the user back to the configured start route when the component is not active', () => {
+      const pricingFacade = TestBed.inject(DistributorPricingFacade);
+      const correlationIdSubject = new BehaviorSubject('correlation-id');
+      pricingFacade.correlationId$ = correlationIdSubject.asObservable();
+
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
+
+      const router = TestBed.inject(Router);
+      router.navigate = jasmine.createSpy('navigate');
+
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      // act
+      fixture.destroy();
+      correlationIdSubject.next(undefined);
+
+      // assert
+      expect(router.navigate).not.toHaveBeenCalled();
     });
   });
 });

@@ -20,7 +20,7 @@ export class PolarSettingsComponent implements OnChanges {
     { value: 22.5, label: '22.5° (0, 22.5, 45, 67.5, 90)' },
     { value: 30, label: '30° (0, 30, 60, 90)' },
     { value: 45, label: '45° (0, 45, 90)' },
-    { value: 90, label: '90° (0, 90 ' + this.translocoService.translateObject('settings.polarSettings.only') + ')' }
+    { value: 90, label: '90° (0, ' + this.translocoService.translateObject('settings.polarSettings.only', { value: "90" }) + ')' }
   ];
 
   @Input() polarSettingsViewModel: PolarSettings;

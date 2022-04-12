@@ -25,7 +25,7 @@ import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/button
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
   ErrorState,
@@ -178,10 +178,6 @@ describe('ElementSelectorShellComponent', () => {
         provideMockStore({ initialState: mockedState }),
         UtilsService,
         {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
-        {
           provide: 'topazV3ApiUrl',
           useValue: '',
         },
@@ -192,6 +188,7 @@ describe('ElementSelectorShellComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         },
+        IdentifyService,
       ],
     }).compileComponents();
     store = TestBed.inject<
@@ -219,6 +216,7 @@ describe('ElementSelectorShellComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     errorService = TestBed.inject(ErrorHandlerService);
+    TestBed.inject(IdentifyService);
   });
 
   afterEach(() => {

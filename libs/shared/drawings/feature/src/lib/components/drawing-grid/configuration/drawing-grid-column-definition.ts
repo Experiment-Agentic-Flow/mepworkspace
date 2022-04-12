@@ -5,7 +5,8 @@ import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } f
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
-import { Drawing, DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { of } from 'rxjs';
 
 @Injectable({

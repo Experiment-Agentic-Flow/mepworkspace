@@ -1,64 +1,79 @@
-import { GeometryBuilder } from "./GeometryBuilder";
 import { LinePrimitiveBuilder } from "./LinePrimitiveBuilder";
-import { TrimbimGeometryType } from "../../interfaces";
-import { pickOnSegment, pickOnArc, get2DArcSectionsCount } from "../Pickers";
-export class GraphicsGeometryBuilder extends GeometryBuilder {
-    constructor(geometry) {
-        super(geometry);
+import { TrimbimGeometryType } from "../../common";
+import { forEachArc, forEachSegment, get2DArcSectionsCount, get3DArcSectionsCount, pickOnArc, pickOnSegment } from "../pick-utils";
+import { LineGeometryBuilder } from "./LineGeometryBuilder";
+import { GraphicsContainer } from "../../TrimBim_generated";
+export class GraphicsGeometryBuilder extends LineGeometryBuilder {
+    constructor() {
+        super(...arguments);
         this.geometryType = TrimbimGeometryType.GraphicsContainer;
-        this.producedType = 1 /* LINE */;
-        this.prepareModelTypes();
+        this.snapGeometryType = 1 /* LINE */;
+        this.pickLineWithCallback = (() => {
+            const graphics = new GraphicsContainer();
+            return (geometryIndex, ray, callback) => {
+                this.geometry.graphicsContainers(geometryIndex, graphics);
+                pickOnSegment(graphics, ray, callback);
+                pickOnArc(graphics, ray, get2DArcSectionsCount, callback);
+            };
+        })();
+        this.pickPoint = (() => {
+            const hits = [];
+            const graphics = new GraphicsContainer();
+            return (geometryIndex, ray, frustum) => {
+                hits.length = 0;
+                this.geometry.graphicsContainers(geometryIndex, graphics);
+                forEachSegment(graphics, (start, end) => {
+                    if (frustum.containsPoint(start))
+                        hits.push({ point: start.clone() });
+                    if (frustum.containsPoint(end))
+                        hits.push({ point: end.clone() });
+                });
+                forEachArc(graphics, (arcStart, arcMids, arcEnd) => {
+                    if (frustum.containsPoint(arcStart))
+                        hits.push({ point: arcStart.clone() });
+                    if (frustum.containsPoint(arcEnd))
+                        hits.push({ point: arcEnd.clone() });
+                }, get3DArcSectionsCount);
+                return hits;
+            };
+        })();
     }
-    getGeometryContainer(geometryIndex, buildIfEmpty = true) {
-        const geometry = this.buffers[geometryIndex];
-        if (!geometry.vertices && buildIfEmpty) {
+    getGeometries(geometryIndex, buildIfEmpty = true) {
+        const geometry = this.getCachedGeometryData(geometryIndex);
+        if (!geometry.positions && buildIfEmpty) {
             const line = this.geometry.graphicsContainers(geometryIndex);
-            this.buffers[geometryIndex] = this.build(line, geometry);
+            this.build(line, geometry);
+            this.calculateMemSizeAndCache(geometryIndex, geometry);
         }
-        return { geometry: geometry, producedType: this.producedType };
+        return geometry;
     }
-    prepareModelTypes() {
+    createGeometryPrototypes() {
+        this.initGeometryCache(this.geometry.graphicsContainersLength());
+        const line = new GraphicsContainer();
         for (let i = 0, l = this.geometry.graphicsContainersLength(); i < l; i++) {
-            const line = this.geometry.graphicsContainers(i);
-            this.buffers.push(this.calculateBufferSizes(line));
+            this.geometry.graphicsContainers(i, line);
+            this.setGeometryPrototype(i, this.createGeometryPrototype(line));
         }
     }
-    calculateBufferSizes(lines) {
+    createGeometryPrototype(lines) {
         const lineSegmentsLength = lines.lineSegmentsLength();
         const arcsLength = lines.arcsLength();
         const totalLength = lineSegmentsLength * 6 + (LinePrimitiveBuilder.getTotalArcSectionsCount(lines) - 2 * arcsLength) * 6 + 6 * arcsLength;
         return {
-            indicesLength: 0,
-            verticesLength: totalLength,
-            normalsLength: 0,
-            uvsLength: 0,
-            pointSizesLength: 0,
-            indexPointer: 0,
-            vertexPointer: 0
+            objectType: 1 /* LINE */,
+            positionsLength: totalLength
         };
     }
     build(lines, buffer) {
-        buffer.vertices = new Float32Array(buffer.verticesLength);
-        buffer.normals = new Int16Array(buffer.normalsLength);
-        buffer = LinePrimitiveBuilder.buildSegments(lines, buffer);
-        buffer = LinePrimitiveBuilder.buildArcs(lines, buffer);
-        return buffer;
+        buffer.positions = new Float32Array(buffer.positionsLength);
+        const positionPointer = LinePrimitiveBuilder.buildSegments(lines, buffer, 0);
+        LinePrimitiveBuilder.buildArcs(lines, buffer, positionPointer);
     }
     pick(geometryIndex, ray, frustum) {
-        return this.pickEdge(geometryIndex, ray, frustum);
+        return this.pickLine(geometryIndex, ray, frustum, true);
     }
-    pickSurface(geometryIndex, ray) {
-        return undefined;
-    }
-    pickEdge(geometryIndex, ray, frustum) {
-        const hits = [];
-        const lines = this.geometry.graphicsContainers(geometryIndex);
-        hits.push(...pickOnSegment(lines, ray, Infinity));
-        hits.push(...pickOnArc(lines, ray, Infinity, get2DArcSectionsCount));
-        return hits.filter(h => frustum.containsPoint(h.point));
-    }
-    pickPoint(geometryIndex, ray, frustum) {
-        return undefined;
+    pickFace(geometryIndex, ray) {
+        return;
     }
 }
 //# sourceMappingURL=GraphicsGeometryBuilder.js.map

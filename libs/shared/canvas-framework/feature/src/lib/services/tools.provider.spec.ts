@@ -62,6 +62,28 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('linkedView', () => {
+    it('should get linked view command', () => {
+      const canvasCommand = toolsProvider.linkedView;
+      
+      expect(canvasCommand).toEqual({
+        id: 'canvasLinkedView',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: 'en.takeoff.footer.linkedView',       
+        tool: { 
+          name: CANVAS_OBJECT_GROUP_TYPE.linkedView,
+          pointStyleSVG: '/assets/estimation/images/play2.svg',
+        },      
+        cssIcon: 'ticons ticons-link',
+        enabled: true,
+        active: false
+      });
+    });
+  });
+
   describe('linkedPointGroup', () => {
     it('should use existing pointGroup tool and draw annotations', () => {
       const canvasCommand = toolsProvider.linkedPointGroup;

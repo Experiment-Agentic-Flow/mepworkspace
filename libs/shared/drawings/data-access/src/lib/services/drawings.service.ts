@@ -3,12 +3,8 @@ import { HttpClient, HttpHeaders, HttpRequest, HttpEvent } from '@angular/common
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operators';
 import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
-import { Drawing, TransformMatrix } from '../models/drawing-model';
-import { UploadRequestResponse } from '../models/upload-request-response';
-import { UploadRequest } from '../models/upload-request';
+import { Drawing, TransformMatrix, UploadRequestResponse, UploadRequest, StatusType } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { StatusType } from '../models/status-type';
-
 export interface UploadDocument {
   documentId: string;
   estimateId: string;
@@ -73,6 +69,16 @@ export class DrawingsService {
       body: drawingIds,
     };
     return this.httpClient.delete(this.drawingsConfig.drawingsURI+ '/drawing', httpOptions);
+  }
+
+  /**
+   * Updates the customer id for drawings of an estimate (by the given id) with the customer id from claims.
+   */
+  updateCustomerForDrawingsOfEstimate(estimateId: string) {
+    return this.httpClient.post<{ drawingsUpdatedCount: number }>(
+      `${this.drawingsConfig.drawingsURI}/drawing/updateCustomer/${estimateId}`,
+      {}
+    );
   }
 
   updateDrawingName(drawingId: string, newName: string) {

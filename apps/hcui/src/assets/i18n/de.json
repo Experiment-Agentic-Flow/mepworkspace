@@ -541,7 +541,10 @@
       "success": "Anmerkungen wurden erfolgreich zusammengeführt",
       "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]"
+    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -663,8 +666,8 @@
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
-      "priceUnit": "Preis Einheit",
-      "laborUnit": "Arbeit Einheit",
+      "priceQuantity": "Preis Einheit",
+      "laborQuantity": "Arbeit Einheit",
       "noData": "Keine Daten",
       "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
       "count": "Anzahl",
@@ -819,11 +822,12 @@
       "note": "Hinweis",
       "highlighter": "Textmarker",
       "freeHandHighlighter": "Freihand-Highlighter",
+      "linkedView": "Verknüpfte Ansicht",
       "count": "Anzahl",
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
       "pan": "Schwenken",
-      "select": "[Select]",
+      "select": "Selektieren",
       "zoomIn": "Vergrössern",
       "zoomOut": "Verkleinern",
       "actualSize": "Tatsächliche Grösse",
@@ -831,12 +835,20 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
-      "autoCount": "[Auto Count]",
+      "autoCount": "Automatische Zählung",
       "activatePolarMode": "Polar-Modus aktivieren",
       "deactivatePolarMode": "Polar-Modus deaktivieren",
       "searchResults": "Suchergebnisse",
       "activateCrosshair": "Fadenkreuz anzeigen",
-      "deactivateCrosshair": "Fadenkreuz ausblenden"
+      "deactivateCrosshair": "Fadenkreuz ausblenden",
+      "keyboardShortcuts": "Tastenkombinationen:",
+      "showOrHideHelpMenu": "Dieses Hilfemenü ein-/ausblenden",
+      "autoCountSearch": "Neue automatische Zählsuche",
+      "disconnect": "Getrennte Längenmessung",
+      "uncount": "Ungezählte Punkte",
+      "undo": "Rückgängig machen",
+      "copy": "Kopieren",
+      "paste": "Einfügen"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -1054,11 +1066,11 @@
     "area": "Bereich",
     "rectangleWorkspaceLabel": "Arbeitsbereich",
     "polygonWorkspaceLabel": "Polygon-Arbeitsbereich",
-    "calibratedScaleName": "[Calibrated]",
+    "calibratedScaleName": "Kalibriert",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
     "selection": {
-      "onlyPoints": "[Only points can be selected]",
+      "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
     },
     "copy-paste": {
@@ -1646,5 +1658,12 @@
     "sites": "Standorte",
     "attachments": "Anhänge",
     "projects": "Projekte"
+  },
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Drücken Sie die Taste Weiter, wenn Sie bereit sind, den zweiten Knoten zu platzieren, und platzieren Sie dann den zweiten Knoten",
+      "nextButton": "Weiter",
+      "cancelButton": "Abbrechen"
+    }
   }
 }

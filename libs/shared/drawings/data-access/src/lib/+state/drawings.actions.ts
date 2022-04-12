@@ -1,10 +1,10 @@
 import { Action } from '@ngrx/store';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing, TransformMatrix } from '../models/drawing-model';
+import { Drawing, TransformMatrix } from '../../../../model/src/lib/models/drawing-model';
 
-import { UploadRequestResponse } from '../models/upload-request-response';
-import { UploadRequest } from '../models/upload-request';
-import { Page } from '../models/conversion-result';
+import { UploadRequestResponse } from '../../../../model/src/lib/models/upload-request-response';
+import { UploadRequest } from '../../../../model/src/lib/models/upload-request';
+import { Page } from '../../../../model/src/lib/models/conversion-result';
 import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 
 export enum DrawingsActionTypes {
@@ -34,6 +34,10 @@ export enum DrawingsActionTypes {
   DeleteDrawings = '[Drawings] Delete Drawings',
   DeleteDrawingsError = '[Drawings] Delete Drawings Error',
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
+
+  UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
+  UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
+  UpdateCustomerForDrawingsOfEstimateError = '[Drawings] Update Customer for Drawings of Estimate Error',
 
   SwapDrawings = '[Drawings] Swap Drawings',
   SwapDrawingsSuccess = '[Drawings] Swap Drawings Success',
@@ -210,6 +214,21 @@ export class DeleteDrawingsError implements Action {
 export class DeleteDrawingsSuccess implements Action {
   readonly type= DrawingsActionTypes.DeleteDrawingsSuccess;
   constructor(public drawingIds: string[]) {}
+}
+
+export class UpdateCustomerForDrawingsOfEstimate implements Action {
+  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimate;
+  constructor(public estimateId: string) { }
+}
+
+export class UpdateCustomerForDrawingsOfEstimateSuccess implements Action {
+  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimateSuccess;
+  constructor(public estimateId: string, public drawingsUpdatedCount: number) { }
+}
+
+export class UpdateCustomerForDrawingsOfEstimateError implements Action {
+  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimateError;
+  constructor(public error: any, public estimateId: string) { }
 }
 
 export class EditDrawingName implements Action {
