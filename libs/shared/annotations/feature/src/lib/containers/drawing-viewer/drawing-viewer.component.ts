@@ -7,7 +7,7 @@ import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
-import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
@@ -30,15 +30,14 @@ export class DrawingViewerComponent implements OnInit {
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
-  annotationFilterState: AnnotationFilterState;
-  public annotationGroups: AnnotationGroup[];
-  public canvasRefreshEnabled: boolean;
+  annotationGroups: AnnotationGroup[];
+  canvasRefreshEnabled: boolean;
+  currentRotation = 0;
   drawingChanged = false;
   drawings$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingAndScale$: Observable<Drawing>;
   drawingSearchText$ = this.drawingSearchText.asObservable();
-  public selectedScale$: Observable<Scale>;
   private selectedSubJob: SubJob;
   tabs = [
     {
@@ -60,6 +59,11 @@ export class DrawingViewerComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.startSubscriptions();
+    this.defineObservables();
+  }
+
+  startSubscriptions() {
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
     });
@@ -68,12 +72,6 @@ export class DrawingViewerComponent implements OnInit {
         this.activeDrawingId = params.drawingId;
       }
     });
-
-    this.startSubscriptions();
-    this.defineObservables();
-  }
-
-  startSubscriptions() {
     this.drawingViewerStore.getSelectedDrawing(this.activeDrawingId)
       .pipe((takeUntil(this.unsubscribe)),
         filter((drawing) => !!drawing)
@@ -82,6 +80,7 @@ export class DrawingViewerComponent implements OnInit {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
+        this.activeAnnotations = null;
         this.drawingViewerStore.loadAnnotationsForDrawing(this.activeDrawingId);
       });
     combineLatest([
@@ -118,7 +117,6 @@ export class DrawingViewerComponent implements OnInit {
   }
 
   defineObservables() {
-    // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([
       this.drawingViewerStore.drawingsList$,
       this.drawingSearchText$,
@@ -158,7 +156,6 @@ export class DrawingViewerComponent implements OnInit {
     );
   }
 
-  //canvas toolbar code
   processCommand(command: CanvasCommand) {
     if (!command) {
       return;
@@ -166,9 +163,9 @@ export class DrawingViewerComponent implements OnInit {
     this.canvasComponent.processCommand(command);
   }
 
-  onToolSelected(command: CanvasCommand) {
-    this.processCommand(command);
-  }
+  onRotationChangedEvent = () => (this.currentRotation = this.activeDrawing.rotation);
+
+  onToolSelected = (command: CanvasCommand) => this.processCommand(command);
 
   ngOnDestroy(): void {
     this.unsubscribe.next();

@@ -6,17 +6,15 @@
       [selectedDrawing]="activeDrawing"
     >
     </mep-drawing-tab>
-    <div id="takeoffMasterContainer" class="takeoff-master-container">
+    <div id="takeoffMasterContainer">
         <mep-drawing-view-toolbar
           id="sidePanelToolbar"
           [activeDrawing]="activeDrawing"
           [canRotate]="!hasVisibleAnnotations"
           [disabled]="isNoDrawing"
-          (rotationChangedEvent)="onRotationChangedEvent($event)"
+          (rotationChangedEvent)="onRotationChangedEvent()"
           (toolSelected)="onToolSelected($event)"
           [detachedMode] = "true"
-          (filterSelected)="onFilterSelected($event)"
-          (viewsSelected)="onViewsSelected($event)"
         ></mep-drawing-view-toolbar>
       
         <mep-canvas       
