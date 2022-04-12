@@ -13,6 +13,13 @@
     "howOften": "Fréquence",
     "quantity": "Quantité",
     "count": "Nombre",
-    "length": "Longueur"
+    "length": "Longueur",
+    "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0"
+  },
+  "duplicateAssembly": {
+    "duplicateAssemblyItem": "Dupliquer l'assemblage",
+    "drawing": "Dessin",
+    "cancel": "Annuler",
+    "duplicate": "Dupliquer"
   }
 }

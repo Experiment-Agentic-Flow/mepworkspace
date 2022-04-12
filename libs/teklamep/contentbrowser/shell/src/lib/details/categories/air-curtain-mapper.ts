@@ -75,7 +75,7 @@ export class AirCurtainMapper extends DefaultMapper {
 
   private createHeatingCapacitySlider() {
     this.filterManager.createSliderFilter(
-      FiltersLabelsConstants.CoolingPowerAt20C712,
+      FiltersLabelsConstants.CoolingPowerAt25C712,
       PropertyConstants.coolingPower,
       PropertyConstants.stabiFilterCoolingPower,
       ComponentPropertyPathConstants.coolingPowerPath,

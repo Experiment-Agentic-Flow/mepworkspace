@@ -15,6 +15,7 @@ import { ComponentBodyFilter } from '../models/component-filter-property';
 import { EType } from '../enums/eType';
 import { FileResponse } from '../models/file-response';
 import { ServiceHelper } from '../util/service-helpers';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('ContentService', () => {
   let service: ContentService;
@@ -96,7 +97,7 @@ describe('ContentService', () => {
       };
       const fittingsFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductType,
-        values: PropertyMapping.ProductTypeNameMap.get(fitting),
+        values: PropertyMapping.ProductTypeNameMap.get(fitting)(),
       };
       const productLineFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductLine,
@@ -113,22 +114,38 @@ describe('ContentService', () => {
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
     });
 
-  it('getCollectionList - Flexible Bend', async () => {
-    const productLine = 'productLine';
+  [
+    { bendablePipesFeatureFlagValue: false, expectResult: [] },
+    {
+      bendablePipesFeatureFlagValue: true,
+      expectResult: [
+        {
+          id: 'someId',
+          product: {
+            name: 'Flexible Pipe',
+          },
+        },
+      ],
+    },
+  ].forEach((args) => {
+    it('getCollectionList - Flexible Bend', async () => {
+      (UserConfig as any).featureFlags = { ShowBendablePipes: args.bendablePipesFeatureFlagValue };
+      const productLine = 'productLine';
 
-    const flexiblePipe = {
-      id: 'someId',
-      product: {
-        name: 'Flexible Pipe',
-      },
-    };
+      const flexiblePipe = {
+        id: 'someId',
+        product: {
+          name: 'Flexible Pipe',
+        },
+      };
 
-    spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
+      spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('bend', 'Piping', 'shape', productLine).toPromise();
+      const result = await service.getCollectionList('bend', 'Piping', 'shape', productLine).toPromise();
 
-    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
-    expect(result).toEqual([]);
+      expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(args.expectResult);
+    });
   });
 
   it('getCollectionList - Not Flexible Bend', async () => {

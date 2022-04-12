@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -12,7 +12,7 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   @Input() isGroupingApplied: boolean;
 
   isEmptyCell: boolean;
-  
+
   constructor() {
     super();
   }
@@ -20,10 +20,24 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   getCellText(cellData) {
     let quantityToDisplay = null;
     const measureType = cellData.data.measureType;
+    const assemblyType = cellData.data.assemblyType;
     const columnName = cellData.column.name;
     const quantity = cellData.data.quantity;
+    const assemblyCount = cellData.data.assemblyCount;
+    const assemblyLength = cellData.data.assemblyLength;
 
-    if (
+    // measureType is null for length and count assemblies
+    if (measureType == null || assemblyType) {
+      if (columnName === 'count' && assemblyCount != 0) {
+        quantityToDisplay = assemblyCount;
+        this.isEmptyCell = false;
+      } else if (columnName === 'length' && assemblyLength != 0) {
+        quantityToDisplay = assemblyLength;
+        this.isEmptyCell = false;
+      } else {
+        this.isEmptyCell = true;
+      }
+    } else if (
       (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'count') ||
       (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
     ) {

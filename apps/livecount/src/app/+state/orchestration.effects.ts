@@ -1,32 +1,44 @@
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { Injectable } from '@angular/core';
-import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { map, withLatestFrom, filter, mergeMap } from 'rxjs/operators';
-import { LicenseFacade, loadFeatureFlagsByGroup, loadFeatureFlagsByGroupSuccess, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import * as OrchestrationActions from './orchestration.actions';
-import { OrchestrationFacade } from './orchestration.facade';
-import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import {
   AppSettingsActionTypes,
-  LoadCompanySettings,
-  CompanySettingsLoaded,
   ClearCompanySettings,
+  CompanySettingsLoaded,
   CompanySettingsSaved,
+  LoadCompanySettings,
   UpdateCompanySettingsLoading,
 } from '@hcworkspace/application-settings';
-
+import {
+  DrawingsActionTypes,
+  RefreshDrawings,
+  UpdateCustomerForDrawingsOfEstimate,
+  UpdateCustomerForDrawingsOfEstimateSuccess,
+} from '@hcworkspace/shared/drawings/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import {
+  LicenseFacade,
+  loadFeatureFlagsByGroup,
+  loadFeatureFlagsByGroupSuccess,
+  loadInitialFeatureFlagsSuccess,
+  loadLicenseSuccess,
+} from '@hcworkspace/shared/mep-license-v3/data-access';
+import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import * as OrchestrationActions from './orchestration.actions';
+import { OrchestrationFacade } from './orchestration.facade';
 
 @Injectable()
 export class OrchestrationEffects {
   constructor(
     private actions$: Actions,
+    private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
     private orchestrationFacade: OrchestrationFacade,
     private layersStateService: SharedLayerStateService
-  ) { }
+  ) {}
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
@@ -148,18 +160,17 @@ export class OrchestrationEffects {
     )
   );
 
-  companySettingsLoadedOrSaved$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType<CompanySettingsLoaded | CompanySettingsSaved>(
-          AppSettingsActionTypes.CompanySettingsLoaded,
-          AppSettingsActionTypes.CompanySettingsSaved
-        ),
-        mergeMap((action) => [
-          loadFeatureFlagsByGroup({ region: action.payload.region }),
-          new UpdateCompanySettingsLoading(true),
-        ]),
-      )
+  companySettingsLoadedOrSaved$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<CompanySettingsLoaded | CompanySettingsSaved>(
+        AppSettingsActionTypes.CompanySettingsLoaded,
+        AppSettingsActionTypes.CompanySettingsSaved
+      ),
+      mergeMap((action) => [
+        loadFeatureFlagsByGroup({ region: action.payload.region }),
+        new UpdateCompanySettingsLoading(true),
+      ])
+    )
   );
 
   loadFeatureFlagsByGroupSuccess$ = createEffect(() =>
@@ -167,6 +178,30 @@ export class OrchestrationEffects {
       ofType(loadFeatureFlagsByGroupSuccess),
       map(() => {
         return OrchestrationActions.doWorkBehindFeatureFlag();
+      })
+    )
+  );
+
+  selectNextEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.selectNextEstimate),
+      withLatestFrom(this.estimatesFacade.selectedEstimate$),
+      map(([_action, selectedEstimate]) => {
+        return new UpdateCustomerForDrawingsOfEstimate(selectedEstimate.id);
+      })
+    )
+  );
+
+  updateCustomerForDrawingsOfEstimateSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<UpdateCustomerForDrawingsOfEstimateSuccess>(
+        DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimateSuccess
+      ),
+      filter((action) => action.drawingsUpdatedCount > 0),
+      withLatestFrom(this.estimatesFacade.selectedEstimate$),
+      filter(([action, selectedEstimate]) => selectedEstimate && action.estimateId === selectedEstimate.id),
+      map(([_action, selectedEstimate]) => {
+        return new RefreshDrawings(selectedEstimate.id);
       })
     )
   );

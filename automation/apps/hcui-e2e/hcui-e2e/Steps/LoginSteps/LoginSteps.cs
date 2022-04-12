@@ -6,6 +6,7 @@ using Shouldly;
 using TechTalk.SpecFlow;
 using Xunit;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 2)]
 namespace hcui_e2e.Steps.Login
@@ -36,7 +37,7 @@ namespace hcui_e2e.Steps.Login
     public void ThenIAmTakenToTheProjectsPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("projects", 300);
+      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
 
       string URL = _projectHelper.GetUrl();
       URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
@@ -46,7 +47,7 @@ namespace hcui_e2e.Steps.Login
     public void GivenTheProjectsListPageHasLoaded()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("projects", 60);
+      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
     }
 
     [When(@"the user for (.*) selects to signout")]
