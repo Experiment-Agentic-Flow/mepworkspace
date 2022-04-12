@@ -51,7 +51,7 @@ export class DetailsComponent implements OnInit {
   filterProperties: FilterProperties;
   disabledFilters = false;
   currentIndex = 1;
-  pageSize = 11;
+  pageSize = 15;
 
   product: any = undefined;
   editProduct: any;

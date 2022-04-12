@@ -348,4 +348,6 @@
 
 <mep-linked-view-toast 
   [visible]="isLinkedViewSnackBarShown$ | async"
+  (toastCancelled)="onLinkedViewCancelled($event)" 
+  (nextButtonClicked)="onLinkedViewNextBtnClicked($event)" 
 ></mep-linked-view-toast>

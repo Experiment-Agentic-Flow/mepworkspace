@@ -1634,6 +1634,7 @@ export class CanvasManager {
     this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+    this.resumeActiveTool();
   }
 
   endCurrentPageRun(continueRun: boolean) {
@@ -1682,8 +1683,8 @@ export class CanvasManager {
 
   cancelRun(isExternal: boolean) {
     CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+    ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
+    ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
   cancelGroup(groupId: string, isExternal: boolean) {
