@@ -248,6 +248,20 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
       annotationGroupId: 1,
     },
+    {
+      name: 'count',
+      assemblyType: AssemblyType.Count,
+      assemblyLength: 0,
+      assemblyCount: 2,
+      annotationGroupId: 1,
+    },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.Length,
+      assemblyLength: 3,
+      assemblyCount: 0,
+      annotationGroupId: 2,
+    },
   ].forEach((testcase) => {
     it('should display the annotation icon when annotation group id exists and and showAnnotationIcon is true', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -256,6 +270,9 @@ describe('CountLengthCellTemplateComponent', () => {
         measureType: testcase.measureType,
         quantity: testcase.quantity,
         annotationGroupId: testcase.annotationGroupId,
+        assemblyType: testcase.assemblyType,
+        assemblyCount: testcase.assemblyCount,
+        assemblyLength: testcase.assemblyLength
       };
       component.dataSource = [dataSourceRow];
       component.columns = [
@@ -289,6 +306,20 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
       annotationGroupId: null,
     },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.Count,
+      assemblyLength: 0,
+      assemblyCount: 2,
+      annotationGroupId: null,
+    },
+    {
+      name: 'count',
+      assemblyType: AssemblyType.Length,
+      assemblyLength: 3,
+      assemblyCount: 0,
+      annotationGroupId: null,
+    }, 
   ].forEach((testcase) => {
     it('should not display the annotation icon when annotation group id is null and showAnnotationIcon is false', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -304,6 +335,9 @@ describe('CountLengthCellTemplateComponent', () => {
           dataField: 'quantity',
           name: testcase.name,
           cellTemplate: 'countLengthTemplate',
+          assemblyType: testcase.assemblyType,
+          assemblyCount: testcase.assemblyCount,
+          assemblyLength: testcase.assemblyLength
         },
       ];
 
@@ -315,6 +349,7 @@ describe('CountLengthCellTemplateComponent', () => {
       expect(annotationIcon).toBeNull();
     }));
   });
+
   [
     {
       name: 'length',
