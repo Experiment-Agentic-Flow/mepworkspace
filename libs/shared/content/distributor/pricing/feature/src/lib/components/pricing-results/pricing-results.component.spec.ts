@@ -320,7 +320,19 @@ describe('PriceResultsComponent', () => {
       expect(testComponent.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
     });
 
-    it('should not set selected distributor price if price not exists', () => {
+    it('should NOT set selected distributor price if the grid is refreshing', () => {
+      component.isGridRefreshing = true;
+      component.onCellClicked({
+        rowType: 'data',
+        key: '12345',
+        column: { dataField: '6789' } as any,
+        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }] },
+      } as any);
+
+      expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
+    });
+
+    it('should NOT set selected distributor price if price not exists', () => {
       component.onCellClicked({
         rowType: 'data',
         key: '12345',
@@ -331,7 +343,7 @@ describe('PriceResultsComponent', () => {
       expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
     });
 
-    it('should not set selected distributor price if we clicked on a non data row', () => {
+    it('should NOT set selected distributor price if we clicked on a non data row', () => {
       component.onCellClicked({
         rowType: 'heading',
         key: '12345',
@@ -342,7 +354,7 @@ describe('PriceResultsComponent', () => {
       expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
     });
 
-    it('should not set selected distributor price if it is not a distributor price column', () => {
+    it('should NOT set selected distributor price if it is not a distributor price column', () => {
       component.onCellClicked({
         rowType: 'data',
         key: '12345',

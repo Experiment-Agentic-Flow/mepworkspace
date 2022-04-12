@@ -12,9 +12,14 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
-import { filter, take, takeUntil, switchMap } from 'rxjs/operators';
+import {
+  filter,
+  take,
+  takeUntil,
+  switchMap,
+} from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
@@ -43,6 +48,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   availablePriceItemsCount = 0;
   selectedPriceItemsCount = 0;
   isGridLoadPanelDisabled = true;
+  isGridRefreshing = false;
 
   private isPriceSelectionInProgress = false;
   private requestOptions: PricingResultsRequestOptions = {
@@ -84,6 +90,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       maximumFractionDigits,
     });
   };
+  
   ngOnInit(): void {
     combineLatest([this.correlationId$, this.stateService.sessionToken$])
       .pipe(
@@ -94,8 +101,10 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.requestOptions.correlationId = correlationId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
-        this.gridOptions.dataSource.on('changed', _ => { 
-            this.mepGrid.dxGrid.instance.endUpdate();
+        
+        this.gridOptions.dataSource.on('changed', (_) => {
+          this.mepGrid.dxGrid.instance.endUpdate();
+          this.isGridRefreshing = false;
         });
       });
   }
@@ -207,24 +216,23 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     if (
       e.rowType === 'data' &&
       !this.isPriceSelectionInProgress &&
+      !this.isGridRefreshing &&
       e.data.distributors.find((d) => d.distributorId === e.column.dataField)?.isPriceExists
     ) {
-      const id = e.key;
-      const selectedDistributorId = e.column.dataField;
       this.isPriceSelectionInProgress = true;
-      let acceptedPriceSelectionChange$: Observable<boolean>;
+      const pricingLineId = e.key;
+      const selectedDistributorId = e.column.dataField;
 
       const distributorSelected = e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected;
 
-      acceptedPriceSelectionChange$ = distributorSelected
-        ? this.distributorPricingService.clearAcceptedDistributorPrice(id)
-        : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
+      const acceptedPriceSelectionChange$ = distributorSelected
+        ? this.distributorPricingService.clearAcceptedDistributorPrice(pricingLineId)
+        : this.distributorPricingService.acceptDistributorPrice(pricingLineId, selectedDistributorId);
 
-      acceptedPriceSelectionChange$.subscribe((_) => {
-        
+      acceptedPriceSelectionChange$.pipe(takeUntil(this.unsubscribe)).subscribe((_) => {
         this.refreshGrid();
-        this.isPriceSelectionInProgress = false;
         this.setSelectedPriceItemsCount();
+        this.isPriceSelectionInProgress = false;
       });
     }
   };
@@ -248,10 +256,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.distributorPricingFacade.selectLowestPrice();
 
     this.distributorPricingFacade.isSelectLowestPriceSuccess$
-      .pipe(
-        take(1),
-        takeUntil(this.unsubscribe)
-      )
+      .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe((_) => {
         this.refreshGrid();
         this.isPriceSelectionInProgress = false;
@@ -271,19 +276,19 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       });
   }
 
-  private refreshGrid()
-  {
+  private refreshGrid() {
     // Cells specifying a custom cell template are causing issue when system load is extremely high and a refresh is requested.
-    // Specifically the dxGrid cell renderer appears to try and continuously render the cells which results in the load spinner 
+    // Specifically the dxGrid cell renderer appears to try and continuously render the cells which results in the load spinner
     // to appear and the application freezes. This continues until some internal mechanism is exhausted.
     //
-    // Using beginUpdate() the renderer will not attempt to render the cells until we explicitly call endUpdate(), which we do when 
+    // Using beginUpdate() the renderer will not attempt to render the cells until we explicitly call endUpdate(), which we do when
     // the datsource changed event fires. We could have used the refresh with changesOnly to optimize the refresh if not for
-    // the dynamic columns which would not update due to their data being loaded via a lookup i.e the backing data 
+    // the dynamic columns which would not update due to their data being loaded via a lookup i.e the backing data
     // has not "changed"
     //
-    // Seperating the loading and rendering stages appears to resolve this somewhat bizarre issue, which needs some further investigation 
+    // Seperating the loading and rendering stages appears to resolve this somewhat bizarre issue, which needs some further investigation
     // and will be carried out as part of: https://jira.trimble.tools/browse/HON-15723
+    this.isGridRefreshing = true;
     this.mepGrid.dxGrid.instance.beginUpdate();
     (this.gridOptions.dataSource as DataSource).reload();
   }
