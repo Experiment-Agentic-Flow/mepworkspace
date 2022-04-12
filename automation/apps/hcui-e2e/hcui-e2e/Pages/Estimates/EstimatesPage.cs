@@ -1,9 +1,11 @@
 using MEP.automation.core;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Pages.Estimates
@@ -17,6 +19,7 @@ namespace hcui_e2e.Pages.Estimates
     {
       _webDriverManager = webDriverManager;
     }
+    string estimateName;
 
     //Elements
     private IWebElement _createEstimateButton => WebDriver.FindElement(By.Id("createEstimate"));
@@ -28,56 +31,61 @@ namespace hcui_e2e.Pages.Estimates
     private IWebElement _focusedFilterEstimatesTextbox => WebDriver.FindElement(By.CssSelector(".dx-datagrid-search-panel .dx-show-invalid-badge .dx-textbox .dx-texteditor .dx-editor-outlined .dx-searchbox .dx-show-clear-button .dx-widget .dx-texteditor-empty"));
     private IReadOnlyCollection<IWebElement> _allEstimatesDisplayed => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
     private IWebElement _firstEstimate => _allEstimatesDisplayed.ElementAt(0);
+    private IWebElement _estimateName => WebDriver.FindElement(By.CssSelector("div[title='" + estimateName + "']"));
     private IWebElement _noEstimatesTextDisplayed => WebDriver.FindElement(By.Id("noItemsMessage"));
     private IWebElement _clearSearchIcon => WebDriver.FindElement(By.CssSelector(".dx-datagrid-search-panel .dx-texteditor-buttons-container .dx-icon"));
     private IWebElement _estimatesMenu => WebDriver.FindElement(By.Id("menuEstimates"));
 
     //Methods
-    public bool IsCreateEstimateButtonDisplayed => _createEstimateButton.Displayed;
+    public bool IsCreateEstimateButtonDisplayed => ActionsHelper.IsElementDisplayed(_createEstimateButton);
     public void ClickCreateEstimateButton()
     {
-      WaitHelper.WaitUntilElementIsVisible(By.Id("createEstimate"));
+      ActionsHelper.IsElementVisible(By.Id("createEstimate"), Times.MINUTE);
       ActionsHelper.Click(_createEstimateButton);
     }
 
     public void ClickEditEstimateButton()
     {
-      WaitHelper.WaitUntilElementIsVisible(By.Id("editButton"));
+      ActionsHelper.IsElementVisible(By.Id("editButton"), Times.MINUTE);
       ActionsHelper.Click(_editEstimateButton);
     }
 
     public void ClickDeleteEstimateButton()
     {
-      WaitHelper.WaitUntilElementIsVisible(By.Id("deleteButton"));
+      ActionsHelper.IsElementVisible(By.Id("deleteButton"), Times.MINUTE);
       ActionsHelper.Click(_deleteEstimateButton);
     }
 
     public void ClickYesDeleteButton()
     {
-      WaitHelper.WaitUntilElementIsVisible(By.Id("modalSubmit"));
+      ActionsHelper.IsElementVisible(By.Id("modalSubmit"), Times.MINUTE);
       ActionsHelper.Click(_yesDeleteButton);
+      ActionsHelper.IsElementVisible(By.Id("noItemsMessage"), Times.MINUTE);
     }
 
     public void ClickCancelDeleteButton()
     {
-      WaitHelper.WaitUntilElementIsVisible(By.Id("modalCancel"));
+      ActionsHelper.IsElementVisible(By.Id("modalCancel"), Times.MINUTE);
       ActionsHelper.Click(_cancelDeleteButton);
     }
 
     public void ClickEstimatesLink()
     {
-      NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
+      ActionsHelper.Click(_estimatesMenu);
+      Thread.Sleep(Times.ONE_HUNDRED_MS);
     }
 
     public void EnterValueInFilterEstimatesTextbox(string value)
     {
+      ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"), Times.MINUTE);
       ActionsHelper.SendKeys(_filterEstimatesTextbox, value);
     }
 
-    public int CountOfAllEstimatesDisplayed() => _allEstimatesDisplayed.Count;
+    public int CountOfAllEstimatesDisplayed() => ActionsHelper.ReturnCount(_allEstimatesDisplayed, By.CssSelector("[data-test-field=\"name\"]"), Times.THIRTY_SECONDS);
 
     public void ClickFirstEstimateDisplayed(string estimateName)
     {
+      ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"), Times.MINUTE);
       ActionsHelper.SendKeys(_filterEstimatesTextbox, estimateName);
       ActionsHelper.Click(_firstEstimate);
     }
@@ -92,19 +100,19 @@ namespace hcui_e2e.Pages.Estimates
     }
     public void DoubleClickFirstEstimateDisplayed()
     {
-      Actions action = new Actions(WebDriver);
-      action.MoveToElement(_firstEstimate).DoubleClick().Perform();
+      ActionsHelper.MoveToElement(_firstEstimate, By.CssSelector("[data-test-field=\"name\"]"), Times.MINUTE);
+      ActionsHelper.DoubleClick(_firstEstimate, By.CssSelector("[data-test-field=\"name\"]"), Times.MINUTE);
     }
     public bool IsNoEstimatesTextDisplayed()
     {
-      return WebDriver.FindElement(By.Id("noItemsMessage")).Displayed;
+      return ActionsHelper.IsElementDisplayed(_noEstimatesTextDisplayed, Times.MINUTE);
     }
     public bool IsEstimateDisplayedInGrid(string estimateName)
     {
       bool isDisplayed;
       try
       {
-        isDisplayed = WebDriver.FindElement(By.CssSelector("div[title='" + estimateName + "']")).Displayed;
+        isDisplayed = ActionsHelper.IsElementDisplayed(_estimateName, Times.MINUTE);
       }
       catch
       {

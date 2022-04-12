@@ -1,8 +1,8 @@
 using MEP.automation.core;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace hcui_e2e.Pages
 {
@@ -43,11 +43,11 @@ namespace hcui_e2e.Pages
     public bool IsCreateEstimatePopUpDisplayed()
     {
       ActionsHelper.MoveToElement(_createEstimatePopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-      return _createEstimatePopUpTitle.Displayed;
+      return ActionsHelper.IsElementDisplayed(_createEstimatePopUpTitle, Times.MINUTE);
     }
     public string GetCreateEstimatePopUpTitle()
     {
-      return _createEstimatePopUpTitle.Text;
+      return ActionsHelper.ReturnText(_createEstimatePopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"), Times.MINUTE);
     }
     public void EnterEstimateName(string estimateName)
     {
@@ -88,21 +88,21 @@ namespace hcui_e2e.Pages
     public void SelectStatus(string status)
     {
       ClickStatusDropdown();
-      _statusCombobox.First(x => x.Text == status).Click();
+      ActionsHelper.ClickSpecificRecord(_statusCombobox, status, Times.MINUTE);
     }
     public void SelectContentLanguage(string contentLanguage)
     {
       ClickContentLanguageDropdown();
-      _contentLanguageOption.First(x => x.Text == contentLanguage).Click();
+      ActionsHelper.ClickSpecificRecord(_contentLanguageOption, contentLanguage, Times.MINUTE);
     }
     public void SelectLaborUnits(string laborUnits)
     {
       ClickLaborUnitsDropdown();
-      _laborUnitsCombobox.First(x => x.Text == laborUnits).Click();
+      ActionsHelper.ClickSpecificRecord(_laborUnitsCombobox, laborUnits, Times.MINUTE);
     }
     public void SelectMeasurementUnits(string measurementUnits)
     {
-      _radioButtons.First(x => x.Text == measurementUnits).Click();
+      ActionsHelper.ClickSpecificRecord(_radioButtons, measurementUnits, Times.MINUTE);
     }
   }
 }
