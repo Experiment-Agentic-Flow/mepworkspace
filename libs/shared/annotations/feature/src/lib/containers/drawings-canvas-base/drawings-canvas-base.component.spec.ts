@@ -56,6 +56,8 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
+import { LinkedViewStep } from '@hcworkspace/shared/views/model';
+import { vi } from 'date-fns/locale';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -493,6 +495,54 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('isLinkedViewSnackBarShown$',() => {
+    it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.linkingInProgress$ is true',() => {
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      linkedViewService.linkingInProgress$ = of(true);
+
+      component.defineObservables();
+
+      component.isLinkedViewSnackBarShown$.subscribe((visible) => {
+        expect(visible).toBe(true);
+      });
+    });
+
+    it('Should set isLinkedViewSnackBarShown$ to false if linkedViewService.linkingInProgress$ is false',() => {
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      linkedViewService.linkingInProgress$ = of(false);
+
+      component.defineObservables();
+
+      component.isLinkedViewSnackBarShown$.subscribe((visible) => {
+        expect(visible).toBe(false);
+      });
+    });
+  });
+
+  describe('onLinkedViewNextBtnClicked',() => {
+    it('Should resume the linked view process ',() => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      
+
+      component.onLinkedViewNextBtnClicked()
+      
+      expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
+    });
+  });
+
+  describe('onLinkedViewCancelled',() => {
+    it('Should cancel run and reset any current linked views in progress ',() => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      spyOn(linkedViewService,'resetTemporaryLinkedViews');
+
+      component.onLinkedViewCancelled()
+      
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
+      expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
+    });
   });
 
   describe('created with defaults', () => {
@@ -1920,7 +1970,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('linkedViewPointPlaced Callback', () => {
-      it('should convert the annotations to an annotation group and call linkAdded on the linkedViewService', () => {
+      it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX, 
+        absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
         const linkedViewService = TestBed.inject(LinkedViewService);
         spyOn(linkedViewService, "linkAdded").and.callFake((annotationGroup) => {});
         component.annotationGroups = [];        
@@ -1928,13 +1979,16 @@ describe('DrawingsCanvasBaseComponent', () => {
         const event = { 
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           data: {
-            linkData: [{id: 123456, groupId: "group_123", groupType: "linkedView"}]
+            linkData: [{id: 123456, groupId: "group_123", groupType: "linkedView"}],
+            viewData: {zoomValue: 123, absolutePanX: 456,absolutePanY: 789}
           } 
         };
 
         component.onNotifyUser(event);
 
-        expect(linkedViewService.linkAdded).toHaveBeenCalledWith(jasmine.objectContaining({drawingId: "draw_123", id: "group_123"}))
+        expect(linkedViewService.linkAdded).toHaveBeenCalledWith(
+          jasmine.objectContaining({drawingId: "draw_123", id: "group_123"}),
+          {a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789});
       });
     });
 

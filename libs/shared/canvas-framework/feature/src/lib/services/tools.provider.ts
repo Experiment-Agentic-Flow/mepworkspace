@@ -252,10 +252,10 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.linkedView'),
-      tool: { 
+      tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.linkedView,
         pointStyleSVG: this.assetPath('play2.svg'),
-      },      
+      },
       cssIcon: 'ticons ticons-link',
       enabled: true,
       active: false
@@ -481,6 +481,7 @@ export class ToolsProvider {
       active: false,
       state: false,
       tool: { name: MODES.crosshair },
+      hotkey: KEY_BINDING_ACTION.crosshairs,
     };
   }
 

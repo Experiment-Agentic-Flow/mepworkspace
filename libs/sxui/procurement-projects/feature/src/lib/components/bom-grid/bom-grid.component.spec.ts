@@ -12,6 +12,9 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
 
 describe('BomGridComponent', () => {
   let component: BomGridComponent;
@@ -19,19 +22,34 @@ describe('BomGridComponent', () => {
 
   beforeEach(async () => {
     const routerStub = MockService(Router);
+
     const stateServiceStub = MockService(StateService, {
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
+      sessionToken$: EMPTY,
       publishItemsForDistributorPricing() {},
     });
+
+    const bomServiceStub = <any>{
+      getDataSourceConfiguration() {},
+    };
+
+    const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
+      requiredQuantity: {},
+      orderedQuantity: {},
+      outstandingQuantity: {},
+    });
+
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
 
       declarations: [BomGridComponent, MockComponent(MEPGridComponent), MockComponent(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: BomService, useFactory: () => bomServiceStub },
+        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub }
       ],
     }).compileComponents();
   });
@@ -81,6 +99,67 @@ describe('BomGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTruthy();
+    });
+
+    it('should create the custom store for the bom items datagrid', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
+      const BOM_ID = '73bfe32a-37f1-4fe6-ac16-24f22750dcac';
+
+      const bomService = TestBed.inject(BomService);
+      spyOn(bomService, 'getDataSourceConfiguration')
+        .withArgs({ bomId: BOM_ID, authorizationToken: 'access-token' })
+        .and.returnValue({ dataSource: <any>['item 1', 'item 2'], store: <any>{} });
+
+      const fixture = TestBed.createComponent(BomGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
+    });
+
+    describe('groupItems', () => {
+      it('should set configuration for "requiredQuantity", "orderedQuantity" and "outstandingQuantity" columns', () => {
+        const columnDefinition = TestBed.inject(BomGridColumnDefinition);
+        const fixture = TestBed.createComponent(BomGridComponent);
+        fixture.detectChanges();
+
+        expect(component.gridOptions.summary.groupItems[0]).toEqual(
+          jasmine.objectContaining({
+            column: 'requiredQuantity',
+            summaryType: 'sum',
+            showInGroupFooter: false,
+            alignByColumn: true,
+          })
+        );
+        expect(component.gridOptions.summary.groupItems[1]).toEqual(
+          jasmine.objectContaining({
+            column: 'orderedQuantity',
+            summaryType: 'sum',
+            showInGroupFooter: false,
+            alignByColumn: true,
+          })
+        );
+        expect(component.gridOptions.summary.groupItems[2]).toEqual(
+          jasmine.objectContaining({
+            column: 'outstandingQuantity',
+            summaryType: 'sum',
+            showInGroupFooter: false,
+            alignByColumn: true,
+          })
+        );
+      });
+
+      it('should customize text for "requiredQuantity", "orderedQuantity" and "outstandingQuantity', () => {
+        const fixture = TestBed.createComponent(BomGridComponent);
+        fixture.detectChanges();
+
+        const requiredQuantityResult = component.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
+        const orderedQuantityResult = component.gridOptions.summary.groupItems[1].customizeText({ value: 2 });
+        const outstandingQuantityResult = component.gridOptions.summary.groupItems[2].customizeText({ value: 2 });
+
+        expect([requiredQuantityResult, orderedQuantityResult, outstandingQuantityResult]).toEqual(['2.00', '2.00', '2.00']);
+      });
     });
   });
 
