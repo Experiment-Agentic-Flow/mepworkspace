@@ -127,7 +127,7 @@ export class DetailProperties {
     labelName: 'connectionVoltage',
     objectPropertyName: DetailProperties.templateAttributesPath + '.connectionVoltage',
   };
-  static readonly coolingPowerAt20C712: DetailProperty = {
+  static readonly coolingPowerAt25C712: DetailProperty = {
     labelName: 'coolingPowerAt25C712',
     objectPropertyName: DetailProperties.templateAttributesPath + '.coolingPowerAt25C712PerceivedMedium',
   };
