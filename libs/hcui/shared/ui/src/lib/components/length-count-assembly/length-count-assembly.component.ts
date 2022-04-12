@@ -11,12 +11,12 @@ export class LengthCountAssemblyComponent implements OnInit {
   @Input() isImperialMeasurement: boolean;
   @Input() assemblyType: AssemblyType;
   @Input() set lengthValue(value: number) {
-    this.lengthNumericRepresentation = value;
+    this.lengthNumericRepresentation = value !== 0 ? value : null;
     this.length?.setValue(value);
   }
 
   @Input() set countValue(value: number) {
-    this.countNumericRepresentation = value;
+    this.countNumericRepresentation = value !== 0 ? value : null;
     this.count?.setValue(value);
   }
 
