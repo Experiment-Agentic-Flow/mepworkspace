@@ -12,9 +12,9 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
-import { filter, map, take, takeUntil, switchMap } from 'rxjs/operators';
+import { filter, take, takeUntil, switchMap } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
@@ -23,6 +23,8 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
+
 @Component({
   selector: 'mep-pricing-results',
   templateUrl: './pricing-results.component.html',
@@ -92,10 +94,15 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.requestOptions.correlationId = correlationId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
+
+        this.gridOptions.dataSource.on('changed', _ => { 
+            this.mepGrid.dxGrid.instance.endUpdate();
+        });
       });
   }
 
   private setupGridOptions() {
+    this.gridOptions.renderAsync = true;
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.filterRow.visible = true;
@@ -192,7 +199,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   onPricingStatusHidden(isSuccess: boolean) {
     if (isSuccess) {
       this.isGridLoadPanelDisabled = false;
-      this.mepGrid.dxGrid.instance.refresh();
+      this.refreshGrid();
       this.setSelectedPriceItemsCount();
     }
   }
@@ -215,7 +222,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
 
       acceptedPriceSelectionChange$.subscribe((_) => {
-        this.mepGrid.dxGrid.instance.refresh();
+        this.refreshGrid();
         this.isPriceSelectionInProgress = false;
         this.setSelectedPriceItemsCount();
       });
@@ -245,7 +252,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((_) => {
-        this.mepGrid.dxGrid.instance.refresh();
+        this.refreshGrid();
         this.isPriceSelectionInProgress = false;
         this.setSelectedPriceItemsCount();
       });
@@ -261,6 +268,23 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.availablePriceItemsCount = count.availablePriceItemsCount;
         this.selectedPriceItemsCount = count.selectedPriceItemsCount;
       });
+  }
+
+  private refreshGrid()
+  {
+    // Cells specifying a custom cell template are causing issue when system load is extremely high and a refresh is requested.
+    // Specifically the dxGrid cell renderer appears to try and continuously render the cells which results in the load spinner 
+    // to appear and the application freezes. This continues until some internal mechanism is exhausted.
+    //
+    // Using beginUpdate() the renderer will not attempt to render the cells until we explicitly call endUpdate(), which we do when 
+    // the datsource changed event fires. We could have used the refresh with changesOnly to optimize the refresh if not for
+    // the dynamic columns which would not update due to their data being loaded via a lookup i.e the backing data 
+    // has not "changed"
+    //
+    // Seperating the loading and rendering stages appears to resolve this somewhat bizarre issue, which needs some further investigation 
+    // and will be carried out as part of: https://jira.trimble.tools/browse/HON-15723
+    this.mepGrid.dxGrid.instance.beginUpdate();
+    (this.gridOptions.dataSource as DataSource).reload();
   }
 
   ngOnDestroy(): void {
