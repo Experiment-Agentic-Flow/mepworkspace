@@ -21,7 +21,7 @@ export class FloorFCUMapper extends DefaultMapper {
     this.createLengthFilter();
     this.createHeightFilter();
     this.createWidthFilter();
-    this.createCoolingPowerAt20C712Slider();
+    this.createCoolingPowerAt25C712Slider();
     this.createHeatingPowerAt20C7560MediumSlider();
   }
 
@@ -73,7 +73,7 @@ export class FloorFCUMapper extends DefaultMapper {
     );
   }
 
-  private createCoolingPowerAt20C712Slider() {
+  private createCoolingPowerAt25C712Slider() {
     this.filterManager.createSliderFilter(
       FiltersLabelsConstants.CoolingPowerAt25C712,
       PropertyConstants.coolingPower,
@@ -99,7 +99,7 @@ export class FloorFCUMapper extends DefaultMapper {
       DetailProperties.productSeries,
       DetailProperties.lengthXWidthXHeight,
       DetailProperties.articleNumber,
-      DetailProperties.coolingPowerAt20C712,
+      DetailProperties.coolingPowerAt25C712,
       DetailProperties.heatingPowerAt20C9070,
     ];
     return listMap;
@@ -117,7 +117,7 @@ export class FloorFCUMapper extends DefaultMapper {
       DetailProperties.objectWidth,
       DetailProperties.objectHeight,
       DetailProperties.diameter,
-      DetailProperties.coolingPowerAt20C712,
+      DetailProperties.coolingPowerAt25C712,
       DetailProperties.heatingPowerAt20C7560,
       DetailProperties.heatingPowerAt20C9070,
       DetailProperties.hydronicResistance,
