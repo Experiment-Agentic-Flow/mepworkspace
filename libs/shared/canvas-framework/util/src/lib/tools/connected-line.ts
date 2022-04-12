@@ -151,7 +151,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           thisCount: 0,
           thisRevisionId: ActiveCanvas.drawingId,
           thisDrawingName: ActiveCanvas.drawingName,
-          allCounts: ActiveTool.tool.drawingCounts,
+          allCounts: ActiveTool.tool.runInfo?.drawingCount,
         };
 
         const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink });
@@ -332,8 +332,8 @@ export default class ConnectedLineTool extends AnnotationTool {
       //count the final group of objects for saving
       const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
       let drawingCounts = [];
-      if (ActiveTool.tool.drawingCounts) {
-        drawingCounts = ActiveTool.tool.drawingCounts;
+      if (ActiveTool.tool.runInfo?.drawingCount) {
+        drawingCounts = ActiveTool.tool.runInfo.drawingCount;
       }
 
       //if continued run from previous page add a drawingCount to the first point
