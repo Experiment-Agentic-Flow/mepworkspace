@@ -2,16 +2,14 @@ import { Directive, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
-import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { EMPTY, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import {
-  DistributorManagementFacade,
-  DistributorManagementService,
-} from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 import { AddDistributorComponent } from './add-distributor.component';
@@ -20,6 +18,7 @@ import { RequestConnectionDialogComponent } from '../request-connection-dialog/r
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { scopeName } from '../../transloco.scope';
+import { StateService } from '../../application-services/state.service';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -52,6 +51,10 @@ describe('AddDistributorComponent', () => {
         searchDistributors: () => EMPTY,
       });
 
+      const stateServiceStub = MockService(StateService, <any>{
+        isRecommendDistributorsEnabled$: of(false),
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, MockModule(NgSelectModule)],
         declarations: [
@@ -66,6 +69,8 @@ describe('AddDistributorComponent', () => {
           { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
           { provide: DialogService, useFactory: () => dialogServiceStub },
           { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: Router, useFactory: () => MockService(Router) },
         ],
       }).compileComponents();
     })
@@ -131,6 +136,47 @@ describe('AddDistributorComponent', () => {
     });
   });
 
+  describe('Recommend Supplier', () => {
+    it('should show the Recommend Supplier button when user has the required Feature Flag', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isRecommendDistributorsEnabled$ = of(true);
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.toolbarOptions.items
+        .find((i) => i.id === 'recommendSupplier')
+        .hideItem$.subscribe((hide) => (emit = hide));
+
+      expect(emit).toBeFalsy();
+    });
+
+    it('should hide the Recommend Supplier button when user does NOT have the required Feature Flag', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.toolbarOptions.items
+        .find((i) => i.id === 'recommendSupplier')
+        .hideItem$.subscribe((hide) => (emit = hide));
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should route to the Recommend Supplier page when the Recommend Supplier button is clicked', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      component.gridOptions.toolbarOptions.items.find((i) => i.id === 'recommendSupplier').itemClicked(null);
+
+      expect(router.navigate).toHaveBeenCalledWith(['/mydistributors/recommendSupplier']);
+    });
+  });
+
   describe('Add Connection', () => {
     it('should show disable tooltip text on hover Add Connection button when no row selected', () => {
       const fixture = TestBed.createComponent(AddDistributorComponent);
@@ -143,7 +189,9 @@ describe('AddDistributorComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
+      mepGrid.gridOptions.toolbarOptions.items
+        .find((i) => i.id === 'addConnection')
+        .tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('To add a connection, select a row first');
     });
@@ -154,7 +202,9 @@ describe('AddDistributorComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
+      mepGrid.gridOptions.toolbarOptions.items
+        .find((i) => i.id === 'addConnection')
+        .disableItem$.subscribe((disabled) => (emit = disabled));
 
       expect(emit).toBeTruthy();
     });
@@ -166,7 +216,9 @@ describe('AddDistributorComponent', () => {
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
-      mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
+      mepGrid.gridOptions.toolbarOptions.items
+        .find((i) => i.id === 'addConnection')
+        .disableItem$.subscribe((disabled) => (emit = disabled));
 
       expect(emit).toBeTruthy();
     });
@@ -183,7 +235,9 @@ describe('AddDistributorComponent', () => {
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Available }] });
-      mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
+      mepGrid.gridOptions.toolbarOptions.items
+        .find((i) => i.id === 'addConnection')
+        .tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('Add Connection');
     });
@@ -194,7 +248,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-      component.gridOptions.toolbarOptions.items[0].itemClicked(null);
+      component.gridOptions.toolbarOptions.items.find((i) => i.id === 'addConnection').itemClicked(null);
       expect(dialogSpy).toHaveBeenCalledWith(RequestConnectionDialogComponent, {
         width: 353,
         closeButton: false,
@@ -218,7 +272,7 @@ describe('AddDistributorComponent', () => {
       spyOn(dialogServiceStub, 'open').and.returnValue({ afterClosed$: of(true) });
       fixture.detectChanges();
 
-      component.gridOptions.toolbarOptions.items[0].itemClicked(null);
+      component.gridOptions.toolbarOptions.items.find((i) => i.id === 'addConnection').itemClicked(null);
       await fixture.whenStable();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
@@ -239,7 +293,7 @@ describe('AddDistributorComponent', () => {
       spyOn(dialogServiceStub, 'open').and.returnValue({ afterClosed$: of(false) });
       fixture.detectChanges();
 
-      component.gridOptions.toolbarOptions.items[0].itemClicked(null);
+      component.gridOptions.toolbarOptions.items.find((i) => i.id === 'addConnection').itemClicked(null);
       await fixture.whenStable();
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
