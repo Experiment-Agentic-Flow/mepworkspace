@@ -770,6 +770,26 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('enableTakeoffEditing', () => {
+      it('should enable canvas', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.enableTakeoffEditing,
+          actionParams: '' as any,
+        });
+        expect(activeCanvasService.enableCanvas).toHaveBeenCalled();
+      });
+    });
+
+    describe('disableTakeoffEditing', () => {
+      it('should disable canvas', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.disableTakeoffEditing,
+          actionParams: '' as any,
+        });
+        expect(activeCanvasService.disableCanvas).toHaveBeenCalled();
+      });
+    });
+
     describe('selectTakeoff', () => {
       it('should select annotations by takeoffId if canvas is initialized', () => {
         const canvasService = TestBed.inject(ActiveCanvasService);
