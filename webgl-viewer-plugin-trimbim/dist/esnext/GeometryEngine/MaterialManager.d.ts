@@ -1,12 +1,14 @@
-import { Trimble } from "../TrimBim_generated";
-import { IMetaMaterial } from "../Model/ModelBuilderTypes";
+import { IMetaMaterial } from "../common";
+import { TextureManager } from "./TextureManager";
+import { Model } from "../TrimBim_generated";
 export declare class MaterialManager {
     private modelId;
+    private textureManager;
     private postMessage;
     private readonly materials;
-    constructor(modelId: string, postMessage?: (message: any, transfer: Transferable[]) => void);
-    addModelMaterials(model: Trimble.Technology.TrimBim.Fbs.Model): number[];
-    addMaterials(materials: IMetaMaterial[]): number[];
+    constructor(modelId: string, textureManager: TextureManager, postMessage: (message: any, transfer?: Transferable[]) => void);
+    sendModelMaterials(model: Model): number[];
+    sendMaterials(materials: IMetaMaterial[]): number[];
     private equal;
     private eq;
     getMaterial(id: number): IMetaMaterial;

@@ -67,6 +67,9 @@ import {
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
+  UpdateCustomerForDrawingsOfEstimate,
+  UpdateCustomerForDrawingsOfEstimateError,
+  UpdateCustomerForDrawingsOfEstimateSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
 } from './drawings.actions';
@@ -296,6 +299,32 @@ describe('DrawingsEffects', () => {
       expect(subject.loadDrawings$).toBeObservable(hot('-a-|', { a: new DrawingsLoadError('error loading drawings') }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('updateCustomerForDrawingsOfEstimate$', () => {
+    it('should emit success if successfully updates customer for drawings of given estimate', () => {
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateCustomerForDrawingsOfEstimate').and.returnValue(cold('-a|', { a: { drawingsUpdatedCount: 1 } }));
+
+      actions$ = hot('-a', { a: new UpdateCustomerForDrawingsOfEstimate('estimate-id') });
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.updateCustomerForDrawingsOfEstimate$).toBeObservable(
+        hot('--a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('estimate-id', 1) })
+      );
+    });
+
+    it('should emit error if it fails to update customer for drawings of given estimate', () => {
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateCustomerForDrawingsOfEstimate').and.returnValue(cold('-#', {}, '😢'));
+
+      actions$ = hot('-a', { a: new UpdateCustomerForDrawingsOfEstimate('estimate-id') });
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.updateCustomerForDrawingsOfEstimate$).toBeObservable(
+        hot('--a', { a: new UpdateCustomerForDrawingsOfEstimateError('😢', 'estimate-id') })
+      );
     });
   });
 

@@ -1,20 +1,20 @@
-import { GeometryBuilder, Geometry, ObjectGeometryContainer } from "./GeometryBuilder";
-import { Trimble } from "../../TrimBim_generated";
+import { GeometryData, GeometryDataPrototype } from "./GeometryBuilder";
 import { HitPoint } from "../HitPoint";
-import { Frustum, Ray } from "../ThreeMath";
-import Fbs = Trimble.Technology.TrimBim.Fbs;
-import { ObjectType } from "../../Model/ModelBuilderTypes";
-import { TrimbimGeometryType } from "../../interfaces";
-export declare class GraphicsGeometryBuilder extends GeometryBuilder {
+import { Frustum, Ray } from "three";
+import { TrimbimGeometryType } from "../../common";
+import { LineSegmentPickCallback } from "../pick-utils";
+import { GeometryType } from "@technology/webgl-viewer/dist/esnext/common";
+import { LineGeometryBuilder } from "./LineGeometryBuilder";
+import { GraphicsContainer } from "../../TrimBim_generated";
+export declare class GraphicsGeometryBuilder extends LineGeometryBuilder {
     readonly geometryType = TrimbimGeometryType.GraphicsContainer;
-    readonly producedType = ObjectType.LINE;
-    constructor(geometry: Trimble.Technology.TrimBim.Fbs.ModelGeometry);
-    getGeometryContainer(geometryIndex: number, buildIfEmpty?: boolean): ObjectGeometryContainer;
-    prepareModelTypes(): void;
-    calculateBufferSizes(lines: Fbs.GraphicsContainer): Geometry;
-    build(lines: Fbs.GraphicsContainer, buffer: Geometry): Geometry;
+    readonly snapGeometryType = GeometryType.LINE;
+    getGeometries(geometryIndex: number, buildIfEmpty?: boolean): GeometryData;
+    createGeometryPrototypes(): void;
+    createGeometryPrototype(lines: GraphicsContainer): GeometryDataPrototype;
+    build(lines: GraphicsContainer, buffer: GeometryData): void;
     pick(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[];
-    pickSurface(geometryIndex: number, ray: Ray): HitPoint[];
-    pickEdge(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[];
-    pickPoint(geometryIndex: number, ray: Ray, frustum: Frustum): HitPoint[];
+    pickFace(geometryIndex: number, ray: Ray): HitPoint[];
+    pickLineWithCallback: (geometryIndex: number, ray: Ray, callback: LineSegmentPickCallback) => void;
+    pickPoint: (geometryIndex: number, ray: Ray, frustum: Frustum) => HitPoint[];
 }

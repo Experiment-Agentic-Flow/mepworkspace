@@ -1,144 +1,69 @@
-import { GeometryBuilder } from "./GeometryBuilder";
-import { Trimble } from "../../TrimBim_generated";
-import { Box3, Matrix4, Vector2, Vector3 } from "../ThreeMath";
-import { BatchCluster } from "../BatchCluster";
-import { expandClusterBoundingBox } from "../ClusterManager";
-import { TrimbimGeometryType } from "../../interfaces";
-var Fbs = Trimble.Technology.TrimBim.Fbs;
-import { pickOnLineString } from "../Pickers";
-export class AlignmentGeometryBuilder extends GeometryBuilder {
-    constructor(modelId, geometry, instanceManager, _lodManager) {
-        super(geometry);
-        this.modelId = modelId;
-        this.instanceManager = instanceManager;
-        this._lodManager = _lodManager;
+import { Vector2, Vector3 } from "three";
+import { TrimbimGeometryType } from "../../common";
+import { pickOnLineGeometry } from "../pick-utils";
+import { LineGeometryBuilder } from "./LineGeometryBuilder";
+import { HorizontalSegmentType, HorizontalTransitionCurveType, VerticalSegmentType } from "../../TrimBim_generated";
+export class AlignmentGeometryBuilder extends LineGeometryBuilder {
+    constructor() {
+        super(...arguments);
         this.geometryType = TrimbimGeometryType.AlignmentCurve;
-        this.producedType = 1 /* LINE */;
-        this.indexAlignments();
-        this.prepareModelTypes();
+        this.snapGeometryType = 1 /* LINE */;
     }
-    indexAlignments() {
-        this.grid_size = this._lodManager.getAlignmentClusterSize();
-        this.horizontSegmentOffsets = new Map();
-        this.grid = new Map();
-        const placement = new Matrix4();
-        const vec3 = new Vector3();
-        const id = new Int32Array([0, 0, 0]);
-        const boundingBox = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-        const instance = new Fbs.GeometryInstance();
-        const definition = new Fbs.GeometryDefinition();
-        for (let instanceId = 0, instancesLength = this.geometry.instancesLength(); instanceId < instancesLength; instanceId++) {
-            this.geometry.instances(instanceId, instance);
-            this.geometry.definitions(instance.definitionId(), definition);
-            if (definition.type() === TrimbimGeometryType.AlignmentCurve) {
-                const alignment = this.geometry.alignmentCurves(definition.index()); // is this correct?
-                const spans = AlignmentGeometryBuilder.buildSpans(alignment, 0.1);
-                const boxes = AlignmentGeometryBuilder.buildSpanBoundingBoxes(alignment, spans);
-                let spanIndex = 0;
-                if (boxes) {
-                    for (const aabb of boxes) {
-                        this.instanceManager.getInstanceTransform(instanceId, placement);
-                        aabb.applyMatrix4(placement);
-                        aabb.getCenter(vec3);
-                        const x_diff = vec3.x % this.grid_size;
-                        const y_diff = vec3.y % this.grid_size;
-                        const z_diff = vec3.z % this.grid_size;
-                        id[0] = vec3.x - x_diff;
-                        id[1] = vec3.y - y_diff;
-                        id[2] = vec3.z - z_diff;
-                        const strId = `${id[0]},${id[1]},${id[2]}`;
-                        aabb.min.toArray(boundingBox, 0);
-                        aabb.max.toArray(boundingBox, 3);
-                        const span = spans[spanIndex];
-                        span.instanceId = instanceId;
-                        span.first = spanIndex === 0;
-                        span.last = spanIndex === boxes.length - 1;
-                        if (this.grid.has(strId)) {
-                            const cluster = this.grid.get(strId);
-                            expandClusterBoundingBox(cluster, boundingBox, 0);
-                        }
-                        else {
-                            const cluster = new BatchCluster(this.modelId, new Int32Array(id));
-                            expandClusterBoundingBox(cluster, boundingBox, 0);
-                            this.grid.set(strId, cluster);
-                        }
-                        spanIndex++;
-                    }
-                }
-                const horCurve = alignment.horizontalCurve();
-                let horizontalDistance = horCurve.startAlongDistance();
-                const horizontSegmentOffsets = [];
-                for (let index = 0, l = horCurve.segmentTypesLength(); index < l; index++) {
-                    horizontSegmentOffsets.push(horizontalDistance);
-                    const segment = AlignmentGeometryBuilder.horizontalCurveGetSegmentAt(horCurve, index);
-                    horizontalDistance += segment.segmentLength();
-                }
-                this.horizontSegmentOffsets.set(instanceId, horizontSegmentOffsets);
-            }
-        }
-    }
-    prepareModelTypes() {
-        for (let i = 0; i < this.geometry.alignmentCurvesLength(); i++) {
+    createGeometryPrototypes() {
+        this.initGeometryCache(this.geometry.alignmentCurvesLength());
+        for (let i = 0, l = this.geometry.alignmentCurvesLength(); i < l; i++) {
             const alignment = this.geometry.alignmentCurves(i);
-            this.buffers[i] = this.calculateBufferSizes(alignment);
+            this.setGeometryPrototype(i, this.createGeometryPrototype(alignment));
         }
     }
-    getGeometryContainer(geometryIndex, buildIfEmpty = true) {
-        const geometry = this.buffers[geometryIndex];
-        if (geometry && !geometry.vertices && buildIfEmpty) {
+    getGeometries(geometryIndex, buildIfEmpty = true) {
+        const geometry = this.getCachedGeometryData(geometryIndex);
+        if (geometry && !geometry.positions && buildIfEmpty) {
             const alignment = this.geometry.alignmentCurves(geometryIndex);
-            this.buffers[geometryIndex] = this.build(alignment, geometry);
+            this.build(alignment, geometry);
+            this.calculateMemSizeAndCache(geometryIndex, geometry);
         }
-        return { geometry: geometry, producedType: this.producedType };
+        return geometry;
     }
-    calculateBufferSizes(alignment) {
+    createGeometryPrototype(alignment) {
         const tolerance = 0.1; // to say something (TODO)
         const totalLength = AlignmentGeometryBuilder.computeTesselationCount(alignment, tolerance) * 6;
         return {
-            indicesLength: 0,
-            verticesLength: totalLength,
-            normalsLength: 0,
-            uvsLength: 0,
-            pointSizesLength: 0,
-            indexPointer: 0,
-            vertexPointer: 0
+            objectType: 1 /* LINE */,
+            positionsLength: totalLength
         };
     }
     build(alignment, buffer) {
-        buffer.vertices = new Float32Array(buffer.verticesLength);
+        buffer.positions = new Float64Array(buffer.positionsLength);
         buffer.normals = new Int16Array(buffer.normalsLength);
         const tolerance = 0.1; // to say something (TODO)
         AlignmentGeometryBuilder.buildSegments(alignment, tolerance, buffer);
-        return buffer;
     }
     pick(geometryIndex, ray, frustum) {
-        return this.pickEdge(geometryIndex, ray, frustum);
+        return this.pickLine(geometryIndex, ray, frustum, true);
     }
-    pickSurface(geometryIndex, ray) {
-        return undefined;
+    pickFace(geometryIndex, ray) {
+        return;
     }
-    pickEdge(geometryIndex, ray, frustum) {
-        return pickOnLineString(this.getGeometryContainer(geometryIndex).geometry.vertices, ray).filter(h => frustum.containsPoint(h.point));
+    pickLineWithCallback(geometryIndex, ray, callback) {
+        pickOnLineGeometry(this.getGeometries(geometryIndex).positions, ray, callback);
     }
     pickPoint(geometryIndex, ray, frustum) {
-        return undefined;
+        return;
     }
     static computeTesselationCount(alignment, tolerance) {
         let totalTesselationCount = 0;
         const spans = AlignmentGeometryBuilder.buildSpans(alignment, tolerance);
-        if (null === spans) {
-            return;
-        }
+        if (!spans)
+            return 0; // TODO: why? alignment zero vertex size!?
         const horCurve = alignment.horizontalCurve();
         const horizontalDistance = horCurve.startAlongDistance();
         const horizontSegmentOffsets = [];
-        {
-            let distance = horizontalDistance;
-            for (let index = 0, l = horCurve.segmentTypesLength(); index < l; index++) {
-                horizontSegmentOffsets.push(distance);
-                const segment = AlignmentGeometryBuilder.horizontalCurveGetSegmentAt(horCurve, index);
-                distance += segment.segmentLength();
-            }
+        let distance = horizontalDistance;
+        for (let index = 0, l = horCurve.segmentTypesLength(); index < l; index++) {
+            horizontSegmentOffsets.push(distance);
+            const segment = AlignmentGeometryBuilder.horizontalCurveGetSegmentAt(horCurve, index);
+            distance += segment.segmentLength();
         }
         const verCurve = alignment.verticalCurve();
         for (const span of spans) {
@@ -162,13 +87,13 @@ export class AlignmentGeometryBuilder extends GeometryBuilder {
             }
         }
         switch (segType) {
-            case Fbs.HorizontalSegmentType.LineSegment:
+            case HorizontalSegmentType.LineSegment:
                 return horCurve.lineSegments(counter);
-            case Fbs.HorizontalSegmentType.CircularArcSegment:
+            case HorizontalSegmentType.CircularArcSegment:
                 return horCurve.circularArcSegments(counter);
-            case Fbs.HorizontalSegmentType.ClothoidalArcSegment:
+            case HorizontalSegmentType.ClothoidalArcSegment:
                 return horCurve.clothoidalArcSegments(counter);
-            case Fbs.HorizontalSegmentType.TransientCurveSegment:
+            case HorizontalSegmentType.TransientCurveSegment:
                 return horCurve.transitionArcSegments(counter);
         }
     }
@@ -181,11 +106,11 @@ export class AlignmentGeometryBuilder extends GeometryBuilder {
             }
         }
         switch (segType) {
-            case Fbs.VerticalSegmentType.LineSegment:
+            case VerticalSegmentType.LineSegment:
                 return verCurve.lineSegments(counter);
-            case Fbs.VerticalSegmentType.CircularArcSegment:
+            case VerticalSegmentType.CircularArcSegment:
                 return verCurve.circularArcSegments(counter);
-            case Fbs.VerticalSegmentType.ParabolicArcSegment:
+            case VerticalSegmentType.ParabolicArcSegment:
                 return verCurve.parabolicArcSegments(counter);
         }
     }
@@ -271,10 +196,10 @@ export class AlignmentGeometryBuilder extends GeometryBuilder {
             distance = distanceDelta;
         }
         switch (vertSegmentType) {
-            case Fbs.VerticalSegmentType.LineSegment: {
+            case VerticalSegmentType.LineSegment: {
                 return verticalSegment.startHeight() + verticalSegment.startGradient() * distance;
             }
-            case Fbs.VerticalSegmentType.CircularArcSegment: {
+            case VerticalSegmentType.CircularArcSegment: {
                 const segment = verticalSegment;
                 const z0 = verticalSegment.startHeight();
                 const g1 = verticalSegment.startGradient();
@@ -295,7 +220,7 @@ export class AlignmentGeometryBuilder extends GeometryBuilder {
                     return z0 - Math.sqrt(r * r - ds * ds) + zc;
                 }
             }
-            case Fbs.VerticalSegmentType.ParabolicArcSegment: {
+            case VerticalSegmentType.ParabolicArcSegment: {
                 const segment = verticalSegment;
                 const R = !segment.isConvex()
                     ? segment.parabolaConstant()
@@ -306,32 +231,31 @@ export class AlignmentGeometryBuilder extends GeometryBuilder {
                 return (distance * g1) / 2.0 + z0;
             }
         }
-        return undefined;
     }
     static getTessellationCountHorizontal(horizontalSegmentType, lodLevel = 1) {
         switch (horizontalSegmentType) {
-            case Fbs.HorizontalSegmentType.LineSegment: {
+            case HorizontalSegmentType.LineSegment: {
                 return 1;
             }
-            case Fbs.HorizontalSegmentType.CircularArcSegment: {
-                return lodLevel * 3;
+            case HorizontalSegmentType.CircularArcSegment: {
+                return lodLevel * 24;
             }
-            case Fbs.HorizontalSegmentType.TransientCurveSegment: {
-                return lodLevel * 3;
+            case HorizontalSegmentType.TransientCurveSegment: {
+                return lodLevel * 24;
             }
         }
         return 1;
     }
     static getTessellationCountVertical(verticalSegmentType, lodLevel = 1) {
         switch (verticalSegmentType) {
-            case Fbs.VerticalSegmentType.LineSegment: {
+            case VerticalSegmentType.LineSegment: {
                 return 1;
             }
-            case Fbs.VerticalSegmentType.CircularArcSegment: {
-                return lodLevel * 3;
+            case VerticalSegmentType.CircularArcSegment: {
+                return lodLevel * 24;
             }
-            case Fbs.VerticalSegmentType.ParabolicArcSegment: {
-                return lodLevel * 3;
+            case VerticalSegmentType.ParabolicArcSegment: {
+                return lodLevel * 24;
             }
         }
         return 1;
@@ -424,59 +348,13 @@ export class AlignmentGeometryBuilder extends GeometryBuilder {
         return alignmentBreaks;
     }
 }
-AlignmentGeometryBuilder.buildSpanBoundingBoxes = (() => {
-    const point = new Vector3();
-    const xy = new Vector2();
-    return (alignment, spans) => {
-        const boundingBoxes = [];
-        if (null === spans) {
-            return;
-        }
-        const horCurve = alignment.horizontalCurve();
-        const horizontalDistance = horCurve.startAlongDistance();
-        const horizontSegmentOffsets = [];
-        {
-            let distance = horizontalDistance;
-            for (let index = 0, l = horCurve.segmentTypesLength(); index < l; index++) {
-                horizontSegmentOffsets.push(distance);
-                const segment = AlignmentGeometryBuilder.horizontalCurveGetSegmentAt(horCurve, index);
-                distance += segment.segmentLength();
-            }
-        }
-        const verCurve = alignment.verticalCurve();
-        for (const span of spans) {
-            if (span.hasHorizontalCurve && span.hasVerticalCurve) {
-                const boundingBox = new Box3();
-                const hSegType = horCurve.segmentTypes(span.horizontalCurveIndex);
-                const horizontalSegment = AlignmentGeometryBuilder.horizontalCurveGetSegmentAt(horCurve, span.horizontalCurveIndex);
-                const vSegType = verCurve.segmentTypes(span.verticalCurveIndex);
-                const verticalSegment = AlignmentGeometryBuilder.verticalCurveGetSegmentAt(verCurve, span.verticalCurveIndex);
-                const horizontalCount = AlignmentGeometryBuilder.getTessellationCountHorizontal(hSegType); // doesn't seem like these are very used => , span.StartDistance, span.HorizontalLength);
-                const verticalCount = AlignmentGeometryBuilder.getTessellationCountVertical(vSegType); // doesn't seem like these are very used => , span.StartDistance, span.HorizontalLength);
-                const tessellationCount = Math.max(horizontalCount, verticalCount);
-                const horizontalSegmentOffset = horizontSegmentOffsets[span.horizontalCurveIndex];
-                for (let i = 0; i <= tessellationCount; i++) {
-                    const distanceStart = span.startDistance;
-                    const distanceLength = span.horizontalLength;
-                    const scale = i / tessellationCount;
-                    const distance = distanceStart + scale * distanceLength;
-                    const length = distance - horizontalSegmentOffset;
-                    AlignmentGeometryBuilder.horizontalSegmentGetPointAt(hSegType, horizontalSegment, length, xy);
-                    point.set(xy.x, xy.y, AlignmentGeometryBuilder.segmentGetElevationAt(vSegType, verticalSegment, distance));
-                    boundingBox.expandByPoint(point);
-                }
-                boundingBoxes.push(boundingBox);
-            }
-        }
-        return boundingBoxes;
-    };
-})();
 AlignmentGeometryBuilder.buildSegments = (() => {
     const previousXy = new Vector2();
     const xy = new Vector2();
     const point = new Vector3();
     const previous = new Vector3();
     return (alignment, tolerance, buffer) => {
+        let positionPointer = 0;
         const spans = AlignmentGeometryBuilder.buildSpans(alignment, tolerance);
         if (null === spans) {
             return;
@@ -510,13 +388,13 @@ AlignmentGeometryBuilder.buildSegments = (() => {
                     const distance = distanceStart + scale * distanceLength;
                     AlignmentGeometryBuilder.horizontalSegmentGetPointAt(hSegType, horizontalSegment, distance - horizontalSegmentOffset, xy);
                     point.set(xy.x, xy.y, AlignmentGeometryBuilder.segmentGetElevationAt(vSegType, verticalSegment, distance));
-                    buffer.vertices[buffer.vertexPointer] = previous.x;
-                    buffer.vertices[buffer.vertexPointer + 1] = previous.y;
-                    buffer.vertices[buffer.vertexPointer + 2] = previous.z;
-                    buffer.vertices[buffer.vertexPointer + 3] = point.x;
-                    buffer.vertices[buffer.vertexPointer + 4] = point.y;
-                    buffer.vertices[buffer.vertexPointer + 5] = point.z;
-                    buffer.vertexPointer += 6;
+                    buffer.positions[positionPointer] = previous.x;
+                    buffer.positions[positionPointer + 1] = previous.y;
+                    buffer.positions[positionPointer + 2] = previous.z;
+                    buffer.positions[positionPointer + 3] = point.x;
+                    buffer.positions[positionPointer + 4] = point.y;
+                    buffer.positions[positionPointer + 5] = point.z;
+                    positionPointer += 6;
                     previous.copy(point);
                     previousDistance = distance;
                 }
@@ -530,7 +408,7 @@ AlignmentGeometryBuilder.horizontalSegmentGetPointAt = (() => {
     const angleVec2 = new Vector2();
     return (horizontalSegmentType, horizontalSegment, distance, target) => {
         switch (horizontalSegmentType) {
-            case Fbs.HorizontalSegmentType.LineSegment: {
+            case HorizontalSegmentType.LineSegment: {
                 if (distance < 0) {
                     distance = 0;
                 }
@@ -543,7 +421,7 @@ AlignmentGeometryBuilder.horizontalSegmentGetPointAt = (() => {
                     distance * Math.sin(horizontalSegment.startDirection()));
                 break;
             }
-            case Fbs.HorizontalSegmentType.CircularArcSegment: {
+            case HorizontalSegmentType.CircularArcSegment: {
                 const radius = horizontalSegment.radius();
                 const isCCW = horizontalSegment.isCCW();
                 const deltaAngle = distance / radius;
@@ -556,21 +434,21 @@ AlignmentGeometryBuilder.horizontalSegmentGetPointAt = (() => {
                 target.addVectors(startPoint, angleVec2.set(Math.cos(angle) * radius, Math.sin(angle) * radius));
                 break;
             }
-            case Fbs.HorizontalSegmentType.ClothoidalArcSegment: {
+            case HorizontalSegmentType.ClothoidalArcSegment: {
                 break;
             }
-            case Fbs.HorizontalSegmentType.TransientCurveSegment: {
+            case HorizontalSegmentType.TransientCurveSegment: {
                 switch (horizontalSegment.type()) {
-                    case Fbs.HorizontalTransitionCurveType.ClothoidCurve:
+                    case HorizontalTransitionCurveType.ClothoidCurve:
                         if (horizontalSegment.isStartRadiusCCW() ===
                             horizontalSegment.isEndRadiusCCW()) {
                             return AlignmentGeometryBuilder.segmentClothoidGetPointAt(horizontalSegment, distance, target);
                         }
                         break;
-                    case Fbs.HorizontalTransitionCurveType.BiquadraticParabola:
-                    case Fbs.HorizontalTransitionCurveType.BlossCurve:
-                    case Fbs.HorizontalTransitionCurveType.CosineCurve:
-                    case Fbs.HorizontalTransitionCurveType.SineCurve:
+                    case HorizontalTransitionCurveType.BiquadraticParabola:
+                    case HorizontalTransitionCurveType.BlossCurve:
+                    case HorizontalTransitionCurveType.CosineCurve:
+                    case HorizontalTransitionCurveType.SineCurve:
                         console.error("horizontal segment of type " +
                             horizontalSegment.type() +
                             " not yet implemented");
