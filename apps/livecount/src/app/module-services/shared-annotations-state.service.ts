@@ -164,12 +164,12 @@ export class SharedAnnotationStateService extends StateService {
     return false;
   }
 
-  handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
+  handleDebugMessage(message: { action: string; actionParams: any }): void {
     if (!NOTIFICATION_COMMANDS[message.action]) {
       throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');
     }
     this.notificationsHandler.handle({
-      action: message.action as NOTIFICATION_COMMANDS,
+      action: message.action as any,
       actionParams: message.actionParams,
     });
   }

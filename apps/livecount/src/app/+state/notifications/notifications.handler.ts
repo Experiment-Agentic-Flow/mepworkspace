@@ -11,11 +11,11 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { NotificationMessage } from './models/notification-message';
-import { combineLatest } from 'rxjs';
+import { ReceivedNotificationMessage } from './models/notification-message';
 
 @Injectable({
   providedIn: 'root',
@@ -34,7 +34,7 @@ export class NotificationsHandler {
     private toolsProvider: ToolsProvider
   ) {}
 
-  handle(message: NotificationMessage) {
+  handle(message: ReceivedNotificationMessage) {
     switch (message.action) {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
