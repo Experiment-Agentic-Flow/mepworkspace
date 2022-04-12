@@ -22,25 +22,10 @@ export class RadiatorMapper extends DefaultMapper {
 
   createCategoryFilters(): void {
     super.createCategoryFilters();
-    this.createSubcategoryFilter();
     this.createTypeFilter();
     this.createLengthFilter();
     this.createHeightFilter();
     this.createHeatingPowerAt20C7565Slider();
-  }
-
-  private createSubcategoryFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.Subcategory,
-      PropertyConstants.subcategory,
-      PropertyConstants.stabiFilterSubcategory,
-      ComponentPropertyPathConstants.subcategoryPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.subcategoryPath),
-      sortAlphabeticallyWithNumbersFunction
-    );
   }
 
   private createTypeFilter() {

@@ -16,6 +16,12 @@ describe('BomGridColumnDefinition', () => {
   describe('configure bom grid columns', () => {
     const cases = [
       {
+        propertyName: 'itemId',
+        expected: {
+          dataField: 'itemId'
+        }
+      },
+      {
         propertyName: 'manufacturer',
         expected: {
           dataField: 'manufacturer',
@@ -94,9 +100,9 @@ describe('BomGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'Order',
+        propertyName: 'order',
         expected: {
-          dataField: 'Order',
+          dataField: 'order',
         },
       },
     ];

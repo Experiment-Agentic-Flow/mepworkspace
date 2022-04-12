@@ -1,82 +1,132 @@
-import { Model } from "@technology/webgl-viewer/dist/esnext/Viewer/Model";
-import { Box3, Frustum, Matrix4, Ray, Vector3 } from "three";
+var __classPrivateFieldGet = (this && this.__classPrivateFieldGet) || function (receiver, state, kind, f) {
+    if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a getter");
+    if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
+    return kind === "m" ? f : kind === "a" ? f.call(receiver) : f ? f.value : state.get(receiver);
+};
+var _TrimbimModel_instances, _TrimbimModel_updateGeometry, _TrimbimModel_handleError, _TrimbimModel_restoreColors;
+import { Model } from "@technology/webgl-viewer/dist/esnext/Model";
+import { Box3, Color, Frustum, Matrix4, Ray, Vector3 } from "three";
 import { UUID } from "../UUID";
-import { colorToThreeJS, transformModel } from "@technology/webgl-viewer/dist/esnext/Viewer/Helpers/Utils";
-import { Utils } from "../GeometryEngine/Utils";
+import { IdentifierType } from "../common";
+import { FrustumHelper } from "@technology/webgl-viewer/dist/esnext/Helpers/FrustumHelper";
 export class TrimbimModel extends Model {
-    constructor(name, _api, _modelBuilder, _clipPlaneTool, _settings, _messenger) {
+    constructor(name, _api, _modelBuilder, _clipPlaneTool, _settings, _messenger, _trimbimModels) {
         super(name);
         this._api = _api;
         this._modelBuilder = _modelBuilder;
         this._clipPlaneTool = _clipPlaneTool;
         this._settings = _settings;
         this._messenger = _messenger;
+        this._trimbimModels = _trimbimModels;
+        _TrimbimModel_instances.add(this);
         this._batches = new Map();
         this._updatingGeometry = false;
         this.isSelectable = true;
-        this._customMaterialEntityIds = new Set();
         this.transformedRay = new Ray();
         this.transformedFrustum = new Frustum();
+        this._clipping = true;
         this.updateCamera = (() => {
-            const transformedPosition = new Vector3();
-            return async (frustum, position) => {
+            const position = new Vector3();
+            return async () => {
+                if (this.pauseGeometryUpdate)
+                    return;
                 this._updatingGeometry = true;
                 // nuke all unprocessed "update finished" actions, as we are triggering a new geometry update sequence
                 this._modelBuilder.removePendingUpdateFinishedAction(this.name);
-                this._inverseTransform.getInverse(this.matrixWorld);
+                this._inverseTransform.copy(this.matrixWorld).invert();
+                if (this._api.camera.orthoLodPosition)
+                    position.copy(this._api.camera.orthoLodPosition); // Ortho mode specific lod calculation
+                else
+                    position.copy(this._api.camera.position);
+                // Recommended gpu memory usage. 200 bytes per pixel calculated using Google Maps technique for 2560x1440x1GB optimal usage
+                // Check for details https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices#Estimate_a_per-pixel_VRAM_Budget
+                // Note: this is geometry memory only, textures are not taken into account
+                const gpuMemoryUsage = this._settings.gpuMemoryUsage !== undefined ? this._settings.gpuMemoryUsage :
+                    screen.width * screen.height * window.devicePixelRatio * window.devicePixelRatio * 200;
                 const message = {
-                    type: 5 /* CAMERA_UPDATE */,
+                    type: 8 /* CAMERA_UPDATE */,
                     modelId: this.name,
-                    frustum: Utils.transformFrustum(frustum, this._inverseTransform),
-                    position: transformedPosition.copy(position).applyMatrix4(this._inverseTransform)
+                    camera: {
+                        frustum: FrustumHelper.transformFrustum(this._api.camera.frustum, this._inverseTransform),
+                        position: position.applyMatrix4(this._inverseTransform),
+                        fieldOfView: this._api.camera.fov,
+                        resolution: Math.max(this._api.renderingManager.clientWidth, this._api.renderingManager.clientHeight),
+                        xr: this._api.renderingManager.xr.isStarted,
+                        trimbimSettings: Object.assign({ gpuMemoryUsage: gpuMemoryUsage }, this._settings),
+                        clipPlanes: this._clipping ? this._clipPlaneTool.getClipPlanes().map(p => p.plane.clone().applyMatrix4(this._inverseTransform)) : undefined
+                    }
                 };
                 await this._messenger.request(message);
             };
         })();
+        this.pickOnLineBusy = false;
         this._inverseTransform = new Matrix4();
-        this.frustumCulled = false;
-        this._onSelectionChange = () => {
-            const selection = this._api.selection.get(this.name);
-            if (!selection || selection.length === 0)
-                this.clearSelection();
-            else
-                this._setSelection(selection);
-        };
     }
-    async load(buffer) {
-        await this._loadFromBuffer(this.name, buffer);
-        await this._updateSettings(this._settings);
+    get pauseGeometryUpdate() {
+        return !!this._pauseGeometryUpdate;
+    }
+    set pauseGeometryUpdate(value) {
+        const oldVal = this._pauseGeometryUpdate;
+        this._pauseGeometryUpdate = value;
+        if (oldVal && !value)
+            this.updateCamera();
+    }
+    async load(buffer, editing) {
+        await this._loadFromBuffer(this.name, buffer, editing);
         this._loaded = true;
         this._updatingGeometry = true;
-        this._api.selection.subscribe(this._onSelectionChange);
     }
-    isBuilding() {
-        console.log(!this._loaded, this._updatingGeometry, this._modelBuilder.isProcessingQueue());
+    isLoading() {
         return !this._loaded || this._updatingGeometry || this._modelBuilder.isProcessingQueue();
     }
-    async _updateSettings(settings) {
-        await this._messenger.request({ type: 10 /* SETTINGS */, modelId: this.name, settings });
+    set clipping(clipping) {
+        this._clipping = clipping;
+        this._modelBuilder.setModelClipping(this.modelId, clipping);
+        this._api.camera.callListeners();
+    }
+    async getLayers() {
+        return await this._messenger.call(this.modelId, "getLayers", arguments);
+    }
+    async findLayersByEntities(entityIds) {
+        return await this._messenger.call(this.modelId, "findLayersByEntities", arguments);
+    }
+    async setLayerVisibility(layerName, visible) {
+        await this._messenger.call(this.modelId, "setLayerVisibility", arguments);
+    }
+    async getLayerVisibility(layerName) {
+        return await this._messenger.call(this.modelId, "getLayerVisibility", arguments);
     }
     transform(matrix) {
-        transformModel(this, matrix);
-        this._api.camera.next(this._api.camera.value);
+        super.transform(matrix);
+        this._api.renderingManager.redraw();
+        this.updateCamera();
     }
     async getBoundingBox(entityIds) {
         if (!entityIds)
-            return this.boundingBox.value;
+            return super.getModelBoundingBox();
         const request = {
-            type: 6 /* GET_BOUNDINGBOXES */,
+            type: 9 /* GET_BOUNDINGBOXES */,
             modelId: this.name,
             entityIdGroups: [entityIds]
         };
         const box = (await this._messenger.request(request)).boundingBoxes[0];
         return new Box3().copy(box).applyMatrix4(this.matrixWorld);
     }
+    expandBoundingBox(object) {
+        this.boundingBox.value.expandByObject(object);
+        this.boundingBox.next(this.boundingBox.value);
+    }
+    async getBoundingBoxes(entityIds) {
+        const boxes = await this.getUntransformedBoundingBoxes(entityIds);
+        for (const box of boxes)
+            box.applyMatrix4(this.matrixWorld);
+        return boxes;
+    }
     async getUntransformedBoundingBoxes(entityIds) {
         const message = {
-            type: 6 /* GET_BOUNDINGBOXES */,
+            type: 9 /* GET_BOUNDINGBOXES */,
             modelId: this.name,
-            entityIdGroups: entityIds.map(id => [id])
+            entityIdGroups: entityIds ? entityIds.map(id => [id]) : undefined
         };
         const boxes = (await this._messenger.request(message)).boundingBoxes;
         return boxes.map(b => new Box3().copy(b));
@@ -84,53 +134,42 @@ export class TrimbimModel extends Model {
     onGeometryUpdateFinished() {
         this._updatingGeometry = false;
     }
-    _setSelection(entityIds) {
-        const requestSelection = {
-            type: 7 /* MODIFY_STATE */,
-            modelId: this.name,
-            stateType: 2 /* SELECTION */,
-            entityIds
-        };
-        this._messenger.request(requestSelection);
-    }
-    getClipPlanes() {
-        const planes = [];
-        for (const cp of this._clipPlaneTool)
-            planes.push(cp.plane);
-        return planes;
+    async setSelection(entityIds) {
+        return await this._messenger.call(this.modelId, "setSelection", arguments);
     }
     toIntersection(hit, childrenEntityIds, caster) {
         return {
             point: new Vector3().copy(hit.point).applyMatrix4(this.matrixWorld),
             normal: hit.normal ? new Vector3().copy(hit.normal).transformDirection(this.matrixWorld).normalize() : undefined,
-            distance: hit.distance,
+            distance: Math.sqrt(hit.cameraDistanceSq),
+            distanceToRay: hit.distanceSqToRay !== undefined ? Math.sqrt(hit.distanceSqToRay) : undefined,
             id: hit.entityId,
             childrenIds: childrenEntityIds,
             object: this,
             model: this,
             caster: caster,
             pickPriority: hit.pickPriority,
-            snapType: hit.snapType
+            snapGeometryType: hit.snapGeometryType,
+            snapType: hit.snapType,
+            snapLineStart: hit.snapLineStart ? new Vector3().copy(hit.snapLineStart).applyMatrix4(this.matrixWorld) : undefined,
+            snapLineEnd: hit.snapLineEnd ? new Vector3().copy(hit.snapLineEnd).applyMatrix4(this.matrixWorld) : undefined,
         };
     }
     createPickMessage(caster) {
-        if (!caster.frustum.intersectsBox(this.boundingBox.value))
+        if (!caster.frustum.intersectsBox(this.getModelBoundingBox()))
             return;
-        this._inverseTransform.getInverse(this.matrixWorld);
-        const message = { type: 9 /* PICK */ };
+        this._inverseTransform.copy(this.matrixWorld).invert();
+        const message = { type: 10 /* PICK */, navigation: caster.navigation };
         message.modelId = this.name;
-        message.clipPlanes = this.getClipPlanes().map(p => p.clone().applyMatrix4(this._inverseTransform));
         if (caster.ray) {
             this.transformedRay.copy(caster.ray).applyMatrix4(this._inverseTransform);
             message.ray = this.transformedRay;
         }
-        Utils.transformFrustum(caster.frustum, this._inverseTransform, this.transformedFrustum);
+        FrustumHelper.transformFrustum(caster.frustum, this._inverseTransform, this.transformedFrustum);
         message.frustum = this.transformedFrustum;
         return message;
     }
     async pick(caster) {
-        if (!caster.frustum.intersectsBox(this.boundingBox.value))
-            return;
         const message = this.createPickMessage(caster);
         if (!message)
             return;
@@ -141,8 +180,6 @@ export class TrimbimModel extends Model {
         }
     }
     async pickSnapped(caster, snapTypes) {
-        if (!caster.frustum.intersectsBox(this.boundingBox.value))
-            return;
         const message = this.createPickMessage(caster);
         if (!message)
             return;
@@ -152,11 +189,25 @@ export class TrimbimModel extends Model {
             return response.hits.map(h => this.toIntersection(h, response.childrenEntityIds, caster));
         }
     }
-    async pickFrustum(caster) {
+    async pickOnLine(entityId, ray) {
+        if (this.pickOnLineBusy)
+            return;
+        this.pickOnLineBusy = true;
+        this._inverseTransform.copy(this.matrixWorld).invert();
+        ray.applyMatrix4(this._inverseTransform);
+        const hit = await this._messenger.call(this.modelId, "pickOnLine", arguments);
+        hit.point = new Vector3().copy(hit.point).applyMatrix4(this.matrixWorld);
+        hit.snapLineStart = new Vector3().copy(hit.snapLineStart).applyMatrix4(this.matrixWorld);
+        hit.snapLineEnd = new Vector3().copy(hit.snapLineEnd).applyMatrix4(this.matrixWorld);
+        this.pickOnLineBusy = false;
+        return hit;
+    }
+    async areaPick(caster, containedOnly) {
         delete caster.ray; // only frustum should be included
         const message = this.createPickMessage(caster);
         if (!message)
             return;
+        message.frustumPickContainedOnly = containedOnly;
         const response = await this._messenger.request(message);
         return {
             id: response.childrenEntityIds && response.childrenEntityIds.length > 0 ? response.childrenEntityIds[0] : null,
@@ -165,166 +216,74 @@ export class TrimbimModel extends Model {
             model: this
         };
     }
-    setHovered(event) {
-        const requestSelection = {
-            type: 7 /* MODIFY_STATE */,
-            modelId: this.name,
-            stateType: 3 /* HOVER */,
-            entityIds: event ? [event.intersection.id] : null
-        };
-        this._messenger.request(requestSelection);
+    setHoveredFromEvent(event) {
+        this.setHovered(event ? [event.intersection.id] : []);
     }
-    async setVisibility(visible, entityIds) {
-        if (visible && !entityIds)
-            return this.resetVisibility(); // same result, but faster
-        const transferObject = {
-            type: 7 /* MODIFY_STATE */,
-            modelId: this.name,
-            stateType: 1 /* VISIBILITY */,
-            entityIds: entityIds,
-            visible: visible
-        };
-        await this._messenger.request(transferObject);
+    async setHovered(entityIds) {
+        return await this._messenger.call(this.modelId, "setHovered", arguments);
     }
-    async getVisibleEntityIds(visible) {
-        const msg = {
-            type: 13 /* GET_BY_STATE */,
-            modelId: this.name,
-            visible: visible
-        };
-        return (await this._messenger.request(msg)).entityIds;
+    async setVisibility(entityIds, visible) {
+        return await this._messenger.call(this.modelId, "setVisibility", arguments);
+    }
+    async getVisibleEntityIds(visible, hierarchical) {
+        return await this._messenger.call(this.modelId, "getVisibleEntityIds", arguments);
     }
     async resetVisibility() {
-        const msg = {
-            type: 8 /* RESET_STATE */,
-            modelId: this.name,
-            stateType: 1 /* VISIBILITY */
-        };
-        await this._messenger.request(msg);
+        return await this._messenger.call(this.modelId, "resetVisibility", arguments);
     }
-    async setMaterial(material, entityIds) {
-        if (!entityIds)
-            entityIds = (await this.query({ find: {} })).output.find.entityIds;
-        const metaMaterial = {
-            color: material.color ? colorToThreeJS(material.color).getHex() : undefined,
-            opacity: material.opacity
-        };
-        this.setMetaMaterial(metaMaterial, entityIds);
+    async setCustomMaterial(entityIds, customMaterial) {
+        await this._messenger.call(this.modelId, "setCustomMaterial", arguments);
     }
-    async setMetaMaterial(material, entityIds) {
-        const transferObject = {
-            type: 7 /* MODIFY_STATE */,
-            modelId: this.name,
-            stateType: 0 /* MATERIAL */,
-            entityIds: entityIds,
-            material
-        };
-        await this._messenger.request(transferObject);
-        entityIds.forEach(id => this._customMaterialEntityIds.add(id));
+    async resetCustomMaterials(entityIds) {
+        await this._messenger.call(this.modelId, "resetCustomMaterials", arguments);
     }
-    async resetMaterial(entityIds) {
-        const msg = {
-            type: 8 /* RESET_STATE */,
-            modelId: this.name,
-            stateType: 0 /* MATERIAL */,
-            entityIds: entityIds
-        };
-        await this._messenger.request(msg);
-        if (entityIds)
-            entityIds.forEach(id => this._customMaterialEntityIds.delete(id));
-        else
-            this._customMaterialEntityIds.clear();
+    async getCustomMaterials(entityIds) {
+        const materials = await this._messenger.call(this.modelId, "getCustomMaterials", arguments);
+        __classPrivateFieldGet(this, _TrimbimModel_instances, "m", _TrimbimModel_restoreColors).call(this, materials);
+        return materials;
     }
-    getCustomMaterialEntityIds() {
-        return Array.from(this._customMaterialEntityIds);
+    async getCustomMaterialEntityIds() {
+        return await this._messenger.call(this.modelId, "getCustomMaterialEntityIds", arguments);
     }
-    async getMaterials(entityIds) {
-        const msg = {
-            type: 4 /* GET_MATERIALS */,
-            modelId: this.name,
-            entityIds: entityIds
-        };
-        return (await this._messenger.request(msg)).materials;
-    }
-    async setPickPriority(pickPriority, entityIds) {
-        const transferObject = {
-            type: 7 /* MODIFY_STATE */,
-            modelId: this.name,
-            stateType: 4 /* PICK_PRIORITY */,
-            entityIds: entityIds,
-            pickPriority: pickPriority
-        };
-        await this._messenger.request(transferObject);
+    async setPickPriority(entityIds, pickPriority) {
+        return await this._messenger.call(this.modelId, "setPickPriority", arguments);
     }
     async resetPickPriority() {
-        const msg = {
-            type: 8 /* RESET_STATE */,
-            modelId: this.name,
-            stateType: 4 /* PICK_PRIORITY */
-        };
-        await this._messenger.request(msg);
+        return await this._messenger.call(this.modelId, "resetPickPriority", arguments);
     }
-    async getEntityIdsByPickPriority(pickPriority) {
-        const msg = {
-            type: 13 /* GET_BY_STATE */,
-            modelId: this.name,
-            pickPriority: pickPriority
-        };
-        return (await this._messenger.request(msg)).entityIds;
+    async getEntityIdsByPickPriority(pickPriority, hierarchical) {
+        return await this._messenger.call(this.modelId, "getEntityIdsByPickPriority", arguments);
     }
-    getHierarchy(type, options) {
-        const request = {
-            type: 19 /* ENTITY_GETHIERARCHY */,
-            modelId: this.name,
-            hierarchyType: type,
-            options: options
-        };
-        return this._messenger.request(request).then(message => {
-            const catalog = message.hierarchy;
-            if (catalog.products !== undefined ||
-                catalog.entities !== undefined ||
-                catalog.propertySets !== undefined) {
-                TrimbimModel._unpackHierarchy(message.hierarchy.hierarchy, catalog);
-            }
-            return message.hierarchy.hierarchy;
-        });
+    async getHierarchyRoots(hierarchyType) {
+        return await this._messenger.call(this.modelId, "getHierarchyRoots", arguments);
     }
-    getHierarchyTree(entityIds, hierarchyType) {
-        const request = {
-            type: 20 /* ENTITY_GETHIERARCHYTREE */,
-            modelId: this.name,
-            hierarchyType: hierarchyType,
-            entityIds: entityIds
-        };
-        return this._messenger.request(request).then(message => { return { parentIds: message.parentIds, childrenIds: message.childrenIds }; });
+    async getHierarchyOrphans(entityIds, hierarchyType) {
+        return await this._messenger.call(this.modelId, "getHierarchyOrphans", arguments);
     }
-    static _unpackHierarchy(nodes, catalog) {
-        for (const node of nodes) {
-            if (catalog.products !== undefined) {
-                node.product = catalog.products.get(node.productId);
-            }
-            if (catalog.entities !== undefined) {
-                node.entity = catalog.entities.get(node.id);
-            }
-            if (catalog.propertySets !== undefined) {
-                if (node.propertySetIds !== undefined) {
-                    const sets = new Array(node.propertySetIds.length);
-                    for (let i = 0; i < node.propertySetIds.length; i++) {
-                        const propertySetId = node.propertySetIds[i];
-                        sets[i] = catalog.propertySets.get(propertySetId);
-                    }
-                    node.properties = sets;
-                }
-                else {
-                    node.properties = undefined;
-                }
-            }
-            TrimbimModel._unpackHierarchy(node.children, catalog);
-        }
+    async getEntityIdsWithGeometry() {
+        return await this._messenger.call(this.modelId, "getEntityIdsWithGeometry", arguments);
+    }
+    /**
+     * Retreives hierarchy parents of given children
+     * @param entityIds - child ids
+     * @param hierarchyType - limit parents to this hierarchy type
+     * @param recursive, (default false) if false only direct parents are returned, otherwise returns all parents up to hierarchy roots
+     * @param containedOnly, (default false) if false the parent will be returned when atleast one child is given in entityIds, otherwise parent is returned only when all its children are
+     */
+    async getHierarchyParents(entityIds, hierarchyType, recursive, containedOnly) {
+        return await this._messenger.call(this.modelId, "getHierarchyParents", arguments);
+    }
+    /**
+     * Retreives hierarchy children of given parents
+     * @param entityIds - parents ids
+     * @param recursive, (default false) if false only direct children are returned, otherwise returns tho whole tree or children
+     */
+    async getHierarchyChildren(entityIds, recursive) {
+        return await this._messenger.call(this.modelId, "getHierarchyChildren", arguments);
     }
     guidsToEntityIds(guids) {
         const request = {
-            type: 18 /* GUIDS_TO_ENTITYIDS */,
+            type: 14 /* GUIDS_TO_ENTITYIDS */,
             modelId: this.name,
             guids: guids
         };
@@ -332,29 +291,9 @@ export class TrimbimModel extends Model {
             return message.entityIds;
         });
     }
-    getEntityInfo(entityId, hierarchyType) {
-        const request = {
-            type: 22 /* ENTITY_GETINFO */,
-            modelId: this.name,
-            id: entityId,
-            hierarchyType: hierarchyType
-        };
-        return this._messenger.request(request).then(message => {
-            const entity = message.entity;
-            if (entity.identifierType === 0 /* Guid */) {
-                entity.identifier = new UUID({ data: entity.identifier.data });
-            }
-            return {
-                id: entityId,
-                entity: message.entity,
-                product: message.product,
-                properties: message.properties
-            };
-        });
-    }
     getPropertySetNames() {
         const request = {
-            type: 14 /* PROPERTY_GETSETNAMES */,
+            type: 11 /* PROPERTY_GETSETNAMES */,
             modelId: this.name,
         };
         return this._messenger.request(request).then(message => {
@@ -363,7 +302,7 @@ export class TrimbimModel extends Model {
     }
     getPropertyDefinitions(setName) {
         const request = {
-            type: 15 /* PROPERTY_GETPROPERTYDEFINITIONS */,
+            type: 12 /* PROPERTY_GETPROPERTYDEFINITIONS */,
             modelId: this.name,
             setName
         };
@@ -373,7 +312,7 @@ export class TrimbimModel extends Model {
     }
     getPropertyValues(propertyName) {
         const request = {
-            type: 17 /* PROPERTY_GETPROPERTYVALUES */,
+            type: 13 /* PROPERTY_GETPROPERTYVALUES */,
             modelId: this.name,
             propertyName
         };
@@ -383,99 +322,123 @@ export class TrimbimModel extends Model {
     }
     async aggregateProperties(entityIds, aggregations) {
         const message = {
-            type: 23 /* AGGREGATE_PROPERTIES */,
+            type: 15 /* AGGREGATE_PROPERTIES */,
             modelId: this.name,
             entityIds: entityIds,
             aggregations: aggregations
         };
         return (await this._messenger.request(message)).aggregations;
     }
-    async query(query) {
-        const request = {
-            type: 11 /* QUERY */,
-            modelId: this.name,
-            query: query
-        };
-        const res = await this._messenger.request(request);
-        if (request.query.find && request.query.find.stream) {
-            const callback = (params) => {
-                const req = {
-                    type: 12 /* QUERYPAGE */,
-                    modelId: this.name,
-                    streamId: res.query.output.find.streamId,
-                    page: params.page,
-                    pageSize: params.pageSize
-                };
-                return this._messenger.request(req).then(r => r.data);
-            };
-            const output = res.query.output;
-            output.find.callback = callback;
-            return { output };
+    async getEntitiesLength() {
+        return await this._messenger.call(this.modelId, "getEntitiesLength", arguments);
+    }
+    async getEntities(entityIds) {
+        const entities = await this._messenger.call(this.modelId, "getEntities", arguments);
+        for (const entity of entities) {
+            if (entity.identifierType === IdentifierType.Guid)
+                entity.identifier = new UUID({ data: entity.identifier.data });
         }
-        else {
-            const output = res.query.output;
-            return { output };
+        return entities;
+    }
+    async getProducts(entityIds) {
+        return await this._messenger.call(this.modelId, "getProducts", arguments);
+    }
+    async getProperties(entityId) {
+        return await this._messenger.call(this.modelId, "getProperties", arguments);
+    }
+    async getXRefs() {
+        return await this._messenger.call(this.modelId, "getXRefs", arguments);
+    }
+    async getGridTags(entityId) {
+        return await this._messenger.call(this.modelId, "getGridTags", arguments);
+    }
+    async findEntitiesByProperty(propertyName, propertyValue) {
+        return await this._messenger.call(this.modelId, "findEntitiesByProperty", arguments);
+    }
+    async findEntitiesByGeometryType(geometryType) {
+        return await this._messenger.call(this.modelId, "findEntitiesByGeometryType", arguments);
+    }
+    async findEntitiesByClass(entityClass) {
+        return await this._messenger.call(this.modelId, "findEntitiesByClass", arguments);
+    }
+    async findEntitiesByLayer(layerName) {
+        return await this._messenger.call(this.modelId, "findEntitiesByLayer", arguments);
+    }
+    async processMessage(message) {
+        switch (message.type) {
+            case 2 /* UPDATE_GEOMETRY */:
+                __classPrivateFieldGet(this, _TrimbimModel_instances, "m", _TrimbimModel_updateGeometry).call(this, message);
+                break;
+            case 5 /* ADD_MATERIAL */:
+                this.addMaterial(message);
+                break;
+            case 3 /* ADD_TEXTURE */:
+                await this.addTexture(message);
+                break;
+            case 4 /* ADD_TEXT_TEXTURES */:
+                this.addTextTextures(message);
+                break;
+            case 1 /* ERROR */:
+                __classPrivateFieldGet(this, _TrimbimModel_instances, "m", _TrimbimModel_handleError).call(this, message);
+                break;
         }
-    }
-    getEntityIdsByQuery(conditions) {
-        const request = {
-            type: 16 /* ENTITY_FILTER */,
-            modelId: this.name,
-            conditions
-        };
-        return this._messenger
-            .request(request)
-            .then(message => message.entities);
-    }
-    getEntities(entityIds) {
-        const request = {
-            type: 21 /* ENTITY_GETENTITIESFROMIDS */,
-            modelId: this.name,
-            entityIds
-        };
-        return this._messenger.request(request).then(message => {
-            const entities = message.entities;
-            for (let i = 0, l = entities.length; i < l; i++) {
-                const entity = entities[i];
-                if (entity.identifierType === 0 /* Guid */) {
-                    entity.identifier = new UUID({ data: entity.identifier.data });
-                }
-            }
-            return entities;
-        });
-    }
-    updateGeometry(message) {
-        this._modelBuilder.addToQueue(message.actions);
     }
     addMaterial(message) {
-        this._modelBuilder.addMaterials(message);
+        __classPrivateFieldGet(this, _TrimbimModel_instances, "m", _TrimbimModel_restoreColors).call(this, message.materials);
+        this._modelBuilder.addMaterials(message.modelId, message.materials);
+        // avoid sending back
+        message.materials = undefined;
     }
-    async _loadFromBuffer(name, buffer) {
+    async addTexture(message) {
+        await this._modelBuilder.addTexture(message);
+    }
+    addTextTextures(message) {
+        this._modelBuilder.addTextTextures(message);
+    }
+    async _loadFromBuffer(name, buffer, editing) {
         const geometry = {
-            type: 2 /* LOAD */,
+            type: 6 /* LOAD */,
             modelId: name,
-            buffer
+            buffer: buffer,
+            editing: editing
         };
         const response = await this._messenger.request(geometry, [geometry.buffer]);
         this.boundingBox.value.min.copy(response.boundingBox.min);
         this.boundingBox.value.max.copy(response.boundingBox.max);
         this.boundingBox.next(this.boundingBox.value);
     }
-    clearSelection() {
-        const msg = {
-            type: 8 /* RESET_STATE */,
-            modelId: this.name,
-            stateType: 2 /* SELECTION */
-        };
-        this._messenger.request(msg);
+    async clearSelection() {
+        await this._messenger.call(this.modelId, "clearSelection", arguments);
+    }
+    async setEntityTransform(entityId, transform) {
+        return await this._messenger.call(this.modelId, "setEntityTransform", arguments);
+    }
+    /**
+     * Creates a copy of model file buffer, including modifications
+     */
+    async getBuffer() {
+        return await this._messenger.call(this.modelId, "getBuffer", arguments);
     }
     async dispose() {
+        this._trimbimModels.delete(this.name);
         this._loaded = false;
-        this._api.selection.unsubscribe(this._onSelectionChange);
-        await this._messenger.request({ type: 3 /* UNLOAD */, modelId: this.name });
+        await this._messenger.request({ type: 7 /* UNLOAD */, modelId: this.name });
         for (const [batchId, batch] of this._batches)
-            this._modelBuilder.removeBatch(this, batchId, batch);
+            this._modelBuilder.removeBatchObject(this, batchId, batch);
         this._modelBuilder.disposeMaterials(this.name);
     }
 }
+_TrimbimModel_instances = new WeakSet(), _TrimbimModel_updateGeometry = function _TrimbimModel_updateGeometry(message) {
+    this._modelBuilder.addToQueue(message.actions);
+    // avoid sending back
+    message.actions = undefined;
+}, _TrimbimModel_handleError = function _TrimbimModel_handleError(message) {
+    this._api.eventDispatcher.error(message.modelId, message.errorMessage, message.stackTrace);
+}, _TrimbimModel_restoreColors = function _TrimbimModel_restoreColors(materials) {
+    // restore color objects, reduced by thread messaging
+    for (const m of materials) {
+        if (m && m.color && !m.color.isColor)
+            m.color = new Color(m.color.r, m.color.g, m.color.b);
+    }
+};
 //# sourceMappingURL=TrimbimModel.js.map
