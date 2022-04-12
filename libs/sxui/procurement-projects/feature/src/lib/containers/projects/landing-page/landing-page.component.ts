@@ -1,10 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   CardModel,
   ProcurementProject,
   ProcurementProjectResponse,
 } from '@hcworkspace/sxui/procurement-projects/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -20,21 +21,32 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   projectDetails: ProcurementProject;
   isManageProjectPopUpVisible: boolean;
 
-  constructor(private projectsFacade: SxuiProjectsFacade) {}
+  constructor(
+    private projectsFacade: SxuiProjectsFacade,
+    private bomService: BomService,
+    private transloco: TranslocoService
+  ) {}
 
   ngOnInit() {
-    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      if (selectedProject) {
-        this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
-      }
-    });
-
     this.cardModel = {
       title: 'procurementProjects.boms',
       image: 'bom',
-      newsText: '1 New BOM',
-      totalsText: '5 BOM',
+      totalsText: '',
     };
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      if (selectedProject) {
+        this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
+        this.bomService
+          .getBomsCount(selectedProject.id)
+          .pipe(takeUntil(this.unsubscribe$))
+          .subscribe((count) => {
+            this.cardModel.totalsText =
+              count === 1
+                ? `${count} ${this.transloco.translate('procurementProjects.bom')}`
+                : `${count} ${this.transloco.translate('procurementProjects.boms')}`;
+          });
+      }
+    });
   }
 
   mapToProjectDetails(currentProjectDetails: ProcurementProjectResponse) {

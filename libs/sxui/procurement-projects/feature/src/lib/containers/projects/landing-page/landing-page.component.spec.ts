@@ -1,23 +1,22 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { MockComponent } from 'ng-mocks/dist/lib/mock-component/mock-component';
 import { of } from 'rxjs';
 
 import { CardComponent } from '../../../components/card/card.component';
+import { ManageProcurementProjectAddressComponent } from '../../../components/manage-procurement-project-address/manage-procurement-project-address.component';
+import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
-import {
-  ManageProcurementProjectAddressComponent,
-} from '../../../components/manage-procurement-project-address/manage-procurement-project-address.component';
-import {
-  ManageProcurementProjectComponent,
-} from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { LandingPageComponent } from './landing-page.component';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
   let fixture: ComponentFixture<LandingPageComponent>;
+  let bomServiceStub: BomService;
   const currentProject = {
     id: 'test123',
     name: 'test project',
@@ -45,6 +44,20 @@ describe('LandingPageComponent', () => {
         },
         selectProject() {},
       });
+      bomServiceStub = <any>{
+        getBomsCount() {
+          return of();
+        },
+      };
+      const translocoServiceStub: TranslocoService = <any>{
+        translate() {},
+        config: {
+          availableLangs: ['en-GB', 'en-US'],
+          defaultLang: 'en-US',
+          reRenderOnLangChange: false,
+        },
+        langChanges$: of(),
+      };
 
       TestBed.configureTestingModule({
         declarations: [
@@ -59,7 +72,10 @@ describe('LandingPageComponent', () => {
             provide: SxuiProjectsFacade,
             useFactory: () => projectsFacadeStub,
           },
+          { provide: BomService, useFactory: () => bomServiceStub },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
         ],
+        schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
       }).compileComponents();
     })
   );
@@ -107,6 +123,45 @@ describe('LandingPageComponent', () => {
 
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set totalsText in BOM card for 0 or more then 1 BOMS', () => {
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const testCases = [{ count: 0 }, { count: 6 }];
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+      const service = TestBed.inject(BomService);
+      spyOn(projectsFacadeSub, 'selectProject');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject));
+      spyOn(translocoServiceStub, 'translate').and.returnValue('BOMS');
+      testCases.forEach((test) => {
+        service.getBomsCount = jasmine.createSpy('getBomsCount').and.returnValue(of(test.count));
+
+        fixture = TestBed.createComponent(LandingPageComponent);
+        component = fixture.componentInstance;
+
+        fixture.detectChanges();
+
+        expect(component.cardModel).not.toBeNull();
+        expect(component.cardModel.totalsText).toEqual(`${test.count} BOMS`);
+      });
+    });
+
+    it('should set totalsText in BOM card for 1 BOM', () => {
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+      const service = TestBed.inject(BomService);
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      spyOn(projectsFacadeSub, 'selectProject');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject));
+      spyOn(translocoServiceStub, 'translate').and.returnValue('BOM');
+      service.getBomsCount = jasmine.createSpy('getBomsCount').and.returnValue(of(1));
+
+      fixture = TestBed.createComponent(LandingPageComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.cardModel).not.toBeNull();
+      expect(component.cardModel.totalsText).toEqual('1 BOM');
     });
   });
 
