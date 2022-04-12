@@ -71,6 +71,16 @@ export class DrawingsService {
     return this.httpClient.delete(this.drawingsConfig.drawingsURI+ '/drawing', httpOptions);
   }
 
+  /**
+   * Updates the customer id for drawings of an estimate (by the given id) with the customer id from claims.
+   */
+  updateCustomerForDrawingsOfEstimate(estimateId: string) {
+    return this.httpClient.post<{ drawingsUpdatedCount: number }>(
+      `${this.drawingsConfig.drawingsURI}/drawing/updateCustomer/${estimateId}`,
+      {}
+    );
+  }
+
   updateDrawingName(drawingId: string, newName: string) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
