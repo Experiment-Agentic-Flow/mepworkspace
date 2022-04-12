@@ -1,7 +1,5 @@
 using MEP.automation.core;
 using MEP.automation.drawingUpload.Pages;
-using System.Linq;
-using System.Threading;
 using System;
 
 namespace MEP.automation.drawingUpload.Helper
@@ -32,27 +30,31 @@ namespace MEP.automation.drawingUpload.Helper
       drawingsPage.IsUploadedDateTextPresent(uploadedDate, pages - 1);
     }
 
-    public static void DrawingNames[] ReturnTextAllDrawingNames()
+    public string[] ReturnTextActualDrawingNames()
     {
       DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
-
       var count = drawingsPage.ReturnCountOfAllDrawingsDisplayed();
+      string[] ActualDrawingsNames = new string [count];
+
+      for(var i = 0; i < count; i++)
+      {
+        ActualDrawingsNames [i] = drawingsPage.ReturnTextDrawingName(i).ToString();
+      }
+      return ActualDrawingsNames; 
+    }
+
+    public string[] ReturnTextActualUploadedDate()
+    {
+      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
+      var count = drawingsPage.ReturnCountOfAllDrawingsDisplayed();
+      string[] ActualUploadedDate = new string[count];
 
       for (var i = 0; i < count; i++)
       {
-        drawingsPage.ReturnTextDrawingName(i);
+        ActualUploadedDate[i] = drawingsPage.ReturnTextUploadedDate(i).ToString();
       }
-      return DrawingNames;
+      return ActualUploadedDate;
     }
-
-    //public static ArtworkData[] GetDataRecords(int UsersID)
-    //{
-    //  ArtworkData[] Labels;
-    //  Labels = new ArtworkData[3];
-
-    //  return Labels;
-    //}
-
   }
 }
 
