@@ -10,7 +10,11 @@ import { BomConfig } from '../config/bomConfig';
 export class BomService {
   constructor(@Inject(BomConfig) private config: BomConfig, private httpClient: HttpClient) {}
 
-  getBoms( projectId:string) {
+  getBoms(projectId: string) {
     return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/${projectId}`);
+  }
+
+  getBomsCount(projectId: string) {
+    return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/count/${projectId}`);
   }
 }

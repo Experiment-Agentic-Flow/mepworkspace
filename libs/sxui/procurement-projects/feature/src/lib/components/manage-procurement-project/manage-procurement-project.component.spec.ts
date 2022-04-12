@@ -3,11 +3,14 @@ import { TestBed } from '@angular/core/testing';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ManageProcurementProjectComponent', () => {
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ManageProcurementProjectComponent],
+      imports: [TranslocoTestingModule,],
       providers: [
         {
           provide: ManageProcurementProjectService,
@@ -18,6 +21,7 @@ describe('ManageProcurementProjectComponent', () => {
               },
             }),
         },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
   });

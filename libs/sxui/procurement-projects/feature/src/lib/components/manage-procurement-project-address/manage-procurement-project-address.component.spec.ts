@@ -1,5 +1,6 @@
 /* tslint:disable:no-unused-variable */
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
@@ -9,6 +10,7 @@ describe('ManageProcurementProjectAddressComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ManageProcurementProjectAddressComponent],
+      imports: [TranslocoTestingModule],
       providers: [
         {
           provide: ManageProcurementProjectService,
@@ -19,6 +21,7 @@ describe('ManageProcurementProjectAddressComponent', () => {
               },
             }),
         },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
   });
