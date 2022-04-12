@@ -71,8 +71,8 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickEstimatesLink()
     {
-      ActionsHelper.Click(_estimatesMenu);
-      Thread.Sleep(Times.ONE_HUNDRED_MS);
+      NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
+      WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
     }
 
     public void EnterValueInFilterEstimatesTextbox(string value)
