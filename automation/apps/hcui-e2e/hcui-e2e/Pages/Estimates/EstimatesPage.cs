@@ -37,7 +37,7 @@ namespace hcui_e2e.Pages.Estimates
     private IWebElement _estimatesMenu => WebDriver.FindElement(By.Id("menuEstimates"));
 
     //Methods
-    public bool IsCreateEstimateButtonDisplayed => ActionsHelper.IsElementDisplayed(_createEstimateButton);
+    public bool IsCreateEstimateButtonDisplayed => ActionsHelper.IsElementVisible(By.Id("createEstimate"), Times.MINUTE);
     public void ClickCreateEstimateButton()
     {
       ActionsHelper.IsElementVisible(By.Id("createEstimate"), Times.MINUTE);
