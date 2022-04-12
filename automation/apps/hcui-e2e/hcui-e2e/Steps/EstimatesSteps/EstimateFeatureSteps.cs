@@ -2,6 +2,7 @@ using hcui_e2e.Pages.Estimates;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
 using MEP.automation.estimate.Helper.Estimates;
 using MEP.automation.project.Helper;
 using Shouldly;
@@ -19,6 +20,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private EstimateHelper _estimateHelper;
     private WebDriverManager _webDriverManager;
     private EstimateHelper _estimateSetUp;
+    private WaitHelper _waitHelper;
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string cancelCreateEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -33,6 +35,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimateHelper = estimateHelper;
       _webDriverManager = webDriverManager;
       _estimateSetUp = new EstimateHelper(webDriverManager,scenarioContext);
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
    
     [Given(@"Estimator created a project")]
@@ -45,15 +48,12 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void WhenEstimatorClickCreateEstimateEnterValidDataAndClickOnCreateButton()
     {
       _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
-      Thread.Sleep(3000);
     }
 
     [Then(@"Estimate is created and takeoff options page is shown")]
     public void ThenEstimateIsCreatedAndTakeoffOptionsPageIsShown()
     {
-      string URL = _estimateHelper.GetUrl();
-      Thread.Sleep(3000);
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/takeoff-options");
+      _waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
     }
 
     [Then(@"Estimate details are displayed in estimates overview page grid")]
@@ -72,8 +72,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is not created and remains in estimates overview page")]
     public void ThenEstimateIsNotCreatedAndRemainsInEstimatesOverviewPage()
     {
-      WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("estimates", 60);
+      _waitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
     }
 
     [When(@"Estimator double click on the estimate in the grid")]
@@ -81,15 +80,12 @@ namespace hcui_e2e.Steps.EstimatesSteps
     {
       _estimatesPage.ClickEstimatesLink();
       _estimateHelper.OpenEstimate(createEstimateName);
-      Thread.Sleep(3000);
     }
 
     [Then(@"Estimate is opened and audit trail page grid is displayed")]
     public void ThenEstimateIsOpenedAndAuditTrailPageGridIsDisplayed()
     {
-      string URL = _estimateHelper.GetUrl();
-      Thread.Sleep(3000);
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail", Times.MINUTE);
     }
 
     [Given(@"Estimator created a project and created an estimate")]
@@ -148,7 +144,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is deleted and estimate details are not displayed in estimate overview page grid")]
     public void ThenEstimateIsDeletedAndEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
-      _estimatesPage.IsNoEstimatesTextDisplayed(); 
+      Equals(_estimatesPage.IsNoEstimatesTextDisplayed(), true);
     }
 
     [When(@"Click Cancel,Delete button in the prompt")]
