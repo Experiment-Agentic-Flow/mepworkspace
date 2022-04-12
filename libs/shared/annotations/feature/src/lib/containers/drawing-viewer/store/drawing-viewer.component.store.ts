@@ -1,12 +1,12 @@
 import { Injectable } from "@angular/core";
 import { AnnotationsService } from "@hcworkspace/shared/annotations/data-access";
 import { AnnotationGroup } from "@hcworkspace/shared/annotations/model";
-import { DrawingsService } from "@hcworkspace/shared/drawings/data-access";
 import { ComponentStore } from '@ngrx/component-store'
 import { EMPTY, Observable } from "rxjs";
 import { catchError, switchMap, tap } from "rxjs/operators";
 import { ToastService } from '@hcworkspace/utils-common';
 import { Drawing } from "@hcworkspace/shared/drawings/model";
+import { StateService } from '../../../application-services/state.service';
 
 export interface DrawingViewerState {
   annotations: AnnotationGroup[];
@@ -14,7 +14,7 @@ export interface DrawingViewerState {
 }
 @Injectable()
 export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
-  constructor(private annotationsService: AnnotationsService, private drawingService: DrawingsService, private toastService: ToastService) {
+  constructor(private annotationsService: AnnotationsService, private stateService: StateService, private toastService: ToastService) {
     super({ annotations: [], drawingsList: [] });
   }
   annotations$: Observable<AnnotationGroup[]> = this.select(state => state.annotations);
@@ -40,7 +40,7 @@ export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
 
   loadDrawingsForEstimate = this.effect((estimateId$: Observable<string>) => {
     return estimateId$.pipe(
-      switchMap((id) => this.drawingService.getDrawingsForEstimate(id).pipe(
+      switchMap((id) => this.stateService.getDrawingsForEstimate(id).pipe(
         tap({
           next: (drawingsList: Drawing[]) => this.updateDrawings(drawingsList),
           error: (e) => {

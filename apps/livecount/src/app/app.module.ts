@@ -113,6 +113,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
+import { NgxResizeObserverModule } from 'ngx-resize-observer';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -162,6 +163,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedLoginOrchestrationDataAccessModule,
+    NgxResizeObserverModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
   ],

@@ -9,7 +9,6 @@
     <div id="takeoffMasterContainer" class="takeoff-master-container">
         <mep-drawing-view-toolbar
           id="sidePanelToolbar"
-          [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
           [activeDrawing]="activeDrawing"
           [canRotate]="!hasVisibleAnnotations"
           [disabled]="isNoDrawing"

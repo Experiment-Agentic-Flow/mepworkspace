@@ -48,4 +48,5 @@ export abstract class StateService {
     abstract updateCounts(drawingUrl: string, counts: Count[]);
     abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
     abstract canDeleteLinkedAnnotations();
+    abstract getDrawingsForEstimate(estimateId: string);
 }
