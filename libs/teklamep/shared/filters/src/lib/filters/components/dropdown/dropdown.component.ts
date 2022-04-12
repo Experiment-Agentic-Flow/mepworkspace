@@ -21,12 +21,13 @@ export class DropdownComponent implements OnInit {
     if (value && value.length != 0) {
       this.showLoadingScreen = false;
     } else {
-      this.showLoadingScreen = true;
+      this.showLoadingScreen = value?.length == 0 ? false : true;
+      this.disabled = true;
     }
   }
   @Input() filterData: DropdownFilter;
   @Input() resetFiltersSubject = new Subject<any>();
-  @Input() disabledFilters = false;
+  @Input() disabled = false;
   @Output() selected = new EventEmitter<any>();
 
   label: string;
