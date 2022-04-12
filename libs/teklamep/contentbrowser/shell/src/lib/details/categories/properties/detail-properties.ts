@@ -128,7 +128,7 @@ export class DetailProperties {
     objectPropertyName: DetailProperties.templateAttributesPath + '.connectionVoltage',
   };
   static readonly coolingPowerAt20C712: DetailProperty = {
-    labelName: 'coolingPowerAt20C712',
+    labelName: 'coolingPowerAt25C712',
     objectPropertyName: DetailProperties.templateAttributesPath + '.coolingPowerAt25C712PerceivedMedium',
   };
   static readonly heatingPowerAt20C7560: DetailProperty = {
@@ -197,7 +197,7 @@ export class DetailProperties {
   };
   static readonly numberOfOutlets: DetailProperty = {
     labelName: 'numberOfOutlets',
-    objectPropertyName: DetailProperties.templateAttributesPath + '.nrOfOutlets',
+    objectPropertyName: DetailProperties.templateAttributesPath + '.numberOfOutlets',
   };
   static readonly mainDiameter: DetailProperty = {
     labelName: 'mainDiameter',
