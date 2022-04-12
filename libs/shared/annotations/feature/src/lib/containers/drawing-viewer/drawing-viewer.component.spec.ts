@@ -308,6 +308,15 @@ describe('DrawingViewerComponent', () => {
     });
   });
 
+  it('onRotationChanged sets the current rotation', () => {
+    component.currentRotation = -1;
+    component.activeDrawing = {
+      rotation: 3
+    } as Drawing;
+    component.onRotationChangedEvent();
+    expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
+  });
+
   describe('annotationGroups$ subscribe in ngOnInit', () => {
     it('should set value for annotationGroups', () => {
       const groups = <any>[{ id: 'gid0', subJobId: 'subJobId' }, { id: 'gid1' }];
@@ -318,7 +327,6 @@ describe('DrawingViewerComponent', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
       const changeSpy = spyOn(component, 'loadAnnotations');
-      component.annotationFilterState = new AnnotationFilterState();
       component.ngOnInit();
 
       expect(changeSpy).toHaveBeenCalled();
@@ -330,7 +338,6 @@ describe('DrawingViewerComponent', () => {
       spyOn(drawingViewerStore, 'getSelectedDrawing').and.returnValue(of({ id: 'changedId' } as Drawing));
 
       drawingViewerStore.annotations$ = of(<any>[]);
-      component.selectedScale$ = <any>{ id: 'subJobId' };
       component.annotationGroups = <any>[{ id: 'gid0', subJobId: 'subJobId' }, { id: 'gid1' }];
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
