@@ -142,6 +142,7 @@ export enum KEY_BINDING_ACTION {
   copy = 'copy',
   paste = 'paste',
   fitToWindow = 'fitToWindow',
+  crosshairs = 'crosshairs',
 }
 
 export enum CANVAS_CALLBACK {

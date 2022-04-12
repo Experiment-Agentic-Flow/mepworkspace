@@ -17,6 +17,7 @@ describe('BomGridConfig', () => {
 
   it('should provide the right columns to Bom grid', () => {
     const dataFields = [
+      'itemId',
       'manufacturer',
       'catalogNumber',
       'itemDescription',
@@ -29,7 +30,7 @@ describe('BomGridConfig', () => {
       'requiredQuantity',
       'orderedQuantity',
       'outstandingQuantity',
-      'Order',
+      'order',
     ];
     const config = TestBed.inject(BomGridConfig);
 
