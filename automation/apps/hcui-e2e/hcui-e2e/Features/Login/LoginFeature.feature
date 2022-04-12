@@ -1,4 +1,4 @@
-@AutomatedTests
+@Login 
 Feature: Login
 
 Scenario: Login to application
@@ -16,7 +16,6 @@ Scenario: Login to application
 		| USElec         |
 		| USMech         |
 
-@ignore
 Scenario: Signout and cancel
   Given the user for <regionIndustry> has logged in
   And the projects list page has loaded

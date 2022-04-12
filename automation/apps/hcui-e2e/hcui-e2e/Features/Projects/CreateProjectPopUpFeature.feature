@@ -1,4 +1,4 @@
-@AutomatedTests
+@Projects
 Feature: Create Project Pop Up Feature
 
 Scenario: 1 Create Project pop up test

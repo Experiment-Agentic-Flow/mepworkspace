@@ -1,4 +1,4 @@
-@ignore
+@smoke @ignore
 Feature: EstimateFeature
 
 Scenario: Create Estimate
