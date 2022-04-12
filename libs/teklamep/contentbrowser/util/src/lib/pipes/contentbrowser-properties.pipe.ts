@@ -95,6 +95,14 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       return diameterDescription !== this.noPropValue ? this.setDisplayDiameter(diameterDescription) : this.unknown;
     }
 
+    if (path.includes(PropertyConstants.diameter1Description)) {
+      const diameter1Description = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.diameter1DescriptionPath
+      );
+      return diameter1Description !== this.noPropValue ? this.setDisplayDiameter(diameter1Description) : this.unknown;
+    }
+
     if (path.includes(PropertyConstants.maximumPressureDifference)) {
       const maximumDifferentialPressure = this.contentDataService.getProperty(
         value,
@@ -164,12 +172,20 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       return height !== this.noPropValue ? util.displayMilimetersDiameters(height) : this.unknown;
     }
 
-    if (path.includes(PropertyConstants.productWidth) && !(path.includes(PropertyConstants.lengthWidthHeight))) {
+    if (path.includes(PropertyConstants.productWidth))  {
       const width = this.contentDataService.getProperty(
         value, 
         ComponentPropertyPathConstants.productWidthPath
         );
       return width !== this.noPropValue ? util.displayMilimetersDiameters(width) : this.unknown;
+    }
+
+    if (path.includes(PropertyConstants.subcategory))  {
+      const subcategory = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.subcategoryPath
+        );
+      return subcategory !== this.noPropValue ? util.getLowerCaseDisplayName(subcategory) : this.unknown;
     }
 
     if (path.includes(PropertyConstants.dischargeHead)) {

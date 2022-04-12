@@ -59,7 +59,12 @@
   </mep-calibrate-drawing-pane>
 </div>
 
-<div id="takeoffMasterContainer" class="takeoff-master-container">
+<div id="takeoffMasterContainer"
+  [ngClass]="{
+    'livecount-canvas-container': !hasBottomPanel,
+    'hcui-canvas-container': hasBottomPanel
+  }"
+>
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
       #deleteTakeoffDialog
@@ -336,3 +341,9 @@
 >
   <mep-new-style [style]="style"></mep-new-style>
 </dx-popup>
+
+<mep-linked-view-toast
+  [visible]="isLinkedViewSnackBarShown$ | async"
+  (toastCancelled)="onLinkedViewCancelled()"
+  (nextButtonClicked)="onLinkedViewNextBtnClicked()"
+></mep-linked-view-toast>

@@ -23,7 +23,7 @@ export class ProjectsGridConfig {
   }
 
   private getGridColumns() {
-    const { name, startDate, endDate, createdOn, modifiedOn, modifiedBy } = this.columnDefinitions;
-    return [name, startDate, endDate, createdOn, modifiedOn, modifiedBy];
+    const { name, startDate, endDate, createdOn, modifiedOn, modifiedBy, projectOwnership } = this.columnDefinitions;
+    return [name, startDate, endDate, createdOn, modifiedOn, modifiedBy, projectOwnership];
   }
 }

@@ -6,22 +6,21 @@ import {
     Sphere,
     Vector3
 } from "three";
-import { CameraSubject } from "../Viewer/CameraSubject";
+import { WVCamera } from "../Rendering/WVCamera";
 
 // This points object is aware of its points size in world space and raycasts them correctly
 // PointMaterial.size is used instead of Raycaster.params.Points.threshold
-export class RaycastablePoints extends Points {
-
-    geometry: BufferGeometry;
+export class RaycastablePoints<TMaterial extends Material | Material[]> extends Points {
 
     private sphere = new Sphere();
     private intersectPoint = new Vector3();
+    private point = new Vector3();
 
-    constructor(protected _camera: CameraSubject, protected _container: HTMLElement, public pointSize?: number, material?: Material) {
+    constructor(protected _camera: WVCamera, protected _container: HTMLElement, public pointSize?: number, material?: TMaterial) {
         super(new BufferGeometry(), material);
     }
 
-    public raycast(raycaster: Raycaster, intersects: Intersection[]): void {
+    override raycast(raycaster: Raycaster, intersects: Intersection[]): void {
         const geometry = this.geometry;
         const matrixWorld = this.matrixWorld;
 
@@ -32,13 +31,10 @@ export class RaycastablePoints extends Points {
         this.sphere.radius += this._getWorldSize(this.sphere.center.distanceTo(this._camera.position) + this.sphere.radius);
         if (raycaster.ray.intersectsSphere(this.sphere) === false) return;
 
-        const position = new Vector3();
-        const attributes = this.geometry.attributes;
-        const positions = attributes.position.array as number[];
-        for ( let i = 0, l = positions.length / 3; i < l; i ++ ) {
-            position.fromArray(positions, i * 3);
-            position.applyMatrix4(matrixWorld);
-            this._raycastPoint(position, i, raycaster, intersects);
+        const posAttribute = this.geometry.attributes.position;
+        for (let i = 0, l = posAttribute.count; i < l; i++) {
+            this.point.fromArray(posAttribute.array, i * 3).applyMatrix4(matrixWorld);
+            this._raycastPoint(this.point, i, raycaster, intersects);
         }
     }
 
@@ -58,7 +54,7 @@ export class RaycastablePoints extends Points {
 
             intersects.push({
                 distance: distance,
-                point: this.intersectPoint.clone(),
+                point: point.clone(),
                 index: index,
                 face: null,
                 object: this,

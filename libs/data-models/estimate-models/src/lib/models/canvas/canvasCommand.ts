@@ -137,17 +137,12 @@ export enum KEY_BINDING_ACTION {
   search = 'search',
   disconnect = 'disconnect',
   uncount = 'uncount',
-  adder = 'adder',
   polar = 'polar',
-  endRun = 'endRun',
-  cancelRun = 'cancelRun',
-  setElevation = 'setElevation',
   undo = 'undo',
   copy = 'copy',
   paste = 'paste',
-  copyAnnotations = 'copyAnnotations',
-  pasteAnnotations = 'pasteAnnotations',
   fitToWindow = 'fitToWindow',
+  crosshairs = 'crosshairs',
 }
 
 export enum CANVAS_CALLBACK {
@@ -158,8 +153,7 @@ export enum CANVAS_CALLBACK {
   continueRunCallBack = 'continueRunCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
-  linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
-  linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
+  linkedViewPointPlaced = 'linkedViewPointPlaced',  
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
