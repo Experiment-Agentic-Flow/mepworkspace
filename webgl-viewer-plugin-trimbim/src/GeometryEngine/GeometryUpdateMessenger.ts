@@ -1,15 +1,22 @@
-import { ActionType, IAdd, IRemove, ISetBatchState, IUpdateFinished } from "../Model/ModelBuilderTypes";
-import { MessageType, UpdateGeometryMessage } from "./ThreadWorkerMessages";
+import {
+    ActionType,
+    AddGeometryBatchAction,
+    IUpdateFinished,
+    RemoveGeometryBatchAction,
+    SetBatchStateAction
+} from "../Model/ModelBuilderTypes";
+import {MessageType, UpdateGeometryMessage} from "./WorkerMessages";
+import {AbstractWorkerMessenger} from "./AbstractWorkerMessenger";
 
-export class GeometryUpdateMessenger  {
-    private actions: Array<IAdd | IRemove | ISetBatchState | IUpdateFinished> = [];
+export class GeometryUpdateMessenger {
+    private actions: Array<AddGeometryBatchAction | RemoveGeometryBatchAction | SetBatchStateAction | IUpdateFinished> = [];
     private intervalId: any;
 
-    constructor(private modelId: string) {
+    constructor(private modelId: string, private messenger: AbstractWorkerMessenger) {
         this.intervalId = setInterval(() => this.update(), 50);
     }
 
-    send(action: IAdd | IRemove | ISetBatchState | IUpdateFinished): void {
+    send(action: AddGeometryBatchAction | RemoveGeometryBatchAction | SetBatchStateAction | IUpdateFinished): void {
         this.actions.push(action);
         if (this.actions.length > 20) this.update();
     }
@@ -24,18 +31,28 @@ export class GeometryUpdateMessenger  {
         } as UpdateGeometryMessage;
         this.actions = [];
 
-        const transfer = [];
+        this.messenger.request(message, GeometryUpdateMessenger.getTransferables(message));
+    }
+
+    static getTransferables(message: UpdateGeometryMessage): Transferable[] {
+        const transfer: Transferable[] = [];
         for (const action of message.actions) {
-            if (action.actionType === ActionType.ADD) {
-                if (action.positions) transfer.push(action.positions.buffer);
-                if (action.indices) transfer.push(action.indices.buffer);
-                if (action.normals) transfer.push(action.normals.buffer);
-                if (action.uvs) transfer.push(action.uvs.buffer);
-                if (action.pointSizes) transfer.push(action.pointSizes.buffer);
+            if (action.actionType === ActionType.ADD_BATCH) {
+                const a = action as AddGeometryBatchAction;
+                if (a.positions) transfer.push(a.positions.buffer);
+                if (a.indices) transfer.push(a.indices.buffer);
+                if (a.normals) transfer.push(a.normals.buffer);
+                if (a.uvs) transfer.push(a.uvs.buffer);
+                if (a.pointUvs) transfer.push(a.pointUvs.buffer);
+                if (a.pointSizes) transfer.push(a.pointSizes.buffer);
+                if (a.ids) transfer.push(a.ids.buffer);
             }
         }
+        return transfer;
+    }
 
-        postMessage(message, transfer);
+    removePendingUpdateFinishedAction(): void {
+        this.actions = this.actions.filter(a => a.actionType !== ActionType.UPDATE_FINISHED);
     }
 
     dispose(): void {

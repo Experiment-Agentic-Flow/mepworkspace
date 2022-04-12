@@ -3,6 +3,7 @@ import {
   CanvasCallback,
   CanvasCommand,
   CANVAS_CALLBACK,
+  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   KEY_BINDING_ACTION,
   Scale,
@@ -51,6 +52,8 @@ import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LinkedViewService } from '../../services/linked-view.service';
+import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -184,6 +187,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
 
+  isLinkedViewSnackBarShown$: Observable<boolean>;
+
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
   public get isMultiPageRunInprogress(): boolean {
@@ -224,7 +229,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
     private toastService: ToastService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private linkedViewService: LinkedViewService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -317,6 +323,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
+    
+    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe));
+  }
+
+  onLinkedViewNextBtnClicked(){
+    this.canvasManager.resumeActiveTool();
+  }
+
+  onLinkedViewCancelled(){
+    this.linkedViewService.resetTemporaryLinkedViews();
+    this.cancelRun();
+    
   }
 
   startSubscriptions() {
@@ -677,11 +695,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations){
       this.cancelMerge();
       this.cancelSplit();
+    }
+
+    if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView){
+      this.linkedViewService.resetTemporaryLinkedViews();
+      this.onAnnotationFilterChange({ state: this.annotationFilterState });
     }
 
     if (command.tool) {
@@ -967,6 +989,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
+        break;
+      case CANVAS_CALLBACK.linkedViewPointPlaced:
+
+        this.linkedViewService.linkAdded(
+          this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData),
+          {
+            a: event.data.viewData.zoomValue,
+            b: 0,
+            c: 0,
+            d: event.data.viewData.zoomValue,
+            tx: event.data.viewData.absolutePanX,
+            ty: event.data.viewData.absolutePanY,
+          }); 
         break;
     }
   }
@@ -1439,6 +1474,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return shouldInclude;
     });
 
+    filteredGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
+
     return filteredGroups;
   }
 
@@ -1519,7 +1556,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private cancelRun(): void {
-    this.canvasManager.cancelRun(null);
+    if (!this.linkedViewService.isLinkingInProgress()){
+      this.canvasManager.cancelRun(null);
+    }
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {

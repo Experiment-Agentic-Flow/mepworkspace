@@ -8,7 +8,7 @@ import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcwo
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { BusyDirective, ToastService } from '@hcworkspace/utils-common';
-import { TranslocoPipe, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -445,28 +445,20 @@ describe('TakeoffAddAssemblyComponent', () => {
     it('should update the item count value when changed', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
-      const countControlStub = new FormControl('count', []);
-      countControlStub.setValue = jasmine.createSpy('setValue');
-      spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
 
       fixture.detectChanges();
       component.onCountEdited(3);
 
-      expect(countControlStub.setValue).toHaveBeenCalledWith(3);
       expect(component.countQuantity).toEqual(3);
     });
 
     it('should update the item length value when changed', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
-      const lengthControlStub = new FormControl('length', []);
-      lengthControlStub.setValue = jasmine.createSpy('setValue');
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
 
       fixture.detectChanges();
       component.onLengthEdited(3);
 
-      expect(lengthControlStub.setValue).toHaveBeenCalledWith(3);
       expect(component.lengthQuantity).toEqual(3);
     });
 
@@ -916,43 +908,69 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   it('onCountEdited should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
     const expectedLengthValue = 5;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
 
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
     spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
     const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
     const component = fixture.componentInstance;
-    const countControlStub = new FormControl(7, []);
-    const lengthControlStub = new FormControl(expectedLengthValue, []);
-    countControlStub.setValue = jasmine.createSpy('setValue');
-    spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
-    spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
 
     fixture.detectChanges();
     const countValueReceived = 3;
     component.onCountEdited(countValueReceived);
 
-    expect(countControlStub.setValue).toHaveBeenCalledWith(countValueReceived);
     expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, countValueReceived);
+  });
+
+  it('onCountEdited the current length value and the count value should be set from the estimateLineItem for the drawn items', () => {
+    const expectedLengthValue = 5;
+    const expectedCountValue = 7;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: expectedCountValue };
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.onCountEdited(3);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
   });
 
   it('onLengthEdited should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
     const expectedCountValue = 7;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue };
 
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
     spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
     const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
     const component = fixture.componentInstance;
-    const countControlStub = new FormControl(expectedCountValue, []);
-    const lengthControlStub = new FormControl(5, []);
-    lengthControlStub.setValue = jasmine.createSpy('setValue');
-    spyOnProperty(component, 'countControl').and.returnValue(countControlStub);
-    spyOnProperty(component, 'lengthControl').and.returnValue(lengthControlStub);
 
     fixture.detectChanges();
     const lengthValueReceived = 3;
     component.onLengthEdited(lengthValueReceived);
 
-    expect(lengthControlStub.setValue).toHaveBeenCalledWith(lengthValueReceived);
     expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(lengthValueReceived, expectedCountValue);
+  });
+
+  it('onLengthEdited the current count value and the length value should be set from the estimateLineItem for the drawn items', () => {
+    const expectedLengthValue = 5;
+    const expectedCountValue = 7;
+    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: expectedCountValue };
+
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.onLengthEdited(3);
+
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
   });
 });

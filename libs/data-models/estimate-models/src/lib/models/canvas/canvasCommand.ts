@@ -142,6 +142,7 @@ export enum KEY_BINDING_ACTION {
   copy = 'copy',
   paste = 'paste',
   fitToWindow = 'fitToWindow',
+  crosshairs = 'crosshairs',
 }
 
 export enum CANVAS_CALLBACK {
@@ -152,8 +153,7 @@ export enum CANVAS_CALLBACK {
   continueRunCallBack = 'continueRunCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
-  linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
-  linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
+  linkedViewPointPlaced = 'linkedViewPointPlaced',  
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',

@@ -28,10 +28,13 @@ export const environment: IEnvironment = {
     // return 'http://localhost:50013/estimatedata/estimate';
   },
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
-  drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
+  get drawingsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/drawings';
+    // return "http://localhost:29791/drawings";
+  },
   drawingCompareSettings: {
-    drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
-    drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
+    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
