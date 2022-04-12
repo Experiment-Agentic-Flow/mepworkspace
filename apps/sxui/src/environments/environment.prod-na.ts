@@ -15,7 +15,6 @@ export const environment: IEnvironment = {
   consumerKey: 'f6995a2e-1804-4498-a435-67e368fd132b',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager/bom',
-  contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects',
