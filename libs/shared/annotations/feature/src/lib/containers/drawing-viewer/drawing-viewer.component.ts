@@ -5,10 +5,9 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
-import { ScalesService } from '../../services/scales.service';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
-import { AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
@@ -25,7 +24,6 @@ export class DrawingViewerComponent implements OnInit {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
 
-  activeStyle: any;
   activeDrawing: Drawing = null;
   activeDrawingId: string;
   activeAnnotations: { objects: any[] } = null;
@@ -53,7 +51,6 @@ export class DrawingViewerComponent implements OnInit {
   constructor(
     private stateService: StateService,
     private annotationsFacade: AnnotationsFacade,
-    private scalesService: ScalesService,
     private estimateFacade: EstimatesFacade,
     private annotationSerializer: AnnotationSerializer,
     public drawingViewerStore: DrawingViewerStore,
@@ -74,7 +71,6 @@ export class DrawingViewerComponent implements OnInit {
 
     this.startSubscriptions();
     this.defineObservables();
-    this.annotationFilterState = new AnnotationFilterState();
   }
 
   startSubscriptions() {
@@ -96,7 +92,7 @@ export class DrawingViewerComponent implements OnInit {
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
-        this.onAnnotationFilterChange();
+        this.loadAnnotations();
       });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
@@ -104,12 +100,9 @@ export class DrawingViewerComponent implements OnInit {
       .subscribe((isCanvasRefreshEnabled) =>
         this.canvasRefreshEnabled = isCanvasRefreshEnabled
       );
-    this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe)).subscribe((style) => {
-      this.activeStyle = style;
-    });
   }
 
-  onAnnotationFilterChange() {
+  loadAnnotations() {
     const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
@@ -152,7 +145,6 @@ export class DrawingViewerComponent implements OnInit {
       })
     );
 
-    this.selectedScale$ = this.scalesService.selectedScale$;
     this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
         return drawings.map((drawing) => {
@@ -175,10 +167,6 @@ export class DrawingViewerComponent implements OnInit {
   }
 
   onToolSelected(command: CanvasCommand) {
-    if (command.tool) {
-      // set active style again because it could have been changed by add to run previously
-      command.tool.style = this.activeStyle;
-    }
     this.processCommand(command);
   }
 

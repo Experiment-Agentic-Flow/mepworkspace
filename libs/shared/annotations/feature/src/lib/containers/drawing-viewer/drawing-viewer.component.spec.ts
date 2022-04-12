@@ -3,14 +3,13 @@ import { By } from '@angular/platform-browser';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsService, ScalesService } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ScalesService } from '../../services/scales.service';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DrawingViewerComponent } from './drawing-viewer.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
@@ -18,7 +17,6 @@ import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/anno
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Component, Input, NO_ERRORS_SCHEMA } from '@angular/core';
-import { TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -223,7 +221,7 @@ describe('DrawingViewerComponent', () => {
   });
 
 
-  describe('onAnnotationFilterChange', () => {
+  describe('loadAnnotations', () => {
     it('should set active annotations based on activeDrawingId', () => {
       const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
       const mockObject2 = { ...mockObject, id: 'foo43' };
@@ -238,13 +236,13 @@ describe('DrawingViewerComponent', () => {
 
       component.drawingChanged = true;
       component.annotationGroups = mockAnnotationGroups;
-      component.onAnnotationFilterChange();
+      component.loadAnnotations();
 
       expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
       expect(component.drawingChanged).toBe(false);
     });
 
-    it('should set activeAnnotations on onAnnotationFilterChange', () => {
+    it('should set activeAnnotations on loadAnnotations', () => {
       const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
 
       let i = 0;
@@ -253,7 +251,7 @@ describe('DrawingViewerComponent', () => {
         return [{ groupId: group.id, id: `${i++}` }, { groupId: group.id, id: `${i++}` }];
       });
       component.annotationGroups = group;
-      component.onAnnotationFilterChange();
+      component.loadAnnotations();
       fixture.detectChanges();
 
       expect(component.activeAnnotations).toEqual({
@@ -300,20 +298,13 @@ describe('DrawingViewerComponent', () => {
 
   });
 
-  describe('selectedOrDefaultStyle$ subscribe in ngOnInit', () => {
-    it('should set activeStyle', () => {
-      const stateService = TestBed.inject(StateService);
-      const style = {
-        styleId: 'test-style-id',
-        fill: 'pink',
-      };
-
-      stateService.selectedOrDefaultStyle$ = of(style);
+  describe('getSelectedDrawing in ngOnInit', () => {
+    it('should get selected drawing from getSelectedDrawing', () => {
       component.activeDrawingId = 'drawing1';
       spyOn(component.drawingViewerStore, 'getSelectedDrawing').and.returnValue(of({ id: 'drawing1' } as Drawing));
       component.ngOnInit();
 
-      expect(component.activeStyle).toBe(style);
+      expect(component.activeDrawingId).toBe('drawing1');
     });
   });
 
@@ -326,7 +317,7 @@ describe('DrawingViewerComponent', () => {
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
-      const changeSpy = spyOn(component, 'onAnnotationFilterChange');
+      const changeSpy = spyOn(component, 'loadAnnotations');
       component.annotationFilterState = new AnnotationFilterState();
       component.ngOnInit();
 
@@ -334,7 +325,7 @@ describe('DrawingViewerComponent', () => {
     });
 
     it('should set default annotation filter state', () => {
-      spyOn(component, 'onAnnotationFilterChange');
+      spyOn(component, 'loadAnnotations');
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       spyOn(drawingViewerStore, 'getSelectedDrawing').and.returnValue(of({ id: 'changedId' } as Drawing));
 
@@ -349,17 +340,17 @@ describe('DrawingViewerComponent', () => {
     });
 
     it('should NOT set default annotation filter state', () => {
-      spyOn(component, 'onAnnotationFilterChange');
+      spyOn(component, 'loadAnnotations');
       component.drawingChanged = false;
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
 
       drawingViewerStore.annotations$ = of(<any>[]);
       component.startSubscriptions();
-      expect(component.onAnnotationFilterChange).not.toHaveBeenCalled();
+      expect(component.loadAnnotations).not.toHaveBeenCalled();
     });
 
     it('should filter annotation Groups based on selected sub job Id', () => {
-      spyOn(component, 'onAnnotationFilterChange');
+      spyOn(component, 'loadAnnotations');
       component.drawingChanged = false;
 
       const groups = <any>[{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }];
@@ -369,7 +360,7 @@ describe('DrawingViewerComponent', () => {
 
       component.drawingChanged = true;
       component.startSubscriptions();
-      expect(component.onAnnotationFilterChange).toHaveBeenCalled();
+      expect(component.loadAnnotations).toHaveBeenCalled();
     });
   });
 
@@ -384,27 +375,12 @@ describe('DrawingViewerComponent', () => {
       'zoomIn',
       'zoomOut'
     ];
-    it('should not call processCommand', () => {
-      component.onToolSelected({ type: TOOL_TYPE.mode, category: TOOL_CATEGORY.views });
-
-      const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
-      expect(command.tool).toBeUndefined();
-    });
-
     toolCommandNames.forEach((toolCommandName) => {
-      it(`should set active style if command is ${toolCommandName}`, () => {
-        component.activeStyle = {
-          styleId: 'test-style-id',
-          fill: 'pink',
-        };
-
+      it(`should processCommand if command is ${toolCommandName}`, () => {
         component.onToolSelected(toolsProvider[toolCommandName]);
 
         const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
-        expect(command.tool.style).toEqual({
-          styleId: 'test-style-id',
-          fill: 'pink',
-        });
+        expect(command).toBeDefined()
       });
     });
   });

@@ -3,16 +3,19 @@ import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access'
 import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ComponentStore } from '@ngrx/component-store';
 import { cold } from 'jasmine-marbles';
-import { Observable, of, throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { DrawingViewerStore } from './drawing-viewer.component.store';
-import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
+import { StateService } from '../../../application-services/state.service';
 
 describe('DrawingViewerStore', () => {
   let annotationsServiceStub: AnnotationsService = <any>{
     loadAnnotationsForDrawing(drawingId) { },
+  };
+
+  let stateServiceStub: StateService = <any>{
+    getDrawingsForEstimate(estimateId) { }
   };
 
   let drawingsServiceStub: DrawingsService = <any>{
@@ -33,6 +36,7 @@ describe('DrawingViewerStore', () => {
       providers: [
         DrawingViewerStore,
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
         { provide: Store, useClass: MockStore },
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -50,8 +54,8 @@ describe('DrawingViewerStore', () => {
     it('should return drawings list ', () => {
       const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
 
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'getDrawingsForEstimate').and.returnValue(of<any>([{ id: 'A' }, { id: 'B' }]));
+      const stateService: StateService = TestBed.inject(StateService);
+      const serviceSpy = spyOn(stateService, 'getDrawingsForEstimate').and.returnValue(of<any>([{ id: 'A' }, { id: 'B' }]));
 
       service.loadDrawingsForEstimate('test')
       expect(serviceSpy).toHaveBeenCalled();
@@ -60,8 +64,8 @@ describe('DrawingViewerStore', () => {
     it('should throw an error when service fails', () => {
       const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
 
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'getDrawingsForEstimate').and.returnValue(of<any>(throwError('error')));
+      const stateService: StateService = TestBed.inject(StateService);
+      const serviceSpy = spyOn(stateService, 'getDrawingsForEstimate').and.returnValue(of<any>(throwError('error')));
 
       service.loadDrawingsForEstimate('test')
       expect(serviceSpy).toHaveBeenCalled();
@@ -70,12 +74,12 @@ describe('DrawingViewerStore', () => {
     it('should call error from toast service', () => {
       const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
 
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      spyOn(drawingsService, 'getDrawingsForEstimate').and.returnValue(cold('#', {}, 'error!'));
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOn(stateService, 'getDrawingsForEstimate').and.returnValue(cold('#', {}, 'error!'));
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
       service.loadDrawingsForEstimate('test')
-      expect(drawingsService.getDrawingsForEstimate).toHaveBeenCalled();
+      expect(stateService.getDrawingsForEstimate).toHaveBeenCalled();
     });
   });
 
