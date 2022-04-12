@@ -22,7 +22,7 @@ describe('Content Browser Basic - selector page', async () => {
 
   beforeEach(async () => {
     await page.navigateTo(accessToken);
-    await browser.waitForAngular();
+    await browser.waitForAngularEnabled(false);
     await browser.driver.sleep(sleepTime);
   });
 
@@ -58,7 +58,7 @@ describe('Content Browser Basic - selector page', async () => {
     );
   });
 
-  it('Test should check if it is added to the breadcrumb when navigate', async () => {
+  it('Test should check if it is added to the breadcrumb when navigate to selectors page', async () => {
     const selectFirstCategory = page.getCategory(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstCategory);
 
@@ -112,7 +112,7 @@ describe('Content Browser Basic - details page', async () => {
   let page: AppPage;
   let index = 0;
   const productTypePump = 'Centrifugal pump';
-  const sleepTime = 3000;
+  const sleepTime = 6000;
   const ariaExpanded = 'aria-expanded';
   const browserWaitHelper = new BrowserWaitHelper();
   let accessToken: string;
@@ -125,7 +125,7 @@ describe('Content Browser Basic - details page', async () => {
 
   beforeEach(async () => {
     await page.navigateTo(accessToken, '', productTypePump);
-    await browser.waitForAngular();
+    await browser.waitForAngularEnabled(false);
     await browser.driver.sleep(sleepTime);
   });
 
@@ -154,7 +154,7 @@ describe('Content Browser Basic - details page', async () => {
     expect(numberOfListItems).toBeGreaterThan(0);
   });
 
-  it('Test should check if it is added to the breadcrumb when navigate', async () => {
+  it('Test should check if it is added to the breadcrumb when navigate to details page', async () => {
     const breadcrumbLastItemSelected = page.getBreadCrumbActive();
     await browserWaitHelper.verifyElementVisibility(breadcrumbLastItemSelected);
   });
@@ -184,25 +184,24 @@ describe('Content Browser Basic - details page', async () => {
     expect(resetFiltersButton.isEnabled()).toBe(false);
   });
 
-  it('Test should check if filters and dropdown for each of it are displayed', async () => {
-    await page.getAllFilters().then(async (filters) => {
-      for (index = 0; index < filters.length; index++) {
-        const selectedFilter = page.getAllFilters().get(index);
-        await browserWaitHelper.waitForElementToBeClickable(selectedFilter);
+  it('Test should check if filters and dropdown for each of it besides slider are displayed', async () => {
+    const filters = await page.getAllFilters();
+    for (index = 0; index < filters.length; index++) {
+      const selectedFilter = page.getAllFilters().get(index);
+      await browserWaitHelper.waitForElementToBeClickable(selectedFilter);
 
-        const filterDropdown = page.getDropDowns(index);
-        await browserWaitHelper.verifyElementVisibility(filterDropdown);
+      const filterDropdown = page.getDropDowns(index);
+      await browserWaitHelper.verifyElementVisibility(filterDropdown);
 
-        selectedFilter.click();
-        await browser.driver.sleep(sleepTime);
+      selectedFilter.click();
+      await browser.driver.sleep(sleepTime);
 
-        await browser
-          .actions()
-          .mouseMove(await page.getAllFilters().get(index), { x: -500, y: 500 })
-          .click()
-          .perform();
-      }
-    });
+      await browser
+        .actions()
+        .mouseMove(await page.getAllFilters().get(index), { x: -500, y: 500 })
+        .click()
+        .perform();
+    }
   });
 
   it('Test should check if an item from the list has grouped properties', async () => {
