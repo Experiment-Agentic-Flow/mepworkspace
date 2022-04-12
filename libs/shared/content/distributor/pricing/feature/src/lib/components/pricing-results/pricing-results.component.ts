@@ -94,7 +94,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.requestOptions.correlationId = correlationId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
-
         this.gridOptions.dataSource.on('changed', _ => { 
             this.mepGrid.dxGrid.instance.endUpdate();
         });
@@ -222,6 +221,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
 
       acceptedPriceSelectionChange$.subscribe((_) => {
+        
         this.refreshGrid();
         this.isPriceSelectionInProgress = false;
         this.setSelectedPriceItemsCount();
@@ -246,6 +246,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
     this.isPriceSelectionInProgress = true;
     this.distributorPricingFacade.selectLowestPrice();
+
     this.distributorPricingFacade.isSelectLowestPriceSuccess$
       .pipe(
         take(1),
