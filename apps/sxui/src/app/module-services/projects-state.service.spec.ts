@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -23,6 +24,9 @@ describe('Service: ProjectsSharedStateService', () => {
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
       publishPricingItems: () => {},
     });
+    const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
+      sessionToken$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -30,6 +34,7 @@ describe('Service: ProjectsSharedStateService', () => {
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
   });
@@ -104,5 +109,16 @@ describe('Service: ProjectsSharedStateService', () => {
     subject.publishItemsForDistributorPricing('mep', 'mob-id-1', pricingItems);
 
     expect(distributorPricingFacade.publishPricingItems).toHaveBeenCalledWith('mep', 'mob-id-1', pricingItems);
+  });
+
+  it('should set "sessionToken$" to value of "sessionToken$" observable in the mep authenticate facade', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of(<any>{ accessToken: 'Access Token' });
+
+    const emits = [];
+    const subject = TestBed.inject(ProjectsStateService);
+    subject.sessionToken$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({ accessToken: 'Access Token' });
   });
 });
