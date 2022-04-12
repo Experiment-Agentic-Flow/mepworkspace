@@ -180,6 +180,14 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       return width !== this.noPropValue ? util.displayMilimetersDiameters(width) : this.unknown;
     }
 
+    if (path.includes(PropertyConstants.subcategory))  {
+      const subcategory = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.subcategoryPath
+        );
+      return subcategory !== this.noPropValue ? util.getLowerCaseDisplayName(subcategory) : this.unknown;
+    }
+
     if (path.includes(PropertyConstants.dischargeHead)) {
       const dischargeHead = Number(
         this.contentDataService.getProperty(value, ComponentPropertyPathConstants.dischargeHeadPath)
