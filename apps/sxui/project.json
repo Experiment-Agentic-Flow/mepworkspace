@@ -130,7 +130,7 @@
           "vendorChunk": false,
           "buildOptimizer": true
         },
-        "prod-na": {
+        "prod": {
           "budgets": [
             {
               "type": "anyComponentStyle",
@@ -140,7 +140,7 @@
           "fileReplacements": [
             {
               "replace": "apps/sxui/src/environments/environment.ts",
-              "with": "apps/sxui/src/environments/environment.prod-na.ts"
+              "with": "apps/sxui/src/environments/environment.prod.ts"
             }
           ],
           "optimization": true,
@@ -172,8 +172,8 @@
         "prod-eu": {
           "browserTarget": "sxui:build:prod-eu"
         },
-        "prod-na": {
-          "browserTarget": "sxui:build:prod-na"
+        "prod": {
+          "browserTarget": "sxui:build:prod"
         }
       }
     },
