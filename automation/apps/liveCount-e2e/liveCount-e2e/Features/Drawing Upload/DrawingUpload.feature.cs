@@ -85,8 +85,8 @@ namespace liveCount_e2e.Features.DrawingUpload
         [Xunit.SkippableTheoryAttribute(DisplayName="Upload Single Page pdf")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Drawing Upload")]
         [Xunit.TraitAttribute("Description", "Upload Single Page pdf")]
-        [Xunit.InlineDataAttribute("LcQaRyan", "Imperial (feet, inches)", "SinglePage", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcQaRyan", "Metric (centimeters, meters)", "SinglePage", "1", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", new string[0])]
         public void UploadSinglePagePdf(string regionIndustry, string unitOfMeasure, string drawing, string pages, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
@@ -131,8 +131,8 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="Upload Multiple Page pdf")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Drawing Upload")]
         [Xunit.TraitAttribute("Description", "Upload Multiple Page pdf")]
-        [Xunit.InlineDataAttribute("LcQaRyan", "Imperial (feet, inches)", "4Page", "4", new string[0])]
-        [Xunit.InlineDataAttribute("LcQaRyan", "Metric (centimeters, meters)", "4Page", "4", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "4Page", "4", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "4Page", "4", new string[0])]
         public void UploadMultiplePagePdf(string regionIndustry, string unitOfMeasure, string drawing, string pages, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;

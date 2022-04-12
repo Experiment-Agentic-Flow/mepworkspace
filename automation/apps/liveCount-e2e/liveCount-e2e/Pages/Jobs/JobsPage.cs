@@ -5,6 +5,7 @@ using TechTalk.SpecFlow;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
+using MEP.automation.core.Values;
 
 namespace liveCount_e2e.Pages
 {
@@ -23,15 +24,15 @@ namespace liveCount_e2e.Pages
       private IWebElement NoItemsCard => WebDriver.FindElement(By.Id("noItemsCard"));
 
     //Methods
-      public int CountOfAllJobsDisplayed() => ActionsHelper.ReturnCount(AllJobsDisplayed, By.CssSelector("[data-test-field=\"name\"]"), 10);
-      public bool IsFirstJobDisplayed() => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"), 10);
+      public int CountOfAllJobsDisplayed() => ActionsHelper.ReturnCount(AllJobsDisplayed, By.CssSelector("[data-test-field=\"name\"]"), Times.MINUTE);
+      public bool IsFirstJobDisplayed() => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"), Times.MINUTE);
       public void ClickFirstJobDisplayed() => ActionsHelper.Click(AllJobsDisplayed.ElementAt(0));
-      public void DoubleClickFirstJobDisplayed() => ActionsHelper.DoubleClick(AllJobsDisplayed.ElementAt(0));
+      public void DoubleClickFirstJobDisplayed() => ActionsHelper.DoubleClick(AllJobsDisplayed.ElementAt(0), By.CssSelector("[data-test-field=\"name\"]"));
       public string ReturnTextCreatedDate() => ActionsHelper.ReturnText(AllJobsCreatedDate.ElementAt(0), By.CssSelector("[data-test-field=\"createdDate\"]"));
-      public bool IsCreateJobButtonDisplayed() => ActionsHelper.IsElementVisible(By.Id("createEstimate"), 10);
+      public bool IsCreateJobButtonDisplayed() => ActionsHelper.IsElementVisible(By.Id("createEstimate"), Times.MINUTE);
       public void ClickCreateJobButton() => ActionsHelper.Click(CreateJobButton);
       public void ClickDeleteJobButton() => ActionsHelper.Click(DeleteJobButton);
-      public bool NoJobsCardDisplayed() => ActionsHelper.IsElementVisible(By.Id("noItemsCard"), 5);
+      public bool NoJobsCardDisplayed() => ActionsHelper.IsElementVisible(By.Id("noItemsCard"), Times.MINUTE);
     }
   }
 
