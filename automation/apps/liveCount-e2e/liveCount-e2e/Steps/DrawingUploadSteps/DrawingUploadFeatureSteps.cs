@@ -64,13 +64,17 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [Then(@"the named drawings populate the drawings list")]
     public void ThenTheNamedDrawingsPopulateTheDrawingsList()
     {
-      //_drawingsHelper.ReturnTextAllDrawingNames().ShouldBe("FML");
+      string[] ExpectedDrawingNames = { "4Page Page 1", "4Page Page 2", "4Page Page 3", "4Page Page 4" };
+      _drawingsHelper.ReturnTextActualDrawingNames().ShouldBe(ExpectedDrawingNames);
     }
 
     [Then(@"the uploaded date is defined for each drawing")]
     public void ThenTheUploadedDateIsDefinedForEachDrawing()
     {
-      //_drawingsHelper.ReturnTextAllUploadDates().ShouldBe("FML");
+      DateTime date = DateTime.Now;
+      string uploadedDate = date.ToString("MM/dd/yyyy");
+      string[] ExpectedUploadedDate = { uploadedDate, uploadedDate, uploadedDate, uploadedDate };
+      _drawingsHelper.ReturnTextActualUploadedDate().ShouldBe(ExpectedUploadedDate);
     }
 
 

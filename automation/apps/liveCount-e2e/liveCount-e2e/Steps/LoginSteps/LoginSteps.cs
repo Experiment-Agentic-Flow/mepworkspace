@@ -2,8 +2,8 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.company.Helper;
 using MEP.automation.core.Helper;
+using System.Threading;
 using Shouldly;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -78,6 +78,7 @@ namespace liveCount_e2e.Steps.Login
     [When(@"the user completes the signout process")]
     public void WhenTheUserCompletesTheSignoutProcess()
     {
+      Thread.Sleep(200);
       _headerPage.ClickConfirmSignOutButton();
     }
 

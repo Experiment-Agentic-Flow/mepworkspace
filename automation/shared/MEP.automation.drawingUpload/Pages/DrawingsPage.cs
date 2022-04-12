@@ -19,8 +19,8 @@ namespace MEP.automation.drawingUpload.Pages
     private IReadOnlyCollection<IWebElement> DrawingName => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
     private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(By.CssSelector("[data-test-field=\"createdDate\"]"));
 
+
     //Methods
-    public bool IsUploadDrawingButtonDisplayed() => ActionsHelper.IsElementVisible(By.CssSelector("input[type=file]"), 10);
     public void UploadPdfDrawing(string drawing) => UploadDrawingButton.SendKeys($"C:\\Projects\\Honeycomb\\mepworkspace\\automation\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
     public bool IsDrawingDisplayedAtIndex(int index) => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"), 60);
     public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, By.CssSelector("[data-test-field=\"name\"]"), 60);
