@@ -71,7 +71,10 @@ export default class LinkedViewTool extends AnnotationTool {
         CallbackHandler.invoke({
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           type: 'notify',
-          data: { linkData: [this.dataSerializer.serializeObject(linkView)] },
+          data: { 
+            linkData: [this.dataSerializer.serializeObject(linkView)] ,
+            viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom()
+          },
         });
        
         ActiveCanvas.canvas.requestRenderAll();
@@ -96,6 +99,10 @@ export default class LinkedViewTool extends AnnotationTool {
     });
 
     this.canvas.requestRenderAll();
+    this.resetToolState();
+  }
+
+  endRun() {
     this.resetToolState();
   }
 }

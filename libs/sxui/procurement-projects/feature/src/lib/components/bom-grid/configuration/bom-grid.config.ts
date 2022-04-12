@@ -18,6 +18,7 @@ export class BomGridConfig {
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.itemId,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
@@ -30,7 +31,7 @@ export class BomGridConfig {
       this.columnDefinitions.requiredQuantity,
       this.columnDefinitions.orderedQuantity,
       this.columnDefinitions.outstandingQuantity,
-      this.columnDefinitions.Order,
+      this.columnDefinitions.order,
     ];
   }
 }
