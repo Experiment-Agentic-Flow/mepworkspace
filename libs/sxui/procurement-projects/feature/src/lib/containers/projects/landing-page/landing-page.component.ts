@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   CardModel,
@@ -7,7 +8,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { switchMap, takeUntil, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-landing-page',
@@ -33,20 +34,24 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       image: 'bom',
       totalsText: '',
     };
-    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      if (selectedProject) {
-        this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
-        this.bomService
-          .getBomsCount(selectedProject.id)
-          .pipe(takeUntil(this.unsubscribe$))
-          .subscribe((count) => {
-            this.cardModel.totalsText =
-              count === 1
-                ? `${count} ${this.transloco.translate('procurementProjects.bom')}`
-                : `${count} ${this.transloco.translate('procurementProjects.boms')}`;
-          });
-      }
-    });
+    this.projectsFacade.selectedProject$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        tap((selectedProject) => {
+          if (selectedProject) {
+            this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
+          }
+        }),
+        switchMap((selectedProject: ProjectResponse) => {
+          return this.bomService.getBomsCount(selectedProject?.id);
+        })
+      )
+      .subscribe((count) => {
+        this.cardModel.totalsText =
+          count === 1
+            ? `${count} ${this.transloco.translate('procurementProjects.bom')}`
+            : `${count} ${this.transloco.translate('procurementProjects.boms')}`;
+      });
   }
 
   mapToProjectDetails(currentProjectDetails: ProcurementProjectResponse) {
