@@ -153,6 +153,24 @@ export function annotationsReducer(
       if (oldIndex > -1) {
         newState.annotationGroups.splice(oldIndex, 1);
       }
+      if (action.payload.multiPageId) {
+        const multiPageAnnotationGroups = newState.annotationGroups.filter(
+          (annotationGroup) => annotationGroup.multiPageId === action.payload.multiPageId
+        );
+        const drawingCounts = action.payload.annotations.find((annotation) => annotation.multiDrawingLink != null)
+          ?.multiDrawingLink.allCounts;
+        multiPageAnnotationGroups.forEach((annoationGroup) => {
+          const connectionPoints = annoationGroup.annotations
+            .filter((annotation) => annotation.multiDrawingLink != null)
+            .map((annotation) => ({ ...annotation }));
+          connectionPoints.forEach((connectionPoint) => {
+            connectionPoint.multiDrawingLink.allCounts = drawingCounts; //TODO: check if need clone
+            const index = annoationGroup.annotations.findIndex((annotation) => annotation.id === connectionPoint.id);
+            connectionPoints[index] = connectionPoint;
+          });
+        });
+      }
+
       state = {
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
@@ -431,14 +449,14 @@ export function annotationsReducer(
       };
       break;
     }
-    case automaticallyAlignDrawingsError.type: {      
+    case automaticallyAlignDrawingsError.type: {
       state = {
         ...state,
         currentDrawingCompareMatrix: {},
       };
       break;
     }
-    case manuallyAlignDrawingsError.type: {      
+    case manuallyAlignDrawingsError.type: {
       state = {
         ...state,
         currentDrawingCompareMatrix: {},
