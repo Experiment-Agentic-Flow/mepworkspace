@@ -28,15 +28,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Output() itemSelected = new EventEmitter();
 
   @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
-  gridOptions: MEPGridOptions = createGridOptions({
-    columns: [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
-    showColumnHeaders: false,
-    showColumnLines: false,
-    showBorders: false,
-    grouping: {
-      expandMode: 'rowClick',
-    },
-  });
+  gridOptions: MEPGridOptions;
   private readonly unsubscribe$ = new Subject<void>();
   dataSource: DataSource;
   activeWbsNodesExtended: WbsNodeExtended[];
@@ -55,13 +47,15 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    const categoryColumn = this.gridOptions.columns.find((col) => {
-      return col.dataField === this.columnDefinitions.categoryName.dataField;
+    this.gridOptions = createGridOptions({
+      columns: this.isSimpleMode ? [this.columnDefinitions.nodeName] : [this.columnDefinitions.nodeName, this.columnDefinitions.categoryName],
+      showColumnHeaders: false,
+      showColumnLines: false,
+      showBorders: false,
+      grouping: {
+        expandMode: 'rowClick',
+      },
     });
-    if (this.isSimpleMode) {
-      categoryColumn.allowGrouping = false;
-      categoryColumn.groupIndex = -1;
-    }
 
     this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => {
       //if the selectedItems input is not defined,the lastUsedWorkBreakdowns from state will be used
