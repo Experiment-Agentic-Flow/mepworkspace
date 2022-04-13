@@ -442,26 +442,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.isOpen).toBeFalsy();
     });
 
-    it('should update the item count value when changed', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      component.onCountEdited(3);
-
-      expect(component.countQuantity).toEqual(3);
-    });
-
-    it('should update the item length value when changed', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      component.onLengthEdited(3);
-
-      expect(component.lengthQuantity).toEqual(3);
-    });
-
     it('commit button should be disabled if form is invalid', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -748,6 +728,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         isAssembly: true,
         estimateId: '992923',
       };
+      component.annotationGroupId = '1234';
 
       const valueSubject = new Subject();
       const countControl = {
@@ -763,6 +744,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOn(component.takeoffCommitted, 'emit');
       component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
       countControl.valueChanges.next(2);
       lengthControl.valueChanges.next(7);
@@ -773,9 +755,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
       expect(component.estimateLineItem.assemblyCount).toEqual(component.countQuantity);
       expect(component.estimateLineItem.assemblyLength).toEqual(component.countQuantity);
+      expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
 
       expect(ceateAssemblySpy).toHaveBeenCalledTimes(1);
       expect(ceateAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
     it('should display toast error and stop spinner when an error happens during commit', () => {

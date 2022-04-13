@@ -1,0 +1,199 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { ViewsService } from './views.service';
+import { HttpResponse } from '@angular/common/http';
+import { ViewsConfig } from '../config/views.config';
+import { View } from '@hcworkspace/shared/views/model';
+
+describe('ViewsService', () => {
+  const config: ViewsConfig = <any>{};
+  const uri = 'http://viewsUri';
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [ViewsService, { provide: ViewsConfig, useFactory: () => config }]
+    });
+    config.viewsURI = uri;
+  });
+
+  it('should be created', () => {
+    const service: ViewsService = TestBed.inject(ViewsService);
+    expect(service).toBeTruthy();
+  });
+
+  describe('getViewsForEstimate', () => {
+    it('should return an Observable<View>', () => {
+      const dummyViews: View[] = [
+        { 
+          id: 'view-1', 
+          name: 'view-1',
+          viewport: null,
+          estimateJobId: 'estimate-1',
+          companyId: 'company-1',
+          creationDate: null,
+          drawingId: 'drawing-1',
+          userId: 'user-id',
+          userName: 'user-name',
+          linkedViewId: null,
+          annotationGroupId: null
+        },
+        { 
+          id: 'view-2', 
+          name: 'view-2',
+          viewport: null,
+          estimateJobId: 'estimate-1',
+          companyId: 'company-1',
+          creationDate: null,
+          drawingId: 'drawing-1',
+          userId: 'user-id',
+          userName: 'user-name',
+          linkedViewId: null,
+          annotationGroupId: null
+        },
+      ];
+
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = [];
+      viewsService.getViewsForEstimate('estimate-1').subscribe(data => {
+        emits = data;
+      });
+
+      const req = httpTestingController.expectOne(uri + '/estimate-1');
+      req.flush(dummyViews);
+
+      httpTestingController.verify();
+      expect(emits.length).toBe(2);
+      expect(emits).toEqual(dummyViews);
+    });
+
+    it('should be a GET call to views uri', () => {
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      viewsService.getViewsForEstimate('estimate-1').subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/estimate-1');
+
+      httpTestingController.verify();
+      expect(req.request.method).toEqual('GET');
+    });
+
+    it('should receive an error on getting views', () => {
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      viewsService.getViewsForEstimate('estimate-1').subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const req = httpTestingController.expectOne(uri + '/estimate-1');
+      const message = 'Server Error';
+      const code = 401;
+      req.flush(null, { status: code, statusText: message });
+
+      httpTestingController.verify();
+
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual(uri + '/estimate-1');
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+    });
+  });
+
+  describe('createPinnedView()', () => {
+    it('should return an Observable<View>', () => {
+      const view: View = { 
+        id: 'view-1', 
+        name: 'view-1',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      };
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let receivedView;
+      viewsService.createPinnedView(view).subscribe(data => (receivedView = data));
+
+      const request = httpTestingController.expectOne(uri + '/pinned');
+      request.flush(view);
+      expect(receivedView).toEqual(view);
+      httpTestingController.verify();
+    });
+
+    it('should be a POST call to save view uri', () => {
+      const view: View = { 
+        id: 'view-1', 
+        name: 'view-1',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      };
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      viewsService.createPinnedView(view).subscribe();
+
+      const saveViewRequest = httpTestingController.expectOne(uri + '/pinned');
+      expect(saveViewRequest.request.method).toEqual('POST');
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on saving view', () => {
+      const view: View = { 
+        id: 'view-1', 
+        name: 'view-1',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      };
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const errors = [];
+
+      viewsService.createPinnedView(view).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const viewSaveRequest = httpTestingController.expectOne(uri + '/pinned');
+      const message = 'Server Error';
+      const code = 401;
+      viewSaveRequest.flush(null, { status: code, statusText: message });
+
+      expect(viewSaveRequest.request.method).toEqual('POST');
+      expect(viewSaveRequest.request.url).toEqual(uri + '/pinned');
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+  });
+
+});
