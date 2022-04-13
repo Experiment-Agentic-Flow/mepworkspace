@@ -51,7 +51,7 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   }
 
   showAnnotation(cellData) {
-    const measureType = cellData.data.measureType; ;
+    const measureType = cellData.data.measureType;
     const columnName = cellData.column.name;
     const isWithAnnotationGroupId = !!cellData.data.annotationGroupId;
     const assemblyType = cellData.data.assemblyType;
