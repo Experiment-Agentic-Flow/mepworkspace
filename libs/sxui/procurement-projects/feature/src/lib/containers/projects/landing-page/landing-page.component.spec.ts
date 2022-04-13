@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { MockComponent } from 'ng-mocks/dist/lib/mock-component/mock-component';
 import { of } from 'rxjs';
+import { using } from 'jasmine-test-cases';
 
 import { CardComponent } from '../../../components/card/card.component';
 import { ManageProcurementProjectAddressComponent } from '../../../components/manage-procurement-project-address/manage-procurement-project-address.component';
@@ -75,7 +76,7 @@ describe('LandingPageComponent', () => {
           { provide: BomService, useFactory: () => bomServiceStub },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
         ],
-        schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
       }).compileComponents();
     })
   );
@@ -108,22 +109,24 @@ describe('LandingPageComponent', () => {
       expect(functionSpy).toHaveBeenCalledWith(currentProject);
     });
 
-    it('should not call mapToProjectDetails when selected project is null', () => {
-      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+    using
+      .cases([null], [undefined])
+      .it('should not call mapToProjectDetails when selected project is null', (value) => {
+        const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
-      spyOn(projectsFacadeSub, 'selectProject');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(null));
+        spyOn(projectsFacadeSub, 'selectProject');
+        spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(value));
 
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
+        fixture = TestBed.createComponent(LandingPageComponent);
+        component = fixture.componentInstance;
 
-      const functionSpy = spyOn(component, 'mapToProjectDetails');
+        const functionSpy = spyOn(component, 'mapToProjectDetails');
 
-      fixture.detectChanges();
+        fixture.detectChanges();
 
-      expect(component.projectDetails).not.toBeNull();
-      expect(functionSpy).not.toHaveBeenCalled();
-    });
+        expect(component.projectDetails).not.toBeNull();
+        expect(functionSpy).not.toHaveBeenCalled();
+      });
 
     it('should set totalsText in BOM card for 0 or more then 1 BOMS', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
