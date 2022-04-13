@@ -59,8 +59,7 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     const assemblyLength = cellData.data.assemblyLength;
     let isShowAnnotationEnable = true;
 
-    // measureType is null for length and count assemblies
-    if (measureType == null || assemblyType) {
+    if (cellData.data.isAssembly && assemblyType) {
       if (
         ((columnName === 'count' && assemblyLength != 0) || (columnName === 'length' && assemblyCount != 0)) &&
         assemblyType !== AssemblyType.LengthAndCount
