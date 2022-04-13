@@ -254,6 +254,7 @@ describe('CountLengthCellTemplateComponent', () => {
       assemblyLength: 0,
       assemblyCount: 2,
       annotationGroupId: 1,
+      isAssembly: true,
     },
     {
       name: 'length',
@@ -261,6 +262,15 @@ describe('CountLengthCellTemplateComponent', () => {
       assemblyLength: 3,
       assemblyCount: 0,
       annotationGroupId: 2,
+      isAssembly: true,
+    },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.LengthAndCount,
+      assemblyLength: 3,
+      assemblyCount: 2,
+      annotationGroupId: 2,
+      isAssembly: true,
     },
   ].forEach((testcase) => {
     it('should display the annotation icon when annotation group id exists and and showAnnotationIcon is true', fakeAsync(() => {
@@ -272,7 +282,8 @@ describe('CountLengthCellTemplateComponent', () => {
         annotationGroupId: testcase.annotationGroupId,
         assemblyType: testcase.assemblyType,
         assemblyCount: testcase.assemblyCount,
-        assemblyLength: testcase.assemblyLength
+        assemblyLength: testcase.assemblyLength,
+        isAssembly: testcase.isAssembly
       };
       component.dataSource = [dataSourceRow];
       component.columns = [
@@ -311,6 +322,7 @@ describe('CountLengthCellTemplateComponent', () => {
       assemblyType: AssemblyType.Count,
       assemblyLength: 0,
       assemblyCount: 2,
+      isAssembly: true,
       annotationGroupId: null,
     },
     {
@@ -318,6 +330,7 @@ describe('CountLengthCellTemplateComponent', () => {
       assemblyType: AssemblyType.Length,
       assemblyLength: 3,
       assemblyCount: 0,
+      isAssembly: true,
       annotationGroupId: null,
     }, 
   ].forEach((testcase) => {
@@ -328,6 +341,10 @@ describe('CountLengthCellTemplateComponent', () => {
         measureType: testcase.measureType,
         quantity: testcase.quantity,
         annotationGroupId: testcase.annotationGroupId,
+        assemblyType: testcase.assemblyType,
+        assemblyCount: testcase.assemblyCount,
+        assemblyLength: testcase.assemblyLength,
+        isAssembly: testcase.isAssembly
       };
       component.dataSource = [dataSourceRow];
       component.columns = [
@@ -335,9 +352,6 @@ describe('CountLengthCellTemplateComponent', () => {
           dataField: 'quantity',
           name: testcase.name,
           cellTemplate: 'countLengthTemplate',
-          assemblyType: testcase.assemblyType,
-          assemblyCount: testcase.assemblyCount,
-          assemblyLength: testcase.assemblyLength
         },
       ];
 
