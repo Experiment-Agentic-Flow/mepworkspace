@@ -93,7 +93,7 @@ describe('WbsExtendedSelectionComponent', () => {
     });
   });
 
-  describe('set grid configuration', () => {
+  describe('set grid configuration on ngOnInit', () => {
     it('should set specific configuration to the grid', () => {
       fixture.detectChanges();
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
@@ -113,6 +113,35 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.gridOptions.filterRow.visible).toEqual(true);
       expect(component.gridOptions.onRowClick).toBeDefined();
       expect(component.gridOptions.onRowPrepared).toBeDefined();
+    });
+
+    it('should set nodeName column when isSimpleMode is true', () => {
+      fixture.detectChanges();
+
+      component.isSimpleMode = true;
+
+      component.ngOnInit();
+
+      const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
+      const expectedColumns = [definitions.nodeName];
+
+      expect(component.gridOptions.columns.length).toEqual(1);
+      expect(component.gridOptions.columns[0].dataField).toEqual(expectedColumns[0].dataField);
+    });
+
+    it('should set categoryName and nodeName columns when isSimpleMode is false', () => {
+      fixture.detectChanges();
+
+      component.isSimpleMode = false;
+
+      component.ngOnInit();
+
+      const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
+      const expectedColumns = [definitions.nodeName, definitions.categoryName];
+
+      expect(component.gridOptions.columns.length).toEqual(2);
+      expect(component.gridOptions.columns[0].dataField).toEqual(expectedColumns[0].dataField);
+      expect(component.gridOptions.columns[1].dataField).toEqual(expectedColumns[1].dataField);
     });
   });
 
@@ -953,22 +982,6 @@ describe('WbsExtendedSelectionComponent', () => {
 
       expect(component.itemSelected.emit).toHaveBeenCalledTimes(0);
     });
-  });
-
-  it('ngOnInit should disable Category name column if isSimpleMode is true', () => {
-    fixture.detectChanges();
-
-    component.isSimpleMode = true;
-
-    component.ngOnInit();
-
-    const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
-    const categoryColumn = component.gridOptions.columns.find((col) => {
-      return col.dataField === definitions.categoryName.dataField;
-    });
-
-    expect(categoryColumn.groupIndex).toEqual(-1);
-    expect(categoryColumn.allowGrouping).toEqual(false);
   });
 
   describe('WbsSelectedTagsViewComponent', () => {
