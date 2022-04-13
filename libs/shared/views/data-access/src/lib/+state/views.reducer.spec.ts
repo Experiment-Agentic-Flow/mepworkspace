@@ -1,24 +1,81 @@
+import { View } from '@hcworkspace/shared/views/model';
 import { Action } from '@ngrx/store';
+import { reduce } from 'rxjs/operators';
 
 import * as ViewsActions from './views.actions';
-import { ViewsEntity } from './views.models';
-import { State, initialState, reducer } from './views.reducer';
+import { ViewsState, initialState, reducer } from './views.reducer';
 
 describe('Views Reducer', () => {
-  const createViewsEntity = (id: string, name = ''): ViewsEntity => ({
-    id,
-    name: name || `name-${id}`,
-  });
+  const testViews: View[] = [
+    { 
+      id: 'view-1', 
+      name: 'view-1',
+      viewport: null,
+      estimateJobId: 'estimate-1',
+      companyId: 'company-1',
+      creationDate: null,
+      drawingId: 'drawing-1',
+      userId: 'user-id',
+      userName: 'user-name',
+      linkedViewId: null,
+      annotationGroupId: null
+    },
+    { 
+      id: 'view-2', 
+      name: 'view-2',
+      viewport: null,
+      estimateJobId: 'estimate-1',
+      companyId: 'company-1',
+      creationDate: null,
+      drawingId: 'drawing-1',
+      userId: 'user-id',
+      userName: 'user-name',
+      linkedViewId: null,
+      annotationGroupId: null
+    },
+  ];
 
   describe('valid Views actions', () => {
-    it('loadViewsSuccess should return the list of known Views', () => {
-      const views = [createViewsEntity('PRODUCT-AAA'), createViewsEntity('PRODUCT-zzz')];
+    it('loadViews should set loaded to false', () => {
+      const state = initialState;
+      state.loaded = true;
+      const action = ViewsActions.loadViews({estimateJobId: 'estimate-1'});
+      
+      const result: ViewsState = reducer(state, action);
+
+      expect(result.loaded).toBe(false);
+    });
+
+    it('loadViewsSuccess should return the list of known Views and set loaded to true', () => {
+      const views = testViews;
       const action = ViewsActions.loadViewsSuccess({ views });
 
-      const result: State = reducer(initialState, action);
+      const result: ViewsState = reducer(initialState, action);
 
       expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
+      expect(result.views).toEqual(testViews)
+    });
+
+    it('createPinnedViewSuccess should return the newly created View', () => {
+      const view = { 
+        id: 'view-3', 
+        name: 'view-3',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      };
+      const action = ViewsActions.createPinnedViewSuccess({ view });
+
+      const result: ViewsState = reducer(initialState, action);
+
+      expect(result.views.length).toEqual(1);
+      expect(result.views).toEqual([view]);
     });
   });
 

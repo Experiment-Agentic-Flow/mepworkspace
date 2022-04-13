@@ -291,7 +291,8 @@ export const environment: IEnvironment = {
     return 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja';
   },
   get viewsURI() {
-    return 'http://localhost:29791/view';
+    return 'https://dev-services.trimbleplatform.ninja/drawings/view';
+    //return 'http://localhost:29791/view';
   },
   get wbsReferenceDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';

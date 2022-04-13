@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, Input, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -12,10 +12,11 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
+  @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
   allViews: View[];
-  scrollToBottomOnViewUpdate = false;
   viewsLoaded = false;
+  viewsCountCheck: number;
 
   constructor(
     private viewsFacade: ViewsFacade,
@@ -27,15 +28,18 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.initForm();
     this.viewsFacade.allViews$.subscribe(x => {
       this.allViews = x;
+      if(this.viewsCountCheck == null) {
+        this.viewsCountCheck = x.length;
+      }
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
   }
 
   ngAfterViewChecked() {
-    if(this.scrollToBottomOnViewUpdate) {
-      $("#viewListSection").scrollTop($("#viewListSection")[0].scrollHeight);
-      this.scrollToBottomOnViewUpdate = false;
+    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck != this.allViews.length) {
+      this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
+      this.viewsCountCheck = this.allViews.length;
     }
   }
 
@@ -49,7 +53,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     return false;
   }
 
-  onSubmit(e) {
+  onSubmit() {
     const transfromRaw = this.canvasManager.getViewportTransform();
     const newTransform = {
       a: transfromRaw[0],
@@ -71,8 +75,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
       userId: null,
       userName: null
     };
-    this.scrollToBottomOnViewUpdate = true;
-    this.viewsFacade.createView(viewToAdd);
+    this.viewsFacade.createPinnedView(viewToAdd);
   }
 
 }
