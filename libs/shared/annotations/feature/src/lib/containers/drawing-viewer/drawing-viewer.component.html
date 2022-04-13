@@ -3,6 +3,7 @@
       #drawingTab
       *ngFor="let tab of tabs"
       [drawingsAndScales]="drawingAndScale$ | async"
+      (drawingSearchChanged)="onDrawingSearchChanged($event)"
       [selectedDrawing]="activeDrawing"
     >
     </mep-drawing-tab>
@@ -11,7 +12,6 @@
           id="sidePanelToolbar"
           [activeDrawing]="activeDrawing"
           [canRotate]="!hasVisibleAnnotations"
-          [disabled]="isNoDrawing"
           (rotationChangedEvent)="onRotationChangedEvent($event)"
           (toolSelected)="onToolSelected($event)"
           [detachedMode] = "true"

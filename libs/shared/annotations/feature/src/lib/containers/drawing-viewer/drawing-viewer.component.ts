@@ -113,7 +113,7 @@ export class DrawingViewerComponent implements OnInit {
   }
 
   get hasVisibleAnnotations(): boolean {
-    return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;;
+    return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
   }
 
   defineObservables() {
@@ -168,6 +168,10 @@ export class DrawingViewerComponent implements OnInit {
     this.currentRotation = this.activeDrawing.rotation;
   }
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
+
+  onDrawingSearchChanged(searchText: string) {
+    this.drawingSearchText.next(searchText);
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();

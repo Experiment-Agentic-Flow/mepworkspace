@@ -83,11 +83,10 @@ export class DrawingTabComponent {
   }
 
   detachWindow(drawingId: string){
-
+    this.drawingsSelect.close();
     const url = this.router.serializeUrl(this.router.createUrlTree(['/drawing-viewer'], { queryParams: {
         drawingId
       }}));
     window.open(url, '_blank');
-
   }
 }
