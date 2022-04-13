@@ -3168,4 +3168,9 @@ describe('CanvasManager', () => {
     canvasManager.undo();
     expect(undoInRunSpy).toHaveBeenCalled();
   });
+
+  it(`getViewportTransform should return ActiveCanvas.canvas.viewportTransform`, () => {
+    ActiveCanvas.canvas.viewportTransform = [1,2,4,5];
+    expect(canvasManager.getViewportTransform()).toEqual([1,2,4,5]);
+  });
 });

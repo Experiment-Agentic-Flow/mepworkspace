@@ -217,6 +217,7 @@ import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
 import { layersConfig } from './module-configs/layers.config';
+import { viewsConfig } from './module-configs/views.config';
 import { LayersStateService as layersStateServiceInterface } from '@hcworkspace/shared/layers/data-access';
 import { LayersStateApiService } from './module-services/layers-state.service';
 
@@ -235,6 +236,8 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-access';
+import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -334,6 +337,10 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     },
     { provide: DistributorManagementFeatureStateServiceInterface, useExisting: DistributorManagementFeatureStateService },
     {
+      provide: ViewsDataAccessStateServiceInterface,
+      useExisting: ViewsDataAccessStateService,
+    },
+    {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
@@ -422,6 +429,7 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedViewsDataAccessModule.forRoot(viewsConfig),
     HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),

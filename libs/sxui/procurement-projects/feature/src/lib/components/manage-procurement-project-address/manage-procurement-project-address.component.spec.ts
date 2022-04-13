@@ -1,5 +1,7 @@
 /* tslint:disable:no-unused-variable */
 import { TestBed } from '@angular/core/testing';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
@@ -7,18 +9,23 @@ import { ManageProcurementProjectAddressComponent } from './manage-procurement-p
 
 describe('ManageProcurementProjectAddressComponent', () => {
   beforeEach(async () => {
+    const formBuilder: FormBuilder = new FormBuilder();
     await TestBed.configureTestingModule({
       declarations: [ManageProcurementProjectAddressComponent],
+      imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule],
       providers: [
         {
           provide: ManageProcurementProjectService,
           useFactory: () =>
             MockService(ManageProcurementProjectService, {
               getProjectForm() {
-                return <any>{ test: 'test' };
+                return formBuilder.group({
+                  projectAddress: [],
+                });
               },
             }),
         },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
@@ -39,7 +46,7 @@ describe('ManageProcurementProjectAddressComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.projectForm).toEqual(<any>{ test: 'test' });
+    expect(component.projectForm.controls.projectAddress).toBeDefined();
     expect(getProjectFormSpy).toHaveBeenCalled();
   });
 });

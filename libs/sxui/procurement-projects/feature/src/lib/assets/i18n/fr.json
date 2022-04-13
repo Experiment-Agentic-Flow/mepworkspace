@@ -1,6 +1,7 @@
 ﻿{
   "dateFormat": "dd/MM/yyyy",
   "boms": "Nomenclatures",
+  "bom": "Liste de matériaux",
   "projectDetails": {
     "startDate": "Date de début",
     "completionDate": "Date de réalisation",
