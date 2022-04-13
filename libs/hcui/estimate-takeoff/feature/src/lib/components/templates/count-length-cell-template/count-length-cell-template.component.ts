@@ -67,8 +67,8 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
         isShowAnnotationEnable = false;
       }
     } else if (
-      (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'length') ||
-      (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'count')
+      (measureType?.toLowerCase() === ItemMeasureType.Count && columnName === 'length') ||
+      (measureType?.toLowerCase() === ItemMeasureType.Length && columnName === 'count')
     ) {
       isShowAnnotationEnable = false;
     }
