@@ -9,6 +9,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectsComponent } from './projects.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ProjectsComponent', () => {
   beforeEach(async () => {
@@ -33,6 +34,7 @@ describe('ProjectsComponent', () => {
         { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, projectsFacadeStub) },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 

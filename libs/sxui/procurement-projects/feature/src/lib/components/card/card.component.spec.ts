@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { CardModel } from '@hcworkspace/sxui/procurement-projects/model';
+
 import { CardComponent } from './card.component';
 
 describe('FeatureCardsComponent', () => {
@@ -27,7 +27,6 @@ describe('FeatureCardsComponent', () => {
     component.cardModel = {
       title: 'procurementProjects.boms',
       image: 'bom',
-      newsText: '1 New BOM',
       totalsText: '5 BOM',
     };
 
