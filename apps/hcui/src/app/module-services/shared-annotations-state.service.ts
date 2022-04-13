@@ -15,6 +15,8 @@ import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { View } from '@hcworkspace/shared/views/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -79,7 +81,8 @@ export class SharedAnnotationStateService extends StateService {
 
     private userSettingsFacade: SharedUserSettingsFacade,
     private layersFacade: LayersFacade,
-    private autocountFacade: AutocountFacade
+    private autocountFacade: AutocountFacade,
+    private viewsFacade: ViewsFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -169,5 +172,9 @@ export class SharedAnnotationStateService extends StateService {
 
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     console.warn('debug message handler not implemented', message);
+  }
+
+  createLinkedView(openingLink: View, closingLink: View){
+    this.viewsFacade.createLinkedView(openingLink,closingLink)
   }
 }

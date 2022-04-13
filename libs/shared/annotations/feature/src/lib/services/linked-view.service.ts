@@ -2,8 +2,11 @@ import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager} from '@hcworkspace/shared/canvas-framework/util';
 import { BehaviorSubject } from 'rxjs';
-import { LinkedViewStep } from '@hcworkspace/shared/views/model';
+import { LinkedViewStep, View } from '@hcworkspace/shared/views/model';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { Guid } from 'guid-typescript';
+import { StateService } from '../application-services/state.service';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -15,7 +18,10 @@ export class LinkedViewService {
   private onLinkingInProgressChanged: BehaviorSubject<boolean> = new BehaviorSubject(false);
   linkingInProgress$ = this.onLinkingInProgressChanged.asObservable();
 
-  constructor(private canvasManager: CanvasManager) {}
+  constructor(
+    private canvasManager: CanvasManager,     
+    private stateService: StateService
+    ) {}
 
   setCurrentStep(){
     if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
@@ -41,6 +47,7 @@ export class LinkedViewService {
 
     if (this.currentStep === LinkedViewStep.secondLinkAdded){
       this.canvasManager.endRun(false);
+      this.saveLinkedView();
     }
   }
 
@@ -58,5 +65,32 @@ export class LinkedViewService {
 
   isLinkingInProgress(): boolean{
     return this.currentStep === LinkedViewStep.firstLinkAdded;
+  }
+
+  saveLinkedView(){
+    const openingLinkAnnotationGroup = this.temporaryLinks[0].linkedViewAnnotationGroup;
+    const openingLinkViewId = Guid.create().toString();
+    const closingLinkViewId = Guid.create().toString();
+
+    const openingLinkView: View = {
+      viewport: this.temporaryLinks[0].viewport,
+      id: openingLinkViewId,
+      drawingId: openingLinkAnnotationGroup.drawingId,
+      estimateJobId: openingLinkAnnotationGroup.estimateId,
+      creationDate: new Date(),
+      linkedViewId: closingLinkViewId
+    }
+
+    const closingLinkAnnotationGroup = this.temporaryLinks[1].linkedViewAnnotationGroup;
+    const closingLinkView: View = {
+      viewport: this.temporaryLinks[1].viewport,
+      id: closingLinkViewId,
+      drawingId: closingLinkAnnotationGroup.drawingId,
+      estimateJobId: closingLinkAnnotationGroup.estimateId,
+      creationDate: new Date(),
+      linkedViewId: openingLinkViewId
+    }
+
+    this.stateService.createLinkedView(openingLinkView, closingLinkView);
   }
 }

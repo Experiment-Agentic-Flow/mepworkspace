@@ -12,3 +12,9 @@ export const createPinnedView = createAction('[Views] Create Pinned View', props
 export const createPinnedViewSuccess = createAction('[Views] Create View Success', props<{ view: View }>());
 
 export const createPinnedViewFailure = createAction('[Views] Create View Failure');
+
+export const createLinkedView = createAction('[Views] Create Linked View', props<{ openingLink: View, closingLink: View }>());
+
+export const createLinkedViewSuccess = createAction('[Views] Create Linked View Success', props<{ openingLink: View, closingLink: View }>());
+
+export const createLinkedViewFailure = createAction('[Views] Create Linked View Failure');
