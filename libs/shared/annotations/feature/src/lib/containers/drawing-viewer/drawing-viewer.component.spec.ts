@@ -200,6 +200,14 @@ describe('DrawingViewerComponent', () => {
 
       expect(emits.length).toEqual(1);
     });
+
+    it('onDrawingSearchChanged() should update the observable containing the search text', () => {
+      const expected = 'search123';
+      component.onDrawingSearchChanged(expected);
+      component.drawingSearchText$.subscribe((searchText) => {
+        expect(searchText).toEqual(expected);
+      });
+    });
   });
 
   describe('hasVisibleAnnotations', () => {
