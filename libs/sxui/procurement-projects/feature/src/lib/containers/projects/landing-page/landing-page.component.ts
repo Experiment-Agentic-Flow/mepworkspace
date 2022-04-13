@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { switchMap, takeUntil, tap } from 'rxjs/operators';
+import { filter, switchMap, takeUntil, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-landing-page',
@@ -36,15 +36,14 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     };
     this.projectsFacade.selectedProject$
       .pipe(
-        takeUntil(this.unsubscribe$),
+        filter((selectedProject) => !!selectedProject),
         tap((selectedProject) => {
-          if (selectedProject) {
-            this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
-          }
+          this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
         }),
         switchMap((selectedProject: ProjectResponse) => {
-          return this.bomService.getBomsCount(selectedProject?.id);
-        })
+          return this.bomService.getBomsCount(selectedProject.id);
+        }),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((count) => {
         this.cardModel.totalsText =
