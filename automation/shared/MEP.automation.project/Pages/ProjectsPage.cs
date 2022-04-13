@@ -13,7 +13,10 @@ namespace MEP.automation.project.Pages
     public ProjectsPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
+    string projectName;
+
     //Elements
+    public IWebElement ProjectName => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
     public IWebElement UserProfileIcon => WebDriver.FindElement(By.Id("userSettings"));
     public IWebElement CreateProjectButton => WebDriver.FindElement(By.Id("createButton"));
     public IWebElement ProjectsLink => WebDriver.FindElement(By.Id("menuProjects"));
@@ -27,6 +30,7 @@ namespace MEP.automation.project.Pages
     public void ClickCreateProjectButton()
     {
       WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("createButton"), Times.MINUTE);
       ActionsHelper.Click(CreateProjectButton);
     }
 
@@ -35,7 +39,7 @@ namespace MEP.automation.project.Pages
       bool isDisplayed;
       try
       {
-        isDisplayed = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']")).Displayed;
+        isDisplayed = ActionsHelper.IsElementDisplayed(ProjectName, Times.MINUTE);
       }
       catch
       {

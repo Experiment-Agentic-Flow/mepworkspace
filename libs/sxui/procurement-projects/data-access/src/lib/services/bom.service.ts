@@ -24,6 +24,10 @@ export class BomService {
     return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/${projectId}`);
   }
 
+  getBomsCount(projectId: string) {
+    return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/count/${projectId}`);
+  }
+
   getDataSourceConfiguration(requestOptions: BomRequestOptions): { store: CustomStore; dataSource: DataSource } {
     if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
     if (!requestOptions.bomId) throw new Error('invalid options: bom id not provided');
