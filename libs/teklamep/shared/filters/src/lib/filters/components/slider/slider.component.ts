@@ -24,7 +24,7 @@ export class SliderComponent implements OnInit {
   }
   @Input() filterData: SliderFilter;
   @Input() resetFiltersSubject = new Subject<any>();
-  @Input() filterDisabled = true;
+  @Input() disabled = true;
   @Output() selection = new EventEmitter<any>();
 
   filterLabel: string;
@@ -93,7 +93,7 @@ export class SliderComponent implements OnInit {
         }),
       });
 
-      this.filterDisabled = values.length <= 1;
+      this.disabled = values.length <= 1;
     }
   }
 }

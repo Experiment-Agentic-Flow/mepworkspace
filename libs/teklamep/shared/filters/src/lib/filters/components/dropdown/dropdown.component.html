@@ -26,7 +26,7 @@
       [grouped]="isGrouped"
       (onValueChanged)="selectItem($event)"
       [ngClass]="{ 'red-margins': displayRedBorder(checkBoxDropdown) }"
-      [disabled]="disabledFilters"
+      [disabled]="disabled"
     ></dx-tag-box>
     <div *ngIf="showLoadingScreen" class="filter-loading-screen-container">
       <hcworkspace-dropdown-loading-screen loadingPhrase="Loading" class="filter-loading-screen">
@@ -57,7 +57,7 @@
       [grouped]="isGrouped"
       (onValueChanged)="selectItem($event)"
       [ngClass]="{ 'red-margins': displayRedBorder(searchDropDown) }"
-      [disabled]="disabledFilters"
+      [disabled]="disabled"
     >
     </dx-select-box>
     <div *ngIf="showLoadingScreen" class="filter-loading-screen-container">
