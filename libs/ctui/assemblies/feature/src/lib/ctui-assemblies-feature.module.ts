@@ -15,6 +15,9 @@ import { FolderTreeComponent } from './components/folder-tree/folder-tree.compon
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -24,7 +27,9 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
     TranslocoLocaleModule.init(),
     SharedUserInterfaceMepGridModule,
     SharedUiModule,
-    CtuiAssembliesModelModule
+    CtuiAssembliesModelModule,
+    SharedContentSearchFeatureModule,
+    HcuiContentProvidersFeatureModule
   ],
   declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent, AssemblyBuilderComponent, AssemblyDetailsComponent, AssemblyContentSearchComponent, AssemblyDetailsGridComponent],
   providers: [
@@ -35,4 +40,6 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
     },
   ],
 })
-export class CtuiAssembliesFeatureModule { }
+export class CtuiAssembliesFeatureModule {
+  
+}

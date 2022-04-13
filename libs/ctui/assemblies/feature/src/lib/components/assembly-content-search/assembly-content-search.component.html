@@ -1,3 +1,8 @@
-<p>
-  assembly-content-search
-</p>
+<div id="contentSearchContainer">
+  <mep-content-search
+  id="assemblyContentSearch"
+  data-test="new-content-search"
+  [options]="contentSearchOptions"
+  (searchReady)="onContentSearchReady($event)"
+></mep-content-search>
+</div>
