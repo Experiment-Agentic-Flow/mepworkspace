@@ -1,3 +1,4 @@
+import { fakeAsync, flush } from '@angular/core/testing';
 import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
@@ -14,25 +15,26 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import LinkedViewTool from './linked-view';
-import { AnnotationTool } from './tool.annotation';
 
 describe('LinkedViewTool', () => {
   let dataSerializer: DataSerializer;
-  let utilities: Utilities;
   let decoration: Decoration;
   let linkedViewTool: LinkedViewTool;
+  let toolPrototype;
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
+    spyOn(dataSerializer,"serializeObject").and.returnValue(<any>{id:"12345"});
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    linkedViewTool = new LinkedViewTool(dataSerializer);
-
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
+    linkedViewTool = new LinkedViewTool(dataSerializer);
     linkedViewTool.initialize(ActiveCanvas.canvas);
+    toolPrototype = Object.getPrototypeOf(linkedViewTool);
+    spyOn(toolPrototype, 'resetToolState');
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
@@ -44,8 +46,7 @@ describe('LinkedViewTool', () => {
       id:"1234"
     })
     spyOn(CallbackHandler, 'invoke');
-    spyOn(dataSerializer,"serializeObject").and.returnValue(<any>{id:"12345"})       
-    spyOn(Utilities,"resetActiveTool").and.returnValue();   
+    spyOn(Utilities,"resetActiveTool").and.returnValue();
   });
 
   afterEach(() => {
@@ -163,36 +164,57 @@ describe('LinkedViewTool', () => {
   });
 
   describe('cancelRun', () => {
-    it('should remove the unsaved linkedViews from the canvas', () => {
-      const proto = Object.getPrototypeOf(linkedViewTool);
-      spyOn(proto, 'resetToolState');
+    it('should remove the unsaved linked view annotations from the canvas', fakeAsync(() => {
+      ActiveTool.tool.pointStyleSVG = '/fake/path/file.svg';
+      const event = new MouseEvent('test', { button: 0 });
+      spyOn(ObjectUtils, 'generateGuid');
+      spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
+      spyOn(fabric,'loadSVGFromURL').and.callFake((_svgPath, callback) => {
+        callback([new fabric.Object(), new fabric.Object()], null);
+      });
+      spyOn(linkedViewTool, 'resetLinkAnnotations');
+      spyOn(ObjectUtils, 'destroy');
 
-      linkedViewTool.cancelRun({ isExternal: null });    
+      linkedViewTool.onMouseUp({ e: event });
+      flush();
 
+      linkedViewTool.cancelRun({ isExternal: null });
+
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should request the canvas to render, reset the tool state, and clear the stored values for linked view annotations', () => {
+      spyOn(linkedViewTool, 'resetLinkAnnotations');
+      spyOn(ObjectUtils, 'destroy');
+
+      linkedViewTool.cancelRun({ isExternal: null });
+
+      expect(toolPrototype.resetToolState).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
+      expect(linkedViewTool.resetLinkAnnotations).toHaveBeenCalled();
 
-    it('should remove the unsaved linkedViews from the canvas, request the canvas to render and reset the tools state', () => {
-      const proto = Object.getPrototypeOf(linkedViewTool);
-      spyOn(proto, 'resetToolState');
-      
-      linkedViewTool.cancelRun({ isExternal: null });    
-
-      expect(Object.getPrototypeOf(linkedViewTool).resetToolState).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
   describe('endRun', () => {
-    it('should reset the tools state', () => {
-      const proto = Object.getPrototypeOf(linkedViewTool);
-      spyOn(proto, 'resetToolState');
-      
-      linkedViewTool.endRun();    
+    it('should reset the tool state and clear the stored values for linked view annotations', () => {
+      spyOn(linkedViewTool, 'resetLinkAnnotations');
 
-      expect(Object.getPrototypeOf(linkedViewTool).resetToolState).toHaveBeenCalled();     
+      linkedViewTool.endRun();
+
+      expect(toolPrototype.resetToolState).toHaveBeenCalled();
+      expect(linkedViewTool.resetLinkAnnotations).toHaveBeenCalled();
     });
   });
+
+  describe('resetLinkAnnotations', () => {
+    it('should reset the stored linked view annotations', () => {
+      linkedViewTool.resetLinkAnnotations();
+
+      expect(linkedViewTool['currentLinkAnnotations'].length).toBe(0);
+    });
+  });
+
 });
 
 

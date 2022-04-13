@@ -3,21 +3,32 @@ import { TestBed } from '@angular/core/testing';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 describe('ManageProcurementProjectComponent', () => {
+
   beforeEach(async () => {
+    const formBuilder:FormBuilder = new FormBuilder();
     await TestBed.configureTestingModule({
       declarations: [ManageProcurementProjectComponent],
+      imports: [TranslocoTestingModule,ReactiveFormsModule, FormsModule],
       providers: [
         {
           provide: ManageProcurementProjectService,
           useFactory: () =>
             MockService(ManageProcurementProjectService, {
               getProjectForm() {
-                return <any>{ test: 'test' };
+                return formBuilder.group({
+                  estimator: [],
+                  projectManager:[],
+                  internalProjectId:[],
+                  accountProjectId:[]
+                });
               },
             }),
         },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
   });
@@ -38,7 +49,10 @@ describe('ManageProcurementProjectComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.projectForm).toEqual(<any>{ test: 'test' });
+    expect(component.projectForm.controls.estimator).toBeDefined();
+    expect(component.projectForm.controls.projectManager).toBeDefined();
+    expect(component.projectForm.controls.internalProjectId).toBeDefined();
+    expect(component.projectForm.controls.accountProjectId).toBeDefined();
     expect(getProjectFormSpy).toHaveBeenCalled();
   });
 });
