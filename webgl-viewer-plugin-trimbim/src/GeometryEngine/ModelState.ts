@@ -1,70 +1,94 @@
-import { StateType } from "./ThreadWorkerMessages";
-import { TrimbimPickPriority } from "../interfaces";
+import {StateType} from "./WorkerMessages";
+import {TrimbimPickPriority} from "../common";
 
 export class ModelState {
-    protected readonly pickPriorityOffset = 2;
-    protected readonly pickPriorityMask = 3 << this.pickPriorityOffset;
+    protected readonly pickPriorityMask = 3 << StateType.PICK_PRIORITY;
 
     protected state: Uint8Array;
+    private customMaterialIds: Uint8Array;
 
-    constructor(geometryCount: number) {
-        this.state = new Uint8Array(geometryCount);
-        this.state.fill(StateType.VISIBILITY);
+    constructor(public length: number) {
+        this.state = new Uint8Array(length);
+        this.customMaterialIds = new Uint8Array(length);
     }
 
-    isVisible(instanceId: number): boolean {
-        return this.is(instanceId, StateType.VISIBILITY);
+    isVisible(id: number): boolean {
+        return this.is(id, StateType.VISIBILITY);
     }
 
-    isSelected(instanceId: number): boolean {
-        return this.is(instanceId, StateType.SELECTION);
+    isSelected(id: number): boolean {
+        return this.is(id, StateType.SELECTION);
     }
 
-    private is(instanceId: number, stateType: StateType): boolean {
-        return !!(this.state[instanceId] & stateType);
+    isHovered(id: number): boolean {
+        return this.is(id, StateType.HOVER);
     }
 
-    getPickPriority(instanceId: number): TrimbimPickPriority {
-        return (this.state[instanceId] & this.pickPriorityMask) >> this.pickPriorityOffset;
+    private is(id: number, stateType: StateType): boolean {
+        const mask = 1 << stateType;
+        return !!(this.state[id] & mask);
     }
 
-    setVisibility(visible: boolean, instanceIds: ArrayLike<number>): void {
-        for (let i = 0, l = instanceIds.length; i < l; i++) {
-            const mask = this.state[instanceIds[i]];
-            this.state[instanceIds[i]] = visible ? mask | StateType.VISIBILITY : mask & ~StateType.VISIBILITY;
-        }
+    private set(id: number, stateType: StateType, value: boolean): void {
+        const mask = 1 << stateType;
+        this.state[id] = value ? this.state[id] | mask : this.state[id] & ~mask;
+    }
+
+    getPickPriority(id: number): TrimbimPickPriority {
+        return (this.state[id] & this.pickPriorityMask) >> StateType.PICK_PRIORITY;
     }
 
     resetVisibility(): void {
         for (let i = 0, l = this.state.length; i < l; i++) {
-            this.state[i] = this.state[i] | StateType.VISIBILITY;
+            this.setVisible(i, true);
         }
     }
 
-    setPickPriority(pickPriority: TrimbimPickPriority, instanceIds: ArrayLike<number>): void {
-        const priorityValue = pickPriority << this.pickPriorityOffset;
-        for (let i = 0, l = instanceIds.length; i < l; i++) {
-            const mask = this.state[instanceIds[i]];
-            this.state[instanceIds[i]] = mask & ~this.pickPriorityMask | priorityValue;
-        }
+    setPickPriority(id: number, pickPriority: TrimbimPickPriority): void {
+        const priorityValue = pickPriority << StateType.PICK_PRIORITY;
+        const mask = this.state[id];
+        this.state[id] = mask & ~this.pickPriorityMask | priorityValue;
     }
 
     resetPickPriority(): void {
         for (let i = 0, l = this.state.length; i < l; i++) {
-            this.state[i] = this.state[i] & ~this.pickPriorityMask;
+            this.setPickPriority(i, TrimbimPickPriority.NORMAL);
         }
     }
 
-    setSelection(selected: boolean, instanceIds: ArrayLike<number>): void {
-        for (let i = 0, l = instanceIds.length; i < l; i++) {
-            const mask = this.state[instanceIds[i]];
-            this.state[instanceIds[i]] = selected ? mask | StateType.SELECTION : mask & ~StateType.SELECTION;
-        }
+    setVisible(id: number, visible: boolean): void {
+        this.set(id, StateType.VISIBILITY, visible);
+    }
+
+    setSelected(id: number, selected: boolean): void {
+        this.set(id, StateType.SELECTION, selected);
+    }
+
+    setHovered(id: number, hovered: boolean): void {
+        this.set(id, StateType.HOVER, hovered);
     }
 
     clearSelection(): void {
         for (let i = 0, l = this.state.length; i < l; i++) {
-            this.state[i] = this.state[i] & ~StateType.SELECTION;
+            this.setSelected(i, false);
         }
+    }
+
+    resetHovered(): void {
+        for (let i = 0, l = this.state.length; i < l; i++) {
+            this.setHovered(i, false);
+        }
+    }
+
+    resetMaterialIds(): void {
+        this.customMaterialIds.fill(0);
+    }
+
+    setCustomMaterialId(id: number, materialId: number): void {
+        this.customMaterialIds[id] = materialId;
+    }
+
+    getCustomMaterialId(id: number): number {
+        return this.customMaterialIds[id];
     }
 }

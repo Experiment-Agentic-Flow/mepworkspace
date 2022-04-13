@@ -341,3 +341,9 @@
 >
   <mep-new-style [style]="style"></mep-new-style>
 </dx-popup>
+
+<mep-linked-view-toast
+  [visible]="isLinkedViewSnackBarShown$ | async"
+  (toastCancelled)="onLinkedViewCancelled()"
+  (nextButtonClicked)="onLinkedViewNextBtnClicked()"
+></mep-linked-view-toast>
