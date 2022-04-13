@@ -52,7 +52,7 @@ export interface ObjectConnectionIds {
 export default class Connection {
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  connect(object: any, connections: ObjectConnection[]) {
+  connect(object: any, connections: ObjectConnection[], ignoreLengths = false) {
     object.connections = object.connections || [];
     object.connectionIds = object.connectionIds || [];
 
@@ -86,7 +86,7 @@ export default class Connection {
       Connection.disconnect(object, lineId);
     };
 
-    object.updateConnections();
+    object.updateConnections(ignoreLengths);
   }
 
   private updateConnections(object, ignoreLength) {

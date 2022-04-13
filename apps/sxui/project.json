@@ -1,0 +1,215 @@
+{
+  "root": "apps/sxui",
+  "sourceRoot": "apps/sxui/src",
+  "projectType": "application",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/sxui",
+        "index": "apps/sxui/src/index.html",
+        "main": "apps/sxui/src/main.ts",
+        "polyfills": "apps/sxui/src/polyfills.ts",
+        "tsConfig": "apps/sxui/tsconfig.app.json",
+        "assets": [
+          "apps/sxui/src/favicon.ico",
+          "apps/sxui/src/assets",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.js",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets",
+            "output": "/assets/"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/sxui/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": [
+            "apps/sxui/src/styles"
+          ]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/sxui/src/environments/environment.ts",
+              "with": "apps/sxui/src/environments/environment.dev.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/sxui/src/environments/environment.ts",
+              "with": "apps/sxui/src/environments/environment.stg.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/sxui/src/environments/environment.ts",
+              "with": "apps/sxui/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/sxui/src/environments/environment.ts",
+              "with": "apps/sxui/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "sxui:build"
+      },
+      "configurations": {
+        "dev": {
+          "browserTarget": "sxui:build:dev"
+        },
+        "stg": {
+          "browserTarget": "sxui:build:stg"
+        },
+        "prod-eu": {
+          "browserTarget": "sxui:build:prod-eu"
+        },
+        "prod": {
+          "browserTarget": "sxui:build:prod"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "sxui:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/sxui/src/test.ts",
+        "polyfills": "apps/sxui/src/polyfills.ts",
+        "tsConfig": "apps/sxui/tsconfig.spec.json",
+        "karmaConfig": "apps/sxui/karma.conf.js",
+        "styles": [],
+        "scripts": [],
+        "assets": [
+          "apps/sxui/src/favicon.ico",
+          "apps/sxui/src/assets"
+        ]
+      },
+      "outputs": [
+        "testreports/sxui"
+      ]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "apps/sxui/**/*.ts",
+          "apps/sxui/**/*.html"
+        ]
+      }
+    }
+  },
+  "tags": []
+}

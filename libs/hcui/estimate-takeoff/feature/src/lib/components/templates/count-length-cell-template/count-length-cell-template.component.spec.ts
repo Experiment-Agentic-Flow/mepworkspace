@@ -1,6 +1,6 @@
 import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
@@ -328,6 +328,20 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
       annotationGroupId: null,
     },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.Count,
+      assemblyLength: 0,
+      assemblyCount: 2,
+      annotationGroupId: null,
+    },
+    {
+      name: 'count',
+      assemblyType: AssemblyType.Length,
+      assemblyLength: 3,
+      assemblyCount: 0,
+      annotationGroupId: null,
+    },
   ].forEach((testcase) => {
     it('should set `read-only-cell` ngClass when ItemMeasureType is different from column name ', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -336,6 +350,9 @@ describe('CountLengthCellTemplateComponent', () => {
         measureType: testcase.measureType,
         quantity: testcase.quantity,
         annotationGroupId: testcase.annotationGroupId,
+        assemblyType: testcase.assemblyType,
+        assemblyCount: testcase.assemblyCount,
+        assemblyLength: testcase.assemblyLength
       };
       component.dataSource = [dataSourceRow];
       component.columns = [
@@ -368,6 +385,20 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
       annotationGroupId: null,
     },
+    {
+      name: 'count',
+      assemblyType: AssemblyType.Count,
+      assemblyLength: 0,
+      assemblyCount: 2,
+      annotationGroupId: null,
+    },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.Length,
+      assemblyLength: 3,
+      assemblyCount: 0,
+      annotationGroupId: null,
+    },
   ].forEach((testcase) => {
     it('should not set `read-only-cell` ngClass when ItemMeasureType is the same with the column name ', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -383,6 +414,9 @@ describe('CountLengthCellTemplateComponent', () => {
           dataField: 'quantity',
           name: testcase.name,
           cellTemplate: 'countLengthTemplate',
+          assemblyType: testcase.assemblyType,
+          assemblyCount: testcase.assemblyCount,
+          assemblyLength: testcase.assemblyLength
         },
       ];
 

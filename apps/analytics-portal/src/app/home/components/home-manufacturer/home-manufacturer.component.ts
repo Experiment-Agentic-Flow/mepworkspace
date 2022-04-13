@@ -93,7 +93,7 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
     const ids = environment.homeReportIds.manufacturer;
     const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     const customerId = this.isInternalRoleSelected ? '' :
-      this.isChildCustomerSelected ?
+      this.isChildCustomerSelected() ?
         this.stateService.effectiveChildCustomerId.toString() :
         this.stateService.effectiveParentCustomerId.toString();
 
@@ -144,7 +144,7 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
     return this.stateService.effectiveRole === CustomerRole.internal;
   }
 
-  public get isChildCustomerSelected(): boolean {
+  public isChildCustomerSelected(): boolean {
     return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
   }
 }

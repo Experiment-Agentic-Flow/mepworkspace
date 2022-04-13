@@ -10,6 +10,7 @@ namespace MEP.automation.core.Helpers
   {
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
+    protected ActionsHelper ActionsHelper { get; private set; }
     public NavigationHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -17,7 +18,8 @@ namespace MEP.automation.core.Helpers
     }
     public void ClickOnNavigationLink(IWebElement elementName)
     {
-      elementName.Click();
+      ActionsHelper = new ActionsHelper(_webDriverManager);
+      ActionsHelper.Click(elementName);
     }
   }
 }

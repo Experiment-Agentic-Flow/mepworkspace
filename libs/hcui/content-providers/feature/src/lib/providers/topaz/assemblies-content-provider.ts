@@ -20,7 +20,6 @@ import {
   AssemblySearchAdapter,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
@@ -31,8 +30,7 @@ export class AssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblySearchAdapter: AssemblySearchAdapter,
     private assemblySearchService: AssemblySearchService,
-    private translocoService: TranslocoService,
-    private stateService: StateService
+    private translocoService: TranslocoService
   ) {
     this.translocoService.events$
       .pipe(
@@ -53,13 +51,10 @@ export class AssembliesContentProvider implements ContentProvider {
           },
         };
       });
-
-    this.stateService.isLengthCountAssembliesEnabled$.pipe(take(1)).subscribe((isLengthCountAssembliesEnabled) => {
-      this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
-    });
   }
 
-  getContentDetails(assemblyId: string) {
+  getContentDetails(assemblyId: string, isFeatureFlagEnabled: boolean) {
+    this.isLengthCountAssembliesEnabled = isFeatureFlagEnabled;
     return of([
       this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
       this.assemblySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
