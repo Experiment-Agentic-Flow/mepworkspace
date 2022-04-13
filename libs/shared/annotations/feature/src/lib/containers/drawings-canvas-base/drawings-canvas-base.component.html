@@ -171,7 +171,9 @@
       </mep-annotation-filters-panel>
 
 
-      <mep-views-panel *ngIf="showViews" >
+      <mep-views-panel *ngIf="showViews" 
+        [drawingId]="activeDrawing.id"
+        [estimateJobId]="selectedEstimateId">
       </mep-views-panel>
     </ng-template>
 
