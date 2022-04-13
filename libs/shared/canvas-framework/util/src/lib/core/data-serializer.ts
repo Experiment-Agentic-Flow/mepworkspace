@@ -169,7 +169,7 @@ export default class DataSerializer {
           var storedDrawingCounts = annotation.multiDrawingLink.allCounts;
           for (var obj2 in storedDrawingCounts) {
             if (storedDrawingCounts.hasOwnProperty(obj2)) {
-              if (storedDrawingCounts[obj2].revisionId === annotation.drawingId) {
+              if (storedDrawingCounts[obj2].revisionId === annotation.drawingId && storedDrawingCounts[obj2].groupId === annotation.groupId ) {
                 storedDrawingCounts[obj2].length = groupCount.countedLength;
                 storedDrawingCounts[obj2].count = groupCount.countedCount;
                 storedDrawingCounts[obj2].segment = groupCount.countedSegments;

@@ -1118,11 +1118,12 @@ describe('ConnectedLineTool', () => {
 
       ActiveTool.tool.runInfo = mockRunInfo;
       ActiveTool.tool.continuedRun = true;
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+      const counted = {
         countedLength: 1,
         countedCount: 2,
         countedSegments: 1,
-      });
+      } as any;
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(counted);
 
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
@@ -1131,34 +1132,22 @@ describe('ConnectedLineTool', () => {
 
       const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
-      const newDrawingCounts = [
-        {
-          count: 2,
-          drawingName: undefined,
-          groupId: 'newTestGuid',
-          length: 1,
-          linkPointId: 'circle-id-0',
-          revisionId: undefined,
-          segment: 1,
-        },
-        {
-          count: 2,
-          drawingName: undefined,
-          groupId: 'newTestGuid',
-          length: 1,
-          linkPointId: 'circle-id-0',
-          revisionId: undefined,
-          segment: 1,
-        },
-      ];
-
-      const allCounts = previousDrawingCounts;
-      newDrawingCounts.forEach((drawingCount) => {
-        allCounts.push(drawingCount);
-      });
-
       expect(callbackHandlerInvokeArgs[2].data.runInfo).not.toBeNull();
-      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount).toBe(allCounts);
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount.length).toEqual(3);
+
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[0].length).toEqual(previousDrawingCounts[0].length);
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[0].count).toEqual(previousDrawingCounts[0].count);
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[0].segment).toEqual(
+        previousDrawingCounts[0].segment
+      );
+
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[1].length).toEqual(counted.countedLength);
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[1].count).toEqual(counted.countedCount);
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[1].segment).toEqual(counted.countedSegments);
+
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[2].length).toEqual(counted.countedLength);
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[2].count).toEqual(counted.countedCount);
+      expect(callbackHandlerInvokeArgs[2].data.runInfo.drawingCount[2].segment).toEqual(counted.countedSegments);
 
       expect(dataSerializer.saveObjects).toHaveBeenCalled();
       const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
@@ -1167,34 +1156,35 @@ describe('ConnectedLineTool', () => {
       const firstCircle = saveObjects[0];
       const lastCircle = saveObjects[2];
 
-      expect(firstCircle.multiDrawingLink).toEqual({
-        allCounts: allCounts,
-        linkCount: 15,
-        linkDrawingName: 'drawingName',
-        linkLength: 23,
-        linkPointId: 'linkPointId',
-        linkRevisionId: 'revisionId',
-        thisCount: 2,
-        thisDrawingName: undefined,
-        thisLength: 1,
-        thisRevisionId: undefined,
-        linkGroupId: undefined,
-      });
+      expect(firstCircle.multiDrawingLink.allCounts.length).toEqual(3);
 
-      expect(lastCircle.multiDrawingLink).toEqual({
-        linkRevisionId: 'PENDING',
-        linkDrawingName: 'PENDING',
-        linkPointId: 'PENDING',
-        linkGroupId: 'PENDING',
-        linkLength: 0,
-        linkCount: 0,
-        thisRevisionId: ActiveCanvas.drawingId,
-        thisDrawingName: ActiveCanvas.drawingName,
-        thisLength: 1,
-        thisCount: 2,
-        allCounts: allCounts,
-      });
+      expect(firstCircle.multiDrawingLink.allCounts[0].length).toEqual(previousDrawingCounts[0].length);
+      expect(firstCircle.multiDrawingLink.allCounts[0].count).toEqual(previousDrawingCounts[0].count);
+      expect(firstCircle.multiDrawingLink.allCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
+
+      expect(firstCircle.multiDrawingLink.allCounts[1].length).toEqual(counted.countedLength);
+      expect(firstCircle.multiDrawingLink.allCounts[1].count).toEqual(counted.countedCount);
+      expect(firstCircle.multiDrawingLink.allCounts[1].segment).toEqual(counted.countedSegments);
+
+      expect(firstCircle.multiDrawingLink.allCounts[2].length).toEqual(counted.countedLength);
+      expect(firstCircle.multiDrawingLink.allCounts[2].count).toEqual(counted.countedCount);
+      expect(firstCircle.multiDrawingLink.allCounts[2].segment).toEqual(counted.countedSegments);
+
+      expect(lastCircle.multiDrawingLink.allCounts.length).toEqual(3);
+
+      expect(lastCircle.multiDrawingLink.allCounts[0].length).toEqual(previousDrawingCounts[0].length);
+      expect(lastCircle.multiDrawingLink.allCounts[0].count).toEqual(previousDrawingCounts[0].count);
+      expect(lastCircle.multiDrawingLink.allCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
+
+      expect(lastCircle.multiDrawingLink.allCounts[1].length).toEqual(counted.countedLength);
+      expect(lastCircle.multiDrawingLink.allCounts[1].count).toEqual(counted.countedCount);
+      expect(lastCircle.multiDrawingLink.allCounts[1].segment).toEqual(counted.countedSegments);
+
+      expect(lastCircle.multiDrawingLink.allCounts[2].length).toEqual(counted.countedLength);
+      expect(lastCircle.multiDrawingLink.allCounts[2].count).toEqual(counted.countedCount);
+      expect(lastCircle.multiDrawingLink.allCounts[2].segment).toEqual(counted.countedSegments);
     });
+
 
     it('should runContinuedSuccessfullyCallBack property on ActiveTool.tool.continuedRun = true and commit', () => {
       const mockRunInfo = {

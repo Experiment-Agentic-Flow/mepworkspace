@@ -367,7 +367,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
       if (ActiveTool.tool.continuedRun) {
         //update the first point with the continued run calculated length and count if this is a continued run
-        this.objectsToSave[0].multiDrawingLink.thisLength = groupCount.countedLength;
+        this.objectsToSave[0].multiDrawingLink.thisLength = groupCount.countedLength; //TODO: check if need
         this.objectsToSave[0].multiDrawingLink.thisCount = groupCount.countedCount;
         this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
         this.objectsToSave[0].supportHover = true;
