@@ -5,6 +5,7 @@ import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { LayerNode } from "@hcworkspace/shared/layers/data-access";
 import { Observable } from "rxjs";
 import { Count, SearchResult, SelectedMatch } from "@hcworkspace/shared/autocount/model";
+import { View } from "@hcworkspace/shared/views/model";
 
 export abstract class StateService {
     abstract allDrawings$: Observable<Drawing[]>;
@@ -48,4 +49,5 @@ export abstract class StateService {
     abstract updateCounts(drawingUrl: string, counts: Count[]);
     abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
     abstract canDeleteLinkedAnnotations();
+    abstract createLinkedView(openingLink: View, closingLink: View);
 }

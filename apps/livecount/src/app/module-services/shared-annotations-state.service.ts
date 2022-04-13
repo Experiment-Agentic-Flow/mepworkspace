@@ -15,6 +15,8 @@ import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { View } from '@hcworkspace/shared/views/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
@@ -79,7 +81,8 @@ export class SharedAnnotationStateService extends StateService {
     private stylesFacade: StylesFacade,
     private userSettingsFacade: SharedUserSettingsFacade,
     private layersFacade: LayersFacade,
-    private autocountFacade: AutocountFacade
+    private autocountFacade: AutocountFacade,
+    private viewsFacade: ViewsFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -176,5 +179,9 @@ export class SharedAnnotationStateService extends StateService {
 
   public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
     this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
+  }
+
+  public createLinkedView(openingLink: View, closingLink: View){
+    this.viewsFacade.createLinkedView(openingLink,closingLink)
   }
 }

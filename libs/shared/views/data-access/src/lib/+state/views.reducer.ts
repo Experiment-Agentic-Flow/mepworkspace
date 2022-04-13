@@ -25,7 +25,8 @@ const viewsReducer = createReducer(
   initialState,
   on(ViewsActions.loadViews, (state) => ({ ...state, loaded: false })),
   on(ViewsActions.loadViewsSuccess, (state, { views }) => ({ ...state, loaded: true, views: views })),
-  on(ViewsActions.createPinnedViewSuccess, (state, { view } ) => ({ ...state, views: [...state.views, view]}))
+  on(ViewsActions.createPinnedViewSuccess, (state, { view } ) => ({ ...state, views: [...state.views, view]})),
+  on(ViewsActions.createLinkedViewSuccess, (state, { openingLink, closingLink } ) => ({ ...state, views: [...state.views, openingLink,closingLink]}))
 );
 
 export function reducer(state: ViewsState | undefined, action: Action) {

@@ -22,4 +22,9 @@ export class ViewsService {
     return this.httpClient.post<View>(this.env.viewsURI + '/pinned', view);
   }
 
+  createLinkedView(openingLinkView, closingLinkView): Observable<any>{
+    return this.httpClient.post<View>(this.env.viewsURI + '/linked', {openingLink: openingLinkView, closingLink: closingLinkView});
+  }
+
+
 }

@@ -58,5 +58,29 @@ export class ViewsEffects {
     )
   );
 
+  // saveLinkedView$ = createEffect(() => 
+  // this.actions$.pipe(
+  //   ofType(ViewsActions.createLinkedView),
+  //   withLatestFrom(
+  //     this.stateService.userId$,
+  //     this.stateService.userName$,
+  //     this.stateService.customerId$
+  //   ),
+  //   switchMap(([payload, userId, userName, customerId]) => {
+  //     const openingLinkedView = payload.openingLink;
+  //     openingLinkedView.userId = userId;
+  //     openingLinkedView.userName = userName;
+  //     openingLinkedView.companyId = customerId;
+  //     return this.viewsService.createLinkedView(payload.openingLink,payload.closingLink).pipe(
+  //       map((data) => {
+  //         return ViewsActions.createLinkedViewSuccess({ openingLink: data.openingLink,closingLink: data.closingLink });
+  //       }),
+  //       catchError(() => {
+  //         return of(ViewsActions.createViewFailure())
+  //       })
+  //     )
+  //   })
+  // ));
+
 
 }
