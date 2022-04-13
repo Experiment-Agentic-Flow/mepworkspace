@@ -63,6 +63,18 @@ describe('BomService', () => {
     expect(req.request.method).toEqual('GET');
   });
 
+  it('should get boms count', () => {
+    const service: BomService = TestBed.inject(BomService);
+    const configStub: BomConfig = TestBed.inject(BomConfig);
+    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager/bom';
+
+    service.getBomsCount('id').subscribe();
+
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const req = httpTestingController.expectOne('http://contentprocurementmanager/bom/count/id');
+    expect(req.request.method).toEqual('GET');
+  });
+
   describe('getDataSourceConfiguration', () => {
     it('should validate that an authorization token has been specified', () => {
       const bomService = TestBed.inject(BomService);
