@@ -442,26 +442,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.isOpen).toBeFalsy();
     });
 
-    it('should update the item count value when changed', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      component.onCountEdited(3);
-
-      expect(component.countQuantity).toEqual(3);
-    });
-
-    it('should update the item length value when changed', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      component.onLengthEdited(3);
-
-      expect(component.lengthQuantity).toEqual(3);
-    });
-
     it('commit button should be disabled if form is invalid', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
