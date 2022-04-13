@@ -1,6 +1,7 @@
 ﻿{
   "dateFormat": "dd.MM.yyyy",
   "boms": "Stücklisten",
+  "bom": "Stückliste",
   "projectDetails": {
     "startDate": "Startdatum",
     "completionDate": "Abschlussdatum",

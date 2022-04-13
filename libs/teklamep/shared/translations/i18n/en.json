@@ -105,6 +105,7 @@
   "maxMediumTemperature": "Maximum medium temperature",
   "connectionVoltage": "Connection voltage",
   "coolingPowerAt20C712": "Cooling power at 20°C 7 12",
+  "coolingPowerAt25C712": "Cooling power at 25°C 7 12 Medium",
   "heatingPowerAt20C7560": "Heating Power at 20°C 75 60 Medium",
   "heatingPowerAt20C9070": "Heating Power at 20°C 90 70 Medium",
   "heatingPowerAt20C7565": "Heating Power at 20°C 75 65",

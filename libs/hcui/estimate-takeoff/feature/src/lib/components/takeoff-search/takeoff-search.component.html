@@ -33,6 +33,7 @@
     [panelTopPosition]="'39px'"
     (componentReady)="onTakeoffItemComponentReady($event)"
     (isOpenChange)="onTakeoffItemOpenChange($event)"
+    (takeoffCommitted)="onTakeoffItemCommitted()"
     (takeoffCancelled)="onTakeoffItemCancelled()"
   ></mep-takeoff-add-assembly>
 </div>
