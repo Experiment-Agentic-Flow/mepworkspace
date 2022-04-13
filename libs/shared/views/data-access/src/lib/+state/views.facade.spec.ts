@@ -1,87 +1,109 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-import { NxModule } from '@nrwl/angular';
-import { readFirst } from '@nrwl/angular/testing';
+import { View } from '@hcworkspace/shared/views/model';
+import {  Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of } from 'rxjs';
 
 import * as ViewsActions from './views.actions';
-import { ViewsEffects } from './views.effects';
 import { ViewsFacade } from './views.facade';
-import { ViewsEntity } from './views.models';
-import { VIEWS_FEATURE_KEY, State, initialState, reducer } from './views.reducer';
-import * as ViewsSelectors from './views.selectors';
+import { VIEWS_FEATURE_KEY, ViewsState, initialState, reducer } from './views.reducer';
+import { viewsQuery } from './views.selectors';
 
 interface TestSchema {
-  views: State;
+  views: ViewsState;
 }
 
 describe('ViewsFacade', () => {
   let facade: ViewsFacade;
-  let store: Store<TestSchema>;
-  const createViewsEntity = (id: string, name = ''): ViewsEntity => ({
-    id,
-    name: name || `name-${id}`,
+  let store: MockStore<ViewsState>;
+  let testViews: View[];
+  
+  beforeEach(() => {
+    testViews = [
+      { 
+        id: 'view-1', 
+        name: 'view-1',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      },
+      { 
+        id: 'view-2', 
+        name: 'view-2',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      },
+    ];
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        ViewsFacade,
+        provideMockStore(),
+      ],
+    });
+    store = TestBed.inject(Store) as MockStore<ViewsState>;
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [StoreModule.forFeature(VIEWS_FEATURE_KEY, reducer), EffectsModule.forFeature([ViewsEffects])],
-        providers: [ViewsFacade],
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
-
-      store = TestBed.inject(Store);
-      facade = TestBed.inject(ViewsFacade);
+  it('allViews$ should return the views loaded', () => {
+    const dummyViews: View[] = testViews;
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === viewsQuery.getAllViews) {
+        return of(dummyViews); 
+      }
+      return EMPTY;
     });
+    const facade = new ViewsFacade(store);
+    let views = [];
+    facade.allViews$.subscribe((receivedViews) => (views = receivedViews));
+    expect(views).toEqual(dummyViews);
+  });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allViews$);
-      let isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
-
-      facade.init();
-
-      list = await readFirst(facade.allViews$);
-      isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(true);
+  it('loaded$ should return the loaded value', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === viewsQuery.getViewsLoaded) {
+        return of(true);
+      }
+      return EMPTY;
     });
+    const facade = new ViewsFacade(store);
+    let returnVal = false;
+    facade.loaded$.subscribe((isLoaded) => (returnVal = isLoaded));
+    expect(returnVal).toEqual(true);
+  });
 
-    /**
-     * Use `loadViewsSuccess` to manually update list
-     */
-    it('allViews$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allViews$);
-      let isLoaded = await readFirst(facade.loaded$);
+  it('loadViewsForEstimate should dispatch a LoadViews action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
+    const facade = new ViewsFacade(store);
 
-      store.dispatch(
-        ViewsActions.loadViewsSuccess({
-          views: [createViewsEntity('AAA'), createViewsEntity('BBB')],
-        })
-      );
+    facade.loadViewsForEstimate('estimate-1');
+    const action = dispatchSpy.calls.first().args[0];
 
-      list = await readFirst(facade.allViews$);
-      isLoaded = await readFirst(facade.loaded$);
+    expect(action).toEqual(ViewsActions.loadViews({estimateJobId: 'estimate-1'}));
+  });
 
-      expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
-    });
+  it('createPinnedView should dispatch a CreatePinnedView action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const facade = new ViewsFacade(store);
+
+    facade.createPinnedView(testViews[0]);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ViewsActions.createPinnedView({view: testViews[0]}));
   });
 });

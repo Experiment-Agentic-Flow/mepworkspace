@@ -10,7 +10,7 @@
       class="save-view-form theme-input-label"
       id="saveViewForm"
       [formGroup]="saveViewForm"
-      (ngSubmit)="onSubmit($event)"
+      (ngSubmit)="onSubmit()"
       #submitViewForm="ngForm"
     >
       <label class="save-view-label" id="saveViewLabel">{{ t('newViewLabel') }}</label>
@@ -46,7 +46,7 @@
       maxlength="255"
     />
   </div>
-  <div class="view-section" id="viewListSection">
+  <div #viewsListSection class="view-section" id="viewListSection">
     <div #viewList *ngFor="let v of (viewsLoaded ? allViews : [])" class="view-name" title="{{v.name}}">
       {{v.name}}
     </div>

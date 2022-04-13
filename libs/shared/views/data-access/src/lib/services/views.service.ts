@@ -15,15 +15,11 @@ export class ViewsService {
   dummyDataViews: View[] = [];
 
   getViewsForEstimate(estimateId: string): Observable<any>{
-   //return this.http.get(this.env.viewsURI);
    return this.httpClient.get<View[]>(this.env.viewsURI + "/" + estimateId);
-   //return of(this.dummyDataViews);
   }
 
   createPinnedView(view): Observable<any>{
-    //return this.http.post(this.env.viewsURI, view);
     return this.httpClient.post<View>(this.env.viewsURI + '/pinned', view);
-    return of(view);
   }
 
 }
