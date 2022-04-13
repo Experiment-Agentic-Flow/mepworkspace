@@ -915,6 +915,10 @@ export class CanvasManager {
       Utilities.enableAll();
     }
 
+    if (ActiveCanvas.detached) {
+      ActiveMode.mode.name = MODES.pan;
+    }
+
     Utilities.resetCursorForActiveMode();
 
     this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);

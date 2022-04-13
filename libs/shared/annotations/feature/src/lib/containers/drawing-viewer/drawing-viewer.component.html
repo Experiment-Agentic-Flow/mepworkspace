@@ -12,7 +12,7 @@
           [activeDrawing]="activeDrawing"
           [canRotate]="!hasVisibleAnnotations"
           [disabled]="isNoDrawing"
-          (rotationChangedEvent)="onRotationChangedEvent()"
+          (rotationChangedEvent)="onRotationChangedEvent($event)"
           (toolSelected)="onToolSelected($event)"
           [detachedMode] = "true"
         ></mep-drawing-view-toolbar>
