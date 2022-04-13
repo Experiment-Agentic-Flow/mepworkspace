@@ -13,7 +13,7 @@ import { StateService } from '../../application-services/state.service';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DrawingViewerComponent } from './drawing-viewer.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
-import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Component, Input, NO_ERRORS_SCHEMA } from '@angular/core';
@@ -313,7 +313,7 @@ describe('DrawingViewerComponent', () => {
     component.activeDrawing = {
       rotation: 3
     } as Drawing;
-    component.onRotationChangedEvent();
+    component.onRotationChangedEvent(<any>{ id: 'test-command' });
     expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
   });
 

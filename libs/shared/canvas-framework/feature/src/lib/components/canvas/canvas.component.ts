@@ -150,7 +150,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (this.activeAnnotations) {
       this.processAnnotationsChange();
     }
-      this.canvasManager.changeMode({ name: MODES.select });
+    this.canvasManager.changeMode({ name: MODES.select });
     
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedStyle => {
@@ -243,8 +243,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
               this.currentRotation = 0;
               this.processAnnotationsChange();
-              if (!this.detachedMode)
+              if (!this.detachedMode) {
                 this.canvasManager.changeMode({ name: MODES.select });
+              }
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
               const selectedId = this.canvasManager.getMergedAnnotationId();

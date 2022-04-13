@@ -163,8 +163,10 @@ export class DrawingViewerComponent implements OnInit {
     this.canvasComponent.processCommand(command);
   }
 
-  onRotationChangedEvent = () => (this.currentRotation = this.activeDrawing.rotation);
-
+  onRotationChangedEvent(event) {
+    this.activeDrawing.rotation = event;
+    this.currentRotation = this.activeDrawing.rotation;
+  }
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
 
   ngOnDestroy(): void {
