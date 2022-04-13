@@ -11,7 +11,7 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  isReadOnlyCell = true;
+  isReadOnlyCell: boolean;
 
   constructor() {
     super();
@@ -19,6 +19,7 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
 
   getCellText(cellData) {
     let quantityToDisplay = null;
+    this.isReadOnlyCell = true;
     const measureType = cellData.data.measureType;
     const assemblyType = cellData.data.assemblyType;
     const columnName = cellData.column.name;
@@ -26,8 +27,6 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     const isWithAnnotation = !!cellData.data.annotationGroupId;
     const assemblyCount = cellData.data.assemblyCount;
     const assemblyLength = cellData.data.assemblyLength;
-
-
 
     // measureType is null for length and count assemblies
     if (measureType == null || assemblyType) {
@@ -47,13 +46,6 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     }
 
     this.isReadOnlyCell = this.isReadOnlyCell || isWithAnnotation;
-
-    if (
-      (cellData.data.itemDescription == '2Counted 20A 125V GFCI Receptacle Flush Weatherproof' ||
-      cellData.data.itemDescription == 'Counted 20A 125V GFCI Receptacle Flush Weatherproof2') && columnName === 'length')
-     {
-      console.log('isReadonly=' + this.isReadOnlyCell + ' quantityToDisplay=' + quantityToDisplay);
-    }
 
     return quantityToDisplay;
   }
