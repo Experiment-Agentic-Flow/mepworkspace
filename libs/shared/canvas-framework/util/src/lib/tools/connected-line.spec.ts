@@ -719,8 +719,6 @@ describe('ConnectedLineTool', () => {
           linkGroupId: mockRunInfo.groupId,
           linkLength: 23,
           linkCount: 15,
-          thisLength: 0,
-          thisCount: 0,
           thisRevisionId: undefined,
           thisDrawingName: undefined,
           allCounts: mockRunInfo.drawingCount,
@@ -1052,10 +1050,8 @@ describe('ConnectedLineTool', () => {
         linkDrawingName: 'drawingName',
         linkLength: 23,
         linkPointId: 'linkPointId',
-        linkRevisionId: 'revisionId',
-        thisCount: 2,
-        thisDrawingName: undefined,
-        thisLength: 1,
+        linkRevisionId: 'revisionId',        
+        thisDrawingName: undefined,        
         thisRevisionId: undefined,
         linkGroupId: undefined,
       });
@@ -1069,8 +1065,6 @@ describe('ConnectedLineTool', () => {
         linkCount: 0,
         thisRevisionId: ActiveCanvas.drawingId,
         thisDrawingName: ActiveCanvas.drawingName,
-        thisLength: 1,
-        thisCount: 2,
         allCounts: allCounts,
       });
 
