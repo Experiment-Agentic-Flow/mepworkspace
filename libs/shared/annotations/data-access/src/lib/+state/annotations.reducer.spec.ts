@@ -9,9 +9,9 @@ import {
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
@@ -1026,7 +1026,7 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.automaticallyAlignDrawingsError();
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
-      expect(result.currentDrawingCompareMatrix).toEqual({});     
+      expect(result.currentDrawingCompareMatrix).toEqual({});
     });
   });
 
@@ -1036,7 +1036,7 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.manuallyAlignDrawingsError();
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
-      expect(result.currentDrawingCompareMatrix).toEqual({});     
+      expect(result.currentDrawingCompareMatrix).toEqual({});
     });
   });
 });

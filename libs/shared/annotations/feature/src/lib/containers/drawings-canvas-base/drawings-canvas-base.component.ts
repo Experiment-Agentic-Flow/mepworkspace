@@ -1,14 +1,10 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK,
   CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  KEY_BINDING_ACTION,
   Scale,
   ScaleType,
-  TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
@@ -54,6 +50,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { LinkedViewStep } from '@hcworkspace/shared/views/model';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -323,7 +320,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
-    
+
     this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe));
   }
 
@@ -334,7 +331,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onLinkedViewCancelled(){
     this.linkedViewService.resetTemporaryLinkedViews();
     this.cancelRun();
-    
+
   }
 
   startSubscriptions() {
@@ -1001,7 +998,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             d: event.data.viewData.zoomValue,
             tx: event.data.viewData.absolutePanX,
             ty: event.data.viewData.absolutePanY,
-          }); 
+          });
         break;
     }
   }
@@ -1092,7 +1089,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!this.isIsoQuantityHandled) {
       this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
       this.toggleQuantityPopup(false);
-    }       
+    }
   }
 
   onQuantitySubmitted(quantity) {
@@ -1626,7 +1623,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   startDrawingCompare(): void {
-    if (this.activeDrawing && this.revisedDrawingForCompare) { 
+    if (this.activeDrawing && this.revisedDrawingForCompare) {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare
@@ -1679,7 +1676,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
       });
   }
-  
+
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog(false);
   }
