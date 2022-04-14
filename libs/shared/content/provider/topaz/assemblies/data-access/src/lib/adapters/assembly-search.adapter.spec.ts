@@ -11,15 +11,15 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('AssemblySearchAdapter', () => {
   beforeEach(() => {
-    const LicenseFacadeStub = <any> {
+    const licenseFacadeStub = {
       featureLengthCountAssemblies$: EMPTY,
-    };
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         AssemblySearchAdapter,
-        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
@@ -56,27 +56,27 @@ describe('AssemblySearchAdapter', () => {
       const pageNumber = 1;
       const pageSize = 50;
 
-      assemblySearchService.search = jasmine.createSpy('search').and.returnValue(of(<any>{ items: [] }));
+      assemblySearchService.search = jasmine.createSpy('search').and.returnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
         .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.search).toHaveBeenCalledWith(pageNumber, pageSize, searchTerm);
+      expect(assemblySearchService.search).toHaveBeenCalledWith(undefined, pageNumber, pageSize, searchTerm);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
 
-      const pagedSearchResponse = of(<any>{
+      const pagedSearchResponse = of({
         totalItems: 30,
         items: [
           { assemblyId: '1', assemblyName: 'assemblyName 1' },
           { assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
-      });
+      } as any);
       spyOn(assemblySearchService, 'search').and.returnValue(pagedSearchResponse);
 
       const emits = [];
@@ -99,13 +99,13 @@ describe('AssemblySearchAdapter', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
 
-      const pagedSearchResponse = of(<any>{
+      const pagedSearchResponse = of({
         totalItems: 30,
         items: [
           { assemblyId: '1', assemblyName: 'assemblyName 1' },
           { assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
-      });
+      } as any);
       spyOn(assemblySearchService, 'search').and.returnValue(pagedSearchResponse);
 
       const emits = [];
@@ -128,13 +128,13 @@ describe('AssemblySearchAdapter', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
 
-      const pagedSearchResponse = of(<any>{
+      const pagedSearchResponse = of({
         totalItems: 30,
         items: [
           { assemblyId: '1', assemblyName: 'assemblyName 1' },
           { assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
-      });
+      } as any);
       spyOn(assemblySearchService, 'search').and.returnValue(pagedSearchResponse);
 
       const emits = [];
