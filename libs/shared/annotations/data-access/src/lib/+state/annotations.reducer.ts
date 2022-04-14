@@ -253,7 +253,7 @@ export function annotationsReducer(
       const groupIndex = updatedList.findIndex((x) => x.id === group.id);
       if (groupIndex > -1) {
         updatedList.splice(groupIndex, 1);
-      }      
+      }
       updateDrawingCounts(updatedList, action.payload);
       state = {
         ...state,
@@ -532,11 +532,11 @@ function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotat
     multiPageAnnotationGroups.forEach((annoationGroup) => {
       const connectionPoints = annoationGroup.annotations
         .filter((annotation) => annotation.multiDrawingLink != null)
-        .map((annotation) => ({ ...annotation }));        
-      connectionPoints.forEach((connectionPoint) => {        
+        .map((annotation) => cloneDeep(annotation));
+      connectionPoints.forEach((connectionPoint) => {
         connectionPoint.multiDrawingLink.allCounts = drawingCounts; //TODO: check if need clone
         const index = annoationGroup.annotations.findIndex((annotation) => annotation.id === connectionPoint.id);
-        connectionPoints[index] = connectionPoint;
+        annoationGroup.annotations[index] = connectionPoint;
       });
     });
   }
