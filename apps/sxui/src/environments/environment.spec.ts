@@ -2,7 +2,7 @@ import { environment as defaults } from './environment';
 import { environment as dev } from './environment.dev';
 import { environment as stg } from './environment.stg';
 import { environment as prodEu } from './environment.prod-eu';
-import { environment as prodNa } from './environment.prod-na';
+import { environment as prodNa } from './environment.prod';
 import { IEnvironmentTest } from './ienvironment';
 
 describe('Environment File Validations', () => {
