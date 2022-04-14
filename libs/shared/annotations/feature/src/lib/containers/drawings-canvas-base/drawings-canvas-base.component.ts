@@ -253,6 +253,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.linkedViewService.init();
+
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
@@ -265,6 +267,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
   }
+
   getScalesData() {
     this.scales$ = combineLatest([
       this.annotationsFacade.annotationGroups$,

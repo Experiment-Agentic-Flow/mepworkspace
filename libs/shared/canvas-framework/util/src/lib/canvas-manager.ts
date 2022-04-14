@@ -635,6 +635,14 @@ export class CanvasManager {
     fabric.textureSize = size;
   }
 
+  loadLinkedViews(linkedViews: any){
+    const linkedViewTool = new LinkedViewTool(this.dataSerializer);
+
+    linkedViews.forEach(linkedView => {
+      linkedViewTool.addLink(this.assetPath('play2.svg'),{x: linkedView.left, y:linkedView.top},false);
+    });
+  }
+
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
@@ -2076,5 +2084,10 @@ export class CanvasManager {
 
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
+  }
+
+  private assetPath(fileName: string) {
+    // this asset path must be set up to for the app in angular.json
+    return `/assets/estimation/images/${fileName}`;
   }
 }

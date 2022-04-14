@@ -51,6 +51,7 @@ export class SharedAnnotationStateService extends StateService {
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
+  linkedViewsForDrawing$: Observable<View[]>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -155,6 +156,19 @@ export class SharedAnnotationStateService extends StateService {
         map(scale => scale?.scaleType === ScaleType.NoScale));
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
+
+    this.linkedViewsForDrawing$ = combineLatest([this.viewsFacade.allViews$, this.drawingsFacade.selectedDrawing$]).pipe(
+      map(([views,selectedDrawing]) => {
+        const linkedViews = [];
+        views.forEach((view) => {
+          if (!!view.linkedViewId && view.drawingId === selectedDrawing.id){
+            linkedViews.push(view);
+          }
+        })
+        return linkedViews;
+      }));
+
+      //end of constructor
   }
 
   public setScaleOnDrawing(scale, activeDrawing): void {
@@ -183,5 +197,9 @@ export class SharedAnnotationStateService extends StateService {
 
   public createLinkedView(openingLink: View, closingLink: View){
     this.viewsFacade.createLinkedView(openingLink,closingLink)
+  }
+
+  public loadViewsForEstimate(estimateId: any) {
+    this.viewsFacade.loadViewsForEstimate(estimateId);
   }
 }

@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { ViewsStateService } from '@hcworkspace/shared/views/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ViewsDataAccessStateService {
+export class ViewsDataAccessStateService extends ViewsStateService {
 
   userId$: Observable<string>;
   userName$: Observable<string>;
@@ -18,8 +18,9 @@ export class ViewsDataAccessStateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade
   ) {
+    super();
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.customerId$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountId ));
+    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data?.id));
   }
 }

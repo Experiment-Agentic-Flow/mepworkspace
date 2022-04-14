@@ -107,5 +107,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
-  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view'
+  viewsURI: 'http://localhost:29791/drawings/view'
 };

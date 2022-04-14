@@ -36,6 +36,8 @@ export abstract class StateService {
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract isDrawingsLoaded$: Observable<boolean>;
+    abstract linkedViewsForDrawing$: Observable<View[]>;
+
 
     abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;
     abstract selectDrawing(drawingId: any): any;
@@ -50,4 +52,5 @@ export abstract class StateService {
     abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
     abstract canDeleteLinkedAnnotations();
     abstract createLinkedView(openingLink: View, closingLink: View);
+    abstract loadViewsForEstimate(estimateId);
 }
