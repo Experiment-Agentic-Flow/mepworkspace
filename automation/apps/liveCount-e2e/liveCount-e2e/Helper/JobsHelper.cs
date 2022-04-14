@@ -2,6 +2,7 @@ using MEP.automation.core;
 using liveCount_e2e.Pages;
 using System.Threading;
 using System;
+using MEP.automation.core.Values;
 
 namespace liveCount_e2e.Helper
 {
@@ -24,12 +25,13 @@ namespace liveCount_e2e.Helper
     {
       JobsPage jobsPage = new JobsPage(_webDriverManager);
       CreateJobPopUpPage createJobPopUpPage = new CreateJobPopUpPage(_webDriverManager);
+      var waitforJobCreation = Times.MINUTE;
       jobsPage.IsCreateJobButtonDisplayed();
       jobsPage.ClickCreateJobButton();
       createJobPopUpPage.SendKeysJobName();
       createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
       createJobPopUpPage.ClickCreateButton();
-      Thread.Sleep(400);
+      Thread.Sleep((int)waitforJobCreation);
     }
 
     public void DeleteAllJobs()

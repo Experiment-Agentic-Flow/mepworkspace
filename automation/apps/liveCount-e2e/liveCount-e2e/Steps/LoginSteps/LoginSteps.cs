@@ -7,7 +7,7 @@ using System.Threading;
 using Shouldly;
 using TechTalk.SpecFlow;
 using Xunit;
-
+using MEP.automation.core.Values;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 2)]
 
@@ -78,7 +78,8 @@ namespace liveCount_e2e.Steps.Login
     [When(@"the user completes the signout process")]
     public void WhenTheUserCompletesTheSignoutProcess()
     {
-      Thread.Sleep(200);
+      var waitforSignoutModal = Times.MINUTE;
+      Thread.Sleep((int)waitforSignoutModal);
       _headerPage.ClickConfirmSignOutButton();
     }
 
