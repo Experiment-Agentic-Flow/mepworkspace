@@ -11,6 +11,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -44,6 +45,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   lengthQuantity = 0;
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
+  currentAnnotation: AnnotationGroup;
 
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
@@ -155,6 +157,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     );
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.stateService.currentAnnotation$.subscribe((currentAnnotation) => {
+      this.currentAnnotation = currentAnnotation;
+    });
   }
 
   ngAfterViewInit() {
@@ -223,7 +228,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, this.estimateLineItem.assemblyCount ? this.estimateLineItem.assemblyCount : count);
+    if (this.currentAnnotation == null) {
+      this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, count);
+    }
   }
 
   onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
@@ -232,7 +239,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength ? this.estimateLineItem.assemblyLength : length, this.estimateLineItem.assemblyCount);
+    if (this.currentAnnotation == null) {
+      this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(length, this.estimateLineItem.assemblyCount);
+    }
   }
 
   onPanelClosed() {

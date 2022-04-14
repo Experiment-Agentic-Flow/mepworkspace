@@ -12,10 +12,17 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
     get assemblyFavoritesContentProviders$() {
+      return EMPTY;
+    },
+  };
+  const annotationsFacadeStub = <any>{
+    get currentAnnotation$() {
       return EMPTY;
     },
   };
@@ -114,6 +121,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: WbsFacade,
           useFactory: () => wbsFacadeStub,
+        },
+        {
+          provide: AnnotationsFacade,
+          useFactory: () => annotationsFacadeStub,
         },
       ],
     })
@@ -423,5 +434,26 @@ describe('EstimateTakeoffStateService', () => {
     service.splitPriceAndLaborUnitEnabled$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
+  });
+
+  it('should set currentAnnotation$ with the currentAnnotation$ from AnnotationsFacade', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expected: AnnotationGroup = {
+      id: 'id',
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      estimateLineItemId: 'estimateLineItemId',
+      annotations: [<any>{
+        id: 'id1',
+        backgroundColor: 'red'
+      }],
+    };
+    spyOnProperty(annotationsFacade, 'currentAnnotation$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.currentAnnotation$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
   });
 });
