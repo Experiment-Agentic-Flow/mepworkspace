@@ -21,7 +21,18 @@ export class LinkedViewService {
   constructor(
     private canvasManager: CanvasManager,     
     private stateService: StateService
-    ) {}
+  ){
+
+    this.stateService.selectedEstimateId$.subscribe(estimateId => {
+      this.stateService.loadViewsForEstimate(estimateId);
+    });
+   }
+
+   init(){
+    this.stateService.linkedViewsForDrawing$.subscribe((linkedViews) => {
+      this.canvasManager.loadLinkedViews(linkedViews);
+    });  
+   }
 
   setCurrentStep(){
     if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
@@ -74,21 +85,23 @@ export class LinkedViewService {
 
     const openingLinkView: View = {
       viewport: this.temporaryLinks[0].viewport,
-      id: openingLinkViewId,
+      id: openingLinkViewId,     
       drawingId: openingLinkAnnotationGroup.drawingId,
-      estimateJobId: openingLinkAnnotationGroup.estimateId,
-      creationDate: new Date(),
-      linkedViewId: closingLinkViewId
+      estimateJobId: openingLinkAnnotationGroup.estimateId,      
+      linkedViewId: closingLinkViewId,
+      top: openingLinkAnnotationGroup.annotations[0].top,
+      left: openingLinkAnnotationGroup.annotations[0].left
     }
 
     const closingLinkAnnotationGroup = this.temporaryLinks[1].linkedViewAnnotationGroup;
     const closingLinkView: View = {
       viewport: this.temporaryLinks[1].viewport,
-      id: closingLinkViewId,
+      id: closingLinkViewId,     
       drawingId: closingLinkAnnotationGroup.drawingId,
-      estimateJobId: closingLinkAnnotationGroup.estimateId,
-      creationDate: new Date(),
-      linkedViewId: openingLinkViewId
+      estimateJobId: closingLinkAnnotationGroup.estimateId,      
+      linkedViewId: openingLinkViewId,
+      top: closingLinkAnnotationGroup.annotations[0].top,
+      left: closingLinkAnnotationGroup.annotations[0].left
     }
 
     this.stateService.createLinkedView(openingLinkView, closingLinkView);
