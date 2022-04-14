@@ -16,7 +16,7 @@ import { Subject } from 'rxjs';
 })
 export class EntityListComponent implements OnInit {
   @Input() customPipe: PipeTransform;
-  @Input() pageSize = 11;
+  @Input() pageSize = 15;
   constructor() {}
   @ViewChild('gridContainer') dataGrid: DxDataGridComponent;
   @Input() propertiesVerticalView = true;
