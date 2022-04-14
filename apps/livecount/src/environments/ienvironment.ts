@@ -51,6 +51,7 @@ export interface IEnvironment {
   };
   readonly termsCommonTag: string;
   readonly lmpURI: string;
+  readonly viewsURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -134,4 +135,5 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;
+  viewsURI = null;
 }
