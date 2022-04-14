@@ -80,7 +80,8 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
-    pinnedViews: false
+    pinnedViews: false,
+    linkedViews: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
@@ -89,4 +90,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
+  viewsURI: 'https://euservices.trimbleplatform.com/drawings/view'
 };

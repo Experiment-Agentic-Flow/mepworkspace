@@ -48,7 +48,6 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="workspaceTools"
-        [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
       </canvas-toolbar>
@@ -59,7 +58,6 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="takeoffTools"
-        [keybindings]="takeoffBindings"
         [isAutoCountResultsEnabled]="isAutoCountResultsEnabled"
         (toolSelectedEvent)="onToolSelected($event)"
       >
@@ -72,7 +70,6 @@
         [readOnly]="!_selectedScaleId"
         [tools]="nonTakeoffTools"
         [isIsometric]= "isIsometric"
-        [keybindings]="nonTakeoffBindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
       </canvas-toolbar>
@@ -83,7 +80,6 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="modeTools"
-        [keybindings]="modeBindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
       </canvas-toolbar>
@@ -94,7 +90,6 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="drawingTools"
-        [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
       </canvas-toolbar>
@@ -105,7 +100,6 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="linkedTakeoffTools"
-        [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
       </canvas-toolbar>
@@ -113,9 +107,8 @@
   </div>
 
   <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
-    <canvas-toolbar 
-      [tools]="debugTools" 
-      [keybindings]="keybindings" 
+    <canvas-toolbar
+      [tools]="debugTools"
       (toolSelectedEvent)="onToolSelected($event)"
       [isDebugToolsEnabled]="isDebugToolsEnabled">
     </canvas-toolbar>

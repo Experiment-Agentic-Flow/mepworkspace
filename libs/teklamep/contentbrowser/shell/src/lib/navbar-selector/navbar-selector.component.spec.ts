@@ -3,6 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 
 import { NavbarSelectorComponent } from './navbar-selector.component';
 
@@ -13,6 +14,14 @@ describe('NavbarSelectorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [NavbarSelectorComponent],
+      providers: [
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
+      ],
     }).compileComponents();
   });
 
@@ -31,11 +40,15 @@ describe('NavbarSelectorComponent', () => {
   });
 
   it('should emit on selection', () => {
-    const index = 1;
+    const index = 0;
+    component.breadcrumbs = [{ name: 'someName' }];
 
     spyOn(component.selectedItem, 'emit');
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
     component.selectedIndex(index);
 
     expect(component.selectedItem.emit).toHaveBeenCalledWith(index);
+    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledTimes(1);
   });
 });

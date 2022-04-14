@@ -71,7 +71,8 @@ export const environment: IEnvironment = {
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
-    pinnedViews: false
+    pinnedViews: false,
+    linkedViews: false
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -133,6 +134,7 @@ export const environment: IEnvironment = {
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
+  viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager/bom',
 };

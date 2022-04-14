@@ -8,7 +8,8 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 

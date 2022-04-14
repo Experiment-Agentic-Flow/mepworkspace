@@ -26,6 +26,9 @@ export class ActiveCanvasService {
 
   private initializedCanvasManagerSubject = new BehaviorSubject<boolean>(false);
   initializedCanvasManager$ = this.initializedCanvasManagerSubject.asObservable();
+  get isInitializedCanvasManager(): boolean {
+    return this.initializedCanvasManagerSubject.getValue();
+  }
 
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();

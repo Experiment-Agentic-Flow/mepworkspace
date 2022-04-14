@@ -167,6 +167,40 @@
           "extractLicenses": true,
           "vendorChunk": false,
           "buildOptimizer": true
+        },
+        "lc-migration": {
+          "fileReplacements": [
+            {
+              "replace": "apps/livecount/src/environments/environment.ts",
+              "with": "apps/livecount/src/environments/environment.lc-migration.ts"
+            }
+          ],
+          "index": "apps/livecount/src/index/dev/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "lc-migration-local": {
+          "fileReplacements": [
+            {
+              "replace": "apps/livecount/src/environments/environment.ts",
+              "with": "apps/livecount/src/environments/environment.lc-migration-local.ts"
+            }
+          ],
+          "index": "apps/livecount/src/index/dev/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
         }
       },
       "outputs": [
@@ -191,6 +225,12 @@
         },
         "prod-eu": {
           "browserTarget": "livecount:build:prod-eu"
+        },
+        "lc-migration-local": {
+          "browserTarget": "livecount:build:lc-migration-local"
+        },
+        "lc-migration": {
+          "browserTarget": "livecount:build:lc-migration"
         }
       }
     },

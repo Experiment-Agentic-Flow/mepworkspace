@@ -36,6 +36,7 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { NotificationService } from '../../services/notification.service';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('SummaryGridComponent', () => {
   let cases;
@@ -129,7 +130,7 @@ describe('SummaryGridComponent', () => {
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [
           SummaryGridComponent,
-          MockDirective(BusyDirective),
+          MockDirective(SpinnerDirective),
           MockComponent(MEPGridComponent),
           MockComponent(PricingStatusComponent),
           MockComponent(SendQuoteComponent),
@@ -1274,7 +1275,7 @@ describe('SummaryGridComponent', () => {
       expect(pricingStatus).toBeNull();
     });
 
-    it('should refresh the grid when the pricing request completes successfully', () => {
+    it('should refresh the grid with changes only when the pricing request completes successfully', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = <any>{
@@ -1285,7 +1286,7 @@ describe('SummaryGridComponent', () => {
 
       component.onPricingStatusHidden(true);
 
-      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
     });
 
     it('should show a success message when the pricing request completes successfully', () => {
@@ -1499,12 +1500,14 @@ describe('SummaryGridComponent', () => {
     });
 
     describe('Item Clicked', () => {
-      it('should show spinner while clicking get prices button', () => {
+      it('should show a page overlayed spinner while clicking get prices button', () => {
         getPricesToolbarItem.itemClicked({});
         fixture.detectChanges();
 
-        const busyDirective = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-        expect(busyDirective.mepBusy).toBeTruthy();
+        const busyDirective = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+        expect(busyDirective.mepSpinner).toBeTruthy();
+        expect(busyDirective.mepSpinnerPosition).toBe('centre');
+        expect(busyDirective.mepSpinnerSize).toBe('large');
       });
 
       describe('Pricing Item Mapping', () => {
@@ -1660,9 +1663,10 @@ describe('SummaryGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
       getPricesToolbarItem.itemClicked({});
+      fixture.detectChanges();
 
-      const busyDirective = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-      expect(busyDirective.mepBusy).toBeFalsy();
+      const busyDirective = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(busyDirective.mepSpinner).toBeFalsy();
     });
 
     it('should navigate to pricing screen if publish items for distributor pricing is success', () => {
