@@ -226,6 +226,8 @@ describe('Topaz CA Electrical Content Provider', () => {
             usCatalogueNumber: 'catalog-number',
             product: 'item-type',
             pricePerUnit: 100,
+            priceQuantity: 100,
+            laborQuantity: 1,
           })
         );
 
@@ -267,6 +269,8 @@ describe('Topaz CA Electrical Content Provider', () => {
             usCatalogueNumber: 'catalog-number',
             product: 'item-type',
             pricePerUnit: '',
+            priceQuantity: undefined,
+            laborQuantity: undefined,
           })
         );
 
