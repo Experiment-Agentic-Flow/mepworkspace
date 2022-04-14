@@ -7,6 +7,7 @@ using TechTalk.SpecFlow;
 using Shouldly;
 using System;
 using System.Threading;
+using MEP.automation.core.Values;
 
 namespace liveCount_e2e.Steps.DrawingUploadSteps
 {
@@ -35,8 +36,9 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [Given(@"the user creates a new (.*) job")]
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
+      var waitforJobCreation = Times.MINUTE;
       _jobsHelper.CreateJob(unitOfMeasure);
-      Thread.Sleep(2000);
+      Thread.Sleep((int)waitforJobCreation);
       _jobsPage.DoubleClickFirstJobDisplayed();
     }
 
