@@ -4,7 +4,7 @@
       <dx-range-slider
         *ngIf="!showLoadingScreen"
         [dataSource]="dataSource"
-        [disabled]="disabledFilters"
+        [disabled]="disabled"
         [(min)]="lowestValue"
         [(max)]="highestValue"
         [(start)]="currentLowValue"

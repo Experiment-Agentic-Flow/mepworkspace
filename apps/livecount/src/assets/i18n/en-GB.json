@@ -94,6 +94,7 @@
       "polygonWorkspace": "Polygon Workspace",
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
+      "linkedView": "Linked View",
       "count": "Count",
       "length": "Length",
       "autoCount":"Auto Count",
@@ -201,5 +202,12 @@
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
     }
   },
-  "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating"
+  "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Press Next button when ready to place second node and then place second node",
+      "nextButton": "Next",
+      "cancelButton": "Cancel"
+    }
+  }
 }

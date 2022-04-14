@@ -3,6 +3,7 @@ import {
   CanvasCallback,
   CanvasCommand,
   CANVAS_CALLBACK,
+  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   KEY_BINDING_ACTION,
   Scale,
@@ -32,12 +33,12 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -51,6 +52,8 @@ import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LinkedViewService } from '../../services/linked-view.service';
+import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -124,8 +127,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
-  keyboardShortcuts: KeyboardShortcuts;
-  public navBindings;
 
   isLinkTakeoffToastShown = false;
   linkTakeoffToastContent: string;
@@ -156,6 +157,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
+  @Input() hasBottomPanel: boolean;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -184,6 +186,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
+
+  isLinkedViewSnackBarShown$: Observable<boolean>;
 
   private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
   multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
@@ -225,7 +229,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
     private toastService: ToastService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private linkedViewService: LinkedViewService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -259,10 +264,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
-    this.navBindings = {
-      'pan': this.getDefaultKeybindings()[KEY_BINDING_ACTION.pan],
-      'select': this.getDefaultKeybindings()[KEY_BINDING_ACTION.select]
-    };
   }
   getScalesData() {
     this.scales$ = combineLatest([
@@ -322,6 +323,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
+    
+    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe));
+  }
+
+  onLinkedViewNextBtnClicked(){
+    this.canvasManager.resumeActiveTool();
+  }
+
+  onLinkedViewCancelled(){
+    this.linkedViewService.resetTemporaryLinkedViews();
+    this.cancelRun();
+    
   }
 
   startSubscriptions() {
@@ -525,10 +538,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
 
-      this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
-      this.keyboardShortcuts = shortcuts;
-    });
-
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
         this.isLinkTakeoffToastShown = true;
@@ -586,6 +595,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
       this.cancelMerge();
+      this.cancelSplit();
       this.isScaleSet = !!activeScale;
       const scaleToSet = this.isScaleSet
         ? activeScale
@@ -598,6 +608,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
       if (command?.category === TOOL_CATEGORY.annotations) {
         this.cancelMerge();
+        this.cancelSplit();
       }
 
       if (command?.executeImmediately) {
@@ -645,7 +656,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.cancelRun();
     this.cancelMerge();
-
+    this.cancelSplit();
     this.continueMultiPageRun(selectedDrawing);
   };
 
@@ -684,6 +695,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
+    //cancel merge and split if another annotation tool is selected
+    if (command.category === TOOL_CATEGORY.annotations){
+      this.cancelMerge();
+      this.cancelSplit();
+    }
+
+    if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView){
+      this.linkedViewService.resetTemporaryLinkedViews();
+      this.onAnnotationFilterChange({ state: this.annotationFilterState });
+    }
+
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
@@ -968,6 +990,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
+      case CANVAS_CALLBACK.linkedViewPointPlaced:
+
+        this.linkedViewService.linkAdded(
+          this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData),
+          {
+            a: event.data.viewData.zoomValue,
+            b: 0,
+            c: 0,
+            d: event.data.viewData.zoomValue,
+            tx: event.data.viewData.absolutePanX,
+            ty: event.data.viewData.absolutePanY,
+          }); 
+        break;
     }
   }
 
@@ -1185,24 +1220,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  getDefaultKeybindings() {
-    const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = this.keyboardShortcuts.pan;
-    bindings[KEY_BINDING_ACTION.select] = this.keyboardShortcuts.select;
-    bindings[KEY_BINDING_ACTION.count] = this.keyboardShortcuts.count;
-    bindings[KEY_BINDING_ACTION.length] = this.keyboardShortcuts.length;
-    bindings[KEY_BINDING_ACTION.polygon] = this.keyboardShortcuts.polygon;
-    bindings[KEY_BINDING_ACTION.search] = this.keyboardShortcuts.search;
-    bindings[KEY_BINDING_ACTION.disconnect] = this.keyboardShortcuts.disconnect;
-    bindings[KEY_BINDING_ACTION.uncount] = this.keyboardShortcuts.uncount;
-    bindings[KEY_BINDING_ACTION.undo] = this.keyboardShortcuts.undo;
-    bindings[KEY_BINDING_ACTION.polar] = this.keyboardShortcuts.polar;
-    bindings[KEY_BINDING_ACTION.copy] = this.keyboardShortcuts.copy;
-    bindings[KEY_BINDING_ACTION.paste] = this.keyboardShortcuts.paste;
-    bindings[KEY_BINDING_ACTION.adder] = 'Space';
-    return bindings;
-  }
-
   //Feed these values in from the settings management epic
   getDefaultUserSettings(userId) {
     return {
@@ -1216,7 +1233,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       shadowsEnabled: false,
       adderValue: 10,
       showOnDrawing: true,
-      keybindings: this.getDefaultKeybindings(),
       subJobId: this.selectedSubJob?.id
     };
   }
@@ -1244,6 +1260,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
     this.cancelMerge();
+    this.cancelSplit();
   }
 
   onAutoCountPanelCancelled(): void {
@@ -1326,6 +1343,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onSplitModeCancelled(): void {
+    this.cancelSplit();
+  }
+
+  cancelSplit() {
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
   }
@@ -1403,6 +1424,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
     this.cancelMerge();
+    this.cancelSplit();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
     const objects = filteredAnnotationGroups
@@ -1451,6 +1473,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       return shouldInclude;
     });
+
+    filteredGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
 
     return filteredGroups;
   }
@@ -1532,7 +1556,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private cancelRun(): void {
-    this.canvasManager.cancelRun(null);
+    if (!this.linkedViewService.isLinkingInProgress()){
+      this.canvasManager.cancelRun(null);
+    }
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {

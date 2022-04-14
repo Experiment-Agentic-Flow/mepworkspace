@@ -1,0 +1,172 @@
+/*
+* Copyright © 2021, Trimble Inc.
+* All rights reserved.
+*
+* The entire contents of this file is protected by U.S. and
+* International Copyright Laws. Unauthorized reproduction,
+* reverse-engineering, and distribution of all or any portion of
+* the code contained in this file is strictly prohibited and may
+* result in severe civil and criminal penalties and will be
+* prosecuted to the maximum extent possible under the law.
+*
+* CONFIDENTIALITY
+*
+* This source code and all resulting intermediate files, as well as the
+* application design, are confidential and proprietary trade secrets of
+* Trimble Inc.
+*/
+
+import { AboutComponent } from './home/components/about/about.component';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { AlertModule } from 'ngx-bootstrap/alert';
+import { AppComponent } from './app.component';
+import { AppRoutingModule } from './app-routing.module';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { BrowserModule } from '@angular/platform-browser';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
+import { ButtonsModule } from 'ngx-bootstrap/buttons';
+import { CarouselModule } from 'ngx-bootstrap/carousel';
+import { CollapseModule } from 'ngx-bootstrap/collapse';
+import { DatepickerModule } from 'ngx-bootstrap/datepicker';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HelpComponent } from './help/help.component';
+import { HomeComponent } from './home/home.component';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { MessagesComponent } from './messages/messages.component';
+import { NgModule } from '@angular/core';
+import { NotificationsComponent } from './notifications/notifications.component';
+import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
+import { PaginationModule } from 'ngx-bootstrap/pagination';
+import { PopoverModule } from 'ngx-bootstrap/popover';
+import { ProfileComponent } from './home/components/profile/profile.component';
+import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
+import { RatingModule } from 'ngx-bootstrap/rating';
+import { ReportsComponent } from './reports/reports.component';
+import { SortableModule } from 'ngx-bootstrap/sortable';
+import { SpinnerComponent } from './shared/spinner/spinner.component';
+import { SubscriptionsComponent } from './home/components/subscriptions/subscriptions.component';
+import { TabsModule } from 'ngx-bootstrap/tabs';
+import { TermsComponent } from './home/components/terms/terms.component';
+import { TimepickerModule } from 'ngx-bootstrap/timepicker';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
+import { UnauthenticatedHeaderComponent } from './unauthenticated/unauthenticated-header/unauthenticated-header.component';
+import { UnauthenticatedFooterComponent } from './unauthenticated/unauthenticated-footer/unauthenticated-footer.component';
+import { AuthModule } from './auth/auth.module';
+import { OAuthModule } from 'angular-oauth2-oidc';
+import { AuthInterceptorService } from './auth/interceptors/auth-interceptor.service';
+import { AuthenticatedHeaderComponent } from './authenticated/components/authenticated-header/authenticated-header.component';
+import { AuthenticatedFooterComponent } from './authenticated/components/authenticated-footer/authenticated-footer.component';
+import { AuthenticatedNavComponent } from './authenticated/components/authenticated-nav/authenticated-nav.component';
+import { VideoIntroComponent } from './unauthenticated/features/video-intro/video-intro.component';
+import { GcComponent } from './unauthenticated/features/gc/gc.component';
+import { BpmComponent } from './unauthenticated/features/bpm/bpm.component';
+import { DistributorComponent } from './unauthenticated/features/distributor/distributor.component';
+import { ReleaseNotesComponent } from './help/components/release-notes/release-notes.component';
+import { CustomScrollDirective } from './directives/custom-scroll.directive';
+import { ContactInformationComponent } from './help/components/contact-information/contact-information.component';
+import { ProfitAiComponent } from './profit-ai/profit-ai.component';
+import { EstimateRequestValidatorComponent } from './profit-ai/components/estimate-request-validator/estimate-request-validator.component';
+import { TrackingComponent } from './tracking/tracking.component';
+import { CommonModule } from '@angular/common';
+import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.component';
+import { ErrorComponent } from './shared/error/error.component';
+import { TermsOfServiceComponent } from './shared/terms-of-service/terms-of-service.component';
+import { SubscriptionShellComponent } from './home/components/subscriptions/subscription-shell/subscription-shell.component';
+import { ChooseCompanyComponent } from './reports/components/choose-company/choose-company.component';
+import { ContactsComponent } from './contacts/contacts.component';
+import { ContactDetailComponent } from './contacts/components/contact-detail/contact-detail.component';
+// eslint-disable-next-line max-len
+import { SuggestedConnectionDetailComponent } from './contacts/components/suggested-connection-detail/suggested-connection-detail.component';
+import { FilterPipe } from './pipes/list-filter.pipe';
+import { HotToastModule } from '@ngneat/hot-toast';
+import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
+import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
+
+@NgModule({
+  declarations: [
+    AboutComponent,
+    AppComponent,
+    CustomScrollDirective,
+    HelpComponent,
+    HomeComponent,
+    MessagesComponent,
+    NotificationsComponent,
+    PageNotFoundComponent,
+    ProfileComponent,
+    ReportsComponent,
+    SpinnerComponent,
+    SubscriptionsComponent,
+    TermsComponent,
+    UnauthenticatedHeaderComponent,
+    UnauthenticatedFooterComponent,
+    GcComponent,
+    BpmComponent,
+    DistributorComponent,
+    AuthenticatedHeaderComponent,
+    AuthenticatedFooterComponent,
+    AuthenticatedNavComponent,
+    VideoIntroComponent,
+    ReleaseNotesComponent,
+    ContactInformationComponent,
+    ProfitAiComponent,
+    EstimateRequestValidatorComponent,
+    TrackingComponent,
+    RefreshTokenComponent,
+    ErrorComponent,
+    TermsOfServiceComponent,
+    SubscriptionShellComponent,
+    ChooseCompanyComponent,
+    ContactsComponent,
+    SuggestedConnectionDetailComponent,
+    ContactDetailComponent,
+    FilterPipe,
+    HomeDefaultComponent,
+    HomeManufacturerComponent
+  ],
+  imports: [
+    AccordionModule.forRoot(),
+    AlertModule.forRoot(),
+    AppRoutingModule,
+    BrowserAnimationsModule,
+    BrowserModule,
+    BsDropdownModule.forRoot(),
+    ButtonsModule.forRoot(),
+    CarouselModule.forRoot(),
+    CollapseModule.forRoot(),
+    CommonModule,
+    DatepickerModule.forRoot(),
+    FormsModule,
+    HttpClientModule,
+    ModalModule,
+    PaginationModule.forRoot(),
+    PopoverModule.forRoot(),
+    ProgressbarModule.forRoot(),
+    RatingModule.forRoot(),
+    ReactiveFormsModule,
+    SortableModule.forRoot(),
+    TabsModule.forRoot(),
+    TimepickerModule.forRoot(),
+    TooltipModule.forRoot(),
+    TypeaheadModule.forRoot(),
+    AuthModule,
+    OAuthModule.forRoot(),
+    HotToastModule.forRoot({
+      dismissible: true,
+      style: {
+        bottom: '0'
+      }
+    })
+  ],
+  providers: [
+    BsModalService,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthInterceptorService,
+      multi: true
+    },
+  ],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }

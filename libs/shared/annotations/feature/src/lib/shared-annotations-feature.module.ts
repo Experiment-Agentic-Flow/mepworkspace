@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
+import { SharedViewsFeatureModule } from '@hcworkspace/shared/views/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule, DxTooltipModule, DxNumberBoxModule, DxDataGridModule  } from 'devextreme-angular';
@@ -41,6 +42,7 @@ import { AlignmentSuccessToastComponent } from './components/alignment-success-t
 import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { LinkedViewToastComponent } from './components/linked-view-toast/linked-view-toast.component';
 
 @NgModule({
   imports: [
@@ -58,6 +60,7 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
     SharedUserInterfaceMepGridModule,
+    SharedViewsFeatureModule,
     SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
     SharedStylesFeatureModule,
@@ -91,7 +94,8 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     ManualAlignToastComponent,
     AnnotationSplitToastComponent,
     LinkTakeoffToastComponent,
-    ScaleChangeNotificationPopUpComponent
+    ScaleChangeNotificationPopUpComponent,
+    LinkedViewToastComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
