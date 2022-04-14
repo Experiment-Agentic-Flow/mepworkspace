@@ -3,7 +3,7 @@ import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, Original
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 
 @Injectable({
   providedIn: 'root',

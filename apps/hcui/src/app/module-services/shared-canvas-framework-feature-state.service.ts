@@ -2,14 +2,15 @@ import { Injectable } from '@angular/core';
 import { combineLatest, Observable, of } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -44,6 +45,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showPointText$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
+  keyboardShortcuts$: Observable<KeyboardShortcuts>;
+  enableLinkedViewTool$: Observable<boolean>;
 
   constructor(
       private licenseFacade: LicenseFacade,
@@ -91,6 +94,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableLinkedViewTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_LinkedViews || environmentFeatures.linkedViews)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
@@ -154,5 +160,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       }
     ));
 
+    this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
   }
 }

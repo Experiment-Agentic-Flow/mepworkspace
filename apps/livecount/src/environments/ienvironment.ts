@@ -51,6 +51,7 @@ export interface IEnvironment {
   };
   readonly termsCommonTag: string;
   readonly lmpURI: string;
+  readonly viewsURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -87,6 +88,7 @@ interface IEnvironmentFeatures {
   subJobs: boolean;
   selectionOutline: boolean;
   pinnedViews: boolean;
+  linkedViews: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -133,4 +135,5 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;
+  viewsURI = null;
 }

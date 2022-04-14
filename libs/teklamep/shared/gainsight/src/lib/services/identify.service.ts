@@ -6,9 +6,7 @@ import { Injectable } from '@angular/core';
 import { GainsightUser, GainsightAccount } from '@hcworkspace/teklamep/shared/gainsight';
 import { IUser } from '@hcworkspace/teklamep/shared/user-info';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class IdentifyService {
   // Default user
   public static userFields: GainsightUser = {
@@ -21,9 +19,9 @@ export class IdentifyService {
   };
 
   // Default product selector account
-  public static defaultPSAccount: GainsightAccount = {
-    id: 'PS', // Required
-    name: 'Product Selector',
+  public static defaultCBAccount: GainsightAccount = {
+    id: 'CB', // Required
+    name: 'Content Browser',
     Program: 'Platinum', // flat custom attributes
   };
 

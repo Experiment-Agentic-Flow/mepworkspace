@@ -31,6 +31,7 @@ export interface IFeatureToggle {
   TruEst_LC_DrawingExport: boolean;
   TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
+  SX_DEV_Recommend_Supplier: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_LC_Filters: boolean;
@@ -50,6 +51,7 @@ export interface IFeatureToggle {
   TruEst_LC_SelectionOutline: boolean;
   TruEst_Dev_QuantityColumn: boolean;
   TruEst_LC_PinnedViews: boolean;
+  TruEst_LC_LinkedViews: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -88,6 +90,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DrawingExport: boolean;
   TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
+  SX_DEV_Recommend_Supplier: boolean;
   TruEst_LC_Styles: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
@@ -113,6 +116,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_SelectionOutline: boolean;
   TruEst_Dev_QuantityColumn: boolean;
   TruEst_LC_PinnedViews: boolean;
+  TruEst_LC_LinkedViews: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -150,6 +154,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AnnotationProperties: false,
   TruEst_LC_DrawingExport: false,
   TruEst_LC_Layers: false,
+  SX_DEV_Recommend_Supplier: false,
   CX_Distributor_Management: false,
   TruEst_LC_Styles: false,
   TruEst_LC_AutoCount: false,
@@ -175,5 +180,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LengthCountAssemblies: false,
   TruEst_LC_SelectionOutline: false,
   TruEst_Dev_QuantityColumn: false,
-  TruEst_LC_PinnedViews: false
+  TruEst_LC_PinnedViews: false,
+  TruEst_LC_LinkedViews: false,
 };

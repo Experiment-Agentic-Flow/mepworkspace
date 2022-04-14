@@ -1,6 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { SettingsService } from './settings.service';
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 describe('SettingsService', () => {
   beforeEach(() => {
@@ -11,12 +10,6 @@ describe('SettingsService', () => {
 
   it('should be created', inject([SettingsService], (service: SettingsService) => {
     expect(service).toBeTruthy();
-  }));
-
-  it('should get Default Keybindings', inject([SettingsService], (service: SettingsService) => {
-    const keybindings = service.getDefaultKeybindings();
-    expect(keybindings[KEY_BINDING_ACTION.pan]).toBe('p');
-    expect(keybindings[KEY_BINDING_ACTION.polar]).toBe('Control');
   }));
 
   it('should get Default User Settings', inject([SettingsService], (service: SettingsService) => {

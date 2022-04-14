@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { AssembliesComponent } from '@hcworkspace/ctui/assemblies/feature';
+import { AssembliesComponent, AssemblyBuilderComponent } from '@hcworkspace/ctui/assemblies/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
@@ -23,6 +23,20 @@ const routes: Routes = [
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'assembly-builder/:assemblyId',
+    canActivate: [MepAuthenticateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+        isApplicationIconInteractive: true
       },
       isSidebarShown: false,
     },

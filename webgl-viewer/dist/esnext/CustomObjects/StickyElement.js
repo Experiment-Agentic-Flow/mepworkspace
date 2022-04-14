@@ -1,19 +1,17 @@
-import { worldToScreenPoint } from "../Viewer/Picker/Picker";
+import { worldToScreenPoint } from "../Picker/Picker";
+import { Vector3 } from "three";
 export class StickyElement extends HTMLElement {
-    constructor(camera, position, align = "default", _width, _height) {
+    constructor(camera, position, adjustAlign) {
         super();
         this.camera = camera;
         this.position = position;
-        this.align = align;
-        this._width = _width;
-        this._height = _height;
+        this.adjustAlign = adjustAlign;
         this.visible = true;
+        this._currentAlign = new Vector3();
         this.style.position = "absolute";
         this.style.zIndex = "1";
-        this._currentLeft = 0;
-        this._currentTop = 0;
-        this.style.left = this._currentLeft + "px";
-        this.style.top = this._currentTop + "px";
+        this.style.left = this._currentAlign.x + "px";
+        this.style.top = this._currentAlign.y + "px";
         this.style.willChange = "transform";
         this._originalPosition = position.clone();
     }
@@ -21,10 +19,10 @@ export class StickyElement extends HTMLElement {
         return "sticky-element";
     }
     get height() {
-        return this._height ? this._height : this.clientHeight;
+        return this.clientHeight;
     }
     get width() {
-        return this._width ? this._width : this.clientWidth;
+        return this.clientWidth;
     }
     applyMatrix4() {
         if (!this.matrix)
@@ -34,63 +32,29 @@ export class StickyElement extends HTMLElement {
     }
     updatePosition(canvas) {
         this.applyMatrix4();
-        const screenPosition = worldToScreenPoint(this.position, this.camera.value, canvas.width, canvas.height);
-        if (!screenPosition || !this.visible) {
+        const screenPoint = worldToScreenPoint(this.position, this.camera, canvas.width, canvas.height);
+        if (!this.visible || !screenPoint) {
             this.style.display = "none";
             return;
         }
         else {
-            let top = 0;
-            let left = 0;
-            if (this.align === "above") {
-                top = screenPosition.y - this.height;
-                left = screenPosition.x - this.width / 2;
-            }
-            else if (this.align === "default") {
-                top = screenPosition.y;
-                left = screenPosition.x;
-            }
-            else if (this.align === "center") {
-                top = screenPosition.y - this.height / 2;
-                left = screenPosition.x - this.width / 2;
-            }
-            else if (this.align === "left") {
-                top = screenPosition.y - this.height;
-                left = screenPosition.x;
-            }
-            else if (this.align === "right") {
-                top = screenPosition.y - this.height;
-                left = screenPosition.x - this.width;
-            }
-            else if (this.align === "left-center-offset") {
-                top = screenPosition.y - this.height / 2;
-                left = screenPosition.x + this.height;
-            }
-            else {
-                return;
-            }
-            if (screenPosition.x >= StickyElement.delta &&
-                screenPosition.x <= canvas.right - StickyElement.delta &&
-                screenPosition.y >= StickyElement.delta &&
-                screenPosition.y <= canvas.bottom - StickyElement.delta) {
-                if (this.style.display !== "block") {
+            this._currentAlign.copy(screenPoint);
+            if (this.adjustAlign)
+                this.adjustAlign(this._currentAlign);
+            if (this._currentAlign.x >= StickyElement.delta &&
+                this._currentAlign.x <= canvas.right - StickyElement.delta &&
+                this._currentAlign.y >= StickyElement.delta &&
+                this._currentAlign.y <= canvas.bottom - StickyElement.delta) {
+                if (this.style.display !== "block")
                     this.style.display = "block";
-                }
-                if (top !== this._currentTop || this._currentLeft !== left) {
-                    this.style.transform = `translate3d(${left}px,${top}px,0px)`;
-                    this._currentLeft = left;
-                    this._currentTop = top;
-                }
+                this.style.transform = `translate3d(${this._currentAlign.x}px,${this._currentAlign.y}px,${this._currentAlign.z}px)`;
             }
             else {
-                if (this.style.display !== "none") {
+                if (this.style.display !== "none")
                     this.style.display = "none";
-                }
             }
         }
     }
 }
 StickyElement.delta = -0.01;
-if (window.customElements && !window.customElements.get(StickyElement.is))
-    window.customElements.define(StickyElement.is, StickyElement);
 //# sourceMappingURL=StickyElement.js.map

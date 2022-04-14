@@ -31,6 +31,7 @@ import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TeklamepElementselectorGainsightModule } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { TeklamepSharedContentServiceModule } from '@hcworkspace/teklamep/shared/content-service';
+import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
 
 @NgModule({
   imports: [
@@ -50,6 +51,7 @@ import { TeklamepSharedContentServiceModule } from '@hcworkspace/teklamep/shared
     StoreModule.forFeature('SelectedItem', reducerSelectedItem),
     EffectsModule.forRoot([ElementSelectorEffects]),
     TeklamepElementselectorGainsightModule,
+    TeklamepSharedGainsightModule,
     TeklamepSharedContentServiceModule,
     HttpClientModule,
     TranslocoModule,
