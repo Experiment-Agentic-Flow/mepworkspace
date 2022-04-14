@@ -76,7 +76,8 @@ export const environment: IEnvironment = {
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
-    pinnedViews: false
+    pinnedViews: false,
+    linkedViews: false
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -103,8 +104,8 @@ export const environment: IEnvironment = {
   trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
   trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
   drawingCompareSettings: {
-    drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
-    drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
+    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },
@@ -143,6 +144,7 @@ export const environment: IEnvironment = {
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
+  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom',
 };

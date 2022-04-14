@@ -81,6 +81,7 @@ export interface IEnvironment {
   readonly topazDiscoveryURI: string;
   readonly topazURI: string;
   readonly trimbleEcom: string;
+  readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
   readonly contentProcurementManagerURI: string;
 }
@@ -116,6 +117,7 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   selectionOutline: boolean;
   pinnedViews: boolean;
+  linkedViews: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -194,6 +196,7 @@ export class IEnvironmentTest implements IEnvironment {
   topazDiscoveryURI = null;
   topazURI = null;
   trimbleEcom = null;
+  viewsURI = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
   contentProcurementManagerURI = null;

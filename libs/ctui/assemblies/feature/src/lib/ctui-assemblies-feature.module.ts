@@ -1,3 +1,6 @@
+import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
+import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
+import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { CtuiAssembliesModelModule } from '@hcworkspace/ctui/assemblies/model';
@@ -11,7 +14,7 @@ import { AssembliesGridComponent } from './components/assemblies/assemblies-grid
 import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-
+import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -23,7 +26,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedUiModule,
     CtuiAssembliesModelModule
   ],
-  declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent],
+  declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent, AssemblyBuilderComponent, AssemblyDetailsComponent, AssemblyContentSearchComponent, AssemblyDetailsGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

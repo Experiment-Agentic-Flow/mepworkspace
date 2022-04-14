@@ -822,6 +822,7 @@
       "note": "Hinweis",
       "highlighter": "Textmarker",
       "freeHandHighlighter": "Freihand-Highlighter",
+      "linkedView": "Verknüpfte Ansicht",
       "count": "Anzahl",
       "length": "Länge",
       "currentDrawing": "Aktuelle Zeichnung",
@@ -834,7 +835,7 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
-      "autoCount": "[Auto Count]",
+      "autoCount": "Automatische Zählung",
       "activatePolarMode": "Polar-Modus aktivieren",
       "deactivatePolarMode": "Polar-Modus deaktivieren",
       "searchResults": "Suchergebnisse",
@@ -1065,11 +1066,11 @@
     "area": "Bereich",
     "rectangleWorkspaceLabel": "Arbeitsbereich",
     "polygonWorkspaceLabel": "Polygon-Arbeitsbereich",
-    "calibratedScaleName": "[Calibrated]",
+    "calibratedScaleName": "Kalibriert",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
     "selection": {
-      "onlyPoints": "[Only points can be selected]",
+      "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
     },
     "copy-paste": {
@@ -1657,5 +1658,12 @@
     "sites": "Standorte",
     "attachments": "Anhänge",
     "projects": "Projekte"
+  },
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Drücken Sie die Taste Weiter, wenn Sie bereit sind, den zweiten Knoten zu platzieren, und platzieren Sie dann den zweiten Knoten",
+      "nextButton": "Weiter",
+      "cancelButton": "Abbrechen"
+    }
   }
 }

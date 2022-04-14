@@ -2,11 +2,7 @@ export * from './lib/shared-drawings-data-access.module';
 export * from './lib/+state/drawings.facade';
 export * from './lib/+state/drawings.reducer';
 export * from './lib/+state/drawings.selectors';
-export * from './lib/models/drawing-model';
-export * from './lib/models/status-type';
-export * from './lib/models/conversion-result';
-export * from './lib/models/upload-request';
-export * from './lib/models/upload-request-response';
+export * from '../../model/src/lib/models/conversion-result';
 export * from './lib/services/azure-signalr.service';
 export * from './lib/services/drawings.service';
 

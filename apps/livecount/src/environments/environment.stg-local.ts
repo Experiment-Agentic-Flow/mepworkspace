@@ -22,8 +22,8 @@ export const environment: IEnvironment = {
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
-    drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
-    drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
+    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
@@ -76,7 +76,8 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
-    pinnedViews: false
+    pinnedViews: false,
+    linkedViews: false
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -84,5 +85,6 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/livecountnextstg',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
-  termsCommonTag: 'MEP-COMMON'
+  termsCommonTag: 'MEP-COMMON',
+  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view'
 };

@@ -3,7 +3,7 @@ import { DrawingsService } from './drawings.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { Drawing } from '../models/drawing-model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingService', () => {
@@ -302,6 +302,26 @@ describe('DrawingService', () => {
       });
     });
   })
+
+  describe('updateCustomerForDrawingsOfEstimate', () => {
+    it('should call update customer endpoint with given estimate id', (done) => {
+      const config = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(config, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const subject = TestBed.inject(DrawingsService);
+      subject.updateCustomerForDrawingsOfEstimate('test-estimateId').subscribe((result) => {
+        expect(result).toEqual({ drawingsUpdatedCount: 1 });
+        done();
+      });
+
+      const httpTestController = TestBed.inject(HttpTestingController);
+      const req = httpTestController.expectOne({
+        url: 'http://service/drawings/drawing/updateCustomer/test-estimateId',
+        method: 'POST',
+      });
+      req.flush({ drawingsUpdatedCount: 1 });
+    });
+  });
 
   describe("requestUploadDrawings", () => {
     it('should make a request to the converion serverless upload endpoint', () => {

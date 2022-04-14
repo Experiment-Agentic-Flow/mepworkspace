@@ -1,4 +1,4 @@
-import { TransformMatrix } from "@hcworkspace/shared/drawings/data-access";
+import { TransformMatrix } from "@hcworkspace/shared/drawings/model";
 import { fabric } from "fabric";
 
 export class ImageConfig {

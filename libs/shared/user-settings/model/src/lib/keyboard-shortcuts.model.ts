@@ -1,14 +1,5 @@
-export interface KeyboardShortcuts {
-  pan: string,
-  select: string,
-  count: string,
-  length: string,
-  polygon: string,
-  search: string,
-  disconnect: string,
-  uncount: string,
-  polar: string,
-  undo: string,
-  copy: string,
-  paste: string,
+import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
+
+export type KeyboardShortcuts = {
+  [key in KEY_BINDING_ACTION]?: string;
 }
