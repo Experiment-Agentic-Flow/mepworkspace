@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BomGridColumnDefinition } from './bom-grid-column-definition';
+import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
 @Injectable()
 export class BomGridConfig {

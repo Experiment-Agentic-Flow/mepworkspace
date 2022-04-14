@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BomGridComponent } from './bom-grid.component';
+import { BomItemGridComponent } from './bom-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -14,11 +14,11 @@ import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricin
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
+import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 
 describe('BomGridComponent', () => {
-  let component: BomGridComponent;
-  let fixture: ComponentFixture<BomGridComponent>;
+  let component: BomItemGridComponent;
+  let fixture: ComponentFixture<BomItemGridComponent>;
 
   beforeEach(async () => {
     const routerStub = MockService(Router);
@@ -43,7 +43,7 @@ describe('BomGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
 
-      declarations: [BomGridComponent, MockComponent(MEPGridComponent), MockComponent(SpinnerDirective)],
+      declarations: [BomItemGridComponent, MockComponent(MEPGridComponent), MockComponent(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => routerStub },
@@ -55,7 +55,7 @@ describe('BomGridComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(BomGridComponent);
+    fixture = TestBed.createComponent(BomItemGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -94,7 +94,7 @@ describe('BomGridComponent', () => {
     });
 
     it('should enable column picker', () => {
-      const fixture = TestBed.createComponent(BomGridComponent);
+      const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -111,7 +111,7 @@ describe('BomGridComponent', () => {
         .withArgs({ bomId: BOM_ID, authorizationToken: 'access-token' })
         .and.returnValue({ dataSource: <any>['item 1', 'item 2'], store: <any>{} });
 
-      const fixture = TestBed.createComponent(BomGridComponent);
+      const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -121,7 +121,7 @@ describe('BomGridComponent', () => {
     describe('groupItems', () => {
       it('should set configuration for "requiredQuantity", "orderedQuantity" and "outstandingQuantity" columns', () => {
         const columnDefinition = TestBed.inject(BomGridColumnDefinition);
-        const fixture = TestBed.createComponent(BomGridComponent);
+        const fixture = TestBed.createComponent(BomItemGridComponent);
         fixture.detectChanges();
 
         expect(component.gridOptions.summary.groupItems[0]).toEqual(
@@ -151,7 +151,7 @@ describe('BomGridComponent', () => {
       });
 
       it('should customize text for "requiredQuantity", "orderedQuantity" and "outstandingQuantity', () => {
-        const fixture = TestBed.createComponent(BomGridComponent);
+        const fixture = TestBed.createComponent(BomItemGridComponent);
         fixture.detectChanges();
 
         const requiredQuantityResult = component.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
@@ -164,13 +164,13 @@ describe('BomGridComponent', () => {
   });
 
   describe('Get Supplier Prices', () => {
-    let fixture: ComponentFixture<BomGridComponent>;
+    let fixture: ComponentFixture<BomItemGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
 
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
 
-      fixture = TestBed.createComponent(BomGridComponent);
+      fixture = TestBed.createComponent(BomItemGridComponent);
       fixture.detectChanges();
       getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
         (i) => i.id === 'bom-get-supplier-prices'

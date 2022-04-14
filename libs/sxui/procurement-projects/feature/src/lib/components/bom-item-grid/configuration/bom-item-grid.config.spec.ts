@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { BomGridColumnDefinition } from './bom-grid-column-definition';
-import { BomGridConfig } from './bom-grid.config';
+import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
+import { BomGridConfig } from './bom-items-grid.config';
 
 describe('BomGridConfig', () => {
   beforeEach(() => {
