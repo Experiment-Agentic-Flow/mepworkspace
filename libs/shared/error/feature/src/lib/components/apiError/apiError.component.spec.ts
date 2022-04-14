@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApiErrorComponent } from './apierror.component';
+import { ApiErrorComponent } from './apiError.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
