@@ -90,4 +90,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
+  viewsURI: 'https://euservices.trimbleplatform.com/drawings/view'
 };
