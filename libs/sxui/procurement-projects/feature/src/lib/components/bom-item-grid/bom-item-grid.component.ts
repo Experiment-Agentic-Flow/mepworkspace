@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
@@ -17,18 +17,17 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
-import { BomGridConfig } from './configuration/bom-grid.config';
+import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
+import { BomGridConfig } from './configuration/bom-item-grid.config';
 
 @Component({
-  selector: 'mep-sxui-bom-grid',
-  templateUrl: './bom-grid.component.html',
-  styleUrls: ['./bom-grid.component.scss'],
+  selector: 'mep-sxui-bom-item-grid',
+  templateUrl: './bom-item-grid.component.html',
+  styleUrls: ['./bom-item-grid.component.scss'],
   providers: [BomGridConfig, BomGridColumnDefinition],
 })
-export class BomGridComponent implements OnInit, OnDestroy {
+export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-
   private applicationId = 'mep'; // Need to inject this as a token
   private bomId = '73bfe32a-37f1-4fe6-ac16-24f22750dcac'; // Need to get the real BOM id
   requestOptions: BomRequestOptions = {

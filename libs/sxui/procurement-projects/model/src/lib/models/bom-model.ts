@@ -1,4 +1,5 @@
 export interface BomModel {
+  id: string;
   projectId: string;
   bomName: string;
   bomDescription: string;
