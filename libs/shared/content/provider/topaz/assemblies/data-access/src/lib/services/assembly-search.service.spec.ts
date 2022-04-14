@@ -17,7 +17,7 @@ describe('DiscoveryAssemblySearchService', () => {
   });
 
   describe('Search', () => {
-    it('should make a request to the API endpoint with the correct paramaters', () => {
+    it('should make a request to the staticAssemblies endpoint with the correct paramaters when LenghtCountAssemblyFeatureFlag not enabled', () => {
       const config = TestBed.inject(AssembliesDataAccessConfig);
       config.topazAssemblyURI = 'https://topaz.com/assembly';
       const pageNumber = 1;
@@ -26,11 +26,37 @@ describe('DiscoveryAssemblySearchService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblySearchService);
-      subject.search(pageNumber, pageSize, searchWord).subscribe();
+      subject.search(false, pageNumber, pageSize, searchWord).subscribe();
 
       const expectedUrl = `${config.topazAssemblyURI}/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWord}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
+    });
+
+    it('should make a request to the assemblies endpoint with the correct paramaters when LenghtCountAssemblyFeatureFlag enabled', () => {
+      const pageNumber = 1;
+      const pageSize = 50;
+      const searchWord = 'search-word';
+      const assemblySearch = {
+        filters: [ {
+          property: "TradeDiscipline",
+          values: ["electrical"]
+        }
+      ],
+        search: {
+          mode: "end",
+          text: searchWord
+        }
+      };
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(AssemblySearchService);
+      subject.search(true, pageNumber, pageSize, searchWord).subscribe();
+
+      const expectedUrl = `https://stg-topaz.mepdevelopment.net/assembly/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+      const requestWrapper = httpTestingController.expectOne(expectedUrl);
+      expect(requestWrapper.request.method).toEqual('POST');
+      expect(requestWrapper.request.body).toEqual(assemblySearch);
     });
 
     it('should encode the specified search word so it can be safely sent as a query parameter', () => {
@@ -42,7 +68,7 @@ describe('DiscoveryAssemblySearchService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblySearchService);
-      subject.search(pageNumber, pageSize, searchWord).subscribe();
+      subject.search(false, pageNumber, pageSize, searchWord).subscribe();
 
       const expectedUrl = `${
         config.topazAssemblyURI
@@ -61,7 +87,7 @@ describe('DiscoveryAssemblySearchService', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject = TestBed.inject(AssemblySearchService);
-        subject.search(pageNumber, pageSize, searchWord).subscribe();
+        subject.search(false, pageNumber, pageSize, searchWord).subscribe();
 
         const expectedUrl = `${
           config.topazAssemblyURI
@@ -80,7 +106,7 @@ describe('DiscoveryAssemblySearchService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblySearchService);
-      subject.search(pageNumber, pageSize, searchWord).subscribe();
+      subject.search(false, pageNumber, pageSize, searchWord).subscribe();
 
       const expectedUrl = `${
         config.topazAssemblyURI

@@ -13,6 +13,7 @@ export class AssemblySearchService {
   constructor(private config: AssembliesDataAccessConfig, private httpClient: HttpClient) {}
 
   search(
+    isLengthCountAssembliesEnabled: boolean,
     pageNumber: number,
     pageSize: number,
     searchWord: string
@@ -23,8 +24,23 @@ export class AssemblySearchService {
     pageSize = pageSize > 50 ? 50 : pageSize;
     const sanitizedSearchText = new HttpUrlEncodingCodec().encodeValue(searchWord.replace(/[\['"*<>|;:=^,\]]+/g, ''));
 
-    const url = `${this.config.topazAssemblyURI}/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${sanitizedSearchText}&api-version=3`;
-    return this.httpClient.get<SearchResponse<AssemblyDetail>>(url);
+    if(!isLengthCountAssembliesEnabled) {
+      const url = `${this.config.topazAssemblyURI}/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${sanitizedSearchText}&api-version=3`;
+      return this.httpClient.get<SearchResponse<AssemblyDetail>>(url);
+    }
+    const url = `${this.config.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+    const assemblySearch = {
+      filters: [ {
+        property: "TradeDiscipline",
+        values: ["electrical"]
+      }
+    ],
+      search: {
+        mode: "end",
+        text: sanitizedSearchText
+      }
+    };
+    return this.httpClient.post<SearchResponse<AssemblyDetail>>(url, assemblySearch);
   }
 
   searchAssembly(assemblyId): Observable<AssemblyDetail> {

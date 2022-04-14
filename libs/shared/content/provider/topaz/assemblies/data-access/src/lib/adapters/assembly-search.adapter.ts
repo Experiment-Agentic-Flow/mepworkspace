@@ -49,7 +49,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
     }
 
     const result = this.assemblySearchService
-      .search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
+      .search(this.isLengthCountAssembliesEnabled, pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
       .pipe(
         tap((response) => (this.cachedSearchResults = [...response.items])),
         map((response) => {
