@@ -524,7 +524,7 @@ function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotation
 
 function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
   if (currentAnnotationGroup.multiPageId) {
-    const multiPageAnnotationGroups = annotationGroups
+    const multiPageAnnotationGroups: AnnotationGroup[] = annotationGroups
       .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
       .map((annotationGroup) => cloneDeep(annotationGroup));
 
@@ -534,11 +534,9 @@ function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotat
       const connectionPoints = annoationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
       connectionPoints.forEach((connectionPoint) => {
         connectionPoint.multiDrawingLink.allCounts = drawingCounts;
-        const index = annoationGroup.annotations.findIndex((annotation) => annotation.id === connectionPoint.id);
-        annoationGroup.annotations[index] = connectionPoint;
       });
-      const indexGroup = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annoationGroup.id);
-      annotationGroups[indexGroup] = annoationGroup;
+      const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annoationGroup.id);
+      annotationGroups[index] = annoationGroup;
     });
   }
 }
