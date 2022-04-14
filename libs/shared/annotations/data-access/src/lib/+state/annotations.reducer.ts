@@ -524,20 +524,21 @@ function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotation
 
 function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
   if (currentAnnotationGroup.multiPageId) {
-    const multiPageAnnotationGroups = annotationGroups.filter(
-      (annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId
-    );
-    const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink != null)
-      ?.multiDrawingLink.allCounts;
+    const multiPageAnnotationGroups = annotationGroups
+      .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
+      .map((annotationGroup) => cloneDeep(annotationGroup));
+
+    const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink)
+      .multiDrawingLink.allCounts;
     multiPageAnnotationGroups.forEach((annoationGroup) => {
-      const connectionPoints = annoationGroup.annotations
-        .filter((annotation) => annotation.multiDrawingLink != null)
-        .map((annotation) => cloneDeep(annotation));
+      const connectionPoints = annoationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
       connectionPoints.forEach((connectionPoint) => {
-        connectionPoint.multiDrawingLink.allCounts = drawingCounts; //TODO: check if need clone
+        connectionPoint.multiDrawingLink.allCounts = drawingCounts;
         const index = annoationGroup.annotations.findIndex((annotation) => annotation.id === connectionPoint.id);
         annoationGroup.annotations[index] = connectionPoint;
       });
+      const indexGroup = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annoationGroup.id);
+      annotationGroups[indexGroup] = annoationGroup;
     });
   }
 }

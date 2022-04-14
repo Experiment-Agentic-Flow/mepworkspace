@@ -185,8 +185,6 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          thisLength: 0,
-          thisCount: 0,
           allCounts: {
             test: {
               revisionId: 'draw_1',
@@ -207,8 +205,6 @@ describe('DataSerializer', () => {
       );
 
       expect(returnedCommand.objects[0].multiDrawingLink).toEqual({
-        thisLength: 10.1,
-        thisCount: 4,
         allCounts: {
           test: {
             revisionId: 'draw_1',
@@ -238,8 +234,6 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          thisLength: 0,
-          thisCount: 0,
           allCounts: {
             test: {
               revisionId: 'not_draw_id',
@@ -259,8 +253,6 @@ describe('DataSerializer', () => {
       );
 
       expect(returnedCommand.objects[0].multiDrawingLink).toEqual({
-        thisLength: 10.1,
-        thisCount: 4,
         allCounts: {
           test: {
             revisionId: 'not_draw_id',
@@ -289,8 +281,6 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          thisLength: 0,
-          thisCount: 0,
           allCounts: {
             test: {
               revisionId: 'draw_1',
@@ -319,8 +309,6 @@ describe('DataSerializer', () => {
           drawingId: 'draw_1',
           ordinal: 1,
           multiDrawingLink: {
-            thisLength: 10.1,
-            thisCount: 4,
             allCounts: {
               test: { revisionId: 'draw_1', length: 10.1, count: 4, segment: 8, groupId: '1234' },
             },
