@@ -21,8 +21,6 @@ CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
 apps/contentbrowser/		   @@DaVinci
-apps/analytics-portal      @@Analytics
-apps/contentbrowser-e2e/	   @@DaVinci
 apps/elementselector/		   @@DaVinci
 apps/elementselector-e2e/	   @@DaVinci
 apps/systemmanager/			   @@DaVinci
@@ -33,6 +31,9 @@ apps/hcui-e2e/                 @@QAGroup
 apps/livecount-e2e/            @@QAPanthersGroup
 apps/sxui-e2e/                 @@QAGroup
 apps/ctui-e2e/                 @@QAGroup
+
+apps/contentbrowser-e2e/	   @@DaVinci
+
 
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
