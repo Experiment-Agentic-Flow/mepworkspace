@@ -74,6 +74,7 @@
     "livecountcustomelements": "apps/livecountcustomelements",
     "logger": "libs/logger",
     "luckinsmodule": "libs/luckinsmodule",
+    "mep-content-portal": "apps/mep-content-portal",
     "quickconnector": "apps/quickconnector",
     "quickconnector-e2e": "apps/quickconnector-e2e",
     "shared-annotations-data-access": "libs/shared/annotations/data-access",
