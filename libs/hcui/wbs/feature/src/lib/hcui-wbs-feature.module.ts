@@ -50,7 +50,6 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
   exports: [
     WbsExtendedSelectionComponent,
     ManageExtendedWbsComponent,
-    WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
