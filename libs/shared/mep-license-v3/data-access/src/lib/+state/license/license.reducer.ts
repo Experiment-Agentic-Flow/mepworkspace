@@ -5,7 +5,7 @@ import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 import * as LicenseActions from './license.actions';
 
-export const LICENSE_FEATURE_KEY = 'license';
+export const LICENSE_FEATURE_KEY = 'license-v3';
 
 export interface LicensePartialState {
   readonly [LICENSE_FEATURE_KEY]: LicenseState;
