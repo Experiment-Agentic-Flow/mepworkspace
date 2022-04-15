@@ -20,8 +20,6 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -58,7 +56,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isQuantityColumnEnabled$: Observable<boolean>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
-  currentAnnotation$: Observable<AnnotationGroup>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -67,8 +64,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private drawingFacade: DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private wbsFacade: WbsFacade,
-    private annotationsFacade: AnnotationsFacade,
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -125,7 +121,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
     this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
-    this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
