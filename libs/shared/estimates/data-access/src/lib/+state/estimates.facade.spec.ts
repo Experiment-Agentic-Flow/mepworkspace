@@ -39,7 +39,7 @@ describe('EstimatesFacade', () => {
           industry: 'Mechanical',
           status: DRAFT,
           contentLanguage: 'en',
-          isModelBased: true
+          isModelBased: true,
         },
       ],
       loaded: false,
@@ -476,6 +476,20 @@ describe('EstimatesFacade', () => {
 
       expect(emits[0]).toEqual(['sub job 1']);
     });
+  });
+
+  it('setNextSubJob should dispatch setNextSubJob action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
+
+    facade.setNextSubJob('estimate-id', { id: 'sub-id', name: 'Sub Name' });
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(
+      EstimateActions.setNextSubJob({
+        estimateId: 'estimate-id',
+        subJob: { id: 'sub-id', name: 'Sub Name' },
+      })
+    );
   });
 
   it('setNextEstimate should dispatch setNextEstimate action', () => {
