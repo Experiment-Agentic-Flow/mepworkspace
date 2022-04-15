@@ -336,29 +336,53 @@ describe('Estimates Reducer', () => {
     expect(result.selectedEstimateLoaded).toBeFalsy();
   });
 
-  it('should update estimate and set isSpinnerVisible to false and isActionResultSuccessfull to true on editEstimateSuccess', () => {
-    const state = {
-      estimateList: [
-        { id: 'id1', name: 'estimate1' },
-        { id: 'id2', name: 'estimate2' },
-      ],
-    };
+  describe('on editEstimateSuccess', () => {
+    it('should update estimate and set isSpinnerVisible to false and isActionResultSuccessfull to true ', () => {
+      const state = {
+        estimateList: [
+          { id: 'id1', name: 'estimate1' },
+          { id: 'id2', name: 'estimate2' },
+        ],
+      };
 
-    const updatedEstimate = createEstimates(
-      'id1',
-      'newEstimate',
-      false,
-      MeasurementSystem.UsScale,
-      'estimateid',
-      'estimatorname',
-      new Date()
-    );
+      const updatedEstimate = createEstimates(
+        'id1',
+        'newEstimate',
+        false,
+        MeasurementSystem.UsScale,
+        'estimateid',
+        'estimatorname',
+        new Date()
+      );
 
-    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
+      const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
 
-    expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
-    expect(result.isSpinnerVisible).toBeFalsy();
-    expect(result.isActionResultSuccessfull).toBeTruthy();
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
+      expect(result.isSpinnerVisible).toBeFalsy();
+      expect(result.isActionResultSuccessfull).toBeTruthy();
+    });
+
+    it('should reset pending update for edited estimate', () => {
+      const state = {
+        estimateList: [],
+        pendingUpdate: { estimateId: 'estimate-id' },
+      } as EstimatesState;
+
+      const result = reducer(state, EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id' } as Estimate }));
+
+      expect(result.pendingUpdate).toEqual(null);
+    });
+
+    it('should NOT reset pending update for different edited estimate', () => {
+      const state = {
+        estimateList: [],
+        pendingUpdate: { estimateId: 'not-estimate-id' },
+      } as EstimatesState;
+
+      const result = reducer(state, EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id' } as Estimate }));
+
+      expect(result.pendingUpdate).toEqual({ estimateId: 'not-estimate-id' });
+    });
   });
 
   it('should set selectedPhysicalDrawingId to null and isSpinnerVisible to false, isActionResultSuccessfull to true on createEstimateSuccess', () => {
@@ -434,7 +458,7 @@ describe('Estimates Reducer', () => {
       const nextEstimate = { id: 'next-id', name: 'Next Name' } as Estimate;
       const state = {
         nextEstimate,
-        estimateList: [{...anotherEstimate}, { id: 'next-id', name: 'Existing Next Name' }],
+        estimateList: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
         loaded: false,
         selectedEstimateLoaded: false,
         selectedId: null,
@@ -555,15 +579,77 @@ describe('Estimates Reducer', () => {
     expect(result.isActionResultSuccessfull).toBeFalsy();
   });
 
+  describe('on setNextSubJob', () => {
+    it('should set selectedSubJob', () => {
+      const state = {
+        selectedSubJob: null,
+      } as EstimatesState;
+      const result = reducer(
+        state,
+        EstimateActions.setNextSubJob({ estimateId: 'estimate-id', subJob: { id: 'sub-id', name: 'Sub Name' } })
+      );
+      expect(result.selectedSubJob).toEqual({ id: 'sub-id', name: 'Sub Name' });
+    });
+
+    it('should create pendingUpdate with subJob if update is not already pending', () => {
+      const state = {
+        pendingUpdate: null,
+      } as EstimatesState;
+      const result = reducer(
+        state,
+        EstimateActions.setNextSubJob({ estimateId: 'estimate-id', subJob: { id: 'sub-id', name: 'Sub Name' } })
+      );
+      expect(result.pendingUpdate).toEqual({
+        estimateId: 'estimate-id',
+        subJobs: [{ id: 'sub-id', name: 'Sub Name' }],
+      });
+    });
+
+    it('should replace pendingUpdate if for different estimate', () => {
+      const state = {
+        pendingUpdate: { estimateId: 'not-estimate-id' },
+      } as EstimatesState;
+
+      const result = reducer(
+        state,
+        EstimateActions.setNextSubJob({ estimateId: 'estimate-id', subJob: { id: 'sub-id', name: 'Sub Name' } })
+      );
+
+      expect(result.pendingUpdate).toEqual({
+        estimateId: 'estimate-id',
+        subJobs: [{ id: 'sub-id', name: 'Sub Name' }],
+      });
+    });
+
+    it('should add to pendingUpdate if for same estimate', () => {
+      const state = {
+        pendingUpdate: { estimateId: 'estimate-id', subJobs: [{ id: 'other-sub-id', name: 'Other Sub Name' }] },
+      } as EstimatesState;
+
+      const result = reducer(
+        state,
+        EstimateActions.setNextSubJob({ estimateId: 'estimate-id', subJob: { id: 'sub-id', name: 'Sub Name' } })
+      );
+
+      expect(result.pendingUpdate).toEqual({
+        estimateId: 'estimate-id',
+        subJobs: [
+          { id: 'other-sub-id', name: 'Other Sub Name' },
+          { id: 'sub-id', name: 'Sub Name' },
+        ],
+      });
+    });
+  });
+
   it('should set selectSubJob to subJob on selectSubJob', () => {
     const subJob: SubJob = { id: '1', name: 'sub job 1' };
     const state = {
-      selectedSubJob: subJob,
+      selectedSubJob: { id: 'not-1', name: 'not sub job 1' },
     };
 
     const result = reducer(<any>state, EstimateActions.selectSubJob({ subJob }));
 
-    expect(result.selectedSubJob).toBe(subJob);
+    expect(result.selectedSubJob).toEqual(subJob);
   });
 
   it('should set clearSelectedSubJob to subJob on clearSelectedSubJob', () => {
