@@ -6,7 +6,7 @@ const getStyles = createSelector(getStylesState, (state: StylesState) =>
   state.styles.map((style) => {
     style.opacity = transparencyToOpacity(style.transparency);
     return style;
-  }));
+  }).sort((a, b) => (a && a.name || 'Z').localeCompare(b && b.name || 'Z')));
 const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => state.stylesLoaded);
 const isPopupVisible = createSelector(getStylesState, (state) => state.popupVisible);
 const isStyleSaving = createSelector(getStylesState, (state: StylesState) => state.isStyleSaving);
