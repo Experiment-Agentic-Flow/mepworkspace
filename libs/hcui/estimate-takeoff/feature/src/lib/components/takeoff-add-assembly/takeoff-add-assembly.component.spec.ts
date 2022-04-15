@@ -21,8 +21,6 @@ import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -63,7 +61,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     currencySymbol$: of(undefined),
     userId$: of(undefined),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
-    currentAnnotation$: of(undefined),
   });
 
   const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -165,27 +162,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
 
       expect(component.estimateLineItem).toEqual(selectedLineItem);
-    });
-
-    it('should set currentAnnotation$ with the currentAnnotation$ from StateService', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const expected: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'estimateLineItemId',
-        annotations: [<any>{
-          id: 'id1',
-          backgroundColor: 'red'
-        }],
-      };
-      stateService.currentAnnotation$ = of(expected);
-
-      const service: StateService = TestBed.inject(StateService);
-      const result = [];
-      service.currentAnnotation$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(expected);
     });
   });
 
@@ -915,15 +891,13 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   describe('onCountEdited', () => {
-    it('should call updateSelectedAssemblyQuantities with the current length value and the new count value if nothing is drawn', () => {
+    it('should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
       const expectedLengthValue = 5;
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.currentAnnotation$ = of(null);
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -934,43 +908,16 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, countValueReceived);
     });
-
-    it('should not call updateSelectedAssemblyQuantities if something is drawn', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-      const stateService: StateService = TestBed.inject(StateService);
-      const expected: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'estimateLineItemId',
-        annotations: [<any>{
-          id: 'id1',
-          backgroundColor: 'red'
-        }],
-      };
-      stateService.currentAnnotation$ = of(expected);
-
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      component.onCountEdited(3);
-
-      expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).not.toHaveBeenCalled();
-    });
   });
 
   describe('onLengthEdited', () => {
-    it('should call updateSelectedAssemblyQuantities with the current count value and the new length value if nothing is drawn', () => {
+    it('should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
       const expectedCountValue = 7;
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue };
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.currentAnnotation$ = of(null);
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -980,31 +927,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onLengthEdited(lengthValueReceived);
 
       expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(lengthValueReceived, expectedCountValue);
-    });
-
-    it('should not call updateSelectedAssemblyQuantities if something is drawn', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-      const stateService: StateService = TestBed.inject(StateService);
-      const expected: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'estimateLineItemId',
-        annotations: [<any>{
-          id: 'id1',
-          backgroundColor: 'red'
-        }],
-      };
-      stateService.currentAnnotation$ = of(expected);
-
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      component.onLengthEdited(3);
-
-      expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).not.toHaveBeenCalled();
     });
   });
 });
