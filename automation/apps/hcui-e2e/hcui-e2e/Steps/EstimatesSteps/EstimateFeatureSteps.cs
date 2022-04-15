@@ -1,0 +1,162 @@
+using hcui_e2e.Pages.Estimates;
+using MEP.automation.core;
+using MEP.automation.core.Configuration;
+using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
+using MEP.automation.estimate.Helper.Estimates;
+using MEP.automation.project.Helper;
+using Shouldly;
+using System;
+using System.Threading;
+using TechTalk.SpecFlow;
+
+namespace hcui_e2e.Steps.EstimatesSteps
+{
+  [Binding]
+  public class EstimateFeatureSteps
+  {
+    private ProjectHelper _projectHelper;
+    private EstimatesPage _estimatesPage;
+    private EstimateHelper _estimateHelper;
+    private WebDriverManager _webDriverManager;
+    private EstimateHelper _estimateSetUp;
+    private WaitHelper _waitHelper;
+    public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    public string cancelCreateEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    public string editEstimateName = "EditEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    public string cancelEditEstimateName = "CancelEditCreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+
+    public EstimateFeatureSteps( ProjectHelper projectHelper, EstimatesPage estimatesPage, EstimateHelper estimateHelper,
+      WebDriverManager webDriverManager, ScenarioContext scenarioContext)
+    {
+      _projectHelper = projectHelper;
+      _estimatesPage = estimatesPage;
+      _estimateHelper = estimateHelper;
+      _webDriverManager = webDriverManager;
+      _estimateSetUp = new EstimateHelper(webDriverManager,scenarioContext);
+      _waitHelper = new WaitHelper(_webDriverManager);
+    }
+   
+    [Given(@"Estimator created a project")]
+    public void GivenEstimatorCreatedAProject()
+    {
+      _projectHelper.CreateProject("ProjectTest");
+    }
+
+    [When(@"Estimator click create estimate,enter valid data and click on create button")]
+    public void WhenEstimatorClickCreateEstimateEnterValidDataAndClickOnCreateButton()
+    {
+      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+    }
+
+    [Then(@"Estimate is created and takeoff options page is shown")]
+    public void ThenEstimateIsCreatedAndTakeoffOptionsPageIsShown()
+    {
+      _waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
+    }
+
+    [Then(@"Estimate details are displayed in estimates overview page grid")]
+    public void ThenEstimateDetailsAreDisplayedInEstimatesOverviewPageGrid()
+    {
+      _estimatesPage.ClickEstimatesLink();
+      Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
+    }
+
+    [When(@"Estimator click create estimate,enter valid data and click on cancel button")]
+    public void WhenEstimatorClickCreateEstimateEnterValidDataAndClickOnCancelButton()
+    {
+      _estimateHelper.CancelCreateEstimate(_estimateSetUp.ScenarioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+    }
+
+    [Then(@"Estimate is not created and remains in estimates overview page")]
+    public void ThenEstimateIsNotCreatedAndRemainsInEstimatesOverviewPage()
+    {
+      _waitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
+    }
+
+    [When(@"Estimator double click on the estimate in the grid")]
+    public void WhenEstimatorDoubleClickOnTheEstimateInTheGrid()
+    {
+      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.OpenEstimate(createEstimateName);
+    }
+
+    [Then(@"Estimate is opened and audit trail page grid is displayed")]
+    public void ThenEstimateIsOpenedAndAuditTrailPageGridIsDisplayed()
+    {
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail", Times.MINUTE);
+    }
+
+    [Given(@"Estimator created a project and created an estimate")]
+    public void EstimatorCreatedAProjectAndCreatedAnEstimate()
+    {
+      _projectHelper.CreateProject("ProjectTest");
+      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+    }
+    [When(@"Estimator click on the estimate in the grid and click on edit icon")]
+    public void WhenEstimatorClickOnTheEstimateInTheGridAndClickOnEditIcon()
+    {
+      _estimatesPage.ClickEstimatesLink();
+      _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
+      _estimatesPage.ClickEditEstimateButton();
+    }
+
+    [Then(@"Update data in the fields and click on save button")]
+    public void ThenUpdateDataInTheFieldsAndClickOnSaveButton()
+    {
+      _estimateHelper.EditEstimate(_estimateSetUp.ScenarioRegionIndustry, editEstimateName, estimateId, _estimateSetUp.Estimate.Status["won"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["MetricUnit"]);
+    }
+
+    [Then(@"Updated estimate details are displayed in estimate overview page grid")]
+    public void ThenUpdatedEstimateDetailsAreDisplayedInEstimateOverviewPageGrid()
+    {
+      _estimatesPage.ClickClearSearchIcon();
+      Equals(_estimatesPage.IsEstimateDisplayedInGrid(editEstimateName), true);
+    }
+
+    [When(@"Update data in the fields and click on cancel button")]
+    public void WhenUpdateDataInTheFieldsAndClickOnCancelButton()
+    {
+      _estimateHelper.CancelEditEstimate(_estimateSetUp.ScenarioRegionIndustry, cancelEditEstimateName, estimateId, _estimateSetUp.Estimate.Status["won"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["MetricUnit"]);
+    }
+
+    [Then(@"Updated estimate details are not displayed in estimate overview page grid")]
+    public void ThenUpdatedEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
+    {
+      Equals(_estimatesPage.IsEstimateDisplayedInGrid(cancelEditEstimateName), false);
+    }
+
+    [When(@"Estimator click on the estimate in the grid and click on delete icon")]
+    public void WhenEstimatorClickOnTheEstimateInTheGridAndClickOnDeleteIcon()
+    {
+      _estimatesPage.ClickEstimatesLink();
+      _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
+      _estimatesPage.ClickDeleteEstimateButton();
+    }
+
+    [When(@"Click Yes,Delete button in the prompt")]
+    public void WhenClickYesDeleteButtonInThePrompt()
+    {
+      _estimatesPage.ClickYesDeleteButton();
+    }
+
+    [Then(@"Estimate is deleted and estimate details are not displayed in estimate overview page grid")]
+    public void ThenEstimateIsDeletedAndEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
+    {
+      Equals(_estimatesPage.IsNoEstimatesTextDisplayed(), true);
+    }
+
+    [When(@"Click Cancel,Delete button in the prompt")]
+    public void WhenClickCancelDeleteButtonInThePrompt()
+    {
+      _estimatesPage.ClickCancelDeleteButton();
+    }
+
+    [Then(@"Estimate is not deleted and estimate details are displayed in estimate overview page grid")]
+    public void ThenEstimateIsNotDeletedAndEstimateDetailsAreDisplayedInEstimateOverviewPageGrid()
+    {
+      Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
+    }
+  }
+}
