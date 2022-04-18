@@ -14,7 +14,7 @@ import { MockService } from 'ng-mocks';
 import { hubNotFound, ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr';
 import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { NotificationMessage } from './models/notification-message';
+import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
 import { ngrxSignalr, NotificationEffects, notificationsSettings } from './notifications.effects';
 import { NotificationsHandler } from './notifications.handler';
@@ -69,7 +69,7 @@ describe('NotificationEffects', () => {
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'ReceiveMessageToUser') {
-            const message: NotificationMessage = {
+            const message: ReceivedNotificationMessage = {
               action: NOTIFICATION_COMMANDS.setDrawingActive,
               actionParams: { drawingId: 'fake-drawingId' },
             };
@@ -138,15 +138,15 @@ describe('NotificationEffects', () => {
       expect(notificationsSender.initialize).toHaveBeenCalledTimes(1);
 
       const sendMessage = (notificationsSender.initialize as jasmine.Spy).calls.mostRecent().args[0];
-      const message: NotificationMessage = {
-        action: NOTIFICATION_COMMANDS.deleteMeasurement,
-        actionParams: { measurementId: 'test-groupId' },
+      const message: SentNotificationMessage = {
+        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        actionParams: { drawingId: 'test-drawingId' },
       };
       sendMessage(message);
       expect(dispatch).toHaveBeenCalledWith(
         NotificationsActions.sendMessage({
-          action: NOTIFICATION_COMMANDS.deleteMeasurement,
-          actionParams: { measurementId: 'test-groupId' },
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: { drawingId: 'test-drawingId' },
         })
       );
     });
@@ -231,10 +231,12 @@ describe('NotificationEffects', () => {
   describe('sendUpdateStyleForLayer$', () => {
     it('should send setLayerStyle message', () => {
       const testStyle = {
-        id: "test-style-id"
+        id: 'test-style-id',
       } as Style;
 
-      actions$ = hot('-a-|', { a: createStyleForNewLayerSuccess({ style: testStyle, layerId: 'test-layer-id', layerName: 'test-layer-name' }) });
+      actions$ = hot('-a-|', {
+        a: createStyleForNewLayerSuccess({ style: testStyle, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
+      });
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.setNewLayerStyle$).toBeObservable(
@@ -247,13 +249,12 @@ describe('NotificationEffects', () => {
 
   describe('setStyleForLayer$', () => {
     it('should send setActiveStyle message', () => {
-
-      actions$ = hot('-a-|', { a: setLayerStyleSuccess({layerId: "test-layer-id", styleId: "test-style-id"}) });
+      actions$ = hot('-a-|', { a: setLayerStyleSuccess({ layerId: 'test-layer-id', styleId: 'test-style-id' }) });
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.setActiveStyleForNewLayer).toBeObservable(
         hot('-a-|', {
-          a: setActiveStyle({ styleId: "test-style-id"}),
+          a: setActiveStyle({ styleId: 'test-style-id' }),
         })
       );
     });
