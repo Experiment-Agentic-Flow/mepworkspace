@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   CanvasCommand,
   COMMAND
-} from '@hcworkspace/data-models/estimate-models';
+} from '@hcworkspace/shared/canvas-framework/model';
 import {
   Annotation,
   CalibrationKnownLength,
@@ -857,6 +857,7 @@ export class CanvasManager {
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
   pauseActiveTool(){
     ActiveTool.tool.paused = true;
+
   }
 
   resumeActiveTool(){
@@ -2086,5 +2087,9 @@ export class CanvasManager {
 
   toggleUncounted() {
     UncountUtils.isUncountedIsActive = true;
+  }
+
+  getViewportTransform() {
+    return ActiveCanvas.canvas.viewportTransform;
   }
 }

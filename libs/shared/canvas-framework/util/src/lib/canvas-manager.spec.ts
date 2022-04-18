@@ -1,5 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND,  ScaleType} from '@hcworkspace/data-models/estimate-models';
+import { ScaleType} from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -15,7 +15,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
-import { ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -198,7 +198,7 @@ describe('CanvasManager', () => {
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
-    spyOn(CircleTool, 'bindToolCircle');    
+    spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
@@ -3398,5 +3398,10 @@ describe('CanvasManager', () => {
 
     canvasManager.undo();
     expect(undoInRunSpy).toHaveBeenCalled();
+  });
+
+  it(`getViewportTransform should return ActiveCanvas.canvas.viewportTransform`, () => {
+    ActiveCanvas.canvas.viewportTransform = [1,2,4,5];
+    expect(canvasManager.getViewportTransform()).toEqual([1,2,4,5]);
   });
 });

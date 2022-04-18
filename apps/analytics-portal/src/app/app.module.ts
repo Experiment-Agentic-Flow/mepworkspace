@@ -62,7 +62,6 @@ import { AuthenticatedNavComponent } from './authenticated/components/authentica
 import { VideoIntroComponent } from './unauthenticated/features/video-intro/video-intro.component';
 import { GcComponent } from './unauthenticated/features/gc/gc.component';
 import { BpmComponent } from './unauthenticated/features/bpm/bpm.component';
-import { DistributorComponent } from './unauthenticated/features/distributor/distributor.component';
 import { ReleaseNotesComponent } from './help/components/release-notes/release-notes.component';
 import { CustomScrollDirective } from './directives/custom-scroll.directive';
 import { ContactInformationComponent } from './help/components/contact-information/contact-information.component';
@@ -83,6 +82,8 @@ import { FilterPipe } from './pipes/list-filter.pipe';
 import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
+import { ReportsDefaultComponent } from './reports/components/reports-default/reports-default.component';
+import { ReportsManufacturerComponent } from './reports/components/reports-manufacturer/reports-manufacturer.component';
 
 @NgModule({
   declarations: [
@@ -103,7 +104,6 @@ import { HomeManufacturerComponent } from './home/components/home-manufacturer/h
     UnauthenticatedFooterComponent,
     GcComponent,
     BpmComponent,
-    DistributorComponent,
     AuthenticatedHeaderComponent,
     AuthenticatedFooterComponent,
     AuthenticatedNavComponent,
@@ -123,7 +123,9 @@ import { HomeManufacturerComponent } from './home/components/home-manufacturer/h
     ContactDetailComponent,
     FilterPipe,
     HomeDefaultComponent,
-    HomeManufacturerComponent
+    HomeManufacturerComponent,
+    ReportsDefaultComponent,
+    ReportsManufacturerComponent
   ],
   imports: [
     AccordionModule.forRoot(),

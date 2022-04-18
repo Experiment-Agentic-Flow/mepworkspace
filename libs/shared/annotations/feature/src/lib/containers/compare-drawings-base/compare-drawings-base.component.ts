@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation, DrawingCompareConfig, ManualAlignStep, DrawingCompareMode, ImageName } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
@@ -11,6 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { combineLatest, Subject } from 'rxjs';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -56,7 +57,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
       this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix),
-      -this.drawingCompareConfig.originalDrawing.rotation    
+      -this.drawingCompareConfig.originalDrawing.rotation
     );
 
     this.annotationsFacade.drawingCompareMatrix$.pipe(

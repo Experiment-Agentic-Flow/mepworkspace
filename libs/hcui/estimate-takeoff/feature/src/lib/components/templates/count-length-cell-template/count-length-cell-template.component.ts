@@ -11,7 +11,7 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  isEmptyCell: boolean;
+  isReadOnlyCell: boolean;
 
   constructor() {
     super();
@@ -19,10 +19,12 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
 
   getCellText(cellData) {
     let quantityToDisplay = null;
+    this.isReadOnlyCell = true;
     const measureType = cellData.data.measureType;
     const assemblyType = cellData.data.assemblyType;
     const columnName = cellData.column.name;
     const quantity = cellData.data.quantity;
+    const isWithAnnotation = !!cellData.data.annotationGroupId;
     const assemblyCount = cellData.data.assemblyCount;
     const assemblyLength = cellData.data.assemblyLength;
 
@@ -30,22 +32,20 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     if (measureType == null || assemblyType) {
       if (columnName === 'count' && assemblyCount != 0) {
         quantityToDisplay = assemblyCount;
-        this.isEmptyCell = false;
+        this.isReadOnlyCell = false;
       } else if (columnName === 'length' && assemblyLength != 0) {
         quantityToDisplay = assemblyLength;
-        this.isEmptyCell = false;
-      } else {
-        this.isEmptyCell = true;
+        this.isReadOnlyCell = false;
       }
     } else if (
       (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'count') ||
       (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
     ) {
       quantityToDisplay = quantity;
-      this.isEmptyCell = false;
-    } else {
-      this.isEmptyCell = true;
+      this.isReadOnlyCell = false;
     }
+
+    this.isReadOnlyCell = this.isReadOnlyCell || isWithAnnotation;
 
     return quantityToDisplay;
   }
@@ -53,14 +53,26 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   showAnnotation(cellData) {
     const measureType = cellData.data.measureType;
     const columnName = cellData.column.name;
+    const isWithAnnotationGroupId = !!cellData.data.annotationGroupId;
+    const assemblyType = cellData.data.assemblyType;
+    const assemblyCount = cellData.data.assemblyCount;
+    const assemblyLength = cellData.data.assemblyLength;
+    let isShowAnnotationEnable = true;
 
-    if (
-      (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'length') ||
-      (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'count')
+    if (cellData.data.isAssembly && assemblyType) {
+      if (
+        ((columnName === 'count' && assemblyLength != 0) || (columnName === 'length' && assemblyCount != 0)) &&
+        assemblyType !== AssemblyType.LengthAndCount
+      ) {
+        isShowAnnotationEnable = false;
+      }
+    } else if (
+      (measureType?.toLowerCase() === ItemMeasureType.Count && columnName === 'length') ||
+      (measureType?.toLowerCase() === ItemMeasureType.Length && columnName === 'count')
     ) {
-      return false;
+      isShowAnnotationEnable = false;
     }
 
-    return true;
+    return isShowAnnotationEnable && isWithAnnotationGroupId;
   }
 }

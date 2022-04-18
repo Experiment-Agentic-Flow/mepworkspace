@@ -19,7 +19,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
-        quantity: 2,
+        assemblyItemQuantity: 2,
         assemblyItemFrequency: 1,
       },
       assemblyLength: undefined,
@@ -29,7 +29,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
-        quantity: 2,
+        assemblyItemQuantity: 2,
         assemblyItemFrequency: 1,
       },
       assemblyLength: 10,
@@ -39,7 +39,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
-        quantity: 2,
+        assemblyItemQuantity: 2,
         assemblyItemFrequency: 1,
       },
       assemblyLength: undefined,
@@ -49,7 +49,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
-        quantity: 2,
+        assemblyItemQuantity: 2,
         assemblyItemFrequency: 1,
       },
       assemblyLength: undefined,

@@ -41,7 +41,10 @@ const routes: Routes = [
   { path: 'home', component: HomeComponent, canActivate: [AuthenticationGuard] },
   { path: 'notifications', component: NotificationsComponent, canActivate: [AuthenticationGuard] },
   { path: 'messages', component: MessagesComponent, canActivate: [AuthenticationGuard] },
-  { path: 'reports', component: ReportsComponent, canActivate: [AuthenticationGuard] },
+  { path: 'reports', component: ReportsComponent,
+    canActivate: [AuthenticationGuard],
+    children:[{path: ':tab', component: ReportsComponent}]
+  },
   { path: 'help', component: HelpComponent, canActivate: [AuthenticationGuard] },
   { path: 'profit-ai', component: ProfitAiComponent, canActivate: [AuthenticationGuard] },
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },
