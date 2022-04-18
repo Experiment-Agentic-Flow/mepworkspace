@@ -68,7 +68,7 @@ export interface AnnotationsState {
   isMultiPageRunPropertiesLoading: boolean;
   annotationsSaved: {
     annotationGroupIds: string[];
-    correlationId: string;
+    pricingRequestId : string;
   };
   currentDrawingCompareMatrix: TransformMatrix | {};
   isCloneAndUnlinkAnnotationsComplete: boolean;
@@ -90,7 +90,7 @@ export const initialState: AnnotationsState = {
   isMultiPageRunPropertiesLoading: false,
   annotationsSaved: {
     annotationGroupIds: [],
-    correlationId: '',
+    pricingRequestId : '',
   },
   currentDrawingCompareMatrix: null,
   isCloneAndUnlinkAnnotationsComplete: false,
@@ -518,7 +518,7 @@ export function annotationsReducer(
 function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotationsSaved'] {
   return {
     annotationGroupIds: groupIds,
-    correlationId: Guid.create().toString(),
+    pricingRequestId : Guid.create().toString(),
   };
 }
 

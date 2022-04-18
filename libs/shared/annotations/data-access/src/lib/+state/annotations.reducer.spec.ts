@@ -374,7 +374,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
-        correlationId: 'new-guid',
+        pricingRequestId : 'new-guid',
       });
     });
 
@@ -670,7 +670,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
-        correlationId: 'new-guid',
+        pricingRequestId : 'new-guid',
       });
     });
   });
@@ -722,7 +722,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
-        correlationId: 'new-guid',
+        pricingRequestId : 'new-guid',
       });
     });
 
