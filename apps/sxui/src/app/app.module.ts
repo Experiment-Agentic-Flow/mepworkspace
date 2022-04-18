@@ -22,12 +22,6 @@ import {
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
-  SharedContentDistributorPricingDataAccessModule,
-} from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import {
-  StateService as SharedContentPricingStateServiceInterface,
-} from '@hcworkspace/shared/content/distributor/pricing/feature';
-import {
   MepFeatureApi,
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
@@ -60,13 +54,11 @@ import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { bomConfig } from './module-configs/bom.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
-import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { loggerConfig } from './module-configs/logger.config';
@@ -80,10 +72,14 @@ import { FeatureFlagsApiService } from './module-services/feature-flags-api.serv
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProjectsStateService } from './module-services/projects-state.service';
-import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
+import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
+import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 @NgModule({
   declarations: [AppComponent, ApierrorComponent],
@@ -166,7 +162,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
-    SxuiProcurementProjectsDataAccessModule,
+    SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
