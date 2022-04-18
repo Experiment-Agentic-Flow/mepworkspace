@@ -223,7 +223,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, count);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.countQuantity);
   }
 
   onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
@@ -232,7 +232,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(length, this.estimateLineItem.assemblyCount);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.countQuantity);
   }
 
   onPanelClosed() {
