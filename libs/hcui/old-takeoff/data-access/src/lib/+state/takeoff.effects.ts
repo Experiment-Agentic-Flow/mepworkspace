@@ -35,13 +35,13 @@ import {
   TakeoffDataModel,
   TakeoffState,
   CanvasCommandRequest,
-  COMMAND,
   TakeoffViewModel
 } from '@hcworkspace/data-models/estimate-models';
+import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 @Injectable()
 export class TakeoffEffects {
-  
+
   saveTakeoff$ = createEffect(() => this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
       //devnote: can have a null action.payload.secondaryPayload but it exists in state.
@@ -98,7 +98,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   loadTakeoff$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.LoadTakeoff, {
     run: (action: LoadTakeoff, state: TakeoffState) => {
       return this.takeoffService.getAllTakeoffRecordsByDrawingId(action.payload).pipe(
@@ -113,7 +113,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   startRun$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.StartNewRun, {
     run: (action: StartNewRun, state: TakeoffState) => {
       const newRun = this.takeoffService.createNewRun(action.drawingId, action.estimateId, action.options);
@@ -125,7 +125,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   runStarted$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.NewRunStarted, {
     run: (action: NewRunStarted, state: TakeoffState) => {
       if (action.payload.secondaryPayload.isValid) {
@@ -148,7 +148,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   runUpdated$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.NewRunUpdated, {
     run: (action: NewRunUpdated, state: any) => {
       const newRun = state.takeoff.newRun ? state.takeoff.newRun.secondaryPayload : null;
@@ -175,7 +175,7 @@ export class TakeoffEffects {
       return new TakeoffLoadError(error);
     }
   }));
-  
+
   endRun$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.EndNewRun, {
     run: (action: EndNewRun, state: any) => {
       if (state.takeoff.newRun && state.takeoff.runValid) {
@@ -215,7 +215,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   runEnded$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.NewRunEnded, {
     run: (action: NewRunEnded, state: TakeoffState) => {
       if (action.generateCommand) {
@@ -238,7 +238,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   runCancelled$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.NewRunCancelled, {
     run: (action: NewRunCancelled, state: TakeoffState) => {
       //build new canvas command request
@@ -259,7 +259,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   changeScale$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.ChangeTakeoffScale, {
     run: (action: ChangeTakeoffScale, state: TakeoffState) => {
       return this.takeoffService.changeTakeoffScaleByDrawingId(action.payload, action.scale).pipe(
@@ -274,7 +274,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   deleteTakeoff$ = createEffect(() => this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.DeleteTakeoff, {
     run: (action: DeleteTakeoff, state: TakeoffState) => {
       return this.takeoffService.deleteTakeoffByGroupId(action.payload.drawingId, action.payload.groupId).pipe(
@@ -291,7 +291,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   getUniqueLuckinsTakeoffItems$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.LoadUniqueLuckinsTakeoffItems, {
     run: (action: LoadUniqueLuckinsTakeoffItems) => {
       return this.takeoffService.getUniqueTakeoffForUkEstimate(action.estimateId).pipe(
@@ -306,7 +306,7 @@ export class TakeoffEffects {
     }
   }));
 
-  
+
   addNewTakeoffItem$ = createEffect(() => this.dataPersistence.fetch(TakeoffActionTypes.AddNewLuckinsTakeoffItem, {
     run: (action: AddNewLuckinsTakeoffItem, state: any) => {
       const isExistingItem = state.takeoff.uniqueLuckinsTakeoffItems.some(
