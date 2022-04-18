@@ -11,7 +11,7 @@
     "unknown": "Inconnu"
   },
   "views": {
-    "views": "Vues"   
+    "views": "Vues"
   },
   "adderElevationPane": {
     "adder": "Additionneur",
@@ -133,6 +133,9 @@
       "popUpContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original. Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
       "okButton": "OK",
       "cancelButton": "Annuler"
+    },
+    "errorNotification": {
+      "unsuccessful": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     }
   },
   "quantityPopup": {

@@ -79,6 +79,7 @@ import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Injectable({
   providedIn: 'root',
@@ -110,6 +111,7 @@ export class CanvasManager {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private toastService: ToastService,
+    private confirmationDialog: ConfirmationDialog,
     private translocoService: TranslocoService
   ) {
     fabricExtensionsService.initialize();
@@ -612,23 +614,36 @@ export class CanvasManager {
     originalImageConfig.image = await this.drawingCompareProcessor.loadImage(originalImageConfig);
     revisedImageConfig.image = await this.drawingCompareProcessor.loadImage(revisedImageConfig);
 
-    this.fitImageToViewport(originalImageConfig.image);
-
-    // By default fabric filters only process images up to 2048px (and will crop larger images)
-    // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
-    // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
-    const image = originalImageConfig.image;
-    const dimensionToUse = image.width > image.height ? image.width : image.height;
-    if (dimensionToUse > fabric.textureSize) {
-      this.setTextureSize(dimensionToUse);
+    if(originalImageConfig.image.width === 0 || revisedImageConfig.image.width === 0) {
+      const deleteDialog = this.confirmationDialog.okConfirmation(
+        this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
+        true
+      );
+      deleteDialog.afterClosed$.subscribe((confirmed) => {
+        if (confirmed) {
+          CallbackHandler.invokeNotify(Constants.CALLBACK.cancelDrawingCompareCallBack);
+        }
+      });
     }
+    else {
+      this.fitImageToViewport(originalImageConfig.image);
 
-    [originalImageConfig, revisedImageConfig].forEach((config) => {
-      this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
-      this.drawingCompareProcessor.addImageToCanvas(config.image);
-    });
+      // By default fabric filters only process images up to 2048px (and will crop larger images)
+      // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
+      // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
+      const image = originalImageConfig.image;
+      const dimensionToUse = image.width > image.height ? image.width : image.height;
+      if (dimensionToUse > fabric.textureSize) {
+        this.setTextureSize(dimensionToUse);
+      }
 
-    CallbackHandler.invokeNotify(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
+      [originalImageConfig, revisedImageConfig].forEach((config) => {
+        this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
+        this.drawingCompareProcessor.addImageToCanvas(config.image);
+      });
+
+      CallbackHandler.invokeNotify(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
+    }
   }
 
   setTextureSize(size: number) {
@@ -842,7 +857,6 @@ export class CanvasManager {
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
   pauseActiveTool(){
     ActiveTool.tool.paused = true;
-    
   }
 
   resumeActiveTool(){
