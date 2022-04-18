@@ -9,8 +9,8 @@ export class AssemblyCalculationService {
 
   calculateTotal(estimateLineItem: EstimateLineItem, assemblyLength: number, assemblyCount: number) {
     if (estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-      return ((assemblyLength || 0) * estimateLineItem.quantity) / estimateLineItem.assemblyItemFrequency;
+      return ((assemblyLength || 0) * estimateLineItem.assemblyItemQuantity) / estimateLineItem.assemblyItemFrequency;
     }
-    return ((assemblyCount || 0) * estimateLineItem.quantity) / estimateLineItem.assemblyItemFrequency;
+    return ((assemblyCount || 0) * estimateLineItem.assemblyItemQuantity) / estimateLineItem.assemblyItemFrequency;
   }
 }
