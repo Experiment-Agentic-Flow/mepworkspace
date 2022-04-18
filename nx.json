@@ -33,7 +33,7 @@
       "typescriptMismatch": false,
       "versionMismatch": false
     },
-    "defaultCollection": "@angular-eslint/schematics",
+    "defaultCollection": "@nrwl/angular",
     "analytics": false
   },
   "defaultProject": "hcui",

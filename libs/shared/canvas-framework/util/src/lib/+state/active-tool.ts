@@ -15,7 +15,6 @@ export interface CanvasTool {
   continuedRun?: boolean;
   //todo refactor out runinfo and drawing counts for a better continued drawing implementation
   runInfo?: any;
-  drawingCounts?: any;
   secondarySearchArea?: SecondarySearchArea;
   pointStyleSVG?: string;
   drawingCompare?: boolean; 

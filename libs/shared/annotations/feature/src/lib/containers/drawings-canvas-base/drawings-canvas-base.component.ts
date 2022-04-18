@@ -132,6 +132,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   linkTakeoffToastContent: string;
   filterAndViewsPanelTitleText: string;
 
+  isCanvasDisabled$ = this.activeCanvasService.isCanvasDisabled$;
+
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length !== 0), distinctUntilChanged());
@@ -324,10 +326,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
     this.getScalesData();
     
-    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkAdded$?.pipe(
-      takeUntil(this.unsubscribe),
-      map((linkedViewStep) => linkedViewStep === LinkedViewStep.firstLinkAdded)
-    )
+    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe));
+  }
+
+  onLinkedViewNextBtnClicked(){
+    this.canvasManager.resumeActiveTool();
+  }
+
+  onLinkedViewCancelled(){
+    this.linkedViewService.resetTemporaryLinkedViews();
+    this.cancelRun();
+    
   }
 
   startSubscriptions() {
@@ -984,7 +993,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK.linkedViewPointPlaced:
-        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData));     
+
+        this.linkedViewService.linkAdded(
+          this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData),
+          {
+            a: event.data.viewData.zoomValue,
+            b: 0,
+            c: 0,
+            d: event.data.viewData.zoomValue,
+            tx: event.data.viewData.absolutePanX,
+            ty: event.data.viewData.absolutePanY,
+          }); 
         break;
     }
   }

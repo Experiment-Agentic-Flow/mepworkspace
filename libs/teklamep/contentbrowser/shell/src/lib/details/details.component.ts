@@ -9,11 +9,7 @@ import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Subject } from 'rxjs';
-import {
-  ContentbrowserPropertiesPipe,
-  ContentDataService,
-  stabiContributorName,
-} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
@@ -51,7 +47,7 @@ export class DetailsComponent implements OnInit {
   filterProperties: FilterProperties;
   disabledFilters = false;
   currentIndex = 1;
-  pageSize = 11;
+  pageSize = 15;
 
   product: any = undefined;
   editProduct: any;
@@ -120,10 +116,8 @@ export class DetailsComponent implements OnInit {
    * set view creation emitter
    */
   private setViewCreationEmitter() {
-    this.contentBrowserFacade.isViewCreated$.subscribe((result) => {
-      if (result) {
-        this.viewCreationEmitter.complete();
-      }
+    this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((result) => {
+      this.viewCreationEmitter.complete();
     });
   }
 

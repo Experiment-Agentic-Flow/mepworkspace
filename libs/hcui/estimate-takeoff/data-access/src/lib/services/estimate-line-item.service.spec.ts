@@ -852,7 +852,7 @@ describe('EstimateLineItemService', () => {
 
       const expectedUrl =
         config.estimateLineItemURI +
-        '/estimatelineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
+        '/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
