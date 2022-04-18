@@ -26,7 +26,7 @@ export class DefaultMapper implements ICategoryMapper {
       this.createManufacturersFilter();
     }
     this.createProductSeriesFilter();
-    this.filterManager.dataService.getAllComponents(this.filterManager.filterProperties);
+    this.filterManager.getAllComponents();
   }
 
   protected createManufacturersFilter() {
@@ -63,7 +63,7 @@ export class DefaultMapper implements ICategoryMapper {
       DetailProperties.diameter,
       DetailProperties.articleNumber,
       DetailProperties.type,
-      DetailProperties.gtin
+      DetailProperties.gtin,
     ];
     return listMap;
   }

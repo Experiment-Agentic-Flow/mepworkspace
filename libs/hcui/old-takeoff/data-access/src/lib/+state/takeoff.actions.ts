@@ -4,10 +4,10 @@ import {
   TakeoffView,
   TakeoffDeleteRequest,
   AuditTrailRecord,
-  CanvasCommand,
   CanvasObject,
   UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',
