@@ -1,6 +1,111 @@
+import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { NOTIFICATION_COMMANDS } from './notification-commands';
 
-export interface NotificationMessage {
-  action: NOTIFICATION_COMMANDS;
-  actionParams: { [key: string]: any } | { [key: string]: any[]};
-}
+export type SentNotificationMessage =
+  | {
+      action: NOTIFICATION_COMMANDS.connectionReady;
+      actionParams: {};
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.scaleChanged;
+      actionParams: { drawingId: string };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.updateTakeoffData;
+      actionParams: {
+        takeoffId: string;
+        measurements: {
+          measurementId: string;
+          pointCount: number;
+          segmentCount: number;
+          length: number;
+          uom: string;
+          area: number;
+        }[];
+      }[];
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.setDrawingActive;
+      actionParams: { drawingId: string };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.cancelTakeoff;
+      actionParams: {};
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.selectTakeoff;
+      actionParams: { takeoffId: string[] };
+    };
+
+export type ReceivedNotificationMessage =
+  | {
+      action: NOTIFICATION_COMMANDS.addTakeoff;
+      actionParams: {
+        takeoffId: string;
+        takeoffMode: string;
+        drawingId: string;
+        systemId: string;
+        systemName: string;
+      };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.cancelTakeoff;
+      actionParams: { takeoffId: string };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.enableTakeoffEditing;
+      actionParams?: any;
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.disableTakeoffEditing;
+      actionParams?: any;
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.updateAccessToken;
+      actionParams: { accessToken: string };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.updateJob;
+      actionParams: {
+        id: string;
+        name: string;
+        systemOfMeasurement: string;
+        industry: string;
+      };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.setDrawingActive;
+      actionParams: { drawingId: string };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.setJobActive;
+      actionParams: { id: string };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings;
+      actionParams: TakeOffIdsByDrawingId[];
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.softDeleteTakeoff;
+      actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings;
+      actionParams: TakeOffIdsByDrawingId[];
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.restoreTakeoff;
+      actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.unlinkTakeoff;
+      actionParams: { takeoffId: string; measurementId: string };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.selectTakeoff;
+      actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.filterTakeoff;
+      actionParams: { takeoffId: string[] };
+    };

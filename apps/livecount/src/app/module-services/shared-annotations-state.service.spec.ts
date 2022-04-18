@@ -9,7 +9,7 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { KEY_BINDING_ACTION, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -19,6 +19,7 @@ import { of } from 'rxjs';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 describe('SharedAnnotationStateService', () => {
 

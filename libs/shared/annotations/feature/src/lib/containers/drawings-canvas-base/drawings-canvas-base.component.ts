@@ -1,14 +1,9 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK,
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  KEY_BINDING_ACTION,
   Scale,
   ScaleType,
-  TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
@@ -53,6 +48,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { LinkedViewService } from '../../services/linked-view.service';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 
 @Component({
@@ -131,6 +127,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isLinkTakeoffToastShown = false;
   linkTakeoffToastContent: string;
   filterAndViewsPanelTitleText: string;
+
+  isCanvasDisabled$ = this.activeCanvasService.isCanvasDisabled$;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;

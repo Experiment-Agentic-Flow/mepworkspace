@@ -5,15 +5,12 @@ import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   CanvasCommandRequest,
-  CanvasCommand,
-  COMMAND,
-  TOOL_TYPE,
-  TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE,
-  KEY_BINDING_ACTION,
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 @Injectable({
   providedIn: 'root',

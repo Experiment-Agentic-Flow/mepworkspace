@@ -19,17 +19,7 @@ import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import {
-  CANVAS_CALLBACK,
-  CANVAS_CALLBACK_TYPE,
-  CanvasCommand,
-  COMMAND,
-  KEY_BINDING_ACTION,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-  Scale,
-  ScaleType,
-} from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   CanvasComponent,
   HoverPanelComponent,
@@ -83,7 +73,9 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -316,6 +308,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.activeTool$ = new BehaviorSubject('');
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
+    activeCanvasService.isCanvasDisabled$ = of(false);
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
@@ -417,6 +410,11 @@ describe('DrawingsCanvasBaseComponent', () => {
   it('activeDrawing$ should be stateService.selectedDrawing$', () => {
     // must be defined for use in template
     expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
+  });
+
+  it('activeDrawing$ should be activeCanvasService.isCanvasDisabled$', () => {
+    // must be defined for use in template
+    expect(component.isCanvasDisabled$).toBe(activeCanvasService.isCanvasDisabled$);
   });
 
   it('scales$ should be scaleService.scales$', () => {
@@ -2055,7 +2053,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('linkedViewPointPlaced Callback', () => {
-      it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX, 
+      it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
         absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
         const linkedViewService = TestBed.inject(LinkedViewService);
         spyOn(linkedViewService, 'linkAdded').and.callFake((annotationGroup) => {});

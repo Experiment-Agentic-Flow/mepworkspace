@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  COMMAND
+} from '@hcworkspace/shared/canvas-framework/model';
 import {
   Annotation,
   CalibrationKnownLength,
