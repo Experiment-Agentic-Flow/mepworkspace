@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CanvasCommand,
   CanvasCommandRequest,
-  COMMAND,
   linePatternMap,
   Style
 } from '@hcworkspace/data-models/estimate-models';
@@ -20,6 +18,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -490,8 +489,8 @@ export class AnnotationsEffects {
   setAnnotationsVisibilityByTakeoffId$ = createEffect(() =>
   this.actions$.pipe(
     ofType(AnnotationActions.setAnnotationsVisibilityByTakeoffId),
-    concatMap((action) => {      
-      const isVisible = action.isVisible;      
+    concatMap((action) => {
+      const isVisible = action.isVisible;
       return this.annotationsService
         .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
         .pipe(
@@ -579,7 +578,7 @@ export class AnnotationsEffects {
   unlinkTakeoff$ = createEffect(() =>
   this.actions$.pipe(
     ofType(AnnotationActions.unlinkTakeoffs),
-    concatMap((action) => {      
+    concatMap((action) => {
       return this.annotationsService
         .unlinkTakeoffs(action.unlinkTakeoffIds)
         .pipe(

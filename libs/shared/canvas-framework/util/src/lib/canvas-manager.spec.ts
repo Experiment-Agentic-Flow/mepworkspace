@@ -1,5 +1,4 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -15,7 +14,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
-import { ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -73,6 +72,7 @@ import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { Image } from 'fabric/fabric-impl';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
