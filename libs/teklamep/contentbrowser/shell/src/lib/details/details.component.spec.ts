@@ -486,17 +486,6 @@ describe('DetailsComponent', () => {
       [
         {
           selection: {
-            name: 'manufacturer',
-          },
-          filter: dataSourceMock[0],
-        },
-        1,
-        1,
-        1,
-      ],
-      [
-        {
-          selection: {
             name: 'product series',
           },
           filter: dataSourceMock[1],

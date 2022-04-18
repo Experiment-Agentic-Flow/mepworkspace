@@ -79,7 +79,7 @@ describe('DefaultMapper', () => {
     (manager as any).filterData = testFilterData;
     spyOn(manager as any, 'createDropdownFilter').and.callThrough();
     spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
-    spyOn((manager as any).dataService, 'getAllManufacturersForFilters').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
 
     (mapper as any).createManufacturersFilter();
 
