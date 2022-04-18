@@ -8,16 +8,16 @@ The purpose of this document is to provide guidelines on how we can move transla
 
 1. Remove translation string from the app’s asset folder and move to the `<lib-name>`/src/lib/assets/i18n folder instead
    
-![move localisations to lib ](assets/localisation1.png)
-![move localisations to lib ](assets/localisation2.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation1.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation2.png)
 
 2. Create a feature scope by defining a feature scopeName and a featureScopeLoader (uses scopeLoader from shared-util) within transloco.scope.ts at the same level as libraries module.ts
 
-![move localisations to lib ](assets/localisation3.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation3.png)
 
 3. Configure the module to make use of the feature scope loader
 
-![move localisations to lib ](assets/localisation4.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation4.png)
 
 - Above steps were based on transloco inline loader docs:
 https://ngneat.github.io/transloco/docs/inline-loaders/
@@ -26,52 +26,52 @@ https://github.com/NetanelBasal/transloco-with-nx-libs
 
 - After all above steps run npm start or ng serve. 
 
-![move localisations to lib ](assets/localisation5.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation5.png)
 
 - From the above screenshot, see there is some no. of js file chunk generated. Those are each library translation file content.
 
-![move localisations to lib ](assets/localisation6.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation6.png)
 
 - As the above screenshot shows, translations are from library translation files. 
   
 - As said above there are js files created for each file. From that translation string taken and shown on the screen. See the below screenshot.
 
-![move localisations to lib ](assets/localisation7.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation7.png)
 
 ## Overriding library translations from app
 
 - Purpose of extract localisation is that each library has their own dedicated translation. If some other app uses a library they dont worry about localisation. But in some scenarios if they want to override default library translation strings. The library module needs to provide mechanism by  using static override below:
 
-![move localisations to lib ](assets/localisation8.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation8.png)
 
 - Now any application if they want to change any library translation strings. They can do as per following steps
   
-![move localisations to lib ](assets/localisation9.png)
-![move localisations to lib ](assets/localisation10.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation9.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation10.png)
 
 - Here we will have a question. Why can't we use ModuleWithProviders to override translations. But we have a problem with the approach of ModuleWithProviders if we use the Lazy loading. In hcui we are going to use a lazy loading module and already we are using TermsOfService's Page.
 
-![move localisations to lib ](assets/localisation11.png)
-![move localisations to lib ](assets/localisation12.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation11.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation12.png)
 
 - Other application give their override translation as below
 
-![move localisations to lib ](assets/localisation13.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation13.png)
 
 - For example,  in hcui override content search noResultText and TermsOfService decline button UK translation strings
 
-![move localisations to lib ](assets/localisation14.png)
-![move localisations to lib ](assets/localisation15.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation14.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation15.png)
 
 ## Note
 
-![move localisations to lib ](assets/localisation16.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation16.png)
 
 - In the above screenshot you can see there is one property defined as “multi: true”. Purpose of this in each library is to provide scope name and scope loader to “TRANSLOCO_SCOPE”. But the application level will import many modules. As a result, providing scope name and scope loader multiple times for the same entity “TRANSLOCO_SCOPE”. If you wont give “multi: true” scope name and scope loader will work only for one module in application.
 
 - I have faced some issues in the content search topaz provider. In that provider config we translated the column header by using the Transloco Service. That config is provided in root(hcui app). So the transloco service reference is also from the root level not from the particular feature module. So the conclusion is that if you want translation within the library. You should provide it in the feature library module itself. Like below 
 
-![move localisations to lib ](assets/localisation17.png)
+![move localisations to lib ](/libs/shared/util/src/lib/transloco/assets/localisation17.png)
 
 ### Notes
 
