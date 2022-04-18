@@ -14,6 +14,9 @@ export class DrawingViewToolbarComponent implements OnInit {
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() disabled = false;
   @Input() isInDrawingCompareMode = false;
+  @Input() detachedMode = false;
+  @Input() keybindings;  
+  
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() filterSelected: EventEmitter<any> = new EventEmitter<any>();
@@ -31,6 +34,10 @@ export class DrawingViewToolbarComponent implements OnInit {
    }
 
   ngOnInit() {
+    if (this.detachedMode) {
+      this.navigationTools = this.navigationTools.filter(el => el.id !== 'canvasToolSelect');
+    }
+  
     if (this.isInDrawingCompareMode) {
       const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut']
       this.navigationTools = this.navigationTools.filter(el => tools.includes(el?.id));
