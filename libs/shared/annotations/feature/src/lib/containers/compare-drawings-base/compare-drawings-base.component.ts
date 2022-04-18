@@ -198,6 +198,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     if (event?.name === CANVAS_CALLBACK.drawingsLoadedForCompareCallBack) {
       this.toggleSpinner.emit(false);
     }
+
+    if (event?.name === CANVAS_CALLBACK.cancelDrawingCompareCallBack) {
+      this.deactivateDrawingCompare.emit(null);
+    }
   }
 
   private resetManualAlignValues() {

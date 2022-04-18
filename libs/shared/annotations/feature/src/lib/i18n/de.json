@@ -11,7 +11,7 @@
     "unknown": "Unbekannt"
   },
   "views": {
-    "views": "Ansichten"    
+    "views": "Ansichten"
   },
   "adderElevationPane": {
     "adder": "Addierer",
@@ -133,6 +133,9 @@
       "popUpContent": "Der Massstab der neuen Zeichnung unterscheidet sich vom Massstab der ursprünglichen Zeichnung und wurde aktualisiert, damit er dem Massstab der ursprünglichen Zeichnung entspricht. Überprüfen und aktualisieren Sie den Massstab in der neuen Zeichnung, nachdem die Anmerkungen in die Zeichnung kopiert wurden.",
       "okButton": "OK",
       "cancelButton": "Abbrechen"
+    },
+    "errorNotification": {
+      "unsuccessful": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     }
   },
   "quantityPopup": {
