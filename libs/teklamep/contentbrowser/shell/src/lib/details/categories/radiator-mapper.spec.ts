@@ -41,7 +41,7 @@ describe('RadiatorMapper', () => {
       spyOn(mapper as any, 'createLengthFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeatingPowerAt20C7565Slider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
