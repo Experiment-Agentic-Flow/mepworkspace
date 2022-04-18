@@ -15,11 +15,6 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import {
   CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE,
-  CanvasCommand,
-  COMMAND,
-  KEY_BINDING_ACTION,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
   Scale,
   ScaleType
 } from '@hcworkspace/data-models/estimate-models';
@@ -49,7 +44,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AnnotationSplitToastComponent } from '../../components/annotation-split-toast/annotation-split-toast.component';
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -58,6 +53,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
 import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 import { vi } from 'date-fns/locale';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -524,10 +520,10 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('onLinkedViewNextBtnClicked',() => {
     it('Should resume the linked view process ',() => {
       const canvasManager = TestBed.inject(CanvasManager);
-      
+
 
       component.onLinkedViewNextBtnClicked()
-      
+
       expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
     });
   });
@@ -539,7 +535,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(linkedViewService,'resetTemporaryLinkedViews');
 
       component.onLinkedViewCancelled()
-      
+
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
       expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
     });
@@ -1035,7 +1031,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationFilterState = new AnnotationFilterState();
         spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
         spyOn(component, 'onAnnotationFilterChange');
-       
+
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedView']);
 
@@ -1046,10 +1042,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should not reset the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
         const linkedViewService = TestBed.inject(LinkedViewService);
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        
+
         spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
         spyOn(component, 'onAnnotationFilterChange');
-               
+
         component.onToolSelected(toolsProvider['autoCount']);
 
         expect(component.onAnnotationFilterChange).not.toHaveBeenCalled()
@@ -1970,18 +1966,18 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('linkedViewPointPlaced Callback', () => {
-      it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX, 
+      it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
         absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
         const linkedViewService = TestBed.inject(LinkedViewService);
         spyOn(linkedViewService, "linkAdded").and.callFake((annotationGroup) => {});
-        component.annotationGroups = [];        
+        component.annotationGroups = [];
         component.activeDrawing = <any>{id:"draw_123"};
-        const event = { 
+        const event = {
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           data: {
             linkData: [{id: 123456, groupId: "group_123", groupType: "linkedView"}],
             viewData: {zoomValue: 123, absolutePanX: 456,absolutePanY: 789}
-          } 
+          }
         };
 
         component.onNotifyUser(event);
@@ -3161,7 +3157,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const linkedViewService = TestBed.inject(LinkedViewService);
       spyOn(linkedViewService,"isLinkingInProgress").and.returnValue(true);
 
-     
+
       component.onSelectedDrawingChanged(selectedDrawing);
 
       expect(canvasManager.cancelRun as jasmine.Spy).not.toHaveBeenCalled();
@@ -3845,7 +3841,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should add linked views for the drawing once the filtering is complete', () => {
         const linkedViewService = TestBed.inject(LinkedViewService);
         linkedViewService.getTemporaryLinksForDrawing = jasmine.createSpy('getTemporaryLinksForDrawing').and.returnValue([{ id: '4'}]);
-        
+
         component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'rectangle' }] }] as AnnotationGroup[];
         state.showLinked = false;
         const event = { state: state } as AnnotationFilterChangeEvent;
