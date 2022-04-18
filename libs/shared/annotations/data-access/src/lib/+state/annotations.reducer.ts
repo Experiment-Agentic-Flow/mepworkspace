@@ -530,13 +530,13 @@ function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotat
 
     const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink)
       .multiDrawingLink.allCounts;
-    multiPageAnnotationGroups.forEach((annoationGroup) => {
-      const connectionPoints = annoationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
+    multiPageAnnotationGroups.forEach((annotationGroup) => {
+      const connectionPoints = annotationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
       connectionPoints.forEach((connectionPoint) => {
         connectionPoint.multiDrawingLink.allCounts = drawingCounts;
       });
-      const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annoationGroup.id);
-      annotationGroups[index] = annoationGroup;
+      const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annotationGroup.id);
+      annotationGroups[index] = annotationGroup;
     });
   }
 }
