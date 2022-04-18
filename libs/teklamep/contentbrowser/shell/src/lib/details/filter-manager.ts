@@ -93,6 +93,12 @@ export class FilterManager {
     }
   }
 
+  getAllComponents() {
+    this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((_) => {
+      this.dataService.getAllComponents(this.filterProperties);
+    });
+  }
+
   private isProductProperty(propertyPath: PropertyPath) {
     return propertyPath.path.startsWith('product');
   }

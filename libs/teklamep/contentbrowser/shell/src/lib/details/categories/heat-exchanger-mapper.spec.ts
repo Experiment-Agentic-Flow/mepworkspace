@@ -41,7 +41,7 @@ describe('HeatExchangerMapper', () => {
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createWidthFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createPowerSlider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
