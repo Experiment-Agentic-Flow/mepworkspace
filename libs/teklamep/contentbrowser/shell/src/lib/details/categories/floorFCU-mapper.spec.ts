@@ -42,7 +42,7 @@ describe('FloorFCUMapperMapper', () => {
       spyOn(mapper as any, 'createWidthFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createCoolingPowerAt25C712Slider').and.callFake(() => {});
       spyOn(mapper as any, 'createHeatingPowerAt20C7560MediumSlider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
