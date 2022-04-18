@@ -569,7 +569,7 @@ export class CanvasManager {
   }
 
   loadDrawing(drawing: any) {
-    if (drawing) {
+    if (drawing && (Object.keys(drawing).length > 0)) {
       if (!drawing.rotation) drawing.rotation = 0;
       this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
       this.setActiveRevisionId(drawing.id);
@@ -652,6 +652,7 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
+        this.changeMode({ name: MODES.pan });
         //lock all takeoff if user is running in detached mode (no signaLR)
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
@@ -912,6 +913,10 @@ export class CanvasManager {
       this.disableAll();
     } else {
       Utilities.enableAll();
+    }
+
+    if (ActiveCanvas.detached) {
+      ActiveMode.mode.name = MODES.pan;
     }
 
     Utilities.resetCursorForActiveMode();

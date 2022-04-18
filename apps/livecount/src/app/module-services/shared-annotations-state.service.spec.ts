@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -95,6 +95,11 @@ describe('SharedAnnotationStateService', () => {
     activeDrawingSearches$: of(),
     isCountedUpdated$: of()
   };
+
+  const drawingsService = {
+    getDrawingsForEstimate() {}
+  }
+
   let notificationsHandler: NotificationsHandler;
 
   beforeEach(() => {
@@ -137,6 +142,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade },
         { provide: StylesFacade, useFactory:() => stylesFacade },
+        { provide: DrawingsService, useFactory:() => drawingsService }
       ],
     });
   });
@@ -491,6 +497,16 @@ describe('SharedAnnotationStateService', () => {
 
       expect(swapDrawingSpy).toHaveBeenCalledWith("orig_id_1234","rev_id_1234","new Original name",{a:1,b:2,c:3,d:4,tx:5,ty:6});
     });
+  });
+
+  it('Should call getDrawingsForEstimate and get drawings from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const drawingsServiceSpy = spyOn(drawingsService, 'getDrawingsForEstimate');
+    subject.getDrawingsForEstimate('drawing1');
+
+    expect(drawingsServiceSpy).toHaveBeenCalled();
   });
 
 });

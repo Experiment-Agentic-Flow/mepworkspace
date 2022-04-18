@@ -42,6 +42,7 @@ import { AlignmentSuccessToastComponent } from './components/alignment-success-t
 import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
 import { LinkedViewToastComponent } from './components/linked-view-toast/linked-view-toast.component';
 
 @NgModule({
@@ -71,6 +72,7 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
+    DrawingViewerComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
@@ -102,6 +104,7 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
     CompareDrawingsBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
+    DrawingViewerComponent
   ],
   providers: [
     {
