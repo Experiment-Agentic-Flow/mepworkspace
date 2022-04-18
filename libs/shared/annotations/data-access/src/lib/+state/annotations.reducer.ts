@@ -48,9 +48,9 @@ import {
   manuallyAlignDrawingsError,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
