@@ -1,5 +1,5 @@
-import { COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AnnotationsState, ANNOTATIONS_FEATURE_KEY } from './annotations.reducer';
 
