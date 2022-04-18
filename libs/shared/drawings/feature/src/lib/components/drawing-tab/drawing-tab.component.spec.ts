@@ -121,9 +121,11 @@ describe('DrawingTabComponent', () => {
     let router: Router;
     router = TestBed.inject(Router);
     const searchSpy = spyOn(router, 'serializeUrl');
+    const openSpy = spyOn(window, 'open');
     
     component.detachWindow('test')
     expect(searchSpy).toHaveBeenCalled();
+    expect(openSpy).toHaveBeenCalled();
   });
 
   it('handleDrawingSearch() should set and emit the search text', () => {
