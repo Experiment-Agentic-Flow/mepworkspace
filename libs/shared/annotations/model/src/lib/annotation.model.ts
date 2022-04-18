@@ -54,20 +54,20 @@ export interface Annotation {
   supportHover?: boolean;
   takeoffId: string;
   // Start: for note annotation
-	text?: string;
-	fontSize?: string;
-	fontWeight?: string;
-	fontFamily?: string;
-	fontStyle?: string;
-	lineHeight?: number;
-	underline?: boolean;
-	overline?: boolean;
-	linethrough?: boolean;
-	textAlign?: string;
-	textBackgroundColor?: string;
-	charSpacing?: number;
-	minWidth?: number;
-	splitByGrapheme?: boolean;
+  text?: string;
+  fontSize?: string;
+  fontWeight?: string;
+  fontFamily?: string;
+  fontStyle?: string;
+  lineHeight?: number;
+  underline?: boolean;
+  overline?: boolean;
+  linethrough?: boolean;
+  textAlign?: string;
+  textBackgroundColor?: string;
+  charSpacing?: number;
+  minWidth?: number;
+  splitByGrapheme?: boolean;
   // End: for note annotation
   top?: number;
   transformMatrix: string;
@@ -90,10 +90,21 @@ export interface Annotation {
 }
 
 export interface MultiDrawingLink {
-  linkRevisionId: string,
-  linkDrawingName: string,
-  linkGroupId: string,
-  linkPointId: string,
-  thisRevisionId: string,
-  thisDrawingName: string,
+  linkRevisionId: string;
+  linkDrawingName: string;
+  linkGroupId: string;
+  linkPointId: string;
+  thisRevisionId: string;
+  thisDrawingName: string;
+  allCounts: DrawingCount[]
+}
+
+export interface DrawingCount {
+  revisionId: string;
+  linkPointId: string;
+  groupId: string;
+  drawingName: string;
+  length: number;
+  count: number;
+  segment: number;
 }
