@@ -132,6 +132,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   linkTakeoffToastContent: string;
   filterAndViewsPanelTitleText: string;
 
+  isCanvasDisabled$ = this.activeCanvasService.isCanvasDisabled$;
+
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length !== 0), distinctUntilChanged());
