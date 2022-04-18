@@ -126,12 +126,16 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   length = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.length'),
-    dataField: 'quantity',
+    dataField: 'length',
     name: 'length',
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
     },
+    // customEditCellTemplate: {
+    //   templateName: 'countLengthEditCellTemplate',
+    //   component: CountLengthEditCellTemplateComponent,
+    // },
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
@@ -156,7 +160,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   count = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.count'),
-    dataField: 'quantity',
+    dataField: 'count',
     name: 'count',
     customCellTemplate: {
       templateName: 'countLengthTemplate',

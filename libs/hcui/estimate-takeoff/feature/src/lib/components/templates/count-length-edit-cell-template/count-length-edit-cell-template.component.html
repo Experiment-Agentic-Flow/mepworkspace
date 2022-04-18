@@ -1,0 +1,22 @@
+<div
+  id="countlengthEditCell"
+  *dxTemplate="let cell of 'countLengthEditCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <div class="edit-div">
+    <input
+      class="edit-input"
+      type="text"     
+      (keydown)="onKeyDown($event, cell)"     
+    />
+  </div>
+  <!-- <input
+      class="edit-input"
+      type="text"
+      [(ngModel)]="cell.data.sizes[0]"
+      (ngModelChange)="changeSizeValue(cell)"
+      (keydown)="onKeyDown($event, 0, cell)"
+      (focus)="onFocus($event)"
+    /> -->
+</div>

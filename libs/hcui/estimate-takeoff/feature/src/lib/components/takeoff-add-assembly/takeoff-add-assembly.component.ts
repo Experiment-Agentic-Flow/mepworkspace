@@ -32,6 +32,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   addAssemblyForm: FormGroup;
   assemblyType$: Observable<AssemblyType>;
+  currentAssemblyType: AssemblyType;
   countQuantity = 0;
   currencySymbol: string;
   estimateLineItem: EstimateLineItem;
@@ -151,7 +152,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
     this.assemblyType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
       filter((item) => item != null),
-      map((item) => item.assemblyType)
+      map((item) => {
+        this.currentAssemblyType = item.assemblyType;
+        return this.currentAssemblyType;
+      })
     );
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
@@ -203,6 +207,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.estimateLineItem.annotationGroupId = this.annotationGroupId;
       this.estimateLineItem.assemblyCount = this.countQuantity;
       this.estimateLineItem.assemblyLength = this.lengthQuantity;
+      this.estimateLineItem.assemblyType = this.currentAssemblyType;
 
       let wbsNodes: WbsNodeExtended[] = [];
       if (this.addAssemblyForm.value.workBreakdowns != null) {
