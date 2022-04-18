@@ -17,30 +17,30 @@ It is necessary that you add necessary images for your menu options and update y
 ###### In the shared navigation model:
 
 Each application has a specific MenuType file. This file contains an enum that allows you to define constants related to all the navigation scenarios in your app.  Add your menu type in *menu-type.ts* as you can see below
-![image](assets/guidelines/shared-navigation-changes.png)
+![image](/libs/shared/navigation/docs/assets/guidelines/shared-navigation-changes.png)
 
 ###### In your application:
 -	Include  `<mep-layout>` in the html file of your application
 -	Make the necessary changes in *app.module.ts*
 •	import SharedNavigationFeatureModule, SharedNavigationDataAccessModule
 •	implement *navigation-state.service.ts* and import it together with NAVIGATION_STATE_SERVICE and StateService from the shared library and define a provider object NAVIGATION_STATE_SERVICE as below
-![image](assets/guidelines/provider-object.png)
+![image](/libs/shared/navigation/docs/assets/guidelines/provider-object.png)
 The navigation state service class is where you should set the menu options like for example:
-![image](assets/guidelines/menu-options.png)
+![image](/libs/shared/navigation/docs/assets/guidelines/menu-options.png)
 
 •	add *navigation.config.ts* to your module configs. In this file, the *isDevelopment* property is set based on the environment variable *type*. 
 •	add the *gainsight.config.ts* file to your module configs. This contains all configurations related to Gainsight. Import GainsightModule in *app.module.ts*
 •	use both *gainsightConfig* and *navigationConfig* in *app.module.ts*:
-![image](assets/guidelines/configs.png)
+![image](/libs/shared/navigation/docs/assets/guidelines/configs.png)
 
 -	for *navigation.config.ts* and *gainsight.config.ts* you need to define *type* and *aptrinsicKey* properties in all the environments files and *ienvironment*
 -	create a *menu-definition.ts* file with all the menu definitions necessary for the left navigation
-![image](assets/guidelines/menu-definition.png)
+![image](/libs/shared/navigation/docs/assets/guidelines/menu-definition.png)
 -	create configuration files for each navigation scenario, for example *menu-home-config.ts* and *menu-projects-config.ts* corresponding to each menu type constant. In each of them, an `Observable<MenuOptions>` will be composed
 -	create a *menu-config-factory.ts* in which dedicated menu options will be retrieved for each menu type. This is used in the Navigation State Service specific for your aplication.
-![image](assets/guidelines/menu-config-factory.png)
+![image](/libs/shared/navigation/docs/assets/guidelines/menu-config-factory.png)
 -	customize in *app-routing.module.ts* the data object for each relevant path
-![image](assets/guidelines/routing.png)
+![image](/libs/shared/navigation/docs/assets/guidelines/routing.png)
 - add images, language keys
 
 Implementation example: [Implementation of shared navigation in sxui app](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/5883/overview)
@@ -49,7 +49,7 @@ Implementation example: [Implementation of shared navigation in sxui app](https:
 
 The top navigation menu also includes the user settings menu dropdown. The menu items are customizable per each app.
 
-![image](assets/guidelines/user-settings-menu.png)
+![image](/libs/shared/navigation/docs/assets/guidelines/user-settings-menu.png)
 
 In order to populate this section, you will need to call navigationFacade.setUserSettings, preferably on app initialization. This method accepts an array of UserSetting {id, link (to navigate on click), description, isVisible}
 

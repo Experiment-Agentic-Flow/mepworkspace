@@ -48,9 +48,9 @@ import {
   manuallyAlignDrawingsError,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -153,6 +153,7 @@ export function annotationsReducer(
       if (oldIndex > -1) {
         newState.annotationGroups.splice(oldIndex, 1);
       }
+      updateDrawingCounts(newState.annotationGroups, action.payload);
       state = {
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
@@ -250,11 +251,13 @@ export function annotationsReducer(
       const group = action.payload;
       const updatedList = [...state.annotationGroups];
       const groupIndex = updatedList.findIndex((x) => x.id === group.id);
-      updatedList[groupIndex] = group;
-
+      if (groupIndex > -1) {
+        updatedList.splice(groupIndex, 1);
+      }
+      updateDrawingCounts(updatedList, action.payload);
       state = {
         ...state,
-        annotationGroups: updatedList,
+        annotationGroups: [...updatedList, action.payload],
         annotationsSaved: buildAnnotationsSaved([group.id]),
         isAnnotationGroupUpdated: true,
         isCanvasRefreshEnabled: false,
@@ -431,14 +434,14 @@ export function annotationsReducer(
       };
       break;
     }
-    case automaticallyAlignDrawingsError.type: {      
+    case automaticallyAlignDrawingsError.type: {
       state = {
         ...state,
         currentDrawingCompareMatrix: {},
       };
       break;
     }
-    case manuallyAlignDrawingsError.type: {      
+    case manuallyAlignDrawingsError.type: {
       state = {
         ...state,
         currentDrawingCompareMatrix: {},
@@ -517,4 +520,23 @@ function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotation
     annotationGroupIds: groupIds,
     correlationId: Guid.create().toString(),
   };
+}
+
+function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
+  if (currentAnnotationGroup.multiPageId) {
+    const multiPageAnnotationGroups: AnnotationGroup[] = annotationGroups
+      .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
+      .map((annotationGroup) => cloneDeep(annotationGroup));
+
+    const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink)
+      .multiDrawingLink.allCounts;
+    multiPageAnnotationGroups.forEach((annoationGroup) => {
+      const connectionPoints = annoationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
+      connectionPoints.forEach((connectionPoint) => {
+        connectionPoint.multiDrawingLink.allCounts = drawingCounts;
+      });
+      const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annoationGroup.id);
+      annotationGroups[index] = annoationGroup;
+    });
+  }
 }
