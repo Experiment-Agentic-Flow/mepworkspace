@@ -135,11 +135,21 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
-        const takeoffId: string[] = message.actionParams.takeoffId;
+        const takeoffIds: string[] = message.actionParams.takeoffId;
 
         if (this.activeCanvasService.isInitializedCanvasManager) {
-          this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
+          this.canvasManager.selectAllObjectsByTakeoffIds(takeoffIds, true);
         }
+        break;
+      }
+      case NOTIFICATION_COMMANDS.filterTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
+
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+
+        this.canvasManager.filterAnnotationsByTakeoffIds(takeoffIds);
         break;
       }
       default: {
