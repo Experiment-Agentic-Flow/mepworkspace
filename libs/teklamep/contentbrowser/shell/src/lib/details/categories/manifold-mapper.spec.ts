@@ -40,7 +40,7 @@ describe('ManifoldMapper', () => {
       spyOn(mapper as any, 'createNumberOfOutletsFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createMainDiameterFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createOutletDiameterFilter').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
