@@ -19,19 +19,16 @@ namespace hcui_e2e.Features.Estimate
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [Xunit.TraitAttribute("Category", "smoke")]
     public partial class EstimateFeatureFeature : object, Xunit.IClassFixture<EstimateFeatureFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
-        private static string[] featureTags = new string[] {
-                "smoke",
-                "ignore"};
+        private static string[] featureTags = ((string[])(null));
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
-#line 1 "EstimateFeature.feature"
+#line 1 "EstimatesFeature.feature"
 #line hidden
         
         public EstimateFeatureFeature(EstimateFeatureFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
@@ -83,23 +80,24 @@ namespace hcui_e2e.Features.Estimate
             this.TestTearDown();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Create Estimate", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Create Estimate")]
         [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
         [Xunit.TraitAttribute("Description", "Create Estimate")]
-        [Xunit.InlineDataAttribute("EstimateName", "Estimate1234", "Draft", "08/08/2022", "German (Switzerland)", "Trimble Labor", "Imperial (feet,inches)", new string[0])]
-        public void CreateEstimate(string name, string estimateID, string status, string submitByDate, string contentLanguage, string laborUnits, string measurementUnits, string[] exampleTags)
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void CreateEstimate(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("Name", name);
-            argumentsOfScenario.Add("Estimate ID", estimateID);
-            argumentsOfScenario.Add("Status", status);
-            argumentsOfScenario.Add("Submit By Date", submitByDate);
-            argumentsOfScenario.Add("Content Language", contentLanguage);
-            argumentsOfScenario.Add("Labor Units", laborUnits);
-            argumentsOfScenario.Add("Measurement Units", measurementUnits);
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Create Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 4
+#line 3
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -109,8 +107,11 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
+#line 4
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
 #line 5
- testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+ testRunner.And("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 6
  testRunner.When("Estimator click create estimate,enter valid data and click on create button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
@@ -125,55 +126,23 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Create Estimate", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Create Estimate")]
         [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
         [Xunit.TraitAttribute("Description", "Cancel Create Estimate")]
-        [Xunit.InlineDataAttribute("EstimateName", "Estimate1234", "Draft", "08/08/2022", "German (Switzerland)", "Trimble Labor", "Imperial (feet,inches)", new string[0])]
-        public void CancelCreateEstimate(string name, string estimateID, string status, string submitByDate, string contentLanguage, string laborUnits, string measurementUnits, string[] exampleTags)
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void CancelCreateEstimate(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("Name", name);
-            argumentsOfScenario.Add("Estimate ID", estimateID);
-            argumentsOfScenario.Add("Status", status);
-            argumentsOfScenario.Add("Submit By Date", submitByDate);
-            argumentsOfScenario.Add("Content Language", contentLanguage);
-            argumentsOfScenario.Add("Labor Units", laborUnits);
-            argumentsOfScenario.Add("Measurement Units", measurementUnits);
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Create Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 13
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 14
- testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 15
- testRunner.When("Estimator click create estimate,enter valid data and click on cancel button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 16
- testRunner.Then("Estimate is not created and remains in estimates overview page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableTheoryAttribute(DisplayName="Open Estimate", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
-        [Xunit.TraitAttribute("Description", "Open Estimate")]
-        [Xunit.InlineDataAttribute("EstimateName", new string[0])]
-        public void OpenEstimate(string name, string[] exampleTags)
-        {
-            string[] tagsOfScenario = exampleTags;
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("Name", name);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Open Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
 #line 21
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -185,30 +154,82 @@ this.ScenarioInitialize(scenarioInfo);
             {
                 this.ScenarioStart();
 #line 22
-  testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 23
-  testRunner.And("Estimator created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+ testRunner.And("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 24
-  testRunner.When("Estimator double click on the estimate in the grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+ testRunner.When("Estimator click create estimate,enter valid data and click on cancel button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 25
+ testRunner.Then("Estimate is not created and remains in estimates overview page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Open Estimate")]
+        [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
+        [Xunit.TraitAttribute("Description", "Open Estimate")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void OpenEstimate(string regionIndustry, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Open Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 38
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 39
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 40
+  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 41
+  testRunner.When("Estimator double click on the estimate in the grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 42
   testRunner.Then("Estimate is opened and audit trail page grid is displayed", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="Edit Estimate", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Edit Estimate")]
         [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
         [Xunit.TraitAttribute("Description", "Edit Estimate")]
-        public void EditEstimate()
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void EditEstimate(string regionIndustry, string[] exampleTags)
         {
-            string[] tagsOfScenario = ((string[])(null));
+            string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Edit Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 30
+#line 55
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -218,34 +239,43 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 31
-  testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 56
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 32
-  testRunner.And("Estimator created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 57
+  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 33
+#line 58
   testRunner.When("Estimator click on the estimate in the grid and click on edit icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 34
+#line 59
   testRunner.Then("Update data in the fields and click on save button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 35
+#line 60
   testRunner.And("Updated estimate details are displayed in estimate overview page grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="Cancel Edit Estimate", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Edit Estimate")]
         [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
         [Xunit.TraitAttribute("Description", "Cancel Edit Estimate")]
-        public void CancelEditEstimate()
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void CancelEditEstimate(string regionIndustry, string[] exampleTags)
         {
-            string[] tagsOfScenario = ((string[])(null));
+            string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Edit Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 37
+#line 73
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -255,34 +285,43 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 38
-  testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 74
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 39
-  testRunner.And("Estimator created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 75
+  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 40
+#line 76
   testRunner.When("Estimator click on the estimate in the grid and click on edit icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 41
+#line 77
   testRunner.And("Update data in the fields and click on cancel button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 42
+#line 78
   testRunner.Then("Updated estimate details are not displayed in estimate overview page grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="Delete Estimate", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Delete Estimate")]
         [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
         [Xunit.TraitAttribute("Description", "Delete Estimate")]
-        public void DeleteEstimate()
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void DeleteEstimate(string regionIndustry, string[] exampleTags)
         {
-            string[] tagsOfScenario = ((string[])(null));
+            string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Delete Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 44
+#line 91
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -292,19 +331,19 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 45
-  testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 92
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 46
-  testRunner.And("Estimator created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 93
+  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 47
+#line 94
   testRunner.When("Estimator click on the estimate in the grid and click on delete icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 48
+#line 95
   testRunner.And("Click Yes,Delete button in the prompt", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 49
+#line 96
   testRunner.Then("Estimate is deleted and estimate details are not displayed in estimate overview p" +
                         "age grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -312,15 +351,24 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="Cancel Delete Estimate", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Delete Estimate")]
         [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
         [Xunit.TraitAttribute("Description", "Cancel Delete Estimate")]
-        public void CancelDeleteEstimate()
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void CancelDeleteEstimate(string regionIndustry, string[] exampleTags)
         {
-            string[] tagsOfScenario = ((string[])(null));
+            string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Delete Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 51
+#line 109
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -330,126 +378,21 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 52
-  testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 110
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 53
-  testRunner.And("Estimator created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 111
+  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 54
+#line 112
   testRunner.When("Estimator click on the estimate in the grid and click on delete icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 55
+#line 113
   testRunner.And("Click Cancel,Delete button in the prompt", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 56
+#line 114
   testRunner.Then("Estimate is not deleted and estimate details are displayed in estimate overview p" +
                         "age grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="Create Estimate Together With A Project", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
-        [Xunit.TraitAttribute("Description", "Create Estimate Together With A Project")]
-        public void CreateEstimateTogetherWithAProject()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Create Estimate Together With A Project", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 58
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 59
- testRunner.Given("Estimator is in projects page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 60
- testRunner.When("Estimator created an estimate together with a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 61
- testRunner.Then("Estimate and project are created and opened", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 62
-  testRunner.And("Estimate and project share the same details in the grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="Create Estimate By Selecting A Project", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
-        [Xunit.TraitAttribute("Description", "Create Estimate By Selecting A Project")]
-        public void CreateEstimateBySelectingAProject()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Create Estimate By Selecting A Project", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 64
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 65
- testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 66
- testRunner.When("Estimator created an estimate and selects a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 67
- testRunner.Then("Estimate is created within selected project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 68
-  testRunner.And("Estimate details are displayed in estimates overview page grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="Edit Estimate by moving in another project", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "EstimateFeature")]
-        [Xunit.TraitAttribute("Description", "Edit Estimate by moving in another project")]
-        public void EditEstimateByMovingInAnotherProject()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Edit Estimate by moving in another project", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 70
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 71
-  testRunner.Given("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 72
-  testRunner.And("Estimator created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 73
-  testRunner.When("Estimator click on the estimate in the grid and click on edit icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 74
-  testRunner.Then("Selects another project and click on save button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 75
-  testRunner.And("Estimate is moved within selected project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -462,10 +405,12 @@ this.ScenarioInitialize(scenarioInfo);
             
             public FixtureData()
             {
+                EstimateFeatureFeature.FeatureSetup();
             }
             
             void System.IDisposable.Dispose()
             {
+                EstimateFeatureFeature.FeatureTearDown();
             }
         }
     }

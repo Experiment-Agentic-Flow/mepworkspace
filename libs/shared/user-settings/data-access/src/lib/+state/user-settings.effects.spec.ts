@@ -14,8 +14,7 @@ import { SharedSettingsEffects } from './user-settings.effects';
 import * as UserSettingsActions from './user-settings.actions';
 import { UserSettingsService } from '../services/user-settings.service';
 import { StateService } from '../application-services/state.service';
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
-
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 describe('SharedUserSettingsDataAccessEffects', () => {
   let actions$: Observable<any>;
   let effects: SharedSettingsEffects;
