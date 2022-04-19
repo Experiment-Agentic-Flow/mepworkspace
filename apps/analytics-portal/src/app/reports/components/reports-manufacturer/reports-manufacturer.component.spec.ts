@@ -52,6 +52,7 @@ describe('ReportsManufacturerComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ReportsManufacturerComponent);
     component = fixture.componentInstance;
+    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
     fixture.detectChanges();
   });
 
