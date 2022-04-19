@@ -40,7 +40,10 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
 
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {
     const config = this.reportService.getIEmbedConfigurationBase(embedReport);
-    this.reportService.embedPowerBiReport(nativeElement, config);
+    const report = this.reportService.embedPowerBiReport(nativeElement, config);
+    report.on('loaded', event => {
+      nativeElement.classList.add('loaded');
+    } );
   }
 
   public initReportsExternal(): void {

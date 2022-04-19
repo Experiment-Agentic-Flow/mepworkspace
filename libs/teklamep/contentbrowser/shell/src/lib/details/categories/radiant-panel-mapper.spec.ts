@@ -8,7 +8,7 @@ import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { RadiantPanelMapper } from './radiant-panel-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('RadiantPanelMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -22,7 +22,12 @@ describe('RadiantPanelMapper', () => {
   let mapper: RadiantPanelMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new RadiantPanelMapper(manager);
   });
 
