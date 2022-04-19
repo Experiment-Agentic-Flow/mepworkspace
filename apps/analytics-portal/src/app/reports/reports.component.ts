@@ -33,13 +33,13 @@ export class ReportsComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription[] = [];
   public showDefaultReports = false;
   public showManufacturerReports = false;
-  public customerRole = '';
+  public customerRole: any;
 
   constructor(public stateService: StateService, public customerService: CustomerService) { }
 
   async ngOnInit(){
     this.customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
-    if((this.customerRole === CustomerRole.manufacturer) && this.stateService.currentUser.customerIsPremium) {
+    if(([CustomerRole.manufacturer, CustomerRole.contractor].includes(this.customerRole)) && this.stateService.currentUser.customerIsPremium) {
       this.showManufacturerReports = true;
     }
     else {
