@@ -3,6 +3,7 @@ using liveCount_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
 using Shouldly;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -40,7 +41,7 @@ namespace liveCount_e2e.Steps.Login
     public void ThenIAmTakenToTheJobsPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("jobs", 300);
+      waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
 
       string URL = _jobsHelper.GetUrl();
       URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
@@ -50,7 +51,7 @@ namespace liveCount_e2e.Steps.Login
     public void GivenTheJobsListPageHasLoaded()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("jobs", 60);
+      waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
     }
 
     [When(@"the user for (.*) selects to signout")]
@@ -83,7 +84,7 @@ namespace liveCount_e2e.Steps.Login
     public void ThenTheUserIsPresentedWithTheTIDLoginPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("id.trimble", 60);
+      waitHelper.WaitUntilUrlContains("id.trimble", Times.MINUTE);
     }
 
   }
