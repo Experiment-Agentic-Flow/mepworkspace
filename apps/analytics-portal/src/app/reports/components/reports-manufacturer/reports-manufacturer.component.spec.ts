@@ -114,6 +114,18 @@ describe('ReportsManufacturerComponent', () => {
     expect(component.isChildCustomerSelected).toEqual(false);
   });
 
+  it('should create 8 tabs when manufacturer role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(8);
+  });
+
+  it('should create 3 tabs when contractor role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.contractor);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(3);
+  });
+
   it('should trigger onResize method when window is resized', () => {
     const spy = spyOn(component, 'onResize');
     window.dispatchEvent(new Event('resize'));

@@ -111,17 +111,7 @@ export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterVie
   }
 
   async ngOnInit(): Promise<void> {
-    const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
-    switch(customerRole){
-      case(CustomerRole.manufacturer):
-        this.createManufacturerTabs();
-        break;
-      case(CustomerRole.contractor):
-        this.createContractorTabs();
-        break;
-      default:
-        this.showError = true;
-    }
+    this.createTabs();
     //sets page to ads to start
     this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
     let validName = false
@@ -150,6 +140,20 @@ export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterVie
 
   public initUserData(user: UserViewModel): void {
     this.user = user;
+  }
+
+  public createTabs() {
+    const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
+    switch(customerRole){
+      case(CustomerRole.manufacturer):
+        this.createManufacturerTabs();
+        break;
+      case(CustomerRole.contractor):
+        this.createContractorTabs();
+        break;
+      default:
+        this.showError = true;
+    }
   }
 
   public createManufacturerTabs() {
