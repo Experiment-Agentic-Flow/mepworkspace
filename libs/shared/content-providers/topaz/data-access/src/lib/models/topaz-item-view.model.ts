@@ -27,4 +27,6 @@ export interface TopazItemViewModel {
   canPrice: number;
   netPrice: number;
   unitPrice: number;
+  laborQuantity: number;
+  priceQuantity: number;
 }

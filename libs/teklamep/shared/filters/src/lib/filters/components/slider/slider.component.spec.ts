@@ -105,7 +105,7 @@ describe('SliderComponent', () => {
       (component as any).assignDataSource(values);
 
       expect(component.dataSource).not.toEqual(initialDataSource);
-      expect(component.filterDisabled).toEqual(filtersDisabled);
+      expect(component.disabled).toEqual(filtersDisabled);
     });
 
   it('assign data source invalid', () => {
@@ -113,6 +113,6 @@ describe('SliderComponent', () => {
     (component as any).assignDataSource(undefined);
 
     expect(component.dataSource).toEqual(initialDataSource);
-    expect(component.filterDisabled).toEqual(true);
+    expect(component.disabled).toEqual(true);
   });
 });

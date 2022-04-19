@@ -9,6 +9,7 @@ export class RaycastablePoints extends Points {
         this.pointSize = pointSize;
         this.sphere = new Sphere();
         this.intersectPoint = new Vector3();
+        this.point = new Vector3();
     }
     raycast(raycaster, intersects) {
         const geometry = this.geometry;
@@ -21,13 +22,10 @@ export class RaycastablePoints extends Points {
         this.sphere.radius += this._getWorldSize(this.sphere.center.distanceTo(this._camera.position) + this.sphere.radius);
         if (raycaster.ray.intersectsSphere(this.sphere) === false)
             return;
-        const position = new Vector3();
-        const attributes = this.geometry.attributes;
-        const positions = attributes.position.array;
-        for (let i = 0, l = positions.length / 3; i < l; i++) {
-            position.fromArray(positions, i * 3);
-            position.applyMatrix4(matrixWorld);
-            this._raycastPoint(position, i, raycaster, intersects);
+        const posAttribute = this.geometry.attributes.position;
+        for (let i = 0, l = posAttribute.count; i < l; i++) {
+            this.point.fromArray(posAttribute.array, i * 3).applyMatrix4(matrixWorld);
+            this._raycastPoint(this.point, i, raycaster, intersects);
         }
     }
     _getWorldSize(distance) {
@@ -43,7 +41,7 @@ export class RaycastablePoints extends Points {
                 return;
             intersects.push({
                 distance: distance,
-                point: this.intersectPoint.clone(),
+                point: point.clone(),
                 index: index,
                 face: null,
                 object: this,

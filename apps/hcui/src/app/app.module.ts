@@ -210,6 +210,8 @@ import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
+import { StateService as DistributorManagementFeatureStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -332,6 +334,11 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
     {
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
+    },
+    { provide: DistributorManagementFeatureStateServiceInterface, useExisting: DistributorManagementFeatureStateService },
+    {
+      provide: ViewsDataAccessStateServiceInterface,
+      useExisting: ViewsDataAccessStateService,
     },
     {
       provide: ViewsDataAccessStateServiceInterface,

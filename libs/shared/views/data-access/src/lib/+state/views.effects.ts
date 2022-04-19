@@ -23,7 +23,7 @@ export class ViewsEffects {
       switchMap((payload) => {
         return this.viewsService.getViewsForEstimate(payload.estimateJobId).pipe(
           map((data) => {
-            return ViewsActions.loadViewsSuccess({ views: data.value });
+            return ViewsActions.loadViewsSuccess({ views: data });
           }),
           catchError(() => {
             return of(ViewsActions.loadViewsFailure())
@@ -33,29 +33,30 @@ export class ViewsEffects {
     )
   );
 
-  saveView$ = createEffect(() => 
-  this.actions$.pipe(
-    ofType(ViewsActions.createView),
-    withLatestFrom(
-      this.stateService.userId$,
-      this.stateService.userName$,
-      this.stateService.customerId$
-    ),
-    switchMap(([payload, userId, userName, customerId]) => {
-      const newView = payload.view;
-      newView.userId = userId;
-      newView.userName = userName;
-      newView.companyId = customerId;
-      return this.viewsService.createPinnedView(payload.view).pipe(
-        map((data) => {
-          return ViewsActions.createViewSuccess({ view: data.value });
-        }),
-        catchError(() => {
-          return of(ViewsActions.createViewFailure())
-        })
-      )
-    })
-  ));
+  savePinnedView$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType(ViewsActions.createPinnedView),
+      withLatestFrom(
+        this.stateService.userId$,
+        this.stateService.userName$,
+        this.stateService.customerId$
+      ),
+      switchMap(([payload, userId, userName, customerId]) => {
+        const newView = payload.view;
+        newView.userId = userId;
+        newView.userName = userName;
+        newView.companyId = customerId;
+        return this.viewsService.createPinnedView(payload.view).pipe(
+          map((data) => {
+            return ViewsActions.createPinnedViewSuccess({ view: data });
+          }),
+          catchError(() => {
+            return of(ViewsActions.createPinnedViewFailure())
+          })
+        )
+      })
+    )
+  );
 
 
 }

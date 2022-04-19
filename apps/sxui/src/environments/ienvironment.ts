@@ -48,8 +48,8 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectURI = null;
   consumerKey = null;
-  contentPricingSignalrURI = null;
   contentProcurementManagerURI = null;
+  contentPricingSignalrURI = null;
   distributorManagementURI = null;
   distributorPricingURI = null;
   extendedProjectsURI = null;

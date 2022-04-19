@@ -1,5 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType} from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -15,6 +15,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { CanvasCommand, COMMAND, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -190,7 +191,7 @@ describe('CanvasManager', () => {
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
-    spyOn(CircleTool, 'bindToolCircle');    
+    spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
@@ -1360,11 +1361,19 @@ describe('CanvasManager', () => {
         });
       })
     );
+
+    it(`it should not error if the canvas is null`, () => {
+      ActiveCanvas.canvas = null;
+      ActiveCanvas.foregroundCanvas = null;
+
+      expect(canvasManager.cancelRun).not.toThrow();
+    })
   });
 
   describe('endRun()', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
+        spyOn(canvasManager,"resumeActiveTool");
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1372,6 +1381,7 @@ describe('CanvasManager', () => {
         };
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
         expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
+        expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
   });
@@ -1552,9 +1562,18 @@ describe('CanvasManager', () => {
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
-    it('should call setIsoMode in setDrawingScale', () => {
+    it('should call setIsoMode with false in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
+      spyOn(canvasManager, 'setIsoMode');
+      canvasManager.setDrawingScale(newScale);
+      expect(canvasManager.setIsoMode).toHaveBeenCalledWith(false);
+    });
+
+    it('should call setIsoMode with true in setDrawingScale', () => {
+      const newScale = Config.getDefaultScale();
+      newScale.scaleType = ScaleType.NoScale;
+      newScale.id = ISO_METRIC_SCALE_ID
       spyOn(canvasManager, 'setIsoMode');
       canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
@@ -3148,5 +3167,10 @@ describe('CanvasManager', () => {
 
     canvasManager.undo();
     expect(undoInRunSpy).toHaveBeenCalled();
+  });
+
+  it(`getViewportTransform should return ActiveCanvas.canvas.viewportTransform`, () => {
+    ActiveCanvas.canvas.viewportTransform = [1,2,4,5];
+    expect(canvasManager.getViewportTransform()).toEqual([1,2,4,5]);
   });
 });

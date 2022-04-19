@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy } from '@angular/core';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -14,6 +14,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
 
   drawingId = 'debug-drawingId';
   takeoffId = 'debug-takeoffId';
+  estimateId = 'debug-estimateId';
   groupId = '';
   layerName = '';
   takeoffModes = ['Length', 'Count', 'Area'];
@@ -23,6 +24,9 @@ export class DebugToolsPanelComponent implements OnDestroy {
   constructor(private stateService: StateService) {
     stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.drawingId = drawing?.id;
+    });
+    stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
+      this.estimateId = estimateId;
     });
   }
 
@@ -98,6 +102,20 @@ export class DebugToolsPanelComponent implements OnDestroy {
       actionParams: {
         takeoffId: [this.takeoffId],
       },
+    });
+  }
+
+  enableTakeoffEditing() {
+    this.stateService.handleDebugMessage({
+      action: 'enableTakeoffEditing',
+      actionParams: '',
+    });
+  }
+
+  disableTakeoffEditing() {
+    this.stateService.handleDebugMessage({
+      action: 'disableTakeoffEditing',
+      actionParams: '',
     });
   }
 }

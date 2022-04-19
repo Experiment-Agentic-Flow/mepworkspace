@@ -1,9 +1,10 @@
-import { Selection } from "@technology/webgl-viewer/dist/esnext/Viewer/Selection";
-import { Selection as ISelection, SelectionMode, SelectionTool } from "@technology/webgl-viewer/dist/esnext/interfaces";
-import { HierarchyType, TrimbimPlugin, TrimbimModel } from "../interfaces";
+import { HierarchyType } from "../common";
+import {TrimbimModel} from "../Model/TrimbimModel";
+import {WebglViewer} from "@technology/webgl-viewer/dist/esnext/WebglViewer";
+import {ISelectionTool} from "@technology/webgl-viewer/dist/esnext/common";
 
-export class HierarchySelection extends Selection {
-    hierarchyType = HierarchyType.ElementAssembly;
+export class HierarchySelection {
+    hierarchyType = HierarchyType.Group;
     private _enabled: boolean;
 
     get enabled(): boolean {
@@ -12,43 +13,26 @@ export class HierarchySelection extends Selection {
 
     set enabled(value: boolean) {
         this.selectionTools.forEach(t => t.onChange = value ? this.onSelectionChange : undefined);
-        this.clear();
-        if (value) this.convertToHierarchy();
         this._enabled = value;
     }
 
-    constructor(private selection: ISelection, private trimbimPlugin: TrimbimPlugin, private selectionTools: SelectionTool[]) {
-        super();
+    constructor(private viewer: WebglViewer, private selectionTools: ISelectionTool[]) {
     }
 
-    private async convertToHierarchy(): Promise<void> {
-        for (const [modelId, ids] of this.selection) {
-            const model = this.trimbimPlugin.getModel(modelId);
-            if (model) await this.selectHierarchy(modelId, model, ids, SelectionMode.Add);
-        }
-    }
-
-    private onSelectionChange = (modelId: string, ids: number[], mode: SelectionMode): Promise<number[]> => {
-        if (modelId === undefined && ids === undefined) {
-            this.clear();
-            return;
-        }
-
-        const model = this.trimbimPlugin.getModel(modelId);
-        if (model) return this.selectHierarchy(modelId, model, ids, mode);
+    private onSelectionChange = (modelId: string, ids: number[], containedOnly: boolean): Promise<number[]> => {
+        const model = this.viewer.getModel(modelId, TrimbimModel);
+        if (model) return this.selectHierarchy(model, ids, containedOnly);
         return Promise.resolve(ids);
     };
 
-    private async selectHierarchy(modelId: string, model: TrimbimModel, entityIds: number[], mode: SelectionMode): Promise<number[]> {
-        const tree = await model.getHierarchyTree(entityIds, this.hierarchyType);
-
-        if (mode === SelectionMode.Subtract)
-            this.subtract(modelId, tree.parentIds);
-        else if (mode === SelectionMode.Add)
-            this.add(modelId, tree.parentIds);
-        else
-            this.setOnly(modelId, tree.parentIds);
-
-        return tree.childrenIds;
+    private async selectHierarchy(model: TrimbimModel, entityIds: number[], containedOnly: boolean): Promise<number[]> {
+        let parentIds = await model.getHierarchyParents(entityIds, this.hierarchyType, true, containedOnly);
+        if (parentIds.length) {
+            // we should return only hierarchy roots
+            const rootIds = await model.getHierarchyRoots(this.hierarchyType);
+            parentIds = parentIds.filter(id => rootIds.includes(id));
+        }
+        const orphanIds = await model.getHierarchyOrphans(entityIds, this.hierarchyType);
+        return parentIds.concat(orphanIds);
     }
 }

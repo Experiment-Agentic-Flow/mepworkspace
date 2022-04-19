@@ -1,4 +1,4 @@
-import { Entity, IdentifierType } from "../../interfaces";
+import { Entity, IdentifierType } from "../../common";
 import { UUID } from "../../UUID";
 import { expect } from "chai";
 import { Box3, Vector3 } from "three";
@@ -43,6 +43,9 @@ const boundingBoxes = [
     undefined,
     undefined
 ];
+
+const tolerance = 1e-03;    // fixed or adjustable?
+const modelScaling = 1.0;   // should come from Connect?
 
 describe("ConnectIdentifier", () => {
 
@@ -97,9 +100,8 @@ describe("ConnectIdentifier", () => {
     describe("ConnectIdentifierResolver", () => {
 
         it("Non persistent identifier is resolved", () => {
-            const tolerance = 1e-03;    // fixed or adjustable?
-            const modelScaling = 1.0;   // should come from Connect?
-            const resolver = new ConnectIdentifierResolver(entities, boundingBoxes, tolerance, modelScaling);
+            const resolver = new ConnectIdentifierResolver();
+            resolver.addEntities(entities, boundingBoxes, tolerance, modelScaling);
 
             // non-persistent identifiers, float value based (for backwards compatibility)
             expect(resolver.tryGetEntityFromNonPersistentIdentifier('zAUJPs+Waz4AAAAAXZHOPxd9tD8Uroc/')).to.eql([1]);
@@ -110,10 +112,23 @@ describe("ConnectIdentifier", () => {
             expect(resolver.tryGetEntityFromNonPersistentIdentifier("QPuEb7eg1T9R7zIdniDRP7zhjjV1Atq7ZzHZPhyJ6T83KSQzA2HiP1QcFhacpfo/")).to.eql([2]);
         });
 
+        it("Resolver can be initialized incrementally", () => {
+            const resolver = new ConnectIdentifierResolver();
+
+            // added first identifier only, second identifier is not resolved, as it is not yet added to resolver
+            resolver.addEntities([entities[1]], boundingBoxes, tolerance, modelScaling);
+            expect(resolver.tryGetEntityFromNonPersistentIdentifier('zAUJPs+Waz4AAAAAXZHOPxd9tD8Uroc/')).to.eql([1]);
+            expect(resolver.tryGetEntityFromNonPersistentIdentifier('vAWtPvEEiT4AAAAA4khMPxoIEz/gLNU/')).to.eql([]);
+
+            // added second identifier, both are resolved now
+            resolver.addEntities([entities[2]], boundingBoxes, tolerance, modelScaling);
+            expect(resolver.tryGetEntityFromNonPersistentIdentifier('zAUJPs+Waz4AAAAAXZHOPxd9tD8Uroc/')).to.eql([1]);
+            expect(resolver.tryGetEntityFromNonPersistentIdentifier('vAWtPvEEiT4AAAAA4khMPxoIEz/gLNU/')).to.eql([2]);
+        });
+
         it("Non-existent ifcGuid identifier is not resolved (returned as undefined)", () => {
-            const tolerance = 1e-03;    // fixed or adjustable?
-            const modelScaling = 1.0;   // should come from Connect?
-            const resolver = new ConnectIdentifierResolver(entities, boundingBoxes, tolerance, modelScaling);
+            const resolver = new ConnectIdentifierResolver();
+            resolver.addEntities(entities, boundingBoxes, tolerance, modelScaling);
 
             const uuid1 = new UUID({ msGuid: "2e0cbb4d-9ecd-4b4d-9ac2-efc560aa6581" });
             expect(resolver.tryGetEntityFromPersistentIdentifier(uuid1.ifcGuid)).to.be.undefined;
@@ -123,9 +138,8 @@ describe("ConnectIdentifier", () => {
         });
 
         it("Existing persistent ifcGuid identifier is resolved", () => {
-            const tolerance = 1e-03;    // fixed or adjustable?
-            const modelScaling = 1.0;   // should come from Connect?
-            const resolver = new ConnectIdentifierResolver(entities, boundingBoxes, tolerance, modelScaling);
+            const resolver = new ConnectIdentifierResolver();
+            resolver.addEntities(entities, boundingBoxes, tolerance, modelScaling);
 
             // persistent identifer ifcGuid is resolved
             expect(resolver.tryGetEntityFromPersistentIdentifier("1IUceS00MY_p4pE3CtDJGp")).to.equal(3);
@@ -135,9 +149,8 @@ describe("ConnectIdentifier", () => {
         });
 
         it("Non-existent msGuid identifier is not resolved (returned as undefined)", () => {
-            const tolerance = 1e-03;    // fixed or adjustable?
-            const modelScaling = 1.0;   // should come from Connect?
-            const resolver = new ConnectIdentifierResolver(entities, boundingBoxes, tolerance, modelScaling);
+            const resolver = new ConnectIdentifierResolver();
+            resolver.addEntities(entities, boundingBoxes, tolerance, modelScaling);
 
             const uuid1 = new UUID({ msGuid: "2e0cbb4d-9ecd-4b4d-9ac2-efc560aa6581" });
             expect(resolver.tryGetEntityFromPersistentIdentifier(uuid1.msGuid)).to.be.undefined;
@@ -147,9 +160,8 @@ describe("ConnectIdentifier", () => {
         });
 
         it("Existing persistent msGuid identifier is resolved", () => {
-            const tolerance = 1e-03;    // fixed or adjustable?
-            const modelScaling = 1.0;   // should come from Connect?
-            const resolver = new ConnectIdentifierResolver(entities, boundingBoxes, tolerance, modelScaling);
+            const resolver = new ConnectIdentifierResolver();
+            resolver.addEntities(entities, boundingBoxes, tolerance, modelScaling);
 
             // persistent identifer (msGuid)
             expect(resolver.tryGetEntityFromPersistentIdentifier("12345678-1234-1234-1234-123456789abc")).to.equal(4);

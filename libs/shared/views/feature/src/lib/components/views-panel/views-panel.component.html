@@ -48,7 +48,7 @@
       maxlength="255"
     />
   </div>
-  <div class="view-section" id="viewListSection">
+  <div #viewsListSection class="view-section" id="viewListSection">
     <div #viewList *ngFor="let v of (viewsLoaded ? allViews : [])" class="view-name" title="{{v.name}}">
       {{v.name}}
     </div>

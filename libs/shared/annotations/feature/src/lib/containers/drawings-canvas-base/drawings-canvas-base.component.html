@@ -140,6 +140,10 @@
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
+  <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
+    <mep-canvas-alert *ngIf="isCanvasDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
+  </div>
+
   <mep-link-takeoff class="action-bar"></mep-link-takeoff>
 
   <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
@@ -344,6 +348,8 @@
   <mep-new-style [style]="style"></mep-new-style>
 </dx-popup>
 
-<mep-linked-view-toast 
+<mep-linked-view-toast
   [visible]="isLinkedViewSnackBarShown$ | async"
+  (toastCancelled)="onLinkedViewCancelled()"
+  (nextButtonClicked)="onLinkedViewNextBtnClicked()"
 ></mep-linked-view-toast>
