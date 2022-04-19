@@ -20,6 +20,8 @@
     "duplicateAssemblyItem": "Baugruppe duplizieren",
     "drawing": "Zeichnung",
     "cancel": "Abbrechen",
-    "duplicate": "Duplizieren"
+    "duplicate": "Duplizieren",
+    "successDuplicate": "{{itemDescription}} wurde dupliziert",
+    "failedDuplicate": "{{itemDescription}} wurde nicht dupliziert"
   }
 }
