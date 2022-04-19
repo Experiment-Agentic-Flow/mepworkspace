@@ -17,7 +17,7 @@ describe('Annotations Selectors', () => {
         isAnnotationScaleUpdated: false,
         annotationsSaved: {
           annotationGroupIds: [],
-          pricingRequestId : '',
+          correlationId : '',
         },
         multiPageRunProperties: null,
         isMultiPageRunPropertiesLoading: false,
@@ -31,7 +31,7 @@ describe('Annotations Selectors', () => {
     it('getAnnotationsSaved should return annotationsSaved', () => {
       const annotationsSaved = {
         annotationGroupIds: ['group1-id', 'group2-id'],
-        pricingRequestId : 'correlation-id',
+        correlationId : 'correlation-id',
       };
       storeState.annotations.annotationsSaved = annotationsSaved;
       const result = annotationsQuery.getAnnotationsSaved(storeState);
