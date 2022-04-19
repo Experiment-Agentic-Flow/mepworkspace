@@ -22,6 +22,7 @@ import {
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
+import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
@@ -132,10 +133,10 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
     },
-    // customEditCellTemplate: {
-    //   templateName: 'countLengthEditCellTemplate',
-    //   component: CountLengthEditCellTemplateComponent,
-    // },
+    customEditCellTemplate: {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
+    },
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
@@ -165,6 +166,10 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
     },
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
@@ -339,7 +344,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   });
 
   validateAssemblyQuantity(eventArg) {
-    if (eventArg.data.isAssembly && eventArg.value === 0) {
+    if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
       return false;
     }
     return true;
