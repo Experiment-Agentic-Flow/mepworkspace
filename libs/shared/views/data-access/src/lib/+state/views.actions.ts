@@ -15,6 +15,6 @@ export const createPinnedViewFailure = createAction('[Views] Create View Failure
 
 export const createLinkedView = createAction('[Views] Create Linked View', props<{ openingLink: View, closingLink: View }>());
 
-export const createLinkedViewSuccess = createAction('[Views] Create Linked View Success', props<{ openingLink: View, closingLink: View }>());
+export const createLinkedViewSuccess = createAction('[Views] Create Linked View Success', props<{ linkedViews: View[] }>());
 
 export const createLinkedViewFailure = createAction('[Views] Create Linked View Failure');

@@ -37,6 +37,7 @@ export abstract class StateService {
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract isDrawingsLoaded$: Observable<boolean>;
     abstract linkedViewsForDrawing$: Observable<View[]>;
+    abstract linkedViewsLoaded$: Observable<boolean>;
 
 
     abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;

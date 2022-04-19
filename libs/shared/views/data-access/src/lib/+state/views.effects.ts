@@ -77,7 +77,7 @@ export class ViewsEffects {
 
       return this.viewsService.createLinkedView(payload.openingLink,payload.closingLink).pipe(
         map((data) => {
-          return ViewsActions.createLinkedViewSuccess({ openingLink: data.openingLink,closingLink: data.closingLink });
+          return ViewsActions.createLinkedViewSuccess({ linkedViews: data});
         }),
         catchError(() => {
           return of(ViewsActions.createLinkedViewFailure());
