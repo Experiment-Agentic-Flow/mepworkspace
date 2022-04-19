@@ -37,47 +37,21 @@ describe('RadiatorMapper', () => {
       };
       (manager as any).filterProperties = testFilterProperties;
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
-      spyOn(mapper as any, 'createSubcategoryFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createTypeFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createLengthFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeatingPowerAt20C7565Slider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
-      expect((mapper as any).createSubcategoryFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createTypeFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createLengthFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createHeightFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createHeatingPowerAt20C7565Slider).toHaveBeenCalledTimes(1);
     });
   });
-
-  it('createSubcategoryFilter', () => {
-    const testFilterProperties: FilterProperties = {
-      productType: '',
-      componentGroup: '',
-      discipline: '',
-      manufacturers: [],
-      additionalFilters: [],
-    };
-    const testFilterData = new FilterData();
-    (manager as any).filterData = testFilterData;
-    (manager as any).filterProperties = testFilterProperties;
-    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
-    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
-    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
-
-    (mapper as any).createSubcategoryFilter();
-
-    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
-    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
-    expect(testFilterProperties.additionalFilters.length).toEqual(1);
-    expect(testFilterData.dataSource.length).toEqual(1);
-  });
-
   it('createTypeFilter', () => {
     const testFilterProperties: FilterProperties = {
       productType: '',

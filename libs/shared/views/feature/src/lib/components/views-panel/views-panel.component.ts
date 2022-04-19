@@ -1,8 +1,8 @@
-import { AfterViewChecked, Component, Input, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-views-panel',
@@ -12,16 +12,31 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
+  @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
   allViews: View[];
-  scrollToBottomOnViewUpdate = false;
   viewsLoaded = false;
+  viewsCountCheck: number;
 
   constructor(
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
     private formBuilder: FormBuilder,
   ) {}
+
+  ngAfterViewChecked() {
+    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck != this.allViews.length) {
+      this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
+      this.viewsCountCheck = this.allViews.length;
+    }
+  }
+
+  initForm() {
+    this.saveViewForm = this.formBuilder.group({
+      name: []
+    });
+  }
+
 
   ngOnInit(): void {
     this.initForm();
@@ -32,24 +47,8 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
   }
 
-  ngAfterViewChecked() {
-    if(this.scrollToBottomOnViewUpdate) {
-      $("#viewListSection").scrollTop($("#viewListSection")[0].scrollHeight);
-      this.scrollToBottomOnViewUpdate = false;
-    }
-  }
-
-  initForm() {
-    this.saveViewForm = this.formBuilder.group({
-      name: []
-    });
-  }
-
-  invalidViewName(): boolean {
-    return false;
-  }
-
-  onSubmit(e) {
+  onSubmit() {
+    if(!this.isViewNameUnique()) return;
     const transfromRaw = this.canvasManager.getViewportTransform();
     const newTransform = {
       a: transfromRaw[0],
@@ -71,8 +70,19 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
       userId: null,
       userName: null
     };
-    this.scrollToBottomOnViewUpdate = true;
-    this.viewsFacade.createView(viewToAdd);
+    this.viewsFacade.createPinnedView(viewToAdd);
+  }
+
+  isViewNameUnique() {
+    const control = this.saveViewForm.controls['name'];
+
+    if (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value)) {
+      control.setErrors({duplicate: true});
+      return false;
+    }
+
+    control.setErrors(null);
+    return true;
   }
 
 }

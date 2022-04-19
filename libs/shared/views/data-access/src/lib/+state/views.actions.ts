@@ -7,8 +7,8 @@ export const loadViewsSuccess = createAction('[Views/API] Load Views Success', p
 
 export const loadViewsFailure = createAction('[Views/API] Load Views Failure');
 
-export const createView = createAction('[Views] Create View', props<{ view: View }>());
+export const createPinnedView = createAction('[Views] Create Pinned View', props<{ view: View }>());
 
-export const createViewSuccess = createAction('[Views] Create View Success', props<{ view: View }>());
+export const createPinnedViewSuccess = createAction('[Views] Create View Success', props<{ view: View }>());
 
-export const createViewFailure = createAction('[Views] Create View Failure');
+export const createPinnedViewFailure = createAction('[Views] Create View Failure');

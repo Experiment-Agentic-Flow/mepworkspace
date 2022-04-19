@@ -1,7 +1,8 @@
-import { Box3 } from "@technology/webgl-viewer/dist/esnext/interfaces";
-import { Entity, IdentifierType, UUID } from "../../interfaces";
+import { Entity, IdentifierType } from "../../common";
 import { encodeFloatsToBase64 } from "./base64-floats";
 import { encodeDoublesToBase64 } from "./base64-doubles";
+import {UUID} from "../../UUID";
+import {Box3} from "three";
 
 export class ConnectIdentifierBuilder {
     public tryGetPersistentIdentifier(entity: Entity): string {
