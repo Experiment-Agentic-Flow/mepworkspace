@@ -118,6 +118,17 @@ describe('FilterManager', () => {
     });
   });
 
+  it('getAllComponents', () => {
+    contentBrowserFacade.isViewCreated$ = new BehaviorSubject(true);
+    const spy = spyOn(manager.dataService, 'getAllComponents').and.callFake(() => {});
+    const filterProperties = manager.filterProperties;
+
+    manager.getAllComponents();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith(filterProperties);
+  });
+
   it('createDropdownFilter', () => {
     const filterType = FilterType.CheckboxDropdown;
     const filterLabel = 'Label';

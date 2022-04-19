@@ -1,8 +1,9 @@
+import { IdentifierType } from "../../common";
 import { encodeFloatsToBase64 } from "./base64-floats";
 import { encodeDoublesToBase64 } from "./base64-doubles";
 export class ConnectIdentifierBuilder {
     tryGetPersistentIdentifier(entity) {
-        if (entity.identifierType === 0 /* Guid */) {
+        if (entity.identifierType === IdentifierType.Guid) {
             const uuid = entity.identifier;
             return uuid.ifcGuid;
         }
@@ -31,15 +32,15 @@ export class ConnectIdentifierBuilder {
         return encodeDoublesToBase64(doubles);
     }
     tryGetNonPersistentIdentifier(entity, boundingBox) {
-        if (entity.identifierType === 1 /* String */) {
+        if (entity.identifierType === IdentifierType.String) {
             // is is already a string
             return entity.identifier;
         }
-        if (entity.identifierType === 3 /* DwgHandle */) {
+        if (entity.identifierType === IdentifierType.DwgHandle) {
             // id is a dwg handle based string
             return entity.identifier;
         }
-        if (entity.identifierType === 2 /* SpatialHash */) {
+        if (entity.identifierType === IdentifierType.SpatialHash) {
             // convert spatial hash to string identifier
             const spatialHash = entity.identifier;
             if (spatialHash.length === 11) {
@@ -47,7 +48,7 @@ export class ConnectIdentifierBuilder {
             }
             throw new Error(`Could not calculate SpatialHash identifier for entity ${entity.id}`);
         }
-        if (entity.identifierType === 4 /* None */) {
+        if (entity.identifierType === IdentifierType.None) {
             // entity has no identifier -> convert bounding box to string identifier
             // TODO: refine validity check
             if (!boundingBox || !isFinite(boundingBox.min.x)) {

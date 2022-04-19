@@ -1,58 +1,74 @@
-import { ViewsEntity } from './views.models';
-import { viewsAdapter, ViewsPartialState, initialState } from './views.reducer';
-import * as ViewsSelectors from './views.selectors';
+import { View } from '@hcworkspace/shared/views/model';
+import { ViewsPartialState, initialState } from './views.reducer';
+import { viewsQuery } from './views.selectors';
 
 describe('Views Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getViewsId = (it: ViewsEntity) => it.id;
-  const createViewsEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as ViewsEntity);
 
   let state: ViewsPartialState;
 
   beforeEach(() => {
+    const testViews: View[] = [
+      { 
+        id: 'view-1', 
+        name: 'view-1',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      },
+      { 
+        id: 'view-2', 
+        name: 'view-2',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      },
+      { 
+        id: 'view-3', 
+        name: 'view-3',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      }
+    ];
+
     state = {
-      views: viewsAdapter.setAll(
-        [createViewsEntity('PRODUCT-AAA'), createViewsEntity('PRODUCT-BBB'), createViewsEntity('PRODUCT-CCC')],
-        {
-          ...initialState,
-          selectedId: 'PRODUCT-BBB',
-          error: ERROR_MSG,
-          loaded: true,
-        }
-      ),
+      views: {
+        views: testViews,
+        loaded: false
+      }
     };
   });
 
   describe('Views Selectors', () => {
     it('getAllViews() should return the list of Views', () => {
-      const results = ViewsSelectors.getAllViews(state);
-      const selId = getViewsId(results[1]);
+      const results = viewsQuery.getAllViews(state);
 
       expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
-    it('getSelected() should return the selected Entity', () => {
-      const result = ViewsSelectors.getSelected(state) as ViewsEntity;
-      const selId = getViewsId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
     });
 
     it('getViewsLoaded() should return the current "loaded" status', () => {
-      const result = ViewsSelectors.getViewsLoaded(state);
+      const result = viewsQuery.getViewsLoaded(state);
 
-      expect(result).toBe(true);
-    });
-
-    it('getViewsError() should return the current "error" state', () => {
-      const result = ViewsSelectors.getViewsError(state);
-
-      expect(result).toBe(ERROR_MSG);
+      expect(result).toBe(false);
     });
   });
 });

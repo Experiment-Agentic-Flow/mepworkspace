@@ -23,9 +23,9 @@ export const initialState: ViewsState = {
 
 const viewsReducer = createReducer(
   initialState,
-  on(ViewsActions.loadViews, (state) => ({ ...state, loaded: false, error: null })),
+  on(ViewsActions.loadViews, (state) => ({ ...state, loaded: false })),
   on(ViewsActions.loadViewsSuccess, (state, { views }) => ({ ...state, loaded: true, views: views })),
-  on(ViewsActions.createViewSuccess, (state, { view } ) => ({ ...state, views: [...state.views, view]}))
+  on(ViewsActions.createPinnedViewSuccess, (state, { view } ) => ({ ...state, views: [...state.views, view]}))
 );
 
 export function reducer(state: ViewsState | undefined, action: Action) {

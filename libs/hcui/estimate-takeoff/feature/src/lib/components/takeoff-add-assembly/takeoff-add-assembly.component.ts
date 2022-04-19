@@ -20,12 +20,14 @@ import { TranslocoService } from '@ngneat/transloco';
 export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild(LengthCountAssemblyComponent) lengthCountComponent: LengthCountAssemblyComponent;
 
+  @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
 
   addAssemblyForm: FormGroup;
@@ -198,6 +200,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
       this.showBusy = true;
       this.estimateLineItem.origin = Origin.Manual;
+      this.estimateLineItem.annotationGroupId = this.annotationGroupId;
       this.estimateLineItem.assemblyCount = this.countQuantity;
       this.estimateLineItem.assemblyLength = this.lengthQuantity;
 
@@ -208,6 +211,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
       this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
+      this.takeoffCommitted.emit();
       this.startAssemblyCommitSuccessStream();
       this.startAssemblyCommitFailureStream();
 
@@ -219,8 +223,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.countControl?.setValue(count);
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthControl?.value, count);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, count);
   }
 
   onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
@@ -229,8 +232,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.lengthControl?.setValue(length);
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(length, this.countControl?.value);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(length, this.estimateLineItem.assemblyCount);
   }
 
   onPanelClosed() {

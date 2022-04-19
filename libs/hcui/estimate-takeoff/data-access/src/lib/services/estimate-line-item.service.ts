@@ -269,7 +269,7 @@ export class EstimateLineItemService {
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/get-assembly-contents` +
+      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/records/get-assembly-contents` +
         `?estimateId=${estimateId}` +
         `&assemblyLineItemId=${assemblyLineItemId}`
     );

@@ -82,6 +82,7 @@ describe('ProjectsEffects', () => {
     it('should dispatch loadBomsFailure action when error is thrown from getBomList() on the service ', () => {
       const service = TestBed.inject(BomService);
       service.getBoms = jasmine.createSpy('getBomList').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
       let result;
       effects.loadBoms$.subscribe((action) => (result = action));
 
