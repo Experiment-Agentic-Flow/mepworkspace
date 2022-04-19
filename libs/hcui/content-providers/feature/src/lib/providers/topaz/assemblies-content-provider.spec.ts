@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 import {
@@ -11,7 +11,6 @@ import {
   AssemblySearchService,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { StateService } from '../../application-services/state.service';
 
 describe('AssembliesContentProvider', () => {
   beforeEach(() => {
@@ -22,10 +21,6 @@ describe('AssembliesContentProvider', () => {
       },
     };
 
-    const stateServiceStub: StateService = MockService(StateService, {
-      isLengthCountAssembliesEnabled$: EMPTY
-    });
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -34,7 +29,6 @@ describe('AssembliesContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblySearchAdapter, useFactory: () => MockService(AssemblySearchAdapter) },
         { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
-        { provide: StateService, useValue: stateServiceStub },
       ],
     });
   });
@@ -100,7 +94,7 @@ describe('AssembliesContentProvider', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0]).toEqual(
         jasmine.objectContaining({
@@ -141,7 +135,7 @@ describe('AssembliesContentProvider', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0]).toEqual(
         jasmine.objectContaining({
@@ -188,7 +182,7 @@ describe('AssembliesContentProvider', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(assemblyDetails.components[0].traser.column3Price).toEqual(10);
     });
@@ -213,7 +207,7 @@ describe('AssembliesContentProvider', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(searchService.searchAssembly).toHaveBeenCalled();
       expect(emits[0]).toEqual(
@@ -247,7 +241,7 @@ describe('AssembliesContentProvider', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0]).toEqual(
         jasmine.objectContaining({
@@ -293,7 +287,7 @@ describe('AssembliesContentProvider', () => {
       spyOn(assemblySearchService, 'searchAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
 
       const emits: ContentItem[] = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
@@ -315,8 +309,6 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should map the details of the selected length and count assembly components', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const searchAdapter = TestBed.inject(AssemblySearchAdapter);
       searchAdapter.cachedSearchResults = [];
       searchAdapter.cachedLengthCountSearchResults = [];
@@ -352,7 +344,7 @@ describe('AssembliesContentProvider', () => {
       spyOn(assemblySearchService, 'searchAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
 
       const emits: ContentItem[] = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
@@ -396,7 +388,7 @@ describe('AssembliesContentProvider', () => {
         spyOn(assemblySearchService, 'searchAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
 
         const emits: ContentItem[] = [];
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
         expect(emits[0].children).toEqual(
           jasmine.arrayContaining([
@@ -427,7 +419,7 @@ describe('AssembliesContentProvider', () => {
         spyOn(assemblySearchService, 'searchAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
 
         const emits: ContentItem[] = [];
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
         expect(emits[0].children).toEqual(
           jasmine.arrayContaining([
@@ -461,7 +453,7 @@ describe('AssembliesContentProvider', () => {
           const subject = TestBed.inject(AssembliesContentProvider);
 
           const emits: ContentItem[] = [];
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
         });
@@ -487,7 +479,7 @@ describe('AssembliesContentProvider', () => {
           const subject = TestBed.inject(AssembliesContentProvider);
 
           const emits: ContentItem[] = [];
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
         });
@@ -526,8 +518,6 @@ describe('AssembliesContentProvider', () => {
         },
       ].forEach((testCase: any) => {
         it(`should maintain a single priceLaborUnit value the selected assembly child component when the price 7 labor uom values differ`, () => {
-          const stateService: StateService = TestBed.inject(StateService);
-          stateService.isLengthCountAssembliesEnabled$ = of(testCase.isLengthCountAssembliesEnabled);
           const searchAdapter = TestBed.inject(AssemblySearchAdapter);
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];
@@ -541,7 +531,7 @@ describe('AssembliesContentProvider', () => {
 
           const subject = TestBed.inject(AssembliesContentProvider);
           const emits: ContentItem[] = [];
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336', testCase.isLengthCountAssembliesEnabled).subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
         });

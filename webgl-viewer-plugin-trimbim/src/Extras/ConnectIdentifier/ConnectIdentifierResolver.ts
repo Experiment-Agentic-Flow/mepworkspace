@@ -1,9 +1,9 @@
-import { Box3 } from "@technology/webgl-viewer/dist/esnext/interfaces";
-import { Entity, IdentifierType } from "../../interfaces";
+import { Entity, IdentifierType } from "../../common";
 import { UUID } from "../../UUID";
 import { decodeBase64ToFloats } from "./base64-floats";
 import { KDTree } from "./kdtree";
 import { decodeBase64ToDoubles } from "./base64-doubles";
+import {Box3} from "three";
 
 export class ConnectIdentifierResolver {
     private _epsilon: number;
@@ -18,12 +18,12 @@ export class ConnectIdentifierResolver {
     private entitiesBySpatialHashes = new Map<number, number>();
     private entitiesByBoundingBoxes = new Map<number, number>();
 
-    constructor(entities: Entity[], boundingBoxesByEntities: Box3[], tolerance: number, modelScaling: number) {
-        let bbIndex = 0;
-        const bbValues: number[] = [];
-        let shIndex = 0;
-        const shValues: number[] = [];
+    private bbIndex = 0;
+    private bbValues: number[] = [];
+    private shIndex = 0;
+    private shValues: number[] = [];
 
+    addEntities(entities: Entity[], boundingBoxesByEntities: Box3[], tolerance: number, modelScaling: number): void {
         for (const entity of entities) {
             if (entity.identifierType === IdentifierType.Guid) {
                 // should be unique
@@ -57,9 +57,9 @@ export class ConnectIdentifierResolver {
                 const spatialHash = entity.identifier as number[];
                 if (spatialHash.length === 11) {
                     for (let i = 0; i < spatialHash.length; ++i) {
-                        shValues[shValues.length] = spatialHash[i];
+                        this.shValues.push(spatialHash[i]);
                     }
-                    this.entitiesBySpatialHashes.set(shIndex++, entityId);
+                    this.entitiesBySpatialHashes.set(this.shIndex++, entityId);
                 }
             } else if (entity.identifierType === IdentifierType.None) {
                 // not guaranteed to be unique, can have multiple entries for each id
@@ -67,22 +67,22 @@ export class ConnectIdentifierResolver {
                 const bbox = boundingBoxesByEntities[entityId];
                 // TODO: check validity somehow?
                 if (bbox) {
-                    bbValues[bbValues.length] = bbox.min.x;
-                    bbValues[bbValues.length] = bbox.min.y;
-                    bbValues[bbValues.length] = bbox.min.z;
-                    bbValues[bbValues.length] = bbox.max.x;
-                    bbValues[bbValues.length] = bbox.max.y;
-                    bbValues[bbValues.length] = bbox.max.z;
-                    this.entitiesByBoundingBoxes.set(bbIndex++, entityId);
+                    this.bbValues.push(bbox.min.x);
+                    this.bbValues.push(bbox.min.y);
+                    this.bbValues.push(bbox.min.z);
+                    this.bbValues.push(bbox.max.x);
+                    this.bbValues.push(bbox.max.y);
+                    this.bbValues.push(bbox.max.z);
+                    this.entitiesByBoundingBoxes.set(this.bbIndex++, entityId);
                 }
             }
         }
 
-        if (shValues.length > 0) {
-            this._spatialHashTree = new KDTree(shValues, 11);
+        if (this.shValues.length > 0) {
+            this._spatialHashTree = new KDTree(this.shValues, 11);
         }
-        if (bbValues.length > 0) {
-            this._boundingBoxTree = new KDTree(bbValues, 6);
+        if (this.bbValues.length > 0) {
+            this._boundingBoxTree = new KDTree(this.bbValues, 6);
         }
         this._epsilon = tolerance / modelScaling;
     }

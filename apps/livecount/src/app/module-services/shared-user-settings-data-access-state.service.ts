@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/user-settings/data-access';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { of } from 'rxjs';
 
 @Injectable({
@@ -21,5 +21,6 @@ export class SharedUserSettingsDataAccessStateService extends StateService {
     [KEY_BINDING_ACTION.copy]: 'ctrl+c',
     [KEY_BINDING_ACTION.paste]: 'ctrl+v',
     [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
+    [KEY_BINDING_ACTION.crosshairs]: 'h',
   });
 }

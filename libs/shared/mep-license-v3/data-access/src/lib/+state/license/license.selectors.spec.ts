@@ -1,27 +1,29 @@
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { using } from 'jasmine-test-cases';
+import { LicensePartialState, LicenseState, LICENSE_FEATURE_KEY } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 
 describe('License Selectors', () => {
-  let storeState;
+  let storeState: LicensePartialState;
 
   beforeEach(() => {
     const ERROR_MSG = 'No Error Available';
     storeState = {
-      license: {
+      [LICENSE_FEATURE_KEY]: {
         loaded: true,
         error: ERROR_MSG,
         license: null,
         flagsLoaded: false,
         flagsByGroupLoaded: false,
         featureFlagsData: null,
-      },
+      } as LicenseState,
     };
   });
 
   describe('License Loaded', () => {
     it("getLicenseLoaded() should return the curent 'loaded' status", () => {
-      storeState.license.loaded = false;
+      storeState[LICENSE_FEATURE_KEY].loaded = false;
       const expectedLoaded = false;
 
       const result = licenseQuery.getLicenseLoaded(storeState);
@@ -32,16 +34,16 @@ describe('License Selectors', () => {
 
   describe('getLicense()', () => {
     it('should return the license if loaded is true', () => {
-      storeState.license.license = {
+      storeState[LICENSE_FEATURE_KEY].license = {
         id: 'test_license',
-      };
-      storeState.license.loaded = true;
+      } as TrimbleLicense;
+      storeState[LICENSE_FEATURE_KEY].loaded = true;
       const result = licenseQuery.getLicense(storeState);
 
       expect(result.id).toEqual('test_license');
     });
     it('should return null if loaded is false', () => {
-      storeState.license.loaded = false;
+      storeState[LICENSE_FEATURE_KEY].loaded = false;
       const result = licenseQuery.getLicense(storeState);
 
       expect(result).toEqual(null);
@@ -50,7 +52,7 @@ describe('License Selectors', () => {
 
   describe('License Error', () => {
     it("getLicenseError() should get the current 'error' state", () => {
-      storeState.license.error = 'Error text';
+      storeState[LICENSE_FEATURE_KEY].error = 'Error text';
       const expectedError = 'Error text';
 
       const result = licenseQuery.getLicenseError(storeState);
@@ -61,7 +63,7 @@ describe('License Selectors', () => {
 
   describe('Flags Loaded', () => {
     it("getFlagsLoaded() should get the current 'flagsLoaded' status", () => {
-      storeState.license.flagsLoaded = false;
+      storeState[LICENSE_FEATURE_KEY].flagsLoaded = false;
       const expectedFlagsLoaded = false;
 
       const result = licenseQuery.getFlagsLoaded(storeState);
@@ -72,7 +74,7 @@ describe('License Selectors', () => {
 
   describe('Flags By Group Loaded', () => {
     it("flagsByGroupLoaded() should get the current 'flagsByGroupLoaded' status", () => {
-      storeState.license.flagsByGroupLoaded = false;
+      storeState[LICENSE_FEATURE_KEY].flagsByGroupLoaded = false;
       const expectedFlagsByGroupLoaded = false;
 
       const result = licenseQuery.getFlagsLoaded(storeState);
@@ -89,9 +91,9 @@ describe('License Selectors', () => {
         (flagsLoaded, flagsByGroupLoaded) => {
           let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
           testFeatureFlagData.IndirectLabor = true;
-          storeState.license.featureFlagsData = testFeatureFlagData;
-          storeState.license.flagsLoaded = flagsLoaded;
-          storeState.license.flagsByGroupLoaded = flagsByGroupLoaded;
+          storeState[LICENSE_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
+          storeState[LICENSE_FEATURE_KEY].flagsLoaded = flagsLoaded;
+          storeState[LICENSE_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
           const expectedFeatureFlagData = testFeatureFlagData;
 
           const result = licenseQuery.getFlagsData(storeState);
@@ -103,9 +105,9 @@ describe('License Selectors', () => {
     it("getFlagsData() should get the 'initialFeatureData' when 'flagsLoaded' or 'flagsByGroupLoaded' are false", () => {
       let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
       testFeatureFlagData.IndirectLabor = true;
-      storeState.license.featureFlagsData = testFeatureFlagData;
-      storeState.license.flagsLoaded = false;
-      storeState.license.flagsByGroupLoaded = false;
+      storeState[LICENSE_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
+      storeState[LICENSE_FEATURE_KEY].flagsLoaded = false;
+      storeState[LICENSE_FEATURE_KEY].flagsByGroupLoaded = false;
       const expectedFeatureFlagData = FeatureFlagsData.initialFeatureData;
 
       const result = licenseQuery.getFlagsData(storeState);
@@ -115,14 +117,14 @@ describe('License Selectors', () => {
   });
   describe('licenseCheckedOut()', () => {
     it('should return the true if the license is not null', () => {
-      storeState.license.license = {};
+      storeState[LICENSE_FEATURE_KEY].license = {} as TrimbleLicense;
       const result = licenseQuery.licenseCheckedOut(storeState);
 
       expect(result).toEqual(true);
     });
 
     it('should return false if the license is null', () => {
-      storeState.license.license = null;
+      storeState[LICENSE_FEATURE_KEY].license = null;
       const result = licenseQuery.licenseCheckedOut(storeState);
 
       expect(result).toEqual(false);

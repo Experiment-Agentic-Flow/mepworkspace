@@ -3,14 +3,14 @@ import { View } from '@hcworkspace/shared/views/model';
 import { select, Store, Action } from '@ngrx/store';
 
 import * as ViewsActions from './views.actions';
-import * as ViewsFeature from './views.reducer';
+import { viewsQuery } from './views.selectors';
 import * as ViewsSelectors from './views.selectors';
 
 @Injectable()
 export class ViewsFacade {
 
-  loaded$ = this.store.pipe(select(ViewsSelectors.getViewsLoaded));
-  allViews$ = this.store.pipe(select(ViewsSelectors.getAllViews));
+  loaded$ = this.store.select(viewsQuery.getViewsLoaded);
+  allViews$ = this.store.select(viewsQuery.getAllViews);
 
   constructor(private readonly store: Store) {}
 
@@ -18,7 +18,7 @@ export class ViewsFacade {
     this.store.dispatch(ViewsActions.loadViews({ estimateJobId: estimateId}))
   }
 
-  createView(view: View) {
-    this.store.dispatch(ViewsActions.createView({view: view }));
+  createPinnedView(view: View) {
+    this.store.dispatch(ViewsActions.createPinnedView({view: view }));
   }
 }

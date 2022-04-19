@@ -1,9 +1,5 @@
 import watchSettings from "../../config/rollup.config.watch";
-
-const input = [
-    './dist/esnext/Viewer/WebglViewer.js',
-    './dist/esnext/Examples/ContextMenu.js'
-];
+import { input } from "./rollup.config.build";
 
 watchSettings.forEach(setting => setting.input = input);
 
