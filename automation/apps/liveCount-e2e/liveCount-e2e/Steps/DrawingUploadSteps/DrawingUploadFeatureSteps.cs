@@ -74,7 +74,5 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       string[] ExpectedUploadedDate = { uploadedDate, uploadedDate, uploadedDate, uploadedDate };
       _drawingsHelper.ReturnTextActualUploadedDate().ShouldBe(ExpectedUploadedDate);
     }
-
-
   }
 }
