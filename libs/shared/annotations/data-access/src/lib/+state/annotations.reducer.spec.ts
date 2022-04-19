@@ -8,6 +8,7 @@ import {
   AnnotationGroupSaveObject,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
+  TakeOffIdsByDrawingIdAndMultiPageId,
 } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
@@ -450,7 +451,9 @@ describe('Annotations Reducer', () => {
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
       expect(found.annotations[2].multiDrawingLink.allCounts.length).toEqual(2);
-      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts)
+      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(
+        mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
+      );
     });
   });
 
@@ -726,7 +729,6 @@ describe('Annotations Reducer', () => {
       });
     });
 
-
     it('should find and replace an existing continuation points from other annotations group with in the same multipage ', () => {
       const mockNewAnnotationGroup1: AnnotationGroup = {
         id: 'g1',
@@ -799,9 +801,10 @@ describe('Annotations Reducer', () => {
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
       expect(found.annotations[2].multiDrawingLink.allCounts.length).toEqual(2);
-      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts)
+      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(
+        mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
+      );
     });
-
   });
 
   describe('updateAnnotationGroup', () => {
@@ -955,6 +958,7 @@ describe('Annotations Reducer', () => {
               { id: 'annotationId2', visible: true, hidden: false },
               { id: 'annotationId3', visible: false, hidden: true },
             ],
+            multiPageId: 'multiPageId',
           },
           {
             id: 'groupId2',
@@ -1000,6 +1004,26 @@ describe('Annotations Reducer', () => {
         expect(annotation.visible).toBe(false);
         expect(annotation.hidden).toBe(true);
       });
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      expect(result.isCanvasRefreshEnabled).toEqual(false);
+    });
+
+    it('should change visibility for updated annoations which are in the same multipage', () => {
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[] = [
+        { drawingId: 'drawingId5', takeoffIds: ['estimateLineItemId1'], multiPageId: 'multiPageId' },
+      ];
+
+      const payload = {
+        takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
+      result.annotationGroups[0].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
+      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
       expect(result.isCanvasRefreshEnabled).toEqual(false);
     });
