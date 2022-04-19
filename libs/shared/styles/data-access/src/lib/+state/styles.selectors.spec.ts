@@ -20,6 +20,7 @@ describe('Styles Selectors', () => {
     opacity: 1
   };
   const mockStyles = [
+    defaultStyle,
     {
       id: '1',
       name: 'test',
@@ -34,8 +35,7 @@ describe('Styles Selectors', () => {
       transparency: 23,
       pointColor: '124',
       fillColor: '123',
-    },
-    defaultStyle
+    }
   ];
   beforeEach(() => {
     storeState = {
@@ -63,11 +63,45 @@ describe('Styles Selectors', () => {
     it('getStyles() should return styles', () => {
       storeState = {
         styles: {
-          styles: mockStyles,
+          styles: [
+             {
+            id: '0',
+            name: '',
+            pointStyle: CIRCLE_STYLES.circle,
+            strokeWidth: 12,
+            highlighterWidth: 23,
+            linePattern: LinePatternType.Dashed,
+            pointSize: 11,
+            lineColor: '134',
+            highlighterColor: '213',
+            pointText: 'text',
+            transparency: 23,
+            pointColor: '124',
+            fillColor: '123',
+            opacity: 0.77
+          },
+         ...mockStyles,
+          {
+            id: '2',
+            name: '',
+            pointStyle: CIRCLE_STYLES.circle,
+            strokeWidth: 12,
+            highlighterWidth: 23,
+            linePattern: LinePatternType.Dashed,
+            pointSize: 11,
+            lineColor: '134',
+            highlighterColor: '213',
+            pointText: 'text',
+            transparency: 23,
+            pointColor: '124',
+            fillColor: '123',
+            opacity: 0.77
+          }]
         },
       };
 
       const  expectedStyles = [
+        defaultStyle,
         {
           id: '1',
           name: 'test',
@@ -84,7 +118,38 @@ describe('Styles Selectors', () => {
           fillColor: '123',
           opacity: 0.77
         },
-        defaultStyle
+        {
+          id: '0',
+          name: '',
+          pointStyle: CIRCLE_STYLES.circle,
+          strokeWidth: 12,
+          highlighterWidth: 23,
+          linePattern: LinePatternType.Dashed,
+          pointSize: 11,
+          lineColor: '134',
+          highlighterColor: '213',
+          pointText: 'text',
+          transparency: 23,
+          pointColor: '124',
+          fillColor: '123',
+          opacity: 0.77
+        },
+        {
+          id: '2',
+          name: '',
+          pointStyle: CIRCLE_STYLES.circle,
+          strokeWidth: 12,
+          highlighterWidth: 23,
+          linePattern: LinePatternType.Dashed,
+          pointSize: 11,
+          lineColor: '134',
+          highlighterColor: '213',
+          pointText: 'text',
+          transparency: 23,
+          pointColor: '124',
+          fillColor: '123',
+          opacity: 0.77
+        }
       ];
       const result = stylesQuery.getStyles(storeState);
       expect(result).toEqual(expectedStyles);
@@ -140,7 +205,7 @@ describe('Styles Selectors', () => {
         }
       };
       const result = stylesQuery.getActiveStyle(storeState);
-      expect(result).toEqual(mockStyles[0]);
+      expect(result).toEqual(mockStyles[1]);
     });
 
     it('getActiveStyle should return null when no styles are present', () => {
