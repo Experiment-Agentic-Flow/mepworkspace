@@ -57,8 +57,8 @@ export class MockEmbed {
     return Promise.resolve();
   }
 
-  getPricingRequestId (): Promise<string> {
-    return Promise.resolve('getPricingRequestId _result');
+  getCorrelationtId (): Promise<string> {
+    return Promise.resolve('getCorrelationId _result');
   }
 
   load(phasedRender?: boolean): Promise<void> {

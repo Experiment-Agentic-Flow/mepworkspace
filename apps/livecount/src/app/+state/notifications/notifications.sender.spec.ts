@@ -107,7 +107,7 @@ describe('NotificationsSender', () => {
       it('should be sent when a linked group is saved', () => {
         const annotationsSavedSubject = new Subject<{
           annotationGroupIds: string[];
-          pricingRequestId: string;
+          correlationId: string;
         }>();
         annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
 
@@ -133,7 +133,7 @@ describe('NotificationsSender', () => {
 
         annotationsSavedSubject.next({
           annotationGroupIds: ['test-group-id'],
-          pricingRequestId : 'id',
+          correlationId : 'id',
         });
 
         expect(sendMessage).toHaveBeenCalledWith({
@@ -159,7 +159,7 @@ describe('NotificationsSender', () => {
       it('should clear next takeoff id if it is saved', () => {
         annotationsFacade.annotationsSaved$ = of({
           annotationGroupIds: ['test-group-id'],
-          pricingRequestId : 'id',
+          correlationId : 'id',
         });
         (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({});
         annotationsFacade.annotationGroups$ = of([
@@ -185,7 +185,7 @@ describe('NotificationsSender', () => {
       it('should not be sent when an unlinked group is saved', () => {
         const annotationsSavedSubject = new Subject<{
           annotationGroupIds: string[];
-          pricingRequestId : string;
+          correlationId : string;
         }>();
         annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
 
@@ -211,7 +211,7 @@ describe('NotificationsSender', () => {
 
         annotationsSavedSubject.next({
           annotationGroupIds: ['test-group-id'],
-          pricingRequestId : 'id',
+          correlationId : 'id',
         });
 
         expect(sendMessage).not.toHaveBeenCalled();
