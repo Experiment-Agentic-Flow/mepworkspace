@@ -281,6 +281,9 @@ export const environment: IEnvironment = {
   get topazAssemblyURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
   },
+  get topazAssembliesURI() {
+    return 'https://stg-topaz.mepdevelopment.net/assembly';
+  },
   get topazDiscoveryURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3';
   },
