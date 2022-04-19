@@ -21,6 +21,8 @@ import { Subscription } from 'rxjs';
 import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';
 import { StateService } from '../services/state.service';
+import { ToastService } from '../services/toast.service';
+import { LogoutReasons } from './models/logout-reasons';
 
 @Component({
   selector: 'app-home-component',
@@ -34,7 +36,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   public showManufacturerHome = false;
   public customerRole = '';
 
-  constructor(public stateService: StateService, public customerService: CustomerService) {
+  constructor(
+    public stateService: StateService,
+    public customerService: CustomerService,
+    public toastService: ToastService) {
   }
 
   ngOnInit() {
