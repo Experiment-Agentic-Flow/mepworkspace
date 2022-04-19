@@ -10,4 +10,5 @@ export const ROUTE_PATHS = {
   COMPANY_SETTINGS: 'companysettings',
   API_ERROR: 'apiError',
   EULA: 'eula',
+  DRAWING_VIEWER: 'drawing-viewer'
 };
