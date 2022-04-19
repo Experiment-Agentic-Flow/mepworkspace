@@ -11,10 +11,7 @@ import {
 } from '@angular/core';
 import {
   CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK,
-  TOOL_TYPE,
-  COMMAND,
   CANVAS_CALLBACK_TYPE,
   linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
@@ -28,6 +25,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-canvas',
