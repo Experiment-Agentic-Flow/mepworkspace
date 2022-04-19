@@ -51,11 +51,4 @@ describe('RequestDistributorComponent', () => {
     expect(component.suppAccNoControl).toBeTruthy();
     expect(component.supplierMsgControl).toBeTruthy();
   });
-
-  it('should support 3 countries (USA/Canada/UK)', () => {
-    expect(component.countries.length).toEqual(3);
-    expect(component.countries[0].value).toEqual('USA');
-    expect(component.countries[1].value).toEqual('Canada');
-    expect(component.countries[2].value).toEqual('UK');
-  });
 });
