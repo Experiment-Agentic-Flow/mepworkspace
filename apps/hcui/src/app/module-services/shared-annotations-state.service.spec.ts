@@ -4,7 +4,7 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
@@ -91,6 +91,9 @@ describe('SharedAnnotationStateService', () => {
     isCountedUpdated$: of()
   };
 
+  const drawingsService = {
+    getDrawingsForEstimate() {}
+  }
 
   beforeEach(() => {
 
@@ -114,6 +117,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub },
         { provide: LayersFacade, useFactory:() => layersFacadeStub },
         { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
+        { provide: DrawingsService, useFactory:() => drawingsService }
       ],
     });
   });
@@ -478,5 +482,15 @@ describe('SharedAnnotationStateService', () => {
 
     subject.keyboardShortcuts$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual(keyboardShortcuts);
+  });
+
+  it('Should call getDrawingsForEstimate and get drawings from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const drawingsServiceSpy = spyOn(drawingsService, 'getDrawingsForEstimate');
+    subject.getDrawingsForEstimate('drawing1');
+
+    expect(drawingsServiceSpy).toHaveBeenCalled();
   });
 });

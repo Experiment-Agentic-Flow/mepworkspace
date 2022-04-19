@@ -91,6 +91,17 @@ describe('DrawingViewToolbarComponent', () => {
 
       expect(component.navigationTools.length).toEqual(4);
     });
+    it('should not show select mode when detachedMode is true ', () => {
+      const tools = [{id: 'canvasToolSelect'}, {id: 'test'}] 
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(<any>tools);
+      const fixture = TestBed.createComponent(DrawingViewToolbarComponent);
+      const component = fixture.componentInstance;
+      component.detachedMode = true;
+      component.ngOnInit();
+
+      expect(component.navigationTools.length).toEqual(1);
+    });
   });
 
   describe('onToolSelected', () => {
