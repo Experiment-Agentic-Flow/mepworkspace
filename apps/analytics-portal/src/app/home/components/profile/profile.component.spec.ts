@@ -18,7 +18,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { UserService } from '../../../../../src/app/services/user.service';
 import { MockFactory } from '../../../../../src/testing/mock-factory';
@@ -112,6 +112,14 @@ describe('ProfileComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should disable role and parent control when calling initCustomerForm with an external user', () => {
+    component.user = MockFactory.getMockUserManufacturer();
+    component.initCustomerForm(new ChooseCompanyViewModel(), component.user, [], []);
+
+    expect(component.disableParentControl).toEqual(true);
+    expect(component.disableRoleControl).toEqual(true);
+  });
+
   it('should set contractorList when calling initInternalUser', () => {
     const contractorList = [MockFactory.getMockCustomerContractor()];
     component.childCustomers = contractorList;
@@ -158,6 +166,7 @@ describe('ProfileComponent', () => {
     expect(array[0].name).toEqual(customerStartsWithA.name);
     expect(array[1].name).toEqual(customerStartsWithB.name);
   });
+
   it('should call handleRoleChange when calling clearParent', () => {
     const spy = spyOn(component, 'handleRoleChange');
     component.clearParent();
@@ -193,6 +202,19 @@ describe('ProfileComponent', () => {
     component.customerForm.value.roleFriendlyName = CustomerRole.contractor;
     component.handleRoleChange();
     expect(component.parentCustomer).toEqual(new CustomerViewModel());
+  });
+
+  it('should set parentCustomer to the first parent customer when calling handleRoleChange with just one entry in parentCustomers', () => {
+    component.contractorList = [MockFactory.getMockCustomerContractor()];
+
+    component.customerForm.value.roleFriendlyName = CustomerRole.contractor;
+    component.handleRoleChange();
+    expect(component.parentCustomer).toEqual(MockFactory.getMockCustomerContractor());
+  });
+
+  it('should set childCustomers to empty when calling handleParentChange', () => {
+    component.handleParentChange(MockFactory.getMockCustomerContractor());
+    expect(component.childCustomers).toEqual([]);
   });
 
   it('should emit a closeEvent when calling close', () => {
@@ -280,6 +302,25 @@ describe('ProfileComponent', () => {
 
     component.initCustomerForm(viewModel, customer, [], []);
     expect(component.customerForm.valid).toEqual(true);
+  });
+
+  it('should navigate to an error page if there is an issue loading customers', () => {
+    const customer = MockFactory.getMockUserInternal();
+    const viewModel = {
+      roleFriendlyName: CustomerRole.manufacturer,
+      parentCustomerId: customer.customerId,
+      childCustomerId: customer.customerId
+    } as ChooseCompanyViewModel;
+    const customerSpy = spyOn(component.customerService, 'getAllCustomersByRole').and.returnValue(
+      throwError({status: 404})
+    );
+    const reportSpy = spyOn(component.reportsService, 'getAllReports').and.returnValue(
+      throwError({status: 404})
+    );
+
+    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    component.initCustomerForm(viewModel, customer, [], []);
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should return false from customerIsValid when parentCustomer.id === null', () => {
