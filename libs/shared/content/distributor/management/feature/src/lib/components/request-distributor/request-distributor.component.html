@@ -107,17 +107,8 @@
                                 {{t('country')}}
                                 <span class="dx-field-item-required-mark">&nbsp;*</span>
                             </label>
-                            <ng-select
-                                id="countrySelect"
-                                [clearable]="false"
-                                [searchable]="false"
-                                name="countrySelect"
-                                formControlName="countrySelect"
-                            >
-                                <ng-option *ngFor="let country of countries" [value]="country.value">
-                                    {{country.label}}
-                                </ng-option>
-                            </ng-select>
+                            <mep-country-select restrictedCodes="CA,US,GB">
+                            </mep-country-select>
                         </div>
 
                         <div class="right-hand-control"></div>
