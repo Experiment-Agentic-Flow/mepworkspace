@@ -1,19 +1,23 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager} from '@hcworkspace/shared/canvas-framework/util';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { LinkedViewStep, View } from '@hcworkspace/shared/views/model';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../application-services/state.service';
+import { filter, take, takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
-export class LinkedViewService {
+export class LinkedViewService implements OnDestroy {
  
+  readonly unsubscribe = new Subject();
   temporaryLinks: {linkedViewAnnotationGroup: AnnotationGroup,  viewport: TransformMatrix}[] = []
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
+  linkedViewsLoaded$: Observable<boolean>;
+  linkedViews = [];
 
   private onLinkingInProgressChanged: BehaviorSubject<boolean> = new BehaviorSubject(false);
   linkingInProgress$ = this.onLinkingInProgressChanged.asObservable();
@@ -26,10 +30,18 @@ export class LinkedViewService {
     this.stateService.selectedEstimateId$.subscribe(estimateId => {
       this.stateService.loadViewsForEstimate(estimateId);
     });
-   }
 
-   init(){
-    this.stateService.linkedViewsForDrawing$.subscribe((linkedViews) => {
+    this.linkedViewsLoaded$ = this.stateService.linkedViewsLoaded$
+    .pipe(
+      takeUntil(this.unsubscribe),
+      filter((isLoaded) => isLoaded === true));
+  
+  }
+
+
+
+   loadLinkedViewsForDrawing(){
+    this.stateService.linkedViewsForDrawing$.pipe(take(1)).subscribe((linkedViews) => {
       this.canvasManager.loadLinkedViews(linkedViews);
     });  
    }
@@ -105,5 +117,9 @@ export class LinkedViewService {
     }
 
     this.stateService.createLinkedView(openingLinkView, closingLinkView);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

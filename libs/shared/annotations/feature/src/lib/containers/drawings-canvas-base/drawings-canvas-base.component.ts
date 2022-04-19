@@ -252,9 +252,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit(): void {
-    this.linkedViewService.init();
-
+  ngOnInit(): void {    
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
@@ -398,7 +396,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     combineLatest([
       this.annotationsFacade.annotationGroups$,
-      this.estimateFacade.selectedSubJob$
+      this.estimateFacade.selectedSubJob$,
+      this.linkedViewService.linkedViewsLoaded$
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
@@ -1438,6 +1437,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
+    this.linkedViewService.loadLinkedViewsForDrawing();
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }

@@ -51,6 +51,7 @@ export class SharedAnnotationStateService extends StateService {
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
   linkedViewsForDrawing$: Observable<View[]>;
+  linkedViewsLoaded$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
