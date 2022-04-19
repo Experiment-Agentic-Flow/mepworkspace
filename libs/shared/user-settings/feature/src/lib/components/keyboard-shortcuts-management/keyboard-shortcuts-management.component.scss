@@ -1,26 +1,18 @@
-@import "trimbleThemes/hcui/theme";
+@import 'trimbleThemes/hcui/theme';
 
-.container {
-  display: grid;
-  grid-auto-flow: column;
-  grid-gap: 52px 0;
-  grid-template-rows: repeat(6, 20px);
-  grid-template-columns: repeat(3, minmax(30%, 30%));
-  padding: 25px 25px 35px 15px;
-  min-height: 470px;
-  margin: 0px;
-  @media only screen and (max-width: 995px) {
-    grid-template-columns: repeat(3, minmax(30%, 50%));
-  }
-  @media only screen and (max-width: 425px) {
-    grid-template-columns: 100%;
-    grid-template-rows: repeat(14, 20px);
-  }
+.keyboard-shortcuts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  max-width: 640px;
+  padding: 24px;
 }
 
 .keyboard-shortcuts {
-  padding: 0 16px;
-  max-width: 292px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-gap: 16px 52px;
 }
 
 .shortcut-label {
@@ -44,7 +36,7 @@
   font-weight: 400px;
 
   span:not(:last-child):after {
-    content: " + ";
+    content: ' + ';
     color: $col_gray_5;
   }
   span:last-child:not(:first-child) {
@@ -58,12 +50,8 @@
 
 .buttons-section {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0px 40px 15px;
-  button {
-    margin-left: 12px !important;
-  }
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .input-error-message {
