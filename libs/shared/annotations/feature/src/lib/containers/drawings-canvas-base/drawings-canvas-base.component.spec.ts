@@ -843,17 +843,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
   });
 
-  describe('ngOnInit', () => {
-    describe('startSubscriptions', () => {
-      describe('selectedDrawing$', () => {
-        it('should clear the takeoffIds filter from DrawingFiltersService', () => {
-          component.startSubscriptions();
-          expect(drawingFiltersService.clearFilterTakeoffIds).toHaveBeenCalled();
-        });
-      });
-    });
-  });
-
   describe('isScaleSet', () => {
     it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);

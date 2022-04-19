@@ -26,32 +26,20 @@ export class DrawingFiltersService {
     return this.filterTakeoffIds;
   }
 
-  setOrClearFilterTakeoffIds(takeoffIds: string[]): boolean {
-    let clearFilter = false;
-    const filterTakeoffIds = takeoffIds || [];
-
-    if (filterTakeoffIds.length === 0) {
-      clearFilter = true;
-    } else if (filterTakeoffIds.length === 1) {
-      const takeoffId = filterTakeoffIds[0] || '';
-
-      // handle Accubid no filter takeoffId or empty takeoffId
-      if (takeoffId.trim().length === 0) {
-        clearFilter = true;
-      }
-    }
-
-    if (clearFilter) {
-      this.clearFilterTakeoffIds();
-      return false;
-    }
-
-    this.setFilterTakeoffIds(takeoffIds);
-
-    return true;
-  }
-
   setFilterTakeoffIds(takeoffIds: string[]): void {
     this.filterTakeoffIds = takeoffIds;
+  }
+
+  setOrClearFilterTakeoffIds(takeoffIds: string[]): void {
+    const filterTakeoffIds = takeoffIds || [];
+    const zeroTakeoffIds = filterTakeoffIds.length === 0;
+    // handle Accubid no filter takeoffId or empty takeoffId
+    const oneEmptyTakeoffId = filterTakeoffIds.length === 1 && filterTakeoffIds[0]?.trim().length === 0;
+
+    if (zeroTakeoffIds || oneEmptyTakeoffId) {
+      this.clearFilterTakeoffIds();
+    } else {
+      this.setFilterTakeoffIds(takeoffIds);
+    }
   }
 }

@@ -53,13 +53,13 @@ describe('DrawingFiltersService', () => {
     it('should set filters if takeoffIds is GUID EMPTY', () => {
       const takeoffIds = [Guid.EMPTY];
 
-      expect(drawingFiltersService.setOrClearFilterTakeoffIds(takeoffIds)).toEqual(true);
+      expect(drawingFiltersService.setOrClearFilterTakeoffIds(takeoffIds));
       expect(drawingFiltersService.getFilterTakeoffIds()).toEqual(takeoffIds);
     });
 
     [null, undefined].forEach((takeoffIds) => {
       it(`should clear the annotations filter for takeoffIds = '${takeoffIds}'`, () => {
-        expect(drawingFiltersService.setOrClearFilterTakeoffIds(takeoffIds)).toEqual(false);
+        expect(drawingFiltersService.setOrClearFilterTakeoffIds(takeoffIds));
         expect(drawingFiltersService.getFilterTakeoffIds()).toEqual(null);
       });
     });

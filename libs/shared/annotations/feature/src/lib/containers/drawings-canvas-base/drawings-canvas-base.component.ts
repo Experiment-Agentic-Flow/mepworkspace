@@ -368,7 +368,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.canvasRefreshEnabled = this.drawingChanged = this.activeDrawing?.id !== drawing?.id;
         this.activeDrawing = drawing;
         this.resetAnnotations(drawing.id);
-        this.drawingFiltersService.clearFilterTakeoffIds();
 
         this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
         this.isIsometric = !!drawing?.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
