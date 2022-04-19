@@ -95,7 +95,10 @@ describe('EstimateGridComponent', () => {
       selectedProjectId$: of(''),
       applicationId$: of(ApplicationType.Mep),
       featureCreateJobs$: of(),
-      resetUsedWorkBreakdowns:() => {}
+      resetUsedWorkBreakdowns:() => {},
+      featureFlagData$: of({
+        LC_DebugTools: of(true)
+      })
     };
 
     const estimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -660,6 +663,118 @@ describe('EstimateGridComponent', () => {
       testFixture.detectChanges();
 
       expect(component.hasEstimates).toBeFalsy();
+    });
+  });
+
+  describe('Copy estimate', () => {
+    it('should disable the delete button when no item was selected', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.onSelectionChanged(of([]));
+      fixture.detectChanges();
+
+      let expected: boolean;
+      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{});
+
+      expect(expected).toBeTruthy();
+    });
+
+    it('should enable the delete button when an item was selected', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+      fixture.detectChanges();
+
+      let expected: boolean;
+      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+
+      expect(expected).toBeFalsy();
+    });
+
+    it('should hide the copy button when the application is not LiveCount', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureFlagData$ = of(<any>{ LC_DebugTools: true});
+      stateService.applicationId$ = of(ApplicationType.Mep);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+
+      const component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(component.hideCopyEstimateButton$.value).toEqual(true);
+    });
+
+    it('should hide the copy button when the application is LiveCount but no LC_DebugTools FF', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureFlagData$ = of(<any>{ LC_DebugTools: false});
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+
+      const component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(component.hideCopyEstimateButton$.value).toEqual(true);
+    });
+
+
+    [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
+      it('should call copyEstimate when copy icon is clicked', () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
+        spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.applicationId$ = of(ApplicationType.LiveCount);
+        stateService.featureFlagData$ = of(<any>{
+          LC_DebugTools: of(true)
+        });
+
+        const fixture = TestBed.createComponent(EstimateGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const copySpy = spyOn(component, 'copyEstimate').and.callThrough();
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              repaint: jasmine.createSpy('repaint'),
+              refresh: jasmine.createSpy('refresh'),
+              deselectAll: jasmine.createSpy('deselectAll'),
+            },
+          },
+        };
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getRowIndexByKey: (key: string) => 1,
+          },
+        };
+
+        component.onSelectionChanged(selectedRows);
+        fixture.detectChanges();
+
+        const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+        copyButton.itemClicked(undefined);
+        fixture.detectChanges();
+
+        expect(copySpy).toHaveBeenCalled();
+      });
     });
   });
 });
