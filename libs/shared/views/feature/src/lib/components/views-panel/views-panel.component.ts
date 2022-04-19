@@ -24,6 +24,18 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     private formBuilder: FormBuilder,
   ) {}
 
+  ngOnInit(): void {
+    this.initForm();
+    this.viewsFacade.allViews$.subscribe(x => {
+      this.allViews = x;
+      if(this.viewsCountCheck == null) {
+        this.viewsCountCheck = x.length;
+      }
+    });
+    this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
+    this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
+  }
+
   ngAfterViewChecked() {
     if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck != this.allViews.length) {
       this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
@@ -35,18 +47,6 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.saveViewForm = this.formBuilder.group({
       name: []
     });
-  }
-
-  ngOnInit(): void {
-    this.initForm();
-    this.viewsFacade.allViews$.subscribe(x => {
-      this.allViews = x;
-      if(this.viewsCountCheck == null) {
-        this.viewsCountCheck = x.length;
-      }
-    });
-    this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
-    this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
   }
 
   onSubmit() {
@@ -77,8 +77,9 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
 
   isViewNameUnique() {
     const control = this.saveViewForm.controls['name'];
-
-    if (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value)) {
+    
+    if (!control.value 
+        || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
       control.setErrors({duplicate: true});
       return false;
     }
