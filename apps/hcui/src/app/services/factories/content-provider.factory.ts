@@ -44,6 +44,26 @@ export class ContentProviderFactory {
     private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
     private assembliesProvider: AssembliesContentProvider
   ) {
+
+    this.contentProviders$ = combineLatest([
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.isCHLicenseFlag$,
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
+      this.licenseFacade.featureTopazDiscovery$,
+    ]).pipe(
+      map(([isUKLicense, isCHLicense, selectedEstimate, region, isTopazDiscoveryEnabled]) => {
+        return this.getContentProviders(
+          isUKLicense,
+          isCHLicense,
+          selectedEstimate.industry,
+          selectedEstimate.version,
+          region,
+          isTopazDiscoveryEnabled
+        );
+      })
+    );
+
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
     this.assemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
@@ -67,24 +87,7 @@ export class ContentProviderFactory {
       })
     );
 
-    this.contentProviders$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$,
-      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
-      this.licenseFacade.featureTopazDiscovery$,
-    ]).pipe(
-      map(([isUKLicense, isCHLicense, selectedEstimate, region, isTopazDiscoveryEnabled]) => {
-        return this.getContentProviders(
-          isUKLicense,
-          isCHLicense,
-          selectedEstimate.industry,
-          selectedEstimate.version,
-          region,
-          isTopazDiscoveryEnabled
-        );
-      })
-    );
+
   }
 
   private getContentProviders(

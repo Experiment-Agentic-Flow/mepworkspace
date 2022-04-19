@@ -17,6 +17,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { DxToolbarModule } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 
 @NgModule({
   imports: [
@@ -29,6 +31,8 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
     SharedUiModule,
     CtuiAssembliesModelModule,
     SharedContentSearchFeatureModule,
+    DxToolbarModule,
+    AngularSvgIconModule,
     HcuiContentProvidersFeatureModule
   ],
   declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent, AssemblyBuilderComponent, AssemblyDetailsComponent, AssemblyContentSearchComponent, AssemblyDetailsGridComponent],
@@ -38,8 +42,8 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
     },
-  ],
+  ]
 })
 export class CtuiAssembliesFeatureModule {
-  
+
 }
