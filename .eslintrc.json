@@ -9,9 +9,9 @@
         "createDefaultProgram": true
       },
       "extends": [
-        "plugin:@angular-eslint/ng-cli-compat",
-        "plugin:@angular-eslint/ng-cli-compat--formatting-add-on",
-        "plugin:@angular-eslint/template/process-inline-templates",
+        // "plugin:@angular-eslint/ng-cli-compat",
+        // "plugin:@angular-eslint/ng-cli-compat--formatting-add-on",
+        // "plugin:@angular-eslint/template/process-inline-templates",
         "prettier"
       ],
       "rules": {
@@ -49,10 +49,10 @@
         "id-blacklist": "off",
         "id-match": "off",
         "no-underscore-dangle": "off",
-        "nx-enforce-module-boundaries": [
-          true,
+        "@nrwl/nx/enforce-module-boundaries": [
+          "error",
           {
-            "enforceBuildableLibDependency": true,
+            //"enforceBuildableLibDependency": true,
             "allow": [],
             "depConstraints": [
               {

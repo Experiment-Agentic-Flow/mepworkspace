@@ -5,6 +5,8 @@ import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operator
 import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
 import { Drawing, TransformMatrix, UploadRequestResponse, UploadRequest, StatusType } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { PricedItemsComponent } from '@hcworkspace/hcui/summary/feature';
+
 export interface UploadDocument {
   documentId: string;
   estimateId: string;
@@ -15,10 +17,12 @@ export interface UploadDocument {
   providedIn: 'root'
 })
 export class DrawingsService {
-
   constructor(
     private drawingsConfig: DrawingsDataAccessConfig,
-    private httpClient: HttpClient) { }
+    private httpClient: HttpClient,
+    pricedItemsComponent: PricedItemsComponent) {
+      console.log(pricedItemsComponent); //!MW!
+    }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
