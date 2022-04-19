@@ -374,26 +374,36 @@ export function annotationsReducer(
     case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
       let isCanvasRefreshEnabled = state.isCanvasRefreshEnabled;
+      let updateAnnotationGroups: AnnotationGroup[] = [];
       action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
         const annotationsVisibilityChangedForCurrentDrawing = updatedGroups.some(
-          (group) => group.drawingId === takeOffIdsByDrawingId.drawingId
+          (group) =>
+            (!group.multiPageId && group.drawingId === takeOffIdsByDrawingId.drawingId) ||
+            (group.multiPageId && group.multiPageId === takeOffIdsByDrawingId.multiPageId)
         );
 
         if (annotationsVisibilityChangedForCurrentDrawing) {
-          takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
-            const updateAnnotationGroups = updatedGroups.filter((group) => takeoffId === group.estimateLineItemId);
-            updateAnnotationGroups.forEach((group) => {
-              isCanvasRefreshEnabled = false;
-              const updatedGroup = cloneDeep(group);
-              updatedGroup.annotations.forEach((annotation) => {
-                annotation.visible = action.isVisible;
-                annotation.hidden = !action.isVisible;
-              });
-              const existingIndex = updatedGroups.findIndex((existingGroup) => existingGroup.id === group.id);
-              updatedGroups[existingIndex] = updatedGroup;
+          if (takeOffIdsByDrawingId.multiPageId) {
+            //use multi page id because not all groups in the same multipage have the estimateLineItemId
+            updateAnnotationGroups.push(
+              ...updatedGroups.filter((group) => takeOffIdsByDrawingId.multiPageId === group.multiPageId)
+            );
+          } else {
+            takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
+              updateAnnotationGroups.push(...updatedGroups.filter((group) => takeoffId === group.estimateLineItemId));
             });
-          });
+          }
         }
+      });
+      updateAnnotationGroups.forEach((group) => {
+        isCanvasRefreshEnabled = false;
+        const updatedGroup = cloneDeep(group);
+        updatedGroup.annotations.forEach((annotation) => {
+          annotation.visible = action.isVisible;
+          annotation.hidden = !action.isVisible;
+        });
+        const existingIndex = updatedGroups.findIndex((existingGroup) => existingGroup.id === group.id);
+        updatedGroups[existingIndex] = updatedGroup;
       });
       state = {
         ...state,

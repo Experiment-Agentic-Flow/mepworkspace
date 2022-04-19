@@ -1,5 +1,12 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  MultiPageRunProperties,
+  TakeOffIdsByDrawingId,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -224,7 +231,7 @@ export const setAnnotationsVisibilityByTakeoffId = createAction(
 
 export const setAnnotationsVisibilityByTakeoffIdSuccess = createAction(
   '[Annotations] Set Visibility By Takeoff Id Success',
-  (payload: {takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
+  (payload: { takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[]; isVisible: boolean }) => payload
 );
 
 export const setAnnotationsVisibilityByTakeoffIdError = createAction(
