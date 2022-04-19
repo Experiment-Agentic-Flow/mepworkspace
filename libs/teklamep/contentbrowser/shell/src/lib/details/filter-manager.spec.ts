@@ -11,7 +11,7 @@ import { ComponentPropertyPathConstants, ContentService } from '@hcworkspace/tek
 import { FilterManager } from './filter-manager';
 import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
-import * as mocks from './test.mocks';
+import { DetailComponentMocks } from './test.mocks';
 
 describe('FilterManager', () => {
   const contentBrowserFacade: ContentBrowserFacade = new ContentBrowserFacade(
@@ -24,14 +24,7 @@ describe('FilterManager', () => {
   beforeEach(() => {
     const dataSource: FilterData = new FilterData();
     const dataService: ContentDataService = new ContentDataService(new ContentService(null));
-    const additionalFilters = [];
-    mocks.mockedFilterProperties.additionalFilters.forEach((additionalFilter) =>
-      additionalFilters.push(Object.assign({}, additionalFilter))
-    );
-    const filterProperties = {
-      ...mocks.mockedFilterProperties,
-      additionalFilters: additionalFilters,
-    };
+    const filterProperties = DetailComponentMocks.mockedFilterProperties;
     manager = new FilterManager(dataSource, dataService, filterProperties, contentBrowserFacade);
   });
 
