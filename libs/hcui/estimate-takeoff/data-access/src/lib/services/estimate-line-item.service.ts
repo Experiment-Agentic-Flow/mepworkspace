@@ -14,7 +14,7 @@ import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
 import { map, tap } from 'rxjs/operators';
@@ -47,7 +47,7 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem) {
+  createAssembly(assembly: EstimateLineItem, isDuplicate: boolean = false) {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
 
@@ -56,7 +56,7 @@ export class EstimateLineItemService {
         <any>{
           ...child,
           discountMultiplier: child.discountMultiplier,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
+          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
           unitPrice: child.unitPrice,
           priceLaborUnit: child.priceLaborUnit,
           labor: child.labor,
@@ -97,7 +97,7 @@ export class EstimateLineItemService {
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
-  calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
+  calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem, isDuplicate = false): Observable<AssemblyPriceLabor> {
     const assemblyLength = estimateLineItem.assemblyLength;
     const assemblyCount = estimateLineItem.assemblyCount;
     const request: CalculateAssemblyPriceLaborRequest = {
@@ -108,7 +108,8 @@ export class EstimateLineItemService {
             quantity: this.assemblyCalculationService.calculateTotal(
               child,
               assemblyLength,
-              assemblyCount
+              assemblyCount,
+              isDuplicate,
             ),
             unitPrice: child.unitPrice,
             priceLaborUnit: child.priceLaborUnit,

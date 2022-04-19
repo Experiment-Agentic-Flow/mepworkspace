@@ -20,6 +20,8 @@
     "duplicateAssemblyItem": "Dupliquer l'assemblage",
     "drawing": "Dessin",
     "cancel": "Annuler",
-    "duplicate": "Dupliquer"
+    "duplicate": "Dupliquer",
+    "successDuplicate": "{{itemDescription}} a été dupliquée",
+    "failedDuplicate": "{{itemDescription}} n'a pas été dupliquée"
   }
 }

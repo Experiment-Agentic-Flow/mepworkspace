@@ -11,6 +11,7 @@ export interface EstimateTakeoffState {
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
+  isEstimateItemDuplicated: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
@@ -27,6 +28,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
+  isEstimateItemDuplicated: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
@@ -85,6 +87,23 @@ export function estimatesTakeoffReducer(
         isEstimateItemCreated: true,
         isLineItemDescriptionUniqueError: false,
         lineItemToCreate: undefined,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.duplicateAssembly.type: {
+      state = {
+        ...state,
+        isEstimateItemDuplicated: false,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.duplicateAssemblySuccess.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: undefined,
+        isEstimateItemDuplicated: true,
+        isEstimateItemError: false,
       };
       break;
     }

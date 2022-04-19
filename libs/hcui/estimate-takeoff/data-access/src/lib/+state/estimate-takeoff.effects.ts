@@ -68,6 +68,27 @@ export class EstimateTakeoffEffects {
     )
   );
 
+  duplicateAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.duplicateAssembly),
+      concatMap((action) =>
+        this.estimateItemService.createAssembly(action.assembly, true).pipe(
+          map((assembly) => {
+            const itemDescription = assembly.itemDescription;
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.successDuplicate', { itemDescription })
+            );
+            return EstimateTakeoffActions.duplicateAssemblySuccess({ assembly });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
   updateEstimateLineItemQuantity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemQuantity),
