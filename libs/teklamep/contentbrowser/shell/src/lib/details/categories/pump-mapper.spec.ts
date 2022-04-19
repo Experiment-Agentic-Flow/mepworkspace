@@ -2,16 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  ContentDataService,
-  FilterProperties
-} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 import { PumpMapper } from './pump-mapper';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('PumpMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -25,7 +22,12 @@ describe('PumpMapper', () => {
   let mapper: PumpMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new PumpMapper(manager);
   });
 
@@ -47,7 +49,7 @@ describe('PumpMapper', () => {
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createPressureStageFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createDischargeHeadSlider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents').and.callFake(() => {});
+      spyOn(manager, 'getAllComponents').and.callFake(() => {});
 
       mapper.createCategoryFilters();
 
