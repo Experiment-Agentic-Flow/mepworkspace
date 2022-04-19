@@ -37,11 +37,13 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     });
   }
 
-
   ngOnInit(): void {
     this.initForm();
     this.viewsFacade.allViews$.subscribe(x => {
       this.allViews = x;
+      if(this.viewsCountCheck == null) {
+        this.viewsCountCheck = x.length;
+      }
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
