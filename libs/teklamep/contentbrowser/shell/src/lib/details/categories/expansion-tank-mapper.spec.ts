@@ -2,10 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  ContentDataService,
-  FilterProperties
-} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
@@ -43,7 +40,7 @@ describe('ExpansionTankMapper', () => {
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createVolumeSlider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 

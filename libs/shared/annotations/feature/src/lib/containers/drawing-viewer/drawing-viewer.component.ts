@@ -1,6 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
@@ -13,6 +12,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 import { ActivatedRoute } from '@angular/router';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-drawing-viewer',

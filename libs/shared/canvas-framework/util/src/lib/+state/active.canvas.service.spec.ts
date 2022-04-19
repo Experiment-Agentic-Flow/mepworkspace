@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { combineLatest } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
 import { ActiveCanvasService } from './active.canvas.service';
 
@@ -76,12 +78,50 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('isCrossHairEnabled()', () => {
+  describe('toggleCrosshair()', () => {
     [true, false].forEach((value) => {
       it(`should set crosshair enabled status ${value}`, () => {
         activeCanvasService.toggleCrosshair(value);
         expect(activeCanvasService.isCrossHairEnabled).toEqual(value);
       });
+    });
+  });
+
+  describe('canvas enabling', () => {
+    it('canvas should be enabled by default', (done) => {
+      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
+        .pipe(take(1))
+        .subscribe(([enabled, disabled]) => {
+          expect(enabled).toBe(true);
+          expect(disabled).toBe(false);
+          done();
+        });
+    });
+
+    it('disableCanvas() should disable canvas', (done) => {
+      activeCanvasService.disableCanvas();
+
+      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
+        .pipe(take(1))
+        .subscribe(([enabled, disabled]) => {
+          expect(enabled).toBe(false);
+          expect(disabled).toBe(true);
+          done();
+        });
+    });
+
+    it('enableCanvas() should reenable canvas', (done) => {
+      activeCanvasService.disableCanvas();
+
+      activeCanvasService.enableCanvas();
+
+      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
+        .pipe(take(1))
+        .subscribe(([enabled, disabled]) => {
+          expect(enabled).toBe(true);
+          expect(disabled).toBe(false);
+          done();
+        });
     });
   });
 
@@ -123,7 +163,6 @@ describe('ActiveCanvasService', () => {
 
       expect(activeCanvasService.isInitializedCanvasManager).toEqual(false);
     });
-
   });
 
   describe('resetInitializedCanvasManager()', () => {

@@ -2,10 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  ContentDataService,
-  FilterProperties
-} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
@@ -47,7 +44,7 @@ describe('PumpMapper', () => {
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createPressureStageFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createDischargeHeadSlider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents').and.callFake(() => {});
+      spyOn(manager, 'getAllComponents').and.callFake(() => {});
 
       mapper.createCategoryFilters();
 

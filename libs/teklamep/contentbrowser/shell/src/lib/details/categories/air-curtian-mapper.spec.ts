@@ -42,7 +42,7 @@ describe('AirCurtainMapper', () => {
       spyOn(mapper as any, 'createWidthFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeatingCapacitySlider').and.callFake(() => {});
       spyOn(mapper as any, 'createCoolingCapacitySlider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 

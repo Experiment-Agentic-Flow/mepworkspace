@@ -25,9 +25,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import {
   Catalog,
   AuditTrailRecord,
-  CanvasCommand,
   CanvasCommandRequest,
-  COMMAND,
   UniqueTakeoffs,
   Region,
   DiscriminatorIndustry,
@@ -54,6 +52,8 @@ import {
   PricingViewModel
 } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',

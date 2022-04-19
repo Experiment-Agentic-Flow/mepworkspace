@@ -10,6 +10,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
+import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
@@ -72,7 +73,7 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
-    DrawingViewerComponent,
+    CanvasAlertComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
@@ -97,7 +98,8 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
     AnnotationSplitToastComponent,
     LinkTakeoffToastComponent,
     ScaleChangeNotificationPopUpComponent,
-    LinkedViewToastComponent
+    LinkedViewToastComponent,
+    DrawingViewerComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

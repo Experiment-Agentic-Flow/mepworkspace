@@ -16,9 +16,10 @@ import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
-import { CanvasCommand, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -972,7 +973,7 @@ describe('GraphicalTakeoffEffects', () => {
       spyOn(translocoService, 'translate')
         .withArgs('estimateTakeoff.insertItem.failedInsert')
         .and.returnValue('Failed insert takeoff.');
-      
+
       const estimateLineItem = <EstimateLineItem>{};
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.generateAutomaticFittings({
@@ -988,7 +989,7 @@ describe('GraphicalTakeoffEffects', () => {
           }),
         })
       );
-      
+
       expect(toastService.success).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalled();
 

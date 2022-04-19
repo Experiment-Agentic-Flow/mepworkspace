@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_CALLBACK, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-symbol-points',
@@ -158,7 +159,7 @@ export class SymbolPointsComponent implements OnInit {
     return userSettings;
   }
 
- 
+
   /**
    * canvas component Output() event handlers
    * @param event
