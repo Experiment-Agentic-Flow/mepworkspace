@@ -24,9 +24,13 @@ describe('FilterManager', () => {
   beforeEach(() => {
     const dataSource: FilterData = new FilterData();
     const dataService: ContentDataService = new ContentDataService(new ContentService(null));
+    const additionalFilters = [];
+    mocks.mockedFilterProperties.additionalFilters.forEach((additionalFilter) =>
+      additionalFilters.push(Object.assign({}, additionalFilter))
+    );
     const filterProperties = {
       ...mocks.mockedFilterProperties,
-      additionalFilters: [...mocks.mockedFilterProperties.additionalFilters],
+      additionalFilters: additionalFilters,
     };
     manager = new FilterManager(dataSource, dataService, filterProperties, contentBrowserFacade);
   });
