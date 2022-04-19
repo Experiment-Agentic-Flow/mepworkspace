@@ -3,8 +3,9 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { ContentProvider, Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { TopazCaElectricalContentProvider, TopazUsElectricalContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map, take, filter } from 'rxjs/operators';
+import { TopazSearchAdapter } from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -14,20 +15,34 @@ export class ContentProviderFactory {
 
   constructor(
     private topazUsElectricalProvider: TopazUsElectricalContentProvider,
+    topazContentSearchAdapter: TopazSearchAdapter,
     private topazCaElectricalProvider: TopazCaElectricalContentProvider,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private translocoService: TranslocoService
   ) {
 
-    this.contentProviders$ = combineLatest([
-      this.appSettingsFacade.region$,
-    ]).pipe(
-      map(([region]) => this.getContentProviders(
-        region
-      ))
-    );
-  }
+    // this.contentProviders$ = combineLatest([
+    //   this.appSettingsFacade.region$,
+    // ]).pipe(
+    //   map(([region]) => this.getContentProviders(
+    //     region
+    //   ))
+    // );
 
+    this.topazUsElectricalProvider.contentSearchConfig = {
+      providerName: 'Trade Service',
+      providerKey: this.topazUsElectricalProvider.providerKey,
+      searchAdapter: topazContentSearchAdapter,
+      components: {
+        resultsComponent: {
+          componentConfig: {
+            columnDefinitions: this.topazUsElectricalProvider.getGridColumns(true),
+          },
+        },
+      },
+    };
+
+    this.contentProviders$ = of([this.topazUsElectricalProvider]);
+  }
   private getContentProviders(region) {
     const contentProviders: ContentProvider[] = [];
     if (region === Discriminator.CA) {

@@ -3,12 +3,11 @@ import { Injectable } from "@angular/core";
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/content-providers/feature'
-import { Estimate } from "@hcworkspace/shared/estimates/model";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {
-  selectedEstimate$: Observable<Estimate>;
+  selectedEstimate$: Observable<any>;
   isUkLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;

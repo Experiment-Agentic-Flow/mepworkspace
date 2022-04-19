@@ -104,7 +104,7 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
     CtuiAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
-    HcuiContentProvidersFeatureModule,
+    
   ],
   providers: [
     {
