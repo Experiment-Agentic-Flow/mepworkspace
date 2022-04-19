@@ -2,7 +2,7 @@ import { AfterViewChecked, Component, Input, OnInit, ViewChild } from '@angular/
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-views-panel',
@@ -48,6 +48,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   }
 
   onSubmit() {
+    if(!this.isViewNameUnique()) return;
     const transfromRaw = this.canvasManager.getViewportTransform();
     const newTransform = {
       a: transfromRaw[0],
@@ -70,6 +71,18 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
       userName: null
     };
     this.viewsFacade.createPinnedView(viewToAdd);
+  }
+
+  isViewNameUnique() {
+    const control = this.saveViewForm.controls['name'];
+
+    if (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value)) {
+      control.setErrors({duplicate: true});
+      return false;
+    }
+
+    control.setErrors(null);
+    return true;
   }
 
 }
