@@ -890,71 +890,43 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
   });
 
-  it('onCountEdited should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
-    const expectedLengthValue = 5;
-    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
+  describe('onCountEdited', () => {
+    it('should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
+      const expectedLengthValue = 5;
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
 
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-    const component = fixture.componentInstance;
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+      spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
 
-    fixture.detectChanges();
-    const countValueReceived = 3;
-    component.onCountEdited(countValueReceived);
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, countValueReceived);
+      const countValueReceived = 3;
+      component.onCountEdited(countValueReceived);
+
+      expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, countValueReceived);
+    });
   });
 
-  it('onCountEdited the current length value and the count value should be set from the estimateLineItem for the drawn items', () => {
-    const expectedLengthValue = 5;
-    const expectedCountValue = 7;
-    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: expectedCountValue };
+  describe('onLengthEdited', () => {
+    it('should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
+      const expectedCountValue = 7;
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue };
 
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-    const component = fixture.componentInstance;
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+      spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
 
-    fixture.detectChanges();
-    component.onCountEdited(3);
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
 
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
-  });
+      fixture.detectChanges();
+      const lengthValueReceived = 3;
+      component.onLengthEdited(lengthValueReceived);
 
-  it('onLengthEdited should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
-    const expectedCountValue = 7;
-    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue };
-
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-    const lengthValueReceived = 3;
-    component.onLengthEdited(lengthValueReceived);
-
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(lengthValueReceived, expectedCountValue);
-  });
-
-  it('onLengthEdited the current count value and the length value should be set from the estimateLineItem for the drawn items', () => {
-    const expectedLengthValue = 5;
-    const expectedCountValue = 7;
-    const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyCount: expectedCountValue };
-
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-    component.onLengthEdited(3);
-
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, expectedCountValue);
+      expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(lengthValueReceived, expectedCountValue);
+    });
   });
 });
