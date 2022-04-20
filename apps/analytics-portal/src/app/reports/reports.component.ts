@@ -32,7 +32,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   public subscriptions: Subscription[] = [];
   public showDefaultReports = false;
-  public showManufacturerReports = false;
+  public showTabbedReports = false;
   public customerRole: any;
 
   constructor(public stateService: StateService, public customerService: CustomerService) { }
@@ -40,7 +40,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   async ngOnInit(){
     this.customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     if(([CustomerRole.manufacturer, CustomerRole.contractor].includes(this.customerRole)) && this.stateService.currentUser.customerIsPremium) {
-      this.showManufacturerReports = true;
+      this.showTabbedReports = true;
     }
     else {
       this.showDefaultReports = true;

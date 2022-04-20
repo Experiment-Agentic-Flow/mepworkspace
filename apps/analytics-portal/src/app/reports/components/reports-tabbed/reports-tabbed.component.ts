@@ -34,11 +34,11 @@ import { ChooseCompanyViewModel } from '../../models/choose-company-view-model';
 import { ChooseCompanyComponent } from '../choose-company/choose-company.component';
 
 @Component({
-  selector: 'app-reports-manufacturer',
-  templateUrl: './reports-manufacturer.component.html',
-  styleUrls: [ './reports-manufacturer.component.scss']
+  selector: 'app-reports-tabbed',
+  templateUrl: './reports-tabbed.component.html',
+  styleUrls: [ './reports-tabbed.component.scss']
 })
-export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterViewInit {
+export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit {
 
 
   @ViewChildren('reportViews', {read: ElementRef}) reportViews: QueryList<ElementRef>;
