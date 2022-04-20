@@ -5,6 +5,7 @@
     "newViewPlaceholder": "Entrer un nom",
     "newViewSaveButton": "Enregistrer",
     "viewFilterPlaceholder": "Rechercher un nom",
-    "invalidViewName": "Veuillez entrer un nom unique"
+    "invalidViewName": "Veuillez entrer un nom unique",
+    "deleteView": "Supprimer"
   }
 }
