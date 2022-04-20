@@ -3,7 +3,7 @@ import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estim
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
@@ -84,7 +84,8 @@ export class SharedAnnotationStateService extends StateService {
     private userSettingsFacade: SharedUserSettingsFacade,
     private layersFacade: LayersFacade,
     private autocountFacade: AutocountFacade,
-    private viewsFacade: ViewsFacade
+    private viewsFacade: ViewsFacade,
+    private drawingService: DrawingsService
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -195,5 +196,9 @@ export class SharedAnnotationStateService extends StateService {
 
   public loadViewsForEstimate(estimateId: any) {
     this.viewsFacade.loadViewsForEstimate(estimateId);
+  }
+  
+  getDrawingsForEstimate(estimateId: string) {
+    return this.drawingService.getDrawingsForEstimate(estimateId);
   }
 }

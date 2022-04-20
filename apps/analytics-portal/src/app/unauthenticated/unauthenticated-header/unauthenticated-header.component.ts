@@ -1,5 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { LogoutReasons } from '../../../../src/app/home/models/logout-reasons';
+import { ToastService } from '../../../../src/app/services/toast.service';
 import { IdentityService } from '../../../../src/app/services/identity.service';
 import { PublicService } from '../../../../src/app/services/public.service';
 
@@ -14,39 +16,36 @@ export class UnauthenticatedHeaderComponent implements OnInit {
 
   constructor(
     private identityService: IdentityService,
-    private router: Router,
     private publicService: PublicService,
+    private toastService: ToastService
   ) { }
 
   ngOnInit(): void {
+    if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.userNotFound) {
+      // eslint-disable-next-line max-len
+      this.toastService.error('Looks like your account still needs to be set up. Someone will reach out to you within 2 business days to get you started!');
+    }
   }
 
   public login(): boolean {
-    this.identityService.navigateToTIDLogin(this.router.url);
+    sessionStorage.removeItem(LogoutReasons.logoutReason);
+    this.identityService.navigateToTIDLogin(location.pathname);
     return false;
   }
 
   public showVideoComponent() {
     this.publicService.setShowManufacturerFeature(false);
-    this.publicService.setShowDistributorFeature(false);
     this.publicService.setShowContractorFeature(false);
   }
 
   public showManufacturerFeature() {
     this.publicService.setShowManufacturerFeature(true);
-    this.publicService.setShowDistributorFeature(false);
     this.publicService.setShowContractorFeature(false);
   }
 
-  public showDistributorFeature() {
-    this.publicService.setShowDistributorFeature(true);
-    this.publicService.setShowContractorFeature(false);
-    this.publicService.setShowManufacturerFeature(false);
-  }
 
   public showContractorFeature() {
     this.publicService.setShowContractorFeature(true);
     this.publicService.setShowManufacturerFeature(false);
-    this.publicService.setShowDistributorFeature(false);
   }
 }
