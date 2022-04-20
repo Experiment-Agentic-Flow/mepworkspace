@@ -1,7 +1,46 @@
 {
   "root": true,
   "ignorePatterns": ["projects/**/*"],
+  "plugins": ["@nrwl/nx"],
   "overrides": [
+    {
+      "files": ["*.ts"],
+      "rules": {
+        "@nrwl/nx/enforce-module-boundaries": [
+          "error",
+          {
+            "enforceBuildableLibDependency": true,
+            "allow": [],
+            "depConstraints": [
+              {
+                "sourceTag": "*",
+                "onlyDependOnLibsWithTags": ["*"]
+              },
+              {
+                "sourceTag": "scope:hcui",
+                "onlyDependOnLibsWithTags": ["scope:hcui", "scope:shared", "scope:legacy"]
+              },
+              {
+                "sourceTag": "scope:shared",
+                "onlyDependOnLibsWithTags": ["scope:shared", "scope:legacy"]
+              },
+              {
+                "sourceTag": "type:ui",
+                "onlyDependOnLibsWithTags": ["type:ui", "type:util", "type:model"]
+              },
+              {
+                "sourceTag": "type:data-access",
+                "onlyDependOnLibsWithTags": ["type:data-access", "type:util", "type:model"]
+              },
+              {
+                "sourceTag": "type:util",
+                "onlyDependOnLibsWithTags": ["type:util", "type:model"]
+              }
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": ["*.ts"],
       "parserOptions": {
@@ -48,40 +87,7 @@
         "@typescript-eslint/no-use-before-define": "error",
         "id-blacklist": "off",
         "id-match": "off",
-        "no-underscore-dangle": "off",
-        "@nrwl/nx/enforce-module-boundaries": [
-          "error",
-          {
-            //"enforceBuildableLibDependency": true,
-            "allow": [],
-            "depConstraints": [
-              {
-                "sourceTag": "*",
-                "onlyDependOnLibsWithTags": ["*"]
-              },
-              {
-                "sourceTag": "scope:hcui",
-                "onlyDependOnLibsWithTags": ["scope:hcui", "scope:shared", "scope:legacy"]
-              },
-              {
-                "sourceTag": "scope:shared",
-                "onlyDependOnLibsWithTags": ["scope:shared", "scope:legacy"]
-              },
-              {
-                "sourceTag": "type:ui",
-                "onlyDependOnLibsWithTags": ["type:ui", "type:util", "type:model"]
-              },
-              {
-                "sourceTag": "type:data-access",
-                "onlyDependOnLibsWithTags": ["type:data-access", "type:util", "type:model"]
-              },
-              {
-                "sourceTag": "type:util",
-                "onlyDependOnLibsWithTags": ["type:util", "type:model"]
-              }
-            ]
-          }
-        ]
+        "no-underscore-dangle": "off"
       }
     },
     {
