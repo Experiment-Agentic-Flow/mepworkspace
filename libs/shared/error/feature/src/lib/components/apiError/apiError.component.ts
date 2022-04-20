@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
+import { Component} from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
-  selector: 'mep-apierror',
-  templateUrl: './apierror.component.html',
-  styleUrls: ['./apierror.component.scss'],
+  selector: 'mep-apiError',
+  templateUrl: './apiError.component.html',
+  styleUrls: ['./apiError.component.scss'],
 })
-export class ApierrorComponent {
+export class ApiErrorComponent {
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
   logout() {
