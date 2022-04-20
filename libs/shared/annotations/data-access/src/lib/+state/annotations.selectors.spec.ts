@@ -1,8 +1,8 @@
 import { AnnotationGroup, Annotation, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
 import { annotationsQuery } from './annotations.selectors';
-import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { AnnotationsState } from './annotations.reducer';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('Annotations Selectors', () => {
   let storeState: { annotations: AnnotationsState };

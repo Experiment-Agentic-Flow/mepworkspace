@@ -42,6 +42,15 @@ describe('Layers Selectors', () => {
             },
             deleted: true,
           },
+          <LayerNode>{
+            forestId: 'f-id-3',
+            treeId: 't-id3',
+            nodeName: '',
+            metadata: <LayerMetadata>{
+              styleReferenceId: 'style-ref-id3',
+            },
+            deleted: true,
+          },
         ],
         treeLoaded: true,
         nodesLoaded: true,
@@ -109,6 +118,15 @@ describe('Layers Selectors', () => {
           nodeName: 'node-1',
           metadata: <LayerMetadata>{
             styleReferenceId: 'style-ref-id',
+          },
+          deleted: true,
+        },
+        <LayerNode>{
+          forestId: 'f-id-3',
+          treeId: 't-id3',
+          nodeName: '',
+          metadata: <LayerMetadata>{
+            styleReferenceId: 'style-ref-id3',
           },
           deleted: true,
         },
