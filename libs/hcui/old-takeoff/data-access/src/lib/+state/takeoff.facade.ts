@@ -28,10 +28,10 @@ import {
   AuditTrailRecord,
   RunIncludes,
   TakeoffDeleteRequest,
-  CanvasCommand,
   CanvasObject,
   UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 @Injectable({
   providedIn: 'root'
