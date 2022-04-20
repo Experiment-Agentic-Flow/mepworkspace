@@ -56,15 +56,15 @@
       "canada": "Kanada",
       "uk": "Vereinigtes Königreich"
     },
-    "supplierContactInfo": "Supplier Contact Information",
+    "supplierContactInfo": "Lieferanten-Kontaktdaten",
     "contactFirstName": "Vorname Kontaktperson",
     "contactLastName": "Nachname Kontaktperson",
     "phoneNumber": "Telefonnummer",
     "phoneExt": "Durchw.",
     "emailAddress": "E-Mail-Adresse",
     "myContactInfo": "Meine Kontaktdaten",
-    "supplierAccountNumber": "Supplier Account Number",
-    "messageToSupplier": "Message to Supplier",
+    "supplierAccountNumber": "Lieferanten-Kontonummer",
+    "messageToSupplier": "Nachricht an Lieferant",
     "submit": "Abschicken"
   },
   "requestDistributorConnectionDialog": {
