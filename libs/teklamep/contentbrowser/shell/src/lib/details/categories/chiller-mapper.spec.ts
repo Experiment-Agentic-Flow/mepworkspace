@@ -7,8 +7,8 @@ import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
 import { ChillerMapper } from './chiller-mapper';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('ChillerMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -22,7 +22,7 @@ describe('ChillerMapper', () => {
   let mapper: ChillerMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(dataSource, dataService, DetailComponentMocks.mockedFilterProperties, contentBrowserFacade);
     mapper = new ChillerMapper(manager);
   });
 
