@@ -11,11 +11,19 @@ import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Router } from '@angular/router';
 
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
   let fixture: ComponentFixture<DrawingTabComponent>;
+  const routerStub: Router = <any>{
+    serializeUrl() {
+      return of();
+    },
+    createUrlTree(){
 
+    }
+  };
   beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
@@ -23,6 +31,7 @@ describe('DrawingTabComponent', () => {
       declarations: [DrawingTabComponent, MockComponent(DrawingListComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Router, useFactory: () => routerStub },
         {
           provide: StateService, useValue: {
             enableDetachedWindows$: of(false),
@@ -106,6 +115,17 @@ describe('DrawingTabComponent', () => {
       flush();
       expect(component.drawingsSelect.close).toHaveBeenCalled();
     }));
+  });
+
+  it('should call serializeUrl in detachWindow mode', () => {
+    let router: Router;
+    router = TestBed.inject(Router);
+    const searchSpy = spyOn(router, 'serializeUrl');
+    const openSpy = spyOn(window, 'open');
+    
+    component.detachWindow('test')
+    expect(searchSpy).toHaveBeenCalled();
+    expect(openSpy).toHaveBeenCalled();
   });
 
   it('handleDrawingSearch() should set and emit the search text', () => {

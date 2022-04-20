@@ -10,6 +10,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
+import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
@@ -42,6 +43,7 @@ import { AlignmentSuccessToastComponent } from './components/alignment-success-t
 import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
 import { LinkedViewToastComponent } from './components/linked-view-toast/linked-view-toast.component';
 
 @NgModule({
@@ -71,6 +73,7 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
+    CanvasAlertComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
@@ -95,13 +98,15 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
     AnnotationSplitToastComponent,
     LinkTakeoffToastComponent,
     ScaleChangeNotificationPopUpComponent,
-    LinkedViewToastComponent
+    LinkedViewToastComponent,
+    DrawingViewerComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
     CompareDrawingsBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
+    DrawingViewerComponent
   ],
   providers: [
     {

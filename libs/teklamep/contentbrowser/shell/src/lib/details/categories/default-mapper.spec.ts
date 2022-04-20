@@ -8,7 +8,7 @@ import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { DefaultMapper } from './default-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('DefaultMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -22,7 +22,12 @@ describe('DefaultMapper', () => {
   let mapper: DefaultMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new DefaultMapper(manager);
   });
 
@@ -41,13 +46,13 @@ describe('DefaultMapper', () => {
       (manager as any).filterProperties = testFilterProperties;
       spyOn(mapper as any, 'createManufacturersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents').and.callFake(() => {});
+      spyOn(manager, 'getAllComponents').and.callFake(() => {});
 
       mapper.createCategoryFilters();
 
       expect((mapper as any).createManufacturersFilter).toHaveBeenCalledTimes(args.createManufacturersFilterCallTimes);
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
-      expect(manager.dataService.getAllComponents).toHaveBeenCalledTimes(1);
+      expect(manager.getAllComponents).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -79,7 +84,7 @@ describe('DefaultMapper', () => {
     (manager as any).filterData = testFilterData;
     spyOn(manager as any, 'createDropdownFilter').and.callThrough();
     spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
-    spyOn((manager as any).dataService, 'getAllManufacturersForFilters').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
 
     (mapper as any).createManufacturersFilter();
 

@@ -2,16 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  ContentDataService,
-  FilterProperties
-} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 import { ValveMapper } from './valve-mapper';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('ValveMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -25,7 +22,12 @@ describe('ValveMapper', () => {
   let mapper: ValveMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new ValveMapper(manager);
   });
 
@@ -47,7 +49,7 @@ describe('ValveMapper', () => {
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createSubcategoryFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createPressureStageFilter').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 

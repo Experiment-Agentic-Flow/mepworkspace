@@ -12,7 +12,6 @@ import { LengthCountAssemblyDetail } from '../models/length-count-assembly-detai
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '../shared-content-provider-topaz-assemblies-data-access.module';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { mockedAssemblies } from '../mockedAssemblies'
 
 @Injectable({ providedIn: SharedContentProviderTopazAssembliesDataAccessModule })
 export class AssemblySearchAdapter implements ContentSearchAdapter {
@@ -29,27 +28,33 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
   keywordSearchSupported = true;
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
+    if(this.isLengthCountAssembliesEnabled) {
+      const result = this.assemblySearchService
+      .searchLengthCountAssemblies(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
+      .pipe(
+        tap((response) => (this.cachedLengthCountSearchResults = [...response.items])),
+        map((response) => {
+          const assemblySearchResults: PagedSearchResults = {
+            totalCount: response.totalItems,
+            data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
+          };
 
-    if(this.isLengthCountAssembliesEnabled && pagedSearchParams.searchTerm.toLowerCase() === "mocked") {
-      const assemblySearchResults: PagedSearchResults = {
-        totalCount: 0,
-        data: [],
-      };
+          return assemblySearchResults;
+        }),
+        catchError((error) => {
+          if (error.status === 400) {
+            this.toastService.error(error.error.errors[''][0]);
+          }
 
-      const mockedAssembliesSerialized = JSON.stringify(mockedAssemblies);
-      const mockedAssembliesDeserialized: LengthCountAssemblyDetail[] = [];
-      Object.assign(mockedAssembliesDeserialized, JSON.parse(mockedAssembliesSerialized));
-      assemblySearchResults.totalCount = mockedAssembliesDeserialized.length;
-      const resultsToBeMerged = mockedAssembliesDeserialized.map((assembly) => ({ ...assembly, id: assembly.assemblyId }));
-      assemblySearchResults.data = assemblySearchResults.data.concat(resultsToBeMerged);
+          return throwError(error);
+        })
+      );
 
-      this.cachedLengthCountSearchResults = [...this.cachedLengthCountSearchResults, ...mockedAssembliesDeserialized];
-
-      return of(assemblySearchResults);
+      return result;
     }
 
     const result = this.assemblySearchService
-      .search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
+      .searchAssemblies(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
       .pipe(
         tap((response) => (this.cachedSearchResults = [...response.items])),
         map((response) => {

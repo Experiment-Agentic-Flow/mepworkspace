@@ -159,6 +159,20 @@ const appRoutes: Routes = [
       isSidebarShown: false,
     },
   },
+  {
+    path: 'drawing-viewer',
+    loadChildren: () =>
+    import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+    isSidebarShown: false,
+    }
+  },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
     path: 'estimates',
