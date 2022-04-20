@@ -43,9 +43,9 @@ namespace hcui_e2e.Hooks
       else
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
-        webDriverManager.StartWebDriver(featureContext.FeatureInfo.Title, scenarioRegionIndustry);
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
 
-        if (!webDriverManager.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenarioRegionIndustry))
+        if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
@@ -53,8 +53,8 @@ namespace hcui_e2e.Hooks
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
-          waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
-          webDriverManager.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenarioRegionIndustry);
+
+          webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
@@ -72,11 +72,10 @@ namespace hcui_e2e.Hooks
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
-    [AfterFeature]
-    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverManager webDriverContext)
+    [AfterTestRun]
+    public static void AfterTestRun(WebDriverManager webDriverManager)
     {
-      Console.WriteLine("Finishing Feature" + featureContext.FeatureInfo.Title);
-      webDriverContext.ReleaseWebDrivers(featureContext.FeatureInfo.Title);
+      webDriverManager.ReleaseWebDrivers();
     }
   }
 }
