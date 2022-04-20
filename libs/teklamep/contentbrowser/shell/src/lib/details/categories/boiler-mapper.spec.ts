@@ -7,7 +7,7 @@ import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 import { BoilerMapper } from './boiler-mapper';
 
 describe('BoilerMapper', () => {
@@ -22,7 +22,7 @@ describe('BoilerMapper', () => {
   let mapper: BoilerMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(dataSource, dataService, DetailComponentMocks.mockedFilterProperties, contentBrowserFacade);
     mapper = new BoilerMapper(manager);
   });
 
