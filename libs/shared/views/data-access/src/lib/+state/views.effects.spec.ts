@@ -145,7 +145,7 @@ describe('ViewsEffects', () => {
 
 
   describe('deletePinnedView$', () => {
-    it('should dispatch a delete view success action when service returns observable of views', () => {
+    it('should dispatch a delete pinned view success action when service returns observable of views', () => {
       const viewsService = TestBed.inject(ViewsService);
       const mockView = testViews[0];
       const mockCreatedView = testViews;
@@ -163,7 +163,7 @@ describe('ViewsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch a delete view failure action when service returns an error and should notify the user', () => {
+    it('should dispatch a delete pinned view failure action when service returns an error and should notify the user', () => {
       effects = TestBed.inject(ViewsEffects);
       const viewsService = TestBed.inject(ViewsService) as jasmine.SpyObj<ViewsService>;
       
