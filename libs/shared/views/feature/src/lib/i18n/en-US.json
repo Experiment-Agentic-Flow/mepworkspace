@@ -5,6 +5,6 @@
     "newViewPlaceholder": "Enter name",
     "newViewSaveButton": "Save",
     "viewFilterPlaceholder": "Search name",
-    "invalidViewName": "Placeholder"
+    "invalidViewName": "Please enter a unique name"
   }
 }
