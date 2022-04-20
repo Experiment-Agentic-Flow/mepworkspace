@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { View } from '@hcworkspace/shared/views/model';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
@@ -25,7 +26,7 @@ describe('ViewsPanelComponent', () => {
       createPinnedView: (view) => {}
     };
     const formBuilder: FormBuilder = new FormBuilder();
-    
+
     await TestBed.configureTestingModule({
       declarations: [ViewsPanelComponent, MockDirectives(SpinnerDirective)],
       providers: [
@@ -34,7 +35,7 @@ describe('ViewsPanelComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
       imports: [
-        ReactiveFormsModule, 
+        ReactiveFormsModule,
         TranslocoTestingModule
       ]
     }).compileComponents();
@@ -50,16 +51,18 @@ describe('ViewsPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should only set viewsCountCheck on first emission of allViews$', () => {
-    const viewsFacade = TestBed.inject(ViewsFacade);
-    viewsFacade.allViews$ = hot('a--b--c', {
-      a: [{}, {}],
-      b: [{}, {}, {}],
-      c: []
+  describe('ngOnInit', () => {
+    it('should only set viewsCountCheck on first emission of allViews$', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade);
+      viewsFacade.allViews$ = hot('a--b--c', {
+        a: [{}, {}],
+        b: [{}, {}, {}],
+        c: []
+      });
+      fixture = TestBed.createComponent(ViewsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
     });
-    fixture = TestBed.createComponent(ViewsPanelComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   describe('onSubmit', () => {
@@ -121,6 +124,53 @@ describe('ViewsPanelComponent', () => {
       component.ngAfterViewChecked();
 
       expect(component.viewsListSection.nativeElement.scrollTop).toEqual(333);
+    });
+  });
+
+  describe('filterViews', () => {
+    it('should return all views if no filter is applied', () => {
+      component.allViews = allViewsMockData;
+      component.filterViews('');
+
+      const result = component.filteredViews;
+      expect(result.length).toEqual(3);
+      expect(result).toEqual(allViewsMockData);
+    });
+
+    it('should return only one result on specific filter query', () => {
+      component.allViews = allViewsMockData;
+      component.filterViews('name 1');
+
+      const result = component.filteredViews;
+      expect(result.length).toEqual(1);
+      expect(result[0].name).toBe('name 1');
+    });
+
+    it('should return multiple results on inspecific filter query', () => {
+      component.allViews = allViewsMockData;
+      component.filterViews('name');
+
+      const result = component.filteredViews;
+      expect(result.length).toEqual(2);
+      expect(result[0].name).toBe('name 1');
+      expect(result[1].name).toBe('name 2');
+    });
+
+    it('should return case-specific results', () => {
+      component.allViews = allViewsMockData;
+      component.filterViews('NAME');
+
+      const result = component.filteredViews;
+      expect(result.length).toEqual(1);
+      expect(result[0].name).toBe('NAME 3');
+    });
+
+    it('should return no views if filter query yields no results', () => {
+      component.allViews = allViewsMockData;
+      component.filterViews('invalid');
+
+      const result = component.filteredViews;
+      expect(result.length).toEqual(0);
     });
   });
 
