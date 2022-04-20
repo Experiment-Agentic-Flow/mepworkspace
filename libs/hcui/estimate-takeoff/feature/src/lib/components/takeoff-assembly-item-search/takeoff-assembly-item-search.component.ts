@@ -141,7 +141,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
           this.isSpinnerVisible = true;
 
           if (isLengthCountAssembliesEnabled) {
-            this.estimateItemService.addAssemblyComponentItem(creationConfig).subscribe(
+            this.estimateItemService.getContentItemDetails(creationConfig).subscribe(
               (result) => {
                 this.addAssemblyItem.emit(result);
 
