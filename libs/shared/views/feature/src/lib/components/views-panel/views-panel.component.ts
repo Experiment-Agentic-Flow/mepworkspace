@@ -15,6 +15,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
   allViews: View[];
+  filteredViews: View[];
   viewsLoaded = false;
   viewsCountCheck: number;
 
@@ -31,6 +32,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
       if(this.viewsCountCheck == null) {
         this.viewsCountCheck = x.length;
       }
+      this.assignCopy();
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
@@ -75,10 +77,23 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.viewsFacade.createPinnedView(viewToAdd);
   }
 
+  assignCopy() {
+    this.filteredViews = Object.assign([], this.allViews);
+  }
+
+  filterViews(value) {
+    if(!value) {
+      this.assignCopy();
+    }
+    else {
+      this.filteredViews = Object.assign([], this.allViews).filter(view => view.name.indexOf(value) !== -1);
+    }
+  }
+
   isViewNameUnique() {
     const control = this.saveViewForm.controls['name'];
-    
-    if (!control.value 
+
+    if (!control.value
         || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
       control.setErrors({duplicate: true});
       return false;
