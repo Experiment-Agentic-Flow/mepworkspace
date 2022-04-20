@@ -40,7 +40,7 @@ export abstract class StateService {
     abstract linkedViewsLoaded$: Observable<boolean>;
 
 
-    abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;
+    abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
     abstract selectDrawing(drawingId: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
@@ -54,4 +54,5 @@ export abstract class StateService {
     abstract canDeleteLinkedAnnotations();
     abstract createLinkedView(openingLink: View, closingLink: View);
     abstract loadViewsForEstimate(estimateId);
+    abstract getDrawingsForEstimate(estimateId: string);
 }

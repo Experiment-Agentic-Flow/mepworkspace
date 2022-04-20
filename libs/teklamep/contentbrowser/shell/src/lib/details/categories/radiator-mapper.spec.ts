@@ -8,7 +8,7 @@ import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { RadiatorMapper } from './radiator-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('RadiatorMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -22,7 +22,12 @@ describe('RadiatorMapper', () => {
   let mapper: RadiatorMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new RadiatorMapper(manager);
   });
 
@@ -41,7 +46,7 @@ describe('RadiatorMapper', () => {
       spyOn(mapper as any, 'createLengthFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeatingPowerAt20C7565Slider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 

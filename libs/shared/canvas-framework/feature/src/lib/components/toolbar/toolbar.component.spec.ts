@@ -4,17 +4,16 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import {
   TOOL_CATEGORY,
-  KEY_BINDING_ACTION,
   TOOL_TYPE,
   COMMAND,
   CanvasCommand,
-} from '@hcworkspace/data-models/estimate-models';
+} from '@hcworkspace/shared/canvas-framework/model';
 import { SimpleChange } from '@angular/core';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ToolbarComponent', () => {
