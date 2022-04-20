@@ -28,7 +28,9 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Given(@"the user deletes all existing jobs")]
     public void GivenTheUserDeletesAllExistingJobs()
     {
-      _jobsHelper.DeleteAllJobs();
+      // *** 4/18/2022 - This is to be commented out as the LCN logins are under the company ROBCO.
+      // *** Until the logins are moved to a separate company (pending), this method could potentially delete dev jobs and should not be used
+      //_jobsHelper.DeleteAllJobs();
     }
 
     [When(@"the user creates a new job without name")]
@@ -55,7 +57,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Then(@"the created job is present in jobs list")]
     public void ThenTheCreatedJobIsPresentInJobsList()
     {
-      _jobsPage.IsFirstJobDisplayed().ShouldBe(true);
+      _jobsHelper.ReturnJobNameByIndex().ShouldBe(_jobsHelper.JobName);
     }
 
     [Then(@"the created date is defined")]
