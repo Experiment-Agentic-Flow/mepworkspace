@@ -19,7 +19,7 @@ import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-to
 import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 
-fdescribe('AssemblyLengthCountDetailsComponent', () => {
+describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;
   let fixture: ComponentFixture<AssemblyLengthCountDetailsComponent>;
 

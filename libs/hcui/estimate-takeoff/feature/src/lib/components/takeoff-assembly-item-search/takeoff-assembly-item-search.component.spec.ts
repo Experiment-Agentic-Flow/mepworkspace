@@ -61,7 +61,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const estimateLineItemServiceStub: EstimateLineItemService = <any>{
         getDataSourceConfiguration() {},
         addAssemblyItem() {},
-        addAssemblyComponentItem() {},
+        getContentItemDetails() {},
       };
       const toastServiceStub: ToastService = <any>{
         success(): any {},
@@ -748,7 +748,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       };
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const response = <any>{ id: '1' };
-      const addSpy = spyOn(estimateLineItemService, 'addAssemblyComponentItem').and.returnValue(of(response));
+      const addSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
       const successSpy = spyOn(toastService, 'success');
 
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
@@ -812,7 +812,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const response: any = {};
-      const addSpy = spyOn(estimateLineItemService, 'addAssemblyComponentItem').and.returnValue(throwError(response));
+      const addSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(throwError(response));
       const errorSpy = spyOn(toastService, 'error');
       spyOn(translocoService, 'translate')
         .withArgs('estimateTakeoff.addItem.assemblyAddItemFailure')
