@@ -5,6 +5,7 @@ import * as moment from 'moment';
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
+import { LogoutReasons } from '../home/models/logout-reasons';
 import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
 import { ErrorService } from './error.service';
@@ -54,6 +55,7 @@ export class IdentityService {
       (user: UserViewModel) => {
         this.stateService.setCurrentUser(user);
         this.incrementLoginCountAndDateForUser(user);
+        this.licenseCheck();
       },
       async (error) => {
         switch (error.status) {
@@ -85,9 +87,10 @@ export class IdentityService {
   public handleUserNotFound(response: AuthExchangeResponseModel): void {
     this.createNewUser(response).subscribe((newUser: UserViewModel) => {
       this.stateService.setCurrentUser(newUser);
+      this.licenseCheck();
     },
       async (error) => {
-        this.errorService.navigateToErrorPage('An error was encountered while adding the user');
+        this.licenseCheck();
       });
   }
 
@@ -151,7 +154,15 @@ export class IdentityService {
 
   public logout() {
     this.stateService.setIsAuthenticated(false);
+    const idTokenHint = this.stateService.idToken ? `id_token_hint=${this.stateService.idToken}&` : null;
     // eslint-disable-next-line max-len
-    this.navigate(`${environment.tidUrl}/oauth/logout?id_token_hint=${this.stateService.idToken}&post_logout_redirect_uri=${environment.postLogoutRedirectUri}`);
+    this.navigate(`${environment.tidUrl}/oauth/logout?${idTokenHint}post_logout_redirect_uri=${environment.postLogoutRedirectUri}`);
+  }
+
+  public licenseCheck(){
+    if(this.stateService.currentUser.customerId === -1) {
+      sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
+      this.logout();
+    }
   }
 }

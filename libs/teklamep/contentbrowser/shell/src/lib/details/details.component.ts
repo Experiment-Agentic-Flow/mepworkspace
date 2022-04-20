@@ -49,7 +49,7 @@ export class DetailsComponent implements OnInit {
   filterProperties: FilterProperties;
   disabledFilters = false;
   currentIndex = 1;
-  pageSize = 15;
+  pageSize = 30;
 
   product: any = undefined;
   editProduct: any;
@@ -248,17 +248,9 @@ export class DetailsComponent implements OnInit {
 
     this.trackFilters(selectedValue, filter);
 
-    const updated = this.filterManager.tryUpdateMainFilters(
-      this.filterProperties,
-      filter.propertyPath.path,
-      selectedValue
-    );
-
-    if (!updated) {
-      this.filterProperties.additionalFilters.find(
-        (additionalFilter) => additionalFilter.propertyPath.path === filter.propertyPath.path
-      ).value = selectedValue;
-    }
+    this.filterProperties.additionalFilters.find(
+      (additionalFilter) => additionalFilter.propertyPath.path === filter.propertyPath.path
+    ).value = selectedValue;
 
     if (ContentDataService.components.haveloaded) {
       this.filterManager.updateAvailableFilterData(selectedValue, filter);
