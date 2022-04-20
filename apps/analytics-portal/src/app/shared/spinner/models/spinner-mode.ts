@@ -18,5 +18,4 @@
 
 export enum SpinnerMode {
   standard = 0,
-  profitAi = 1,
 }
