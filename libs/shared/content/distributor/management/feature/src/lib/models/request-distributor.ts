@@ -1,5 +1,3 @@
-import { Country } from './country.enum';
-
 export class RequestDistributor {
   // Company Info
   companyName: string;
@@ -7,8 +5,8 @@ export class RequestDistributor {
   address: string;
   city: string;
   state: string;
-  zipCode: string;
-  country: Country;
+  postalCode: string;
+  countryCode: string;
 
   // Supplier Contact Info
   supplierContactFirstName: string;

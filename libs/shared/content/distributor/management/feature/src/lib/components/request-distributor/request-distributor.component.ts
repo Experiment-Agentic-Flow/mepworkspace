@@ -1,16 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { RequestDistributor } from '../../models/request-distributor';
-import { Country } from '../../models/country.enum';
 
 @Component({
   selector: 'mep-request-distributor',
   templateUrl: './request-distributor.component.html',
   styleUrls: ['./request-distributor.component.scss'],
 })
-export class RequestDistributorComponent implements OnInit {
-  countries = [];
+export class RequestDistributorComponent {
   requestDistributor: RequestDistributor = new RequestDistributor();
   formGroup: FormGroup;
 
@@ -79,9 +77,7 @@ export class RequestDistributorComponent implements OnInit {
     return this.formGroup?.get('supplierMsg');
   }
 
-  constructor(private formBuilder: FormBuilder, private translation: TranslocoService) {}
-
-  ngOnInit(): void {
+  constructor(private formBuilder: FormBuilder, private translation: TranslocoService) {
     this.formGroup = this.formBuilder.group({});
 
     this.formGroup.addControl('companyName', new FormControl('', [Validators.required]));
@@ -106,12 +102,5 @@ export class RequestDistributorComponent implements OnInit {
 
     this.formGroup.addControl('suppAccNo', new FormControl());
     this.formGroup.addControl('supplierMsg', new FormControl());
-
-    const prefix = 'distributorManagement.addDistributors.';
-    this.countries = [
-      { value: Country.USA, label: this.translation.translate<string>(prefix + 'countries.usa') },
-      { value: Country.Canada, label: this.translation.translate<string>(prefix + 'countries.canada') },
-      { value: Country.UK, label: this.translation.translate<string>(prefix + 'countries.uk') },
-    ];
   }
 }
