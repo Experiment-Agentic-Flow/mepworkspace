@@ -287,7 +287,7 @@ export class EstimateLineItemService {
     );
   }
 
-  addAssemblyComponentItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
+  getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
     return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
       map((contentItem) => {
         const estimateLineItem = this.mapToEstimateLine(

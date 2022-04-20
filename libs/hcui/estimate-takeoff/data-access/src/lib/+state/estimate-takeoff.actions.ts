@@ -125,17 +125,17 @@ export const createLineItemsSuccess = createAction(
 );
 
 export const addAssemblyComponentItem = createAction(
-  '[EstimateTakeoff]  Add an Assembly Component Item',
+  '[EstimateTakeoff] Add an Assembly Component Item',
   props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
 );
 
 export const deleteAssemblyComponentItem = createAction(
-  '[EstimateTakeoff]  Delete Assembly Component Item',
+  '[EstimateTakeoff] Delete Assembly Component Item',
   props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
 );
 
 export const updateAssemblyComponentItem = createAction(
-  '[EstimateTakeoff]  Update Assembly Component Item',
+  '[EstimateTakeoff] Update Assembly Component Item',
   props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
 );
 
