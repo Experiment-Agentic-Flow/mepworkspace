@@ -4,10 +4,6 @@ import {
   CanvasCallback,
   CANVAS_CALLBACK_TYPE,
   CANVAS_CALLBACK,
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   PolarSettings, VerticalLengths,
@@ -21,6 +17,7 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-f
 import { StateService } from '../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -168,6 +165,7 @@ describe('CanvasComponent', () => {
       subJobId: ''
     };
     component.runValid = true;
+    component.detachedMode = false;
     component.activeAnnotations = {};
     component.masterContainerElement = {};
 
@@ -237,6 +235,16 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
       expect(component.processStateChange).toHaveBeenCalled();
     });
+    it('should handle activeAnnotations changes', () => {
+      component.activeAnnotations = {};
+      component.detachedMode = false;
+      component.ngOnChanges({
+        activeAnnotations: new SimpleChange(null, component.activeAnnotations, true),
+      });
+      fixture.detectChanges();
+      expect(component.canvasManager.changeMode).toHaveBeenCalled();
+    });
+
 
     it('should handle activeAnnotations changes (old takeoff behavior and for new graphical takeoff on drawing change)', () => {
       component.activeAnnotations = [{ id: 'id' }];
