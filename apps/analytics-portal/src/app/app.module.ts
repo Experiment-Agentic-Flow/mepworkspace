@@ -65,8 +65,6 @@ import { BpmComponent } from './unauthenticated/features/bpm/bpm.component';
 import { ReleaseNotesComponent } from './help/components/release-notes/release-notes.component';
 import { CustomScrollDirective } from './directives/custom-scroll.directive';
 import { ContactInformationComponent } from './help/components/contact-information/contact-information.component';
-import { ProfitAiComponent } from './profit-ai/profit-ai.component';
-import { EstimateRequestValidatorComponent } from './profit-ai/components/estimate-request-validator/estimate-request-validator.component';
 import { TrackingComponent } from './tracking/tracking.component';
 import { CommonModule } from '@angular/common';
 import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.component';
@@ -110,8 +108,6 @@ import { ReportsManufacturerComponent } from './reports/components/reports-manuf
     VideoIntroComponent,
     ReleaseNotesComponent,
     ContactInformationComponent,
-    ProfitAiComponent,
-    EstimateRequestValidatorComponent,
     TrackingComponent,
     RefreshTokenComponent,
     ErrorComponent,
