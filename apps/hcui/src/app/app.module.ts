@@ -341,10 +341,6 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
       useExisting: ViewsDataAccessStateService,
     },
     {
-      provide: ViewsDataAccessStateServiceInterface,
-      useExisting: ViewsDataAccessStateService,
-    },
-    {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
