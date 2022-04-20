@@ -17,7 +17,7 @@
 */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { UserService } from '../../../../../src/app/services/user.service';
@@ -38,6 +38,7 @@ import { MockCustomerService } from '../../../../testing/mocks/mock-customer.ser
 import { ErrorService } from '../../../services/error.service';
 import { MockErrorService } from '../../../../testing/mocks/mock-error.service';
 import { CustomerViewModel } from '../../../models/customer-view-model';
+import { userInfo } from 'os';
 
 describe('ProfileComponent', () => {
   let component: ProfileComponent;
@@ -343,5 +344,68 @@ describe('ProfileComponent', () => {
   it('should return true from isUserExternal() if user is null', () => {
     component.user = null;
     expect(component.isUserExternal).toBe(true);
+  });
+
+  it('returns true from isLoading if any of the loading values are true', () => {
+    component.isLoadingChild = true;
+    component.isLoadingParent = false;
+    component.isLoadingRole = false;
+
+    expect(component.isLoading).toEqual(true);
+
+    component.isLoadingChild = false;
+    component.isLoadingParent = true;
+    component.isLoadingRole = false;
+
+    expect(component.isLoading).toEqual(true);
+
+    component.isLoadingChild = false;
+    component.isLoadingParent = false;
+    component.isLoadingRole = true;
+
+    expect(component.isLoading).toEqual(true);
+
+    component.isLoadingChild = false;
+    component.isLoadingParent = false;
+    component.isLoadingRole = false;
+
+    expect(component.isLoading).toEqual(false);
+  });
+
+  it('should return the first customer for a given id in getCustomerForId if that customer has the given id', () => {
+    const customer1 = new CustomerViewModel();
+    customer1.id = 8888;
+    const customer2 = new CustomerViewModel();
+    customer2.id = 9999;
+    const customerArray = [customer1, customer2];
+
+    expect(component.getCustomerForId(8888, customerArray)).toEqual(customer1);
+  });
+
+  it('should set parent and child customer ids as passed if the user is internal and an external role is selected', () => {
+    component.user = MockFactory.getMockUserInternal();
+    component.changeCustomer(CustomerRole.manufacturer, 123, 456);
+
+    expect(component.stateService.effectiveParentCustomerId).toEqual('123');
+    expect(component.stateService.effectiveChildCustomerId).toEqual('456');
+  });
+
+  it('should set parent and child customer ids as passed if the user is internal and an external role is selected', () => {
+    component.user = MockFactory.getMockUserInternal();
+    component.changeCustomer(CustomerRole.manufacturer, 123, 456);
+
+    expect(component.stateService.effectiveParentCustomerId).toEqual('123');
+    expect(component.stateService.effectiveChildCustomerId).toEqual('456');
+  });
+
+  it('should set only the child customer id as passed if the user is external', () => {
+    component.user = MockFactory.getMockUserManufacturer();
+    //because of mock, need to set this explicitly
+    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+
+    component.changeCustomer(CustomerRole.manufacturer, 123, 456);
+
+    expect(component.stateService.effectiveParentCustomerId).toEqual(component.user.customerId.toString());
+    expect(component.stateService.effectiveChildCustomerId).toEqual('456');
   });
 });

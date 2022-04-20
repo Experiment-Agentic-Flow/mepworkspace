@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { BsModalRef, BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { MockFactory } from '../../../../testing/mock-factory';
 import { MockCustomerService } from '../../../../testing/mocks/mock-customer.service';
@@ -24,6 +24,7 @@ import { ChooseCompanyComponent } from '../choose-company/choose-company.compone
 import * as models from 'powerbi-models';
 import { ReportsManufacturerComponent } from './reports-manufacturer.component';
 import { throwError } from 'rxjs';
+import { ReportViewModel } from '../../../models/report-view-model';
 
 describe('ReportsManufacturerComponent', () => {
   let component: ReportsManufacturerComponent;
@@ -50,6 +51,8 @@ describe('ReportsManufacturerComponent', () => {
   });
 
   beforeEach(() => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date());
     fixture = TestBed.createComponent(ReportsManufacturerComponent);
     component = fixture.componentInstance;
     component.stateService.setEffectiveRole(CustomerRole.manufacturer);
@@ -58,6 +61,7 @@ describe('ReportsManufacturerComponent', () => {
 
   afterEach(() => {
     sessionStorage.clear();
+    jasmine.clock().uninstall();
     fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -124,6 +128,13 @@ describe('ReportsManufacturerComponent', () => {
     component.stateService.setEffectiveRole(CustomerRole.contractor);
     component.createTabs();
     expect(component.reportTabs.length).toEqual(3);
+  });
+
+  it('should show an error in createTabs if role is not manufacturer or contractor', () => {
+    component.stateService.setEffectiveRole(CustomerRole.distributor);
+    component.createTabs();
+
+    expect(component.showError).toEqual(true);
   });
 
   it('should trigger onResize method when window is resized', () => {
@@ -237,6 +248,7 @@ describe('ReportsManufacturerComponent', () => {
 
   it('should call embedPowerBIReportInternal when calling displayReport as an internal user', () => {
     component.user = MockFactory.getMockUserInternal();
+    component.stateService.setEffectiveRole(CustomerRole.internal);
     const spy = spyOn(component, 'embedPowerBIReportInternal');
     component.displayReport();
     expect(spy).toHaveBeenCalledWith();
@@ -268,6 +280,30 @@ describe('ReportsManufacturerComponent', () => {
     const spy = spyOn(component.reportsService, 'getChildEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportChild();
     expect(component.showError).toEqual(true);
+  });
+
+  it('should return the first report for a given role in getReportIdForRole', () => {
+    const report1 = new ReportViewModel();
+    report1.friendlyName = CustomerRole.manufacturer;
+    report1.id = 'id1'
+    const report2 = new ReportViewModel();
+    report2.friendlyName = CustomerRole.contractor;
+    report2.id = 'id2'
+    component.reports = [report1, report2];
+
+    expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(report2.id);
+  });
+
+  it('should return null if no reports are found in getReportIdForRole', () => {
+    const report1 = new ReportViewModel();
+    report1.friendlyName = CustomerRole.manufacturer;
+    report1.id = 'id1'
+    const report2 = new ReportViewModel();
+    report2.friendlyName = CustomerRole.manufacturer;
+    report2.id = 'id2'
+    component.reports = [report1, report2];
+
+    expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(null);
   });
 
   it('should the callback function when calling displayReport with a callback function', async () => {
