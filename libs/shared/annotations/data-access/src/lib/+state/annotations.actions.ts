@@ -7,7 +7,8 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const createAnnotationGroup = createAction(
   '[Annotations] Create AnnotationGroup',
@@ -237,7 +238,7 @@ export const setAnnotationsVisibilityByTakeoffIdSuccess = createAction(
 export const setAnnotationsVisibilityByTakeoffIdError = createAction(
   '[Annotations] Set Visibility By Takeoff Id Error'
 );
-  
+
 export const manuallyAlignDrawings = createAction(
   '[Annotations] Manual Align Drawings',
   (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})

@@ -19,6 +19,7 @@ describe('ChooseCompanyComponent', () => {
   let component: ChooseCompanyComponent;
   let fixture: ComponentFixture<ChooseCompanyComponent>;
 
+  const mockStateService = new MockStateService();
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ChooseCompanyComponent],
@@ -26,7 +27,7 @@ describe('ChooseCompanyComponent', () => {
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
         { provide: ReportsService, useClass: MockReportsService },
-        { provide: StateService, useClass: MockStateService },
+        { provide: StateService, useValue: mockStateService  },
       ],
       imports: [FormsModule, ReactiveFormsModule, TypeaheadModule.forRoot()]
     })
@@ -36,6 +37,9 @@ describe('ChooseCompanyComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ChooseCompanyComponent);
     component = fixture.componentInstance;
+    mockStateService.setEffectiveRole(CustomerRole.manufacturer);
+    mockStateService.setEffectiveParentCustomerId('999');
+    mockStateService.setEffectiveChildCustomerId('888');
     fixture.detectChanges();
   });
 
@@ -49,23 +53,23 @@ describe('ChooseCompanyComponent', () => {
   });
 
   it('should return false from isUserExternal when initted with an internal user', () => {
-    component.initForm(new ChooseCompanyViewModel(), MockFactory.getMockUserInternal(), [], []);
+    component.initForm(MockFactory.getMockUserInternal(), [], []);
     expect(component.isUserExternal).toEqual(false);
   });
 
   it('should return true from isUserExternal when initted with an external user', () => {
-    component.initForm(new ChooseCompanyViewModel(), MockFactory.getMockUserContractor(), [], []);
+    component.initForm(MockFactory.getMockUserContractor(), [], []);
     expect(component.isUserExternal).toEqual(true);
 
-    component.initForm(new ChooseCompanyViewModel(), MockFactory.getMockUserDistributor(), [], []);
+    component.initForm(MockFactory.getMockUserDistributor(), [], []);
     expect(component.isUserExternal).toEqual(true);
 
-    component.initForm(new ChooseCompanyViewModel(), MockFactory.getMockUserManufacturer(), [], []);
+    component.initForm(MockFactory.getMockUserManufacturer(), [], []);
     expect(component.isUserExternal).toEqual(true);
   });
 
   it('should return true from isUserExternal when initted with no user', () => {
-    component.initForm(new ChooseCompanyViewModel(), null, [], []);
+    component.initForm( null, [], []);
     expect(component.isUserExternal).toEqual(true);
   });
 
@@ -100,13 +104,13 @@ describe('ChooseCompanyComponent', () => {
   it('should call initUser when calling initForm with an external user', () => {
     const spy = spyOn(component, 'initUser');
 
-    component.initForm(new ChooseCompanyViewModel(), MockFactory.getMockUserContractor(), [], []);
+    component.initForm(MockFactory.getMockUserContractor(), [], []);
     expect(spy).toHaveBeenCalled();
 
-    component.initForm(new ChooseCompanyViewModel(), MockFactory.getMockUserDistributor(), [], []);
+    component.initForm(MockFactory.getMockUserDistributor(), [], []);
     expect(spy).toHaveBeenCalled();
 
-    component.initForm(new ChooseCompanyViewModel(), MockFactory.getMockUserManufacturer(), [], []);
+    component.initForm(MockFactory.getMockUserManufacturer(), [], []);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -158,13 +162,8 @@ describe('ChooseCompanyComponent', () => {
 
   it('should return true from formGroup.valid after init', () => {
     const customer = MockFactory.getMockUserContractor();
-    const viewModel = {
-      roleFriendlyName: CustomerRole.manufacturer,
-      parentCustomerId: customer.customerId,
-      childCustomerId: customer.customerId
-    } as ChooseCompanyViewModel;
 
-    component.initForm(viewModel, customer, [], []);
+    component.initForm(customer, [], []);
     expect(component.formGroup.valid).toEqual(true);
   });
 

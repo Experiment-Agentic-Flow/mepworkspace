@@ -113,6 +113,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
+import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
@@ -165,6 +166,7 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
     SharedNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedLoginOrchestrationDataAccessModule,
+    NgxResizeObserverModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
     
