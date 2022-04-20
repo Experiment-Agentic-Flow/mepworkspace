@@ -89,6 +89,7 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private readonly LINKED_VIEW_SVG = 'play2.svg';
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -639,7 +640,7 @@ export class CanvasManager {
     const linkedViewTool = new LinkedViewTool(this.dataSerializer);
 
     linkedViews.forEach(linkedView => {
-      linkedViewTool.addLink(this.assetPath('play2.svg'),{x: linkedView.left, y:linkedView.top},false);
+      linkedViewTool.addLink(this.assetPath(this.LINKED_VIEW_SVG),{x: linkedView.left, y:linkedView.top},false);
     });
   }
 

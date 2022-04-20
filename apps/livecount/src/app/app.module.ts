@@ -159,7 +159,6 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
-    SharedViewsDataAccessModule.forRoot(viewsConfig),   
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
