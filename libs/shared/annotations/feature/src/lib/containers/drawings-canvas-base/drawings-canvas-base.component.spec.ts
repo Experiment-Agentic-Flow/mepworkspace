@@ -289,6 +289,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
+    linkedViewService.linkingInProgress$ = of(false);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -379,6 +380,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+
   it('activeDrawing$ should be stateService.selectedDrawing$', () => {
     // must be defined for use in template
     expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
@@ -402,6 +408,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scales.length).toEqual(1);
     });
   });
+
   it('should not filter scales$ when activedrawing is undefined', () => {
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.selectedDrawing$ = of(undefined)
@@ -417,6 +424,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scales.length).toEqual(1);
     });
   });
+  
   it('should filter scales$ when multiPageRunInprogress is true', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
@@ -489,10 +497,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
+ 
   describe('isLinkedViewSnackBarShown$',() => {
     it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.linkingInProgress$ is true',() => {
       const linkedViewService = TestBed.inject(LinkedViewService);
@@ -1035,7 +1040,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedView']);
 
-        expect(component.onAnnotationFilterChange).toHaveBeenCalledWith({ state: component.annotationFilterState });
+        expect(component.onAnnotationFilterChange).toHaveBeenCalledWith({ state: component.annotationFilterState }, false);
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
 
@@ -2883,6 +2888,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
       annotationsFacade.annotationGroups$ = of(groups);
 
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      linkedViewService.linkedViewsLoaded$ = of(true);
+
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
@@ -2904,6 +2912,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set default annotation filter state if a drawing change occurred', () => {
       spyOn(component, 'updateAnnotationFilterCategories');
       spyOn(component, 'onAnnotationFilterChange');
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      linkedViewService.linkedViewsLoaded$ = of(true);
       stateService.selectedDrawing$ = of({ id: 'changedId' } as Drawing);
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -2934,6 +2944,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should filter annotation Groups based on selected sub job Id', () => {
       spyOn(component, 'updateAnnotationFilterCategories');
       spyOn(component, 'onAnnotationFilterChange');
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      linkedViewService.linkedViewsLoaded$ = of(true);
       component.drawingChanged = false;
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       const groups = <any>[{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }];
@@ -3567,6 +3579,52 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFiltersInUse).toBe(false);
         expect(component.cancelMerge).toHaveBeenCalled();
         expect(component.cancelSplit).toHaveBeenCalled();
+      });
+
+      it('should load LinkedViews For the Drawing if loadLinkedViews is true', () => {
+        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
+        const mockObject2 = { ...mockObject, id: 'foo43' };
+        const mockCanvasObjects = [mockObject, mockObject2];
+
+        const mockAnnotationGroups = [
+          { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
+          { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } }
+        ] as AnnotationGroup[];
+
+        const filterChangeEvent = <any>{ state: 'state', category: 'category' };
+        annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
+        const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
+        const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
+       
+        spyOn(linkedViewService,"loadLinkedViewsForDrawing")        
+        component.drawingChanged = true;
+
+        component.onAnnotationFilterChange(filterChangeEvent);
+       
+        expect(linkedViewService.loadLinkedViewsForDrawing).toHaveBeenCalled();
+      });
+
+      it('should not load LinkedViews For the Drawing if loadLinkedViews is false', () => {
+        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
+        const mockObject2 = { ...mockObject, id: 'foo43' };
+        const mockCanvasObjects = [mockObject, mockObject2];
+
+        const mockAnnotationGroups = [
+          { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
+          { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } }
+        ] as AnnotationGroup[];
+
+        const filterChangeEvent = <any>{ state: 'state', category: 'category' };
+        annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
+        const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
+        const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
+       
+        spyOn(linkedViewService,"loadLinkedViewsForDrawing")        
+        component.drawingChanged = true;
+
+        component.onAnnotationFilterChange(filterChangeEvent, false);
+       
+        expect(linkedViewService.loadLinkedViewsForDrawing).not.toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
