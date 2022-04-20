@@ -22,7 +22,12 @@ describe('BoilerMapper', () => {
   let mapper: BoilerMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, DetailComponentMocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new BoilerMapper(manager);
   });
 
@@ -38,7 +43,7 @@ describe('BoilerMapper', () => {
       (manager as any).filterProperties = testFilterProperties;
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
-      spyOn(mapper as any, 'createCapacitySlider').and.callFake(() => {});
+      spyOn(mapper as any, 'createPowerSlider').and.callFake(() => {});
       spyOn(mapper as any, 'createVolumeSlider').and.callFake(() => {});
       spyOn(manager, 'getAllComponents');
 
@@ -46,7 +51,7 @@ describe('BoilerMapper', () => {
 
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createHeightFilter).toHaveBeenCalledTimes(1);
-      expect((mapper as any).createCapacitySlider).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createPowerSlider).toHaveBeenCalledTimes(1);
       expect((mapper as any).createVolumeSlider).toHaveBeenCalledTimes(1);
     });
   });
@@ -74,7 +79,7 @@ describe('BoilerMapper', () => {
     expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  it('createCapacitySlider', () => {
+  it('createPowerSlider', () => {
     const testFilterProperties: FilterProperties = {
       productType: '',
       componentGroup: '',
@@ -89,7 +94,7 @@ describe('BoilerMapper', () => {
     spyOn(manager as any, 'subscribeSliderFilter').and.callFake(() => {});
     spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
 
-    (mapper as any).createCapacitySlider();
+    (mapper as any).createPowerSlider();
 
     expect((manager as any).createSliderFilter).toHaveBeenCalledTimes(1);
     expect((manager as any).subscribeSliderFilter).toHaveBeenCalledTimes(1);

@@ -84,7 +84,6 @@ export class PropertyConstants {
   static mainDiameter='diameter1Description';
   static outletDiameter = 'diameter2Description';
   static power ='power';
-  static capacity = 'capacity';
 
   //stabi filters
   private static baseStabiExtension = 'stabi.';
@@ -114,7 +113,6 @@ export class PropertyConstants {
   static stabiFilterMainDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.mainDiameter}`;
   static stabiFilterOutletDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.outletDiameter}`;
   static stabiFilterPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.power}`;
-  static stabiFilterCapacity =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.capacity}`;
 }
 
 export class ComponentPropertyPathConstants {
@@ -362,10 +360,6 @@ export class ComponentPropertyPathConstants {
   };
   static powerPath: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.power}`,
-    contributorName: ComponentPropertyPathConstants.stabiContributor,
-  };
-  static capacityPath: PropertyPath = {
-    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.capacity}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
 }

@@ -22,7 +22,12 @@ describe('ChillerMapper', () => {
   let mapper: ChillerMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, DetailComponentMocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new ChillerMapper(manager);
   });
 
