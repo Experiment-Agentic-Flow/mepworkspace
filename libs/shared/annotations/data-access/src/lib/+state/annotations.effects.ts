@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CanvasCommand,
   CanvasCommandRequest,
-  COMMAND,
   linePatternMap,
   Style
 } from '@hcworkspace/data-models/estimate-models';
@@ -12,14 +10,21 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, switchMap, take, mapTo } from 'rxjs/operators';
-import { combineLatest, concat, EMPTY, forkJoin, of, throwError } from 'rxjs';
+import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, take } from 'rxjs/operators';
+import { combineLatest, EMPTY, of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  MultiPageRunProperties,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -490,19 +495,21 @@ export class AnnotationsEffects {
   setAnnotationsVisibilityByTakeoffId$ = createEffect(() =>
   this.actions$.pipe(
     ofType(AnnotationActions.setAnnotationsVisibilityByTakeoffId),
-    concatMap((action) => {      
-      const isVisible = action.isVisible;      
+    concatMap((action) => {
+      const isVisible = action.isVisible;
       return this.annotationsService
         .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
         .pipe(
-          map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]) => {
+          map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[]) => {
             return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
               takeOffIdsByDrawingIds,
-              isVisible
+              isVisible,
             });
           }),
           catchError((_) => {
-            this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings'));
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings')
+            );
             return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
           })
         );
@@ -579,7 +586,7 @@ export class AnnotationsEffects {
   unlinkTakeoff$ = createEffect(() =>
   this.actions$.pipe(
     ofType(AnnotationActions.unlinkTakeoffs),
-    concatMap((action) => {      
+    concatMap((action) => {
       return this.annotationsService
         .unlinkTakeoffs(action.unlinkTakeoffIds)
         .pipe(

@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { KeyboardShortcutsManagementComponent } from './keyboard-shortcuts-management.component';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 
 describe('KeyboardShortcutsManagementComponent', () => {

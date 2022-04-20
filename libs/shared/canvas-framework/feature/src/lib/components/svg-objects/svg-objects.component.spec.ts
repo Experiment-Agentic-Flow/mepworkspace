@@ -5,12 +5,12 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToolsService } from '../../services/tools.service';
-import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;
-  let fixture: ComponentFixture<SvgObjectsComponent>;  
+  let fixture: ComponentFixture<SvgObjectsComponent>;
 
   beforeEach(waitForAsync(() => {
 
