@@ -157,6 +157,7 @@ export class SharedAnnotationStateService extends StateService {
         map(scale => scale?.scaleType === ScaleType.NoScale));
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
+    this.linkedViewsLoaded$ = this.viewsFacade.loaded$;
 
     this.linkedViewsForDrawing$ = combineLatest([this.viewsFacade.allViews$, this.drawingsFacade.selectedDrawing$]).pipe(
       map(([views,selectedDrawing]) => {

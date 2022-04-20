@@ -16,8 +16,7 @@ export class LinkedViewService implements OnDestroy {
   readonly unsubscribe = new Subject();
   temporaryLinks: {linkedViewAnnotationGroup: AnnotationGroup,  viewport: TransformMatrix}[] = []
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
-  linkedViewsLoaded$: Observable<boolean>;
-  linkedViews = [];
+  linkedViewsLoaded$: Observable<boolean>;  
 
   private onLinkingInProgressChanged: BehaviorSubject<boolean> = new BehaviorSubject(false);
   linkingInProgress$ = this.onLinkingInProgressChanged.asObservable();
@@ -27,7 +26,8 @@ export class LinkedViewService implements OnDestroy {
     private stateService: StateService
   ){
 
-    this.stateService.selectedEstimateId$.subscribe(estimateId => {
+    this.stateService.selectedEstimateId$.pipe(
+      takeUntil(this.unsubscribe)).subscribe(estimateId => {
       this.stateService.loadViewsForEstimate(estimateId);
     });
 
@@ -37,8 +37,6 @@ export class LinkedViewService implements OnDestroy {
       filter((isLoaded) => isLoaded === true));
   
   }
-
-
 
    loadLinkedViewsForDrawing(){
     this.stateService.linkedViewsForDrawing$.pipe(take(1)).subscribe((linkedViews) => {
