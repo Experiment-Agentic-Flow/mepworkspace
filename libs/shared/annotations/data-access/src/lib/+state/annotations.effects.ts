@@ -10,10 +10,16 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, switchMap, take, mapTo } from 'rxjs/operators';
-import { combineLatest, concat, EMPTY, forkJoin, of, throwError } from 'rxjs';
+import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, take } from 'rxjs/operators';
+import { combineLatest, EMPTY, of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  MultiPageRunProperties,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -494,14 +500,16 @@ export class AnnotationsEffects {
       return this.annotationsService
         .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
         .pipe(
-          map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]) => {
+          map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[]) => {
             return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
               takeOffIdsByDrawingIds,
-              isVisible
+              isVisible,
             });
           }),
           catchError((_) => {
-            this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings'));
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings')
+            );
             return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
           })
         );
