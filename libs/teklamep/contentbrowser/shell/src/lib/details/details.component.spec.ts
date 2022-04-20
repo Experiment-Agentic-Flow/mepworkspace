@@ -39,6 +39,8 @@ import { AirCurtainMapper } from './categories/air-curtain-mapper';
 import * as mocks from './test.mocks';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { BoilerMapper } from './categories/boiler-mapper';
+import { ChillerMapper } from './categories/chiller-mapper';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -251,6 +253,14 @@ describe('DetailsComponent', () => {
     {
       productType: 'Air Curtain',
       class: AirCurtainMapper,
+    },
+    {
+      productType: 'Boiler',
+      class: BoilerMapper,
+    },
+    {
+      productType: 'Chiller',
+      class: ChillerMapper,
     },
     {
       productType: 'Unknown',
