@@ -624,8 +624,8 @@ describe('NotificationsHandler', () => {
 
     describe('softDeleteTakeoffs/restoreTakeoffs', () => {
       [
-        { command: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, expected: false },
-        { command: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings, expected: true },
+        { command: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, expected: false } as const,
+        { command: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings, expected: true } as const,
       ].forEach((testCase) => {
         it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
           notificationsHandler.handle({
@@ -650,8 +650,8 @@ describe('NotificationsHandler', () => {
       });
 
       [
-        { command: NOTIFICATION_COMMANDS.softDeleteTakeoff, expected: false },
-        { command: NOTIFICATION_COMMANDS.restoreTakeoff, expected: true },
+        { command: NOTIFICATION_COMMANDS.softDeleteTakeoff, expected: false } as const,
+        { command: NOTIFICATION_COMMANDS.restoreTakeoff, expected: true } as const,
       ].forEach((testCase) => {
         it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
           drawingsFacade.selectedId$ = of('active_drawing_id');
@@ -674,13 +674,13 @@ describe('NotificationsHandler', () => {
       });
 
       [
-        NOTIFICATION_COMMANDS.softDeleteTakeoff,
-        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-        NOTIFICATION_COMMANDS.restoreTakeoff,
-        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings,
+        NOTIFICATION_COMMANDS.softDeleteTakeoff as const,
+        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings as const,
+        NOTIFICATION_COMMANDS.restoreTakeoff as const,
+        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings as const,
       ].forEach((command) => {
         [null, undefined].forEach((actionParams) => {
-          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParamters are ${actionParams}`, () => {
+          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParams are ${actionParams}`, () => {
             notificationsHandler.handle({
               action: command,
               actionParams: actionParams,
@@ -690,34 +690,37 @@ describe('NotificationsHandler', () => {
         });
       });
 
-      [NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings].forEach(
-        (command) => {
-          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParamters are not array`, () => {
-            notificationsHandler.handle({
-              action: command,
-              actionParams: {
-                drawingId: 'test-drawingId',
-                takeoffIds: ['test-takeoffId'],
-              },
-            });
-            expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      [
+        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings as const,
+        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings as const,
+      ].forEach((command) => {
+        it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParams are not array`, () => {
+          notificationsHandler.handle({
+            action: command,
+            actionParams: {
+              drawingId: 'test-drawingId',
+              takeoffIds: 'test-takeoffId',
+            } as any, // bad request
           });
-        }
-      );
+          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+        });
+      });
 
       [null, undefined, 'test-takeoffId'].forEach((value) => {
-        [NOTIFICATION_COMMANDS.softDeleteTakeoff, NOTIFICATION_COMMANDS.restoreTakeoff].forEach((command) => {
-          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade and selectedId from drawingsFacade for command ${command} if actionParamters are not array`, () => {
-            notificationsHandler.handle({
-              action: command,
-              actionParams: {
-                takeoffIds: value,
-              },
-            });
+        [NOTIFICATION_COMMANDS.softDeleteTakeoff as const, NOTIFICATION_COMMANDS.restoreTakeoff as const].forEach(
+          (command) => {
+            it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade and selectedId from drawingsFacade for command ${command} if actionParams are not array`, () => {
+              notificationsHandler.handle({
+                action: command,
+                actionParams: {
+                  takeoffId: value as any, // bad request
+                },
+              });
 
-            expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
-          });
-        });
+              expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+            });
+          }
+        );
       });
     });
 
@@ -767,6 +770,26 @@ describe('NotificationsHandler', () => {
 
         expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
         expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.clearNextTakeoff as jasmine.Spy);
+      });
+    });
+
+    describe('enableTakeoffEditing', () => {
+      it('should enable canvas', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.enableTakeoffEditing,
+          actionParams: '',
+        });
+        expect(activeCanvasService.enableCanvas).toHaveBeenCalled();
+      });
+    });
+
+    describe('disableTakeoffEditing', () => {
+      it('should disable canvas', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.disableTakeoffEditing,
+          actionParams: '',
+        });
+        expect(activeCanvasService.disableCanvas).toHaveBeenCalled();
       });
     });
 

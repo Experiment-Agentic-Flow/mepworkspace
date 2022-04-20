@@ -36,7 +36,7 @@ export abstract class StateService {
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract isDrawingsLoaded$: Observable<boolean>;
 
-    abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;
+    abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
     abstract selectDrawing(drawingId: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
@@ -48,4 +48,5 @@ export abstract class StateService {
     abstract updateCounts(drawingUrl: string, counts: Count[]);
     abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
     abstract canDeleteLinkedAnnotations();
+    abstract getDrawingsForEstimate(estimateId: string);
 }

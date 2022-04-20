@@ -5,8 +5,8 @@ import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 describe('SharedSettingsStateService', () => {
   const licenseFacadeStub = <any>{

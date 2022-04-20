@@ -140,10 +140,12 @@ export const environment: IEnvironment = {
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssemblyURI: 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3',
+  topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
+  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom',
 };

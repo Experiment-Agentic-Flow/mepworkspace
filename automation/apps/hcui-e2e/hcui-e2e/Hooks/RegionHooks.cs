@@ -72,23 +72,6 @@ namespace hcui_e2e.Hooks
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
-    [AfterFeature]
-    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverManager webDriverManager)
-    {
-
-      //WebDriverManager.WebDrivers.ToList().ForEach(webDriver =>
-      //{
-      //  ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
-      //  Console.WriteLine(webDriver);
-      //  actionsHelper.Click(webDriver.Value.FindElement(By.CssSelector("#goToHomeLink")));
-      //});
-
-
-
-      //Console.WriteLine("Finishing Feature" + featureContext.FeatureInfo.Title);
-      //webDriverContext.ReleaseWebDrivers(featureContext.FeatureInfo.Title);
-    }
-
     [AfterTestRun]
     public static void AfterTestRun(WebDriverManager webDriverManager)
     {

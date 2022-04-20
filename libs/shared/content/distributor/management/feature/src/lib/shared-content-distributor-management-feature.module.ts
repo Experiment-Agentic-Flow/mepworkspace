@@ -18,27 +18,35 @@ import { DistributorDistanceCellTemplateComponent } from './components/add-distr
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
 import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { DistributorsSelectComponent } from './components/distributors-select/distributors-select.component';
+import { RequestDistributorComponent } from './components/request-distributor/request-distributor.component';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
     path: '',
     component: DistributorManagementComponent,
     data: {
-      menuType: "Home",
+      menuType: 'Home',
     },
     children: [
       {
         path: '',
         component: DistributorsGridComponent,
         data: {
-          menuType: "Home",
+          menuType: 'Home',
         },
       },
       {
         path: 'add',
         component: AddDistributorComponent,
         data: {
-          menuType: "Home",
+          menuType: 'Home',
+        },
+      },
+      {
+        path: 'recommendSupplier',
+        component: RequestDistributorComponent,
+        data: {
+          menuType: 'Home',
         },
       },
     ],
@@ -66,6 +74,7 @@ export const distributorsFeatureRoutes: Route[] = [
     DistributorDistanceCellTemplateComponent,
     AddDistributorComponent,
     RequestConnectionDialogComponent,
+    RequestDistributorComponent,
   ],
   exports: [DistributorsSelectComponent],
   providers: [
