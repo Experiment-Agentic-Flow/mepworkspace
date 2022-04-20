@@ -53,20 +53,15 @@ export class EstimateLineItemService {
 
     assembly.children = <any>assembly.children.map(
       (child) =>
-        <any>{ ...child,
+        <any>{
+          ...child,
           discountMultiplier: child.discountMultiplier,
-          quantity: this.assemblyCalculationService.calculateTotal(
-            child,
-            assemblyLength,
-            assemblyCount
-          ),
+          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           unitPrice: child.unitPrice,
           priceLaborUnit: child.priceLaborUnit,
           labor: child.labor,
-          assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length ? assemblyLength : null,
-          assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count ? assemblyCount : null
         }
-    )
+    );
     return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
   }
 
@@ -269,7 +264,7 @@ export class EstimateLineItemService {
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/get-assembly-contents` +
+      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/records/get-assembly-contents` +
         `?estimateId=${estimateId}` +
         `&assemblyLineItemId=${assemblyLineItemId}`
     );

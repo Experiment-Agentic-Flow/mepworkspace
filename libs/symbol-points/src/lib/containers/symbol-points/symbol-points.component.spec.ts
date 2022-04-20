@@ -4,10 +4,6 @@ import { HotkeyModule } from 'angular2-hotkeys';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToolsService, ToolbarComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
   CANVAS_CALLBACK,
   CanvasCommandRequest,
   CanvasCallback,
@@ -16,6 +12,7 @@ import {
 import { SymbolPointsComponent } from './symbol-points.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({ selector: 'mep-canvas', template: '' })
 class MepCanvasTestDoubleComponent {

@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { MODES } from '../config/constants';
 
 export interface NextTakeoff {
   takeoffId: string;
   toolName: string;
-  isLinkToEstimatingStep: boolean
+  isLinkToEstimatingStep: boolean;
 }
 
 @Injectable({
@@ -14,9 +15,13 @@ export interface NextTakeoff {
 export class ActiveCanvasService {
   annotationMode = new BehaviorSubject(MODES.select);
   activeTool$ = new BehaviorSubject('');
-  
+
   /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
   cancelRun$ = new Subject<boolean>();
+
+  private isCanvasEnabledSubject = new BehaviorSubject<boolean>(true);
+  isCanvasEnabled$ = this.isCanvasEnabledSubject.asObservable();
+  isCanvasDisabled$ = this.isCanvasEnabled$.pipe(map(enabled => !enabled));
 
   private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
   nextTakeoff$ = this.nextTakeoffSubject.asObservable();
@@ -51,6 +56,14 @@ export class ActiveCanvasService {
   isCrossHairEnabled$ = this.isCrossHairEnabledSubject.asObservable();
   public get isCrossHairEnabled(): boolean {
     return this.isCrossHairEnabledSubject.getValue();
+  }
+
+  enableCanvas() {
+    this.isCanvasEnabledSubject.next(true);
+  }
+
+  disableCanvas() {
+    this.isCanvasEnabledSubject.next(false);
   }
 
   cancelRun(isExternal: boolean) {

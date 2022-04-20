@@ -114,5 +114,18 @@ export const environment = {
       score: '982a1de6-2a10-4a48-82ef-de3e1c46d147',
       search: 'baa38f06-e148-4293-9d7d-fd2360e4c4e4',
     }
+  },
+
+  reportIds: {
+    manufacturer: {
+      ads: 'ec6c80b0-2485-4efc-8349-4af41533c32f',
+      itemSearch: 'c1f8a74c-6e1f-4ec0-8ee6-91b05b1b7995',
+      downloads: '3b77eb2a-dd05-4068-a315-7aa55c693de3',
+      marketShare: '57cfe406-e51f-4442-8d6b-785c338d41c4',
+      estimates: 'dbc3899e-18c7-4222-a11b-6a2996b5fa05',
+      quotes: 'c503fad1-c5be-49f3-b277-cf4b2410bbe7',
+      projectInsights: '38feed23-0489-4e02-af25-3b6923d17bb9',
+      models: '4f8e966a-d743-430d-831d-5e3e9cafcff9'
+    }
   }
 };
