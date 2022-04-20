@@ -22,17 +22,17 @@ import { StorageService } from '../../../services/storage.service';
 import { UserService } from '../../../services/user.service';
 import { ChooseCompanyComponent } from '../choose-company/choose-company.component';
 import * as models from 'powerbi-models';
-import { ReportsManufacturerComponent } from './reports-manufacturer.component';
+import { ReportsTabbedComponent } from './reports-tabbed.component';
 import { throwError } from 'rxjs';
 import { ReportViewModel } from '../../../models/report-view-model';
 
-describe('ReportsManufacturerComponent', () => {
-  let component: ReportsManufacturerComponent;
-  let fixture: ComponentFixture<ReportsManufacturerComponent>;
+describe('ReportsTabbedComponent', () => {
+  let component: ReportsTabbedComponent;
+  let fixture: ComponentFixture<ReportsTabbedComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ReportsManufacturerComponent ],
+      declarations: [ ReportsTabbedComponent ],
       providers: [BsModalService,
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
@@ -44,7 +44,7 @@ describe('ReportsManufacturerComponent', () => {
         { provide: UserService, useClass: MockUserService }
       ],
       imports: [HttpClientModule, RouterModule.forRoot([
-        {path: 'quotes', component: ReportsManufacturerComponent}
+        {path: 'quotes', component: ReportsTabbedComponent}
       ])]
     })
     .compileComponents();
@@ -53,7 +53,7 @@ describe('ReportsManufacturerComponent', () => {
   beforeEach(() => {
     jasmine.clock().install();
     jasmine.clock().mockDate(new Date());
-    fixture = TestBed.createComponent(ReportsManufacturerComponent);
+    fixture = TestBed.createComponent(ReportsTabbedComponent);
     component = fixture.componentInstance;
     component.stateService.setEffectiveRole(CustomerRole.manufacturer);
     fixture.detectChanges();
