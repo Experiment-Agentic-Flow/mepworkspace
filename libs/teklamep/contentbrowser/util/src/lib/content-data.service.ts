@@ -253,15 +253,6 @@ export class ContentDataService {
   }
 
   /**
-   * Get all manufacturers based on filters
-   * @param filters
-   */
-  getAllManufacturersForFilters(filters: FilterProperties): Observable<any> {
-    const bodyFilters = this.createViewFilters(filters);
-    return from(this.getProductClassificationsItems(PropertyConstants.ManufacturerName, bodyFilters));
-  }
-
-  /**
    * Get all values of the specified property
    * @param filters
    */
@@ -421,7 +412,7 @@ export class ContentDataService {
     filterProperties.additionalFilters.forEach((additionalFilter) => {
       if (additionalFilter.hasValue()) {
         filters.push({
-          field: additionalFilter.stabiFilterProperty,
+          field: additionalFilter.serviceCallFilterProperty,
           value: !Array.isArray(additionalFilter.value) ? additionalFilter.value : stringEmpty,
           operand: 'eq',
         });

@@ -6,9 +6,10 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
 @NgModule({
-  imports: [CommonModule, SharedStylesFeatureModule, TranslocoModule, SharedUiModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, SharedStylesFeatureModule, TranslocoModule, SharedUiModule, FormsModule, ReactiveFormsModule, NgxTrimDirectiveModule],
   declarations: [ViewsPanelComponent],
   exports: [ViewsPanelComponent],
   providers: [

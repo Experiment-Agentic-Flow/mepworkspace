@@ -150,6 +150,20 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
+  {
+    path: ROUTE_PATHS.DRAWING_VIEWER,
+    loadChildren: () =>
+      import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    }
+  },
   { path: '**', redirectTo: '' },
 ];
 
