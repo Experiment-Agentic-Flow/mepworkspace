@@ -8,7 +8,7 @@ using Xunit;
 using MEP.automation.core.Helper;
 using MEP.automation.core.Values;
 
-[assembly: CollectionBehavior(MaxParallelThreads = 2)]
+[assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace hcui_e2e.Steps.Login
 {
   [Binding]
