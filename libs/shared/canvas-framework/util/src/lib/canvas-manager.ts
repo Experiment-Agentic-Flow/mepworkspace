@@ -611,10 +611,10 @@ export class CanvasManager {
       transformMatrix
     );
 
-    originalImageConfig.image = await this.drawingCompareProcessor.loadImage(originalImageConfig);
-    revisedImageConfig.image = await this.drawingCompareProcessor.loadImage(revisedImageConfig);
+    const originalImage = await this.drawingCompareProcessor.loadImage(originalImageConfig).catch((error) => {console.error(error)});
+    const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {console.error(error)});
 
-    if(originalImageConfig.image.width === 0 || revisedImageConfig.image.width === 0) {
+    if(!originalImage || !revisedImage) {
       const deleteDialog = this.confirmationDialog.okConfirmation(
         this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
         true
@@ -626,6 +626,8 @@ export class CanvasManager {
       });
     }
     else {
+      originalImageConfig.image = originalImage as fabric.Image;
+      revisedImageConfig.image = revisedImage as fabric.Image;
       this.fitImageToViewport(originalImageConfig.image);
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
