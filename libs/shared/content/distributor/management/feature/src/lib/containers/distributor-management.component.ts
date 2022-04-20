@@ -32,8 +32,8 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
   }
 
   private setupBreadCrumb(url: string): Breadcrumb[] {
-    if (url === '/mydistributors/add') {
-      return [
+    if (url === '/mydistributors/add' || url === '/mydistributors/recommendSupplier') {
+      const breadcrumb: Breadcrumb[] = [
         {
           name: this.translocoService.translateObject('distributorManagement.myDistributors'),
           path: '/mydistributors',
@@ -43,6 +43,14 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
           path: '/mydistributors/add',
         },
       ];
+
+      if (url === '/mydistributors/recommendSupplier') {
+        breadcrumb.push({
+          name: this.translocoService.translateObject('distributorManagement.addDistributors.recommendSupplier'),
+        });
+      }
+
+      return breadcrumb;
     }
 
     return [];

@@ -25,6 +25,7 @@ describe('DistributorManagementComponent', () => {
           children: [
             { path: 'mydistributors', component: StubComponent },
             { path: 'mydistributors/add', component: StubComponent },
+            { path: 'mydistributors/recommendSupplier', component: StubComponent },
           ],
         },
       ];
@@ -51,7 +52,7 @@ describe('DistributorManagementComponent', () => {
   });
 
   describe('Breadcrumbs', () => {
-    it('should not show breadcrumb if page is not an add distributor page', async () => {
+    it('should not show breadcrumb if on the My Distributors page', async () => {
       const fixture = TestBed.createComponent(DistributorManagementComponent);
       fixture.detectChanges();
 
@@ -62,7 +63,7 @@ describe('DistributorManagementComponent', () => {
       expect(breadcrumbComponent).toBeNull();
     });
 
-    it('should show breadcrumb if page is an add distributor page', async () => {
+    it('should show breadcrumb if on the Add Distributor page', async () => {
       const translocoService = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(DistributorManagementComponent);
       fixture.detectChanges();
@@ -85,6 +86,38 @@ describe('DistributorManagementComponent', () => {
             value: 'Add Distributor',
           }),
           path: '/mydistributors/add',
+        },
+      ]);
+    });
+
+    it('should show breadcrumb if on the Recommend Supplier page', async () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const fixture = TestBed.createComponent(DistributorManagementComponent);
+      fixture.detectChanges();
+
+      await fixture.ngZone.run(() => router.navigate(['mydistributors/recommendSupplier']));
+      fixture.detectChanges();
+
+      const breadcrumbComponent = fixture.debugElement
+        .query(By.directive(NavigationBreadcrumbsComponent))
+        .injector.get(NavigationBreadcrumbsComponent);
+      expect(breadcrumbComponent.breadcrumbList).toEqual([
+        {
+          name: translocoService.translateObject('distributorManagement.myDistributors', {
+            value: 'My Distributors',
+          }),
+          path: '/mydistributors',
+        },
+        {
+          name: translocoService.translateObject('distributorManagement.addDistributor', {
+            value: 'Add Distributor',
+          }),
+          path: '/mydistributors/add',
+        },
+        {
+          name: translocoService.translateObject('distributorManagement.addDistributors.recommendSupplier', {
+            value: 'Recommend Supplier',
+          }),
         },
       ]);
     });

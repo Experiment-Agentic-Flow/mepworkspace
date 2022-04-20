@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { environment } from '../../../src/environments/environment';
 import { MockUserService } from '../../../src/testing/mocks/mock-user.service';
+import { LogoutReasons } from '../home/models/logout-reasons';
 import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
 
@@ -217,5 +218,19 @@ describe('IdentityService', () => {
     const spy = spyOn(service.errorService, 'navigateToErrorPage');
     service.handleUserServiceError();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should add a value to session storage when license check is called if the current user is not set up', async () =>{
+    service.stateService.currentUser.customerId = -1;
+    service.licenseCheck();
+    expect(sessionStorage.getItem(LogoutReasons.logoutReason)).toBe(LogoutReasons.userNotFound);
+    sessionStorage.removeItem(LogoutReasons.logoutReason);
+  });
+
+  it('should add a value to session storage when license check is called if the current user is not set up', async () =>{
+    service.stateService.currentUser.customerId = -1;
+    service.licenseCheck();
+    expect(sessionStorage.getItem(LogoutReasons.logoutReason)).toBe(LogoutReasons.userNotFound);
+    sessionStorage.removeItem(LogoutReasons.logoutReason);
   });
 });

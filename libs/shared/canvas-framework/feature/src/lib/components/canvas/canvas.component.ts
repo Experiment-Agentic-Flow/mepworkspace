@@ -11,10 +11,7 @@ import {
 } from '@angular/core';
 import {
   CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK,
-  TOOL_TYPE,
-  COMMAND,
   CANVAS_CALLBACK_TYPE,
   linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
@@ -28,6 +25,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-canvas',
@@ -71,6 +69,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
   @Input() isInDrawingCompareMode = false;
+  @Input() detachedMode: boolean = false;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -121,7 +120,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       jobId: this.appSettings ? this.appSettings.jobId : '',
       jobName: this.appSettings ? this.appSettings.jobName : '',
       activeUser: this.userSettings ? this.userSettings.userId : '',
-      detached: false,
+      detached: this.detachedMode,
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
@@ -149,9 +148,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (this.activeAnnotations) {
       this.processAnnotationsChange();
     }
-
     this.canvasManager.changeMode({ name: MODES.select });
-
+    
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedStyle => {
         selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
@@ -243,7 +241,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
               this.currentRotation = 0;
               this.processAnnotationsChange();
-              this.canvasManager.changeMode({ name: MODES.select });
+              if (!this.detachedMode) {
+                this.canvasManager.changeMode({ name: MODES.select });
+              }
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
               const selectedId = this.canvasManager.getMergedAnnotationId();

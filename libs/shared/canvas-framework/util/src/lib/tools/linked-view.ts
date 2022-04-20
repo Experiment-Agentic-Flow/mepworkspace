@@ -20,7 +20,7 @@ import { AnnotationTool } from './tool.annotation';
  *            CANVAS_CALLBACK.linkedViewPointPlaced
  */
 export default class LinkedViewTool extends AnnotationTool {
-  private objectsToSave: any[] = [];
+  private currentLinkAnnotations: any[] = [];
   
   
   constructor(private dataSerializer: DataSerializer) {
@@ -67,7 +67,8 @@ export default class LinkedViewTool extends AnnotationTool {
         linkView.scaleToHeight(50);
 
         ActiveCanvas.canvas.add(linkView);
-        this.objectsToSave.push(linkView);        
+        this.currentLinkAnnotations.push(linkView);
+
         CallbackHandler.invoke({
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           type: 'notify',
@@ -94,16 +95,22 @@ export default class LinkedViewTool extends AnnotationTool {
   }
 
   cancelRun(args: { isExternal?: boolean; }): void {
-    this.objectsToSave.forEach((annotation, index) => {
+    this.currentLinkAnnotations.forEach((annotation) => {
       ObjectUtils.destroy(annotation);
     });
 
     this.canvas.requestRenderAll();
     this.resetToolState();
+    this.resetLinkAnnotations();
   }
 
   endRun() {
     this.resetToolState();
+    this.resetLinkAnnotations();
+  }
+
+  resetLinkAnnotations() {
+    this.currentLinkAnnotations = [];
   }
 }
 

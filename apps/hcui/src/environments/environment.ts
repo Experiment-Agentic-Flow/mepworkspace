@@ -281,6 +281,9 @@ export const environment: IEnvironment = {
   get topazAssemblyURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
   },
+  get topazAssembliesURI() {
+    return 'https://stg-topaz.mepdevelopment.net/assembly';
+  },
   get topazDiscoveryURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3';
   },
@@ -289,6 +292,10 @@ export const environment: IEnvironment = {
   },
   get trimbleEcom() {
     return 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja';
+  },
+  get viewsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/drawings/view';
+    //return 'http://localhost:29791/view';
   },
   get wbsReferenceDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
