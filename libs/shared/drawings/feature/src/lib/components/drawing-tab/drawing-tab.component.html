@@ -48,7 +48,7 @@
                   </div>
               </div>
               <div class="drawing-option-newTab" *ngIf="item.isDigitalDrawing && enableDetachedWindows$ | async">
-                <a href="/graphical-takeoff" target="_blank">
+                <a (click)="detachWindow(item.id)" target="_blank">
                   <i class="ticons ticons-launch" id="detachedWindow{{index}}">
                   </i>
                   <dx-tooltip target="#detachedWindow{{index}}" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">

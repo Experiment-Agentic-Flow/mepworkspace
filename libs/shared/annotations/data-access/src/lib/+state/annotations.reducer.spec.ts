@@ -10,9 +10,9 @@ import {
   UnlinkTakeoffId,
   TakeOffIdsByDrawingIdAndMultiPageId,
 } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
