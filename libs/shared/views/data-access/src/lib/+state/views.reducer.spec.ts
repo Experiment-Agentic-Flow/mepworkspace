@@ -77,6 +77,18 @@ describe('Views Reducer', () => {
       expect(result.views.length).toEqual(1);
       expect(result.views).toEqual([view]);
     });
+
+    it('createLinkedViewSuccess should return the newly created Linked View', () => {
+      const state = initialState;
+      state.views = <any>[{id: "view-1"}];
+      const linkedViews = <any>[{ id: 'view-3'},{id: 'view-4'}];
+      const action = ViewsActions.createLinkedViewSuccess({linkedViews});
+
+      const result: ViewsState = reducer(initialState, action);
+
+      expect(result.views.length).toEqual(3);
+      expect(result.views).toEqual(<any>[{id: "view-1"},{ id: 'view-3'},{id: 'view-4'}]);
+    });
   });
 
   describe('unknown action', () => {
