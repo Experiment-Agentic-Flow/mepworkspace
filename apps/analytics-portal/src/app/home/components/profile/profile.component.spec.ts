@@ -301,6 +301,6 @@ describe('ProfileComponent', () => {
 
   it('should return true from isUserExternal() if user is null', () => {
     component.user = null;
-    expect(component.isUserExternal).toBe(true)
+    expect(component.isUserExternal).toBe(true);
   });
 });
