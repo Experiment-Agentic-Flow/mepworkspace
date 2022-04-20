@@ -303,4 +303,8 @@ export class DetailProperties {
     labelName: 'controlType',
     objectPropertyName: DetailProperties.templateAttributesPath + '.controlType',
   };
+  static readonly capacity: DetailProperty = {
+    labelName: 'capacity',
+    objectPropertyName: DetailProperties.templateAttributesPath + '.capacity',
+  };
 }

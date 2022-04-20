@@ -133,6 +133,7 @@
   "nExponent": "N-Exponent",
   "waterContent": "Water content",
   "power": "Power",
+  "capacity": "Capacity",
   "subcategory": "Subcategory",
   "heatingPowerAt20C": "Heating Power at 20°C",
   "maximumMediumTemperature": "Maximum medium temperature",
