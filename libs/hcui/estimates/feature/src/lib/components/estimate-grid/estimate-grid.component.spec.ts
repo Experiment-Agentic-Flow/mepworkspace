@@ -97,7 +97,7 @@ describe('EstimateGridComponent', () => {
       featureCreateJobs$: of(),
       resetUsedWorkBreakdowns:() => {},
       featureFlagData$: of({
-        LC_DebugTools: of(true)
+        LC_DebugTools: true
       })
     };
 
@@ -667,7 +667,7 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('Copy estimate', () => {
-    it('should disable the delete button when no item was selected', () => {
+    it('should disable the copy button when no item was selected', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
@@ -678,14 +678,14 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       let expected: boolean;
-      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
-      deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
+      const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      copyButton.disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged(<any>{});
 
       expect(expected).toBeTruthy();
     });
 
-    it('should enable the delete button when an item was selected', () => {
+    it('should enable the copy button when an item was selected', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
@@ -697,8 +697,8 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       let expected: boolean;
-      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
-      deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
+      const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      copyButton.disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toBeFalsy();
