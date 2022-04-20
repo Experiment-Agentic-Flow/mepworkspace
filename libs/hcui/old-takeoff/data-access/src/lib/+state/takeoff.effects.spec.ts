@@ -33,16 +33,13 @@ import {
   TakeoffView,
   TakeoffViewModel,
   AuditTrailRecord,
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
   CanvasObject,
   CANVAS_OBJECT_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,
   UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore } from '@ngrx/store/testing';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('TakeoffEffects', () => {
   let actions$: Observable<any>;
