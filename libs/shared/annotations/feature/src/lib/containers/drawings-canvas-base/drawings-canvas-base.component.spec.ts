@@ -290,6 +290,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
     linkedViewService.linkingInProgress$ = of(false);
+    linkedViewService.linkedViewsLoaded$ = of(false);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
