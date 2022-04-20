@@ -106,4 +106,15 @@ describe('ViewsFacade', () => {
 
     expect(action).toEqual(ViewsActions.createPinnedView({view: testViews[0]}));
   });
+
+  it('deletePinnedView should dispatch a DeletePinnedView action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const facade = new ViewsFacade(store);
+
+    facade.deletePinnedView(testViews[0]);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ViewsActions.deletePinnedView({view: testViews[0]}));
+  });
 });

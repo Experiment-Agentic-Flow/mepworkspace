@@ -23,7 +23,8 @@ describe('ViewsPanelComponent', () => {
       allViews$: of([]),
       loadViewsForEstimate: (estimateId) => {},
       loaded$: of(false),
-      createPinnedView: (view) => {}
+      createPinnedView: (view) => {},
+      deletePinnedView: (view) => {}
     };
     const formBuilder: FormBuilder = new FormBuilder();
 
@@ -75,10 +76,9 @@ describe('ViewsPanelComponent', () => {
     it('should get the current viewport from canvasManager and populate the submitted model', () => {
       const viewsFacade = TestBed.inject(ViewsFacade);
       spyOn(viewsFacade, 'createPinnedView');
-      spyOn(component, 'isViewNameUnique').and.returnValue(true);
       component.drawingId = 'drawing-id';
       component.estimateJobId = 'estimate-job-id';
-
+      spyOn(component, 'isViewNameUnique').and.returnValue(true);
       component.onSubmit();
 
       expect(viewsFacade.createPinnedView).toHaveBeenCalledWith(jasmine.objectContaining({
@@ -196,4 +196,17 @@ describe('ViewsPanelComponent', () => {
 
     });
   })
+
+  describe('deletePinnedView', () => {
+    it('should delete the pinned view', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade);
+      spyOn(viewsFacade, 'deletePinnedView');
+      component.drawingId = 'drawing-id';
+      
+      const view = <any>{id: 'dummy-id', drawingId: 'drawing-id'}
+      component.deletePinnedView(view);
+
+      expect(viewsFacade.deletePinnedView).toHaveBeenCalledWith(view);
+    })
+  });
 });

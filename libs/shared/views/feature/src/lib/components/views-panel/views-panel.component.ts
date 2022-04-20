@@ -103,4 +103,8 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     return true;
   }
 
+  deletePinnedView(view: View) {
+    let viewClone: View = {...view, drawingId: this.drawingId};
+    this.viewsFacade.deletePinnedView(viewClone);
+  }
 }
