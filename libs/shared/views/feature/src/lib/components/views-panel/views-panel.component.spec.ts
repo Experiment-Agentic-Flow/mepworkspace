@@ -73,7 +73,6 @@ describe('ViewsPanelComponent', () => {
     it('should get the current viewport from canvasManager and populate the submitted model', () => {
       const viewsFacade = TestBed.inject(ViewsFacade);
       spyOn(viewsFacade, 'createPinnedView');
-      spyOn(component, 'isViewNameUnique').and.returnValue(true);
       component.drawingId = 'drawing-id';
       component.estimateJobId = 'estimate-job-id';
       spyOn(component, 'isViewNameUnique').and.returnValue(true);
