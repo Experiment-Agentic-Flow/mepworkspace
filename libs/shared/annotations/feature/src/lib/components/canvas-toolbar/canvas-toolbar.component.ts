@@ -7,11 +7,12 @@ import {
   ViewChild
 } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, KEY_BINDING_ACTION, ScaleType, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-canvas-toolbar',

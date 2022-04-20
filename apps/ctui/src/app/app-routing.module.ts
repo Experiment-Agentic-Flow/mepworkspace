@@ -5,7 +5,6 @@ import { AssembliesComponent, AssemblyBuilderComponent } from '@hcworkspace/ctui
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { RedirectGuard } from './services/redirect.guard';
 
 const routes: Routes = [
@@ -102,7 +101,8 @@ const routes: Routes = [
   },
   {
     path: 'apiError',
-    component: ApierrorComponent,
+    loadChildren: () =>
+    import('@hcworkspace/shared/error/feature').then((m) => m.SharedErrorFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
