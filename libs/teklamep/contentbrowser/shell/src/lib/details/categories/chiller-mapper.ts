@@ -18,9 +18,9 @@ export class ChillerMapper extends DefaultMapper {
 
   createCategoryFilters(): void {
     super.createCategoryFilters();
+    this.createLengthFilter();
     this.createHeightFilter();
     this.createWidthFilter();
-    this.createLengthFilter();
     this.createMaximumCoolingPowerSlider();
   }
 
