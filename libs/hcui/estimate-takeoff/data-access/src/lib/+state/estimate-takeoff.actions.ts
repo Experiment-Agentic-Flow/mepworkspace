@@ -124,6 +124,11 @@ export const createLineItemsSuccess = createAction(
   props<{ lineItems: EstimateLineItem[] }>()
 );
 
+export const addAssemblyComponentItem = createAction(
+  '[EstimateTakeoff]  Add an Assembly Component Item',
+  props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
+);
+
 export const deleteAssemblyComponentItem = createAction(
   '[EstimateTakeoff]  Delete Assembly Component Item',
   props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
@@ -165,6 +170,7 @@ const estimateTakeoffActions = union({
   generateAutoFittingsWithLineItems,
   createLineItems,
   createLineItemsSuccess,
+  addAssemblyComponentItem,
   deleteAssemblyComponentItem,
   updateAssemblyComponentItem
 });

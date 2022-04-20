@@ -1,12 +1,21 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { AssemblyType, EstimateLineItem, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  EstimateLineItem,
+  ItemMeasureType,
+  Origin,
+  WbsNodeExtended,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+} from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -27,6 +36,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
   @Output() isOpenChange = new EventEmitter<boolean>();
+  @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
   @Output() takeoffCommitted = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -42,6 +52,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isServerSideCalculationsEnabled: boolean;
   lengthQuantity = 0;
+  newAssemblyItem: EstimateLineItem;
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
 
@@ -178,10 +189,27 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.estimateTakeoffFacade.updateSelectedLineItemDescription(trimmedDescription);
   }
 
+  onAssemblyItemAdded(assemblyItem: EstimateLineItem) {
+    //set input property for assembly-length-count-details component
+    this.newAssemblyItem = cloneDeep(assemblyItem);
+    //update assemblyType
+    let assemblyType: AssemblyType;
+    if (this.newAssemblyItem.measureType !== this.estimateLineItem.measureType) {
+      if (this.estimateLineItem.assemblyType !== AssemblyType.LengthAndCount) {
+        assemblyType = AssemblyType.LengthAndCount;
+        this.handleAssemblyTypeChanges(assemblyType);
+      }
+    }
+    this.estimateTakeoffFacade.addAssemblyComponentItem({
+      assemblyItem: this.newAssemblyItem,
+      assemblyType: assemblyType,
+    });
+  }
+
   onAssemblyItemChanged(event: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.estimateTakeoffFacade.updateAssemblyComponentItem(event);
     if (event.assemblyType) {
-      this.assemblyTypeChanges.next(event.assemblyType);
+      this.handleAssemblyTypeChanges(event.assemblyType);
     }
   }
 
@@ -237,7 +265,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   onDeleteAssemblyItemClicked(event: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.estimateTakeoffFacade.deleteAssemblyComponentItem(event);
     if (event.assemblyType) {
-      this.assemblyTypeChanges.next(event.assemblyType);
+      this.handleAssemblyTypeChanges(event.assemblyType);
     }
   }
 
@@ -351,5 +379,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.showBusy = false;
         this.isFormSubmitted = false;
       });
+  }
+
+  private handleAssemblyTypeChanges(assemblyType: AssemblyType) {
+    this.assemblyTypeChanges.next(assemblyType);
+    const measureType = assemblyType === AssemblyType.Count ? ItemMeasureType.Count : ItemMeasureType.Length;
+    this.measureTypeChanged.emit({ estimateLineItem: this.estimateLineItem, measureType: measureType });
   }
 }

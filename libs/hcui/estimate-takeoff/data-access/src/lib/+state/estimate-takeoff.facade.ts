@@ -102,6 +102,10 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled }));
   }
 
+  addAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+    this.store.dispatch(EstimateTakeoffActions.addAssemblyComponentItem({ updates }));
+  }
+
   deleteAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
     this.store.dispatch(EstimateTakeoffActions.deleteAssemblyComponentItem({ updates }));
   }

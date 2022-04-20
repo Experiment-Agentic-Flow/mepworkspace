@@ -170,12 +170,17 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.updateSelectedAssemblyQuantities.type: {
+      const assemblyType: AssemblyType = state.selectedEstimateLineItem?.assemblyType;
+      //do not set assemblyCount in state when AssemblyType is Length
+      const assemblyCount = assemblyType === AssemblyType.Length || assemblyType == null ? undefined : action.assemblyCount;
+      //do not set assemblyLength in state when AssemblyType is Count
+      const assemblyLength = assemblyType === AssemblyType.Count || assemblyType == null ? undefined : action.assemblyLength;
       state = {
         ...state,
         selectedEstimateLineItem: {
           ...state.selectedEstimateLineItem,
-          assemblyCount: action.assemblyCount,
-          assemblyLength: action.assemblyLength,
+          assemblyCount: assemblyCount,
+          assemblyLength: assemblyLength,
         },
       };
       break;
@@ -338,6 +343,26 @@ export function estimatesTakeoffReducer(
             : state.selectedEstimateLineItem.measureType,
           assemblyType: action.updates.assemblyType ?? state.selectedEstimateLineItem.assemblyType,
           children: lineItemChildren,
+        },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.addAssemblyComponentItem.type: {
+      const lineItemChildrens = cloneDeep(state.selectedEstimateLineItem.children);
+      lineItemChildrens.unshift(action.updates.assemblyItem);
+      state = {
+        ...state,
+        selectedEstimateLineItem: {
+          ...state.selectedEstimateLineItem,
+          assemblyType: action.updates.assemblyType ?? state.selectedEstimateLineItem.assemblyType,
+          catalog: Catalog.Custom,
+          children: lineItemChildrens,
+          itemId: undefined,
+          measureType: action.updates.assemblyType
+            ? action.updates.assemblyType === AssemblyType.Count
+              ? ItemMeasureType.Count
+              : ItemMeasureType.Length
+            : state.selectedEstimateLineItem.measureType,
         },
       };
       break;
