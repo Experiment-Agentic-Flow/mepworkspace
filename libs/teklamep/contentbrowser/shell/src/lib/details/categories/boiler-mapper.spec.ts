@@ -36,7 +36,6 @@ describe('BoilerMapper', () => {
         additionalFilters: [],
       };
       (manager as any).filterProperties = testFilterProperties;
-      spyOn(mapper as any, 'createManufacturersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createCapacitySlider').and.callFake(() => {});
@@ -45,7 +44,6 @@ describe('BoilerMapper', () => {
 
       mapper.createCategoryFilters();
 
-      expect((mapper as any).createManufacturersFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createHeightFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createCapacitySlider).toHaveBeenCalledTimes(1);
