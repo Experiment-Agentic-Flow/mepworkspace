@@ -48,9 +48,9 @@ import {
   manuallyAlignDrawingsError,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -374,26 +374,36 @@ export function annotationsReducer(
     case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
       let isCanvasRefreshEnabled = state.isCanvasRefreshEnabled;
+      let updateAnnotationGroups: AnnotationGroup[] = [];
       action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
         const annotationsVisibilityChangedForCurrentDrawing = updatedGroups.some(
-          (group) => group.drawingId === takeOffIdsByDrawingId.drawingId
+          (group) =>
+            (!group.multiPageId && group.drawingId === takeOffIdsByDrawingId.drawingId) ||
+            (group.multiPageId && group.multiPageId === takeOffIdsByDrawingId.multiPageId)
         );
 
         if (annotationsVisibilityChangedForCurrentDrawing) {
-          takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
-            const updateAnnotationGroups = updatedGroups.filter((group) => takeoffId === group.estimateLineItemId);
-            updateAnnotationGroups.forEach((group) => {
-              isCanvasRefreshEnabled = false;
-              const updatedGroup = cloneDeep(group);
-              updatedGroup.annotations.forEach((annotation) => {
-                annotation.visible = action.isVisible;
-                annotation.hidden = !action.isVisible;
-              });
-              const existingIndex = updatedGroups.findIndex((existingGroup) => existingGroup.id === group.id);
-              updatedGroups[existingIndex] = updatedGroup;
+          if (takeOffIdsByDrawingId.multiPageId) {
+            //use multi page id because not all groups in the same multipage have the estimateLineItemId
+            updateAnnotationGroups.push(
+              ...updatedGroups.filter((group) => takeOffIdsByDrawingId.multiPageId === group.multiPageId)
+            );
+          } else {
+            takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
+              updateAnnotationGroups.push(...updatedGroups.filter((group) => takeoffId === group.estimateLineItemId));
             });
-          });
+          }
         }
+      });
+      updateAnnotationGroups.forEach((group) => {
+        isCanvasRefreshEnabled = false;
+        const updatedGroup = cloneDeep(group);
+        updatedGroup.annotations.forEach((annotation) => {
+          annotation.visible = action.isVisible;
+          annotation.hidden = !action.isVisible;
+        });
+        const existingIndex = updatedGroups.findIndex((existingGroup) => existingGroup.id === group.id);
+        updatedGroups[existingIndex] = updatedGroup;
       });
       state = {
         ...state,
@@ -530,13 +540,13 @@ function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotat
 
     const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink)
       .multiDrawingLink.allCounts;
-    multiPageAnnotationGroups.forEach((annoationGroup) => {
-      const connectionPoints = annoationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
+    multiPageAnnotationGroups.forEach((annotationGroup) => {
+      const connectionPoints = annotationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
       connectionPoints.forEach((connectionPoint) => {
         connectionPoint.multiDrawingLink.allCounts = drawingCounts;
       });
-      const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annoationGroup.id);
-      annotationGroups[index] = annoationGroup;
+      const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annotationGroup.id);
+      annotationGroups[index] = annotationGroup;
     });
   }
 }

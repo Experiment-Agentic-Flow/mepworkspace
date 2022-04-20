@@ -1,14 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { Annotation } from 'libs/shared/annotations/model/src/lib/annotation.model';
+import { Annotation, DrawingCount, MultiDrawingLink } from 'libs/shared/annotations/model/src/lib/annotation.model';
+import { MockService } from 'ng-mocks';
 import { AnnotationQuantityProcessor } from './annotation-quantity.processor';
+import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 import { AnnotationsConstants } from './config/annotation-constants';
 const { TYPE, GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationQuantityProcessor', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
 
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: AnnotationObjectInfo, useValue: annotationObjectInfo }],
+    });
+
     annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
   });
 
@@ -31,6 +41,94 @@ describe('AnnotationQuantityProcessor', () => {
 
       expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalledWith(annotations);
       expect(result).toBe(mockQuantities);
+    });
+
+    it('should return quantities of multi page run group', () => {
+      (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
+
+      const expectedResult = {
+        totalCount: 9,
+        countedCount: 9,
+        totalSegments: 6,
+        countedSegments: 6,
+        totalLength: 55,
+        countedLength: 55,
+        adderCounts: [],
+      };
+
+      const allCounts: DrawingCount[] = [
+        {
+          revisionId: 'drawingId1',
+          drawingName: 'drawingName1',
+          groupId: 'gr1',
+          segment: 1,
+          count: 2,
+          length: 15,
+          linkPointId: 'lp1',
+        },
+        {
+          revisionId: 'drawingId2',
+          drawingName: 'drawingName2',
+          groupId: 'gr2',
+          segment: 2,
+          count: 3,
+          length: 15,
+          linkPointId: 'lp3',
+        },
+        {
+          revisionId: 'drawingId2',
+          drawingName: 'drawingName2',
+          groupId: 'gr2',
+          segment: 2,
+          count: 3,
+          length: 15,
+          linkPointId: 'lp4',
+        },
+        {
+          revisionId: 'drawingId1',
+          drawingName: 'drawingName1',
+          groupId: 'gr3',
+          segment: 3,
+          count: 4,
+          length: 25,
+          linkPointId: 'lp5',
+        },
+      ];
+      const annoationGroup1 = {
+        multiPageId: 'multiPageId',
+        annotations: [
+          { id: 'id1', groupId: 'gr1' },
+          { id: 'id2', groupId: 'gr1' },
+          { id: 'id3', groupId: 'gr1', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+        ] as Annotation[],
+      } as AnnotationGroup;
+
+      let result = annotationQuantityProcessor.getGroupQuantities(annoationGroup1);
+      expect(result).toEqual(expectedResult);
+
+      const annoationGroup2 = {
+        multiPageId: 'multiPageId',
+        annotations: [
+          { id: 'id12', groupId: 'gr2', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+          { id: 'id22', groupId: 'gr2' },
+          { id: 'id32', groupId: 'gr2', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+        ] as Annotation[],
+      } as AnnotationGroup;
+
+      result = annotationQuantityProcessor.getGroupQuantities(annoationGroup2);
+      expect(result).toEqual(expectedResult);
+
+      const annoationGroup3 = {
+        multiPageId: 'multiPageId',
+        annotations: [
+          { id: 'id13', groupId: 'gr3', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+          { id: 'id23', groupId: 'gr3' },
+          { id: 'id33', groupId: 'gr3' },
+        ] as Annotation[],
+      } as AnnotationGroup;
+
+      result = annotationQuantityProcessor.getGroupQuantities(annoationGroup3);
+      expect(result).toEqual(expectedResult);
     });
   });
 
@@ -89,7 +187,6 @@ describe('AnnotationQuantityProcessor', () => {
       const annotations = [
         { type: TYPE.line, length: 1, counted: true },
         { type: TYPE.line, length: 10, counted: null, isIsometric: true, groupType: 'connectedLine' },
-
       ] as Annotation[];
       const result = annotationQuantityProcessor.getQuantities(annotations);
       expect(result.countedLength).toEqual(1);
@@ -98,14 +195,19 @@ describe('AnnotationQuantityProcessor', () => {
     it('assign length from annotation group in case of Isometric drawing', () => {
       const annotations = [
         { type: TYPE.line, length: 1, counted: true },
-        { type: TYPE.line, length: 10, counted: null, isIsometric: true, groupType: 'connectedLine', totalIsoLength: 100 },
-
+        {
+          type: TYPE.line,
+          length: 10,
+          counted: null,
+          isIsometric: true,
+          groupType: 'connectedLine',
+          totalIsoLength: 100,
+        },
       ] as Annotation[];
 
       const result = annotationQuantityProcessor.getQuantities(annotations);
       expect(result.totalLength).toEqual(100);
       expect(result.countedLength).toEqual(100);
-
     });
 
     it('should return 0 if annotations is not defined', () => {
