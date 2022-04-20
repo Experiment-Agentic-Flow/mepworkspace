@@ -54,7 +54,7 @@
           [countValue]="estimateLineItem?.assemblyCount"
           [lengthValue]="estimateLineItem?.assemblyLength"
           (countEdited)="onCountEdited($event)"
-          (lengthEdited)="onLengthEdited($event)"          
+          (lengthEdited)="onLengthEdited($event)"
         ></mep-length-count-assembly>
 
         <mep-wbs-extended-selection
@@ -70,6 +70,7 @@
           [assemblyType]="assemblyType$ | async"
           [countQuantity]="countQuantity"
           [lengthQuantity]="lengthQuantity"
+          [newAssemblyItem]="newAssemblyItem"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"
@@ -123,5 +124,6 @@
   <mep-takeoff-assembly-item-search
     *ngIf="isAssemblyItemSearchVisible"
     (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+    (addAssemblyItem)="onAssemblyItemAdded($event)"
   ></mep-takeoff-assembly-item-search>
 </ng-container>

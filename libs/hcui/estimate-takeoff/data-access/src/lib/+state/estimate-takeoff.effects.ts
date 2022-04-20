@@ -139,8 +139,8 @@ export class EstimateTakeoffEffects {
       ofType(
         EstimateTakeoffActions.updateSelectedAssemblyQuantities,
         EstimateTakeoffActions.updateAssemblyComponentItem,
-        EstimateTakeoffActions.deleteAssemblyItem,
-        EstimateTakeoffActions.addAssemblyItem
+        EstimateTakeoffActions.deleteAssemblyComponentItem,
+        EstimateTakeoffActions.addAssemblyComponentItem
       ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isLengthCountAssembliesEnabled$),
       filter(
