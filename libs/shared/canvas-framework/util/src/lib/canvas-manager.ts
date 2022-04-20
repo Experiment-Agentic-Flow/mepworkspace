@@ -615,11 +615,11 @@ export class CanvasManager {
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {console.error(error)});
 
     if(!originalImage || !revisedImage) {
-      const deleteDialog = this.confirmationDialog.okConfirmation(
+      const confirmDialog = this.confirmationDialog.okConfirmation(
         this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
         true
       );
-      deleteDialog.afterClosed$.subscribe((confirmed) => {
+      confirmDialog.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
           CallbackHandler.invokeNotify(Constants.CALLBACK.cancelDrawingCompareCallBack);
         }
