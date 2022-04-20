@@ -107,7 +107,12 @@
                                 {{t('country')}}
                                 <span class="dx-field-item-required-mark">&nbsp;*</span>
                             </label>
-                            <mep-country-select restrictedCodes="CA,US,GB">
+                            <mep-country-select
+                                id="countrySelect"
+                                name="countrySelect"
+                                formControlName="countrySelect"
+                                restrictedCodes="CA,US,GB"
+                            >
                             </mep-country-select>
                         </div>
 
