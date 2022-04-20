@@ -1,5 +1,5 @@
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, COMMAND, Scale, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
@@ -26,6 +26,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MockService } from 'ng-mocks';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -1512,8 +1513,8 @@ describe('AnnotationEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5, 6, 7, 8]) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      
-      
+
+
       expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
         hot('a', { a: AnnotationsActions.manuallyAlignDrawingsError() })
       );

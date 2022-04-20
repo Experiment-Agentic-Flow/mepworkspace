@@ -8,7 +8,7 @@ import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { ManifoldMapper } from './manifold-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('ManifoldMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -22,7 +22,12 @@ describe('ManifoldMapper', () => {
   let mapper: ManifoldMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new ManifoldMapper(manager);
   });
 
@@ -40,7 +45,7 @@ describe('ManifoldMapper', () => {
       spyOn(mapper as any, 'createNumberOfOutletsFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createMainDiameterFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createOutletDiameterFilter').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
