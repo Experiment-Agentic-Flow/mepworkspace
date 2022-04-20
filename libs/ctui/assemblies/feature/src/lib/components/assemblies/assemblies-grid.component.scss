@@ -36,11 +36,20 @@
   background-image: url('/assets/estimation/images/sad-faces.svg');
 }
 
+.no-assemblies-content {
+  margin-top: 23%;
+}
+
+#noSelectedFolderMessage {
+  margin-top: 23%;
+}
+
 #noSelectedFolderMessage,
 #noAssembliesMessage {
+  display: inline-block;
+  width: 100%;
   font-size: 18px;
   font-weight: 600;
-  margin-top: 23%;
   height: 30px;
   text-align: center;
   user-select: none;
