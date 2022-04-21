@@ -411,13 +411,28 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
       (col) => col.dataField === cell.column.dataField
     );
+    const lengthColumn = this.auditTrailGridColumnDefinition.length.dataField;
+    const countColumn = this.auditTrailGridColumnDefinition.count.dataField;
+    let quantityToDisplay = null;
+    let isReadOnlyCell = false;
+    let showAnnotation = false;
+    
 
     switch (cell.column.dataField) {
-      case wbsColumn.dataField:
+      case wbsColumn?.dataField:
         return {
           wbsNodes: activeCategoryNodes,
           color: categoryColor,
         };
+      case lengthColumn:
+      case countColumn: {
+        [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
+        return {
+          cellText: quantityToDisplay,
+          isReadOnly: isReadOnlyCell,
+          showAnnotationIcon: showAnnotation
+        }
+      }
     }
   };
 
@@ -436,5 +451,41 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
       return fieldName;
     }
+  }
+
+  getCountLengthInfo(cellData) {
+    let quantityToDisplay = null;
+    let isReadOnlyCell = true;
+    let shouldDisplayAnnotationIcon = false;
+
+    const currentLineItem: EstimateLineItem = cellData.data;
+    const columnName = cellData.column.name;
+    const isWithAnnotation = !!currentLineItem.annotationGroupId;
+    const countColumn = 'count';
+    const lengthColumn = 'length';
+
+    if (currentLineItem.isAssembly && currentLineItem.assemblyType) {
+      if (columnName === countColumn && currentLineItem.assemblyCount !== 0) {
+        quantityToDisplay = currentLineItem.assemblyCount;
+        isReadOnlyCell = false;
+        shouldDisplayAnnotationIcon = true;
+      } else if (columnName === lengthColumn && currentLineItem.assemblyLength !== 0) {
+        quantityToDisplay = currentLineItem.assemblyLength;
+        isReadOnlyCell = false;
+        shouldDisplayAnnotationIcon = true;
+      }
+    } else if (
+      (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count && columnName === countColumn) ||
+      (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length && columnName === lengthColumn)
+    ) {
+      quantityToDisplay = currentLineItem.quantity;
+      isReadOnlyCell = false;
+      shouldDisplayAnnotationIcon = true;
+    }
+
+    isReadOnlyCell = isReadOnlyCell || isWithAnnotation;
+    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
+
+    return [quantityToDisplay, isReadOnlyCell, showAnnotation]
   }
 }
