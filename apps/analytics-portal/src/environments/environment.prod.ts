@@ -82,12 +82,12 @@ export const environment = {
 
   homeReportIds: {
     manufacturer: {
-      ads: '1b8866c7-edce-499f-b488-b7dcfe235b51',
-      downloads: '767eaa89-261d-4198-8f60-4ca850b2b5aa',
-      marketShare: '4cf88c12-6452-45a7-83b5-f04887204b83',
-      quoteLosses: '895ab7c6-151c-4e91-bde7-3285de24a8c9',
+      ads: '9403cca0-1b9f-441c-9a0d-ea5b19337ac4',
+      downloads: '37a92d11-0d22-4397-9f51-0cf1152b0b37',
+      marketShare: 'bcb4780d-a228-4a70-9e0f-b8426f2483f1',
+      quoteLosses: '550ad986-637f-466b-8915-f740ac05485a',
       quoteWins: 'aeb0956e-1361-4652-a013-c74f297c556f',
-      score: '1950fb93-819b-49fd-961f-9bcd777725ee',
+      score: '98d9378e-2d10-4725-8e89-743ead57de1e',
       search: 'f626ca68-c4ba-4cf6-b535-c07e816246e6',
     }
   },
@@ -102,6 +102,11 @@ export const environment = {
       quotes: '505bc6fb-393c-46e0-969e-5e74b08df6c8',
       projectInsights: '118264c2-34da-4078-9ee1-4a9292de07a4',
       models: '5f098fb4-23f7-40fa-898b-a287ee506b44'
+    },
+    contractor: {
+      sysque: '2b9ae69f-f055-4e3d-b93a-439132b80a2e',
+      mepContent: '7691055a-c933-49f7-a220-a690875a5a1f',
+      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
     }
   }
 };
