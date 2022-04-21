@@ -27,4 +27,7 @@ export class ViewsService {
   }
 
 
+  deletePinnedView(view): Observable<any>{
+    return this.httpClient.delete<View[]>(this.env.viewsURI + `?drawingId=${view.drawingId}&viewId=${view.id}`)
+  }
 }

@@ -5,6 +5,7 @@
     "newViewPlaceholder": "Name eingeben",
     "newViewSaveButton": "Speichern",
     "viewFilterPlaceholder": "Name suchen",
-    "invalidViewName": "Placeholder"
+    "invalidViewName": "Geben Sie bitte einen eindeutigen Name ein",
+    "deleteView": "Löschen"
   }
 }

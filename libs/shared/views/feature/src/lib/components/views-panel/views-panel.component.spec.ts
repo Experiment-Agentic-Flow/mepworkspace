@@ -1,16 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { ViewsPanelComponent } from './views-panel.component';
-import { MockService } from 'ng-mocks';
+import { MockDirectives, MockService } from 'ng-mocks';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
   let fixture: ComponentFixture<ViewsPanelComponent>;
   let canvasManager: CanvasManager;
+  const allViewsMockData = <any>[{"id":"4910c67d-2d5c-467b-b72d-d7b0fad8df01","viewport":{"a":0.7257346393588602,"b":0,"c":0,"d":0.7257346393588602,"tx":502.139804096171,"ty":353.06990204808545},"creationDate":"2022-04-19T09:13:29.424Z","name":"name 1","userId":"a2aa299d-796d-4aed-904e-eb1266fcb55f","userName":"protract or1","linkedViewId":null,"annotationGroupId":null},{"id":"12032acd-5261-4957-b5cc-2ec2b2cce42a","viewport":{"a":0.7257346393588602,"b":0,"c":0,"d":0.7257346393588602,"tx":502.139804096171,"ty":353.06990204808545},"creationDate":"2022-04-19T09:13:37.788Z","name":"name 2","userId":"a2aa299d-796d-4aed-904e-eb1266fcb55f","userName":"protract or1","linkedViewId":null,"annotationGroupId":null},{"id":"6f431d06-a79a-4ca7-b252-60763e15580b","viewport":{"a":0.7257346393588602,"b":0,"c":0,"d":0.7257346393588602,"tx":502.139804096171,"ty":353.06990204808545},"creationDate":"2022-04-19T09:13:40.846Z","name":"NAME 3","userId":"a2aa299d-796d-4aed-904e-eb1266fcb55f","userName":"protract or1","linkedViewId":null,"annotationGroupId":null}];
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
@@ -19,18 +22,21 @@ describe('ViewsPanelComponent', () => {
       allViews$: of([]),
       loadViewsForEstimate: (estimateId) => {},
       loaded$: of(false),
-      createPinnedView: (view) => {}
+      createPinnedView: (view) => {},
+      deletePinnedView: (view) => {}
     };
     const formBuilder: FormBuilder = new FormBuilder();
     
     await TestBed.configureTestingModule({
-      declarations: [ViewsPanelComponent],
+      declarations: [ViewsPanelComponent, MockDirectives(SpinnerDirective)],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ViewsFacade, useValue: viewsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
       imports: [
-        ReactiveFormsModule
+        ReactiveFormsModule, 
+        TranslocoTestingModule
       ]
     }).compileComponents();
   });
@@ -57,20 +63,19 @@ describe('ViewsPanelComponent', () => {
     fixture.detectChanges();
   });
 
-  describe('invalidViewName', () => {
-    it('should return false', () => {
-      const result = component.invalidViewName();
-      expect(result).toBeFalsy();
-    })
-  });
-
   describe('onSubmit', () => {
+    it('should return false if view name is not unique', () => {
+      spyOn(component, 'isViewNameUnique');
+      component.onSubmit()
+      expect(component.isViewNameUnique).toHaveBeenCalled();
+    });
+
     it('should get the current viewport from canvasManager and populate the submitted model', () => {
       const viewsFacade = TestBed.inject(ViewsFacade);
       spyOn(viewsFacade, 'createPinnedView');
       component.drawingId = 'drawing-id';
       component.estimateJobId = 'estimate-job-id';
-
+      spyOn(component, 'isViewNameUnique').and.returnValue(true);
       component.onSubmit();
 
       expect(viewsFacade.createPinnedView).toHaveBeenCalledWith(jasmine.objectContaining({
@@ -117,5 +122,41 @@ describe('ViewsPanelComponent', () => {
 
       expect(component.viewsListSection.nativeElement.scrollTop).toEqual(333);
     });
+  });
+
+  describe('isViewNameUnique', () => {
+    it('should return false if view name is not unique', () => {
+      component.saveViewForm.setValue({name: 'name 1'});
+      component.allViews = allViewsMockData;
+      const isUnique = component.isViewNameUnique();
+
+      expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(true);
+      expect(isUnique).toBe(false);
+
+    });
+
+    it('should return true if view name is unique', () => {
+
+      component.saveViewForm.setValue({name: 'name 3'});
+      component.allViews = allViewsMockData;
+      const isUnique = component.isViewNameUnique();
+
+      expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(false);
+      expect(isUnique).toBe(true);
+
+    });
+  })
+
+  describe('deletePinnedView', () => {
+    it('should delete the pinned view', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade);
+      spyOn(viewsFacade, 'deletePinnedView');
+      component.drawingId = 'drawing-id';
+      
+      const view = <any>{id: 'dummy-id', drawingId: 'drawing-id'}
+      component.deletePinnedView(view);
+
+      expect(viewsFacade.deletePinnedView).toHaveBeenCalledWith(view);
+    })
   });
 });
