@@ -1,6 +1,4 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { AuthExchangeResponseModel } from '../../../src/app/models/auth-exchange-response-model.model';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
@@ -52,6 +50,9 @@ export class MockIdentityService {
   }
 
   public refreshAcessToken(callback: any = null): void {
+    if (callback) {
+      callback();
+    };
   }
 
   public logout(): void {

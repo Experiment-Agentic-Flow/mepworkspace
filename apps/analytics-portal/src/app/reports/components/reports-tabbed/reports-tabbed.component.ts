@@ -1,4 +1,3 @@
-import { templateJitUrl } from '@angular/compiler';
 import {
   AfterViewInit,
   Component,
@@ -35,11 +34,11 @@ import { ChooseCompanyViewModel } from '../../models/choose-company-view-model';
 import { ChooseCompanyComponent } from '../choose-company/choose-company.component';
 
 @Component({
-  selector: 'app-reports-manufacturer',
-  templateUrl: './reports-manufacturer.component.html',
-  styleUrls: [ './reports-manufacturer.component.scss']
+  selector: 'app-reports-tabbed',
+  templateUrl: './reports-tabbed.component.html',
+  styleUrls: [ './reports-tabbed.component.scss']
 })
-export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterViewInit {
+export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit {
 
 
   @ViewChildren('reportViews', {read: ElementRef}) reportViews: QueryList<ElementRef>;
@@ -111,11 +110,15 @@ export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterVie
   }
 
   async ngOnInit(): Promise<void> {
-    this.createManufacturerTabs();
+    this.createTabs();
     //sets page to ads to start
-    this.activeTab = this.reportTabs.find(obj => obj.name === 'ads');
-    if(location.pathname === '/reports'){
-      this.routeChange('ads');
+    this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
+    let validName = false
+    for(var link of this.reportTabs){
+      if(location.pathname === ('/reports/' + link.name)) validName = true;
+    }
+    if(location.pathname === '/reports' || !validName){
+      this.routeChange(this.reportTabs[0].name);
     }
     const user = this.stateService.currentUser;
     if (user.customerId === -1) {
@@ -136,6 +139,20 @@ export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterVie
 
   public initUserData(user: UserViewModel): void {
     this.user = user;
+  }
+
+  public createTabs() {
+    const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
+    switch(customerRole){
+      case(CustomerRole.manufacturer):
+        this.createManufacturerTabs();
+        break;
+      case(CustomerRole.contractor):
+        this.createContractorTabs();
+        break;
+      default:
+        this.showError = true;
+    }
   }
 
   public createManufacturerTabs() {
@@ -173,6 +190,23 @@ export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterVie
         tooltip: 'Where your Customers are using your content when creating 3D models'
       }
     ];
+  }
+
+  public createContractorTabs(){
+    this.reportTabs = [
+      {
+        title: 'SysQue', name: 'sysque', report: null, element: null,
+        tooltip: 'Click to go to SysQue Data'
+      },
+      {
+        title: 'MEPcontent', name: 'mepContent', report: null, element: null,
+        tooltip: 'Click to go to MEPcontent Data'
+      },
+      {
+        title: 'FabShop', name: 'fabShop', report: null, element: null,
+        tooltip: 'Click to go to FabShop Data'
+      }
+    ]
   }
 
   public addElementsToTabs() {
@@ -276,9 +310,7 @@ export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterVie
   }
 
   public get reportIdForTab() {
-    this.logService.writeLine(['reportIdForTab', environment.reportIds.manufacturer, this.activeTab.name,
-      environment.reportIds.manufacturer[this.activeTab.name]]);
-    return environment.reportIds.manufacturer[this.activeTab.name];
+    return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
   }
 
   public embedPowerBIReport(): void {
@@ -387,8 +419,6 @@ export class ReportsManufacturerComponent implements OnInit, OnDestroy, AfterVie
 
   public async routeChange(tabName: string): Promise<any> {
     this.activeTab = this.reportTabs.find(obj => obj.name === tabName);
-
-    this.logService.writeLine(['routeChange', tabName, this.reportTabs, this.activeTab]);
 
     this.router.navigate([tabName], { relativeTo: this.route });
     // displays report on first time
