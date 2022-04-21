@@ -43,6 +43,7 @@ export class MockStateService {
   public readonly tokenTimeout$: Observable<moment.Moment>;
   public refreshTimer: any;
   public bsModalRef: BsModalRef = null;
+  public refreshModalIsOpen = false;
 
   private readonly subjectCurrentUser = new BehaviorSubject<UserViewModel>(null);
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
