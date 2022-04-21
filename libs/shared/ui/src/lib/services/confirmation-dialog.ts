@@ -12,6 +12,24 @@ export class ConfirmationDialog {
     private translocoService: TranslocoService,
     private dialog: DialogService) {}
 
+  okConfirmation(message?: string, isCloseDisabled?: boolean) {
+    const dialogHeight = "auto";
+    const dialogWidth = "307px";
+    const dialogMinHeight = "120px";
+
+    const result = this.customDialog(
+      null,
+      message,
+      'ok',
+      null,
+      isCloseDisabled,
+      dialogHeight,
+      dialogMinHeight,
+      dialogWidth
+    );
+    return result;
+  }
+
   deleteConfirmation(message?: string) {
     const currentLanguage = this.translocoService.getActiveLang().substring(0,2);
     const dialogHeight = "auto";
@@ -27,6 +45,7 @@ export class ConfirmationDialog {
       message,
       'yesDelete',
       'cancelButton',
+      false,
       dialogHeight,
       dialogMinHeight,
       dialogWidth
@@ -54,6 +73,7 @@ export class ConfirmationDialog {
       'warningQuit',
       'yesQuit',
       'keepEditing',
+      false,
       dialogHeight,
       dialogHeight,
       dialogWidth
@@ -80,6 +100,7 @@ export class ConfirmationDialog {
       'warningQuit',
       'yesQuit',
       'keepCreating',
+      false,
       dialogHeight,
       dialogHeight,
       dialogWidth
@@ -92,6 +113,7 @@ export class ConfirmationDialog {
     message: string,
     primaryButtonText: string,
     secondaryButtonText: string,
+    isCloseDisabled: boolean,
     dialogHeight: string,
     dialogMinHeight: string,
     dialogWidth: string,
@@ -106,6 +128,7 @@ export class ConfirmationDialog {
         message: this.translocoService.translate(message),
         primaryButtonText:this.translocoService.translate(primaryButtonText),
         secondaryButtonText:this.translocoService.translate(secondaryButtonText),
+        isCloseButtonDisabled: isCloseDisabled
       }
     });
 

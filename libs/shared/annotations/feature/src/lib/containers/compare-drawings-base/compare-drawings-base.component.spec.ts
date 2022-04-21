@@ -464,6 +464,17 @@ describe('CompareDrawingsBaseComponent', () => {
         expect(spinnerSpy).toHaveBeenCalledWith(false);
       });
     });
+
+    describe('when drawing compare has failed', () => {
+      it('should call onCancelDrawingCompareMode', () => {
+        mockNotifyEvent.name = CANVAS_CALLBACK.cancelDrawingCompareCallBack;
+        spyOn(component, 'onCancelDrawingCompareMode');
+
+        component.onNotifyUser(mockNotifyEvent);
+
+        expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
+      });
+    });
     
   });
 

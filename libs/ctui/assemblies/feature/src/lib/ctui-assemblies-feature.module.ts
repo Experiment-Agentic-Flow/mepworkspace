@@ -2,7 +2,7 @@ import { AssemblyDetailsGridComponent } from './components/assembly-details-grid
 import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CtuiAssembliesModelModule } from '@hcworkspace/ctui/assemblies/model';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -36,5 +36,6 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
       multi: true,
     },
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CtuiAssembliesFeatureModule { }
