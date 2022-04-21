@@ -1,9 +1,14 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { BsModalService } from 'ngx-bootstrap/modal';
+import * as moment from 'moment';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { of, Subscription } from 'rxjs';
+import { IdentityService } from './services/identity.service';
+import { environment } from '../environments/environment';
+import { MockIdentityService } from '../testing/mocks/mock-identity-service';
+import { MockModalService } from '../testing/mocks/mock-modal.service';
+import { MockStateService } from '../testing/mocks/mock-state.service';
 import { AppComponent } from './app.component';
 import { AppModule } from './app.module';
 import { StateService } from './services/state.service';
@@ -16,19 +21,19 @@ describe('AppComponent', () => {
 
   beforeEach(() => {
     class MockAuthService { };
-    class MockStateService { };
 
     TestBed.configureTestingModule({
       declarations: [
-        AppComponent,
+        AppComponent
       ],
       providers: [
         { provide: StateService, asClass: MockStateService },
-        BsModalService
+        { provide: IdentityService, asClass: MockIdentityService},
+        { provide: BsModalService, asClass: MockModalService }
       ],
       imports: [AppModule, RouterTestingModule.withRoutes([])]
     });
-
+    jasmine.clock().install();
     fixture = TestBed.createComponent(AppComponent);
     router = TestBed.inject(Router);
     component = fixture.componentInstance;
@@ -36,6 +41,9 @@ describe('AppComponent', () => {
   });
 
   afterEach(() => {
+    sessionStorage.clear();
+    jasmine.clock().uninstall();
+    jasmine.clock().mockDate(new Date());
     fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -105,5 +113,46 @@ describe('AppComponent', () => {
     expect(component.showAuthenticatedNavigation).toEqual(true);
     expect(component.showUnauthenticatedFooter).toEqual(false);
     expect(component.showUnauthenticatedHeader).toEqual(false);
+  });
+
+  it('should hide refresh modal on Navigation', () => {
+    component.stateService.refreshModalIsOpen = true;
+    router.navigateByUrl('');
+    expect(component.stateService.refreshModalIsOpen).toBe(false);
+  });
+
+  it('should refresh notifications every 10 minutes if user is authenticated', () => {
+    component.isAuthenticated = true;
+    const spy = spyOn(component.stateService, 'refreshNotifications');
+    jasmine.clock().tick(10*60*1000 + 1);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should logout the user after the tokenTimeout', () => {
+    const spy = spyOn(component.identityService, 'logout');
+    const now = moment(new Date());
+    component.stateService.setTokenTimeout(now);
+    component.stateService.setIdToken('test');
+    jasmine.clock().tick(2*5000 + 1);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should show the refresh token modal after the warning time', () => {
+    const spy = spyOn(component, 'showModalRefreshToken');
+    const now = moment(new Date());
+    component.stateService.setTokenTimeout(
+      now.add(environment.warningBeforeLogoutLengthInMilliseconds)
+    );
+    component.isAuthenticated = true;
+    component.stateService.refreshModalIsOpen = false;
+    jasmine.clock().tick(5000 + 1);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should refresh acess token on refreshEvent', () => {
+    const spy = spyOn(component.identityService, 'refreshAcessToken');
+    component.showModalRefreshToken();
+    component.bsModalRef.content.refreshEvent.emit(1);
+    expect(spy).toHaveBeenCalled();
   });
 });
