@@ -253,4 +253,106 @@ describe('ViewsService', () => {
     });
   });
 
+  describe('deletePinnedView()', () => {
+    it('should return an Observable<View[]>', () => {
+      const view: View[] = [{ 
+        id: 'view-1', 
+        name: 'view-1',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      }, { 
+        id: 'view-2', 
+        name: 'view-2',
+        viewport: null,
+        estimateJobId: 'estimate-2',
+        companyId: 'company-2',
+        creationDate: null,
+        drawingId: 'drawing-2',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      }];
+
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let receivedView;
+      viewsService.deletePinnedView(view[0]).subscribe(data => (receivedView = data));
+
+      const request = httpTestingController.expectOne(uri + `?drawingId=${view[0].drawingId}&viewId=${view[0].id}`);
+      request.flush(view);
+      expect(receivedView).toEqual(view);
+      httpTestingController.verify();
+    });
+
+    it('should be a DELETE call to delete view uri', () => {
+      const view: View[] = [{ 
+        id: 'view-1', 
+        name: 'view-1',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      }];
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      viewsService.deletePinnedView(view[0]).subscribe();
+
+      const saveViewRequest = httpTestingController.expectOne(uri + `?drawingId=${view[0].drawingId}&viewId=${view[0].id}`);
+      expect(saveViewRequest.request.method).toEqual('DELETE');
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on deleting view', () => {
+      const view: View[] = [{ 
+        id: 'view-1', 
+        name: 'view-1',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      }];
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const errors = [];
+
+      viewsService.deletePinnedView(view[0]).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const viewSaveRequest = httpTestingController.expectOne(uri +  `?drawingId=${view[0].drawingId}&viewId=${view[0].id}`);
+      const message = 'Server Error';
+      const code = 401;
+      viewSaveRequest.flush(null, { status: code, statusText: message });
+
+      expect(viewSaveRequest.request.method).toEqual('DELETE');
+      expect(viewSaveRequest.request.url).toEqual(uri +  `?drawingId=${view[0].drawingId}&viewId=${view[0].id}`);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+  });
+
 });

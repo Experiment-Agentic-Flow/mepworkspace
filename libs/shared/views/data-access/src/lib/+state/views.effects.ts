@@ -86,5 +86,21 @@ export class ViewsEffects {
     })
   ));
 
+  deletePinnedView$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType(ViewsActions.deletePinnedView),
+      switchMap((payload) => {
+        return this.viewsService.deletePinnedView(payload.view).pipe(
+          map((data) => {
+            return ViewsActions.deletePinnedViewSuccess({ views: data });
+          }),
+          catchError(() => {
+            return of(ViewsActions.deletePinnedViewFailure())
+          })
+        )
+      })
+    )
+  );
+
 
 }

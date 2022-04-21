@@ -101,7 +101,8 @@ export default class Constants {
     runContinuedSuccessfullyCallBack: 'runContinuedSuccessfullyCallBack',
     updateCountCallback: 'updateCountCallback',
     toggleDebugToolsCallback: 'toggleDebugToolsCallback',
-    drawingsLoadedForCompareCallBack: 'drawingsLoadedForCompareCallBack'
+    drawingsLoadedForCompareCallBack: 'drawingsLoadedForCompareCallBack',
+    cancelDrawingCompareCallBack: 'cancelDrawingCompareCallBack',
   };
 
   static EVENTS = {

@@ -35,10 +35,14 @@ export class AssemblyDetailsGridColumnDefinition {
   });
 
   quantity = createColumnOptions({
+    alignment: 'right',
     dataField: 'quantity',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    cellTemplate: 'precisionTwoCell',
   });
 }
