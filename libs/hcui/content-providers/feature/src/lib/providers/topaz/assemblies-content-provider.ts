@@ -105,6 +105,7 @@ export class AssembliesContentProvider implements ContentProvider {
             item.measureType = ItemMeasureType.Count;
             break;
           }
+          case AssemblyType.LengthAndCount:
           case AssemblyType.Length: {
             item.measureType = ItemMeasureType.Length;
             break;
@@ -147,7 +148,7 @@ export class AssembliesContentProvider implements ContentProvider {
     return mappedItems;
   }
 
-  private mapPriceLaborUnit (uom: string) {
+  private mapPriceLaborUnit(uom: string) {
     switch (uom) {
       case 'E':
         return 1;
@@ -158,7 +159,7 @@ export class AssembliesContentProvider implements ContentProvider {
       default:
         return 0;
     }
-  };
+  }
 
   /**
    * The content being returned may or may not include price and labor information for the component.
