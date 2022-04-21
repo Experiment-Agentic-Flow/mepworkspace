@@ -81,7 +81,7 @@ import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
 import { ReportsDefaultComponent } from './reports/components/reports-default/reports-default.component';
-import { ReportsManufacturerComponent } from './reports/components/reports-manufacturer/reports-manufacturer.component';
+import { ReportsTabbedComponent } from './reports/components/reports-tabbed/reports-tabbed.component';
 
 @NgModule({
   declarations: [
@@ -121,7 +121,7 @@ import { ReportsManufacturerComponent } from './reports/components/reports-manuf
     HomeDefaultComponent,
     HomeManufacturerComponent,
     ReportsDefaultComponent,
-    ReportsManufacturerComponent
+    ReportsTabbedComponent
   ],
   imports: [
     AccordionModule.forRoot(),
