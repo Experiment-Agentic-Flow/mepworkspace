@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentItem, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItem, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
@@ -36,6 +36,9 @@ export class TakeoffContentService {
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
               );
+              if(isLengthCountAssembliesEnabled) {
+                estimateLineItem.assemblyType = estimateLineItem.assemblyType?.toString() === 'Length & Count' ? AssemblyType.LengthAndCount : estimateLineItem.assemblyType;
+              }
               return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
             })
           );

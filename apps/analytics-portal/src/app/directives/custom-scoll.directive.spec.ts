@@ -54,7 +54,7 @@ describe('CustomScrollDirective', () => {
     };
     directive.onScrollEvent({});
   });
-  
+
   it('should set disableBtn to true if top is 0', async () => {
     directive.eleRef = directive.eleRef || {};
     directive.eleRef.nativeElement = {

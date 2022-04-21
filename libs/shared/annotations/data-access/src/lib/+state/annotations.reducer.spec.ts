@@ -8,6 +8,7 @@ import {
   AnnotationGroupSaveObject,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
+  TakeOffIdsByDrawingIdAndMultiPageId,
 } from '@hcworkspace/shared/annotations/model';
 import { Guid } from 'guid-typescript';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
@@ -957,6 +958,7 @@ describe('Annotations Reducer', () => {
               { id: 'annotationId2', visible: true, hidden: false },
               { id: 'annotationId3', visible: false, hidden: true },
             ],
+            multiPageId: 'multiPageId',
           },
           {
             id: 'groupId2',
@@ -1002,6 +1004,26 @@ describe('Annotations Reducer', () => {
         expect(annotation.visible).toBe(false);
         expect(annotation.hidden).toBe(true);
       });
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      expect(result.isCanvasRefreshEnabled).toEqual(false);
+    });
+
+    it('should change visibility for updated annoations which are in the same multipage', () => {
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[] = [
+        { drawingId: 'drawingId5', takeoffIds: ['estimateLineItemId1'], multiPageId: 'multiPageId' },
+      ];
+
+      const payload = {
+        takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
+      result.annotationGroups[0].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
+      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
       expect(result.isCanvasRefreshEnabled).toEqual(false);
     });

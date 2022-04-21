@@ -31,8 +31,13 @@ export class DrawingCompareProcessor {
     }
     image.setOptions(imageConfig.options);
 
-    const result = new Promise<fabric.Image>((resolve) => {
-      image.setSrc(imageConfig.url, () => resolve(image), { crossOrigin: 'anonymous' });
+    const result = new Promise<fabric.Image>((resolve, reject) => {
+      image.setSrc(imageConfig.url, (callback, isError) => {
+        if(isError) {
+          reject(image);
+        }
+        resolve(image)
+      }, { crossOrigin: 'anonymous' });
     });
 
     // Lock image in place

@@ -52,7 +52,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     public customerService: CustomerService,
     public stateService: StateService,
     public errorService: ErrorService) {
-    this.initForm(new ChooseCompanyViewModel(), new UserViewModel(), [], []);
+    this.initForm(new UserViewModel(), [], []);
   }
 
   ngOnInit(): void {
@@ -62,11 +62,17 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     this.subscriptions.forEach(s => s.unsubscribe());
   }
 
-  public initForm(viewModel: ChooseCompanyViewModel, user: UserViewModel,
+  public initForm(user: UserViewModel,
     reports: ReportViewModel[], childCustomers: CustomerViewModel[]): void {
 
+    const model = {
+      roleFriendlyName: this.stateService.effectiveRole,
+      parentCustomerId: +this.stateService.effectiveParentCustomerId,
+      childCustomerId: +this.stateService.effectiveChildCustomerId,
+    } as ChooseCompanyViewModel;
     this.user = user;
-    this.viewModel = viewModel;
+
+    this.viewModel = model;
     this.reports = reports;
     this.childCustomers = childCustomers;
     this.sortCustomerList(this.childCustomers);
