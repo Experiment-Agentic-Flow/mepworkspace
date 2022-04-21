@@ -73,6 +73,8 @@ import { DisconnectUtils } from './core/utilities.disconnect';
 import { Image } from 'fabric/fabric-impl';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { of } from 'rxjs';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -96,6 +98,7 @@ describe('CanvasManager', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let toastService: ToastService;
   let translocoService: TranslocoService;
+  let confirmationDialog: ConfirmationDialog;
 
   let spyResults;
   let spies;
@@ -158,6 +161,10 @@ describe('CanvasManager', () => {
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
+
+    const confirmationDialog: ConfirmationDialog = {
+      okConfirmation() {}
+    } as any;
 
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
@@ -260,6 +267,7 @@ describe('CanvasManager', () => {
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
+        { provide: ConfirmationDialog, useValue: confirmationDialog },
       ],
     }).inject(CanvasManager);
   });
@@ -316,6 +324,7 @@ describe('CanvasManager', () => {
         utilities,
         workspaceUtil,
         toastService,
+        confirmationDialog,
         translocoService
       );
 
@@ -2976,6 +2985,228 @@ describe('CanvasManager', () => {
       expect(addImgSpy.calls.all()[1].args).toEqual([<any>revisedImg]);
 
       expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
+    }));
+
+    it('should call the confirmation dialog if the originalImage is undefind', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 0,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        width: 100,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.reject(), Promise.resolve(<any>revisedImg));
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
+      expect(fitImageSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should call the confirmation dialog if the revisedImage is undefined', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 100,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        width: 0,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.reject());
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
+      expect(fitImageSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should invoke cancelDrawingCompareCallBack upon confirmation of notification with image undefined', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 0,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'okConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.reject(), Promise.reject());
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.cancelDrawingCompareCallBack);
+      expect(fitImageSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should do nothing upon negative confirmation of notification with image undefined (this should never happen)', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 0,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({afterClosed$: of(false)});
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.reject(), Promise.reject());
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(CallbackHandler.invokeNotify).not.toHaveBeenCalledWith(Constants.CALLBACK.cancelDrawingCompareCallBack);
+      expect(fitImageSpy).not.toHaveBeenCalled();
     }));
   });
 
