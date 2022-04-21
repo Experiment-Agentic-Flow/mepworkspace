@@ -28,7 +28,6 @@ import { ConversationViewModel } from '../models/conversation-view-model';
 import { CustomerRole } from '../models/customer-role';
 import { NotificationViewModel } from '../models/notification-view-model';
 import { UserViewModel } from '../models/user-view-model';
-import { SpinnerMode } from '../shared/spinner/models/spinner-mode';
 import { SpinnerComponent } from '../shared/spinner/spinner.component';
 import { CustomerService } from './customer.service';
 import { ErrorService } from './error.service';
@@ -174,9 +173,8 @@ export class StateService {
     });
   }
 
-  public showModalProgress(loadingText: string = '', spinnerMode = SpinnerMode.standard): void {
+  public showModalProgress(loadingText: string = ''): void {
     this.bsModalRef = this.modalService.show(SpinnerComponent, ModalSize.small, true);
-    this.bsModalRef.content.setSpinnerMode(spinnerMode);
 
     if (loadingText && loadingText.length) {
       this.bsModalRef.content.setLoadingText(loadingText);
