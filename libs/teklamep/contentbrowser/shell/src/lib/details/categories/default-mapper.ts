@@ -33,12 +33,12 @@ export class DefaultMapper implements ICategoryMapper {
     this.filterManager.createDropdownFilter(
       FilterType.CheckboxDropdown,
       FiltersLabelsConstants.Manufacturers,
-      null,
-      null,
+      PropertyConstants.ManufacturerName,
+      PropertyConstants.ManufacturerName,
       ComponentPropertyPathConstants.ManufacturerNamePath,
       false,
       false,
-      this.filterManager.dataService.getAllManufacturersForFilters(this.filterManager.filterProperties)
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.ManufacturerNamePath)
     );
   }
 

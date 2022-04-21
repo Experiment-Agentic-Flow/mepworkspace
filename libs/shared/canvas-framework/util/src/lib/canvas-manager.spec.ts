@@ -461,6 +461,7 @@ describe('CanvasManager', () => {
 
   describe('changeMode', () => {
     beforeEach(() => {
+      ActiveCanvas.detached = false;
       spyOn(canvasManager, 'disableAll');
     });
 
@@ -511,6 +512,7 @@ describe('CanvasManager', () => {
 
     [MODES.pan].forEach((mode) =>
       it(`should disable selection if mode is "${mode}"`, () => {
+        ActiveCanvas.detached = true;
         ActiveMode.mode.name = ('not' + mode) as any;
         canvasManager.changeMode({ name: mode });
         expect(ActiveCanvas.canvas.selection).toBe(false);
