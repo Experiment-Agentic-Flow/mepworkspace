@@ -5,8 +5,7 @@ import { Store } from '@ngrx/store';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
-import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
@@ -74,6 +73,17 @@ describe('EstimateTakeoffFacade', () => {
     subject.createLineItem(estimateItem);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createLineItem({ item: estimateItem }));
+  });
+
+  it('duplicateAssembly() should dispatch a duplicateAssembly() action to duplicate the AssemblyLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const assembly: EstimateLineItem = <EstimateLineItem>{ id: '1234', isAssembly: true, children: [] };
+    subject.duplicateAssembly(assembly);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.duplicateAssembly({ assembly: assembly }));
   });
 
   it('updateLineItemDescription() should dispatch an updateLineItemDescription() action to update the EstimateLineItem', () => {
