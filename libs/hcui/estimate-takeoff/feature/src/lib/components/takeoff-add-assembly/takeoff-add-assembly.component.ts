@@ -170,15 +170,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         take(1)
       )
       .subscribe((item) => {
-        //assemblyType is returned as "Count" or "Length" from Topaz, so we have to set it with the right value "C" or "L"
-        //this should be removed/changes on task HON-15860
-        const assemblyType =
-          <string>item.assemblyType === 'Count'
-            ? AssemblyType.Count
-            : <string>item.assemblyType === 'Length'
-            ? AssemblyType.Length
-            : item.assemblyType;
-        this.assemblyTypeChanges.next(assemblyType);
+        this.assemblyTypeChanges.next(item.assemblyType);
       });
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
