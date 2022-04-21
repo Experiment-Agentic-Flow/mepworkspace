@@ -1035,13 +1035,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         const linkedViewService = TestBed.inject(LinkedViewService);
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
         component.annotationFilterState = new AnnotationFilterState();
-        spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});
-        spyOn(component, 'onAnnotationFilterChange');
+        spyOn(linkedViewService,"resetTemporaryLinkedViews").and.callFake(() => {});        
 
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedView']);
-
-        expect(component.onAnnotationFilterChange).toHaveBeenCalledWith({ state: component.annotationFilterState }, false);
+        
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
 
@@ -3603,29 +3601,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onAnnotationFilterChange(filterChangeEvent);
        
         expect(linkedViewService.loadLinkedViewsForDrawing).toHaveBeenCalled();
-      });
-
-      it('should not load LinkedViews For the Drawing if loadLinkedViews is false', () => {
-        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
-        const mockObject2 = { ...mockObject, id: 'foo43' };
-        const mockCanvasObjects = [mockObject, mockObject2];
-
-        const mockAnnotationGroups = [
-          { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
-          { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } }
-        ] as AnnotationGroup[];
-
-        const filterChangeEvent = <any>{ state: 'state', category: 'category' };
-        annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
-        const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
-        const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
-       
-        spyOn(linkedViewService,"loadLinkedViewsForDrawing")        
-        component.drawingChanged = true;
-
-        component.onAnnotationFilterChange(filterChangeEvent, false);
-       
-        expect(linkedViewService.loadLinkedViewsForDrawing).not.toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {

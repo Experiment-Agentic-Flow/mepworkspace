@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -29,11 +29,12 @@ describe('DrawingViewerComponent', () => {
     @Input() drawingsAndScales: [];
   }
 
-  beforeEach(async () => {
+  beforeEach(waitForAsync(() => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
 
     const stateServiceStub = {
+      getDrawingsForEstimate() { },
       selectedEstimateId$: of(),
       allLayers$: of(),
       selectedOrDefaultStyle$: of(),
@@ -79,16 +80,15 @@ describe('DrawingViewerComponent', () => {
       getDrawingsForEstimate() { }
     };
 
-    const drawingViewerStoreStub = <any>{
-      loadDrawingsForEstimate() { },
-      getSelectedDrawing() { },
-      annotations$: of(),
-      drawingsList$: of(<any>[
-        { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]),
-      loadAnnotationsForDrawing() { }
-    };
+    const mockDrawingViewerStore = MockService(DrawingViewerStore);
+    mockDrawingViewerStore.drawingsList$ = of(<any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]);
+    mockDrawingViewerStore.annotations$ = of();
+    mockDrawingViewerStore.loadDrawingsForEstimate = jasmine.createSpy('loadDrawingsForEstimate');
+    mockDrawingViewerStore.loadAnnotationsForDrawing = jasmine.createSpy('loadAnnotationsForDrawing').and.callFake(() => {});
+    mockDrawingViewerStore.getSelectedDrawing = jasmine.createSpy('getSelectedDrawing').and.returnValue(of({ id: 'drawing1' } as Drawing));
 
-    await TestBed.configureTestingModule({
+
+    TestBed.configureTestingModule({
       imports: [
         FeatureToggleModule,
         TranslocoTestingModule,
@@ -109,13 +109,13 @@ describe('DrawingViewerComponent', () => {
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-        { provide: DrawingViewerStore, useFactory: () => drawingViewerStoreStub }
+        { provide: DrawingViewerStore, useFactory: () => mockDrawingViewerStore }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     })
       .compileComponents();
     toolsProvider = TestBed.inject(ToolsProvider);
-  });
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingViewerComponent);
@@ -133,7 +133,7 @@ describe('DrawingViewerComponent', () => {
 
     const drawingViewerStore = TestBed.inject(DrawingViewerStore);
     component.activeRoute = <any>{ queryParams: of({ drawingId: 'drawing1' }) };
-    spyOn(drawingViewerStore, 'loadDrawingsForEstimate').and.returnValue(<any>{ id: 'test', name: 'drawings' });
+    (drawingViewerStore.loadDrawingsForEstimate as jasmine.Spy).and.returnValue(<any>{ id: 'test', name: 'drawings' });
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -143,7 +143,8 @@ describe('DrawingViewerComponent', () => {
   describe('defineObservables', () => {
     it('should call defineObservables() and get list of drawings when no drawingSearchText', () => {
       component.drawingSearchText.next('');
-      component.drawingViewerStore.drawingsList$ = of(<any>[
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.drawingsList$ = of(<any>[
         { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" },
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true }
@@ -309,7 +310,8 @@ describe('DrawingViewerComponent', () => {
   describe('getSelectedDrawing in ngOnInit', () => {
     it('should get selected drawing from getSelectedDrawing', () => {
       component.activeDrawingId = 'drawing1';
-      spyOn(component.drawingViewerStore, 'getSelectedDrawing').and.returnValue(of({ id: 'drawing1' } as Drawing));
+       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      (drawingViewerStore.getSelectedDrawing as jasmine.Spy).and.returnValue(of({ id: 'drawing1' } as Drawing));
       component.ngOnInit();
 
       expect(component.activeDrawingId).toBe('drawing1');
@@ -342,8 +344,8 @@ describe('DrawingViewerComponent', () => {
 
     it('should set default annotation filter state', () => {
       spyOn(component, 'loadAnnotations');
-      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      spyOn(drawingViewerStore, 'getSelectedDrawing').and.returnValue(of({ id: 'changedId' } as Drawing));
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);    
+      (drawingViewerStore.getSelectedDrawing as jasmine.Spy).and.returnValue(of({ id: 'drawing1' } as Drawing));
 
       drawingViewerStore.annotations$ = of(<any>[]);
       component.annotationGroups = <any>[{ id: 'gid0', subJobId: 'subJobId' }, { id: 'gid1' }];
