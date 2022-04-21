@@ -86,7 +86,19 @@ export class AssembliesContentProvider implements ContentProvider {
           catalog: Catalog.Assemblies,
         };
 
-        switch (assembly.assemblyType) {
+        if (this.isLengthCountAssembliesEnabled) {
+          const assemblyType =
+            (item.assemblyType as string) === 'Count'
+              ? AssemblyType.Count
+              : (item.assemblyType as string) === 'Length'
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+              ? AssemblyType.LengthAndCount
+              : item.assemblyType;
+          item.assemblyType = assemblyType;
+        }
+
+        switch (item.assemblyType) {
           case undefined:
           case null:
           case AssemblyType.Count: {
