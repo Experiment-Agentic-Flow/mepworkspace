@@ -102,6 +102,7 @@ export default class Constants {
     toggleDebugToolsCallback: 'toggleDebugToolsCallback',
     drawingsLoadedForCompareCallBack: 'drawingsLoadedForCompareCallBack',
     filterAnnotationByTakeoffIds: 'filterAnnotationByTakeoffIds',
+    cancelDrawingCompareCallBack: 'cancelDrawingCompareCallBack',
   };
 
   static EVENTS = {

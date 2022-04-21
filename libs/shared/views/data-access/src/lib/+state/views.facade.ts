@@ -21,4 +21,8 @@ export class ViewsFacade {
   createPinnedView(view: View) {
     this.store.dispatch(ViewsActions.createPinnedView({view: view }));
   }
+
+  deletePinnedView(view: View) {
+    this.store.dispatch(ViewsActions.deletePinnedView({view: view}));
+  }
 }
