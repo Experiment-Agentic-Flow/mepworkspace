@@ -32,7 +32,7 @@
 
 <ng-template #unlinkedQuantity>
   <dx-number-box
-    [value]="getCellText(cell)"
+    [value]="getCellText(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
     (onValueChanged)="onDataChange($event, cell)"
     >
     </dx-number-box>
