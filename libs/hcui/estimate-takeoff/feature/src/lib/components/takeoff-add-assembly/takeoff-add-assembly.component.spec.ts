@@ -167,11 +167,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
 
     [
-      { assemblyType: 'Count', expectedAssemblyType: AssemblyType.Count },
-      { assemblyType: 'Length', expectedAssemblyType: AssemblyType.Length },
-      { assemblyType: 'C', expectedAssemblyType: AssemblyType.Count },
-      { assemblyType: 'L', expectedAssemblyType: AssemblyType.Length },
-      { assemblyType: 'LnC', expectedAssemblyType: AssemblyType.LengthAndCount },
       { assemblyType: AssemblyType.Count, expectedAssemblyType: AssemblyType.Count },
       { assemblyType: AssemblyType.Length, expectedAssemblyType: AssemblyType.Length },
       { assemblyType: AssemblyType.LengthAndCount, expectedAssemblyType: AssemblyType.LengthAndCount },
@@ -179,7 +174,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       it('should set assemblyType initially, when the slider is opened', () => {
         const selectedLineItem: EstimateLineItem = <EstimateLineItem>{
           isAssembly: true,
-          assemblyType: <any>testCase.assemblyType,
+          assemblyType: testCase.assemblyType,
         };
         const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
