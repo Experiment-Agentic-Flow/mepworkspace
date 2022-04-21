@@ -704,7 +704,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView){
       this.linkedViewService.resetTemporaryLinkedViews();
-      this.onAnnotationFilterChange({ state: this.annotationFilterState }, false);
     }
 
     if (command.tool) {
@@ -1423,7 +1422,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationFiltersInUse = false;
   }
 
-  onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent, loadLinkedViews = true) {
+  onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
     this.cancelMerge();
     this.cancelSplit();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
@@ -1436,11 +1435,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
-    
-    //Stop from reloading linked views when the active tool is changed
-    if (loadLinkedViews){
-      this.linkedViewService.loadLinkedViewsForDrawing();
-    }
+
+    this.linkedViewService.loadLinkedViewsForDrawing();
     
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
