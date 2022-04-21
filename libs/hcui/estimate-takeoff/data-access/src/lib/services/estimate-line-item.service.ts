@@ -62,7 +62,10 @@ export class EstimateLineItemService {
           labor: child.labor,
         }
     );
-    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
+    if(!isDuplicate) {
+      return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
+    }
+    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/duplicate`, assembly);
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
@@ -114,8 +117,8 @@ export class EstimateLineItemService {
             unitPrice: child.unitPrice,
             priceLaborUnit: child.priceLaborUnit,
             labor: child.labor,
-            assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length ? assemblyLength : null,
-            assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count ? assemblyCount : null
+            assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length ? assemblyLength : 0,
+            assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count ? assemblyCount : 0
           }
       ),
     };

@@ -1,4 +1,4 @@
-import { EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoff Actions', () => {
@@ -32,6 +32,18 @@ describe('EstimateTakeoff Actions', () => {
 
   it('should return clearSelectedLineItem action', () => {
     expect(EstimateTakeoffActions.clearSelectedLineItem().type).toBe('[EstimateTakeoff] Clear Selected Line Item');
+  });
+
+  it('should return duplicateAssembly action', () => {
+    expect(EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Assembly'
+    );
+  });
+
+  it('should return duplicateAssemblySuccess action', () => {
+    expect(EstimateTakeoffActions.duplicateAssemblySuccess({ assembly: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Assembly Success'
+    );
   });
 
   it('should return updateSelectedLineItemAssemblyDetails action', () => {
