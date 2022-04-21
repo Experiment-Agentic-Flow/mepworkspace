@@ -86,13 +86,26 @@ export class AssembliesContentProvider implements ContentProvider {
           catalog: Catalog.Assemblies,
         };
 
-        switch (assembly.assemblyType) {
+        if (this.isLengthCountAssembliesEnabled) {
+          const assemblyType =
+            (item.assemblyType as string) === 'Count'
+              ? AssemblyType.Count
+              : (item.assemblyType as string) === 'Length'
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+              ? AssemblyType.LengthAndCount
+              : item.assemblyType;
+          item.assemblyType = assemblyType;
+        }
+
+        switch (item.assemblyType) {
           case undefined:
           case null:
           case AssemblyType.Count: {
             item.measureType = ItemMeasureType.Count;
             break;
           }
+          case AssemblyType.LengthAndCount:
           case AssemblyType.Length: {
             item.measureType = ItemMeasureType.Length;
             break;
@@ -135,7 +148,7 @@ export class AssembliesContentProvider implements ContentProvider {
     return mappedItems;
   }
 
-  private mapPriceLaborUnit (uom: string) {
+  private mapPriceLaborUnit(uom: string) {
     switch (uom) {
       case 'E':
         return 1;
@@ -146,7 +159,7 @@ export class AssembliesContentProvider implements ContentProvider {
       default:
         return 0;
     }
-  };
+  }
 
   /**
    * The content being returned may or may not include price and labor information for the component.
