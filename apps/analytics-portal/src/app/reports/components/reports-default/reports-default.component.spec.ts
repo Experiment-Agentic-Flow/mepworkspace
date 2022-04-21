@@ -202,7 +202,21 @@ describe('ReportsDefaultComponent', () => {
     spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
     const spy = spyOn(mockModalService, 'hide');
     component.showChooseCompany();
-    mockModalRef.content.closeEvent.emit();
+    mockModalRef.content.close();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should close the modal window when the saveEvent is emitted', () => {
+    const mockModalService = TestBed.inject(ModalService);
+    const modal = TestBed.createComponent(ChooseCompanyComponent);
+    const mockModalRef = {
+      content: modal.componentInstance
+    } as BsModalRef;
+
+    spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
+    const spy = spyOn(mockModalService, 'hide');
+    component.showChooseCompany();
+    mockModalRef.content.save();
     expect(spy).toHaveBeenCalled();
   });
 
