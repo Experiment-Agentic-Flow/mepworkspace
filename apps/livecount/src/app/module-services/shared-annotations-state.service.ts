@@ -4,7 +4,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -80,7 +80,8 @@ export class SharedAnnotationStateService extends StateService {
     private stylesFacade: StylesFacade,
     private userSettingsFacade: SharedUserSettingsFacade,
     private layersFacade: LayersFacade,
-    private autocountFacade: AutocountFacade
+    private autocountFacade: AutocountFacade,
+    private drawingService: DrawingsService
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -177,5 +178,9 @@ export class SharedAnnotationStateService extends StateService {
 
   public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
     this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
+  }
+
+  getDrawingsForEstimate(estimateId: string) {
+    return this.drawingService.getDrawingsForEstimate(estimateId);
   }
 }

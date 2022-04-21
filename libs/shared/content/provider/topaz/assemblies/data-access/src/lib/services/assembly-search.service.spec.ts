@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { AssembliesDataAccessConfig } from '../config/assemblies-data-access.config';
 
-describe('DiscoveryAssemblySearchService', () => {
+describe('AssemblySearchService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -16,8 +16,8 @@ describe('DiscoveryAssemblySearchService', () => {
     expect(subject).toBeDefined();
   });
 
-  describe('Search', () => {
-    it('should make a request to the API endpoint with the correct paramaters', () => {
+  describe('searchAssemblies', () => {
+    it('should make a request to the staticAssemblies endpoint with the correct paramaters', () => {
       const config = TestBed.inject(AssembliesDataAccessConfig);
       config.topazAssemblyURI = 'https://topaz.com/assembly';
       const pageNumber = 1;
@@ -26,7 +26,7 @@ describe('DiscoveryAssemblySearchService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblySearchService);
-      subject.search(pageNumber, pageSize, searchWord).subscribe();
+      subject.searchAssemblies(pageNumber, pageSize, searchWord).subscribe();
 
       const expectedUrl = `${config.topazAssemblyURI}/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWord}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
@@ -42,7 +42,7 @@ describe('DiscoveryAssemblySearchService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblySearchService);
-      subject.search(pageNumber, pageSize, searchWord).subscribe();
+      subject.searchAssemblies(pageNumber, pageSize, searchWord).subscribe();
 
       const expectedUrl = `${
         config.topazAssemblyURI
@@ -61,7 +61,7 @@ describe('DiscoveryAssemblySearchService', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject = TestBed.inject(AssemblySearchService);
-        subject.search(pageNumber, pageSize, searchWord).subscribe();
+        subject.searchAssemblies(pageNumber, pageSize, searchWord).subscribe();
 
         const expectedUrl = `${
           config.topazAssemblyURI
@@ -80,13 +80,59 @@ describe('DiscoveryAssemblySearchService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblySearchService);
-      subject.search(pageNumber, pageSize, searchWord).subscribe();
+      subject.searchAssemblies(pageNumber, pageSize, searchWord).subscribe();
 
       const expectedUrl = `${
         config.topazAssemblyURI
       }/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${50}&searchText=${searchWord}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
+    });
+  });
+
+  describe('searchLengthCountAssemblies', () => {
+    it('should make a request to the assemblies endpoint with the correct paramaters', () => {
+      const config = TestBed.inject(AssembliesDataAccessConfig);
+      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const pageNumber = 1;
+      const pageSize = 50;
+      const searchWord = 'search-word';
+      const assemblySearch = {
+        filters: [
+          {
+            property: 'TradeDiscipline',
+            values: ['electrical'],
+          },
+        ],
+        search: {
+          mode: 'end',
+          text: searchWord,
+        },
+      };
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(AssemblySearchService);
+      subject.searchLengthCountAssemblies(pageNumber, pageSize, searchWord).subscribe();
+
+      const expectedUrl = `${config.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+      const requestWrapper = httpTestingController.expectOne(expectedUrl);
+      expect(requestWrapper.request.method).toEqual('POST');
+      expect(requestWrapper.request.body).toEqual(assemblySearch);
+    });
+
+    it('should restrict the pagesize to a maximum of 50 as per the API limitation', () => {
+      const config = TestBed.inject(AssembliesDataAccessConfig);
+      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const pageNumber = 1;
+      const pageSize = 500;
+      const searchWord = 'search-word';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(AssemblySearchService);
+      subject.searchLengthCountAssemblies(pageNumber, pageSize, searchWord).subscribe();
+
+      const expectedUrl = `${config.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=50&api-version=3`;
+      httpTestingController.expectOne(expectedUrl);
     });
   });
 
