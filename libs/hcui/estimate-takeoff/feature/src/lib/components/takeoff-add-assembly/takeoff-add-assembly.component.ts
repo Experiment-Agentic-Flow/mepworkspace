@@ -169,7 +169,17 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         filter((item) => item != null),
         take(1)
       )
-      .subscribe((item) => this.assemblyTypeChanges.next(item.assemblyType));
+      .subscribe((item) => {
+        //assemblyType is returned as "Count" or "Length" from Topaz, so we have to set it with the right value "C" or "L"
+        //this should be removed/changes on task HON-15860
+        const assemblyType =
+          <string>item.assemblyType === 'Count'
+            ? AssemblyType.Count
+            : <string>item.assemblyType === 'Length'
+            ? AssemblyType.Length
+            : item.assemblyType;
+        this.assemblyTypeChanges.next(assemblyType);
+      });
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
@@ -190,11 +200,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   onAssemblyItemAdded(assemblyItem: EstimateLineItem) {
-    //set input property for assembly-length-count-details component
+    //set input property for assembly-length-count-details component, so assembly details datagrid is updated
     this.newAssemblyItem = cloneDeep(assemblyItem);
+
     //update assemblyType
     let assemblyType: AssemblyType;
+    //when child measureType (newAssemblyItem) is different from the parent measureType (estimateLineItem), the assemblyType have to be handled
     if (this.newAssemblyItem.measureType !== this.estimateLineItem.measureType) {
+      //when measureType is different and parent assemblyType is not LengthAndCount, set assemblyType to LengthAndCount and do the required changes after assemblyType changes
       if (this.estimateLineItem.assemblyType !== AssemblyType.LengthAndCount) {
         assemblyType = AssemblyType.LengthAndCount;
         this.handleAssemblyTypeChanges(assemblyType);
@@ -382,7 +395,12 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   }
 
   private handleAssemblyTypeChanges(assemblyType: AssemblyType) {
+    //set new assemblyType on assemblyTypeChanges in order to enable/disable Length and Count fields on slider
     this.assemblyTypeChanges.next(assemblyType);
+
+    //set and emit measureType when assemblyType changes, so the right type of annotation is drawn
+    //when assemblyType is Count, measureType is Count and a dot annotation is drawn
+    //when assemblyType is Length or LengthAndCount, measureType is Length and a line annotation is drawn
     const measureType = assemblyType === AssemblyType.Count ? ItemMeasureType.Count : ItemMeasureType.Length;
     this.measureTypeChanged.emit({ estimateLineItem: this.estimateLineItem, measureType: measureType });
   }

@@ -1,11 +1,6 @@
 import { AssemblyLengthCountDetailsComponent } from './assembly-length-count-details.component';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
-import {
-  AssemblyType,
-  Catalog,
-  EstimateLineItem,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -252,11 +247,9 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       expect(rowTotals[1]).toEqual(0);
     });
 
-    xit('should insert the new item in store', () => {
+    it('should insert the new item in store when changes contain newAssemblyItem', () => {
       fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       component = fixture.componentInstance;
-      component.lengthQuantity = 5;
-      component.countQuantity = 2;
       component.assemblyItems = <any>[
         {
           id: '1',
@@ -265,37 +258,20 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
-        {
-          id: '2',
-          itemDescription: 'item-b',
-          assemblyItemQuantity: 50,
-          measureType: ItemMeasureType.Count,
-          assemblyItemFrequency: 5,
-        },
       ];
       fixture.detectChanges();
 
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
-            getDataSource() {
-              return <any>{
-                store() {
-                  return <any>{
-                    data: [],
-                    onPush: (changes) => {
-                      // Your code goes here
-                    },
-                    push: jasmine.createSpy('push'),
-                    load() {},
-                  };
-                },
-              };
-            },
+            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+              store: jasmine.createSpy('store').and.returnValue({
+                push: jasmine.createSpy('push'),
+              }),
+            }),
           },
         },
       };
-      fixture.detectChanges();
 
       const newAssemblyItem = {
         id: '3',
@@ -312,12 +288,44 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           isFirstChange: () => false,
         },
       };
+
       component.ngOnChanges(newChanges);
-      fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.getDataSource().store().push).toHaveBeenCalledWith([
         { type: 'insert', data: newAssemblyItem, index: 0 },
       ]);
+    });
+
+    it('should not insert the new item in store when changes does not contain newAssemblyItem', () => {
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      component.assemblyItems = <any>[
+        {
+          id: '1',
+          itemDescription: 'item-a',
+          assemblyItemQuantity: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 2,
+        },
+      ];
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+              store: jasmine.createSpy('store').and.returnValue({
+                push: jasmine.createSpy('push'),
+              }),
+            }),
+          },
+        },
+      };
+
+      const newChanges: SimpleChanges = <any>{};
+      component.ngOnChanges(newChanges);
+
+      expect(component.mepGrid.dxGrid.instance.getDataSource().store().push).not.toHaveBeenCalled();
     });
   });
 

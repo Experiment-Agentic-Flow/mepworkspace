@@ -165,6 +165,33 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(component.estimateLineItem).toEqual(selectedLineItem);
     });
+
+    [
+      { assemblyType: 'Count', expectedAssemblyType: AssemblyType.Count },
+      { assemblyType: 'Length', expectedAssemblyType: AssemblyType.Length },
+      { assemblyType: 'C', expectedAssemblyType: AssemblyType.Count },
+      { assemblyType: 'L', expectedAssemblyType: AssemblyType.Length },
+      { assemblyType: 'LnC', expectedAssemblyType: AssemblyType.LengthAndCount },
+      { assemblyType: AssemblyType.Count, expectedAssemblyType: AssemblyType.Count },
+      { assemblyType: AssemblyType.Length, expectedAssemblyType: AssemblyType.Length },
+      { assemblyType: AssemblyType.LengthAndCount, expectedAssemblyType: AssemblyType.LengthAndCount },
+    ].forEach((testCase) => {
+      it('should set assemblyType initially, when the slider is opened', () => {
+        const selectedLineItem: EstimateLineItem = <EstimateLineItem>{
+          isAssembly: true,
+          assemblyType: <any>testCase.assemblyType,
+        };
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+        fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+        component = fixture.componentInstance;
+        component.assemblyTypeChanges.next = jasmine.createSpy('next');
+        fixture.detectChanges();
+
+        expect(component.assemblyTypeChanges.next).toHaveBeenCalledWith(testCase.expectedAssemblyType);
+      });
+    });
   });
 
   describe('onPanelClosed', () => {
