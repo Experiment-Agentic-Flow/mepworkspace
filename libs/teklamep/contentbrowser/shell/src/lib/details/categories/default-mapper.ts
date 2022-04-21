@@ -19,6 +19,11 @@ export class DefaultMapper implements ICategoryMapper {
   }
 
   createCategoryFilters(): void {
+    this.createDefaultFilters();
+    this.getAllComponents(); //must be called last
+  }
+
+  protected createDefaultFilters(): void {
     if (
       this.filterManager.filterProperties.manufacturers &&
       !this.filterManager.filterProperties.manufacturers.length
@@ -26,6 +31,9 @@ export class DefaultMapper implements ICategoryMapper {
       this.createManufacturersFilter();
     }
     this.createProductSeriesFilter();
+  }
+
+  protected getAllComponents(): void {
     this.filterManager.getAllComponents();
   }
 
