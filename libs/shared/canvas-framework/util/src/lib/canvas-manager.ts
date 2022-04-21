@@ -80,6 +80,7 @@ import { UncountUtils } from './core/utilities.uncount';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -501,6 +502,25 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.clear();
+  }
+
+  setDrawingView(drawingId, viewport) {
+    if (ActiveCanvas.drawingId !== drawingId) {
+      this.loadedDrawingUrl$.pipe(take(1)).subscribe((loaded) => {
+        this.setView(viewport);
+      });
+      CallbackHandler.invoke({ name: Constants.CALLBACK.drawingChangedCallBack, type: 'notify', data: drawingId });
+    }
+    else {
+      this.setView(viewport);
+    }
+  }
+
+  setView(viewport) {
+    this.forEachCanvas((canvas) => {
+      canvas.setCanvasPanZoom(viewport.tx, viewport.ty, viewport.a);
+      canvas.requestRenderAll();
+    });
   }
 
   setViewport(viewport: { width: number; height: number }) {

@@ -16,6 +16,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   saveViewForm: FormGroup;
   allViews: View[];
   filteredViews: View[];
+  filterValue: string;
   viewsLoaded = false;
   viewsCountCheck: number;
 
@@ -32,14 +33,14 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
       if(this.viewsCountCheck == null) {
         this.viewsCountCheck = x.length;
       }
-      this.assignCopy();
+      this.filterViews(this.filterValue);
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
   }
 
   ngAfterViewChecked() {
-    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck != this.allViews.length) {
+    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck !== this.allViews.length) {
       this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
       this.viewsCountCheck = this.allViews.length;
     }
@@ -82,6 +83,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   }
 
   filterViews(value) {
+    this.filterValue = value;
     if(!value) {
       this.assignCopy();
     }
@@ -104,7 +106,10 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   }
 
   deletePinnedView(view: View) {
-    let viewClone: View = {...view, drawingId: this.drawingId};
-    this.viewsFacade.deletePinnedView(viewClone);
+    this.viewsFacade.deletePinnedView(view);
+  }
+
+  selectPinnedView(view: View) {
+    this.canvasManager.setDrawingView(view.drawingId, view.viewport);
   }
 }
