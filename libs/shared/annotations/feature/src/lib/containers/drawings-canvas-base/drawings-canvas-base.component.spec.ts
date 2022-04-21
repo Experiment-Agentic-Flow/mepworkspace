@@ -385,6 +385,18 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('loadAnnotationsForDrawing', () => {
+    it('should load annotations for the drawing if there is an active drawing and the active drawing is not no drawing on ngOnInit', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.selectedDrawing$ = of(<any>{id: "1234", isDigitalDrawing: true});
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, "loadAnnotationsForDrawing").and.returnValue();  
+     
+      component.ngOnInit();
+
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith("1234");
+    });
+  });
 
   it('activeDrawing$ should be stateService.selectedDrawing$', () => {
     // must be defined for use in template

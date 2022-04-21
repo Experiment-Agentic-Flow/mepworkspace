@@ -85,7 +85,7 @@ describe('DrawingViewerComponent', () => {
     mockDrawingViewerStore.annotations$ = of();
     mockDrawingViewerStore.loadDrawingsForEstimate = jasmine.createSpy('loadDrawingsForEstimate');
     mockDrawingViewerStore.loadAnnotationsForDrawing = jasmine.createSpy('loadAnnotationsForDrawing').and.callFake(() => {});
-    mockDrawingViewerStore.getSelectedDrawing = jasmine.createSpy('getSelectedDrawing').and.returnValue(of({ id: 'drawing1' } as Drawing));
+    mockDrawingViewerStore.getSelectedDrawing = jasmine.createSpy('getSelectedDrawing').and.callFake(() => of({ id: 'drawing1' } as Drawing));
 
 
     TestBed.configureTestingModule({
