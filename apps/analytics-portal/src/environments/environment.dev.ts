@@ -47,7 +47,6 @@ export const environment = {
     'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-analyticsportal.mepdevelopment.net%2Flogin',
 
   // Feature override flags
-  showProfitAiFeature: true,
   showContactsFeature: true,
 
   // Web Service Urls
@@ -55,7 +54,6 @@ export const environment = {
   notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
   userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
-  profitEstimationServiceUrl: 'https://dev-analyticsprofitestimationservice.mepdevelopment.net/',
 
   // Reports
   workspaceId: '68fef881-5c13-4cd3-b9fc-42f651515f9a',
@@ -65,7 +63,6 @@ export const environment = {
   notificationVersionUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/Service/Health',
   reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/Service/Health',
-  estimationVersionUrl: 'https://dev-analyticsprofitestimationservice.mepdevelopment.net/Service/Health',
 
   // Email Settings
   emailApiUrl: 'https://dev-analyticscoreservice.mepdevelopment.net/Email',
