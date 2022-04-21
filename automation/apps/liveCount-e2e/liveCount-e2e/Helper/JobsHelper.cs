@@ -8,7 +8,8 @@ namespace liveCount_e2e.Helper
   public class JobsHelper
   {
     private WebDriverManager _webDriverManager;
-    public static Random random = new Random();
+    static Guid id = Guid.NewGuid();
+    public string JobName = "LCC " + id;
 
     public JobsHelper(WebDriverManager webDriverManager)
     {
@@ -26,11 +27,30 @@ namespace liveCount_e2e.Helper
       CreateJobPopUpPage createJobPopUpPage = new CreateJobPopUpPage(_webDriverManager);
       jobsPage.IsCreateJobButtonDisplayed();
       jobsPage.ClickCreateJobButton();
-      createJobPopUpPage.SendKeysJobName();
+      createJobPopUpPage.SendKeysJobName(JobName);
       createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
       createJobPopUpPage.ClickCreateButton();
-       Thread.Sleep(400);
+      createJobPopUpPage.WaitforInvisibilityOfCreateJobButton();
     }
+
+    public string ReturnJobNameByIndex()
+    {
+      JobsPage jobsPage = new JobsPage(_webDriverManager);
+
+      var JobCount = jobsPage.CountOfAllJobsDisplayed();
+      string ReturnJobName;
+
+      for (var i = 0; i < JobCount; i++)
+      {
+        ReturnJobName = jobsPage.ReturnTextJobName(i);
+        if (ReturnJobName == JobName)
+        {
+          return ReturnJobName;
+        }
+      }
+      return "No Matching Job Found";
+    }
+    
 
     public void DeleteAllJobs()
     {
@@ -48,6 +68,7 @@ namespace liveCount_e2e.Helper
           jobsPage.ClickFirstJobDisplayed();
           jobsPage.ClickDeleteJobButton();
           deleteJobPopUpPage.ClickConfirmJobDelete();
+          //small sleep is required to allow job to be deleted from jobs list
           Thread.Sleep(200);
         }
       }
