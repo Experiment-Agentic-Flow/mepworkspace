@@ -374,7 +374,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
-        correlationId : 'new-guid',
+        correlationId: 'new-guid',
       });
     });
 
@@ -450,7 +450,9 @@ describe('Annotations Reducer', () => {
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
       expect(found.annotations[2].multiDrawingLink.allCounts.length).toEqual(2);
-      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts)
+      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(
+        mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
+      );
     });
   });
 
@@ -670,7 +672,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
-        correlationId : 'new-guid',
+        correlationId: 'new-guid',
       });
     });
   });
@@ -722,10 +724,9 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
-        correlationId : 'new-guid',
+        correlationId: 'new-guid',
       });
     });
-
 
     it('should find and replace an existing continuation points from other annotations group with in the same multipage ', () => {
       const mockNewAnnotationGroup1: AnnotationGroup = {
@@ -799,9 +800,10 @@ describe('Annotations Reducer', () => {
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
       expect(found.annotations[2].multiDrawingLink.allCounts.length).toEqual(2);
-      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts)
+      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(
+        mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
+      );
     });
-
   });
 
   describe('updateAnnotationGroup', () => {
