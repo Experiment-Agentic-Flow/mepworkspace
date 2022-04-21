@@ -81,7 +81,7 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.duplicateAssemblySuccess({ assembly });
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate'));
+            this.toastService.error(action.assembly.itemDescription + this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )

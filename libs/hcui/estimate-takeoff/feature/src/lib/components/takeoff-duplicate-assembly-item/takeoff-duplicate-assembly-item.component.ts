@@ -99,10 +99,10 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
       .pipe(
         tap((item) => (this.showBusy = !item.children)),
         switchMap((item) =>
-          !item.children && (item.assemblyCount > 0 || item.assemblyLength > 0) ? this.loadAssemblyContents(item) : of(item),
+          !item.children ? this.loadAssemblyContents(item) : of(item),
         ),
         switchMap((item: EstimateLineItem) =>
-          item.assemblyCount > 0 || item.assemblyLength > 0 ? this.calculateAssemblyTotals(item, true) : of(item)
+          this.calculateAssemblyTotals(item, true)
         ),
         map((item) => this.mapItemPriceLabor(item)),
         tap(() => (this.showBusy = false)),
@@ -149,11 +149,14 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     return this.estimateLineItemService.getAssemblyContents(assembly.estimateId, assembly.id).pipe(
       map((components) => {
         assembly.children = components;
+        //when an assembly item is duplicated we need to know each value of the how many/how often ratio
+        //so we will store this ratio on the quantity property of line item
+        //which will be used when the price and labor are calculated before changing them
         components.forEach(lineItem => {
           if(lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-            lineItem.quantity = (lineItem.quantity / assembly.assemblyLength);
+            lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
           } else {
-            lineItem.quantity = (lineItem.quantity / assembly.assemblyCount);
+            lineItem.quantity = lineItem.quantity / assembly.assemblyCount;
           }
         });
         return assembly;
@@ -285,7 +288,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     } catch (error) {
       this.showBusy = false;
       this.closePanel();
-      this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate'));
+      this.toastService.error(estimateLineItem.itemDescription + this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate'));
     }
   }
 
