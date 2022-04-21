@@ -22,6 +22,6 @@
     "cancel": "Annuler",
     "duplicate": "Dupliquer",
     "successDuplicate": "{{itemDescription}} a été dupliquée",
-    "failedDuplicate": "{{itemDescription}} n'a pas été dupliquée"
+    "failedDuplicate": " n'a pas été dupliquée"
   }
 }
