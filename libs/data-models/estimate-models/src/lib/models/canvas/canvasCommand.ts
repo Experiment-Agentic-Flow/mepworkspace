@@ -56,6 +56,7 @@ export enum CANVAS_CALLBACK {
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
   saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
   drawingsLoadedForCompareCallBack = 'drawingsLoadedForCompareCallBack',
+  filterAnnotationByTakeoffIds = 'filterAnnotationByTakeoffIds',
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack'
 }
 
