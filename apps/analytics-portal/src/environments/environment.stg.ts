@@ -107,6 +107,11 @@ export const environment = {
       quotes: 'ddc69f63-bc24-4dcb-af4b-f0a5783d10f2',
       projectInsights: '72063e3c-fe2b-4f77-952f-a2c2c72ba68c',
       models: '8f617de0-4739-40bd-894c-ad6b8231e7fd'
+    },
+    contractor: {
+      sysque: '487e8ae1-413e-46f8-a93c-9d2bd0a5acd2',
+      mepContent: '5939eee7-9c72-47a7-9f85-21d299025448',
+      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
     }
   }
 };
