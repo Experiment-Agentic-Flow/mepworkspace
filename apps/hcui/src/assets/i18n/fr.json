@@ -543,7 +543,7 @@
     },
     "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
     "drawingCompare": {
-      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+      "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     }
   },
   "graphicalTakeoff": {
