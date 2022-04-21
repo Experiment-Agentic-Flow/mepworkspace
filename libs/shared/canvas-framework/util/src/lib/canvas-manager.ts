@@ -858,12 +858,11 @@ export class CanvasManager {
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
-  pauseActiveTool(){
+  pauseActiveTool() {
     ActiveTool.tool.paused = true;
-
   }
 
-  resumeActiveTool(){
+  resumeActiveTool() {
     ActiveTool.tool.paused = false;
   }
 
@@ -1777,7 +1776,7 @@ export class CanvasManager {
   selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
     let allTakeoffs = [];
 
-     takeoffIds.forEach((takeoffId) => {
+    takeoffIds.forEach((takeoffId) => {
       const group = Selector.getObjectsByTakeoffId(takeoffId);
 
       allTakeoffs = allTakeoffs.concat(group);
@@ -1786,7 +1785,7 @@ export class CanvasManager {
     this.selectObjects(allTakeoffs, isExternal);
   }
 
-  private selectObjects(getObjectsToSelect: any[] , isExternal: boolean) {
+  private selectObjects(getObjectsToSelect: any[], isExternal: boolean) {
     const objects = getObjectsToSelect || [];
 
     const objectsToSelect = objects.filter((obj) => obj.selectable);
@@ -2098,5 +2097,13 @@ export class CanvasManager {
 
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
+  }
+
+  filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+      type: 'notify',
+      data: { filterTakeoffIds },
+    });
   }
 }
