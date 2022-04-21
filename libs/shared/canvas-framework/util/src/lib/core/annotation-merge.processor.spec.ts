@@ -160,6 +160,16 @@ describe('AnnotationMergeProcessor', () => {
       expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.mustBeSameType');
     });
 
+    it('should create warning toast with message if both the groups that are selected is linked annotations', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
+
+      annotationMergeProcessor.isMergeSelectionValid([{id:"group1", groupId: "test1", takeoffId: '1'}], [{id:"group2", groupId: "test2", takeoffId: '2'}]);
+
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBothBeLinked');
+    });
+
     it('should return false if the first group selected doesnt support the merge', () => {
       spyOn(AnnotationObjectInfo, 'supportMerge').and.callFake((group) => {
         return group.id === 'group2';

@@ -37,9 +37,12 @@ export class UserConfig {
   private static protractorTrimbleId = UserConfig.stringEmpty;
   private static protractorAccessToken = UserConfig.stringEmpty;
   private static accessToken = UserConfig.stringEmpty;
+  private static featureFlags: Record<string, boolean> = {};
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
+
+  public static showBendablePipes = 'ShowBendablePipes';
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -63,6 +66,10 @@ export class UserConfig {
 
   static get PreselectedComponentGroup(): string {
     return UserConfig.preselectedComponentGroup;
+  }
+
+  static get FeatureFlags() {
+    return UserConfig.featureFlags;
   }
 
   static get AccessToken(): string {
@@ -100,6 +107,7 @@ export class UserConfig {
    * @param params URL paramter
    */
   private static getParametersFromURL(params: URL): void {
+    const showbendablepipes = 'showbendablepipes';
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
     const e2eAccessToken = 'e2etoken';
@@ -136,6 +144,10 @@ export class UserConfig {
     this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
+
+    if (params.searchParams.get(showbendablepipes)) {
+      this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
+    }
   }
 
   /**
@@ -146,6 +158,7 @@ export class UserConfig {
     const wpfAccessToken = 'accessToken';
     const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
+    const wpfFeatureFlags = 'featureFlags';
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
 
@@ -182,6 +195,9 @@ export class UserConfig {
       ? window[this.inputObjectName][wpfResultBoundObjectName]
       : undefined;
 
+    this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
+      ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
+      : {};
   }
 
   /**

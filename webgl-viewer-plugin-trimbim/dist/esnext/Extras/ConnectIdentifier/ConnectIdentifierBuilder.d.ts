@@ -1,5 +1,5 @@
-import { Box3 } from "@technology/webgl-viewer/dist/esnext/interfaces";
-import { Entity } from "../../interfaces";
+import { Entity } from "../../common";
+import { Box3 } from "three";
 export declare class ConnectIdentifierBuilder {
     tryGetPersistentIdentifier(entity: Entity): string;
     private getSpatialHashIdentifier;

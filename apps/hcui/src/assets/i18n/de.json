@@ -543,7 +543,7 @@
     },
     "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
     "drawingCompare": {
-      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+      "drawingCompareFailed": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     }
   },
   "graphicalTakeoff": {
@@ -1658,5 +1658,12 @@
     "sites": "Standorte",
     "attachments": "Anhänge",
     "projects": "Projekte"
+  },
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Drücken Sie die Taste Weiter, wenn Sie bereit sind, den zweiten Knoten zu platzieren, und platzieren Sie dann den zweiten Knoten",
+      "nextButton": "Weiter",
+      "cancelButton": "Abbrechen"
+    }
   }
 }

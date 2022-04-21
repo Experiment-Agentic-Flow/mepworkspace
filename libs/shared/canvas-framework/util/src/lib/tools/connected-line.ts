@@ -147,11 +147,9 @@ export default class ConnectedLineTool extends AnnotationTool {
           linkPointId: ActiveTool.tool.runInfo.linkPointId,
           linkLength: ActiveTool.tool.runInfo.length,
           linkCount: ActiveTool.tool.runInfo.count,
-          thisLength: 0,
-          thisCount: 0,
           thisRevisionId: ActiveCanvas.drawingId,
           thisDrawingName: ActiveCanvas.drawingName,
-          allCounts: ActiveTool.tool.drawingCounts,
+          allCounts: ActiveTool.tool.runInfo?.drawingCount,
         };
 
         const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink });
@@ -332,8 +330,8 @@ export default class ConnectedLineTool extends AnnotationTool {
       //count the final group of objects for saving
       const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
       let drawingCounts = [];
-      if (ActiveTool.tool.drawingCounts) {
-        drawingCounts = ActiveTool.tool.drawingCounts;
+      if (ActiveTool.tool.runInfo?.drawingCount) {
+        drawingCounts = ActiveTool.tool.runInfo.drawingCount;
       }
 
       //if continued run from previous page add a drawingCount to the first point
@@ -367,8 +365,6 @@ export default class ConnectedLineTool extends AnnotationTool {
 
       if (ActiveTool.tool.continuedRun) {
         //update the first point with the continued run calculated length and count if this is a continued run
-        this.objectsToSave[0].multiDrawingLink.thisLength = groupCount.countedLength;
-        this.objectsToSave[0].multiDrawingLink.thisCount = groupCount.countedCount;
         this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
         this.objectsToSave[0].supportHover = true;
         //if more than one drawing in the continued run group we need the counts
@@ -397,8 +393,6 @@ export default class ConnectedLineTool extends AnnotationTool {
           linkCount: 0,
           thisRevisionId: ActiveCanvas.drawingId,
           thisDrawingName: ActiveCanvas.drawingName,
-          thisLength: groupCount.countedLength,
-          thisCount: groupCount.countedCount,
           allCounts: drawingCounts,
         };
 

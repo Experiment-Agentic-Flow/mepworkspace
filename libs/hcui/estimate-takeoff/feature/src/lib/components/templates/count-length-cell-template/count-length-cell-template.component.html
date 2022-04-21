@@ -7,10 +7,10 @@
     [title]="getCellText(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
-      'read-only-cell': !!cell.data.annotationGroupId || isEmptyCell
+      'read-only-cell': isReadOnlyCell
     }"
   >
-    <ng-container *ngIf="!!cell.data.annotationGroupId && !!showAnnotation(cell); else unlinkedQuantity">
+    <ng-container *ngIf="showAnnotation(cell); else unlinkedQuantity">
       <div class="row">
         <div
           id="annotationIcon"

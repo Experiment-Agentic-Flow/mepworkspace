@@ -1,0 +1,34 @@
+{
+  "welcome": "Bienvenue à",
+  "customer": {
+    "customerSelected": "Client sélectionné",
+    "changeSelectedCustomer": "Modifier le client sélectionné",
+    "customerRequired": "Le client est requis",
+    "chooseYourCompany": "Choisir votre société",
+    "company": "Société",
+    "continue": "Continuer"
+  },
+  "settingsMenu": {
+    "termsOfService": "Conditions d'utilisation",
+    "signOut": "Se déconnecter",
+    "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
+    "signOutCancel": "Annuler",
+    "tooltip": {
+      "mainMenu": "Menu principal",
+      "home": "Accueil",
+      "help": "Aide",
+      "profile": "Profil"
+    },
+    "companySettings": "Paramètres de l'enterprise"
+  },
+  "leftNavigation": {
+    "projects": "Projets",
+    "mySuppliers": "Mes fournisseurs"
+  },
+  "yesDelete": "Oui, supprimer",
+  "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
+  "cancelButton": "Annuler",
+  "calendar": {
+    "today": "Aujourd'hui"
+  }
+}

@@ -6,21 +6,13 @@
   "tasksRunnerOptions": {
     "default": {
       "options": {
-        "cacheableOperations": [
-          "build",
-          "lint",
-          "test"
-        ],
+        "cacheableOperations": ["build", "lint", "test"],
         "cacheDirectory": "tmp/nx"
       }
     },
     "cicd": {
       "options": {
-        "cacheableOperations": [
-          "build",
-          "lint",
-          "test"
-        ],
+        "cacheableOperations": ["build", "lint", "test"],
         "cacheDirectory": "/tmp/nx"
       }
     }
@@ -33,7 +25,7 @@
       "typescriptMismatch": false,
       "versionMismatch": false
     },
-    "defaultCollection": "@angular-eslint/schematics",
+    "defaultCollection": "@nrwl/angular",
     "analytics": false
   },
   "defaultProject": "hcui",

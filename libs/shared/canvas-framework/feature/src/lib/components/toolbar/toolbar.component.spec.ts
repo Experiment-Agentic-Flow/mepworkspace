@@ -4,17 +4,16 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import {
   TOOL_CATEGORY,
-  KEY_BINDING_ACTION,
   TOOL_TYPE,
   COMMAND,
   CanvasCommand,
-} from '@hcworkspace/data-models/estimate-models';
+} from '@hcworkspace/shared/canvas-framework/model';
 import { SimpleChange } from '@angular/core';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ToolbarComponent', () => {
@@ -215,33 +214,58 @@ describe('ToolbarComponent', () => {
     const hotKeysService = TestBed.inject(HotkeysService);
     spyOn(hotKeysService, 'add');
 
-    const defaultKeyboardShortcuts = {
+    const keyboardShortcuts = {
       [KEY_BINDING_ACTION.pan]: 'p',
       [KEY_BINDING_ACTION.select]: 's',
     } as KeyboardShortcuts;
-    const keyboardShorcutsSubject = new BehaviorSubject<KeyboardShortcuts>(defaultKeyboardShortcuts);
-    stateService.keyboardShortcuts$ = keyboardShorcutsSubject;
+    const keyboardShortcutsSubject = new BehaviorSubject<KeyboardShortcuts>(keyboardShortcuts);
+    stateService.keyboardShortcuts$ = keyboardShortcutsSubject;
+
     component.ngOnInit();
 
-    const allCalls = (hotKeysService.add as jasmine.Spy).calls.all();
+    const hotkeyAddCalls = (hotKeysService.add as jasmine.Spy).calls.all();
+    expect(hotkeyAddCalls.length).toBe(2);
 
-    const selectHotkey = allCalls[0].args[0] as Hotkey;
+    const selectHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
     selectHotkey.callback({} as KeyboardEvent, '');
     expect(component.activateTool).toHaveBeenCalledWith(selectTool);
-    expect(selectHotkey.combo).toEqual([defaultKeyboardShortcuts[KEY_BINDING_ACTION.select]]);
+    expect(selectHotkey.combo).toEqual([keyboardShortcuts[KEY_BINDING_ACTION.select]]);
     expect(selectHotkey.description).toEqual((selectTool as CanvasCommand).name);
 
-    const panHotkey = allCalls[1].args[0] as Hotkey;
+    const panHotkey = hotkeyAddCalls[1].args[0] as Hotkey;
     panHotkey.callback({} as KeyboardEvent, '');
     expect(component.activateTool).toHaveBeenCalledWith(panTool);
-    expect(panHotkey.combo).toEqual([defaultKeyboardShortcuts[KEY_BINDING_ACTION.pan]]);
+    expect(panHotkey.combo).toEqual([keyboardShortcuts[KEY_BINDING_ACTION.pan]]);
     expect(panHotkey.description).toEqual((panTool as CanvasCommand).name);
+  });
+
+  it('should not try to bind if keybinding is not provided', () => {
+    const hotKeysService = TestBed.inject(HotkeysService);
+    spyOn(hotKeysService, 'add');
+
+    const keyboardShortcuts = {
+      [KEY_BINDING_ACTION.select]: 's',
+      // will not provide [KEY_BINDING_ACTION.pan]: 'p',
+    } as KeyboardShortcuts;
+    const keyboardShortcutsSubject = new BehaviorSubject<KeyboardShortcuts>(keyboardShortcuts);
+    stateService.keyboardShortcuts$ = keyboardShortcutsSubject;
+
+    component.ngOnInit();
+
+    const hotkeyAddCalls = (hotKeysService.add as jasmine.Spy).calls.all();
+    expect(hotkeyAddCalls.length).toBe(1); // tried to bind a single one
+
+    const selectHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    expect(selectHotkey.combo).toEqual([keyboardShortcuts[KEY_BINDING_ACTION.select]]);
   });
 
   it('should not bind hotkeys if no keybindings provided', () => {
     const hotKeysService = TestBed.inject(HotkeysService);
     spyOn(hotKeysService, 'add');
+    stateService.keyboardShortcuts$ = NEVER;
+
     component.ngOnInit();
+
     expect(hotKeysService.add).not.toHaveBeenCalled();
   });
 

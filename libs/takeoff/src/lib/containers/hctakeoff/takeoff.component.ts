@@ -9,13 +9,10 @@ import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
 
 import {
-  CanvasCommand,
   AuditTrailRecord,
-  TOOL_CATEGORY,
   TakeoffViewModel,
   CanvasObject,
   CANVAS_CALLBACK,
-  COMMAND,
   CanvasCommandRequest,
   Scale,
   ScaleType
@@ -29,6 +26,7 @@ import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { InstructionsService } from '../../services/instructions.service';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-takeoff',
@@ -395,11 +393,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
-      case CANVAS_CALLBACK.linkedViewInitialPointPlaced:
+      case CANVAS_CALLBACK.linkedViewPointPlaced:
         this.handleLinkedViewInitial(event);
-        break;
-      case CANVAS_CALLBACK.linkedViewSecondaryPointPlaced:
-        this.handleLinkedViewSecondary(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
         if (this.activeCommandId) {

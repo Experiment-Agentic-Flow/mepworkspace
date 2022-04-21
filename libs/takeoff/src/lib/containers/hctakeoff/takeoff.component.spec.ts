@@ -37,12 +37,7 @@ import {
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import {
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
   CanvasCommandRequest,
-  KEY_BINDING_ACTION,
   initialTakeoffState,
   CANVAS_CALLBACK,
 } from '@hcworkspace/data-models/estimate-models';
@@ -59,6 +54,8 @@ import {
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -480,16 +477,9 @@ describe('TakeoffComponent', () => {
 
     it('should handle notifyUser linkedViewInitialPointPlaced', () => {
       spyOn(component, 'handleLinkedViewInitial');
-      const event = { name: CANVAS_CALLBACK.linkedViewInitialPointPlaced, data: {} };
+      const event = { name: CANVAS_CALLBACK.linkedViewPointPlaced, data: {} };
       component.onNotifyUser(event);
       expect(component.handleLinkedViewInitial).toHaveBeenCalled();
-    });
-
-    it('should handle notifyUser linkedViewSecondaryPointPlaced', () => {
-      spyOn(component, 'handleLinkedViewSecondary');
-      const event = { name: CANVAS_CALLBACK.linkedViewSecondaryPointPlaced, data: {} };
-      component.onNotifyUser(event);
-      expect(component.handleLinkedViewSecondary).toHaveBeenCalled();
     });
 
     //refactor out notify from takeoff, change to call logger service

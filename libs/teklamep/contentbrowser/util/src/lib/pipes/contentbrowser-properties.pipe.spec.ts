@@ -42,11 +42,15 @@ describe('ContentbrowserPropertiesPipe', () => {
     externalLength1: '1',
     externalLength2: '2',
     pressureStage: '10',
+    diameter1Description: '20',
+    diameter1DescriptionDN: 'DN20',
+    diameter1DescriptionIN: "20''",
     diameter2Description: '12',
     diameter2DescriptionDN: 'DN12',
     diameter2DescriptionIN: "12''",
     maximumPressureDifference: '100',
-    maximumDifferentialPressureAt20C:'150'
+    maximumDifferentialPressureAt20C:'150',
+    subcategory:'COLUMN'
   };
 
   const mockedCatalog = {
@@ -192,6 +196,32 @@ describe('ContentbrowserPropertiesPipe', () => {
       expect(result).toEqual(expectedReturnValue);
     });
 
+    [
+      { itemName: noPropValue, expectedDisplayName: unknown },
+      {
+        itemName: mockedProduct["diameter1Description"],
+        expectedDisplayName: '20 mm',
+      },
+      {
+        itemName: mockedProduct["diameter1DescriptionDN"],
+        expectedDisplayName: 'DN 20',
+      },
+      {
+        itemName: mockedProduct["diameter1DescriptionIN"],
+        expectedDisplayName: '20 in',
+      },
+    ].forEach((args) => {
+      it("should return the correct diameter1 value", () => {
+        const contentDataServiceStubSpy = spyOn(contentDataServiceStub,"getProperty").and.returnValue(args.itemName);
+        const path = ComponentPropertyPathConstants.diameter1DescriptionPath;
+    
+        const result = pipe.transform(mockedCatalog, path.path);
+    
+        expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
+        expect(result).toEqual(args.expectedDisplayName);
+      });
+    });    
+
   using
     .cases(
       [noPropValue, ComponentPropertyPathConstants.maximumPressureDifferencePath, unknown],
@@ -267,6 +297,24 @@ describe('ContentbrowserPropertiesPipe', () => {
       const result = pipe.transform(mockedCatalog, path);
 
       expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productWidthPath);
+      expect(result).toEqual(args.expectedReturnValue);
+    });
+  });
+
+  [
+    { mockedReturnProperty: noPropValue, expectedReturnValue: unknown },
+    { mockedReturnProperty: mockedProduct.subcategory, expectedReturnValue: 'Column' },
+  ].forEach((args) => {
+    it('should return the correct subcategory value', () => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.subcategoryPath)
+        .and.returnValue(args.mockedReturnProperty);
+
+      const path = PropertyConstants.subcategory;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.subcategoryPath);
       expect(result).toEqual(args.expectedReturnValue);
     });
   });

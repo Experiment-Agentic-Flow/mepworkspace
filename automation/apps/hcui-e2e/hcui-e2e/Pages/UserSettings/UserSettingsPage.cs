@@ -17,21 +17,9 @@ namespace hcui_e2e.Pages
     public UserSettingsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
-    public void ClickUserSettings()
-    {
-      ActionsHelper.Click(userSettings);
-    }
-    public void ClickSignOutButton()
-    {
-      ActionsHelper.Click(signOutButton);
-    }
-    public void ClickConfirmSignOutButton()
-    {
-      ActionsHelper.Click(signOutPromptSignoutButton);
-    }
-    public void ClickCancelSignOutButton()
-    {
-      ActionsHelper.Click(signOutPromptCancelButton);
-    }
+    public void ClickUserSettings() => ActionsHelper.Click(userSettings);
+    public void ClickSignOutButton() => ActionsHelper.Click(signOutButton);
+    public void ClickConfirmSignOutButton() => ActionsHelper.Click(signOutPromptSignoutButton);
+    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton);
   }
 }

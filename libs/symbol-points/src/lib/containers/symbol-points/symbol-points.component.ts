@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, KEY_BINDING_ACTION, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_CALLBACK, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-symbol-points',
@@ -137,16 +138,6 @@ export class SymbolPointsComponent implements OnInit {
 //TODO MOVE DEFAULTS TO THE CANVAS
   getDefaultKeybindings() {
     const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = 'p';
-    bindings[KEY_BINDING_ACTION.select] = 's';
-    bindings[KEY_BINDING_ACTION.count] = 'c';
-    bindings[KEY_BINDING_ACTION.length] = 'l';
-    bindings[KEY_BINDING_ACTION.polygon] = 'a';
-    bindings[KEY_BINDING_ACTION.search] = 'f';
-    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
-    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
-    bindings[KEY_BINDING_ACTION.adder] = 'Space';
-    bindings[KEY_BINDING_ACTION.polar] = 'Control';
     return bindings;
   }
 
@@ -168,7 +159,7 @@ export class SymbolPointsComponent implements OnInit {
     return userSettings;
   }
 
- 
+
   /**
    * canvas component Output() event handlers
    * @param event
