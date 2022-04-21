@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { BsModalRef, BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { MockFactory } from '../../../../testing/mock-factory';
 import { MockCustomerService } from '../../../../testing/mocks/mock-customer.service';
@@ -22,16 +22,17 @@ import { StorageService } from '../../../services/storage.service';
 import { UserService } from '../../../services/user.service';
 import { ChooseCompanyComponent } from '../choose-company/choose-company.component';
 import * as models from 'powerbi-models';
-import { ReportsManufacturerComponent } from './reports-manufacturer.component';
-import { Observable, of, throwError } from 'rxjs';
+import { ReportsTabbedComponent } from './reports-tabbed.component';
+import { throwError } from 'rxjs';
+import { ReportViewModel } from '../../../models/report-view-model';
 
-describe('ReportsManufacturerComponent', () => {
-  let component: ReportsManufacturerComponent;
-  let fixture: ComponentFixture<ReportsManufacturerComponent>;
+describe('ReportsTabbedComponent', () => {
+  let component: ReportsTabbedComponent;
+  let fixture: ComponentFixture<ReportsTabbedComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ReportsManufacturerComponent ],
+      declarations: [ ReportsTabbedComponent ],
       providers: [BsModalService,
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
@@ -43,20 +44,24 @@ describe('ReportsManufacturerComponent', () => {
         { provide: UserService, useClass: MockUserService }
       ],
       imports: [HttpClientModule, RouterModule.forRoot([
-        {path: 'quotes', component: ReportsManufacturerComponent}
+        {path: 'quotes', component: ReportsTabbedComponent}
       ])]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ReportsManufacturerComponent);
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date());
+    fixture = TestBed.createComponent(ReportsTabbedComponent);
     component = fixture.componentInstance;
+    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
     fixture.detectChanges();
   });
 
   afterEach(() => {
     sessionStorage.clear();
+    jasmine.clock().uninstall();
     fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -111,6 +116,25 @@ describe('ReportsManufacturerComponent', () => {
     mock.setEffectiveParentCustomerId('999');
     mock.setEffectiveChildCustomerId('999');
     expect(component.isChildCustomerSelected).toEqual(false);
+  });
+
+  it('should create 8 tabs when manufacturer role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(8);
+  });
+
+  it('should create 3 tabs when contractor role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.contractor);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(3);
+  });
+
+  it('should show an error in createTabs if role is not manufacturer or contractor', () => {
+    component.stateService.setEffectiveRole(CustomerRole.distributor);
+    component.createTabs();
+
+    expect(component.showError).toEqual(true);
   });
 
   it('should trigger onResize method when window is resized', () => {
@@ -224,6 +248,7 @@ describe('ReportsManufacturerComponent', () => {
 
   it('should call embedPowerBIReportInternal when calling displayReport as an internal user', () => {
     component.user = MockFactory.getMockUserInternal();
+    component.stateService.setEffectiveRole(CustomerRole.internal);
     const spy = spyOn(component, 'embedPowerBIReportInternal');
     component.displayReport();
     expect(spy).toHaveBeenCalledWith();
@@ -242,19 +267,43 @@ describe('ReportsManufacturerComponent', () => {
   it('should show an error when calling embedPowerBIReportInternal and recieving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getInternalEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportInternal();
-    expect(fixture.nativeElement.querySelector('.error-container')).toBeDefined();
+    expect(component.showError).toEqual(true);
   });
 
   it('should show an error when calling embedPowerBIReport and recieving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReport();
-    expect(fixture.nativeElement.querySelector('.error-container')).toBeDefined();
+    expect(component.showError).toEqual(true);
   });
 
   it('should show an error when calling embedPowerBIReportChild and recieving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getChildEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportChild();
-    expect(fixture.nativeElement.querySelector('.error-container')).toBeDefined();
+    expect(component.showError).toEqual(true);
+  });
+
+  it('should return the first report for a given role in getReportIdForRole', () => {
+    const report1 = new ReportViewModel();
+    report1.friendlyName = CustomerRole.manufacturer;
+    report1.id = 'id1'
+    const report2 = new ReportViewModel();
+    report2.friendlyName = CustomerRole.contractor;
+    report2.id = 'id2'
+    component.reports = [report1, report2];
+
+    expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(report2.id);
+  });
+
+  it('should return null if no reports are found in getReportIdForRole', () => {
+    const report1 = new ReportViewModel();
+    report1.friendlyName = CustomerRole.manufacturer;
+    report1.id = 'id1'
+    const report2 = new ReportViewModel();
+    report2.friendlyName = CustomerRole.manufacturer;
+    report2.id = 'id2'
+    component.reports = [report1, report2];
+
+    expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(null);
   });
 
   it('should the callback function when calling displayReport with a callback function', async () => {
