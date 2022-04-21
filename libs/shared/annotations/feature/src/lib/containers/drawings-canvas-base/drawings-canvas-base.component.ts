@@ -1002,6 +1002,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             ty: event.data.viewData.absolutePanY,
           });
         break;
+      case CANVAS_CALLBACK.drawingChangedCallBack:
+        this.changeDrawing(event.data);
+        break;
     }
   }
 
@@ -1667,6 +1670,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onHoverPanelEvent(drawingId) {
+    this.changeDrawing(drawingId);
+  }
+
+  changeDrawing(drawingId) {
     this.drawingsFacade.allDrawings$
       .pipe(take(1))
       .subscribe((drawings) => {
