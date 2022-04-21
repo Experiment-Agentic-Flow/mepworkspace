@@ -138,7 +138,7 @@ describe('ReportsTabbedComponent', () => {
   });
 
   it('should trigger onResize method when window is resized', () => {
-    const spy = spyOn(component, 'onResize');
+    const spy = spyOn(component, 'onResize').and.callThrough();
     window.dispatchEvent(new Event('resize'));
     expect(spy).toHaveBeenCalled();
   });
@@ -208,7 +208,7 @@ describe('ReportsTabbedComponent', () => {
     spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
     const spy = spyOn(mockModalService, 'hide');
     component.showChooseCompany();
-    mockModalRef.content.closeEvent.emit();
+    mockModalRef.content.close();
     expect(spy).toHaveBeenCalled();
   });
 

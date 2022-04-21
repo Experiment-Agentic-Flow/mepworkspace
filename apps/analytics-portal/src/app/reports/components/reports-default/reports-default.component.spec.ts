@@ -132,7 +132,7 @@ describe('ReportsDefaultComponent', () => {
   });
 
   it('should trigger onResize method when window is resized', () => {
-    const spy = spyOn(component, 'onResize');
+    const spy = spyOn(component, 'onResize').and.callThrough();
     window.dispatchEvent(new Event('resize'));
     expect(spy).toHaveBeenCalled();
   });
