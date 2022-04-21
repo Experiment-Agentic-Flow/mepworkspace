@@ -31,6 +31,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   cellTemplate: 'defaultCell',
   columns: undefined,
   dataField: undefined,
+  name: undefined,
   groupCellTemplate: 'groupedHeaderCell',
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,
@@ -68,6 +69,7 @@ export const addOrRemoveReadOnlyCSS = (canEdit: boolean, className: string) => {
 export const rowSelectorColumn: MEPColumnOptions = createColumnOptions({
   width: '16px',
   dataField: 'rowSelector',
+  name: 'rowSelector',
   allowSorting: false,
   allowResizing: false,
   allowReordering: false,

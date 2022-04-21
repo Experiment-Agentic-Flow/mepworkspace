@@ -70,11 +70,7 @@ export default class CallbackHandler {
   static invokePatternSearchArea(data: PatternSearchArea) {
     this.invokeNotify(Constants.CALLBACK.patternSearchAreaCallBack, data);
   }
-
-  //todo refactor to use standard callback invoke method
-
-  static linkedViewInitialPointPlaced: any;
-  static linkedViewSecondaryPointPlaced: any;
+ 
   static deleteRemoteAnnotationById: any;
 }
 

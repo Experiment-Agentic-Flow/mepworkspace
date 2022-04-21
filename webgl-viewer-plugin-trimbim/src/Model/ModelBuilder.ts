@@ -1,111 +1,122 @@
 import {
+    Box3,
     BufferAttribute,
-    BufferGeometry,
-    DoubleSide,
-    LineBasicMaterial,
-    LineDashedMaterial,
-    LineSegments,
+    BufferGeometry, Color,
+    DoubleSide, InstancedBufferGeometry,
+    Line,
     Material,
     Mesh,
     MeshBasicMaterial,
     Points,
-    Side
+    Sphere,
 } from "three";
-import { ClipPlane } from "../Tools/ClipPlane";
-import { MaterialFactory } from "./MaterialFactory";
-import { SelectionEffectPass } from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/SelectionEffectPass";
+import {MaterialFactory} from "./MaterialFactory";
+import {SelectionEffectPass} from "@technology/webgl-viewer/dist/esnext/Rendering/SelectionEffectPass";
 import {
-    ActionType,
-    IAdd,
-    IAddGrid,
-    IMetaMaterial,
-    IRemove,
-    ISetBatchState,
-    IUpdateFinished,
-    ObjectType
+    ActionType, AddGeometryAction,
+    AddGeometryBatchAction,
+    GeometryBatchAction,
+    GeometryUpdateAction,
+    ObjectType,
+    RemoveGeometryBatchAction,
+    SetBatchStateAction,
 } from "./ModelBuilderTypes";
-import { Settings } from "@technology/webgl-viewer/dist/esnext/Viewer/Settings";
-import { ViewerPointsMaterial } from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/ViewerPointsMaterial";
-import { ViewerMeshMaterial } from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/ViewerMeshMaterial";
-import { RenderingManager } from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/RenderingManager";
-import { ITrimbimMaterialsMessage } from "../GeometryEngine/ThreadWorkerMessages";
-import { TrimbimModel } from "./TrimbimModel";
-import { CameraSubject } from "@technology/webgl-viewer/dist/esnext/Viewer/CameraSubject";
-import { HtmlElementPositioner } from "@technology/webgl-viewer/dist/esnext/Viewer/HtmlElementPositioner";
-import { GridGeometry } from "./Grid/GridGeometry";
-import { TrimbimSettings } from "../interfaces";
-import { Picker } from "@technology/webgl-viewer/dist/esnext/Viewer/Picker/Picker";
+import {WVPointsMaterial} from "@technology/webgl-viewer/dist/esnext/Rendering/WVPointsMaterial";
+import {WVMeshMaterial} from "@technology/webgl-viewer/dist/esnext/Rendering/WVMeshMaterial";
+import {RenderingManager} from "@technology/webgl-viewer/dist/esnext/Rendering/RenderingManager";
+import {
+    ITextTextureMessage,
+    ITextureMessage,
+    ITrimbimMaterialsMessage,
+    TextTextureDescription
+} from "../GeometryEngine/WorkerMessages";
+import {TrimbimModel} from "./TrimbimModel";
+import {WVCamera} from "@technology/webgl-viewer/dist/esnext/Rendering/WVCamera";
+import {IMetaMaterial, TrimbimSettings} from "../common";
+import {Picker} from "@technology/webgl-viewer/dist/esnext/Picker/Picker";
+import {GeometryObject3D} from "@technology/webgl-viewer/dist/esnext/Model";
+import {WVLineMaterial} from "@technology/webgl-viewer/dist/esnext/Rendering/WVLineMaterial";
+import {TextureGenerator} from "@technology/webgl-viewer/dist/esnext/Helpers/TextureGenerator";
+import {ThickLine} from "@technology/webgl-viewer/dist/esnext/CustomObjects/ThickLine";
+import {SettingsDispatcher} from "@technology/webgl-viewer/dist/esnext/SettingsDispatcher";
+import {Settings} from "@technology/webgl-viewer/dist/esnext/common";
+import {WebGPUMaterialFactory} from "./WebGPUMaterialFactory";
 
 export class ModelBuilder {
     public models: Map<string, TrimbimModel>;
-    private readonly hoverMaterial: MeshBasicMaterial;
-    private readonly _gridMaterial: Material;
 
-    private _actionQueue: Array<IAdd | IRemove | ISetBatchState | IUpdateFinished>;
+    private _actionQueue: GeometryUpdateAction[];
     private _materialFactory: MaterialFactory;
 
     private _materials = new Map<string, IMetaMaterial[]>();
+    private batchChangeCallback: (data: any) => void;
+    private disposeArray: (geometry: BufferGeometry) => () => void;
 
     constructor(
         private _selectionEffect: SelectionEffectPass,
-        private _settings: Settings,
-        private _trimbimSettings: TrimbimSettings,
+        private _settingsDispatcher: SettingsDispatcher<Settings>,
         private _renderingManager: RenderingManager,
-        private _camera: CameraSubject,
-        private htmlElementPositioner: HtmlElementPositioner,
-        private picker: Picker
+        private _camera: WVCamera,
+        private picker: Picker,
+        private textureGenerator: TextureGenerator,
     ) {
         this.models = new Map();
-
         this._actionQueue = [];
-
-        // TODO: Move these to MaterialFactory?
-        this.hoverMaterial = new MeshBasicMaterial({
-            color: _settings.hoverColor,
-            transparent: true,
-            opacity: 0.1,
-            depthWrite: false,
-            side: DoubleSide
-        });
-        this._gridMaterial = new LineDashedMaterial({
-            color: 0x00000,
-            linewidth: 1,
-            scale: 1,
-            dashSize: 1,
-            gapSize: 0.5,
-        });
-
         _renderingManager.addAnimationFrameListener(() => this._updateScene());
+        this._materialFactory = this._renderingManager.isWebgpu() ?
+            new WebGPUMaterialFactory(this._settingsDispatcher, this._renderingManager, this._camera) :
+            new MaterialFactory(this._settingsDispatcher, this._renderingManager, this._camera);
+        this.setupDisposeArrays(_renderingManager, _settingsDispatcher);
     }
 
-    set clipPlanes(clipPlanes: ClipPlane[]) {
-        this._materialFactory = new MaterialFactory(clipPlanes, this._settings, this._trimbimSettings, this._renderingManager);
-        this.hoverMaterial.clippingPlanes = clipPlanes;
+    private setupDisposeArrays(renderingManager: RenderingManager, settingsDispatcher: SettingsDispatcher<Settings>): void {
+        // Delete buffers from RAM after they are transfered to VRAM
+        this.disposeArray = this._renderingManager.isWebgpu() ? () => () => {} :
+            (geometry: BufferGeometry) => function (): void {
+                // @ts-ignore
+                const attribute = this as BufferAttribute;
+
+                // force generate wireframe index, before deleting original one
+                if (geometry.index === attribute && settingsDispatcher.settings.debugRenderWireframe) {
+                     const wireframeIndex = renderingManager.renderer.geometries.getWireframeAttribute(geometry);
+                     wireframeIndex.onUpload(function (): void {
+                         // @ts-ignore again, delete after gpu upload
+                         delete this.array;
+                     });
+                     // @ts-ignore
+                     geometry.wireframeIndex = wireframeIndex;
+                }
+
+                delete attribute.array;
+            };
     }
 
-    addToQueue(actions: Array<IAdd | IRemove | ISetBatchState | IUpdateFinished>): void {
+    addToQueue(actions: GeometryUpdateAction[]): void {
         for (const action of actions) {
             if (!this.mergeWithQueue(action))
                 this._actionQueue.push(action);
         }
-        // state changes should be executed after adds
-        this._actionQueue.sort((a1, a2) => a1.actionType - a2.actionType);
     }
 
-    private mergeWithQueue(action: IAdd | IRemove | ISetBatchState | IUpdateFinished): boolean {
+    private mergeWithQueue(action: GeometryUpdateAction): boolean {
         // In case if queue already contains actions for the same batch, merge them together
+        const batchAction = action as GeometryBatchAction;
+        const batchQueue = this._actionQueue as GeometryBatchAction[];
 
-        if (action.actionType === ActionType.REMOVAL)
-            this._actionQueue = this._actionQueue.filter(a => !((a.actionType === ActionType.ADD || a.actionType === ActionType.REMOVAL) && a.modelId === action.modelId && a.batchId === action.batchId));
+        // not a batch action, merging not required
+        if (batchAction.batchId === undefined) return false;
 
-        if (action.actionType === ActionType.ADD)
-            this._actionQueue = this._actionQueue.filter(a => !(a.actionType === ActionType.ADD && a.modelId === action.modelId && a.batchId === action.batchId));
+        if (batchAction.actionType === ActionType.REMOVE_BATCH)
+            this._actionQueue = batchQueue.filter(a => !((a.actionType === ActionType.ADD_BATCH || a.actionType === ActionType.REMOVE_BATCH) && a.modelId === batchAction.modelId && a.batchId === batchAction.batchId));
 
-        if (action.actionType === ActionType.SET_BATCH_STATE) {
-            const overriddenAction = this._actionQueue.find(a => a.actionType !== ActionType.UPDATE_FINISHED && a.modelId === action.modelId && a.batchId === action.batchId);
+        if (batchAction.actionType === ActionType.ADD_BATCH)
+            this._actionQueue = batchQueue.filter(a => !(a.actionType === ActionType.ADD_BATCH && a.modelId === batchAction.modelId && a.batchId === batchAction.batchId));
+
+        if (batchAction.actionType === ActionType.SET_BATCH_STATE) {
+            const overriddenAction = batchQueue.find(a => a.modelId === batchAction.modelId && a.batchId === batchAction.batchId);
             if (overriddenAction) {
-                if (overriddenAction.actionType === ActionType.ADD || overriddenAction.actionType === ActionType.SET_BATCH_STATE)
-                    overriddenAction.state = action.state;
+                if (overriddenAction.actionType === ActionType.ADD_BATCH || overriddenAction.actionType === ActionType.SET_BATCH_STATE)
+                    overriddenAction.state = batchAction.state;
                 return true;
             }
         }
@@ -140,9 +151,9 @@ export class ModelBuilder {
             if (!model) continue; // model was unloaded
 
             switch (action.actionType) {
-                case ActionType.ADD: this.add(model, action); break;
-                case ActionType.REMOVAL: this.remove(model, action); break;
-                case ActionType.SET_BATCH_STATE: this.setState(model, action); break;
+                case ActionType.ADD_BATCH: this.addBatch(model, action as AddGeometryBatchAction); break;
+                case ActionType.REMOVE_BATCH: this.removeBatch(model, action as RemoveGeometryBatchAction); break;
+                case ActionType.SET_BATCH_STATE: this.setBatchState(model, action as SetBatchStateAction); break;
                 case ActionType.UPDATE_FINISHED: model.onGeometryUpdateFinished(); break;
             }
             this._renderingManager.redraw();
@@ -151,224 +162,242 @@ export class ModelBuilder {
         }
     }
 
-    addMaterials(message: ITrimbimMaterialsMessage): void {
-        if (!this._materials.has(message.modelId))
-            this._materials.set(message.modelId, message.materials);
-        else this._materials.get(message.modelId).push(...message.materials);
+    addMaterials(modelId: string, materials: IMetaMaterial[]): void {
+        if (!this._materials.has(modelId))
+            this._materials.set(modelId, materials);
+        else this._materials.get(modelId).push(...materials);
     }
 
-    public setMeshMaterialsSidedness(side: Side, ignoreTextured: boolean): void {
-        this._materialFactory.setMeshMaterialsSidedness(side, ignoreTextured);
+    async addTexture(message: ITextureMessage): Promise<void> {
+        const transparent = await this._materialFactory.addTexture(message.modelId, message.textureId, message.image, message.imageFormat);
+        message.image = undefined; // avoid sending back
+        message.transparent = transparent;
     }
 
-    public restoreMeshMaterialsSidedness(): void {
-        this._materialFactory.restoreMeshMaterialsSidedness();
-    }
+    addTextTextures(message: ITextTextureMessage): void {
 
-    public buildMesh(action: IAdd): Mesh {
-        const buffer = new BufferGeometry();
-
-        buffer.setIndex(new BufferAttribute(action.indices, 1));
-
-        buffer.setAttribute("position", new BufferAttribute(action.positions, 3));
-        buffer.setAttribute("normal", new BufferAttribute(action.normals, 3, true));
-
-        // Remove buffers from RAM after they are transfered to VRAM
-        function disposeArray(): void {
-            // @ts-ignore
-            this.array = [];
+        // Generating textures:
+        const textDescs = new Array(message.texts.length);
+        for (let i=0; i<message.texts.length; ++i) {
+            textDescs[i] = {
+                text: message.texts[i],
+                font: message.styles[i].font,
+                size: message.styles[i].size,
+            };
         }
-        (buffer.attributes.normal as BufferAttribute).onUpload(disposeArray);
-        (buffer.attributes.position as BufferAttribute).onUpload(disposeArray);
-        buffer.index.onUpload(disposeArray);
+        const textTextures = this.textureGenerator.generateTextTextures(textDescs);
 
-        if (action.uvs.length !== 0) {
-            buffer.setAttribute("uv", new BufferAttribute(action.uvs, 2));
-            (buffer.attributes.uv as BufferAttribute).onUpload(disposeArray);
+        // Adding textures to model:
+        const atlasTextureIds = [];
+        for (const atlas of textTextures.atlases) {
+            const textureId = this._materialFactory.addTextTexture(message.modelId, atlas.texture);
+            atlasTextureIds.push(textureId);
         }
 
-        const { visible, selected, hovered } = action.state;
+        // Creating response:
+        message.textureDesc = new Array(textTextures.samples.length);
+        for (let i=0; i<textTextures.samples.length; ++i) {
+            const desc = {} as TextTextureDescription;
 
-        for (const group of visible)
-            buffer.addGroup(group.start, group.count, 0);
-        if (hovered) {
-            for (const group of hovered)
-                buffer.addGroup(group.start, group.count, 1);
+            const sample = textTextures.samples[i];
+            const atlas = textTextures.atlases[sample.atlasIndex];
+
+            desc.textureId = atlasTextureIds[sample.atlasIndex];
+            desc.width = sample.width / devicePixelRatio;
+            desc.height = sample.height / devicePixelRatio;
+            desc.pointUvs = [
+                sample.offsetX / atlas.size,
+                sample.offsetY / atlas.size,
+                (sample.offsetX + sample.width) / atlas.size,
+                (sample.offsetY + sample.height) / atlas.size,
+            ];
+
+            message.textureDesc[i] = desc;
         }
 
-        const metaMaterial = this._materials.get(action.modelId)[action.materialId];
-        const meshMaterial = this._materialFactory.getMaterial(action.materialId, metaMaterial, action) as ViewerMeshMaterial;
 
-        const mesh = new Mesh(buffer, [meshMaterial, this.hoverMaterial]);
-
-        mesh.userData = action.userData;
-
-        mesh.position.set(
-            action.position[0],
-            action.position[1],
-            action.position[2]
-        );
-
-        mesh.matrixAutoUpdate = false;
-        mesh.updateMatrix();
-        mesh.frustumCulled = false; // No need to do it twice
-
-        if (selected.length > 0)
-            this._selectionEffect.addObject(action.modelId, this.getBatchId(mesh), mesh, selected);
-        return mesh;
+        // avoid sending back
+        message.texts = undefined;
+        message.styles = undefined;
     }
 
-    public buildPoint(action: IAdd): Points {
-        const buffer = new BufferGeometry();
+    enableClipPlaneCuts(): void {
+        this._materialFactory.enableClipPlaneCuts();
+    }
 
-        buffer.setAttribute("position", new BufferAttribute(action.positions, 3));
-        if (action.uvs.length !== 0)
-            buffer.setAttribute("pointUv", new BufferAttribute(action.uvs, 4));
-        if (action.pointSizes.length !== 0)
-            buffer.setAttribute("pointSize", new BufferAttribute(action.pointSizes, 4));
+    disableClipPlaneCuts(): void {
+        this._materialFactory.disableClipPlaneCuts();
+    }
 
-        buffer.computeBoundingBox();
+    setModelClipping(modelId: string, isClippable: boolean): void {
+        this._materialFactory.setMaterialClipping(modelId, isClippable);
+    }
 
-        const { visible, selected } = action.state;
+    private assignBatchParameters(object: GeometryObject3D, action: AddGeometryBatchAction): void {
+        const geometry = object.geometry;
 
-        for (const group of visible)
-            buffer.addGroup(group.start, group.count, 0);
-        for (const group of selected)
-            buffer.addGroup(group.start, group.count, 1);
-
-        const metaMaterial = this._materials.get(action.modelId)[action.materialId];
-        const pointMaterial = this._materialFactory.getMaterial(action.materialId, metaMaterial, action) as ViewerPointsMaterial;
-
-        const object = new Points(buffer, [pointMaterial, this.hoverMaterial]);
         object.userData = action.userData;
 
-        object.position.set(
-            action.position[0],
-            action.position[1],
-            action.position[2]
-        );
-
         object.matrixAutoUpdate = false;
-        object.updateMatrix();
-        object.frustumCulled = false; // No need to do it twice
+        object.applyMatrix4(action.transform);
+        object.matrix.copy(action.transform);
 
-        if (selected.length > 0)
-            this._selectionEffect.addObject(action.modelId, this.getBatchId(object), object, selected);
+        geometry.boundingBox = new Box3().copy(action.boundingBox);
+        geometry.boundingSphere = geometry.boundingBox.getBoundingSphere(new Sphere());
 
-        return object;
+        this.applyState(object, action);
     }
 
-    public buildLine(action: IAdd): LineSegments {
-        const metaMaterial = this._materials.get(action.modelId)[action.materialId];
-        const lineMaterial = this._materialFactory.getMaterial(action.materialId, metaMaterial, action) as LineBasicMaterial;
-        return this.createLine(new BufferGeometry(), [lineMaterial, this.hoverMaterial], action);
-    }
-
-    private createLine(geometry: BufferGeometry, materials: Material[], action: IAdd): LineSegments {
+    public buildMesh(geometry: BufferGeometry, action: AddGeometryAction): Mesh {
+        geometry.setIndex(new BufferAttribute(action.indices, 1));
+        geometry.index.onUpload(this.disposeArray(geometry));
         geometry.setAttribute("position", new BufferAttribute(action.positions, 3));
-        geometry.computeBoundingBox();
-        const { visible, selected, hovered } = action.state;
+        (geometry.attributes.position as BufferAttribute).onUpload(this.disposeArray(geometry));
+        geometry.setAttribute("normal", new BufferAttribute(action.normals, 3, true));
+        (geometry.attributes.normal as BufferAttribute).onUpload(this.disposeArray(geometry));
 
-        for (const group of visible)
-            geometry.addGroup(group.start, group.count, 0);
-        if (hovered) {
-            for (const group of hovered)
-                geometry.addGroup(group.start, group.count, 0);
+        if (action.ids) {
+            geometry.setAttribute("id", new BufferAttribute(action.ids, 1, false));
+            (geometry.attributes.id as BufferAttribute).onUpload(this.disposeArray(geometry));
+        }
+        if (action.uvs && action.uvs.length !== 0) {
+            geometry.setAttribute("uv", new BufferAttribute(action.uvs, 2));
+            (geometry.attributes.uv as BufferAttribute).onUpload(this.disposeArray(geometry));
         }
 
-        const object = new LineSegments(geometry, materials);
-        object.userData = action.userData;
+        const metaMaterial = this._materials.get(action.modelId)[action.materialId];
+        const meshMaterial = this._materialFactory.getMaterial(action, metaMaterial) as WVMeshMaterial;
 
-        object.position.set(
-            action.position[0],
-            action.position[1],
-            action.position[2]
-        );
+        return new Mesh(geometry, this._materialFactory.toMaterialArray(meshMaterial));
+    }
 
-        object.matrixAutoUpdate = false;
-        object.updateMatrix();
-        object.frustumCulled = false; // No need to do it twice
-
-        const add = action as IAdd;
-        if (add.state) {
-            if (selected.length > 0)
-                this._selectionEffect.addObject(action.modelId, this.getBatchId(object), object, selected);
+    public buildPoint(geometry: BufferGeometry, action: AddGeometryAction): Points {
+        geometry.setAttribute("position", new BufferAttribute(action.positions, 3));
+        (geometry.attributes.position as BufferAttribute).onUpload(this.disposeArray(geometry));
+        if (action.pointUvs && action.pointUvs.length !== 0) {
+            geometry.setAttribute("pointUv", new BufferAttribute(action.pointUvs, 4));
+            (geometry.attributes.pointUv as BufferAttribute).onUpload(this.disposeArray(geometry));
+        }
+        if (action.pointSizes && action.pointSizes.length !== 0) {
+            geometry.setAttribute("pointSize", new BufferAttribute(action.pointSizes, 4));
+            (geometry.attributes.pointSize as BufferAttribute).onUpload(this.disposeArray(geometry));
         }
 
+        const metaMaterial = this._materials.get(action.modelId)[action.materialId];
+        const pointMaterial = this._materialFactory.getMaterial(action, metaMaterial) as WVPointsMaterial;
+
+        return new Points(geometry, this._materialFactory.toMaterialArray(pointMaterial));
+    }
+
+    public buildLine(geometry: BufferGeometry, action: AddGeometryAction): Line {
+        const metaMaterial = this._materials.get(action.modelId)[action.materialId];
+        const lineMaterial = this._materialFactory.getMaterial(action, metaMaterial) as WVLineMaterial;
+
+        const object = new ThickLine(new InstancedBufferGeometry(), this._materialFactory.toMaterialArray(lineMaterial) as WVLineMaterial[]);
+
+        const attr = new BufferAttribute(action.positions, 3);
+        attr.onUpload(this.disposeArray(geometry));
+        object.geometry.setAttribute("position", attr);
+
+        if (lineMaterial.dashSize !== undefined) object.computeLineDistances();
         return object;
     }
 
-    public buildGrid(action: IAddGrid): LineSegments {
-        const geometry = new GridGeometry();
-        const grid = this.createLine(geometry, [this._gridMaterial, this.hoverMaterial], action);
-        grid.computeLineDistances();
-        grid.updateMatrixWorld();
-        geometry.initLabels(action, grid.matrixWorld, this._camera, this.htmlElementPositioner);
-        return grid;
-    }
-
-    private setState(model: TrimbimModel, action: ISetBatchState): void {
-        const batchObject = model._batches.get(action.batchId) as Mesh | LineSegments | Points;
+    private setBatchState(model: TrimbimModel, action: SetBatchStateAction): void {
+        const batchObject = model._batches.get(action.batchId);
         if (!batchObject) return; // TODO: thread worker is sending state changes for objects culled by lodding
 
-        const buffer = batchObject.geometry as BufferGeometry;
-        const { visible, selected, hovered } = action.state;
-
-        buffer.clearGroups();
-
-        for (const group of visible)
-            buffer.addGroup(group.start, group.count, 0);
-        if (hovered) {
-            for (const group of hovered)
-                buffer.addGroup(group.start, group.count, 1);
-        }
-
-        if (selected.length > 0)
-            this._selectionEffect.addObject(model.name, this.getBatchId(batchObject), batchObject, selected);
-        else
-            this._selectionEffect.removeObject(model.name, this.getBatchId(batchObject));
+        this.applyState(batchObject, action);
     }
 
-    private getBatchId(batchObject: Mesh | LineSegments | Points): string {
+    private applyState(object: GeometryObject3D, action: SetBatchStateAction | AddGeometryBatchAction): void {
+        const state = action.state;
+        const buffer = object.geometry;
+        buffer.clearGroups();
+
+        if (state.visible) {
+            for (const group of state.visible)
+                buffer.addGroup(group.start, group.count, 0);
+        }
+        if (state.hovered) {
+            for (const group of state.hovered)
+                buffer.addGroup(group.start, group.count, 1);
+        }
+        if (state.customMaterialIds) {
+            const newMaterials = (object.material as Material[]).slice(0, 2);
+            for (const [materialId, groups] of state.customMaterialIds) {
+                const originalMetaMaterial = this._materials.get(action.modelId)[action.materialId];
+                const metaMaterial = this._materials.get(action.modelId)[materialId];
+                newMaterials.push(this._materialFactory.getMaterial(action, this.mergeMaterials(originalMetaMaterial, metaMaterial)));
+                for (const group of groups)
+                    buffer.addGroup(group.start, group.count, newMaterials.length - 1);
+            }
+            object.material = newMaterials;
+        }
+
+        if (state.selected && state.selected.length > 0)
+            this._selectionEffect.addObject(action.modelId, this.getBatchId(object), object, state.selected);
+        else
+            this._selectionEffect.removeObject(action.modelId, this.getBatchId(object));
+    }
+
+    private mergeMaterials(orig: IMetaMaterial, custom: IMetaMaterial): IMetaMaterial {
+        const mat = Object.assign({}, orig);
+        return Object.assign(mat, custom);
+    }
+
+    private getBatchId(batchObject: GeometryObject3D): string {
         return batchObject.userData && batchObject.userData.id !== undefined ? batchObject.userData.id.toString() : "";
     }
 
-    private remove(model: TrimbimModel, action: IRemove): void {
-        const batchObject = model._batches.get(action.batchId) as Mesh | LineSegments | Points;
+    private removeBatch(model: TrimbimModel, action: RemoveGeometryBatchAction): void {
+        const batchObject = model._batches.get(action.batchId);
         if (!batchObject) return; // TODO: why??
 
-        this.removeBatch(model, action.batchId, batchObject);
+        this.removeBatchObject(model, action.batchId, batchObject);
     }
 
-    removeBatch(model: TrimbimModel, batchId: string | number, batchObject: Mesh | LineSegments | Points): void {
+    removeBatchObject(model: TrimbimModel, batchId: string | number, batchObject: GeometryObject3D): void {
         model.remove(batchObject);
         batchObject.geometry.dispose();
         model._batches.delete(batchId);
         this._selectionEffect.removeObject(model.name, batchId);
+        if (this.batchChangeCallback)
+            this.batchChangeCallback({action: "remove", modelId: model.name, objectId: batchObject.id});
     }
 
-    private add(model: TrimbimModel, action: IAdd): void {
-        const batchObject = this.buildObject(action);
+    private addBatch(model: TrimbimModel, action: AddGeometryBatchAction): void {
+        const batchObject = this.buildObject(new BufferGeometry(), action);
+        this.assignBatchParameters(batchObject, action);
         model.add(batchObject);
         model._batches.set(batchObject.userData.id, batchObject);
+        if (this.batchChangeCallback)
+            this.batchChangeCallback({action: "add", modelId: model.name, objectId: batchObject.id});
     }
 
-    private buildObject(action: IAdd): Mesh | LineSegments | Points {
+    buildObject(geometry: BufferGeometry, action: AddGeometryAction): GeometryObject3D {
         if (action.objectType === ObjectType.MESH)
-            return this.buildMesh(action);
+            return this.buildMesh(geometry, action);
         else if (action.objectType === ObjectType.LINE)
-            return this.buildLine(action);
-        else if (action.objectType === ObjectType.GRID)
-            return this.buildGrid(action as IAddGrid);
+            return this.buildLine(geometry, action);
         else if (action.objectType === ObjectType.POINT)
-            return this.buildPoint(action);
+            return this.buildPoint(geometry, action);
         else if (action.objectType === ObjectType.ATTENUATED_POINT)
-            return this.buildPoint(action);
+            return this.buildPoint(geometry, action);
         else
             throw new Error("unsupported object type! " + action.objectType);
     }
 
     disposeMaterials(modelId: string): void {
+        this._materials.delete(modelId);
         this._materialFactory.disposeModel(modelId);
+    }
+
+    subscribeBatchChanges(callback: (data: any) => void): void {
+        this.batchChangeCallback = callback;
+    }
+
+    unsubscribeBatchChanges(): void {
+        this.batchChangeCallback = undefined;
     }
 }

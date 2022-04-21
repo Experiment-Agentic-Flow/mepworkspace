@@ -10,11 +10,14 @@ export const mmUnit = 'Milimeter';
 export const dnUnit = 'DN';
 
 export const stabiContributorName = 'stabi';
+export const materiaContributorName = 'materia';
 
 export const inchesDataBaseExtension = "''";
 export const mmExtension = ' mm';
 export const pnExtension = 'PN ';
 export const barUnitExtension = ' bar';
+
+const specialCharacters = new RegExp(/([_,.:;-])/g);
 
 export const displayDnDiameters = (value: string) => value.replace(/[^0-9](?=[0-9])/g, '$& ');
 
@@ -35,3 +38,7 @@ export const getDiameterDisplayName = (itemName: string) =>
     : itemName.includes(inchesDataBaseExtension)
     ? displayInchesDiameters(itemName)
     : displayMilimetersDiameters(itemName);
+
+export const getLowerCaseDisplayName = (itemName: string) => {
+  return itemName[0].toUpperCase() + itemName.slice(1).replace(specialCharacters, ' ').toLowerCase();
+};

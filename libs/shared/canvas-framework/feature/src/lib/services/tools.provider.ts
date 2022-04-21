@@ -1,14 +1,9 @@
 import { Injectable } from '@angular/core';
-import {
-  CanvasCommand,
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  KEY_BINDING_ACTION,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -252,10 +247,13 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.linkedView'),
-      tool: { name: CANVAS_OBJECT_GROUP_TYPE.linkedView},      
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.linkedView,
+        pointStyleSVG: this.assetPath('play2.svg'),
+      },
       cssIcon: 'ticons ticons-link',
       enabled: true,
-      active: false
+      active: false,
     };
   }
 
@@ -285,7 +283,7 @@ export class ToolsProvider {
       tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
         pointStyleSVG: this.assetPath('gps_fixed.svg'),
-        drawingCompare: true
+        drawingCompare: true,
       },
       svgIcon: '',
       enabled: true,
@@ -429,7 +427,7 @@ export class ToolsProvider {
       },
       svgIcon: this.assetPath('length.svg'),
       enabled: true,
-      active: false
+      active: false,
     };
   }
 
@@ -478,6 +476,7 @@ export class ToolsProvider {
       active: false,
       state: false,
       tool: { name: MODES.crosshair },
+      hotkey: KEY_BINDING_ACTION.crosshairs,
     };
   }
 
@@ -516,7 +515,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,
-      hotkey: KEY_BINDING_ACTION.search
+      hotkey: KEY_BINDING_ACTION.search,
     };
   }
 

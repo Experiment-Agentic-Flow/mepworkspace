@@ -1,15 +1,20 @@
-export interface KeyboardShortcuts {
-  pan: string,
-  select: string,
-  count: string,
-  length: string,
-  polygon: string,
-  search: string,
-  disconnect: string,
-  uncount: string,
-  polar: string,
-  undo: string,
-  copy: string,
-  paste: string,
-  fitToWindow: string,
+export enum KEY_BINDING_ACTION {
+  pan = 'pan',
+  select = 'select',
+  count = 'count',
+  length = 'length',
+  polygon = 'polygon',
+  search = 'search',
+  disconnect = 'disconnect',
+  uncount = 'uncount',
+  polar = 'polar',
+  undo = 'undo',
+  copy = 'copy',
+  paste = 'paste',
+  fitToWindow = 'fitToWindow',
+  crosshairs = 'crosshairs',
 }
+
+export type KeyboardShortcuts = {
+  [key in KEY_BINDING_ACTION]?: string;
+};

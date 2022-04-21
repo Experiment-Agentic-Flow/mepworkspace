@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';

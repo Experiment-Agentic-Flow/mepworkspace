@@ -1,14 +1,95 @@
-import { Component } from '@angular/core';
+import { AfterViewChecked, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { View } from '@hcworkspace/shared/views/model';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-views-panel',
   templateUrl: './views-panel.component.html',
   styleUrls: ['./views-panel.component.scss'],
 })
-export class ViewsPanelComponent {
-  constructor() {}
+export class ViewsPanelComponent implements OnInit, AfterViewChecked {
+  @Input() drawingId: string;
+  @Input() estimateJobId: string;
+  @ViewChild('viewsListSection') viewsListSection;
+  saveViewForm: FormGroup;
+  allViews: View[];
+  viewsLoaded = false;
+  viewsCountCheck: number;
 
-  invalidViewName(): boolean {
-    return false;
+  constructor(
+    private viewsFacade: ViewsFacade,
+    private canvasManager: CanvasManager,
+    private formBuilder: FormBuilder,
+  ) {}
+
+  ngOnInit(): void {
+    this.initForm();
+    this.viewsFacade.allViews$.subscribe(x => {
+      this.allViews = x;
+      if(this.viewsCountCheck == null) {
+        this.viewsCountCheck = x.length;
+      }
+    });
+    this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
+    this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
+  }
+
+  ngAfterViewChecked() {
+    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck != this.allViews.length) {
+      this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
+      this.viewsCountCheck = this.allViews.length;
+    }
+  }
+
+  initForm() {
+    this.saveViewForm = this.formBuilder.group({
+      name: []
+    });
+  }
+
+  onSubmit() {
+    if(!this.isViewNameUnique()) return;
+    const transfromRaw = this.canvasManager.getViewportTransform();
+    const newTransform = {
+      a: transfromRaw[0],
+      b: transfromRaw[1],
+      c: transfromRaw[2],
+      d: transfromRaw[3],
+      tx: transfromRaw[4],
+      ty: transfromRaw[5],
+    }
+
+    const viewToAdd: View = {
+      id: null,
+      viewport: newTransform,
+      estimateJobId: this.estimateJobId,
+      companyId: null,
+      creationDate: new Date(),
+      drawingId: this.drawingId,
+      name: this.saveViewForm.get('name').value,
+      userId: null,
+      userName: null
+    };
+    this.viewsFacade.createPinnedView(viewToAdd);
+  }
+
+  isViewNameUnique() {
+    const control = this.saveViewForm.controls['name'];
+    
+    if (!control.value 
+        || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
+      control.setErrors({duplicate: true});
+      return false;
+    }
+
+    control.setErrors(null);
+    return true;
+  }
+
+  deletePinnedView(view: View) {
+    let viewClone: View = {...view, drawingId: this.drawingId};
+    this.viewsFacade.deletePinnedView(viewClone);
   }
 }

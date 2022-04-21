@@ -16,11 +16,7 @@ import { AdditionalFilter, ContentDataService } from '@hcworkspace/teklamep/cont
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { BehaviorSubject, of } from 'rxjs';
-import {
-  ComponentPropertyPathConstants,
-  FileResponse,
-  PropertyConstants,
-} from '@hcworkspace/teklamep/shared/content-service';
+import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterManager } from './filter-manager';
 import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ValveMapper } from './categories/valve-mapper';
@@ -35,9 +31,11 @@ import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
 import { AccessoriesMapper } from './categories/accessories-mapper';
 import { ManifoldMapper } from './categories/manifold-mapper';
 import { AirCurtainMapper } from './categories/air-curtain-mapper';
-import * as mocks from './test.mocks';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { BoilerMapper } from './categories/boiler-mapper';
+import { ChillerMapper } from './categories/chiller-mapper';
+import { DetailComponentMocks } from './test.mocks';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -81,7 +79,7 @@ describe('DetailsComponent', () => {
   const filterManager = new FilterManager(
     new FilterData(),
     service,
-    mocks.mockedFilterProperties,
+    DetailComponentMocks.mockedFilterProperties,
     contentBrowserFacade
   );
   beforeEach(() => {
@@ -124,47 +122,38 @@ describe('DetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  [
-    { files: [], getFilesCallTimes: 0 },
-    { files: [{ fileId: 'testFileId' }], getFilesCallTimes: 1 },
-  ].forEach((args) => {
-    it('ngOnInit with editMode', () => {
-      component.firstTimeEdit = false;
-      const fileObject: FileResponse = { items: [], itemCount: 1, missingCount: 0, requestCount: 1 };
-      const testEditEntity = {
-        componentId: 'componentId',
-        contributors: [{ provider: 'stabi', files: args.files }],
-      };
-      contentBrowserFacade.editEntity$ = new BehaviorSubject(testEditEntity);
-      spyOn(component as any, 'setError').and.callFake(() => {});
-      spyOn(component as any, 'setFilterProperties').and.callFake(() => {});
-      spyOn(component as any, 'initializeFilters').and.callFake(() => {});
-      spyOn(component as any, 'setViewCreationEmitter').and.callFake(() => {});
-      spyOn(contentBrowserFacade.editEntity$, 'pipe').and.callThrough();
-      spyOn(service, 'getComponentFiles').and.returnValue(of(fileObject));
-      spyOn(service, 'setImageAndTrimbim');
-      spyOn(UserConfig, 'resetEditTrimbleId');
-      spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue('testId');
+  it('ngOnInit with editMode', () => {
+    component.firstTimeEdit = false;
+    const testEditEntity = {
+      componentId: 'componentId',
+    };
+    contentBrowserFacade.editEntity$ = new BehaviorSubject(testEditEntity);
+    spyOn(component as any, 'setError').and.callFake(() => {});
+    spyOn(component as any, 'setFilterProperties').and.callFake(() => {});
+    spyOn(component as any, 'initializeFilters').and.callFake(() => {});
+    spyOn(component as any, 'setViewCreationEmitter').and.callFake(() => {});
+    spyOn((component as any).dataService, 'setImageAndGeometry').and.callFake(() => {});
+    spyOn(contentBrowserFacade.editEntity$, 'pipe').and.callThrough();
+    spyOn(service, 'setImageAndTrimbimFromFileResponse');
+    spyOn(UserConfig, 'resetEditTrimbleId');
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue('testId');
 
-      component.ngOnInit();
+    component.ngOnInit();
 
-      expect(component.editProduct).toEqual(testEditEntity);
-      expect(component.firstTimeEdit).toBeTruthy();
-      expect((component as any).setError).toHaveBeenCalledTimes(1);
-      expect((component as any).setFilterProperties).toHaveBeenCalledTimes(1);
-      expect((component as any).initializeFilters).toHaveBeenCalledTimes(1);
-      expect((component as any).setViewCreationEmitter).toHaveBeenCalledTimes(1);
-      expect(contentBrowserFacade.editEntity$.pipe).toHaveBeenCalledTimes(2);
-      expect(service.getComponentFiles).toHaveBeenCalledTimes(args.getFilesCallTimes);
-      expect(service.setImageAndTrimbim).toHaveBeenCalledTimes(args.getFilesCallTimes);
-      expect(UserConfig.resetEditTrimbleId).toHaveBeenCalledTimes(1);
-    });
+    expect(component.editProduct).toEqual(testEditEntity);
+    expect(component.firstTimeEdit).toBeTruthy();
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).setFilterProperties).toHaveBeenCalledTimes(1);
+    expect((component as any).initializeFilters).toHaveBeenCalledTimes(1);
+    expect((component as any).setViewCreationEmitter).toHaveBeenCalledTimes(1);
+    expect(contentBrowserFacade.editEntity$.pipe).toHaveBeenCalledTimes(2);
+    expect(UserConfig.resetEditTrimbleId).toHaveBeenCalledTimes(1);
   });
 
   it('initializeFilters', () => {
     const valveMapper = new ValveMapper(null);
     spyOn(valveMapper, 'createCategoryFilters').and.callFake(() => {});
-    const testFilters = { ...mocks.mockedFilterProperties, manufacturers: [] };
+    const testFilters = { ...DetailComponentMocks.mockedFilterProperties, manufacturers: [] };
     component.filterProperties = testFilters;
     const facadeSpy = spyOn(contentBrowserFacade, 'createView').and.callFake(() => {});
     spyOn(component as any, 'createCategoryMapper').and.returnValue(valveMapper);
@@ -261,12 +250,20 @@ describe('DetailsComponent', () => {
       class: AirCurtainMapper,
     },
     {
+      productType: 'Boiler',
+      class: BoilerMapper,
+    },
+    {
+      productType: 'Chiller',
+      class: ChillerMapper,
+    },
+    {
       productType: 'Unknown',
       class: DefaultMapper,
     },
   ].forEach((args) => {
     it('createCategoryMapper', () => {
-      component.filterProperties = { ...mocks.mockedFilterProperties, productType: args.productType };
+      component.filterProperties = { ...DetailComponentMocks.mockedFilterProperties, productType: args.productType };
       component.filterManager = filterManager;
 
       const result = (component as any).createCategoryMapper();
@@ -285,7 +282,7 @@ describe('DetailsComponent', () => {
             EntityListMocks.parsedValve,
             EntityListMocks.parsedValve,
           ],
-          usedFilters: mocks.mockedFilterProperties,
+          usedFilters: DetailComponentMocks.mockedFilterProperties,
         },
         {
           entitiesResulted: [
@@ -316,7 +313,7 @@ describe('DetailsComponent', () => {
     .it('loadCallback', async (data, expectedResult) => {
       component.viewCreationEmitter.complete();
       component.firstTimeEdit = false;
-      component.filterProperties = mocks.mockedFilterProperties;
+      component.filterProperties = DetailComponentMocks.mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
       const result = await component.loadCallback();
       expect(result).toEqual(expectedResult);
@@ -337,7 +334,7 @@ describe('DetailsComponent', () => {
       isNextPage: true,
     };
     component.firstTimeEdit = false;
-    component.filterProperties = mocks.mockedFilterProperties;
+    component.filterProperties = DetailComponentMocks.mockedFilterProperties;
     spyOn(component.viewCreationEmitter, 'toPromise').and.returnValue(Promise.resolve());
     spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
     const result = await component.loadCallback();
@@ -349,7 +346,7 @@ describe('DetailsComponent', () => {
     {
       data: {
         data: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
-        usedFilters: mocks.mockedFilterProperties,
+        usedFilters: DetailComponentMocks.mockedFilterProperties,
       },
       expectedResult: {
         entitiesResulted: [
@@ -367,7 +364,7 @@ describe('DetailsComponent', () => {
           { ...EntityListMocks.parsedValve, componentId: 'id1' },
           { ...EntityListMocks.parsedValve, componentId: 'id1' },
         ],
-        usedFilters: mocks.mockedFilterProperties,
+        usedFilters: DetailComponentMocks.mockedFilterProperties,
       },
       expectedResult: {
         entitiesResulted: [
@@ -382,7 +379,7 @@ describe('DetailsComponent', () => {
     {
       data: {
         data: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
-        usedFilters: mocks.mockedFilterProperties,
+        usedFilters: DetailComponentMocks.mockedFilterProperties,
       },
       expectedResult: {
         entitiesResulted: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
@@ -397,7 +394,7 @@ describe('DetailsComponent', () => {
       component.pageSize = args.pagesize;
       component.firstTimeEdit = true;
       component.editProduct = args.editEntity;
-      component.filterProperties = mocks.mockedFilterProperties;
+      component.filterProperties = DetailComponentMocks.mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(args.data));
       const result = await component.loadCallback();
       expect(result).toEqual(args.expectedResult);
@@ -428,65 +425,52 @@ describe('DetailsComponent', () => {
     expect((component as any).contentBrowserFacade.displayWarning).toHaveBeenCalledWith(errorUtil.noDataWarning);
   });
 
-  using
-    .cases(
-      [{ componentId: 0, image: 'mockedImageUrl', trimbimUrl: 'mockedTrimbimUrl', product: { type: 'type' } }, 1],
-      [{ componentId: 1, image: 'mockedImageUrl', product: { type: 'type' } }, 1],
-      [{ componentId: 1, trimbimUrl: 'mockedTrimbimUrl', product: { type: 'type' } }, 1],
-      [undefined, 0]
-    )
-    .it('selectEntity', (entity, expectedCalls) => {
-      spyOn((component as any).contentBrowserFacade, 'changeSelectedEntity').and.callFake(() => {});
-      component.selectEntity(entity);
-      expect(component.representationFiles.image).toEqual(entity?.image);
-      expect(component.representationFiles.trimbimUrl).toEqual(entity?.trimbimUrl);
-    });
+  it('selectEntity - already has geometry', () => {
+    const entity = { image: 'test', trimbimUrl: 'test', displayText: undefined };
+    spyOn(service, 'setImageAndGeometry').and.callFake(() => {});
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
-  using
-    .cases(
-      [[{ fileId: 'id1' }, { fileId: 'id2' }], 'id1', 'id2', 'imageUrl', 'trimbimUrl', 1],
-      [[{ fileId: 'id1' }, { fileId: 'id2' }], 'id3', 'id4', undefined, undefined, 1],
-      [[], 'id3', 'id4', undefined, undefined, 0]
-    )
-    .it(
-      'selectEntity - no image and trimbim on element',
-      (
-        stabiFiles,
-        fileIdentifier1,
-        fileIdentifier2,
-        expectedImage,
-        expectedTrimbim,
-        expectedGetComponentFilesCalls
-      ) => {
-        const entity = { id: 'someId', product: { type: 'type' } };
-        const stabiContributors = {
-          files: stabiFiles,
-        };
-        const fileResponse: FileResponse = {
-          itemCount: 2,
-          items: [
-            {
-              identifier: fileIdentifier1,
-              item: { downloadUrl: 'trimbimUrl', filePath: 'trimbim.trb', fileId: 'fileId1', md5: 'md51', size: 1 },
-            },
-            {
-              identifier: fileIdentifier2,
-              item: { downloadUrl: 'imageUrl', filePath: 'image.png', fileId: 'fileId2', md5: 'md52', size: 1 },
-            },
-          ],
-          missingCount: 0,
-          requestCount: 2,
-        };
-        spyOn((component as any).contentBrowserFacade, 'changeSelectedEntity').and.callFake(() => {});
-        spyOn(service, 'getComponentContributors').and.returnValue(stabiContributors);
-        spyOn(service, 'getComponentFiles').and.returnValue(of(fileResponse));
-        component.selectEntity(entity);
-        expect(service.getComponentContributors).toHaveBeenCalledTimes(1);
-        expect(service.getComponentFiles).toHaveBeenCalledTimes(expectedGetComponentFilesCalls);
-        expect(component.representationFiles.image).toEqual(expectedImage);
-        expect(component.representationFiles.trimbimUrl).toEqual(expectedTrimbim);
-      }
-    );
+    component.selectEntity(entity);
+
+    expect(component.product).toEqual(entity);
+  });
+
+  it('selectEntity - undefined entity', () => {
+    const entity = undefined;
+    spyOn(service, 'setImageAndGeometry').and.callFake(() => {});
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+    component.selectEntity(entity);
+
+    expect(component.product).toBe(undefined);
+  });
+  [
+    {
+      trimbimUrl: 'trimbimUrl',
+      imageUrl: 'imageUrl',
+      displayText: undefined,
+    },
+    {
+      trimbimUrl: undefined,
+      imageUrl: undefined,
+      displayText: 'noGeometry',
+    },
+  ].forEach((testCase) => {
+    it('selectEntity - no geoemtry', () => {
+      const entity = { id: 'someId' };
+      spyOn(service, 'setImageAndGeometry').and.callFake((product: any) => {
+        product.trimbimUrl = testCase.trimbimUrl;
+        product.image = testCase.imageUrl;
+        product.displayText = testCase.displayText;
+      });
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+      component.selectEntity(entity);
+
+      expect(component.product.image).toEqual(testCase.imageUrl);
+      expect(component.product.trimbimUrl).toEqual(testCase.trimbimUrl);
+    });
+  });
 
   it('disableUiInteractions', () => {
     const spy = spyOn(component, 'resetEntityList');
@@ -504,17 +488,6 @@ describe('DetailsComponent', () => {
 
   using
     .cases(
-      [
-        {
-          selection: {
-            name: 'manufacturer',
-          },
-          filter: dataSourceMock[0],
-        },
-        1,
-        1,
-        1,
-      ],
       [
         {
           selection: {
@@ -559,7 +532,7 @@ describe('DetailsComponent', () => {
       (event, updateAvailableFilterDataCalls, facadeUpdateFiltersCallTimes, trackFiltersCalltimes) => {
         component.filterManager = filterManager;
         component.filterProperties = {
-          ...mocks.mockedFilterProperties,
+          ...DetailComponentMocks.mockedFilterProperties,
           additionalFilters: [
             new AdditionalFilter(
               PropertyConstants.diameter1Description,
@@ -594,7 +567,7 @@ describe('DetailsComponent', () => {
       filter: new CbSliderFilter('TEST', ComponentPropertyPathConstants.diameter1DescriptionPath),
     };
     component.filterProperties = {
-      ...mocks.mockedFilterProperties,
+      ...DetailComponentMocks.mockedFilterProperties,
       additionalFilters: [
         new AdditionalFilter(
           PropertyConstants.diameter1Description,

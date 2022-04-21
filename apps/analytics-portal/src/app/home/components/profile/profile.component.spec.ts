@@ -298,4 +298,9 @@ describe('ProfileComponent', () => {
     component.isDirty();
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should return true from isUserExternal() if user is null', () => {
+    component.user = null;
+    expect(component.isUserExternal).toBe(true);
+  });
 });

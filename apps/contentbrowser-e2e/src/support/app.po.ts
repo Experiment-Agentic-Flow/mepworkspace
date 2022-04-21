@@ -14,6 +14,7 @@ export class AppPage {
     url += productType ? 'producttype=' + productType + '&' : this.stringEmpty;
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
+
     return browser.get(url) as Promise<any>;
   }
 
@@ -55,7 +56,7 @@ export class AppPage {
   getErrorBorder() {
     return element(by.className('error')).getCssValue('border');
   }
-  
+
   getAllert() {
     return element(by.className('alert'));
   }
@@ -78,7 +79,7 @@ export class AppPage {
   }
 
   getAllFilters() {
-    return element.all(by.className('dx-field'));
+    return element.all(by.className('dx-texteditor-input-container'));
   }
 
   getSelectionButtons() {
@@ -98,7 +99,7 @@ export class AppPage {
     return this.getGridContainer().all(by.className('dx-row'));
   }
 
-  getElementFromListContainer(){
+  getElementFromListContainer() {
     return this.getListContainer().all(by.className('dx-row'));
   }
 
@@ -119,11 +120,10 @@ export class AppPage {
     return element(by.className('ok_button'));
   }
 
-  getEditButtonText()
-  {
+  getEditButtonText() {
     return element(by.className('dx-button-content')).element(by.tagName('span'));
   }
-  
+
   getCancelButton() {
     return element(by.className('cancel_button'));
   }
@@ -133,11 +133,11 @@ export class AppPage {
   }
 
   //DROPDOWNS
-  getDropDowns(index:number) {
+  getDropDowns(index: number) {
     return element.all(by.className('dx-dropdowneditor')).get(index);
   }
 
-  getElementFromDropDown(dropDownIndex:number, dropDownItemIndex:number){
+  getElementFromDropDown(dropDownIndex: number, dropDownItemIndex: number) {
     return this.getDropDowns(dropDownIndex).all(by.className('dx-item-content')).get(dropDownItemIndex);
   }
 

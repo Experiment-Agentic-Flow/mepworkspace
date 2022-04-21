@@ -1,6 +1,6 @@
 import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
@@ -104,6 +104,58 @@ describe('CountLengthCellTemplateComponent', () => {
     }));
   });
 
+  it('should return assemblyCount if measureType is null and columnName is Count when getCellText is called', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      measureType: null,
+      assemblyCount: 10,
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'quantity',
+        name: 'count',
+        cellTemplate: 'countLengthTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.count-length-template') as HTMLDivElement;
+
+    expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0'); //rowIndex
+    expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('quantity');
+    expect(cellTemplate.attributes.getNamedItem('title').value).toEqual(dataSourceRow.assemblyCount.toString());
+  }));
+
+  it('should return assemblyLength if measureType is null and columnName is Length when getCellText is called', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      measureType: null,
+      assemblyLength: 10,
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'quantity',
+        name: 'length',
+        cellTemplate: 'countLengthTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.count-length-template') as HTMLDivElement;
+
+    expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0'); //rowIndex
+    expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('quantity');
+    expect(cellTemplate.attributes.getNamedItem('title').value).toEqual(dataSourceRow.assemblyLength.toString());
+  }));
+
   [
     {
       name: 'count',
@@ -196,6 +248,30 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
       annotationGroupId: 1,
     },
+    {
+      name: 'count',
+      assemblyType: AssemblyType.Count,
+      assemblyLength: 0,
+      assemblyCount: 2,
+      annotationGroupId: 1,
+      isAssembly: true,
+    },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.Length,
+      assemblyLength: 3,
+      assemblyCount: 0,
+      annotationGroupId: 2,
+      isAssembly: true,
+    },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.LengthAndCount,
+      assemblyLength: 3,
+      assemblyCount: 2,
+      annotationGroupId: 2,
+      isAssembly: true,
+    },
   ].forEach((testcase) => {
     it('should display the annotation icon when annotation group id exists and and showAnnotationIcon is true', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -204,6 +280,10 @@ describe('CountLengthCellTemplateComponent', () => {
         measureType: testcase.measureType,
         quantity: testcase.quantity,
         annotationGroupId: testcase.annotationGroupId,
+        assemblyType: testcase.assemblyType,
+        assemblyCount: testcase.assemblyCount,
+        assemblyLength: testcase.assemblyLength,
+        isAssembly: testcase.isAssembly
       };
       component.dataSource = [dataSourceRow];
       component.columns = [
@@ -237,6 +317,22 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
       annotationGroupId: null,
     },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.Count,
+      assemblyLength: 0,
+      assemblyCount: 2,
+      isAssembly: true,
+      annotationGroupId: null,
+    },
+    {
+      name: 'count',
+      assemblyType: AssemblyType.Length,
+      assemblyLength: 3,
+      assemblyCount: 0,
+      isAssembly: true,
+      annotationGroupId: null,
+    }, 
   ].forEach((testcase) => {
     it('should not display the annotation icon when annotation group id is null and showAnnotationIcon is false', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -245,6 +341,10 @@ describe('CountLengthCellTemplateComponent', () => {
         measureType: testcase.measureType,
         quantity: testcase.quantity,
         annotationGroupId: testcase.annotationGroupId,
+        assemblyType: testcase.assemblyType,
+        assemblyCount: testcase.assemblyCount,
+        assemblyLength: testcase.assemblyLength,
+        isAssembly: testcase.isAssembly
       };
       component.dataSource = [dataSourceRow];
       component.columns = [
@@ -263,6 +363,7 @@ describe('CountLengthCellTemplateComponent', () => {
       expect(annotationIcon).toBeNull();
     }));
   });
+
   [
     {
       name: 'length',
@@ -276,6 +377,20 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
       annotationGroupId: null,
     },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.Count,
+      assemblyLength: 0,
+      assemblyCount: 2,
+      annotationGroupId: null,
+    },
+    {
+      name: 'count',
+      assemblyType: AssemblyType.Length,
+      assemblyLength: 3,
+      assemblyCount: 0,
+      annotationGroupId: null,
+    },
   ].forEach((testcase) => {
     it('should set `read-only-cell` ngClass when ItemMeasureType is different from column name ', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -284,6 +399,9 @@ describe('CountLengthCellTemplateComponent', () => {
         measureType: testcase.measureType,
         quantity: testcase.quantity,
         annotationGroupId: testcase.annotationGroupId,
+        assemblyType: testcase.assemblyType,
+        assemblyCount: testcase.assemblyCount,
+        assemblyLength: testcase.assemblyLength
       };
       component.dataSource = [dataSourceRow];
       component.columns = [
@@ -316,6 +434,20 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
       annotationGroupId: null,
     },
+    {
+      name: 'count',
+      assemblyType: AssemblyType.Count,
+      assemblyLength: 0,
+      assemblyCount: 2,
+      annotationGroupId: null,
+    },
+    {
+      name: 'length',
+      assemblyType: AssemblyType.Length,
+      assemblyLength: 3,
+      assemblyCount: 0,
+      annotationGroupId: null,
+    },
   ].forEach((testcase) => {
     it('should not set `read-only-cell` ngClass when ItemMeasureType is the same with the column name ', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -331,6 +463,9 @@ describe('CountLengthCellTemplateComponent', () => {
           dataField: 'quantity',
           name: testcase.name,
           cellTemplate: 'countLengthTemplate',
+          assemblyType: testcase.assemblyType,
+          assemblyCount: testcase.assemblyCount,
+          assemblyLength: testcase.assemblyLength
         },
       ];
 

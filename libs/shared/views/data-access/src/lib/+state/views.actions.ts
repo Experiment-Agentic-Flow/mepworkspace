@@ -1,0 +1,20 @@
+import { View } from '@hcworkspace/shared/views/model';
+import { createAction, props } from '@ngrx/store';
+
+export const loadViews = createAction('[Views Page] Load Views', props<{estimateJobId: string }>());
+
+export const loadViewsSuccess = createAction('[Views/API] Load Views Success', props<{ views: View[] }>());
+
+export const loadViewsFailure = createAction('[Views/API] Load Views Failure');
+
+export const createPinnedView = createAction('[Views] Create Pinned View', props<{ view: View }>());
+
+export const createPinnedViewSuccess = createAction('[Views] Create View Success', props<{ view: View }>());
+
+export const createPinnedViewFailure = createAction('[Views] Create View Failure');
+
+export const deletePinnedView = createAction('[Views] Delete Pinned View', props<{ view: View }>());
+
+export const deletePinnedViewSuccess = createAction('[Views] Delete Pinned View Success', props<{ views: View[] }>());
+
+export const deletePinnedViewFailure = createAction('[Views] Delete Pinned View Failure'); 

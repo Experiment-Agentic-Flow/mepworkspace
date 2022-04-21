@@ -40,9 +40,26 @@ $MobileBreak: 576px;
   }
 }
 
-#embedReport {
-  height: 100%;
+.report-wrapper {
+  display: grid;
 
+  height: 100%;
+  
+  .spinner {
+    grid-row: 1;
+    grid-column: 1;
+    margin: auto;
+  }
+  
+  p {
+    margin-top: 12px;
+  }
+}
+
+#embedReport {
+  grid-column: 1;
+  grid-row: 1;
+  height: 100%;
   .error-container {
     margin: 16px 20%;
 
@@ -77,4 +94,8 @@ $MobileBreak: 576px;
       padding-top: 10px;
     }
   }
+}
+
+#embedReport.loaded {
+  opacity: 100%;
 }

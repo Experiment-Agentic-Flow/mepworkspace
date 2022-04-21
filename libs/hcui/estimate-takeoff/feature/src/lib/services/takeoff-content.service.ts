@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentItem, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItem, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
@@ -19,11 +19,16 @@ export class TakeoffContentService {
     );
 
     contentProvider$.pipe();
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$, contentProvider$])
+    combineLatest([
+      this.stateService.selectedEstimateId$,
+      this.stateService.selectedDrawing$,
+      contentProvider$,
+      this.stateService.isLengthCountAssembliesEnabled$,
+    ])
       .pipe(
         take(1),
-        switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
-          return contentProvider.getContentDetails(contentItemId).pipe(
+        switchMap(([selectedEstimateId, selectedDrawing, contentProvider, isLengthCountAssembliesEnabled]) => {
+          return contentProvider.getContentDetails(contentItemId, isLengthCountAssembliesEnabled).pipe(
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const drawingName = selectedDrawing?.name;
@@ -31,6 +36,9 @@ export class TakeoffContentService {
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
               );
+              if(isLengthCountAssembliesEnabled) {
+                estimateLineItem.assemblyType = estimateLineItem.assemblyType?.toString() === 'Length & Count' ? AssemblyType.LengthAndCount : estimateLineItem.assemblyType;
+              }
               return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
             })
           );
@@ -73,6 +81,7 @@ export class TakeoffContentService {
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
       assemblyItemFrequency: contentItem.assemblyItemFrequency,
+      assemblyItemQuantity: contentItem.quantity,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,

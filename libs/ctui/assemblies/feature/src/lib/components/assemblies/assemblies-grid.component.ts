@@ -1,12 +1,13 @@
-import { Subject } from 'rxjs';
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+
 import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -14,8 +15,11 @@ import { Router } from '@angular/router';
   styleUrls: ['./assemblies-grid.component.scss'],
   providers: [AssembliesGridConfig, AssembliesGridColumnDefinition],
 })
-export class AssembliesGridComponent implements OnInit, OnDestroy {
+export class AssembliesGridComponent implements OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
+
+  hasAssemblies = false;
+  isSpinnerVisible = false;
 
   gridOptions: MEPGridOptions;
   selectedFolderValue: AssemblyFolder;
@@ -24,6 +28,7 @@ export class AssembliesGridComponent implements OnInit, OnDestroy {
 
     if(value){
       this.selectedFolderValue = value;
+      this.isSpinnerVisible = true;
       this.setupDataSource(this.selectedFolderValue.id);
     }
   }
@@ -37,13 +42,13 @@ export class AssembliesGridComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
   }
 
-  ngOnInit() {}
-
   setupDataSource(folderId) {
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
+        this.isSpinnerVisible = false;
+        this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
       });
   }

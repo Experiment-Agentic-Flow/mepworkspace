@@ -1,17 +1,12 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChange } from '@angular/core';
 import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
-import {
-  CanvasCommand,
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'canvas-toolbar',
@@ -119,27 +114,30 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   bindKeys(tools: Array<CanvasCommand>, keybindings: KeyboardShortcuts) {
-    if(this.hotkeysService.hotkeys[0].description === 'Show / hide this help menu'){
+    if (this.hotkeysService.hotkeys[0].description === 'Show / hide this help menu') {
       this.hotkeysService.hotkeys[0].description = this.translocoService.translate('takeoff.footer.showOrHideHelpMenu');
     }
-    for (const tool of tools) {
-      if (tool.hotkey) {
-        const binding = keybindings[tool.hotkey];
-        this.hotkeysService.add(
-          new Hotkey(
-            binding,
-            (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-              const e: ExtendedKeyboardEvent = event;
-              e.returnValue = false; // Prevent bubbling
-              this.activateTool(tool);
-              return e;
-            },
-            undefined,
-            tool.name
-          )
-        );
+
+    tools.forEach((tool) => {
+      const binding = tool.hotkey && keybindings[tool.hotkey];
+      if (!binding) {
+        return;
       }
-    }
+
+      this.hotkeysService.add(
+        new Hotkey(
+          binding,
+          (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+            const e: ExtendedKeyboardEvent = event;
+            e.returnValue = false; // Prevent bubbling
+            this.activateTool(tool);
+            return e;
+          },
+          undefined,
+          tool.name
+        )
+      );
+    });
   }
 
   unbindKeys(tools: Array<CanvasCommand>) {

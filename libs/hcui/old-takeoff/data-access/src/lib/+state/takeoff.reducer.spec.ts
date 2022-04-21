@@ -25,15 +25,12 @@ import {
   TakeoffState,
   TakeoffView,
   initialTakeoffState,
-  CanvasCommand,
-  COMMAND,
-  TOOL_TYPE,
-  TOOL_CATEGORY,
   CanvasObject,
   CANVAS_OBJECT_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,
   UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
