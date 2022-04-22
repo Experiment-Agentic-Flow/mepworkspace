@@ -1,21 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
+import { CountrySelectComponent } from '@hcworkspace/shared/ui';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 import { RequestDistributorComponent } from './request-distributor.component';
 
 describe('RequestDistributorComponent', () => {
   let component: RequestDistributorComponent;
   let fixture: ComponentFixture<RequestDistributorComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
-  const translocoServiceStub: TranslocoService = <any>{ translate() {} };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [RequestDistributorComponent],
+      imports: [TranslocoTestingModule],
+      declarations: [RequestDistributorComponent, MockComponent(CountrySelectComponent)],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
     }).compileComponents();
   });
@@ -50,5 +52,10 @@ describe('RequestDistributorComponent', () => {
     expect(component.myEmailControl).toBeTruthy();
     expect(component.suppAccNoControl).toBeTruthy();
     expect(component.supplierMsgControl).toBeTruthy();
+  });
+
+  it('should restrict the country codes', () => {
+    const countrySelect = fixture.debugElement.query(By.directive(CountrySelectComponent)).injector.get(CountrySelectComponent);
+    expect(countrySelect.restrictedCodes).toEqual("CA,US,GB");
   });
 });

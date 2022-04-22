@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { RequestDistributor } from '../../models/request-distributor';
@@ -8,78 +8,84 @@ import { RequestDistributor } from '../../models/request-distributor';
   templateUrl: './request-distributor.component.html',
   styleUrls: ['./request-distributor.component.scss'],
 })
-export class RequestDistributorComponent {
+export class RequestDistributorComponent implements OnInit {
   requestDistributor: RequestDistributor = new RequestDistributor();
   formGroup: FormGroup;
 
   // Company details
   get companyNameControl() {
-    return this.formGroup?.get('companyName');
+    return this.formGroup.get('companyName');
   }
   get branchControl() {
-    return this.formGroup?.get('branch');
+    return this.formGroup.get('branch');
   }
   get addressControl() {
-    return this.formGroup?.get('address');
+    return this.formGroup.get('address');
   }
   get cityControl() {
-    return this.formGroup?.get('city');
+    return this.formGroup.get('city');
   }
   get stateControl() {
-    return this.formGroup?.get('state');
+    return this.formGroup.get('state');
   }
   get postalCodeControl() {
-    return this.formGroup?.get('postalCode');
+    return this.formGroup.get('postalCode');
   }
   get countryControl() {
-    return this.formGroup?.get('countrySelect');
+    return this.formGroup.get('countrySelect');
   }
 
   // Supplier contact details
   get suppFirstNameControl() {
-    return this.formGroup?.get('suppFirstName');
+    return this.formGroup.get('suppFirstName');
   }
   get suppLastNameControl() {
-    return this.formGroup?.get('suppLastName');
+    return this.formGroup.get('suppLastName');
   }
   get suppPhoneControl() {
-    return this.formGroup?.get('suppPhone');
+    return this.formGroup.get('suppPhone');
   }
   get suppPhoneExtControl() {
-    return this.formGroup?.get('suppPhoneExt');
+    return this.formGroup.get('suppPhoneExt');
   }
   get suppEmailControl() {
-    return this.formGroup?.get('suppEmail');
+    return this.formGroup.get('suppEmail');
   }
 
   // My contact details
   get myFirstNameControl() {
-    return this.formGroup?.get('myFirstName');
+    return this.formGroup.get('myFirstName');
   }
   get myLastNameControl() {
-    return this.formGroup?.get('myLastName');
+    return this.formGroup.get('myLastName');
   }
   get myPhoneControl() {
-    return this.formGroup?.get('myPhone');
+    return this.formGroup.get('myPhone');
   }
   get myPhoneExtControl() {
-    return this.formGroup?.get('myPhoneExt');
+    return this.formGroup.get('myPhoneExt');
   }
   get myEmailControl() {
-    return this.formGroup?.get('myEmail');
+    return this.formGroup.get('myEmail');
   }
 
   // Supplier account no. & message
   get suppAccNoControl() {
-    return this.formGroup?.get('suppAccNo');
+    return this.formGroup.get('suppAccNo');
   }
   get supplierMsgControl() {
-    return this.formGroup?.get('supplierMsg');
+    return this.formGroup.get('supplierMsg');
   }
 
   constructor(private formBuilder: FormBuilder, private translation: TranslocoService) {
     this.formGroup = this.formBuilder.group({});
+  }
 
+  ngOnInit() {
+    this.initializeFormControls();
+  }
+
+  private initializeFormControls() {
     this.formGroup.addControl('companyName', new FormControl('', [Validators.required]));
     this.formGroup.addControl('branch', new FormControl());
     this.formGroup.addControl('address', new FormControl('', [Validators.required]));
