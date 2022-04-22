@@ -52,7 +52,6 @@ export const environment = {
     'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fstg-analyticsportal.mepdevelopment.net%2Flogin',
 
   // Feature override flags
-  showProfitAiFeature: true,
   showContactsFeature: false,
 
   // Web Service Urls
@@ -60,8 +59,6 @@ export const environment = {
   notificationServiceUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/',
   userServiceUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
-  profitEstimationServiceUrl: 'https://stg-analyticsprofitestimationservice.mepdevelopment.net/',
-
   // Reports
   workspaceId: 'c4a3c242-21bf-40bc-a4a4-8b84f1fae70b',
 
@@ -70,7 +67,6 @@ export const environment = {
   notificationVersionUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/Service/Health',
   reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/Service/Health',
-  estimationVersionUrl: 'https://stg-analyticsprofitestimationservice.mepdevelopment.net/Service/Health',
 
   // Email Settings
   emailApiUrl: 'https://stg-analyticscoreservice.mepdevelopment.net/Email',
