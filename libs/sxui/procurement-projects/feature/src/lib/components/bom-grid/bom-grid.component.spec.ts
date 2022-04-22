@@ -49,7 +49,7 @@ describe('BomGridComponent', () => {
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: BomService, useFactory: () => bomServiceStub },
-        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub }
+        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
       ],
     }).compileComponents();
   });
@@ -158,7 +158,11 @@ describe('BomGridComponent', () => {
         const orderedQuantityResult = component.gridOptions.summary.groupItems[1].customizeText({ value: 2 });
         const outstandingQuantityResult = component.gridOptions.summary.groupItems[2].customizeText({ value: 2 });
 
-        expect([requiredQuantityResult, orderedQuantityResult, outstandingQuantityResult]).toEqual(['2.00', '2.00', '2.00']);
+        expect([requiredQuantityResult, orderedQuantityResult, outstandingQuantityResult]).toEqual([
+          '2.00',
+          '2.00',
+          '2.00',
+        ]);
       });
     });
   });
@@ -416,6 +420,74 @@ describe('BomGridComponent', () => {
         .query(By.directive(SpinnerDirective))
         .injector.get(SpinnerDirective);
       expect(spinnerDirective.mepSpinner).toBeFalsy();
+    });
+
+    it('should refresh the grid with changes only when the pricing request completes successfully', () => {
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+
+      component.onPricingStatusHidden(true);
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
+    });
+
+    it('should show a success message when the pricing request completes successfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.success = jasmine.createSpy('success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('procurementProjects.projectDetails.bomGrid.pricing.priceUpdateSuccessMessage')
+        .and.returnValue('translated-success-message');
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+
+      component.onPricingStatusHidden(true);
+
+      expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
+    });
+
+    it('should show an error message when the pricing request completes unsuccessfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.success = jasmine.createSpy('success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailureMessage')
+        .and.returnValue('translated-failure-message');
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+
+      component.onPricingStatusHidden(false);
+
+      expect(toastService.success).toHaveBeenCalledWith('translated-failure-message');
+    });
+
+    it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+
+      component.onPricingStatusHidden(false);
+
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
   });
 });
