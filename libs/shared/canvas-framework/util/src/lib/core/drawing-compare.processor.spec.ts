@@ -193,6 +193,21 @@ describe('DrawingCompareProcessor', () => {
       expect(resultImage.selectable).toBe(false);
       expect(resultImage.name).toBe('revised');
     });
+
+    it('should return a rejected promise if there is an error', async () => {
+      const imageConfig = <any>{
+        url: 'blah://location/of/image2.svg',
+        color: '#012394',
+        transformMatrix: null,
+        options: {
+          name: 'revised',
+        },
+      };
+      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
+      spyOn(fabric.util as any, 'applyTransformToObject');
+
+      await expectAsync(drawingCompareProcessor.loadImage(imageConfig)).toBeRejected()
+    });
   });
 
   describe('applyColorToImage()', () => {

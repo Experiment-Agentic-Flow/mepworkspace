@@ -30,6 +30,8 @@ import { AirCurtainMapper } from './categories/air-curtain-mapper';
 import { ManifoldMapper } from './categories/manifold-mapper';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { ChillerMapper } from './categories/chiller-mapper';
+import { BoilerMapper } from './categories/boiler-mapper';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -160,6 +162,12 @@ export class DetailsComponent implements OnInit {
       }
       case productType.includes('AIR CURTAIN'): {
         return new AirCurtainMapper(this.filterManager);
+      }
+      case productType.includes('CHILLER'): {
+        return new ChillerMapper(this.filterManager);
+      }
+      case productType.includes('BOILER'): {
+        return new BoilerMapper(this.filterManager);
       }
       default:
         return new DefaultMapper(this.filterManager);
