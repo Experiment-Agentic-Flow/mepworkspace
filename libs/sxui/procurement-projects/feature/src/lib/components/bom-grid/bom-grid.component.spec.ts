@@ -458,13 +458,13 @@ describe('BomGridComponent', () => {
 
     it('should show an error message when the pricing request completes unsuccessfully', () => {
       const toastService = TestBed.inject(ToastService);
-      toastService.success = jasmine.createSpy('success');
+      toastService.error = jasmine.createSpy('error');
 
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailureMessage')
+        .withArgs('procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailedMessage')
         .and.returnValue('translated-failure-message');
 
       component.mepGrid.dxGrid = <any>{
@@ -475,7 +475,7 @@ describe('BomGridComponent', () => {
 
       component.onPricingStatusHidden(false);
 
-      expect(toastService.success).toHaveBeenCalledWith('translated-failure-message');
+      expect(toastService.error).toHaveBeenCalledWith('translated-failure-message');
     });
 
     it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
