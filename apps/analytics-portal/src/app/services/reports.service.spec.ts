@@ -139,16 +139,4 @@ describe('ReportsService', () => {
 
     expect(report).toBeTruthy();
   });
-
-  it('should get the profitai history report', () => {
-    const httpBISpy = spyOn(service.http, 'get').and.returnValue(of({}));
-    const result = service.getProfitAiHistoryReport('123');
-    expect(httpBISpy).toHaveBeenCalled();
-  });
-
-  it('should get the profitai report', () => {
-    const httpBISpy = spyOn(service.http, 'get').and.returnValue(of({}));
-    const result = service.getProfitAiReport('123');
-    expect(httpBISpy).toHaveBeenCalled();
-  });
 });
