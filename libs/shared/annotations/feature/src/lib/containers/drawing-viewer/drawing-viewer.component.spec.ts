@@ -47,7 +47,7 @@ describe('DrawingViewerComponent', () => {
       selectedEstimateId$: of(<any>{id: "123"}),
       allLayers$: of(),
       selectedOrDefaultStyle$: of(),
-      allScales$: of()
+      allScales$: of(),
     };
 
     annotationsFacade =  <any>{
@@ -110,9 +110,8 @@ describe('DrawingViewerComponent', () => {
         { provide: AnnotationsService,useValue: annotationsService },
         { provide: ToastService,useValue: toastService }
       ],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-      .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
     toolsProvider = TestBed.inject(ToolsProvider);
   }));
 
@@ -173,7 +172,7 @@ describe('DrawingViewerComponent', () => {
       drawingViewerStore.drawingsList$ = of(<any>[
         { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" },
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true }
+        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
       ]);
       component.defineObservables();
 
@@ -186,7 +185,7 @@ describe('DrawingViewerComponent', () => {
       component.drawingViewerStore.drawingsList$ = of(<any>[
         { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
-        { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true }
+        { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
       ]);
       component.defineObservables();
 
@@ -196,14 +195,14 @@ describe('DrawingViewerComponent', () => {
 
     it('should return drawing when no scale and scaleId ', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.allScales$ = of(<any>[{ id: "123", scale: null, drawingUoM: {} }]);
+      stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
-      component.drawingViewerStore.drawingsList$ = of(<any>[{ name: "drawing1", scale: null }]);
+      component.drawingViewerStore.drawingsList$ = of(<any>[{ name: 'drawing1', scale: null }]);
       component.defineObservables();
 
       fixture.detectChanges();
-      component.drawings$ = of(<any>[{ scaleId: "123", scale: null }]);
-      const emits = []
+      component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
+      const emits = [];
       component.drawingAndScale$.subscribe((combined) => {
         emits.push(combined);
       });
@@ -213,14 +212,16 @@ describe('DrawingViewerComponent', () => {
 
     it('should return drawing when its having scale and scaleId ', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.allScales$ = of(<any>[{ id: "123", scale: null, drawingUoM: {} }]);
+      stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
-      component.drawingViewerStore.drawingsList$ = of(<any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]);
+      component.drawingViewerStore.drawingsList$ = of(<any>[
+        { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
+      ]);
 
       component.defineObservables();
       fixture.detectChanges();
-      component.drawings$ = of(<any>[{ scaleId: "123", scale: null }]);
-      const emits = []
+      component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
+      const emits = [];
       component.drawingAndScale$.subscribe((combined) => {
         emits.push(combined);
       });
@@ -257,7 +258,6 @@ describe('DrawingViewerComponent', () => {
     });
   });
 
-
   describe('loadAnnotations', () => {
     it('should set active annotations based on activeDrawingId', () => {
       const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
@@ -266,7 +266,7 @@ describe('DrawingViewerComponent', () => {
 
       const mockAnnotationGroups = [
         { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
-        { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } }
+        { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
       ] as AnnotationGroup[];
 
       spyOn(annotationSerializer,"ungroup").and.returnValues([mockObject], [mockObject2]);
@@ -297,7 +297,7 @@ describe('DrawingViewerComponent', () => {
           { groupId: 'gid0', id: '1' },
           { groupId: 'gid1', id: '2' },
           { groupId: 'gid1', id: '3' },
-        ]
+        ],
       });
     });
   });
@@ -305,9 +305,7 @@ describe('DrawingViewerComponent', () => {
   describe('processCommand', () => {
     let canvasComponent: CanvasComponent;
     beforeEach(() => {
-      canvasComponent = fixture.debugElement.query(
-        By.directive(CanvasComponent)
-      ).componentInstance;
+      canvasComponent = fixture.debugElement.query(By.directive(CanvasComponent)).componentInstance;
       spyOnAllFunctions(canvasComponent);
     });
 
@@ -332,14 +330,13 @@ describe('DrawingViewerComponent', () => {
 
       expect(component.canvasRefreshEnabled).toBe(true);
     });
-
   });
 
   
   it('onRotationChanged sets the current rotation', () => {
     component.currentRotation = -1;
     component.activeDrawing = {
-      rotation: 3
+      rotation: 3,
     } as Drawing;
     component.onRotationChangedEvent(<any>{ id: 'test-command' });
     expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
@@ -404,12 +401,7 @@ describe('DrawingViewerComponent', () => {
       spyOn(component, 'processCommand');
     });
 
-    const toolCommandNames: (keyof ToolsProvider)[] = [
-      'pan',
-      'select',
-      'zoomIn',
-      'zoomOut'
-    ];
+    const toolCommandNames: (keyof ToolsProvider)[] = ['pan', 'select', 'zoomIn', 'zoomOut'];
     toolCommandNames.forEach((toolCommandName) => {
       it(`should processCommand if command is ${toolCommandName}`, () => {
 
@@ -419,5 +411,4 @@ describe('DrawingViewerComponent', () => {
       });
     });
   });
-
 });
