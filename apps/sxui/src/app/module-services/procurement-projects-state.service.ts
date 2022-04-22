@@ -14,8 +14,8 @@ import { environment } from '../../environments/environment';
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectsStateService extends StateService {
-  applicationId = environment.applicationId;
+export class ProcurementProjectsStateService extends StateService {
+  applicationName = environment.applicationName;
 
   license$: Observable<TrimbleLicense>;
   userId$: Observable<string>;
