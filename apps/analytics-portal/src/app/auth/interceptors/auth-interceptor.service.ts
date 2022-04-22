@@ -73,8 +73,7 @@ export class AuthInterceptorService implements HttpInterceptor {
       environment.reportServiceUrl,
       environment.customerListUrl,
       environment.notificationServiceUrl,
-      environment.userServiceUrl,
-      environment.profitEstimationServiceUrl,
+      environment.userServiceUrl
     ];
   }
 }

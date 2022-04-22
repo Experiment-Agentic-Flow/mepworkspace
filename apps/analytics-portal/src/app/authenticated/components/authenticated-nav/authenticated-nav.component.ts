@@ -31,7 +31,6 @@ import { environment } from '../../../../environments/environment';
 export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
   public showMessagesFeature = false;
-  public showProfitAiFeature = false;
   public showContactsFeature = environment.showContactsFeature;
   public isElligibleCustomerRoleContacts = false;
 
@@ -44,10 +43,6 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
     if (customerRole ===  CustomerRole.contractor || customerRole === CustomerRole.manufacturer) {
       this.isElligibleCustomerRoleContacts = true;
     };
-    this.subscriptions.push(
-      this.stateService.isProfitAiEligible$.subscribe((isEligible: boolean) => {
-        this.showProfitAiFeature = isEligible && environment.showProfitAiFeature;
-      }));
   }
 
   ngOnDestroy(): void {
