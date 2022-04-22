@@ -4,7 +4,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
-  applicationId: 'construction-xchange',
+  applicationId: 'supplier-xchange',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
@@ -13,10 +13,10 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '39ae41e4-03ef-45b0-bf58-367f9f69db1d',
-  contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub', //'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub',
+  contentPricingSignalrURI: 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub',
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom', //'http://localhost:39417/contentprocurementmanager/bom'
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
-  distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing', //'http://localhost:60015/contentpricingmanager/distributorpricing',
+  distributorPricingURI: 'http://localhost:60015/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
