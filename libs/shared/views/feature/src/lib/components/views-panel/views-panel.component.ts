@@ -29,7 +29,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   ngOnInit(): void {
     this.initForm();
     this.viewsFacade.allViews$.subscribe(x => {
-      this.allViews = x;
+      this.allViews = x.filter(view => view.name);
       if(this.viewsCountCheck == null) {
         this.viewsCountCheck = x.length;
       }

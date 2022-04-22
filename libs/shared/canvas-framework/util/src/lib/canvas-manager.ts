@@ -508,7 +508,7 @@ export class CanvasManager {
 
   setDrawingView(drawingId, viewport) {
     if (ActiveCanvas.drawingId !== drawingId) {
-      this.loadedDrawingUrl$.pipe(take(1)).subscribe((loaded) => {
+      this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
         this.setView(viewport);
       });
       CallbackHandler.invoke({ name: Constants.CALLBACK.drawingChangedCallBack, type: 'notify', data: drawingId });
@@ -521,8 +521,8 @@ export class CanvasManager {
   setView(viewport) {
     this.forEachCanvas((canvas) => {
       canvas.setCanvasPanZoom(viewport.tx, viewport.ty, viewport.a);
-      canvas.requestRenderAll();
     });
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   setViewport(viewport: { width: number; height: number }) {
@@ -2128,7 +2128,7 @@ export class CanvasManager {
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
   }
- 
+
   filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
