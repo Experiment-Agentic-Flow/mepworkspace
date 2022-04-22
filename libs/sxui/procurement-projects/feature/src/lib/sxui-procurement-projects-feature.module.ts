@@ -20,12 +20,12 @@ import { ManageProcurementProjectAddressComponent } from './components/manage-pr
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
-import { BomComponent } from './containers/projects/bom/bom.component';
+import { BomItemsComponent } from './containers/bom/bom-items/bom-items.component';
+import { BomListComponent } from './containers/bom/bom-list/bom-list.component';
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { BomsResolverService } from './services/boms-resolver.service';
 import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
-import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 export const projectRoutes: Route[] = [
@@ -35,31 +35,41 @@ export const projectRoutes: Route[] = [
     component: ProjectsComponent,
   },
   {
-    path: 'bom',
-    pathMatch: 'full',
-    component: BomComponent,
-    data: {
-      menuType: 'Home',
-      menuItemIds: ['menuProjects'],
-    },
-    children: [
-      {
-        path: '',
-        component: BomListGridComponent,
-        resolve: { data: BomsResolverService },
-      },
-      {
-        path: 'items',
-        component: BomItemGridComponent,
-      },
-    ],
-  },
-  {
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
     resolve: { data: ProjectDetailsResolverService },
   },
+  // {
+  //   path: '',
+  //   canActivate: [MepAuthenticateGuard],
+  //   component: ProjectsComponent,
+  // },
+  // {
+  //   path: 'bomlist',
+  //   pathMatch: 'full',
+  //   component: BomListComponent,
+  //   data: {
+  //     menuType: 'Home',
+  //     menuItemIds: ['menuProjects'],
+  //   },
+  //   resolve: { data: BomsResolverService }
+  // },
+  // {
+  //   path: 'bom/:id',
+  //   pathMatch: 'full',
+  //   component: BomItemsComponent,
+  //   data: {
+  //     menuType: 'Home',
+  //     menuItemIds: ['menuProjects'],
+  //   }
+  // },
+  // {
+  //   path: ':projectId',
+  //   pathMatch: 'full',
+  //   component: LandingPageComponent,
+  //   resolve: { data: ProjectDetailsResolverService },
+  // },
 ];
 @NgModule({
   imports: [
@@ -83,7 +93,8 @@ export const projectRoutes: Route[] = [
     ProjectDistributorsGridComponent,
     CardComponent,
     BomListGridComponent,
-    BomComponent,
+    BomListComponent,
+    BomItemsComponent,
     BomItemGridComponent,
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
