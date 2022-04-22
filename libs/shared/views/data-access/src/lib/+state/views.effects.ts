@@ -58,7 +58,7 @@ export class ViewsEffects {
     )
   );
 
-  saveLinkedView$ = createEffect(() => 
+  saveLinkedView$ = createEffect(() =>
   this.actions$.pipe(
     ofType(ViewsActions.createLinkedView),
     withLatestFrom(
@@ -86,12 +86,12 @@ export class ViewsEffects {
     })
   ));
 
-  deletePinnedView$ = createEffect(() => 
+  deletePinnedView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ViewsActions.deletePinnedView),
       switchMap((payload) => {
         return this.viewsService.deletePinnedView(payload.view).pipe(
-          map((data) => {
+          map(() => {
             return ViewsActions.deletePinnedViewSuccess({ viewId: payload.view.id });
           }),
           catchError(() => {

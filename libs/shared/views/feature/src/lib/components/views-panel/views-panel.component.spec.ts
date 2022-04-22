@@ -14,7 +14,7 @@ describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
   let fixture: ComponentFixture<ViewsPanelComponent>;
   let canvasManager: CanvasManager;
-  const allViewsMockData = <any>[{"id":"4910c67d-2d5c-467b-b72d-d7b0fad8df01","viewport":{"a":0.7257346393588602,"b":0,"c":0,"d":0.7257346393588602,"tx":502.139804096171,"ty":353.06990204808545},"creationDate":"2022-04-19T09:13:29.424Z","name":"name 1","userId":"a2aa299d-796d-4aed-904e-eb1266fcb55f","userName":"protract or1","linkedViewId":null,"annotationGroupId":null},{"id":"12032acd-5261-4957-b5cc-2ec2b2cce42a","viewport":{"a":0.7257346393588602,"b":0,"c":0,"d":0.7257346393588602,"tx":502.139804096171,"ty":353.06990204808545},"creationDate":"2022-04-19T09:13:37.788Z","name":"name 2","userId":"a2aa299d-796d-4aed-904e-eb1266fcb55f","userName":"protract or1","linkedViewId":null,"annotationGroupId":null},{"id":"6f431d06-a79a-4ca7-b252-60763e15580b","viewport":{"a":0.7257346393588602,"b":0,"c":0,"d":0.7257346393588602,"tx":502.139804096171,"ty":353.06990204808545},"creationDate":"2022-04-19T09:13:40.846Z","name":"NAME 3","userId":"a2aa299d-796d-4aed-904e-eb1266fcb55f","userName":"protract or1","linkedViewId":null,"annotationGroupId":null}];
+  const allViewsMockData = <any>[{"id": "4910c67d-2d5c-467b-b72d-d7b0fad8df01","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:29.424Z","name": "name 1","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": null,"annotationGroupId": null},{"id": "12032acd-5261-4957-b5cc-2ec2b2cce42a","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:37.788Z","name": "name 2","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": null,"annotationGroupId": null},{"id": "6f431d06-a79a-4ca7-b252-60763e15580b","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:40.846Z","name": "NAME 3","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": null,"annotationGroupId": null},{"id": "linked 1","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:40.846Z","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": "linked 2","annotationGroupId": null},{"id": "linked 2","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:40.846Z","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": "linked 1","annotationGroupId": null}];
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
@@ -128,17 +128,25 @@ describe('ViewsPanelComponent', () => {
   });
 
   describe('filterViews', () => {
-    it('should return all views if no filter is applied', () => {
-      component.allViews = allViewsMockData;
+    beforeEach(() => {
+      const viewsFacade = TestBed.inject(ViewsFacade);
+      viewsFacade.allViews$ = of(allViewsMockData);
+      fixture = TestBed.createComponent(ViewsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should return all pinned views if no filter is applied', () => {
       component.filterViews('');
+
+      const expected = [allViewsMockData[0], allViewsMockData[1], allViewsMockData[2]];
 
       const result = component.filteredViews;
       expect(result.length).toEqual(3);
-      expect(result).toEqual(allViewsMockData);
+      expect(result).toEqual(expected);
     });
 
     it('should return only one result on specific filter query', () => {
-      component.allViews = allViewsMockData;
       component.filterViews('name 1');
 
       const result = component.filteredViews;
@@ -147,7 +155,6 @@ describe('ViewsPanelComponent', () => {
     });
 
     it('should return multiple results on inspecific filter query', () => {
-      component.allViews = allViewsMockData;
       component.filterViews('name');
 
       const result = component.filteredViews;
@@ -157,7 +164,6 @@ describe('ViewsPanelComponent', () => {
     });
 
     it('should return case-specific results', () => {
-      component.allViews = allViewsMockData;
       component.filterViews('NAME');
 
       const result = component.filteredViews;
@@ -166,7 +172,6 @@ describe('ViewsPanelComponent', () => {
     });
 
     it('should return no views if filter query yields no results', () => {
-      component.allViews = allViewsMockData;
       component.filterViews('invalid');
 
       const result = component.filteredViews;
@@ -182,18 +187,24 @@ describe('ViewsPanelComponent', () => {
 
       expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(true);
       expect(isUnique).toBe(false);
-
     });
 
     it('should return true if view name is unique', () => {
-
       component.saveViewForm.setValue({name: 'name 3'});
       component.allViews = allViewsMockData;
       const isUnique = component.isViewNameUnique();
 
       expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(false);
       expect(isUnique).toBe(true);
+    });
 
+    it('should return true if there are no views', () => {
+      component.saveViewForm.setValue({name: 'name 3'});
+      component.allViews = null;
+      const isUnique = component.isViewNameUnique();
+
+      expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(false);
+      expect(isUnique).toBe(true);
     });
   })
 
@@ -202,11 +213,22 @@ describe('ViewsPanelComponent', () => {
       const viewsFacade = TestBed.inject(ViewsFacade);
       spyOn(viewsFacade, 'deletePinnedView');
       component.drawingId = 'drawing-id';
-      
-      const view = <any>{id: 'dummy-id', drawingId: 'drawing-id'}
+
+      const view = {id: 'dummy-id', drawingId: 'drawing-id'} as any;
       component.deletePinnedView(view);
 
       expect(viewsFacade.deletePinnedView).toHaveBeenCalledWith(view);
     })
+  });
+
+  describe('selectPinnedView', () => {
+    it('should call setDrawingView on canvasManager', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const setSpy = spyOn(canvasManager, 'setDrawingView');
+
+      component.selectPinnedView(allViewsMockData[0]);
+
+      expect(setSpy).toHaveBeenCalledWith(allViewsMockData[0].drawingId, allViewsMockData[0].viewport)
+    });
   });
 });
