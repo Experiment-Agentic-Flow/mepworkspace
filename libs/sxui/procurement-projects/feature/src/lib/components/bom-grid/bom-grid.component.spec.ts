@@ -28,6 +28,7 @@ describe('BomGridComponent', () => {
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       sessionToken$: EMPTY,
       publishItemsForDistributorPricing() {},
+      applicationId: 'app-id',
     });
 
     const bomServiceStub = <any>{
@@ -49,7 +50,7 @@ describe('BomGridComponent', () => {
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: BomService, useFactory: () => bomServiceStub },
-        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub }
+        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
       ],
     }).compileComponents();
   });
@@ -158,7 +159,11 @@ describe('BomGridComponent', () => {
         const orderedQuantityResult = component.gridOptions.summary.groupItems[1].customizeText({ value: 2 });
         const outstandingQuantityResult = component.gridOptions.summary.groupItems[2].customizeText({ value: 2 });
 
-        expect([requiredQuantityResult, orderedQuantityResult, outstandingQuantityResult]).toEqual(['2.00', '2.00', '2.00']);
+        expect([requiredQuantityResult, orderedQuantityResult, outstandingQuantityResult]).toEqual([
+          '2.00',
+          '2.00',
+          '2.00',
+        ]);
       });
     });
   });
@@ -416,6 +421,55 @@ describe('BomGridComponent', () => {
         .query(By.directive(SpinnerDirective))
         .injector.get(SpinnerDirective);
       expect(spinnerDirective.mepSpinner).toBeFalsy();
+    });
+
+    it(`should use application Id while publishing items for pricing`, () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'publishItemsForDistributorPricing');
+
+      fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [
+          { itemId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+        ],
+      });
+
+      // Act
+      getPricesToolbarItem.itemClicked({});
+
+      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+        'app-id',
+        jasmine.anything(),
+        jasmine.anything()
+      );
+    });
+
+    it(`should map bomLineId to componentInstanceId while publishing items for pricing`, () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'publishItemsForDistributorPricing');
+      fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [
+          {
+            itemId: 'item-id1',
+            bomId: '123',
+            catalog: Catalog.ItemLibrary,
+            priceLaborUnitDisplayValue: '',
+            bomLineId: 'bom-line-id',
+          },
+        ],
+      });
+
+      // Act
+      getPricesToolbarItem.itemClicked({});
+
+      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+        jasmine.anything(),
+        jasmine.anything(),
+        jasmine.arrayContaining([
+          jasmine.objectContaining({
+            componentInstanceId: 'bom-line-id',
+          }),
+        ])
+      );
     });
   });
 });

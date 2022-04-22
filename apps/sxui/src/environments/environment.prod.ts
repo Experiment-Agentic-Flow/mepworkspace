@@ -4,7 +4,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
-  applicationId: 'construction-xchange',
+  applicationId: 'supplier-xchange',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',

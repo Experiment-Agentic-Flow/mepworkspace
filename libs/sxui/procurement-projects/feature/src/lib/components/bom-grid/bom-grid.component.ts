@@ -29,7 +29,7 @@ import { BomGridConfig } from './configuration/bom-grid.config';
 export class BomGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  private applicationId = 'mep'; // Need to inject this as a token
+  private applicationId = this.stateService.applicationId;
   private bomId = '73bfe32a-37f1-4fe6-ac16-24f22750dcac'; // Need to get the real BOM id
   requestOptions: BomRequestOptions = {
     bomId: undefined,
@@ -198,6 +198,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       budget: item.estimatePrice,
       identifier: item.itemId,
       source: undefined,
+      componentInstanceId: item.bomLineId,
     };
     switch (item.catalog) {
       case Catalog.Luckins:
