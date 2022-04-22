@@ -11,7 +11,6 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
   declarations: [PricingStatusComponent],
   exports: [PricingStatusComponent],
   providers: [
-    PricingStatusService,
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
