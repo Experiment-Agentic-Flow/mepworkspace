@@ -1,5 +1,4 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { ScaleType} from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -73,6 +72,7 @@ import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { Image } from 'fabric/fabric-impl';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { of } from 'rxjs';
 
@@ -356,7 +356,7 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
-        jasmine.any(ArrowLineTool)
+        jasmine.any(ArrowLineTool),
       ]);
     });
 
@@ -440,7 +440,7 @@ describe('CanvasManager', () => {
 
   describe('pauseActiveTool()', () => {
     it('should set the ActiveTool.tool.paused property to true', () => {
-      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.name = 'linkedView';
       ActiveTool.tool.paused = false;
 
       canvasManager.pauseActiveTool();
@@ -451,7 +451,7 @@ describe('CanvasManager', () => {
 
   describe('resumeActiveTool()', () => {
     it('should set the ActiveTool.tool.paused property to false', () => {
-      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.name = 'linkedView';
       ActiveTool.tool.paused = true;
 
       canvasManager.resumeActiveTool();
@@ -1378,13 +1378,13 @@ describe('CanvasManager', () => {
       ActiveCanvas.foregroundCanvas = null;
 
       expect(canvasManager.cancelRun).not.toThrow();
-    })
+    });
   });
 
   describe('endRun()', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
-        spyOn(canvasManager,"resumeActiveTool");
+        spyOn(canvasManager, 'resumeActiveTool');
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1584,7 +1584,7 @@ describe('CanvasManager', () => {
     it('should call setIsoMode with true in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
-      newScale.id = ISO_METRIC_SCALE_ID
+      newScale.id = ISO_METRIC_SCALE_ID;
       spyOn(canvasManager, 'setIsoMode');
       canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
@@ -3220,6 +3220,17 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('loadLinkedViews()', () => {
+    it('should add each link in the array to the canvas passing in the path to the svg icon file ', () => {
+      const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink').and.returnValue();
+      
+      canvasManager.loadLinkedViews([{left: 123, top: 456}, {left: 123, top: 456}, {left: 123, top: 456}]);
+
+      expect(addLinkSpy).toHaveBeenCalledWith(`/assets/estimation/images/play2.svg`,{x: 123, y: 456},false);
+      expect(addLinkSpy).toHaveBeenCalledTimes(3);
+    });
+  });
+
   describe('activateManualAlignmentMode()', () => {
     it('should hide the revised image and adjust the viewport using the original image', () => {
       const mockImage = <any>{ opacity: 1, name: ImageName.original };
@@ -3357,6 +3368,20 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('filterAnnotationsByTakeoffIds()', () => {
+    it('should invoke CallbackHandler with name = "filterAnnotationByTakeoffIds" and type="notify"', () => {
+      const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
+
+      canvasManager.filterAnnotationsByTakeoffIds(filterTakeoffIds);
+      
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+        type: 'notify',
+        data: { filterTakeoffIds },
+      });
+    });
+  });
+
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
@@ -3403,7 +3428,7 @@ describe('CanvasManager', () => {
   });
 
   it(`getViewportTransform should return ActiveCanvas.canvas.viewportTransform`, () => {
-    ActiveCanvas.canvas.viewportTransform = [1,2,4,5];
-    expect(canvasManager.getViewportTransform()).toEqual([1,2,4,5]);
+    ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
+    expect(canvasManager.getViewportTransform()).toEqual([1, 2, 4, 5]);
   });
 });

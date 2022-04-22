@@ -1,9 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { DrawingsService, ScalesService } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -16,79 +15,80 @@ import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { Component, Input, NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
   let fixture: ComponentFixture<DrawingViewerComponent>;
   let annotationSerializer: AnnotationSerializer;
   let toolsProvider: ToolsProvider;
-  @Component({ selector: 'mep-drawing-tab', template: '' })
-  class MockDrawingTabComponent {
-    @Input() selectedDrawing: any;
-    @Input() drawingsAndScales: [];
-  }
+  let annotationsFacade: AnnotationsFacade;
+  let stateServiceStub: StateService;
+  let estimatesFacade: EstimatesFacade;
+  let mockActivatedRoute: ActivatedRoute;
+  let mockDrawingViewerStore:DrawingViewerStore;
+  let annotationsService;
+  let toastService;
+  
+  const router: Router = <any>{
+    navigate() { }
+  };
 
-  beforeEach(async () => {
-    annotationSerializer = MockService(AnnotationSerializer);
-    spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
 
-    const stateServiceStub = {
-      selectedEstimateId$: of(),
+  beforeEach(waitForAsync(() => {
+    annotationSerializer = <any>{
+      ungroup(){}
+    }
+    
+    stateServiceStub = <any>{
+      getDrawingsForEstimate() { },
+      selectedEstimateId$: of(<any>{id: "123"}),
       allLayers$: of(),
       selectedOrDefaultStyle$: of(),
-      allScales$: of()
+      allScales$: of(),
     };
 
-    const annotationsFacade = {
-      activeCanvasCommand$: of(),
-      toggleCanvasRefresh() { },
-      isCanvasRefreshEnabled$: of()
+    annotationsFacade =  <any>{
+      isCanvasRefreshEnabled$: of(false),
+      toggleCanvasRefresh(){}
     };
 
-    const estimatesFacade = {
+    annotationsService = MockService(AnnotationsService);
+    toastService = MockService(ToastService);
+
+    estimatesFacade = <any>{
       selectedSubJob$: of()
     };
 
-    const scalesService = {
-      selectedScale$: of({
-        id: 'scale1',
-        name: "1' = 10 feet",
-        screenLength: 1.0,
-        scaleType: 'Engineering',
-        screenUoM: {
-          id: '5786b056abcf3357ba547080',
-          name: 'Inches',
-          abbreviation: 'In',
-          isMetric: false,
-        },
-        drawingLength: 10.0,
-        drawingUoM: {
-          id: '57868145abcf3357ba547073',
-          name: 'Feet',
-          abbreviation: 'ft',
-          isMetric: false,
-        },
-        order: 200,
-      }),
+    mockActivatedRoute = <any>{
+      queryParams: of({drawingId: "1234"})
     };
 
-    const annotationsServiceStub = <any>{};
-
-    const drawingsServiceStub = <any>{
-      getDrawingsForEstimate() { }
+    mockDrawingViewerStore = <any>{
+      drawingsList$: of(<any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]),
+      annotations$: of(<any>[{id: 123}]),
+      loadDrawingsForEstimate(){},
+      loadAnnotationsForDrawing(){},
+      getSelectedDrawing(drawing){
+        console.log("getSelectedDrawing", drawing)
+        return of(<any>{ id: 'drawing1' })
+      }
     };
 
-    const drawingViewerStoreStub = <any>{
-      loadDrawingsForEstimate() { },
-      getSelectedDrawing() { },
-      annotations$: of(),
-      drawingsList$: of(<any>[
-        { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]),
-      loadAnnotationsForDrawing() { }
-    };
+    TestBed.overrideComponent(
+      DrawingViewerComponent,
+      {
+        set: {
+          providers: [{
+            provide: DrawingViewerStore,
+            useValue: mockDrawingViewerStore
+          }]
+        }
+      });
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         FeatureToggleModule,
         TranslocoTestingModule,
@@ -97,25 +97,23 @@ describe('DrawingViewerComponent', () => {
       declarations: [
         DrawingViewerComponent,
         MockComponent(CanvasComponent),
-        MockComponent(DrawingViewToolbarComponent),
-        MockDrawingTabComponent
+        MockComponent(DrawingViewToolbarComponent),       
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateServiceStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: ScalesService, useFactory: () => scalesService },
-        { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
-        { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
-        { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-        { provide: DrawingViewerStore, useFactory: () => drawingViewerStoreStub }
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },      
+        { provide: AnnotationSerializer, useValue: annotationSerializer },         
+        { provide: DrawingViewerStore,useValue: mockDrawingViewerStore },
+        { provide: ActivatedRoute,useValue: mockActivatedRoute },
+        { provide: AnnotationsService,useValue: annotationsService },
+        { provide: ToastService,useValue: toastService }
       ],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-      .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
     toolsProvider = TestBed.inject(ToolsProvider);
-  });
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingViewerComponent);
@@ -127,26 +125,54 @@ describe('DrawingViewerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call ngOnInit()', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('EstimateId1');
+  
+  describe('startSubscriptions', () => {
+    it('should call loadDrawingsForEstimate when the selected estimate changes ', () => {      
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of(<any>{id: "1234"})  
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);    
+      spyOn(drawingViewerStore,"loadDrawingsForEstimate");
+      
+      component.startSubscriptions()
+     
+      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith({id: "1234"});
+    });
 
-    const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-    component.activeRoute = <any>{ queryParams: of({ drawingId: 'drawing1' }) };
-    spyOn(drawingViewerStore, 'loadDrawingsForEstimate').and.returnValue(<any>{ id: 'test', name: 'drawings' });
-    component.ngOnInit();
-    fixture.detectChanges();
+    it('should set the active drawing to the one provided by the route paramaters ', () => {      
+      component.activeRoute = <any>{ queryParams: of({ drawingId: 'drawing1' }) };
+      
+      component.startSubscriptions()
+     
+      expect(component.activeDrawingId).toBe('drawing1');
+    });
+    
+    it('should get selected drawing from getSelectedDrawing', () => {
+      component.activeRoute = <any>{ queryParams: of({ drawingId: 'drawing1' }) };
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);     
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      spyOn(drawingViewerStore,"getSelectedDrawing").and.returnValue(of(<any>{ id: 'drawing1' } ));
+      spyOn(annotationsFacade,"toggleCanvasRefresh");
+      spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
 
-    expect(component.ngOnInit).toBeTruthy();
+      component.startSubscriptions();
+
+      expect(component.canvasRefreshEnabled).toEqual(component.drawingChanged);
+      expect(component.activeDrawing).toEqual(<any>{ id: 'drawing1' });
+      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+      expect(component.activeAnnotations).toBeNull();
+      expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalledWith("drawing1");
+    });
+  
   });
 
   describe('defineObservables', () => {
     it('should call defineObservables() and get list of drawings when no drawingSearchText', () => {
       component.drawingSearchText.next('');
-      component.drawingViewerStore.drawingsList$ = of(<any>[
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.drawingsList$ = of(<any>[
         { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" },
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true }
+        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
       ]);
       component.defineObservables();
 
@@ -159,7 +185,7 @@ describe('DrawingViewerComponent', () => {
       component.drawingViewerStore.drawingsList$ = of(<any>[
         { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
-        { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true }
+        { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
       ]);
       component.defineObservables();
 
@@ -169,14 +195,14 @@ describe('DrawingViewerComponent', () => {
 
     it('should return drawing when no scale and scaleId ', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.allScales$ = of(<any>[{ id: "123", scale: null, drawingUoM: {} }]);
+      stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
-      component.drawingViewerStore.drawingsList$ = of(<any>[{ name: "drawing1", scale: null }]);
+      component.drawingViewerStore.drawingsList$ = of(<any>[{ name: 'drawing1', scale: null }]);
       component.defineObservables();
 
       fixture.detectChanges();
-      component.drawings$ = of(<any>[{ scaleId: "123", scale: null }]);
-      const emits = []
+      component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
+      const emits = [];
       component.drawingAndScale$.subscribe((combined) => {
         emits.push(combined);
       });
@@ -186,14 +212,16 @@ describe('DrawingViewerComponent', () => {
 
     it('should return drawing when its having scale and scaleId ', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.allScales$ = of(<any>[{ id: "123", scale: null, drawingUoM: {} }]);
+      stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
-      component.drawingViewerStore.drawingsList$ = of(<any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]);
+      component.drawingViewerStore.drawingsList$ = of(<any>[
+        { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
+      ]);
 
       component.defineObservables();
       fixture.detectChanges();
-      component.drawings$ = of(<any>[{ scaleId: "123", scale: null }]);
-      const emits = []
+      component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
+      const emits = [];
       component.drawingAndScale$.subscribe((combined) => {
         emits.push(combined);
       });
@@ -209,6 +237,8 @@ describe('DrawingViewerComponent', () => {
       });
     });
   });
+
+
 
   describe('hasVisibleAnnotations', () => {
     [null, undefined, false].forEach((value) => {
@@ -228,7 +258,6 @@ describe('DrawingViewerComponent', () => {
     });
   });
 
-
   describe('loadAnnotations', () => {
     it('should set active annotations based on activeDrawingId', () => {
       const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
@@ -237,10 +266,10 @@ describe('DrawingViewerComponent', () => {
 
       const mockAnnotationGroups = [
         { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
-        { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } }
+        { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
       ] as AnnotationGroup[];
 
-      annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
+      spyOn(annotationSerializer,"ungroup").and.returnValues([mockObject], [mockObject2]);
 
       component.drawingChanged = true;
       component.annotationGroups = mockAnnotationGroups;
@@ -254,9 +283,9 @@ describe('DrawingViewerComponent', () => {
       const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
 
       let i = 0;
-      (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
+      spyOn(annotationSerializer,"ungroup").and.callFake((annotationGroup) => {
         // pretend that any given group has 2 annotations to deserialize
-        return [{ groupId: group.id, id: `${i++}` }, { groupId: group.id, id: `${i++}` }];
+        return <any>[{ groupId: annotationGroup.id, id: `${i++}` }, { groupId: annotationGroup.id, id: `${i++}` }];
       });
       component.annotationGroups = group;
       component.loadAnnotations();
@@ -268,7 +297,7 @@ describe('DrawingViewerComponent', () => {
           { groupId: 'gid0', id: '1' },
           { groupId: 'gid1', id: '2' },
           { groupId: 'gid1', id: '3' },
-        ]
+        ],
       });
     });
   });
@@ -276,9 +305,7 @@ describe('DrawingViewerComponent', () => {
   describe('processCommand', () => {
     let canvasComponent: CanvasComponent;
     beforeEach(() => {
-      canvasComponent = fixture.debugElement.query(
-        By.directive(CanvasComponent)
-      ).componentInstance;
+      canvasComponent = fixture.debugElement.query(By.directive(CanvasComponent)).componentInstance;
       spyOnAllFunctions(canvasComponent);
     });
 
@@ -303,23 +330,13 @@ describe('DrawingViewerComponent', () => {
 
       expect(component.canvasRefreshEnabled).toBe(true);
     });
-
   });
 
-  describe('getSelectedDrawing in ngOnInit', () => {
-    it('should get selected drawing from getSelectedDrawing', () => {
-      component.activeDrawingId = 'drawing1';
-      spyOn(component.drawingViewerStore, 'getSelectedDrawing').and.returnValue(of({ id: 'drawing1' } as Drawing));
-      component.ngOnInit();
-
-      expect(component.activeDrawingId).toBe('drawing1');
-    });
-  });
-
+  
   it('onRotationChanged sets the current rotation', () => {
     component.currentRotation = -1;
     component.activeDrawing = {
-      rotation: 3
+      rotation: 3,
     } as Drawing;
     component.onRotationChangedEvent(<any>{ id: 'test-command' });
     expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
@@ -342,8 +359,8 @@ describe('DrawingViewerComponent', () => {
 
     it('should set default annotation filter state', () => {
       spyOn(component, 'loadAnnotations');
-      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      spyOn(drawingViewerStore, 'getSelectedDrawing').and.returnValue(of({ id: 'changedId' } as Drawing));
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);    
+      spyOn(drawingViewerStore, "getSelectedDrawing").and.returnValue(of({ id: 'drawing1' } as Drawing));
 
       drawingViewerStore.annotations$ = of(<any>[]);
       component.annotationGroups = <any>[{ id: 'gid0', subJobId: 'subJobId' }, { id: 'gid1' }];
@@ -384,20 +401,14 @@ describe('DrawingViewerComponent', () => {
       spyOn(component, 'processCommand');
     });
 
-    const toolCommandNames: (keyof ToolsProvider)[] = [
-      'pan',
-      'select',
-      'zoomIn',
-      'zoomOut'
-    ];
+    const toolCommandNames: (keyof ToolsProvider)[] = ['pan', 'select', 'zoomIn', 'zoomOut'];
     toolCommandNames.forEach((toolCommandName) => {
       it(`should processCommand if command is ${toolCommandName}`, () => {
+
         component.onToolSelected(toolsProvider[toolCommandName]);
 
-        const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
-        expect(command).toBeDefined()
+        expect(component.processCommand).toHaveBeenCalled();
       });
     });
   });
-
 });

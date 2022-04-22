@@ -1,5 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -18,6 +19,11 @@ describe('AssemblyDetailsGridComponent', () => {
       return mockGridOptions;
     },
   });
+  const assembliesServiceStub = MockService(AssembliesService, {
+    getAssemblyDetails: () => {
+      return [];
+    },
+  });
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -25,6 +31,7 @@ describe('AssemblyDetailsGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
+        { provide: AssembliesService, useFactory: () => assembliesServiceStub },
       ],
     }).compileComponents();
   }));

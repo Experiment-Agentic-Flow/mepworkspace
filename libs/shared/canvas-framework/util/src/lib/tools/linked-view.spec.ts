@@ -163,6 +163,30 @@ describe('LinkedViewTool', () => {
     });
   });
 
+  describe('addLink', () => {
+    it('should load play2 SVG Icon but not invoke linkedViewPointPlaced callback if invokeCallBack is false and render the canvas', (done) => {
+      ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";         
+      const event = new MouseEvent('test', { button: 0 });    
+      spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
+
+      spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
+        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+
+        callback([new fabric.Object(), new fabric.Object()],null);
+
+        expect(dataSerializer.serializeObject).not.toHaveBeenCalled();
+        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+
+        done();
+      });
+
+      linkedViewTool.addLink(ActiveTool.tool.pointStyleSVG,{},false);
+     
+      expect(fabric.loadSVGFromURL).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
   describe('cancelRun', () => {
     it('should remove the unsaved linked view annotations from the canvas', fakeAsync(() => {
       ActiveTool.tool.pointStyleSVG = '/fake/path/file.svg';

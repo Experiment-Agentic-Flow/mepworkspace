@@ -48,7 +48,6 @@ export enum FABRIC_MOUSE_EVENT_BUTTONS {
   right = 3,
 }
 
-
 export default class Constants {
   static KEY_CODES = {
     E: 69,
@@ -102,6 +101,7 @@ export default class Constants {
     updateCountCallback: 'updateCountCallback',
     toggleDebugToolsCallback: 'toggleDebugToolsCallback',
     drawingsLoadedForCompareCallBack: 'drawingsLoadedForCompareCallBack',
+    filterAnnotationByTakeoffIds: 'filterAnnotationByTakeoffIds',
     cancelDrawingCompareCallBack: 'cancelDrawingCompareCallBack',
     drawingChangedCallBack: 'drawingChangedCallBack'
   };
@@ -115,7 +115,7 @@ export default class Constants {
     calculateCalibration: 'custom:calculateCalibration',
     cleanupCalibration: 'custom:cleanupCalibration',
     newObjectAdded: 'custom:newObjectAdded',
-    endCurrentPageRun: 'custom:endCurrentPageRun'
+    endCurrentPageRun: 'custom:endCurrentPageRun',
   };
 
   static CIRCLE_STYLES = CIRCLE_STYLES;
