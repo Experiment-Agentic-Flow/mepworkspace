@@ -50,14 +50,14 @@ namespace MEP.automation.core.Helper
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       try
-      {        
+      {
         _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
         return elementNames.Count;
       }
       catch (System.Exception)
       {
         return 0;
-      }      
+      }
     }
 
     public bool IsElementInvisible(By locator, double maxWaitMs = Times.MINUTE)
@@ -70,7 +70,7 @@ namespace MEP.automation.core.Helper
       catch (System.Exception)
       {
         return false;
-      }      
+      }
     }
 
     public bool IsElementVisible(By locator, double maxWaitMs = Times.MINUTE)
@@ -96,6 +96,19 @@ namespace MEP.automation.core.Helper
     {
       _waitHelper.WaitUntilElementToBeClickable(elementNames.ElementAt(0), maxWaitMs);
       elementNames.First(x => x.Text == recordName).Click();
+    }
+
+    public bool IsElementTextPresent(IWebElement element, string text)
+    {
+      try
+      {
+        _waitHelper.WaitUntilTextToBePresentInElement(element, text);
+        return true;
+      }
+      catch (System.Exception)
+      {
+        return false;
+      }
     }
   }
 }

@@ -126,6 +126,11 @@ export const environment = {
       quotes: 'c503fad1-c5be-49f3-b277-cf4b2410bbe7',
       projectInsights: '38feed23-0489-4e02-af25-3b6923d17bb9',
       models: '4f8e966a-d743-430d-831d-5e3e9cafcff9'
+    },
+    contractor: {
+      sysque: ' 865a9159-dab8-43cb-8124-69c27e44a402',
+      mepContent: '443247a1-8107-41e6-91b7-4a9df494c4b7',
+      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
     }
   }
 };
