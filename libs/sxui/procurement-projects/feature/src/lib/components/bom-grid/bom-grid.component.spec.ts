@@ -28,7 +28,7 @@ describe('BomGridComponent', () => {
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       sessionToken$: EMPTY,
       publishItemsForDistributorPricing() {},
-      applicationId: 'app-id',
+      applicationName: 'app-name',
     });
 
     const bomServiceStub = <any>{
@@ -437,7 +437,7 @@ describe('BomGridComponent', () => {
       getPricesToolbarItem.itemClicked({});
 
       expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
-        'app-id',
+        'app-name',
         jasmine.anything(),
         jasmine.anything()
       );

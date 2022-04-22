@@ -29,7 +29,7 @@ import { BomGridConfig } from './configuration/bom-grid.config';
 export class BomGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  private applicationId = this.stateService.applicationId;
+  private applicationName = this.stateService.applicationName;
   private bomId = '73bfe32a-37f1-4fe6-ac16-24f22750dcac'; // Need to get the real BOM id
   requestOptions: BomRequestOptions = {
     bomId: undefined,
@@ -164,7 +164,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   private onGetPricesClicked() {
     this.isBusy = true;
     this.stateService.publishItemsForDistributorPricing(
-      this.applicationId,
+      this.applicationName,
       this.selectedRows$.value[0].bomId, //Should be replaced with selected bom id from state
       <PricingItem[]>(
         this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)

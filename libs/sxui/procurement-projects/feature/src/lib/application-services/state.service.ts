@@ -4,7 +4,7 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export abstract class StateService {
-  abstract applicationId: string;
+  abstract applicationName: string;
 
   abstract license$: Observable<any>;
   abstract userId$: Observable<string>;
