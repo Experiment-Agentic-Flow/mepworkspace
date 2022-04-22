@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -8,6 +8,8 @@ import { takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
+import { RowDblClickEvent } from 'devextreme/ui/data_grid';
+import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -16,6 +18,8 @@ import { BomListGridConfig } from './configuration/bom-list-grid-config';
   providers: [BomListGridConfig, BomListGridColumnDefinition],
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
+  @Output() bomDblClick = new EventEmitter<BomModel>();
+  
   private readonly unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
 
@@ -40,12 +44,19 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+
+    this.gridOptions.onRowDblClick = (e) => this.onBomRowDblClick(e);
   }
 
   setupDatasource(): void {
     this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((boms) => {
       this.gridOptions.dataSource = boms;
     });
+  }
+
+  private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
+    this.bomDblClick.emit(e.data);
+    //this.sxuiProjectsFacade.bomSelected(e.data);
   }
 
   private addNoDataText(event: any) {
