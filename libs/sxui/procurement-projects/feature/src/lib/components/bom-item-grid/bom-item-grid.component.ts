@@ -1,7 +1,7 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel, BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
@@ -19,6 +19,7 @@ import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomGridConfig } from './configuration/bom-item-grid.config';
+import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -28,8 +29,9 @@ import { BomGridConfig } from './configuration/bom-item-grid.config';
 })
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() bomId: string;
   private applicationId = 'mep'; // Need to inject this as a token
-  private bomId = '73bfe32a-37f1-4fe6-ac16-24f22750dcac'; // Need to get the real BOM id
+  //private bomId = '73bfe32a-37f1-4fe6-ac16-24f22750dcac'; // Need to get the real BOM id
   requestOptions: BomRequestOptions = {
     bomId: undefined,
     authorizationToken: undefined,
