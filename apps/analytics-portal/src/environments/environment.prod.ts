@@ -47,7 +47,6 @@ export const environment = {
     'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fconstructionanalytics.trimble.com%2Flogin',
 
   // Feature override flags
-  showProfitAiFeature: true,
   showContactsFeature: false,
 
   // Web Service Urls
@@ -55,7 +54,6 @@ export const environment = {
   notificationServiceUrl: 'https://analyticsnotificationservice.trimbleplatform.net/',
   userServiceUrl: 'https://analyticsuserservice.trimbleplatform.net/',
   customerListUrl: 'https://services.trimbleplatform.com/licenses/Customer/list',
-  profitEstimationServiceUrl: 'https://analyticsprofitestimationservice.trimbleplatform.net/',
 
   // Reports
   workspaceId: '1d614fce-ed75-44c5-b8cc-bb37bece8575',
@@ -65,7 +63,6 @@ export const environment = {
   notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
   reportsVersionUrl: 'https://analyticsreportservice.mepdevelopment.net/Service/Health',
-  estimationVersionUrl: 'https://analyticsprofitestimationservice.trimbleplatform.net/Service/Health',
 
   // Email Settings
   emailApiUrl: 'https://analyticscoreservice.mepdevelopment.net/Email',
