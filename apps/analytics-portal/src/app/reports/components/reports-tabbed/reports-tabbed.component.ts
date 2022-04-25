@@ -235,7 +235,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public initReportDisplay(reports: ReportViewModel[], childCustomers: CustomerViewModel[]): void {
     this.reports = reports;
     this.childCustomers = childCustomers;
-    this.showChooseCompanyButton = this.isUserParent && this.childCustomers.length > 1;
+    this.showChooseCompanyButton = this.isUserParent && (this.childCustomers.length > 1 || this.isChildCustomerSelected);
     this.displayReport();
   }
 
@@ -259,11 +259,10 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public changeCustomer(childCustomerId: number) {
     this.stateService.setEffectiveChildCustomerId(childCustomerId.toString());
-
-    for (const report of this.reportTabs) {
-      report.report = null;
-    }
-    this.displayReport();
+    const currentLocation = this.router.url;
+    this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
+        this.router.navigate([currentLocation]);
+    });
   };
 
   public handleWindowResize(): void {
