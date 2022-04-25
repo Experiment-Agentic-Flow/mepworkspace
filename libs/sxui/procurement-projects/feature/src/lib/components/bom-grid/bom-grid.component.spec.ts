@@ -511,7 +511,7 @@ describe('BomGridComponent', () => {
       );
     });
 
-    it(`should map bomLineId to componentInstanceId while publishing items for pricing`, () => {
+    it(`should map id to componentInstanceId while publishing items for pricing`, () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'publishItemsForDistributorPricing');
       fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
@@ -521,7 +521,7 @@ describe('BomGridComponent', () => {
             bomId: '123',
             catalog: Catalog.ItemLibrary,
             priceLaborUnitDisplayValue: '',
-            bomLineId: 'bom-line-id',
+            id: 'bom-line-id',
           },
         ],
       });
