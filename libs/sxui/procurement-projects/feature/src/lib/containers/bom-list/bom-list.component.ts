@@ -15,23 +15,25 @@ export class BomListComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
 
-  constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade, private router: Router) {}
+  constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade, private router: Router) {
+
+  }
 
   ngOnInit(): void {
     this.breadCrumbs$ = this.projectsFacade.selectedProject$.pipe(
-      map(project => this.getDefaultBreadCrumbs(project)),
+      map(project => this.setupBreadCrumb(project)),
       takeUntil(this.unsubscribe$));
   }
 
-  private getDefaultBreadCrumbs(project) {
+  private setupBreadCrumb(project) {
     return [
       {
         name: this.translocoService.translateObject('procurementProjects.projects'),
         path: '/projects',
       },
       {
-        name: project.name,
-        path: '/projects/' + project.id,
+        name: project?.name,
+        path: '/projects/' + project?.id,
       },
       {
         name: this.translocoService.translateObject('procurementProjects.bomList'),
@@ -41,7 +43,8 @@ export class BomListComponent implements OnInit, OnDestroy {
   }
 
   bomDoubleClicked(bom: BomModel) {
-    this.router.navigate(['/bom', bom.id]);
+    this.projectsFacade.bomSelected(bom);
+    this.router.navigate(['/bom']);
   }
 
   ngOnDestroy(): void {

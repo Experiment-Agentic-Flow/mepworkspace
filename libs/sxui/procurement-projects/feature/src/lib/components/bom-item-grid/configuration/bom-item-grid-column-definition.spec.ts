@@ -110,9 +110,7 @@ describe('BomGridColumnDefinition', () => {
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = <T>() => {
-          return <any>'caption';
-        };
+        transloco.translate = <T>() => 'caption' as any;
 
         const definitions = TestBed.inject(BomGridColumnDefinition);
 

@@ -27,7 +27,7 @@ describe('ProjectsFacade', () => {
 
   describe('myDistributors$', () => {
     it('should return list of my distributors', () => {
-      const dummyDistributors: Distributor[] = <any>[
+      const dummyDistributors: Distributor[] = [
         {
           distributorId: '1',
           distributorName: 'Distributor one',
@@ -36,7 +36,7 @@ describe('ProjectsFacade', () => {
           distributorId: '2',
           distributorName: 'Distributor two',
         },
-      ];
+      ] as any[];
 
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === projectsQuery.getMyDistributors) {
@@ -78,8 +78,8 @@ describe('ProjectsFacade', () => {
     it('should return list of boms', () => {
       const bomList: BomModel[] = [
         {
-          bomName: 'test BOM',
-          bomDescription: 'Description of the test BOM',
+          name: 'test BOM',
+          description: 'Description of the test BOM',
           sourceType: 'Estimation MEP',
           createDate: new Date(),
           createdBy: 'John',
@@ -87,15 +87,15 @@ describe('ProjectsFacade', () => {
           projectId: null,
         },
         {
-          bomName: 'BOM 1234',
-          bomDescription: 'wonderful serenity',
+          name: 'BOM 1234',
+          description: 'wonderful serenity',
           sourceType: 'Estimation MEP',
           createDate: new Date(),
           createdBy: 'Caroline',
           lastUpdatedDate: new Date(),
           projectId: null,
         },
-      ];
+      ] as any[];
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === projectsQuery.getBoms) {
           return of(bomList);
@@ -130,6 +130,44 @@ describe('ProjectsFacade', () => {
       subject.getProject('projectId');
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.getProject('projectId'));
+    });
+  });
+
+  describe('Selected Bom', () => {
+    it('should dispatch an action that bom was selected', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const selectedBom = { name: 'selectedBom'} as any;
+      subject.bomSelected(selectedBom);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.bomSelected(selectedBom));
+    });
+
+    it('should expose the currently selected bom state', () => {
+      const selectedBom = { name: 'selectedBom'} as any;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(projectsQuery.getSelectedBom, selectedBom);
+
+      const subject = TestBed.inject(SxuiProjectsFacade);
+
+      const emits = [];
+      subject.selectedBom$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(selectedBom);
+    });
+  });
+
+  describe('Destroy', () => {
+    it('should clear the selected bom', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+
+    const subject = TestBed.inject(SxuiProjectsFacade);
+    
+    subject.bomUnloaded();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.bomUnloaded());
     });
   });
 });
