@@ -110,22 +110,22 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   async ngOnInit(): Promise<void> {
-    this.createTabs();
-    //sets page to ads to start
-    this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
-    let validName = false
-    for(var link of this.reportTabs){
-      if(location.pathname === ('/reports/' + link.name)) validName = true;
-    }
-    if(location.pathname === '/reports' || !validName){
-      this.routeChange(this.reportTabs[0].name);
-    }
     const user = this.stateService.currentUser;
     if (user.customerId === -1) {
       this.showInvalidCustomerError = true;
     } else {
       this.initUserData(user);
       this.initReportAndChildData();
+      this.createTabs();
+      //sets page to ads to start
+      this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
+      let validName = false
+      for(var link of this.reportTabs){
+        if(location.pathname === ('/reports/' + link.name)) validName = true;
+      }
+      if(location.pathname === '/reports' || !validName){
+        this.routeChange(this.reportTabs[0].name);
+      }
     }
   }
 
