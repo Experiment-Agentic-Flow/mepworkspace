@@ -66,13 +66,4 @@ describe('VersionService', () => {
     });
 
   });
-
-  it('should grab the proper version of the estimation service', async () => {
-    const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
-    service.getEstimationServiceVersion().subscribe((res) =>{
-      expect(spy).toHaveBeenCalled();
-      expect(res).toEqual(retVal);
-    });
-
-  });
 });
