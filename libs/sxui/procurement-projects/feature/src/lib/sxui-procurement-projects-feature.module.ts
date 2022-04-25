@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
+import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -16,16 +17,10 @@ import { BomGridComponent } from './components/bom-grid/bom-grid.component';
 import { BomItemIdGroupingTemplateComponent } from './components/bom-grid/templates/bom-itemId-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
-import {
-  ManageProcurementProjectAddressComponent,
-} from './components/manage-procurement-project-address/manage-procurement-project-address.component';
-import {
-  ManageProcurementProjectComponent,
-} from './components/manage-procurement-project/manage-procurement-project.component';
+import { ManageProcurementProjectAddressComponent } from './components/manage-procurement-project-address/manage-procurement-project-address.component';
+import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
-import {
-  ProjectDistributorsGridComponent,
-} from './components/project-distributors-grid/project-distributors-grid.component';
+import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
 import { BomListComponent } from './containers/projects/bom-list/bom-list.component';
 import { BomComponent } from './containers/projects/bom/bom.component';
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
@@ -65,7 +60,7 @@ export const projectRoutes: Route[] = [
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
-    resolve: { ProjectDetailsResolverService }
+    resolve: { ProjectDetailsResolverService },
   },
 ];
 @NgModule({
@@ -81,7 +76,8 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     UtilsCommonModule,
-    DxTooltipModule
+    DxTooltipModule,
+    SharedContentDistributorPricingStatusModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -95,7 +91,7 @@ export const projectRoutes: Route[] = [
     BomGridComponent,
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
-    BomItemIdGroupingTemplateComponent
+    BomItemIdGroupingTemplateComponent,
   ],
   exports: [],
   providers: [

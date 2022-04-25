@@ -28,7 +28,6 @@ const mockStateService = {
   setHasValidToken: () => { },
   setCurrentUser: () => { },
   refreshNotifications: () => { },
-  setProfitAiEligibility: () => { },
   accessToken: 'testAccessToken',
   currentUser: new UserViewModel()
 };
@@ -100,7 +99,6 @@ describe('IdentityService', () => {
     const setIsAuthenticatedSpy = spyOn(service.stateService, 'setIsAuthenticated');
     const setHasValidTokenSpy = spyOn(service.stateService, 'setHasValidToken');
     const refreshNotificationsSpy = spyOn(service.stateService, 'refreshNotifications');
-    const setProfitAiEligibilitySpy = spyOn(service.stateService, 'setProfitAiEligibility');
     const setTokenTimeoutSpy = spyOn(service.stateService, 'setTokenTimeout');
 
     service.initializeUser(testExchangeModel);
@@ -109,7 +107,6 @@ describe('IdentityService', () => {
     expect(setHasValidTokenSpy).toHaveBeenCalledWith(true);
     expect(setIdTokenSpy).toHaveBeenCalled();
     expect(refreshNotificationsSpy).toHaveBeenCalled();
-    expect(setProfitAiEligibilitySpy).toHaveBeenCalled();
     expect(setTokenTimeoutSpy).toHaveBeenCalled();
   });
 

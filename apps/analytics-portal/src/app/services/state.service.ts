@@ -28,7 +28,6 @@ import { ConversationViewModel } from '../models/conversation-view-model';
 import { CustomerRole } from '../models/customer-role';
 import { NotificationViewModel } from '../models/notification-view-model';
 import { UserViewModel } from '../models/user-view-model';
-import { SpinnerMode } from '../shared/spinner/models/spinner-mode';
 import { SpinnerComponent } from '../shared/spinner/spinner.component';
 import { CustomerService } from './customer.service';
 import { ErrorService } from './error.service';
@@ -48,7 +47,6 @@ export class StateService {
   public readonly hideHeaderFooterAndNav$: Observable<boolean>;
   public readonly idToken$: Observable<string>;
   public readonly isAuthenticated$: Observable<boolean>;
-  public readonly isProfitAiEligible$: Observable<boolean>;
   public readonly notifications$: Observable<NotificationViewModel[]>;
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
@@ -69,7 +67,6 @@ export class StateService {
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
-  private readonly subjectIsProfitAiEligible = new BehaviorSubject<boolean>(false);
   private readonly subjectNotifications = new BehaviorSubject<NotificationViewModel[]>([]);
   private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
@@ -85,7 +82,6 @@ export class StateService {
     this.hideHeaderFooterAndNav$ = this.subjectHideHeaderFooterAndNav.asObservable();
     this.idToken$ = this.subjectIdToken.asObservable();
     this.isAuthenticated$ = this.subjectIsAuthenticated.asObservable();
-    this.isProfitAiEligible$ = this.subjectIsProfitAiEligible.asObservable();
     this.notifications$ = this.subjectNotifications.asObservable();
     this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
@@ -119,10 +115,6 @@ export class StateService {
 
   public get isAuthenticated(): boolean {
     return this.subjectIsAuthenticated.getValue();
-  }
-
-  public get isProfitAiEligible(): boolean {
-    return this.subjectIsProfitAiEligible.getValue();
   }
 
   public get notifications(): NotificationViewModel[] {
@@ -181,9 +173,8 @@ export class StateService {
     });
   }
 
-  public showModalProgress(loadingText: string = '', spinnerMode = SpinnerMode.standard): void {
+  public showModalProgress(loadingText: string = ''): void {
     this.bsModalRef = this.modalService.show(SpinnerComponent, ModalSize.small, true);
-    this.bsModalRef.content.setSpinnerMode(spinnerMode);
 
     if (loadingText && loadingText.length) {
       this.bsModalRef.content.setLoadingText(loadingText);
@@ -216,20 +207,6 @@ export class StateService {
 
   public setIsAuthenticated(isAuthenticated: boolean) {
     this.subjectIsAuthenticated.next(isAuthenticated);
-  }
-
-  public setProfitAiEligibility(): void {
-    this.subjectIsProfitAiEligible.next(this.getProfitAiEligibility());
-  }
-
-  public getProfitAiEligibility() {
-    const user = this.currentUser;
-
-    if (user !== null) {
-      return user.enterpriseId !== 0;
-    }
-
-    return false;
   }
 
   public setTokenTimeout(expires: moment.Moment) {

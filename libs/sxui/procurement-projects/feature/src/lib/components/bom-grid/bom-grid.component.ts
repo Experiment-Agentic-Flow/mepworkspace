@@ -213,6 +213,27 @@ export class BomGridComponent implements OnInit, OnDestroy {
     return pricingItem;
   }
 
+  onPricingStatusHidden(isSuccess: Boolean) {
+    if (isSuccess) {
+      this.toastService.success(
+        `${this.translocoService.translate(
+          'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateSuccessMessage'
+        )}`
+      );
+      this.reloadGridData();
+    } else {
+      this.toastService.error(
+        `${this.translocoService.translate(
+          'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailedMessage'
+        )}`
+      );
+    }
+  }
+
+  private reloadGridData() {
+    this.mepGrid.dxGrid?.instance.refresh(true);
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
