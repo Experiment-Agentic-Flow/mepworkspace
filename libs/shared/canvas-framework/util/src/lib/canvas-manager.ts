@@ -90,6 +90,8 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private readonly LINKED_VIEW_SVG = 'play2.svg';
+  private readonly ASSET_PATH = "/assets/estimation/images";
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -650,6 +652,14 @@ export class CanvasManager {
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
+  }
+
+  loadLinkedViews(linkedViews: any){
+    const linkedViewTool = new LinkedViewTool(this.dataSerializer);
+
+    linkedViews.forEach(linkedView => {
+      linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`,{x: linkedView.left, y:linkedView.top},false);
+    });
   }
 
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
@@ -2098,7 +2108,7 @@ export class CanvasManager {
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
   }
-
+ 
   filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
