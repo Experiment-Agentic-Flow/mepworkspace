@@ -21,6 +21,6 @@ export const createLinkedViewFailure = createAction('[Views] Create Linked View 
 
 export const deletePinnedView = createAction('[Views] Delete Pinned View', props<{ view: View }>());
 
-export const deletePinnedViewSuccess = createAction('[Views] Delete Pinned View Success', props<{ views: View[] }>());
+export const deletePinnedViewSuccess = createAction('[Views] Delete Pinned View Success', props<{ viewId: string }>());
 
-export const deletePinnedViewFailure = createAction('[Views] Delete Pinned View Failure'); 
+export const deletePinnedViewFailure = createAction('[Views] Delete Pinned View Failure');
