@@ -17,69 +17,40 @@
           </div>
         </div>
 
-        <div class="row">
+        <div class="row" id="select-box-container">
           <div class="form-group col-md-6 point-styles">
             <label class="theme-input-label theme-input-required-asterisk">{{t('pointStyle')}}</label>
-
-            <ng-select id="pointStyleSelector"
-              [items]="allPointStyles"
-              [addTag]="true"
-              [selectOnTab]="true"
-              formControlName="pointStyle"
-              [clearable]="false"
-              placeholder="{{t('selectPointStyle')}}"
-              [searchable]="false"
-            >
-              <ng-template ng-label-tmp let-item="item">
-                <div class="point-styles-container">
-                  <mep-point-style-viewer
-                      *ngIf="item"
-                      [circleStyle]="item.pointStyle"
-                      [symbolPointId]="item.symbolPointId"
-                      [fill]="'#000'"
-                      [strokeColor]="'#000'"
-                      [vertexStroke]="'#000'"
-                      [strokeWidth]="3"
-                      [radius]="7"
-                      [linePattern]="linePattern"
-                      [height]="25"
-                      [width]="25"
-                  ></mep-point-style-viewer>
-                  <span> {{item.label}} </span>
+            <dx-select-box #pointStyle [dataSource]="allPointStyles" formControlName="pointStyle" fieldTemplate="field">
+              <div *dxTemplate="let data of 'field'" class="row point-style-field-container">
+                <mep-point-style-viewer *ngIf="data" class="col-1" [circleStyle]="data.pointStyle"
+                  [symbolPointId]="data.symbolPointId" [fill]="'#000'" [strokeColor]="'#000'" [vertexStroke]="'#000'"
+                  [strokeWidth]="3" [radius]="7" [linePattern]="linePattern" [height]="25" [width]="25">
+                </mep-point-style-viewer>
+                <div class="col">
+                  <dx-text-box class="point-style-value" placeholder="{{t('selectPointStyle')}}" [value]="data && data.label"
+                    [readOnly]="true"></dx-text-box>
                 </div>
-              </ng-template>
-              <ng-template ng-option-tmp let-item="item">
-                 <div class="point-styles-container">
-                   <mep-point-style-viewer
-                       [circleStyle]="item.pointStyle"
-                       [symbolPointId]="item.symbolPointId"
-                       [fill]="'#000'"
-                       [strokeColor]="'#000'"
-                       [vertexStroke]="'#000'"
-                       [strokeWidth]="3"
-                       [radius]="7"
-                       [linePattern]="linePattern"
-                       [height]="25"
-                       [width]="25"
-                   ></mep-point-style-viewer>
-                   <span> {{item.label}} </span>
-                 </div>
-              </ng-template>
-
-            </ng-select>
-
-            <label class="theme-input-error-message"
-              *ngIf="this.submitted && this.formControls.pointStyle.errors?.required">
+              </div>
+              <div *dxTemplate="let data of 'item'">
+                <div class="point-styles-container">
+                  <mep-point-style-viewer [circleStyle]="data.pointStyle" [symbolPointId]="data.symbolPointId" [fill]="'#000'"
+                    [strokeColor]="'#000'" [vertexStroke]="'#000'" [strokeWidth]="3" [radius]="7" [linePattern]="linePattern"
+                    [height]="25" [width]="25"></mep-point-style-viewer>
+                  <span class="point-style-label"> {{data.label}} </span>
+                </div>
+              </div>
+            </dx-select-box>
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.pointStyle.errors?.required">
               {{t('pointStyleRequired')}}
             </label>
           </div>
           <div class="form-group col-md-6">
             <label class="theme-input-label theme-input-required-asterisk">{{t('linePattern')}}</label>
-            <ng-select [items]="linePatterns" [addTag]="true" [selectOnTab]="true" formControlName="linePattern"
-              [clearable]="false" placeholder="{{t('selectLinePattern')}}" [searchable]="false" bindValue="name" bindLabel="label">
-            </ng-select>
-            <label class="theme-input-error-message"
-              *ngIf="this.submitted && this.formControls.linePattern.errors?.required">
+            <dx-select-box [dataSource]="linePatterns" formControlName="linePattern" placeholder="{{t('selectLinePattern')}}"
+              displayExpr="label" valueExpr="name">
+        
+            </dx-select-box>
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.linePattern.errors?.required">
               {{t('linePatternRequired')}}
             </label>
           </div>
