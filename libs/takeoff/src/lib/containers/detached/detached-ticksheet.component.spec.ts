@@ -15,11 +15,6 @@ import { Currency } from '@hcworkspace/utils-common';
 import { StateService, TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import {
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
-  KEY_BINDING_ACTION,
   TakeoffDataModel,
   CANVAS_OBJECT_TYPE,
   CanvasCommandRequest
@@ -27,6 +22,7 @@ import {
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { InstructionsService } from '../../services/instructions.service';
+import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {}

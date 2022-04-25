@@ -12,12 +12,7 @@ describe('CountrySelectComponent', () => {
   let component: CountrySelectComponent;
   let fixture: ComponentFixture<CountrySelectComponent>;
 
-  const mockedCountries = [
-    { code: 'AF', name: 'test' },
-    { code: 'AX', name: 'test' },
-    { code: 'AL', name: 'test' },
-    { code: 'RO', name: 'Romania' },
-  ];
+  const mockedCountries = { AF: 'test', AX: 'test', AL: 'test', RO: 'Romania' };
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
@@ -51,6 +46,7 @@ describe('CountrySelectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CountrySelectComponent);
     component = fixture.componentInstance;
+    component.countries = <any>mockedCountries;
     component.currentCountry = { code: '', name: '' };
     fixture.detectChanges();
   });
@@ -108,4 +104,20 @@ describe('CountrySelectComponent', () => {
       const result = component.searchCountryFn(searchTerm, country);
       expect(result).toEqual(isMatch);
     });
+
+  it('should show full selection of countries when no restricted codes are specified', () => {
+    expect(component.countries.length).toEqual(4);
+  });
+
+  it('should show restricted selection of countries when restricted codes are specified', () => {
+    const fixture = TestBed.createComponent(CountrySelectComponent);
+    const component = fixture.componentInstance;
+    component.countries = <any>mockedCountries;
+    component.restrictedCodes = 'AX,AL';
+    fixture.detectChanges();
+
+    expect(component.countries.length).toEqual(2);
+    expect(component.countries[0].code).toEqual('AX');
+    expect(component.countries[1].code).toEqual('AL');
+  });
 });

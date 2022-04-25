@@ -62,12 +62,9 @@ import { AuthenticatedNavComponent } from './authenticated/components/authentica
 import { VideoIntroComponent } from './unauthenticated/features/video-intro/video-intro.component';
 import { GcComponent } from './unauthenticated/features/gc/gc.component';
 import { BpmComponent } from './unauthenticated/features/bpm/bpm.component';
-import { DistributorComponent } from './unauthenticated/features/distributor/distributor.component';
 import { ReleaseNotesComponent } from './help/components/release-notes/release-notes.component';
 import { CustomScrollDirective } from './directives/custom-scroll.directive';
 import { ContactInformationComponent } from './help/components/contact-information/contact-information.component';
-import { ProfitAiComponent } from './profit-ai/profit-ai.component';
-import { EstimateRequestValidatorComponent } from './profit-ai/components/estimate-request-validator/estimate-request-validator.component';
 import { TrackingComponent } from './tracking/tracking.component';
 import { CommonModule } from '@angular/common';
 import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.component';
@@ -83,6 +80,8 @@ import { FilterPipe } from './pipes/list-filter.pipe';
 import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
+import { ReportsDefaultComponent } from './reports/components/reports-default/reports-default.component';
+import { ReportsTabbedComponent } from './reports/components/reports-tabbed/reports-tabbed.component';
 
 @NgModule({
   declarations: [
@@ -103,15 +102,12 @@ import { HomeManufacturerComponent } from './home/components/home-manufacturer/h
     UnauthenticatedFooterComponent,
     GcComponent,
     BpmComponent,
-    DistributorComponent,
     AuthenticatedHeaderComponent,
     AuthenticatedFooterComponent,
     AuthenticatedNavComponent,
     VideoIntroComponent,
     ReleaseNotesComponent,
     ContactInformationComponent,
-    ProfitAiComponent,
-    EstimateRequestValidatorComponent,
     TrackingComponent,
     RefreshTokenComponent,
     ErrorComponent,
@@ -123,7 +119,9 @@ import { HomeManufacturerComponent } from './home/components/home-manufacturer/h
     ContactDetailComponent,
     FilterPipe,
     HomeDefaultComponent,
-    HomeManufacturerComponent
+    HomeManufacturerComponent,
+    ReportsDefaultComponent,
+    ReportsTabbedComponent
   ],
   imports: [
     AccordionModule.forRoot(),
