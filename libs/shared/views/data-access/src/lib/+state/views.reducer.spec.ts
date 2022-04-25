@@ -77,6 +77,52 @@ describe('Views Reducer', () => {
       expect(result.views.length).toEqual(1);
       expect(result.views).toEqual([view]);
     });
+
+    it('createLinkedViewSuccess should return the newly created Linked View', () => {
+      const state = initialState;
+      state.views = <any>[{id: "view-1"}];
+      const linkedViews = <any>[{ id: 'view-3'},{id: 'view-4'}];
+      const action = ViewsActions.createLinkedViewSuccess({linkedViews});
+
+      const result: ViewsState = reducer(initialState, action);
+
+      expect(result.views.length).toEqual(3);
+      expect(result.views).toEqual(<any>[{id: "view-1"},{ id: 'view-3'},{id: 'view-4'}]);
+    });
+
+    it('deletePinnedViewSuccess should return the views after deleting the selected view', () => {
+      const view =[ { 
+        id: 'view-1', 
+        name: 'view-2',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      }, { 
+        id: 'view-3', 
+        name: 'view-3',
+        viewport: null,
+        estimateJobId: 'estimate-1',
+        companyId: 'company-1',
+        creationDate: null,
+        drawingId: 'drawing-1',
+        userId: 'user-id',
+        userName: 'user-name',
+        linkedViewId: null,
+        annotationGroupId: null
+      }];
+      const action = ViewsActions.deletePinnedViewSuccess({ views: view});
+
+      const result: ViewsState = reducer(initialState, action);
+
+      expect(result.views.length).toEqual(2);
+      expect(result.views).toEqual(view);
+    });
   });
 
   describe('unknown action', () => {

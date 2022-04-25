@@ -104,4 +104,8 @@ export type ReceivedNotificationMessage =
   | {
       action: NOTIFICATION_COMMANDS.selectTakeoff;
       actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.filterTakeoff;
+      actionParams: { takeoffId: string[] };
     };
