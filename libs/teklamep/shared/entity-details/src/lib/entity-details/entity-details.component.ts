@@ -185,8 +185,8 @@ export class EntityDetailsComponent implements OnInit {
     const viewer = new WebglViewer({
       useWebgl2: false,
       background: {
-        topColor: new Color(1, 1, 1),
-        bottomColor: new Color(1, 1, 1),
+        topColor: new Color(0xffeeeeee),
+        bottomColor: new Color(0xffeeeeee),
       },
     }).addPlugin(new TrimbimPlugin());
 

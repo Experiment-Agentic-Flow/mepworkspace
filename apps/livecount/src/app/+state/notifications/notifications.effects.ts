@@ -20,7 +20,7 @@ import { combineLatest, merge, of } from 'rxjs';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { NotificationMessage } from './models/notification-message';
+import { ReceivedNotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
@@ -55,7 +55,7 @@ export class NotificationEffects {
       ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
           map((strMessage: string) => {
-            const message = JSON.parse(strMessage) as NotificationMessage;
+            const message = JSON.parse(strMessage) as ReceivedNotificationMessage;
 
             console.debug('%c ReceiveMessageToUser', 'background: #222; color: pink', message);
 

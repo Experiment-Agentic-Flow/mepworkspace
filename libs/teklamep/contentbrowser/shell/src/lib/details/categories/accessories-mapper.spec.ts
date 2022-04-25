@@ -2,16 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  ContentDataService,
-  FilterProperties
-} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { AccessoriesMapper } from './accessories-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('RadiatorMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -25,13 +22,16 @@ describe('RadiatorMapper', () => {
   let mapper: AccessoriesMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new AccessoriesMapper(manager);
   });
 
-  [
-    { manufacturers: ['manufacturer'], createManufacturersFilterCallTimes: 0 },
-  ].forEach((args) => {
+  [{ manufacturers: ['manufacturer'], createManufacturersFilterCallTimes: 0 }].forEach((args) => {
     it('createCategoryFilters', () => {
       const testFilterProperties: FilterProperties = {
         productType: '',
@@ -43,7 +43,7 @@ describe('RadiatorMapper', () => {
       (manager as any).filterProperties = testFilterProperties;
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
