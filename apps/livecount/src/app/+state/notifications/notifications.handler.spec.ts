@@ -15,6 +15,7 @@ import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
+import { ReceivedNotificationMessage } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
@@ -823,6 +824,33 @@ describe('NotificationsHandler', () => {
         });
 
         expect(canvasManager.selectAllObjectsByTakeoffIds).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('filterTakeoff', () => {
+      it('should do nothings if the takeoffIds from message.actionParams are not array (or empty)', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.filterTakeoff,
+        } as ReceivedNotificationMessage);
+
+        expect(canvasManager.filterAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.filterTakeoff,
+          actionParams: {},
+        } as ReceivedNotificationMessage);
+        expect(canvasManager.filterAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+      });
+
+      it('should filter annotations by takeoffIds on canvas', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.filterTakeoff,
+          actionParams: {
+            takeoffId: ['takeoffId1'],
+          },
+        });
+
+        expect(canvasManager.filterAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoffId1']);
       });
     });
   });
