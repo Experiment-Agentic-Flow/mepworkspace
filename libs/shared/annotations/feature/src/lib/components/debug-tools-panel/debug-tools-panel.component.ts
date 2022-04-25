@@ -118,4 +118,13 @@ export class DebugToolsPanelComponent implements OnDestroy {
       actionParams: '',
     });
   }
+
+  filterAnnotationsByTakeoffIds(){
+    this.stateService.handleDebugMessage({
+      action: 'filterTakeoff',
+      actionParams: {
+        takeoffId: [this.takeoffId],
+      },
+    });
+  }
 }
