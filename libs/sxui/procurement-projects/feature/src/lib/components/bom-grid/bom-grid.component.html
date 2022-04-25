@@ -6,4 +6,10 @@
   mepSpinnerPosition="centre"
 >
   <mep-grid #bomGrid id="bomGrid" [gridOptions]="gridOptions"></mep-grid>
+
+  <mep-pricing-status
+    data-test="pricing-status"
+    (hidden)="onPricingStatusHidden($event)"
+  >
+  </mep-pricing-status>
 </div>

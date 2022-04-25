@@ -36,7 +36,6 @@ export class MockStateService {
   public readonly hideHeaderFooterAndNav$: Observable<boolean>;
   public readonly idToken$: Observable<string>;
   public readonly isAuthenticated$: Observable<boolean>;
-  public readonly isProfitAiEligible$: Observable<boolean>;
   public readonly notifications$: Observable<NotificationViewModel[]>;
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
@@ -55,7 +54,6 @@ export class MockStateService {
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
-  private readonly subjectIsProfitAiEligible = new BehaviorSubject<boolean>(false);
   private readonly subjectNotifications = new BehaviorSubject<NotificationViewModel[]>([]);
   private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
@@ -69,7 +67,6 @@ export class MockStateService {
     this.hideHeaderFooterAndNav$ = this.subjectHideHeaderFooterAndNav.asObservable();
     this.idToken$ = this.subjectIdToken.asObservable();
     this.isAuthenticated$ = this.subjectIsAuthenticated.asObservable();
-    this.isProfitAiEligible$ = this.subjectIsProfitAiEligible.asObservable();
     this.notifications$ = this.subjectNotifications.asObservable();
     this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
@@ -80,7 +77,6 @@ export class MockStateService {
     this.subjectHasValidToken.next(true);
     this.subjectIdToken.next('mockIdToken');
     this.subjectIsAuthenticated.next(true);
-    this.subjectIsProfitAiEligible.next(true);
   }
 
   public get accessToken(): string {
@@ -109,10 +105,6 @@ export class MockStateService {
 
   public get isAuthenticated(): boolean {
     return this.subjectIsAuthenticated.getValue();
-  }
-
-  public get isProfitAiEligible(): boolean {
-    return this.subjectIsProfitAiEligible.getValue();
   }
 
   public get notifications(): NotificationViewModel[] {
@@ -183,14 +175,6 @@ export class MockStateService {
 
   public setIsAuthenticated(isAuthenticated: boolean) {
     this.subjectIsAuthenticated.next(isAuthenticated);
-  }
-
-  public setProfitAiEligibility(): void {
-    this.subjectIsProfitAiEligible.next(this.getProfitAiEligibility());
-  }
-
-  public getProfitAiEligibility(): boolean {
-    return true;
   }
 
   public setTokenTimeout(expires: moment.Moment) {

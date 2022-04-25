@@ -75,20 +75,6 @@ export class ReportsService {
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
-  public getProfitAiReport(estimateId: string): Observable<EmbedReportViewModel> {
-    const reportsUrl = this.getUrlForProfitAIReport(estimateId);
-    return this.http
-      .get<EmbedReportViewModel>(reportsUrl)
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
-  }
-
-  public getProfitAiHistoryReport(customerId: string): Observable<EmbedReportViewModel> {
-    const reportsUrl = this.getUrlForProfitAiHistoryReport(customerId);
-    return this.http
-      .get<EmbedReportViewModel>(reportsUrl)
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
-  }
-
   public getUrlForEmbedReport(customerId: string, reportId: string): string {
     return `${environment.reportServiceUrl}Reports/Customers/${customerId}/${reportId}`;
   }
@@ -100,27 +86,12 @@ export class ReportsService {
   public getUrlForInternalEmbedReport(customerId: string, reportId: string, currentRole: string): string {
     return `${environment.reportServiceUrl}Reports/Internal/Roles/${currentRole}/${reportId}?customerId=${customerId}`;
   }
-
-  public getUrlForProfitAIReport(estimateId: string): string {
-    return `${environment.reportServiceUrl}Reports/ProfitAI/${estimateId}`;
-  }
-
-  public getUrlForProfitAiHistoryReport(customerId: string): string {
-    return `${environment.reportServiceUrl}Reports/ProfitAI/History/${customerId}`;
-  }
-
   public embedReportInHtmlElement(htmlElement: HTMLElement, config: IEmbedConfiguration): Embed {
     return this.powerBiService.embed(htmlElement, config);
   }
 
   public resetHtmlElement(htmlElement: HTMLElement): void {
     this.powerBiService.reset(htmlElement);
-  }
-
-  public printProfitAiReport(element: HTMLElement) {
-    const powerbi = new pbi.service.Service(pbi.factories.hpmFactory, pbi.factories.wpmpFactory, pbi.factories.routerFactory);
-    const report = powerbi.get(element) as pbi.Report;
-    report.print();
   }
 
   public putBookmark(appId: string, userId: string, bookmarkId: string) {
