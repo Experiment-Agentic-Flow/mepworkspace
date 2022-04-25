@@ -70,9 +70,9 @@ describe('ProjectsFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
 
-      subject.loadBoms("id");
+      subject.loadBoms('id');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBoms("id"));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBoms('id'));
     });
 
     it('should return list of boms', () => {
@@ -138,14 +138,14 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      const selectedBom = { name: 'selectedBom'} as any;
+      const selectedBom = { name: 'selectedBom' } as any;
       subject.bomSelected(selectedBom);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.bomSelected(selectedBom));
     });
 
     it('should expose the currently selected bom state', () => {
-      const selectedBom = { name: 'selectedBom'} as any;
+      const selectedBom = { name: 'selectedBom' } as any;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(projectsQuery.getSelectedBom, selectedBom);
 
@@ -158,16 +158,16 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('Unloaded', () => {
-    it('should clear the selected bom', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+  describe('Bom unloaded', () => {
+    it('should dispatch an action that bom was unloaded', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
 
-    const subject = TestBed.inject(SxuiProjectsFacade);
-    
-    subject.bomUnloaded();
+      const subject = TestBed.inject(SxuiProjectsFacade);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.bomUnloaded());
+      subject.bomUnloaded();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.bomUnloaded());
     });
   });
 });
