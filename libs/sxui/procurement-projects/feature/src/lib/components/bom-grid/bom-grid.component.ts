@@ -198,7 +198,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       budget: item.estimatePrice,
       identifier: item.itemId,
       source: undefined,
-      componentInstanceId: item.bomLineId,
+      componentInstanceId: item.id,
     };
     switch (item.catalog) {
       case Catalog.Luckins:
