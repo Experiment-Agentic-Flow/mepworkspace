@@ -4,9 +4,8 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxScrollViewModule } from 'devextreme-angular';
+import { DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
@@ -80,8 +79,9 @@ describe('NewStyleComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        MockModule(NgSelectModule),
+        MockModule(DxSelectBoxModule),
         MockModule(ColorPickerModule),
+        DxTemplateModule,
         DxScrollViewModule,
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
