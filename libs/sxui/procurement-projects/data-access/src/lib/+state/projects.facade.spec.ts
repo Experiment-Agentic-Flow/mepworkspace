@@ -158,7 +158,7 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('Destroy', () => {
+  describe('Unloaded', () => {
     it('should clear the selected bom', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
