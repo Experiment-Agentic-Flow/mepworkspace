@@ -79,6 +79,7 @@ import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Injectable({
   providedIn: 'root',
@@ -89,6 +90,8 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private readonly LINKED_VIEW_SVG = 'play2.svg';
+  private readonly ASSET_PATH = "/assets/estimation/images";
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -110,6 +113,7 @@ export class CanvasManager {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private toastService: ToastService,
+    private confirmationDialog: ConfirmationDialog,
     private translocoService: TranslocoService
   ) {
     fabricExtensionsService.initialize();
@@ -609,30 +613,53 @@ export class CanvasManager {
       transformMatrix
     );
 
-    originalImageConfig.image = await this.drawingCompareProcessor.loadImage(originalImageConfig);
-    revisedImageConfig.image = await this.drawingCompareProcessor.loadImage(revisedImageConfig);
+    const originalImage = await this.drawingCompareProcessor.loadImage(originalImageConfig).catch((error) => {console.error(error)});
+    const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {console.error(error)});
 
-    this.fitImageToViewport(originalImageConfig.image);
-
-    // By default fabric filters only process images up to 2048px (and will crop larger images)
-    // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
-    // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
-    const image = originalImageConfig.image;
-    const dimensionToUse = image.width > image.height ? image.width : image.height;
-    if (dimensionToUse > fabric.textureSize) {
-      this.setTextureSize(dimensionToUse);
+    if(!originalImage || !revisedImage) {
+      const confirmDialog = this.confirmationDialog.okConfirmation(
+        this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
+        true
+      );
+      confirmDialog.afterClosed$.subscribe((confirmed) => {
+        if (confirmed) {
+          CallbackHandler.invokeNotify(Constants.CALLBACK.cancelDrawingCompareCallBack);
+        }
+      });
     }
+    else {
+      originalImageConfig.image = originalImage as fabric.Image;
+      revisedImageConfig.image = revisedImage as fabric.Image;
+      this.fitImageToViewport(originalImageConfig.image);
 
-    [originalImageConfig, revisedImageConfig].forEach((config) => {
-      this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
-      this.drawingCompareProcessor.addImageToCanvas(config.image);
-    });
+      // By default fabric filters only process images up to 2048px (and will crop larger images)
+      // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
+      // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
+      const image = originalImageConfig.image;
+      const dimensionToUse = image.width > image.height ? image.width : image.height;
+      if (dimensionToUse > fabric.textureSize) {
+        this.setTextureSize(dimensionToUse);
+      }
 
-    CallbackHandler.invokeNotify(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
+      [originalImageConfig, revisedImageConfig].forEach((config) => {
+        this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
+        this.drawingCompareProcessor.addImageToCanvas(config.image);
+      });
+
+      CallbackHandler.invokeNotify(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
+    }
   }
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
+  }
+
+  loadLinkedViews(linkedViews: any){
+    const linkedViewTool = new LinkedViewTool(this.dataSerializer);
+
+    linkedViews.forEach(linkedView => {
+      linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`,{x: linkedView.left, y:linkedView.top},false);
+    });
   }
 
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
@@ -841,12 +868,11 @@ export class CanvasManager {
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
-  pauseActiveTool(){
+  pauseActiveTool() {
     ActiveTool.tool.paused = true;
-
   }
 
-  resumeActiveTool(){
+  resumeActiveTool() {
     ActiveTool.tool.paused = false;
   }
 
@@ -1760,7 +1786,7 @@ export class CanvasManager {
   selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
     let allTakeoffs = [];
 
-     takeoffIds.forEach((takeoffId) => {
+    takeoffIds.forEach((takeoffId) => {
       const group = Selector.getObjectsByTakeoffId(takeoffId);
 
       allTakeoffs = allTakeoffs.concat(group);
@@ -1769,7 +1795,7 @@ export class CanvasManager {
     this.selectObjects(allTakeoffs, isExternal);
   }
 
-  private selectObjects(getObjectsToSelect: any[] , isExternal: boolean) {
+  private selectObjects(getObjectsToSelect: any[], isExternal: boolean) {
     const objects = getObjectsToSelect || [];
 
     const objectsToSelect = objects.filter((obj) => obj.selectable);
@@ -2081,5 +2107,13 @@ export class CanvasManager {
 
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
+  }
+ 
+  filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+      type: 'notify',
+      data: { filterTakeoffIds },
+    });
   }
 }

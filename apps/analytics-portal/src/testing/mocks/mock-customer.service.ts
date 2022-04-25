@@ -36,8 +36,8 @@ export class MockCustomerService {
   }
 
   public getCustomerRoleFromString(role: string = null): string {
-    if(role === 'Internal'){
-      return 'Internal';
+    if(role){
+      return role;
     }
     else{
       return 'Manufacturer';

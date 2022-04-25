@@ -21,12 +21,7 @@
     "defaultBase": "develop"
   },
   "cli": {
-    "warnings": {
-      "typescriptMismatch": false,
-      "versionMismatch": false
-    },
-    "defaultCollection": "@nrwl/angular",
-    "analytics": false
+    "defaultCollection": "@nrwl/angular"
   },
   "defaultProject": "hcui",
   "generators": {
