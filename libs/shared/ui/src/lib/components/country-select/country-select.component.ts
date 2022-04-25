@@ -8,6 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class CountrySelectComponent implements OnInit {
   @Input() currentCountry: { code: string; name: any };
+  @Input() restrictedCodes: string;
   @Output() selectedCountryChange = new EventEmitter<string>();
 
   countries: { code: string; name: any }[];
@@ -19,6 +20,11 @@ export class CountrySelectComponent implements OnInit {
       code: key,
       name: value,
     }));
+
+    if (this.restrictedCodes) {
+      const restrictedCodesArray = this.restrictedCodes.split(',');
+      this.countries = this.countries.filter((c) => restrictedCodesArray.find((rc) => rc === c.code));
+    }
   }
 
   onSelectionChanged(event) {
