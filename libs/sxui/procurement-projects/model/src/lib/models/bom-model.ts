@@ -2,7 +2,7 @@ export interface BomModel {
   id: string;
   projectId: string;
   name: string;
-  bomDescription: string;
+  description: string;
   sourceType: string;
   createDate: Date;
   createdBy: string;

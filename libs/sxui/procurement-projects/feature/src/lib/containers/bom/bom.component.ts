@@ -4,26 +4,30 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { ActivatedRouteSnapshot } from '@angular/router';
 
 @Component({
-  templateUrl: './bom-items.component.html',
-  styleUrls: ['./bom-items.component.scss'],
+  templateUrl: './bom.component.html',
+  styleUrls: ['./bom.component.scss'],
 })
-export class BomItemsComponent implements OnInit, OnDestroy {
+export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
+  selectedBomId$: Observable<string>;
 
-  constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade, private activatedRouteSnapshot: ActivatedRouteSnapshot) {}
+  constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade) {
+    this.selectedBomId$ = this.projectsFacade.selectedBom$.pipe(map(bom => bom.id));
+  }
 
   ngOnInit(): void {
-    this.breadCrumbs$ = this.projectsFacade.selectedProject$.pipe(
-      map(project => this.getDefaultBreadCrumbs(project)),
+    this.breadCrumbs$ = combineLatest([
+      this.projectsFacade.selectedProject$, 
+      this.projectsFacade.selectedBom$.pipe(map(bom => bom.name))
+    ]).pipe(
+      map(([project, bomName]) => this.setupBreadCrumb(project, bomName)),
       takeUntil(this.unsubscribe$));
   }
 
-  private getDefaultBreadCrumbs(project) {
-    console.log(this.activatedRouteSnapshot.data);
+  private setupBreadCrumb(project, bomName) {
     return [
       {
         name: this.translocoService.translateObject('procurementProjects.projects'),
@@ -37,10 +41,12 @@ export class BomItemsComponent implements OnInit, OnDestroy {
         name: this.translocoService.translateObject('procurementProjects.bomList'),
         path: '/bomlist',
       },
+      { name: bomName, path: null }
     ];
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.projectsFacade.bomUnloaded();
   }
 }

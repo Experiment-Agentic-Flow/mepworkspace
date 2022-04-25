@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
-import { BomGridConfig } from './bom-items-grid.config';
+import { BomItemGridConfig } from './bom-item-grid.config';
 
-describe('BomGridConfig', () => {
+describe('BomItemGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        BomGridConfig,
+        BomItemGridConfig,
         BomGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -32,7 +32,7 @@ describe('BomGridConfig', () => {
       'outstandingQuantity',
       'order',
     ];
-    const config = TestBed.inject(BomGridConfig);
+    const config = TestBed.inject(BomItemGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
@@ -42,7 +42,7 @@ describe('BomGridConfig', () => {
 
   describe('getGridOptions', () => {
     it('should  return the grid options', () => {
-      const gridConfig = TestBed.inject(BomGridConfig);
+      const gridConfig = TestBed.inject(BomItemGridConfig);
       const gridOptions = gridConfig.getGridOptions();
 
       expect(gridOptions).toEqual(gridConfig.options);
