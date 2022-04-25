@@ -11,6 +11,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 
 import { AuthenticatedHeaderComponent } from './authenticated-header.component';
+import { CustomerRole } from '../../../models/customer-role';
 
 describe('AuthenticatedHeaderComponent', () => {
   let component: AuthenticatedHeaderComponent;
@@ -56,6 +57,8 @@ describe('AuthenticatedHeaderComponent', () => {
   });
 
   it('should show a modal window when openModalProfile is called', () => {
+    const mockStateService = TestBed.inject(StateService);
+    mockStateService.setEffectiveRole(CustomerRole.internal);
     component.openModalProfile();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
