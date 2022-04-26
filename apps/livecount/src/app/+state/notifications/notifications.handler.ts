@@ -89,16 +89,8 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.setJobActive: {
-        const { id } = message.actionParams;
-        combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
-          .pipe(take(1))
-          .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
-            const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
-            if (!alreadySetJob) {
-              this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
-            }
-          });
-
+        const { id, filterJobId, filterJobName } = message.actionParams;
+        this.setJobActive(id, filterJobId, filterJobName);
         break;
       }
       case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
@@ -165,6 +157,24 @@ export class NotificationsHandler {
         break;
       }
     }
+  }
+
+  private setJobActive(id: string, subJobId: string, subJobName: string) {
+    if (subJobId) {
+      const subJob = { id: subJobId, name: subJobName };
+      this.estimatesFacade.setNextSubJob(id, subJob);
+    } else {
+      this.estimatesFacade.clearSelectedSubJob();
+    }
+
+    combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
+      .pipe(take(1))
+      .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
+        const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
+        if (!alreadySetJob) {
+          this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
+        }
+      });
   }
 
   private cancelTakeoff(takeoffId: string) {
