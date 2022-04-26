@@ -30,28 +30,28 @@ namespace liveCount_e2e.Hooks
     public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
       ITestOutputHelper outputHelper)
     {
-      var scenrioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
-      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenrioRegionIndustry))
+      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
-        throw new Exception($"The specified regionIndustry is invalid: { scenrioRegionIndustry }");
+        throw new Exception($"The specified regionIndustry is invalid: { scenarioRegionIndustry }");
       }
       else
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
-        webDriverManager.StartWebDriver(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
 
-        if (!webDriverManager.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenrioRegionIndustry))
+        if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
 
-          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenrioRegionIndustry);
+          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
 
-          webDriverManager.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+          webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
           waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
         }
         else
@@ -71,10 +71,9 @@ namespace liveCount_e2e.Hooks
     }
 
     [AfterFeature]
-    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverManager webDriverContext)
+    public static void AfterFeatureRun(WebDriverManager webDriverManager)
     {
-      Console.WriteLine("Finishing Feature" + featureContext.FeatureInfo.Title);
-      webDriverContext.ReleaseWebDrivers(featureContext.FeatureInfo.Title);
+      webDriverManager.ReleaseWebDrivers();
     }
   }
 }

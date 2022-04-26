@@ -12,68 +12,73 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
   class DrawingsPageSetScaleFeatureSteps
   {
     private JobsHelper _jobsHelper;
-
+    private DrawingsPage _drawingsPage;
 
     public DrawingsPageSetScaleFeatureSteps
       (
-      JobsHelper jobsHelper
+      JobsHelper jobsHelper,
+      DrawingsPage drawingsPage
       )
     {
       _jobsHelper = jobsHelper;
+      _drawingsPage = drawingsPage;
     }
 
     [When(@"I expand the Scale dropdown")]
     public void WhenIExpandTheScaleDropdown()
     {
-      ScenarioContext.Current.Pending();
+
+      _drawingsPage.ClickDrawingScaleByIndex();
+     // _drawingsPage.ClickDrawingScaleByIndex(1);
     }
 
-    [Then(@"The default list of imperial scales is present")]
-    public void ThenTheDefaultListOfImperialScalesIsPresent()
+    [Then(@"The default list of (.*) scales is present")]
+    public void ThenTheDefaultListOfScalesIsPresent(string unitOfMeasure)
     {
-      ScenarioContext.Current.Pending();
+      _drawingsPage.ReturnTextAllDrawingsScales().ShouldBe("ABC");
     }
+
 
     [When(@"I assign a drawing scale by the scale dropdown")]
     public void WhenIAssignADrawingScaleByTheScaleDropdown()
     {
-      ScenarioContext.Current.Pending();
+  
     }
 
     [When(@"I leave and then return to the Drawings page")]
     public void WhenILeaveAndThenReturnToTheDrawingsPage()
     {
-      ScenarioContext.Current.Pending();
+
     }
 
     [Then(@"Assigned scale is retained for all drawings")]
     public void ThenAssignedScaleIsRetainedForAllDrawings()
     {
-      ScenarioContext.Current.Pending();
+
     }
 
     [When(@"I set scale for all drawings")]
     public void WhenISetScaleForAllDrawings()
     {
-      ScenarioContext.Current.Pending();
+  
     }
 
     [When(@"I set scale for (.*) selected drawings")]
     public void WhenISetScaleForSelectedDrawings(int p0)
     {
-      ScenarioContext.Current.Pending();
+   
     }
 
     [Then(@"The non selected drawings have no set scale")]
     public void ThenTheNonSelectedDrawingsHaveNoSetScale()
     {
-      ScenarioContext.Current.Pending();
+
     }
 
     [Then(@"The set scale button is disabled")]
     public void ThenTheSetScaleButtonIsDisabled()
     {
-      ScenarioContext.Current.Pending();
+  
     }
 
   }
