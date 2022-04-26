@@ -46,15 +46,15 @@ describe('BomGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'estimatePrice',
+        propertyName: 'sourcePrice',
         expected: {
-          dataField: 'estimatePrice',
+          dataField: 'sourcePrice',
         },
       },
       {
-        propertyName: 'uom',
+        propertyName: 'priceQuantity',
         expected: {
-          dataField: 'uom',
+          dataField: 'priceQuantity',
         },
       },
       {
