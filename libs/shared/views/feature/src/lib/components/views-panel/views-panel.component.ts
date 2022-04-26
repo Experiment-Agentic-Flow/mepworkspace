@@ -15,6 +15,8 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
   allViews: View[];
+  filteredViews: View[];
+  filterValue: string;
   viewsLoaded = false;
   viewsCountCheck: number;
 
@@ -27,17 +29,18 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   ngOnInit(): void {
     this.initForm();
     this.viewsFacade.allViews$.subscribe(x => {
-      this.allViews = x;
+      this.allViews = x.filter(view => view.name);
       if(this.viewsCountCheck == null) {
         this.viewsCountCheck = x.length;
       }
+      this.filterViews(this.filterValue);
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
   }
 
   ngAfterViewChecked() {
-    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck != this.allViews.length) {
+    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck !== this.allViews.length) {
       this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
       this.viewsCountCheck = this.allViews.length;
     }
@@ -75,10 +78,24 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.viewsFacade.createPinnedView(viewToAdd);
   }
 
+  assignCopy() {
+    this.filteredViews = Object.assign([], this.allViews);
+  }
+
+  filterViews(value) {
+    this.filterValue = value;
+    if(!value) {
+      this.assignCopy();
+    }
+    else {
+      this.filteredViews = Object.assign([], this.allViews).filter(view => view.name.indexOf(value) !== -1);
+    }
+  }
+
   isViewNameUnique() {
     const control = this.saveViewForm.controls['name'];
-    
-    if (!control.value 
+
+    if (!control.value
         || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
       control.setErrors({duplicate: true});
       return false;
@@ -89,7 +106,10 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   }
 
   deletePinnedView(view: View) {
-    let viewClone: View = {...view, drawingId: this.drawingId};
-    this.viewsFacade.deletePinnedView(viewClone);
+    this.viewsFacade.deletePinnedView(view);
+  }
+
+  selectPinnedView(view: View) {
+    this.canvasManager.setDrawingView(view.drawingId, view.viewport);
   }
 }

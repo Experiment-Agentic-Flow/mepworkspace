@@ -22,7 +22,7 @@ describe('ViewsEffects', () => {
     const viewsServiceStub = {
       createPinnedView: () => of(),
       createLinkedView: () => of(),
-      getViewsForEstimate: () => of(),      
+      getViewsForEstimate: () => of(),
       deletePinnedView: () => of()
     };
 
@@ -33,8 +33,8 @@ describe('ViewsEffects', () => {
     };
 
     testViews = [
-      { 
-        id: 'view-1', 
+      {
+        id: 'view-1',
         name: 'view-1',
         viewport: null,
         estimateJobId: 'estimate-1',
@@ -46,8 +46,8 @@ describe('ViewsEffects', () => {
         linkedViewId: null,
         annotationGroupId: null
       },
-      { 
-        id: 'view-2', 
+      {
+        id: 'view-2',
         name: 'view-2',
         viewport: null,
         estimateJobId: 'estimate-1',
@@ -64,7 +64,7 @@ describe('ViewsEffects', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        ViewsEffects, 
+        ViewsEffects,
         provideMockActions(() => actions$),
         { provide: ViewsService, useFactory: () => viewsServiceStub },
         { provide: ViewsStateService, useFactory: () => viewsStateServiceStub },
@@ -129,7 +129,7 @@ describe('ViewsEffects', () => {
     it('should dispatch a save view failure action when service returns an error and should notify the user', () => {
       effects = TestBed.inject(ViewsEffects);
       const viewsService = TestBed.inject(ViewsService) as jasmine.SpyObj<ViewsService>;
-      
+
       const view: View = testViews[0];
       const error = 'Network communication error';
       const action = ViewsActions.createPinnedView({ view: view });
@@ -199,7 +199,7 @@ describe('ViewsEffects', () => {
     it('should dispatch a save linked view failure action when service returns an error and should notify the user', () => {
       effects = TestBed.inject(ViewsEffects);
       const viewsService = TestBed.inject(ViewsService) as jasmine.SpyObj<ViewsService>;
-      
+
       const openingView = testViews[0];
       const closingView = testViews[1];
       const error = 'Network communication error';
@@ -227,7 +227,7 @@ describe('ViewsEffects', () => {
       expect(effects.deletePinnedView$).toBeObservable(
         hot('a', {
           a: ViewsActions.deletePinnedViewSuccess({
-            views: mockCreatedView,
+            viewId: mockView.id,
           }),
         })
       );
@@ -237,7 +237,7 @@ describe('ViewsEffects', () => {
     it('should dispatch a delete pinned view failure action when service returns an error and should notify the user', () => {
       effects = TestBed.inject(ViewsEffects);
       const viewsService = TestBed.inject(ViewsService) as jasmine.SpyObj<ViewsService>;
-      
+
       const view: View = <any>testViews;
       const error = 'Network communication error';
       const action = ViewsActions.deletePinnedView({ view: view });
