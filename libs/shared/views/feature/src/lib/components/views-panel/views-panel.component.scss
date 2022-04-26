@@ -33,16 +33,38 @@
   position: relative;
 }
 
-.view-name {
-  padding: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 100%;
+.view-container {
+  display: flex;
+  padding: 4px 0;
+
+  & .name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 90%;
+  }
+
+  & .delete-icon {
+    display: none;
+  }
+}
+
+.view-container:hover {
+  background-color: $col_gray_light;
+  cursor: pointer;
+}
+
+.view-container:hover .delete-icon {
+  display: block;
+  cursor: pointer;
+
+  & i {
+    line-height: 1.3em;
+  }
 }
 
 #viewListSection {
-  margin-top: 4px;
+  margin-top: 10px;
   height: calc(100% - 180px);
   overflow: auto;
 }

@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Assembly, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
+import { Assembly, AssemblyDetail, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 
@@ -10,11 +10,8 @@ describe('AssembliesService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        AssembliesService,
-        { provide: AssembliesConfig, useFactory: () => config }
-      ]
-    })
+      providers: [AssembliesService, { provide: AssembliesConfig, useFactory: () => config }],
+    });
   });
 
   it('should be created', () => {
@@ -25,9 +22,9 @@ describe('AssembliesService', () => {
   describe('mapAssemblyFolderResponseToAssemblyFolder', () => {
     it('should map object and set ParentId to null ', () => {
       let assemblyFolderR = <AssemblyFolderResponse>{
-        id: "122sd-rr-4f-wwsf-6",
-        path: "ctuiRoot/Electrical/123W"
-      }
+        id: '122sd-rr-4f-wwsf-6',
+        path: 'ctuiRoot/Electrical/123W',
+      };
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
       let result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR);
 
@@ -40,9 +37,9 @@ describe('AssembliesService', () => {
 
     it('should map object and set ParentId to received parameter ', () => {
       let assemblyFolderR = <AssemblyFolderResponse>{
-        id: "122sd-rr-4f-wwsf-6",
-        path: "ctuiRoot/Electrical/123W"
-      }
+        id: '122sd-rr-4f-wwsf-6',
+        path: 'ctuiRoot/Electrical/123W',
+      };
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
       let result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR, '123-tt894-sjjf-3756');
 
@@ -62,15 +59,17 @@ describe('AssembliesService', () => {
       ];
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-      config.customAssemblyURI = "http://customassemblies.service";
+      config.customAssemblyURI = 'http://customassemblies.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.getAssembliesForFolderByParentId('123-tt894-sjjf-3756').subscribe(res => result.push(res));
+      assembliesService.getAssembliesForFolderByParentId('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://customassemblies.service/folder/folders/123-tt894-sjjf-3756');
+      const request = httpTestingController.expectOne(
+        'http://customassemblies.service/folder/folders/123-tt894-sjjf-3756'
+      );
       request.flush(assembliesFolders);
 
       expect(request.request.method).toEqual('GET');
@@ -87,13 +86,13 @@ describe('AssembliesService', () => {
       ];
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-      config.customAssemblyURI = "http://customassemblies.service";
+      config.customAssemblyURI = 'http://customassemblies.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.getAssembliesForFolderByParentPath().subscribe(res => result.push(res));
+      assembliesService.getAssembliesForFolderByParentPath().subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://customassemblies.service/folder/folders');
       request.flush(assembliesFolders);
@@ -112,13 +111,13 @@ describe('AssembliesService', () => {
       ];
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-      config.customAssemblyURI = "http://customassemblies.service";
+      config.customAssemblyURI = 'http://customassemblies.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.getAssembliesGridDataSource('folderId').subscribe(res => result.push(res));
+      assembliesService.getAssembliesGridDataSource('folderId').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://customassemblies.service/file/files/folderId');
       request.flush(assemblies);
@@ -129,4 +128,12 @@ describe('AssembliesService', () => {
     });
   });
 
+  describe('getAssemblyDetails', () => {
+    it('should get assembly details', () => {
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result: AssemblyDetail[] = assembliesService.getAssemblyDetails();
+      expect(result.length).toEqual(10);
+    });
+  });
 });

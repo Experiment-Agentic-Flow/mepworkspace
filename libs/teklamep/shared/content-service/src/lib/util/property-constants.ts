@@ -75,14 +75,15 @@ export class PropertyConstants {
   static heatingPowerAt20 = 'heatingPowerAt20C7565';
   static heatingCapacity = 'heatingCapacity';
   static coolingCapacity = 'coolingCapacity';
-  static coolingPower ='coolingPowerAt25C712PerceivedMedium';
+  static coolingPower = 'coolingPowerAt25C712PerceivedMedium';
+  static maximumCoolingPower = 'maximumCoolingPower';
   static heatingPowerAt207560 = 'heatingPowerAt20C7560Medium';
   static heatingPowerAt209070 = 'heatingPowerAt20C9070Medium';
   static volume ='volume';
   static numberOfOutlets = 'numberOfOutlets';
   static mainDiameter='diameter1Description';
   static outletDiameter = 'diameter2Description';
-  static power='power';
+  static power ='power';
 
   //stabi filters
   private static baseStabiExtension = 'stabi.';
@@ -104,6 +105,7 @@ export class PropertyConstants {
   static stabiFilterHeatingCapacity =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingCapacity}`;
   static stabiFilterCoolingCapacity =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.coolingCapacity}`;
   static stabiFilterCoolingPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.coolingPower}`;
+  static stabiFilterMaximumCoolingPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.maximumCoolingPower}`;
   static stabiFilterHeatingPowerAt207560 =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt207560}`;
   static stabiFilterHeatingPowerAt209070 =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt209070}`;
   static stabiFilterVolume =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.volume}`;
@@ -326,6 +328,10 @@ export class ComponentPropertyPathConstants {
   };
   static coolingPowerPath: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.coolingPower}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static maximumCoolingPowerPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumCoolingPower}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
   static heatingPoweraAt207560Path: PropertyPath = {

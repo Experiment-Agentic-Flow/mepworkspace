@@ -9,12 +9,13 @@ describe('SxuiProjects Selectors', () => {
       projects: {
         myDistributors: [],
         bomList: [],
+        selectedBom: undefined
       },
     };
   });
   describe('DistributorManagement Selectors', () => {
     it('getApprovedDistributors() should return the approved distributors', () => {
-      const distributors = <MyDistributor[]>[
+      const distributors = [
         {
           distributorId: '1',
           name: 'Distributor one',
@@ -30,7 +31,7 @@ describe('SxuiProjects Selectors', () => {
           distributorName: 'Distributor three',
           status: DistributorStatus.Approved,
         },
-      ];
+      ] as MyDistributor[];
 
       const result = projectsQuery.getApprovedDistributors({
         ...storeState,
@@ -45,21 +46,28 @@ describe('SxuiProjects Selectors', () => {
   });
 
   it('getBoms() should return the boms', () => {
-    const dummyBoms = <BomModel[]>[
+    const dummyBoms = [
       {
-        bomName: 'test BOM',
-        bomDescription: 'Description of the test BOM',
+        name: 'test BOM',
+        description: 'Description of the test BOM',
         sourceType: 'Estimation MEP',
         createDate: new Date(),
         createdBy: 'John',
         lastUpdatedDate: new Date(),
         projectId: null,
       },
-    ];
+    ] as BomModel[];
 
     storeState.projects.boms = dummyBoms;
     const result = projectsQuery.getBoms(storeState);
 
     expect(result).toEqual(dummyBoms);
+  });
+
+  it('getSelectedBom() should return the selected bom', () => {
+    storeState.projects.selectedBom = { name: 'selected-bom' }
+    const result = projectsQuery.getSelectedBom(storeState);
+
+    expect(result).toEqual(storeState.projects.selectedBom);
   });
 });

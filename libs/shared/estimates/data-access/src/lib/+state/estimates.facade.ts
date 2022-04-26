@@ -37,6 +37,7 @@ export class EstimatesFacade {
   selectedEstimateSubJobs$ = this.store.select(estimatesQuery.getSubJobs);
   selectedSubJob$ = this.store.select(estimatesQuery.getSelectedSubJob);
 
+  pendingUpdate$ = this.store.select(estimatesQuery.getPendingUpdate);
   nextEstimate$ = this.store.select(estimatesQuery.getNextEstimate);
 
   private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -99,6 +100,10 @@ export class EstimatesFacade {
 
   selectSubJob(subJob: SubJob) {
     this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
+  }
+
+  setNextSubJob(estimateId: string, subJob: SubJob) {
+    this.store.dispatch(EstimateActions.setNextSubJob({ estimateId, subJob }));
   }
 
   clearSelectedSubJob() {
