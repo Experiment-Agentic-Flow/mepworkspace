@@ -20,9 +20,10 @@ import { NotificationsHandler } from '../+state/notifications/notifications.hand
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 
-describe('SharedAnnotationStateService', () => {
 
+describe('SharedAnnotationStateService', () => { 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
     selectedEstimateMeasurementSystem$: of(),
@@ -104,6 +105,7 @@ describe('SharedAnnotationStateService', () => {
   let notificationsHandler: NotificationsHandler;
 
   beforeEach(() => {
+    const viewsFacade = MockService(ViewsFacade);
     const autocountFacade = MockService(AutocountFacade);
 
     const drawingFacade = MockService(DrawingsFacade);
@@ -143,7 +145,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade },
         { provide: StylesFacade, useFactory:() => stylesFacade },
-        { provide: DrawingsService, useFactory:() => drawingsService }
+        { provide: DrawingsService, useFactory:() => drawingsService },
+        { provide: ViewsFacade, useFactory: () => viewsFacade },
       ],
     });
   });
@@ -460,6 +463,56 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  describe('linkedViewsForDrawing$', () => {
+    beforeEach(() => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.selectedDrawing$ = of(<any>{id: "draw_123"});
+      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
+      viewsFacade.allViews$ = 
+      of(<any>[
+        {linkedViewId: "12345", id: "v_1", drawingId: "draw_123"},
+        {linkedViewId: "", id: "v_2", drawingId: "draw_123"},
+        {linkedViewId: null, id: "v_3", drawingId: "draw_123"},
+        {linkedViewId: "56789", id: "v_4", drawingId: "draw_789"}
+      ]);
+
+    });
+    it('Should return views that are linked and associated with the currently selected drawing', () => {
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      const emits = [];     
+      subject.linkedViewsForDrawing$.subscribe(e => emits.push(e));
+      
+      expect(emits[0].length).toBe(1);
+      expect(emits[0][0].id).toBe("v_1");
+      
+    });
+  });
+
+  describe('createLinkedView', () => {
+    it('Should call viewsFacade.createLinkedView', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
+      spyOn(viewsFacade, 'createLinkedView');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.createLinkedView(<any>{id:"opening_link"}, <any>{id:"closing_link"});
+
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({id:"opening_link"}, {id:"closing_link"});
+    });
+  });
+
+  describe('loadViewsForEstimate', () => {
+    it('Should call viewsFacade.loadViewsForEstimate', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
+      spyOn(viewsFacade, 'loadViewsForEstimate');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.loadViewsForEstimate("est_123");
+
+      expect(viewsFacade.loadViewsForEstimate).toHaveBeenCalledWith("est_123");
+    });
   });
 
   it('should get keyboardShortcuts from SharedUserSettingsFacade', () => {

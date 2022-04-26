@@ -9,7 +9,8 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ContentBrowserFacade } from './content-browser.facade';
 import * as contentBrowserActions from './content-browser.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
-import { ContentDataService, SearchFilterCategory, stringEmpty } from '@hcworkspace/teklamep/contentbrowser/util';
+import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
+import { ContentDataService, stringEmpty } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Router } from '@angular/router';
 import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { StateUtil } from './state.util';
@@ -104,9 +105,46 @@ export class ContentBrowserEffects {
       ofType(contentBrowserActions.initializeEditMode),
       switchMap(async (action) => {
         const editEntity = await this.contentDataService.getComponentById(action.trimbleId).toPromise();
+        if (!editEntity) {
+          sharedActions.displayWarning({ newWarning: errorUtil.wrongEditComponent });
+          return contentBrowserActions.changeEditEntityFail({
+            errorObject: errorUtil.wrongEditComponent,
+            errorType: errorUtil.warningType,
+          });
+        }
         return contentBrowserActions.changeEditEntity({ editEntity });
       }),
-      catchError((error) => of(sharedActions.displayError({ newError: error })))
+      catchError((error) =>
+        of(
+          contentBrowserActions.changeEditEntityFail({
+            errorObject: error,
+            errorType: errorUtil.errorType,
+          })
+        )
+      )
+    )
+  );
+
+  changeEditEntityFail$ = createEffect(() =>
+    // load edit component fail is caused by a http error or an invalidation
+    this.actions$.pipe(
+      ofType(contentBrowserActions.changeEditEntityFail),
+      map((action) => {
+        return action.errorType === errorUtil.warningType
+          ? sharedActions.displayWarning({ newWarning: action.errorObject })
+          : sharedActions.displayError({ newError: action.errorObject });
+      })
+    )
+  );
+
+  initializeSelectionPageAfterNullEditEntity$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.changeEditEntityFail),
+      map((action) => {
+        if (action.errorType === errorUtil.warningType) {
+          return contentBrowserActions.loadManufacturersAndDisciplines();
+        }
+      })
     )
   );
 
