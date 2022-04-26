@@ -37,7 +37,6 @@ namespace hcui_e2e.Helper.Contacts
     public void CancelUpdateContact()
     {
       Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
-      ContactsPage contactsPage = new ContactsPage(_webDriverManager);
       NavigateToContactHelper();
       contactsPage.ClickFirstContactName();
       contactsPage.ClickEditButton();
