@@ -60,7 +60,7 @@ describe('BomGridColumnDefinition', () => {
       {
         propertyName: 'supplier',
         expected: {
-          dataField: 'supplier',
+          dataField: 'supplierName',
           allowEditing: true,
         },
       },

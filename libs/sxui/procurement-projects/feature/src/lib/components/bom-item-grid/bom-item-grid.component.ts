@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineModel, BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
@@ -39,6 +39,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   selectedRows$ = new BehaviorSubject<any[]>([]);
   private unsubscribe$ = new Subject();
   isBusy = false;
+  isGridLoadPanelDisabled = true;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -102,16 +103,20 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         itemClicked: () => {
           this.onGetPricesClicked();
         },
-        tooltipText$: this.selectedRows$.asObservable().pipe(
-          map((rows) => this.translocoService.translate(
-              rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
-                ? this.translocoService.translate('procurementProjects.projectDetails.bomGrid.pricing.getPrice')
-                : 'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
-            ))
-        ),
-        disableItem$: this.selectedRows$.asObservable().pipe(
-          map((rows) => !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0))
-        ),
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+                  ? this.translocoService.translate('procurementProjects.projectDetails.bomGrid.pricing.getPrice')
+                  : 'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$
+          .asObservable()
+          .pipe(map((rows) => !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0))),
       },
     ];
   }
@@ -161,8 +166,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.isBusy = true;
     this.stateService.publishItemsForDistributorPricing(
       this.applicationName,
-      this.selectedRows$.value[0].bomId, //Should be replaced with selected bom id from state
-        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+      this.bomId,
+      this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
     );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$
@@ -183,13 +188,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  private mapDistributorPricingItem(item): PricingItem {
+  private mapDistributorPricingItem(item: BomLineModel): PricingItem {
     const pricingItem: PricingItem = {
       itemDescription: item.itemDescription,
       quantity: item.requiredQuantity,
-      size: item.sizeString,
-      uom: item.uom,
-      budget: item.estimatePrice,
+      size: null,
+      uom: item.priceQuantity,
+      budget: item.sourcePrice,
       identifier: item.itemId,
       source: undefined,
       componentInstanceId: item.id,
@@ -207,8 +212,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     return pricingItem;
   }
 
-  onPricingStatusHidden(isSuccess: Boolean) {
-    if (isSuccess) {
+  onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
+    if(e.isSuccess && !e.isFinal) return;
+
+    this.isGridLoadPanelDisabled = false;
+
+    if (e.isSuccess) {
       this.toastService.success(
         `${this.translocoService.translate(
           'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateSuccessMessage'
