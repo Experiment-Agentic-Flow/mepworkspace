@@ -194,6 +194,8 @@ describe('EstimateLineItemService', () => {
     const assembly: EstimateLineItem = <EstimateLineItem>{
       id: '55',
       isAssembly: true,
+      assemblyCount: 1,
+      assemblyLength: 10,
       children: [
         {
           discountMultiplier: 1,
@@ -202,6 +204,8 @@ describe('EstimateLineItemService', () => {
           priceLaborUnit: 4,
           laborTotal: 5,
           measureType: ItemMeasureType.Count,
+          assemblyLength: 0,
+          assemblyCount: 1,
         },
         {
           discountMultiplier: 6,
@@ -210,6 +214,8 @@ describe('EstimateLineItemService', () => {
           priceLaborUnit: 9,
           laborTotal: 10,
           measureType: ItemMeasureType.Length,
+          assemblyLength: 10,
+          assemblyCount: 0,
         },
       ],
     };
