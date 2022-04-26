@@ -18,7 +18,7 @@
   <div class="message-container" *ngIf="showInvitationMessage">
     {{ viewModel?.message }}
   </div>
-  <table *ngIf="showContactInfoTable">
+  <table role="presentation" *ngIf="showContactInfoTable">
     <tr>
       <td class="form-labels">First Name</td>
       <td>{{ viewModel?.firstName }}</td>
