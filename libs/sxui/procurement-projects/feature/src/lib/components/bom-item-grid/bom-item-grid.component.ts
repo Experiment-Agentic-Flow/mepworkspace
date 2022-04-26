@@ -28,7 +28,6 @@ import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 })
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-
   @Input() bomId: string;
 
   private applicationName = this.stateService.applicationName;
@@ -163,9 +162,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.stateService.publishItemsForDistributorPricing(
       this.applicationName,
       this.selectedRows$.value[0].bomId, //Should be replaced with selected bom id from state
-      <PricingItem[]>(
         this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
-      )
     );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$
