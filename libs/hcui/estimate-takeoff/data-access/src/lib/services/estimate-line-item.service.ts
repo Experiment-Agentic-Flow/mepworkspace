@@ -113,8 +113,8 @@ export class EstimateLineItemService {
             unitPrice: child.unitPrice,
             priceLaborUnit: child.priceLaborUnit,
             labor: child.labor,
-            assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length ? assemblyLength : null,
-            assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count ? assemblyCount : null
+            assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length && assemblyLength ? assemblyLength : 0,
+            assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count && assemblyCount ? assemblyCount : 0
           }
       ),
     };
@@ -284,6 +284,20 @@ export class EstimateLineItemService {
     return this.httpClient.post<EstimateLineItem[]>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       estimateLineItems
+    );
+  }
+
+  getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
+    return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
+      map((contentItem) => {
+        const estimateLineItem = this.mapToEstimateLine(
+          estimateLineItemCreationConfig.estimateId,
+          { ...contentItem, quantity: 1 },
+          estimateLineItemCreationConfig.drawingId,
+          estimateLineItemCreationConfig.drawingName
+        );
+        return estimateLineItem;
+      })
     );
   }
 

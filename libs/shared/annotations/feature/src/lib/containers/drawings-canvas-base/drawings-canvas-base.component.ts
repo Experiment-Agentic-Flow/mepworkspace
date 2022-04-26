@@ -259,7 +259,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit(): void {
+  ngOnInit(): void {    
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
@@ -272,6 +272,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
   }
+
   getScalesData() {
     this.scales$ = combineLatest([
       this.annotationsFacade.annotationGroups$,
@@ -399,7 +400,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((scale) => (this.currentScale = scale));
 
-    combineLatest([this.annotationsFacade.annotationGroups$, this.estimateFacade.selectedSubJob$])
+    combineLatest([
+      this.annotationsFacade.annotationGroups$,
+      this.estimateFacade.selectedSubJob$,
+      this.linkedViewService.linkedViewsLoaded$
+    ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
@@ -711,7 +716,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView) {
       this.linkedViewService.resetTemporaryLinkedViews();
-      this.onAnnotationFilterChange({ state: this.annotationFilterState });
     }
 
     if (command.tool) {
@@ -1014,6 +1018,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.onAnnotationFilterChange({ state: this.annotationFilterState });
           break;
         }
+      case CANVAS_CALLBACK.drawingChangedCallBack:
+        this.changeDrawing(event.data);
+        break;
     }
   }
 
@@ -1456,6 +1463,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
+
+    this.linkedViewService.loadLinkedViewsForDrawing();
+    
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
@@ -1690,14 +1700,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onHoverPanelEvent(drawingId) {
-    this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
-      const drawing = drawings.find((drawing) => drawing.id === drawingId);
-      if (drawing) {
-        this.displayHoverPanel = false;
-        this.hoverInfo = null;
-        this.onSelectedDrawingChanged(drawing);
-      }
-    });
+    this.changeDrawing(drawingId);
+  }
+
+  changeDrawing(drawingId) {
+    this.drawingsFacade.allDrawings$
+      .pipe(take(1))
+      .subscribe((drawings) => {
+        const drawing = drawings.find(drawing => drawing.id === drawingId);
+        if (drawing) {
+          this.displayHoverPanel = false;
+          this.hoverInfo = null;
+          this.onSelectedDrawingChanged(drawing);
+        }
+      });
   }
 
   onCreateStyleCanceled() {

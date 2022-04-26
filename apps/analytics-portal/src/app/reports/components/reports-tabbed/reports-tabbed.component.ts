@@ -110,22 +110,22 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   async ngOnInit(): Promise<void> {
-    this.createTabs();
-    //sets page to ads to start
-    this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
-    let validName = false
-    for(var link of this.reportTabs){
-      if(location.pathname === ('/reports/' + link.name)) validName = true;
-    }
-    if(location.pathname === '/reports' || !validName){
-      this.routeChange(this.reportTabs[0].name);
-    }
     const user = this.stateService.currentUser;
     if (user.customerId === -1) {
       this.showInvalidCustomerError = true;
     } else {
       this.initUserData(user);
       this.initReportAndChildData();
+      this.createTabs();
+      //sets page to ads to start
+      this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
+      let validName = false
+      for(var link of this.reportTabs){
+        if(location.pathname === ('/reports/' + link.name)) validName = true;
+      }
+      if(location.pathname === '/reports' || !validName){
+        this.routeChange(this.reportTabs[0].name);
+      }
     }
   }
 
@@ -235,7 +235,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public initReportDisplay(reports: ReportViewModel[], childCustomers: CustomerViewModel[]): void {
     this.reports = reports;
     this.childCustomers = childCustomers;
-    this.showChooseCompanyButton = this.isUserParent && this.childCustomers.length > 1;
+    this.showChooseCompanyButton = this.isUserParent && (this.childCustomers.length > 1 || this.isChildCustomerSelected);
     this.displayReport();
   }
 
@@ -259,11 +259,10 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public changeCustomer(childCustomerId: number) {
     this.stateService.setEffectiveChildCustomerId(childCustomerId.toString());
-
-    for (const report of this.reportTabs) {
-      report.report = null;
-    }
-    this.displayReport();
+    const currentLocation = this.router.url;
+    this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
+        this.router.navigate([currentLocation]);
+    });
   };
 
   public handleWindowResize(): void {

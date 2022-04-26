@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -192,6 +192,17 @@ describe('AdderElevationPaneComponent', () => {
       await fixture.whenStable();
 
       expect(component.onSubmit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Disable Commit Button', () => {
+    it('should check to see adderElevationForm is not null before calling setErrors', async () => {
+      const setErrorsSpy = spyOn(FormGroup.prototype,"setErrors");
+      component.adderElevationForm = null;
+
+      component.disableCommitButton();
+     
+      expect(setErrorsSpy).not.toHaveBeenCalled();
     });
   });
 

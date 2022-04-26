@@ -6,7 +6,7 @@ import {
   numericalSortingFunction,
   displayMilimetersDiameters,
   getDiameterGroupName,
-  getDiameterDisplayName
+  getDiameterDisplayName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -22,10 +22,11 @@ export class ExpansionTankMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createDiametersFilter();
     this.createHeightFilter();
     this.createVolumeSlider();
+    this.getAllComponents(); //must be called last
   }
 
   public createDiametersFilter() {
@@ -77,7 +78,7 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.objectHeight,
       DetailProperties.articleNumber,
       DetailProperties.diameter,
-      DetailProperties.volume
+      DetailProperties.volume,
     ];
     return listMap;
   }
