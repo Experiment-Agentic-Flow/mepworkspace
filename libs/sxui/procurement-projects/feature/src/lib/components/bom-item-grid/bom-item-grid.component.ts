@@ -29,8 +29,9 @@ import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
+  @Input() bomId: string;
+
   private applicationName = this.stateService.applicationName;
-  private bomId = '73bfe32a-37f1-4fe6-ac16-24f22750dcac'; // Need to get the real BOM id
   requestOptions: BomRequestOptions = {
     bomId: undefined,
     authorizationToken: undefined,
