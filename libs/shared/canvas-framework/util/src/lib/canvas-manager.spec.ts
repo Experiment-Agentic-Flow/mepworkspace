@@ -70,7 +70,6 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
-import { Image } from 'fabric/fabric-impl';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
@@ -1046,6 +1045,58 @@ describe('CanvasManager', () => {
       canvasManager.changeZoom(0);
 
       expect(ActiveCanvas.zoomToPoint).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setDrawingView', () => {
+    it('should call setView if drawingId matches ActiveCanvas.drawingId without invoking CallbackHandler', () => {
+      const setViewSpy = spyOn(canvasManager, 'setView');
+      const viewport = "viewport";
+      ActiveCanvas.drawingId = "test";
+
+      canvasManager.setDrawingView("test", viewport);
+
+      expect(setViewSpy).toHaveBeenCalledWith(viewport);
+      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+    });
+
+    it('should change the drawing before calling setView if drawingId does not match ActiveCanvas.drawingId', () => {
+      const setViewSpy = spyOn(canvasManager, 'setView');
+      const viewport = "viewport";
+      ActiveCanvas.drawingId = "no match";
+      const invocation = {
+        name: Constants.CALLBACK.drawingChangedCallBack,
+        type: 'notify',
+        data: 'drawingId'
+      };
+
+      canvasManager.loadedDrawingUrl$ = of("test1");
+      canvasManager.setDrawingView('drawingId', viewport);
+      canvasManager.loadedDrawingUrl$ = of("test2");
+
+      expect(setViewSpy).toHaveBeenCalledWith(viewport);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+    });
+  });
+
+  describe('setView', () => {
+    it('should call setCanvasPanZoom and requestRenderAll for each canvas with viewport values', () => {
+      const viewport = {
+        tx: 1000,
+        ty: 500,
+        a: 80
+      };
+
+      canvasManager.setView(viewport);
+
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas, ActiveCanvas.backgroundCanvas].forEach((canvas) => {
+        expect(canvas.setCanvasPanZoom).toHaveBeenCalledWith(
+          viewport.tx,
+          viewport.ty,
+          viewport.a
+        );
+      });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
@@ -3220,6 +3271,17 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('loadLinkedViews()', () => {
+    it('should add each link in the array to the canvas passing in the path to the svg icon file ', () => {
+      const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink').and.returnValue();
+
+      canvasManager.loadLinkedViews([{left: 123, top: 456}, {left: 123, top: 456}, {left: 123, top: 456}]);
+
+      expect(addLinkSpy).toHaveBeenCalledWith(`/assets/estimation/images/play2.svg`,{x: 123, y: 456},false);
+      expect(addLinkSpy).toHaveBeenCalledTimes(3);
+    });
+  });
+
   describe('activateManualAlignmentMode()', () => {
     it('should hide the revised image and adjust the viewport using the original image', () => {
       const mockImage = <any>{ opacity: 1, name: ImageName.original };
@@ -3362,7 +3424,7 @@ describe('CanvasManager', () => {
       const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
 
       canvasManager.filterAnnotationsByTakeoffIds(filterTakeoffIds);
-      
+
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
         type: 'notify',

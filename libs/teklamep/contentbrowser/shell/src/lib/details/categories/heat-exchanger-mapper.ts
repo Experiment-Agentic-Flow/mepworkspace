@@ -17,11 +17,12 @@ export class HeatExchangerMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createLengthFilter();
     this.createHeightFilter();
     this.createWidthFilter();
     this.createPowerSlider();
+    this.getAllComponents(); //must be called last
   }
 
   private createLengthFilter() {

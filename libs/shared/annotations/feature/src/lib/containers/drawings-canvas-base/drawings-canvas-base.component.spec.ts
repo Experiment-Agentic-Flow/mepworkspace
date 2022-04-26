@@ -311,7 +311,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.isCanvasDisabled$ = of(false);
 
     linkedViewService = MockService(LinkedViewService);
-    spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
+    spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
+    linkedViewService.linkingInProgress$ = of(false);
+    linkedViewService.linkedViewsLoaded$ = of(false);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -405,6 +407,23 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('loadAnnotationsForDrawing', () => {
+    it('should load annotations for the drawing if there is an active drawing and the active drawing is not no drawing on ngOnInit', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.selectedDrawing$ = of(<any>{id: "1234", isDigitalDrawing: true});
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, "loadAnnotationsForDrawing").and.returnValue();
+
+      component.ngOnInit();
+
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith("1234");
+    });
   });
 
   it('activeDrawing$ should be stateService.selectedDrawing$', () => {
@@ -526,12 +545,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
 
-  describe('isLinkedViewSnackBarShown$', () => {
-    it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.linkingInProgress$ is true', () => {
+  describe('isLinkedViewSnackBarShown$',() => {
+    it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.linkingInProgress$ is true',() => {
       const linkedViewService = TestBed.inject(LinkedViewService);
       linkedViewService.linkingInProgress$ = of(true);
 
@@ -1085,7 +1101,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedView']);
 
-        expect(component.onAnnotationFilterChange).toHaveBeenCalledWith({ state: component.annotationFilterState });
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
 
@@ -3023,6 +3038,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
       annotationsFacade.annotationGroups$ = of(groups);
 
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      linkedViewService.linkedViewsLoaded$ = of(true);
+
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
@@ -3044,6 +3062,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set default annotation filter state if a drawing change occurred', () => {
       spyOn(component, 'updateAnnotationFilterCategories');
       spyOn(component, 'onAnnotationFilterChange');
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      linkedViewService.linkedViewsLoaded$ = of(true);
       stateService.selectedDrawing$ = of({ id: 'changedId' } as Drawing);
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -3074,6 +3094,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should filter annotation Groups based on selected sub job Id', () => {
       spyOn(component, 'updateAnnotationFilterCategories');
       spyOn(component, 'onAnnotationFilterChange');
+      const linkedViewService = TestBed.inject(LinkedViewService);
+      linkedViewService.linkedViewsLoaded$ = of(true);
       component.drawingChanged = false;
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       const groups = <any>[{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }];
@@ -3713,6 +3735,29 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFiltersInUse).toBe(false);
         expect(component.cancelMerge).toHaveBeenCalled();
         expect(component.cancelSplit).toHaveBeenCalled();
+      });
+
+      it('should load LinkedViews For the Drawing if loadLinkedViews is true', () => {
+        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
+        const mockObject2 = { ...mockObject, id: 'foo43' };
+        const mockCanvasObjects = [mockObject, mockObject2];
+
+        const mockAnnotationGroups = [
+          { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
+          { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } }
+        ] as AnnotationGroup[];
+
+        const filterChangeEvent = <any>{ state: 'state', category: 'category' };
+        annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
+        const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
+        const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
+
+        spyOn(linkedViewService,"loadLinkedViewsForDrawing")
+        component.drawingChanged = true;
+
+        component.onAnnotationFilterChange(filterChangeEvent);
+
+        expect(linkedViewService.loadLinkedViewsForDrawing).toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
@@ -4710,6 +4755,20 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
+  describe('drawingChangedCallBack', () => {
+    it('should call changeDrawing with the event data', () => {
+      const data = "test";
+      const changeSpy = spyOn(component, 'changeDrawing');
+
+      component.onNotifyUser({
+        name: CANVAS_CALLBACK.drawingChangedCallBack,
+        data
+      });
+
+      expect(changeSpy).toHaveBeenCalledWith(data);
+    });
+  });
+
   describe('updateAnnotationReviewCallback', () => {
     it('should updateAnnotationReviewStyle', () => {
       const target: any = {
@@ -4999,16 +5058,24 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.displayHoverPanel).toBeFalsy();
     }));
 
-    it('should handle on Hover Panel Event', () => {
+    it('should handle change drawing', () => {
       spyOn(component, 'onSelectedDrawingChanged');
-      component.onHoverPanelEvent('1');
+      component.changeDrawing('1');
       expect(component.onSelectedDrawingChanged).toHaveBeenCalled();
     });
 
-    it('should handle on Hover Panel Event with invalid drawing id', () => {
+    it('should handle change drawing invalid drawing id', () => {
       spyOn(component, 'onSelectedDrawingChanged');
-      component.onHoverPanelEvent('invalid-id');
+      component.changeDrawing('invalid-id');
       expect(component.onSelectedDrawingChanged).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onHoverPanelEvent', () => {
+    it('should call changeDrawing with the drawingId', () => {
+      const changeSpy = spyOn(component, 'changeDrawing');
+      component.onHoverPanelEvent('1');
+      expect(changeSpy).toHaveBeenCalledWith('1');
     });
   });
 
