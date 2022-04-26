@@ -8,7 +8,7 @@ import {
   displayPNPressureStage,
   getDiameterDisplayName,
   getDiameterGroupName,
-  getLowerCaseDisplayName
+  getLowerCaseDisplayName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
@@ -24,10 +24,11 @@ export class ValveMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createSubcategoryFilter();
     this.createDiametersFilter();
     this.createPressureStageFilter();
+    this.getAllComponents(); //must be called last
   }
 
   private createDiametersFilter() {
