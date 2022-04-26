@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { BomGridColumnDefinition } from './bom-grid-column-definition';
+import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
 describe('BomGridColumnDefinition', () => {
   beforeEach(() => {
@@ -110,9 +110,7 @@ describe('BomGridColumnDefinition', () => {
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = <T>() => {
-          return <any>'caption';
-        };
+        transloco.translate = <T>() => 'caption' as any;
 
         const definitions = TestBed.inject(BomGridColumnDefinition);
 
