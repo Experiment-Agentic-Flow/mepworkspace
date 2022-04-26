@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
@@ -17,16 +17,16 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { BomGridColumnDefinition } from './configuration/bom-grid-column-definition';
-import { BomGridConfig } from './configuration/bom-grid.config';
+import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
+import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 
 @Component({
-  selector: 'mep-sxui-bom-grid',
-  templateUrl: './bom-grid.component.html',
-  styleUrls: ['./bom-grid.component.scss'],
-  providers: [BomGridConfig, BomGridColumnDefinition],
+  selector: 'mep-sxui-bom-item-grid',
+  templateUrl: './bom-item-grid.component.html',
+  styleUrls: ['./bom-item-grid.component.scss'],
+  providers: [BomItemGridConfig, BomGridColumnDefinition],
 })
-export class BomGridComponent implements OnInit, OnDestroy {
+export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private applicationName = this.stateService.applicationName;
@@ -41,7 +41,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   isBusy = false;
 
   constructor(
-    private gridConfig: BomGridConfig,
+    private gridConfig: BomItemGridConfig,
     private bomGridColumnDefinition: BomGridColumnDefinition,
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
@@ -103,18 +103,14 @@ export class BomGridComponent implements OnInit, OnDestroy {
           this.onGetPricesClicked();
         },
         tooltipText$: this.selectedRows$.asObservable().pipe(
-          map((rows) => {
-            return this.translocoService.translate(
+          map((rows) => this.translocoService.translate(
               rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
                 ? this.translocoService.translate('procurementProjects.projectDetails.bomGrid.pricing.getPrice')
                 : 'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
-            );
-          })
+            ))
         ),
         disableItem$: this.selectedRows$.asObservable().pipe(
-          map((rows) => {
-            return !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
-          })
+          map((rows) => !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0))
         ),
       },
     ];
