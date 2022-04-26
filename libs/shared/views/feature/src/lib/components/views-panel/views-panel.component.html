@@ -1,7 +1,7 @@
 <div class="views-panel" *transloco="let t; read: 'sharedViews.views'">
-  <div 
-    class="view-section" 
-    id="saveViewSection" 
+  <div
+    class="view-section"
+    id="saveViewSection"
     [mepSpinner]="!viewsLoaded"
     mepSpinnerSize="large"
     mepSpinnerPosition="centre"
@@ -21,7 +21,7 @@
           [class.invalid]="saveViewForm?.controls['name']?.errors"
           name="name"
           formControlName="name"
-          [placeholder]="t('newViewPlaceholder')"  
+          [placeholder]="t('newViewPlaceholder')"
           maxlength="100"
           mepClearButton
           autocomplete="off"
@@ -42,16 +42,25 @@
 
   <div class="view-section" id="filterViewSection">
     <input
+      #viewFilter
       id="viewFilter"
       class="view-filter input-with-clear theme-input"
       name="viewFilter"
       [placeholder]="t('viewFilterPlaceholder')"
       maxlength="255"
+      (input)="filterViews(viewFilter.value)"
     />
   </div>
   <div #viewsListSection class="view-section" id="viewListSection">
-    <div #viewList *ngFor="let v of (viewsLoaded ? allViews : [])" class="view-name" title="{{v.name}}">
-      {{v.name}}
+    <div>
+      <div #viewList *ngFor="let v of (viewsLoaded ? filteredViews : [])" class="view-container" title="{{v.name}}">
+        <div class="name" (click)="selectPinnedView(v)">
+          {{v.name}}
+        </div>
+        <div class="delete-icon">
+          <i class="ticons ticons-trash_outline" title="{{t('deleteView')}}" (click)="deletePinnedView(v)"></i>
+        </div>
+      </div>
     </div>
   </div>
 </div>

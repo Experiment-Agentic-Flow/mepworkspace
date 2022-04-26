@@ -18,6 +18,10 @@ export interface EstimatesState {
   isActionResultSuccessfull: boolean;
   selectedSubJob?: SubJob;
   nextEstimate?: EstimateWithCustomerId;
+  pendingUpdate?: {
+    estimateId: string;
+    subJobs?: SubJob[];
+  };
 }
 
 export interface EstimatePartialState {
@@ -115,7 +119,7 @@ const estimatesReducer = createReducer(
     }
 
     const estimateList = [...state.estimateList];
-    const indexOfNext = estimateList.findIndex(x => x.id === state.nextEstimate.id);
+    const indexOfNext = estimateList.findIndex((x) => x.id === state.nextEstimate.id);
     if (indexOfNext < 0) {
       estimateList.push(state.nextEstimate);
     } else {
@@ -130,7 +134,6 @@ const estimatesReducer = createReducer(
       nextEstimate: null,
       selectedId: state.nextEstimate.id,
       selectedPhysicalDrawingId: null,
-      selectedSubJob: null,
     };
   }),
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
@@ -158,14 +161,17 @@ const estimatesReducer = createReducer(
       ...action.estimate,
     };
 
-    const estimatelist = [...state.estimateList];
-    estimatelist[targetEstimateIndex] = updatedEstimate;
+    const estimateList = [...state.estimateList];
+    estimateList[targetEstimateIndex] = updatedEstimate;
+
+    const pendingUpdate = state.pendingUpdate?.estimateId === action.estimate.id ? null : state.pendingUpdate;
 
     return {
       ...state,
-      estimateList: estimatelist,
+      estimateList,
       isSpinnerVisible: false,
       isActionResultSuccessfull: true,
+      pendingUpdate,
     };
   }),
   on(EstimateActions.editEstimateFailure, (state) => ({
@@ -187,9 +193,23 @@ const estimatesReducer = createReducer(
     selectedId: null,
     selectedEstimateLoaded: false,
   })),
+  on(EstimateActions.setNextSubJob, (state, action) => {
+    const { estimateId, subJob } = action;
+
+    const pendingUpdate: EstimatesState['pendingUpdate'] =
+      state.pendingUpdate?.estimateId == estimateId ? { ...state.pendingUpdate } : { estimateId };
+    pendingUpdate.subJobs = [...(pendingUpdate.subJobs || [])];
+    pendingUpdate.subJobs.push(subJob);
+
+    return {
+      ...state,
+      selectedSubJob: { ...subJob },
+      pendingUpdate,
+    };
+  }),
   on(EstimateActions.selectSubJob, (state, action) => ({
     ...state,
-    selectedSubJob: action.subJob,
+    selectedSubJob: { ...action.subJob },
   })),
   on(EstimateActions.clearSelectedSubJob, (state) => ({
     ...state,
@@ -198,7 +218,7 @@ const estimatesReducer = createReducer(
   on(EstimateActions.setNextEstimate, (state, action) => ({
     ...state,
     nextEstimate: action.estimate,
-  })),
+  }))
 );
 
 export function reducer(state: EstimatesState | undefined, action: Action) {

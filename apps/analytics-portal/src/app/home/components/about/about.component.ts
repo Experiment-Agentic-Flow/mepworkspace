@@ -30,7 +30,6 @@ import { VersionService } from '../../../../../src/app/services/version.service'
 export class AboutComponent implements OnInit, OnDestroy {
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();
 
-  public estimationVersionNo = ' ';
   public notificationVersionNo = ' ';
   public portalVersionNo = ' ';
   public reportsVersionNo = ' ';
@@ -82,17 +81,6 @@ export class AboutComponent implements OnInit, OnDestroy {
       this.subsciptionArray.push(
         this.versionService.getReportServiceVersion().subscribe((res: any) => {
           this.reportsVersionNo = this.formatVersion(res.version);
-        })
-      );
-    } catch (error) {
-      this.logError(error);
-    }
-
-    // Reports Version
-    try {
-      this.subsciptionArray.push(
-        this.versionService.getEstimationServiceVersion().subscribe((res: any) => {
-          this.estimationVersionNo = this.formatVersion(res.version);
         })
       );
     } catch (error) {

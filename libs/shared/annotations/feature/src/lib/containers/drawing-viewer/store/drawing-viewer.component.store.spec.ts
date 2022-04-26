@@ -30,7 +30,7 @@ describe('DrawingViewerStore', () => {
       return of({ drawingsList: [{ id: 'test' }] })
     }
   }
-  beforeEach(() =>
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -41,9 +41,9 @@ describe('DrawingViewerStore', () => {
         { provide: Store, useClass: MockStore },
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
-    }),
-
-  );
+    });
+    spyOn(DrawingViewerStore.prototype, 'select').and.returnValue(of());
+  });
 
   it('should be created', () => {
     const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);

@@ -65,8 +65,6 @@ import { BpmComponent } from './unauthenticated/features/bpm/bpm.component';
 import { ReleaseNotesComponent } from './help/components/release-notes/release-notes.component';
 import { CustomScrollDirective } from './directives/custom-scroll.directive';
 import { ContactInformationComponent } from './help/components/contact-information/contact-information.component';
-import { ProfitAiComponent } from './profit-ai/profit-ai.component';
-import { EstimateRequestValidatorComponent } from './profit-ai/components/estimate-request-validator/estimate-request-validator.component';
 import { TrackingComponent } from './tracking/tracking.component';
 import { CommonModule } from '@angular/common';
 import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.component';
@@ -83,7 +81,7 @@ import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
 import { ReportsDefaultComponent } from './reports/components/reports-default/reports-default.component';
-import { ReportsManufacturerComponent } from './reports/components/reports-manufacturer/reports-manufacturer.component';
+import { ReportsTabbedComponent } from './reports/components/reports-tabbed/reports-tabbed.component';
 
 @NgModule({
   declarations: [
@@ -110,8 +108,6 @@ import { ReportsManufacturerComponent } from './reports/components/reports-manuf
     VideoIntroComponent,
     ReleaseNotesComponent,
     ContactInformationComponent,
-    ProfitAiComponent,
-    EstimateRequestValidatorComponent,
     TrackingComponent,
     RefreshTokenComponent,
     ErrorComponent,
@@ -125,7 +121,7 @@ import { ReportsManufacturerComponent } from './reports/components/reports-manuf
     HomeDefaultComponent,
     HomeManufacturerComponent,
     ReportsDefaultComponent,
-    ReportsManufacturerComponent
+    ReportsTabbedComponent
   ],
   imports: [
     AccordionModule.forRoot(),

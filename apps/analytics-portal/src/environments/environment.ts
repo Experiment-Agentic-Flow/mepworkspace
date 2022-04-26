@@ -49,7 +49,6 @@ export const environment = {
     'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin',
 
   // Feature override flags
-  showProfitAiFeature: true,
   showContactsFeature: true,
 
   /*
@@ -62,15 +61,13 @@ export const environment = {
   // reportServiceUrl: 'http://localhost:2502/reports',
   // notificationServiceUrl: 'http://localhost:43839/',
   // userServiceUrl: 'http://localhost:42951/',
-  // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
-  // profitEstimationServiceUrl: 'http://localhost:37388/',
+  // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
 
   // Web Service Urls (Dev Environment)
   reportServiceUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/',
   notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
   userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
-  profitEstimationServiceUrl: 'https://dev-analyticsprofitestimationservice.mepdevelopment.net/',
 
   /*
    * =====================================================================================================
@@ -89,7 +86,6 @@ export const environment = {
   notificationVersionUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/Service/Health',
   reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/Service/Health',
-  estimationVersionUrl: 'https://dev-analyticsprofitestimationservice.mepdevelopment.net/Service/Health',
 
   // Email Settings
   emailApiUrl: 'http://localhost:49762/Email',
@@ -126,6 +122,11 @@ export const environment = {
       quotes: 'c503fad1-c5be-49f3-b277-cf4b2410bbe7',
       projectInsights: '38feed23-0489-4e02-af25-3b6923d17bb9',
       models: '4f8e966a-d743-430d-831d-5e3e9cafcff9'
+    },
+    contractor: {
+      sysque: '865a9159-dab8-43cb-8124-69c27e44a402',
+      mepContent: '443247a1-8107-41e6-91b7-4a9df494c4b7',
+      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
     }
   }
 };
