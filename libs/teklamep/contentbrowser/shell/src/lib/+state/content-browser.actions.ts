@@ -59,6 +59,11 @@ export const changeSelectedEntity = createAction('[Entity] CHANGE_SELECTED_ENTIT
 
 export const changeEditEntity = createAction('[Entity] CHANGE_EDIT_ENTITY', props<{ editEntity: any }>());
 
+export const changeEditEntityFail = createAction(
+  '[Entity] CHANGE_EDIT_ENTITY_FAIL',
+  props<{ errorObject: any; errorType: any }>()
+);
+
 export const changeSelectedManufacturer = createAction(
   '[Entity] CHANGE_SELECTED_MANUFACTURER',
   props<{ selected: string[] }>()

@@ -17,12 +17,13 @@ export class FloorFCUMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createLengthFilter();
     this.createHeightFilter();
     this.createWidthFilter();
     this.createCoolingPowerAt25C712Slider();
     this.createHeatingPowerAt20C7560MediumSlider();
+    this.getAllComponents(); //must be called last
   }
 
   private createLengthFilter() {
@@ -82,7 +83,7 @@ export class FloorFCUMapper extends DefaultMapper {
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.coolingPowerPath)
     );
   }
-  
+
   private createHeatingPowerAt20C7560MediumSlider() {
     this.filterManager.createSliderFilter(
       FiltersLabelsConstants.HeatingPowerAt20C9070,
