@@ -17,10 +17,11 @@ export class BoilerMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createHeightFilter();
     this.createPowerSlider();
     this.createVolumeSlider();
+    this.getAllComponents(); //must be called last
   }
 
   private createHeightFilter() {
