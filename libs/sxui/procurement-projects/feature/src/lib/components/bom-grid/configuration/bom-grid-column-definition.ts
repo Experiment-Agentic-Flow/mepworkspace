@@ -43,21 +43,21 @@ export class BomGridColumnDefinition {
     alignment: 'left'
   });
 
-  estimatePrice = createColumnOptions({
+  sourcePrice = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.estimatePrice'),
-    dataField: 'estimatePrice',
+    dataField: 'sourcePrice',
     alignment: 'left'
   });
 
-  uom = createColumnOptions({
+  priceQuantity = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.uom'),
-    dataField: 'uom',
+    dataField: 'priceQuantity',
     alignment: 'left'
   });
 
   supplier = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.supplier'),
-    dataField: 'supplier',
+    dataField: 'supplierName',
     allowEditing: true,
     alignment: 'left'
   });
