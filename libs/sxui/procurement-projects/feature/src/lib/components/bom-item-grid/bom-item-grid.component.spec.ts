@@ -114,6 +114,7 @@ describe('BomGridComponent', () => {
 
       const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
+      component.bomId = BOM_ID;
       fixture.detectChanges();
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
@@ -299,6 +300,7 @@ describe('BomGridComponent', () => {
     it(`custom items should be omitted from publishing for distributor pricing`, () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'publishItemsForDistributorPricing');
+      fixture.componentInstance.bomId = "123";
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
           { itemId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
@@ -341,6 +343,7 @@ describe('BomGridComponent', () => {
           }),
         ])
       );
+      fixture.componentInstance.bomId = "123";
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
           { itemId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
@@ -383,6 +386,7 @@ describe('BomGridComponent', () => {
             }),
           ])
         );
+        fixture.componentInstance.bomId = "123"
         fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [testCase.item] } as any);
 
         // Act
