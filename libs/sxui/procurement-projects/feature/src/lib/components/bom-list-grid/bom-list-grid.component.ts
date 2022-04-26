@@ -56,7 +56,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
   private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
     this.bomDblClick.emit(e.data);
-    //this.sxuiProjectsFacade.bomSelected(e.data);
   }
 
   private addNoDataText(event: any) {
