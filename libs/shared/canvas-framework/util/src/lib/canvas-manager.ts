@@ -80,6 +80,7 @@ import { UncountUtils } from './core/utilities.uncount';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -90,6 +91,8 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private readonly LINKED_VIEW_SVG = 'play2.svg';
+  private readonly ASSET_PATH = "/assets/estimation/images";
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -503,6 +506,25 @@ export class CanvasManager {
     ActiveCanvas.canvas.clear();
   }
 
+  setDrawingView(drawingId, viewport) {
+    if (ActiveCanvas.drawingId !== drawingId) {
+      this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
+        this.setView(viewport);
+      });
+      CallbackHandler.invoke({ name: Constants.CALLBACK.drawingChangedCallBack, type: 'notify', data: drawingId });
+    }
+    else {
+      this.setView(viewport);
+    }
+  }
+
+  setView(viewport) {
+    this.forEachCanvas((canvas) => {
+      canvas.setCanvasPanZoom(viewport.tx, viewport.ty, viewport.a);
+    });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
   setViewport(viewport: { width: number; height: number }) {
     this.forEachCanvas((canvas) => {
       canvas.setDimensions({ width: viewport.width, height: viewport.height });
@@ -650,6 +672,14 @@ export class CanvasManager {
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
+  }
+
+  loadLinkedViews(linkedViews: any){
+    const linkedViewTool = new LinkedViewTool(this.dataSerializer);
+
+    linkedViews.forEach(linkedView => {
+      linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`,{x: linkedView.left, y:linkedView.top},false);
+    });
   }
 
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
@@ -858,12 +888,11 @@ export class CanvasManager {
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
-  pauseActiveTool(){
+  pauseActiveTool() {
     ActiveTool.tool.paused = true;
-
   }
 
-  resumeActiveTool(){
+  resumeActiveTool() {
     ActiveTool.tool.paused = false;
   }
 
@@ -1777,7 +1806,7 @@ export class CanvasManager {
   selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
     let allTakeoffs = [];
 
-     takeoffIds.forEach((takeoffId) => {
+    takeoffIds.forEach((takeoffId) => {
       const group = Selector.getObjectsByTakeoffId(takeoffId);
 
       allTakeoffs = allTakeoffs.concat(group);
@@ -1786,7 +1815,7 @@ export class CanvasManager {
     this.selectObjects(allTakeoffs, isExternal);
   }
 
-  private selectObjects(getObjectsToSelect: any[] , isExternal: boolean) {
+  private selectObjects(getObjectsToSelect: any[], isExternal: boolean) {
     const objects = getObjectsToSelect || [];
 
     const objectsToSelect = objects.filter((obj) => obj.selectable);
@@ -2098,5 +2127,13 @@ export class CanvasManager {
 
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
+  }
+
+  filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+      type: 'notify',
+      data: { filterTakeoffIds },
+    });
   }
 }

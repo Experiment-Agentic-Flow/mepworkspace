@@ -196,6 +196,63 @@ describe('ViewsService', () => {
     });
   });
 
+  describe('createLinkedView()', () => {
+    it('should return an Observable<View[]>', () => {
+      const openingView = { id: 'view-1'};
+      const closingView = { id: 'view-2'};
+
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let receivedView;
+      viewsService.createLinkedView(openingView,closingView).subscribe(data => (receivedView = data));
+
+      const request = httpTestingController.expectOne(uri + '/linked');
+      request.flush([openingView,closingView]);
+      expect(receivedView).toEqual([openingView,closingView]);
+      httpTestingController.verify();
+    });
+
+    it('should be a POST call to save view uri', () => {
+      const openingView = { id: 'view-1'};
+      const closingView = { id: 'view-2'};
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      viewsService.createLinkedView(openingView,closingView).subscribe();
+
+      const saveViewRequest = httpTestingController.expectOne(uri + '/linked');
+      expect(saveViewRequest.request.method).toEqual('POST');
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on saving view', () => {
+      const openingView = { id: 'view-1'};
+      const closingView = { id: 'view-2'};
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const errors = [];
+
+      viewsService.createLinkedView(openingView,closingView).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const viewSaveRequest = httpTestingController.expectOne(uri + '/linked');
+      const message = 'Server Error';
+      const code = 401;
+      viewSaveRequest.flush(null, { status: code, statusText: message });
+
+      expect(viewSaveRequest.request.method).toEqual('POST');
+      expect(viewSaveRequest.request.url).toEqual(uri + '/linked');
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+  });
+
   describe('deletePinnedView()', () => {
     it('should return an Observable<View[]>', () => {
       const view: View[] = [{ 
