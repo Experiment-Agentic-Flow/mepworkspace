@@ -597,8 +597,22 @@ describe('EstimateLineItemService', () => {
 
       const estimateLineItem: EstimateLineItem = <any>{
         children: [
-          { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5, measureType: ItemMeasureType.Count },
-          { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10, measureType: ItemMeasureType.Length },
+          {
+            discountMultiplier: 1,
+            quantity: 2,
+            unitPrice: 3,
+            priceLaborUnit: 4,
+            laborTotal: 5,
+            measureType: ItemMeasureType.Count,
+          },
+          {
+            discountMultiplier: 6,
+            quantity: 7,
+            unitPrice: 8,
+            priceLaborUnit: 9,
+            laborTotal: 10,
+            measureType: ItemMeasureType.Length,
+          },
         ],
       };
       let resultResponse: any;
@@ -986,6 +1000,126 @@ describe('EstimateLineItemService', () => {
       const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual(lineItems);
+    });
+  });
+
+  describe('getContentItemDetails', () => {
+    it('should get the item details', () => {
+      const contentItem = <ContentItem>{
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: Catalog.TopazNaElectrical,
+        manufacturerName: 'manufacturerName',
+        materialName: 'material',
+        priceLaborUnit: 1,
+        priceLaborUnitMeasure: 'M',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        size: 'size',
+        unitPrice: 100,
+        laborHours: 10,
+        itemType: 'itemType',
+        catalogNumber: 'catalogNumber',
+        measureType: ItemMeasureType.Count,
+        estimateId: '1',
+        quantity: 5,
+      };
+
+      const contentProvider = <any>{
+        providerKey: 'topaz-electrical-us',
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of(contentItem)),
+      };
+
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+        drawingId: 'drawing id 1',
+        drawingName: 'drawing 1',
+      };
+
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      let estimateLineItem: EstimateLineItem;
+      subject.getContentItemDetails(mockCreationConfig).subscribe((result) => {
+        estimateLineItem = result;
+      });
+
+      const expectedEstimateLineItem: EstimateLineItem = <any>{
+        id: '1',
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: Catalog.TopazNaElectrical,
+        discountMultiplier: 1,
+        drawingId: 'drawing id 1',
+        drawingName: 'drawing 1',
+        estimateId: '1',
+        manufacturer: 'manufacturerName',
+        catalogNumber: 'catalogNumber',
+        material: 'material',
+        itemType: 'itemType',
+        measureType: ItemMeasureType.Count,
+        origin: Origin.Manual,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1 M',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        quantity: 1,
+        sizeString: 'size',
+        sizes: [],
+        unitPrice: 100,
+        labor: 10,
+        wbsMetadata: undefined,
+        isAssembly: false,
+        assemblyItemFrequency: 1,
+        assemblyItemQuantity: 1,
+        laborTotal: 0,
+        netPrice: 0,
+        priceTotal: 0,
+      };
+
+      expect(estimateLineItem).toEqual(expectedEstimateLineItem);
+      expect(mockCreationConfig.contentProvider.getContentDetails).toHaveBeenCalledWith(mockCreationConfig.itemId);
+    });
+
+    it('should set drawingId, drawingName to null if the content item does not contain them', () => {
+      const contentItem: ContentItem = <any>{
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        estimateId: '1',
+        catalog: Catalog.TopazNaElectrical,
+      };
+
+      const contentProvider = <any>{
+        providerKey: 'topaz-electrical-us',
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of(contentItem)),
+      };
+
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+      };
+
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      let estimateLineItem: EstimateLineItem;
+      subject.getContentItemDetails(mockCreationConfig).subscribe((result) => {
+        estimateLineItem = result;
+      });
+
+      const expectedEstimateLineItem: EstimateLineItem = <any>{
+        id: '1',
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: Catalog.TopazNaElectrical,
+        drawingId: null,
+        drawingName: null,
+        estimateId: '1',
+      };
+
+      expect(estimateLineItem).toEqual(jasmine.objectContaining(expectedEstimateLineItem));
+      expect(mockCreationConfig.contentProvider.getContentDetails).toHaveBeenCalledWith(mockCreationConfig.itemId);
     });
   });
 });
