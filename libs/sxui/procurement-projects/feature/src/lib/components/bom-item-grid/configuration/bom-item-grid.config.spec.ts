@@ -24,7 +24,7 @@ describe('BomItemGridConfig', () => {
       'itemType',
       'sourcePrice',
       'priceQuantity',
-      'supplier',
+      'supplierName',
       'supplierPrice',
       'lastUpdatedDate',
       'requiredQuantity',
