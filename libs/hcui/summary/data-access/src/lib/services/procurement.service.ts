@@ -11,7 +11,11 @@ import { PublishItemsForContentProcurementResponse } from '../models/publish-ite
 export class ProcurementService {
   constructor(private summaryConfig: SummaryDataAccessConfig, private httpClient: HttpClient) {}
 
-  publishItemsForContentProcurement(projectId: string, estimateId: string, estimateName: string): Observable<PublishItemsForContentProcurementResponse> {
+  publishItemsForContentProcurement(
+    projectId: string,
+    estimateId: string,
+    estimateName: string
+  ): Observable<PublishItemsForContentProcurementResponse> {
     const publishItemsForContentProcurement = <PublishItemsForContentProcurement>{
       projectId,
       estimateId,
