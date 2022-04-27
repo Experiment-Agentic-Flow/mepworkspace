@@ -941,11 +941,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   describe('onCountEdited', () => {
     it('should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
-      const expectedLengthValue = 5;
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
-
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
@@ -953,6 +949,8 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
 
       const countValueReceived = 3;
+      const expectedLengthValue = 5;
+      component.lengthQuantity = expectedLengthValue;
       component.onCountEdited(countValueReceived);
 
       expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(
@@ -964,11 +962,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   describe('onLengthEdited', () => {
     it('should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
-      const expectedCountValue = 7;
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue };
-
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
@@ -976,6 +970,8 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       fixture.detectChanges();
       const lengthValueReceived = 3;
+      const expectedCountValue = 7;
+      component.countQuantity = expectedCountValue;
       component.onLengthEdited(lengthValueReceived);
 
       expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(

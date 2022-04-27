@@ -7,7 +7,7 @@ describe('Distributor Pricing Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      correlationId: undefined,
+      pricingRequestId: undefined,
       selectedDistributors: [],
       isApplyingPrices: false,
     };
@@ -16,13 +16,13 @@ describe('Distributor Pricing Reducer', () => {
   describe('publishPricingItems', () => {
     it('should clear correlation id while publishing pricing items', () => {
       const newState = distributorPricingReducer(
-        { ...initialState, correlationId: '1' },
+        { ...initialState, pricingRequestId: '1' },
         DistributorPricingActions.publishPricingItems({
           payload: { applicationId: 'hcui', aggregateId: 'aggregate-id-1', pricingItems: [] },
         })
       );
 
-      expect(newState.correlationId).toBeUndefined();
+      expect(newState.pricingRequestId).toBeUndefined();
     });
   });
 
@@ -35,20 +35,20 @@ describe('Distributor Pricing Reducer', () => {
         })
       );
 
-      expect(newState.correlationId).toEqual('1');
+      expect(newState.pricingRequestId).toEqual('1');
     });
   });
 
   describe('publishPricingItems', () => {
     it('should clear correlation id while publishing pricing items', () => {
       const newState = distributorPricingReducer(
-        { ...initialState, correlationId: '1' },
+        { ...initialState, pricingRequestId: '1' },
         DistributorPricingActions.publishPricingItems({
           payload: { applicationId: 'hcui', aggregateId: 'aggregate-id-1', pricingItems: [] },
         })
       );
 
-      expect(newState.correlationId).toBeUndefined();
+      expect(newState.pricingRequestId).toBeUndefined();
     });
   });
 
@@ -76,7 +76,7 @@ describe('Distributor Pricing Reducer', () => {
   describe('pricingRequestCompleted', () => {
     it('should reset the feature state', () => {
       const newState = distributorPricingReducer(
-        { ...initialState, correlationId: '1' },
+        { ...initialState, pricingRequestId: '1' },
         DistributorPricingActions.pricingRequestCompleted()
       );
 
