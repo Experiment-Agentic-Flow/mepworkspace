@@ -17,11 +17,12 @@ export class ChillerMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createLengthFilter();
     this.createHeightFilter();
     this.createWidthFilter();
     this.createMaximumCoolingPowerSlider();
+    this.getAllComponents(); //must be called last
   }
 
   private createHeightFilter() {
