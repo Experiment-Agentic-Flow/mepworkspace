@@ -711,6 +711,14 @@ describe('GraphicalTakeoffComponent', () => {
       }));
 
       [
+         {
+          countedLength: 0,
+          countedCount: 0,
+          expected: {
+            countedLength: undefined,
+            countedCount: undefined,
+          }
+        },
         {
           countedLength: 0,
           countedCount: 7,
