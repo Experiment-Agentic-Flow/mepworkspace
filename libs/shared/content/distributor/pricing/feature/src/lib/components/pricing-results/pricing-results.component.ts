@@ -42,7 +42,7 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  correlationId$ = this.distributorPricingFacade.correlationId$;
+  pricingRequestId$ = this.distributorPricingFacade.pricingRequestId$;
   gridOptions: MEPGridOptions;
   selectedDistributors: Distributor[];
   availablePriceItemsCount = 0;
@@ -52,7 +52,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   private isPriceSelectionInProgress = false;
   private requestOptions: PricingResultsRequestOptions = {
-    correlationId: undefined,
+    pricingRequestId: undefined,
     authorizationToken: undefined,
   };
   private unsubscribe = new Subject();
@@ -92,13 +92,13 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   };
   
   ngOnInit(): void {
-    combineLatest([this.correlationId$, this.stateService.sessionToken$])
+    combineLatest([this.pricingRequestId$, this.stateService.sessionToken$])
       .pipe(
         takeUntil(this.unsubscribe),
-        filter(([correlationId, accessToken]) => correlationId && accessToken != null)
+        filter(([pricingRequestId, accessToken]) => pricingRequestId && accessToken != null)
       )
-      .subscribe(([correlationId, sessionToken]) => {
-        this.requestOptions.correlationId = correlationId;
+      .subscribe(([pricingRequestId, sessionToken]) => {
+        this.requestOptions.pricingRequestId = pricingRequestId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
         
@@ -265,9 +265,9 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   private setSelectedPriceItemsCount() {
-    this.correlationId$
+    this.pricingRequestId$
       .pipe(
-        switchMap((correlationId) => this.distributorPricingService.getSelectedPriceItemsCount(correlationId)),
+        switchMap((pricingRequestId) => this.distributorPricingService.getSelectedPriceItemsCount(pricingRequestId)),
         take(1)
       )
       .subscribe((count) => {
