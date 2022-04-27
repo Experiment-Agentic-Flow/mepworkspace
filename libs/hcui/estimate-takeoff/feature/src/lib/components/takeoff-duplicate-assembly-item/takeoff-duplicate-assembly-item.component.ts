@@ -163,7 +163,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
       }),
       catchError((error) => {
         this.toastService.error(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
+          this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.assemblyDetailsRetrievalError')
         );
         return throwError(error);
       })
@@ -183,7 +183,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
         }),
         catchError(() => {
           this.toastService.error(
-            this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
+            this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.assemblyPriceLaborCalculationError')
           );
           this.closePanel();
           return of(assembly);
@@ -288,7 +288,8 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     } catch (error) {
       this.showBusy = false;
       this.closePanel();
-      this.toastService.error(estimateLineItem.itemDescription + this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate'));
+      const itemDescription = estimateLineItem.itemDescription;
+      this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate', { itemDescription }));
     }
   }
 
@@ -333,6 +334,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
         take(1),
       )
       .subscribe(() => {
+        this.closePanel();
         this.showBusy = false;
       });
   }

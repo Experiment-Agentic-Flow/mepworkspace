@@ -186,7 +186,7 @@ describe('EstimateLineItemService', () => {
 
   it('createAssembly() should post the AssemblyLineItem', () => {
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'https://estimatelineitemservice/';
+    config.estimateLineItemURI = 'https://estimatelineitemservice';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -228,7 +228,7 @@ describe('EstimateLineItemService', () => {
 
   it('duplicateAssembly() should duplicate the AssemblyLineItem', () => {
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'https://estimatelineitemservice/';
+    config.estimateLineItemURI = 'https://estimatelineitemservice';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -256,7 +256,7 @@ describe('EstimateLineItemService', () => {
       ],
     };
     const isDuplicate = true;
-    subject.createAssembly(assembly, isDuplicate).subscribe();
+    subject.duplicateAssembly(assembly, isDuplicate).subscribe();
 
     const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem/duplicate`);
     expect(request.request.method).toEqual('POST');

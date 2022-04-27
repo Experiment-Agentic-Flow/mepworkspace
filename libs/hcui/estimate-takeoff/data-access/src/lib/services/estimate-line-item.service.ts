@@ -47,7 +47,7 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem, isDuplicate: boolean = false) {
+  createAssembly(assembly: EstimateLineItem) {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
 
@@ -56,16 +56,14 @@ export class EstimateLineItemService {
         <any>{
           ...child,
           discountMultiplier: child.discountMultiplier,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
+          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           unitPrice: child.unitPrice,
           priceLaborUnit: child.priceLaborUnit,
           labor: child.labor,
         }
     );
-    if(!isDuplicate) {
-      return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
-    }
-    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/duplicate`, assembly);
+
+    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
@@ -125,6 +123,25 @@ export class EstimateLineItemService {
 
     const url = `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
+  }
+
+  duplicateAssembly(assembly: EstimateLineItem, isDuplicate: boolean) {
+    const assemblyLength = assembly.assemblyLength;
+    const assemblyCount = assembly.assemblyCount;
+
+    assembly.children = <any>assembly.children.map(
+      (child) =>
+        <any>{
+          ...child,
+          discountMultiplier: child.discountMultiplier,
+          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
+          unitPrice: child.unitPrice,
+          priceLaborUnit: child.priceLaborUnit,
+          labor: child.labor,
+        }
+    );
+
+    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/duplicate`, assembly);
   }
 
   updateEstimateLineItemQuantity(estimateLineItemId: string, quantityNum: number) {
