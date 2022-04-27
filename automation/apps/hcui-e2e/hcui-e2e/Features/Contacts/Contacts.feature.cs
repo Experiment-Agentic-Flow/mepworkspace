@@ -221,6 +221,147 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Create Contact")]
+        [Xunit.TraitAttribute("FeatureTitle", "Contacts")]
+        [Xunit.TraitAttribute("Description", "Cancel Create Contact")]
+        [Xunit.TraitAttribute("Category", "contacts")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void CancelCreateContact(string regionIndustry, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "contacts"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Create Contact", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 57
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 58
+ testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 59
+ testRunner.When("the user cancels creates contact", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 60
+ testRunner.Then("the create contact is cancelled", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Edit Contact")]
+        [Xunit.TraitAttribute("FeatureTitle", "Contacts")]
+        [Xunit.TraitAttribute("Description", "Cancel Edit Contact")]
+        [Xunit.TraitAttribute("Category", "contacts")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void CancelEditContact(string regionIndustry, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "contacts"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Edit Contact", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 74
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 75
+ testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 76
+ testRunner.When("the user cancels edit contact", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 77
+ testRunner.Then("the edit contact is cancelled", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Delete Contact")]
+        [Xunit.TraitAttribute("FeatureTitle", "Contacts")]
+        [Xunit.TraitAttribute("Description", "Cancel Delete Contact")]
+        [Xunit.TraitAttribute("Category", "contacts")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void CancelDeleteContact(string regionIndustry, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "contacts"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Delete Contact", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 91
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 92
+ testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 93
+ testRunner.When("the user cancels deletes contact", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 94
+ testRunner.Then("the delete contact is cancelled", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
         [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
         [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
         public class FixtureData : System.IDisposable

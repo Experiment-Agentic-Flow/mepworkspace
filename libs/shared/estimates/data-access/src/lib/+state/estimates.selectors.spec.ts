@@ -338,6 +338,12 @@ describe('Estimates Selectors', () => {
       expect(result).toEqual(storeState.estimates.selectedSubJob);
     });
 
+    it('getPendingUpdate() should return pending update', () => {
+      const result = estimatesQuery.getPendingUpdate(storeState);
+
+      expect(result).toEqual(storeState.estimates.pendingUpdate);
+    });
+
     it('getNextSelectedEstimate() should return next selected estimate', () => {
       const result = estimatesQuery.getNextEstimate(storeState);
 

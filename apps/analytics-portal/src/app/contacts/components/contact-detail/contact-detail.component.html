@@ -18,7 +18,7 @@
   <div class="message-container" *ngIf="showInvitationMessage">
     {{ viewModel?.message }}
   </div>
-  <table *ngIf="showContactInfoTable">
+  <table role="presentation" *ngIf="showContactInfoTable">
     <tr>
       <td class="form-labels">First Name</td>
       <td>{{ viewModel?.firstName }}</td>
@@ -54,7 +54,7 @@
     <tr>
       <td class="form-labels">Email</td>
       <td *ngIf="statusAccepted(viewModel.contactStatus)">
-        <a href="mailto:{{ viewModel?.email }}" target="_blank">
+        <a href="mailto:{{ viewModel?.email }}">
           {{ viewModel?.email }}
         </a>
       </td>
