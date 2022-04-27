@@ -6,12 +6,12 @@ import {
   numericalSortingFunction,
   displayPNPressureStage,
   getDiameterGroupName,
-  getDiameterDisplayName
+  getDiameterDisplayName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import {
   ComponentPropertyPathConstants,
   PropertyConstants,
-  PropertyPath
+  PropertyPath,
 } from '@hcworkspace/teklamep/shared/content-service';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -26,10 +26,11 @@ export class PumpMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createDiametersFilter();
     this.createPressureStageFilter();
     this.createDischargeHeadSlider();
+    this.getAllComponents(); //must be called last
   }
 
   private createDiametersFilter() {

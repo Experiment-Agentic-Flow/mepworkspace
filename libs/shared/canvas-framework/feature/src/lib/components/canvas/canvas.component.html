@@ -3,9 +3,13 @@
     <canvas id="backgroundCanvas"></canvas>
   </div>
   <div id="annotation-canvas-container" style="position: absolute; left: 0px; top: 0px">
-  <canvas id="annotationCanvas"></canvas>
+    <canvas id="annotationCanvas"></canvas>
   </div>
-  <div id="foreground-canvas-container" style="position: absolute; left: 0px; top: 0px" [hidden]="!foregroundCanvasVisible">
+  <div
+    id="foreground-canvas-container"
+    style="position: absolute; left: 0px; top: 0px"
+    [hidden]="!foregroundCanvasVisible"
+  >
     <canvas id="foregroundCanvas"></canvas>
   </div>
 </div>
@@ -15,8 +19,12 @@
   <div id="crosshair-v" class="hair" [style.left]="crosshairLeft"></div>
 </div>
 
-<mep-canvas-context-menu
-  target="#canvasContainer"  
-  [adderElevationPaneOpen]="adderElevationPaneOpen"
-  >
+<mep-canvas-context-menu target="#canvasContainer" [adderElevationPaneOpen]="adderElevationPaneOpen">
 </mep-canvas-context-menu>
+
+<div
+  id="disabled-canvas-overlay"
+  *ngIf="isDisabled"
+  (click)="$event.stopPropagation();"
+  (dblclick)="$event.stopPropagation();"
+></div>

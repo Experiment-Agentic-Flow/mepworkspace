@@ -19,15 +19,15 @@ import {
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 
 describe('TakeoffSearchComponent', () => {
-  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade , {
-    selectedLineItem$: of(<any>{})
-  })
+  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+    selectedLineItem$: of(<any>{}),
+  });
 
   const stateServiceStub = MockService(StateService, {
     selectedEstimateId$: EMPTY,
     selectedDrawing$: EMPTY,
     contentProviders$: EMPTY,
-    isLengthCountAssembliesEnabled$: of(false)
+    isLengthCountAssembliesEnabled$: of(false),
   });
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
@@ -56,7 +56,7 @@ describe('TakeoffSearchComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isLengthCountAssembliesEnabled$ = of(false);
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ });
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{});
   });
 
   it('should create', () => {
@@ -429,7 +429,7 @@ describe('TakeoffSearchComponent', () => {
       const takeoffAddAssemblyComponentComponent = fixture.debugElement
         .query(By.directive(TakeoffAddAssemblyComponent))
         .injector.get(TakeoffAddAssemblyComponent);
-        takeoffAddAssemblyComponentComponent.isOpenChange.emit(false);
+      takeoffAddAssemblyComponentComponent.isOpenChange.emit(false);
 
       expect(options.api.clearSelectedResults).toHaveBeenCalled();
     });
@@ -450,7 +450,7 @@ describe('TakeoffSearchComponent', () => {
       const takeoffAddAssemblyComponentComponent = fixture.debugElement
         .query(By.directive(TakeoffAddAssemblyComponent))
         .injector.get(TakeoffAddAssemblyComponent);
-        takeoffAddAssemblyComponentComponent.isOpenChange.emit(true);
+      takeoffAddAssemblyComponentComponent.isOpenChange.emit(true);
 
       expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
@@ -471,9 +471,32 @@ describe('TakeoffSearchComponent', () => {
       const takeoffAddAssemblyComponentComponent = fixture.debugElement
         .query(By.directive(TakeoffAddAssemblyComponent))
         .injector.get(TakeoffAddAssemblyComponent);
-        takeoffAddAssemblyComponentComponent.takeoffCancelled.emit();
+      takeoffAddAssemblyComponentComponent.takeoffCancelled.emit();
 
       expect(component.takeoffCancelled.emit).toHaveBeenCalled();
+    });
+
+    it('should emit an event when the takeoff measureType changes', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+
+      component.takeoffMeasureTypeChanged.emit = jasmine.createSpy('emit');
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+
+      takeoffAddAssemblyComponent.measureTypeChanged.emit();
+
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
   });
 });

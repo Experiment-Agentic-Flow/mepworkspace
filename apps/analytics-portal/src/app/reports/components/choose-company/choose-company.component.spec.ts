@@ -10,7 +10,6 @@ import { ReportsService } from '../../../../../src/app/services/reports.service'
 import { StateService } from '../../../../../src/app/services/state.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
-import { ChooseCompanyViewModel } from '../../models/choose-company-view-model';
 import { MockFactory } from '../../../../../src/testing/mock-factory';
 import { CustomerViewModel } from '../../../../../src/app/models/customer-view-model';
 import { CustomerRole } from '../../../../../src/app/models/customer-role';
@@ -182,5 +181,28 @@ describe('ChooseCompanyComponent', () => {
     spyOn(component.saveEvent, 'emit');
     component.save();
     expect(component.saveEvent.emit).toHaveBeenCalled();
+  });
+
+  it('should set parentCustomer to empty if there is no customer returned from getCustomerForId', () => {
+    const spy = spyOn(component, 'getCustomerForId').and.returnValue(null);
+    component.initUser();
+    expect(component.parentCustomer).toEqual(new CustomerViewModel());
+  });
+
+  it('should return a count of 0 for an empty customerViewModel when getNameWithCount is called', () => {
+    const ret = component.getNameWithCount(new CustomerViewModel());
+    expect(ret).toEqual(' (0)');
+  });
+
+  it('should not call patchValue in setChildCustomers if there are no children', () => {
+    const spy = spyOn(component.formGroup, 'patchValue');
+    component.setChildCustomers([]);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should call updateValueAndValidity for keys in the form', () => {
+    const spy = spyOn(component.formGroup.controls['roleFriendlyName'], 'updateValueAndValidity');
+    component.updateValidState();
+    expect(spy).toHaveBeenCalled();
   });
 });
