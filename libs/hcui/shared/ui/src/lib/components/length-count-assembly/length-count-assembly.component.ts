@@ -14,13 +14,11 @@ export class LengthCountAssemblyComponent implements OnInit {
   @Input() set lengthValue(value: number) {
     this.lengthNumericRepresentation = value !== 0 ? value : null;
     this.length?.setValue(value);
-    // this.isDrawingItems = value > 0 ?? true;
   }
 
   @Input() set countValue(value: number) {
     this.countNumericRepresentation = value !== 0 ? value : null;
     this.count?.setValue(value);
-    // this.isDrawingItems = value > 0 ?? true;
   }
 
   set lengthCountForm(value: FormGroup) {
