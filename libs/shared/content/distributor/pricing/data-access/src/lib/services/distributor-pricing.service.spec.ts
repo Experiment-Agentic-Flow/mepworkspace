@@ -82,7 +82,7 @@ describe('DistributorPricingService', () => {
         method: 'POST',
         url: 'https://distributorPricing/publishItems',
       });
-      mockRequest.flush({ correlationId: '1' });
+      mockRequest.flush({ pricingRequestId: '1' });
 
       expect(mockRequest.request.body).toEqual({
         applicationId: 'mep',
@@ -97,7 +97,7 @@ describe('DistributorPricingService', () => {
           },
         ],
       });
-      expect(result).toEqual({ correlationId: '1' });
+      expect(result).toEqual({ pricingRequestId: '1' });
     });
   });
 
@@ -128,7 +128,7 @@ describe('DistributorPricingService', () => {
       mockRequest.flush({});
 
       expect(mockRequest.request.body).toEqual({
-        correlationId: '1',
+        pricingRequestId: '1',
         distributors: [
           {
             id: '1',
@@ -170,7 +170,7 @@ describe('DistributorPricingService', () => {
 
       expect(() =>
         distributorPricingService.getPricingResultsDataSource({
-          correlationId: 'correlation-Id',
+          pricingRequestId: 'pricingRequest-Id',
           authorizationToken: '',
         })
       ).toThrow();
@@ -182,7 +182,7 @@ describe('DistributorPricingService', () => {
       spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
       expect(() =>
-        distributorPricingService.getPricingResultsDataSource({ correlationId: '', authorizationToken: 'token' })
+        distributorPricingService.getPricingResultsDataSource({ pricingRequestId: '', authorizationToken: 'token' })
       ).toThrow();
     });
 
@@ -192,7 +192,7 @@ describe('DistributorPricingService', () => {
       spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
       const dataSource: any = distributorPricingService.getPricingResultsDataSource({
-        correlationId: 'correlation-id',
+        pricingRequestId: 'pricingRequest-id',
         authorizationToken: 'token',
       });
 
@@ -209,7 +209,7 @@ describe('DistributorPricingService', () => {
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
       distributorPricingService.getPricingResultsDataSource({
-        correlationId: 'correlation-id',
+        pricingRequestId: 'pricingRequest-id',
         authorizationToken: 'token',
       });
       const beforeSendOptions = { headers: <any>{} };
@@ -226,7 +226,7 @@ describe('DistributorPricingService', () => {
       spyOn(logsFacade, 'saveLog');
 
       distributorPricingService.getPricingResultsDataSource({
-        correlationId: 'correlation-id',
+        pricingRequestId: 'pricingRequest-id',
         authorizationToken: 'token',
       });
       createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
@@ -311,7 +311,7 @@ describe('DistributorPricingService', () => {
       mockRequest.flush({});
 
       expect(mockRequest.request.body).toEqual({
-        correlationId: '12345',
+        pricingRequestId: '12345',
       });
       expect(result).toEqual(<any>{});
     });
@@ -338,7 +338,7 @@ describe('DistributorPricingService', () => {
       mockRequest.flush({});
 
       expect(mockRequest.request.body).toEqual({
-        correlationId: '12345',
+        pricingRequestId: '12345',
       });
       expect(result).toEqual(<any>{});
     });

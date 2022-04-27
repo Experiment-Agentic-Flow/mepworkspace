@@ -1,7 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Catalog, AssemblyType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, AssemblyType, Origin, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -47,13 +47,16 @@ describe('TakeoffAddAssemblyComponent', () => {
   const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
     selectedLineItem$: of(null),
     clearSelectedLineItem() {},
-    updateSelectedLineItemDescription() {}
+    updateSelectedLineItemDescription() {},
+    addAssemblyComponentItem() {},
+    deleteAssemblyComponentItem() {},
+    updateAssemblyComponentItem() {},
   });
 
   const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
     assemblyItemExists() {
       return of(false);
-    }
+    },
   });
 
   const stateServiceStub = MockService(StateService, {
@@ -64,7 +67,7 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-    setWbsPropertiesForLineItem: () => {}
+    setWbsPropertiesForLineItem: () => {},
   });
 
   beforeEach(async () => {
@@ -84,7 +87,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         MockComponent(AssemblyLengthCountDetailsComponent),
         MockComponent(PriceAndLaborComponent),
         MockComponent(TakeoffAssemblyItemSearchComponent),
-       ],
+      ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -95,8 +98,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -162,6 +164,28 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
 
       expect(component.estimateLineItem).toEqual(selectedLineItem);
+    });
+
+    [
+      { assemblyType: AssemblyType.Count, expectedAssemblyType: AssemblyType.Count },
+      { assemblyType: AssemblyType.Length, expectedAssemblyType: AssemblyType.Length },
+      { assemblyType: AssemblyType.LengthAndCount, expectedAssemblyType: AssemblyType.LengthAndCount },
+    ].forEach((testCase) => {
+      it('should set assemblyType initially, when the slider is opened', () => {
+        const selectedLineItem: EstimateLineItem = <EstimateLineItem>{
+          isAssembly: true,
+          assemblyType: testCase.assemblyType,
+        };
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+        fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+        component = fixture.componentInstance;
+        component.assemblyTypeChanges.next = jasmine.createSpy('next');
+        fixture.detectChanges();
+
+        expect(component.assemblyTypeChanges.next).toHaveBeenCalledWith(testCase.expectedAssemblyType);
+      });
     });
   });
 
@@ -316,13 +340,13 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     expect(descriptionControlStub.setValue).toHaveBeenCalled();
     expect(updateDescriptionSpy).toHaveBeenCalledWith('description');
-  })
+  });
 
   it('should set isServerSideCalculationsEnabled, currencySymbol and userId', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.featureServerSideCalculations$=of(true);
+    stateService.featureServerSideCalculations$ = of(true);
     stateService.currencySymbol$ = of('currencySymbol');
-    stateService.userId$=of('userId');
+    stateService.userId$ = of('userId');
 
     const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
     const component = fixture.componentInstance;
@@ -372,27 +396,6 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(assemblyLengthCountDetailsComponent).not.toBeNull();
       expect(assemblyLengthCountDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
-    });
-
-    it('should delete the assembly item in state when the delete assembly item is clicked', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
-
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      component.isOpen = true;
-      fixture.detectChanges();
-
-      const assemblyLengthCountDetailsComponent = fixture.debugElement
-        .query(By.directive(AssemblyLengthCountDetailsComponent))
-        .injector.get(AssemblyLengthCountDetailsComponent);
-
-      const assemblyItemDeleted = <any>{ id: '1', quantity: 2 };
-
-      assemblyLengthCountDetailsComponent.deleteItemClicked.emit(assemblyItemDeleted);
-      fixture.detectChanges();
-
-      expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
     });
   });
 
@@ -551,19 +554,82 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
   });
 
-  it('onAssemblyItemChanged should call updateAssemblyItem from estimateTakeoffFacade', () => {
-    const assemblyItem: EstimateLineItem = <any>{};
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const updateAssemblyItemSpy = spyOn(estimateTakeoffFacade, 'updateAssemblyItem');
+  describe('onAssemblyItemChanged', () => {
+    [
+      { assemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count },
+      { assemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length },
+      { assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length },
+    ].forEach((testCase) => {
+      it('should call updateAssemblyItem from estimateTakeoffFacade and emit measureTypeChanged when assemblyType changes', () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        const estimateLineItem = <any>{
+          isAssembly: true,
+          children: <any>[
+            {
+              id: '1',
+            },
+          ],
+        };
+        estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
+        const updateAssemblyItemSpy = spyOn(estimateTakeoffFacade, 'updateAssemblyComponentItem');
 
-    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.measureTypeChanged.emit = jasmine.createSpy('emit');
 
-    component.onAssemblyItemChanged(assemblyItem);
+        const assemblyLengthCountDetailsComponent = fixture.debugElement
+          .query(By.directive(AssemblyLengthCountDetailsComponent))
+          .injector.get(AssemblyLengthCountDetailsComponent);
 
-    expect(updateAssemblyItemSpy).toHaveBeenCalledTimes(1);
-    expect(updateAssemblyItemSpy).toHaveBeenCalledWith(assemblyItem);
+        const assemblyItem: EstimateLineItem = <any>{ id: '112' };
+        assemblyLengthCountDetailsComponent.assemblyItemChanged.emit({
+          assemblyItem: assemblyItem,
+          assemblyType: testCase.assemblyType,
+        });
+        fixture.detectChanges();
+
+        expect(updateAssemblyItemSpy).toHaveBeenCalledTimes(1);
+        expect(updateAssemblyItemSpy).toHaveBeenCalledWith({
+          assemblyItem: assemblyItem,
+          assemblyType: testCase.assemblyType,
+        });
+        expect(component.measureTypeChanged.emit).toHaveBeenCalledWith({
+          estimateLineItem: estimateLineItem,
+          measureType: testCase.expectedMeasureType,
+        });
+      });
+    });
+
+    it('should call only updateAssemblyItem from estimateTakeoffFacade when assemblyType does not change', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        isAssembly: true,
+        children: <any>[
+          {
+            id: '1',
+          },
+        ],
+      });
+      const updateAssemblyItemSpy = spyOn(estimateTakeoffFacade, 'updateAssemblyComponentItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.measureTypeChanged.emit = jasmine.createSpy('emit');
+
+      const assemblyLengthCountDetailsComponent = fixture.debugElement
+        .query(By.directive(AssemblyLengthCountDetailsComponent))
+        .injector.get(AssemblyLengthCountDetailsComponent);
+
+      const assemblyItem: EstimateLineItem = <any>{ id: '112' };
+      assemblyLengthCountDetailsComponent.assemblyItemChanged.emit({ assemblyItem: assemblyItem, assemblyType: null });
+      fixture.detectChanges();
+
+      expect(updateAssemblyItemSpy).toHaveBeenCalledTimes(1);
+      expect(updateAssemblyItemSpy).toHaveBeenCalledWith({ assemblyItem: assemblyItem, assemblyType: null });
+      expect(component.measureTypeChanged.emit).not.toHaveBeenCalled();
+    });
   });
 
   describe('ComponentReadyEvent', () => {
@@ -595,23 +661,6 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(component.lengthCountComponent.resetForm).toHaveBeenCalled();
     });
-  });
-
-  it('onAssemblyTypeChanged should change the assembly type', () => {
-    const selectedLineItem: EstimateLineItem = <any>{ assemblyType: AssemblyType.Count };
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
-    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.onAssemblyTypeChanged(AssemblyType.LengthAndCount);
-
-    const resultData = [];
-    component.assemblyType$.subscribe(d => resultData.push(d));
-
-    expect(resultData[0]).toEqual(AssemblyType.LengthAndCount);
   });
 
   describe('onCommitButtonClicked', () => {
@@ -892,11 +941,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   describe('onCountEdited', () => {
     it('should call updateSelectedAssemblyQuantities with the current length value and the new count value', () => {
-      const expectedLengthValue = 5;
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
-
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
@@ -904,19 +949,20 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
 
       const countValueReceived = 3;
+      const expectedLengthValue = 5;
+      component.lengthQuantity = expectedLengthValue;
       component.onCountEdited(countValueReceived);
 
-      expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(expectedLengthValue, countValueReceived);
+      expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(
+        expectedLengthValue,
+        countValueReceived
+      );
     });
   });
 
   describe('onLengthEdited', () => {
     it('should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
-      const expectedCountValue = 7;
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue };
-
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
@@ -924,9 +970,205 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       fixture.detectChanges();
       const lengthValueReceived = 3;
+      const expectedCountValue = 7;
+      component.countQuantity = expectedCountValue;
       component.onLengthEdited(lengthValueReceived);
 
-      expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(lengthValueReceived, expectedCountValue);
+      expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(
+        lengthValueReceived,
+        expectedCountValue
+      );
+    });
+  });
+
+  describe('onDeleteAssemblyItemClicked', () => {
+    [
+      { assemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count },
+      { assemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length },
+      { assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length },
+    ].forEach((testCase) => {
+      it('should call deleteAssemblyItem from estimateTakeoffFacade and emit measureTypeChanged when assemblyType changes', () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        const estimateLineItem = <any>{
+          isAssembly: true,
+          children: <any>[
+            {
+              id: '1',
+            },
+          ],
+        };
+        estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
+        const deleteAssemblyItemSpy = spyOn(estimateTakeoffFacade, 'deleteAssemblyComponentItem');
+
+        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.measureTypeChanged.emit = jasmine.createSpy('emit');
+
+        const assemblyLengthCountDetailsComponent = fixture.debugElement
+          .query(By.directive(AssemblyLengthCountDetailsComponent))
+          .injector.get(AssemblyLengthCountDetailsComponent);
+
+        const assemblyItem: EstimateLineItem = <any>{ id: '112' };
+        assemblyLengthCountDetailsComponent.deleteItemClicked.emit({
+          assemblyItem: assemblyItem,
+          assemblyType: testCase.assemblyType,
+        });
+
+        expect(deleteAssemblyItemSpy).toHaveBeenCalledTimes(1);
+        expect(deleteAssemblyItemSpy).toHaveBeenCalledWith({
+          assemblyItem: assemblyItem,
+          assemblyType: testCase.assemblyType,
+        });
+        expect(component.measureTypeChanged.emit).toHaveBeenCalledWith({
+          estimateLineItem: estimateLineItem,
+          measureType: testCase.expectedMeasureType,
+        });
+      });
+    });
+
+    it('should call only deleteAssemblyItem from estimateTakeoffFacade when assemblyType does not change', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        isAssembly: true,
+        children: <any>[
+          {
+            id: '1',
+          },
+        ],
+      });
+      const deleteAssemblyItemSpy = spyOn(estimateTakeoffFacade, 'deleteAssemblyComponentItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.measureTypeChanged.emit = jasmine.createSpy('emit');
+
+      const assemblyLengthCountDetailsComponent = fixture.debugElement
+        .query(By.directive(AssemblyLengthCountDetailsComponent))
+        .injector.get(AssemblyLengthCountDetailsComponent);
+
+      const assemblyItem: EstimateLineItem = <any>{ id: '112' };
+      assemblyLengthCountDetailsComponent.deleteItemClicked.emit({ assemblyItem: assemblyItem, assemblyType: null });
+
+      expect(deleteAssemblyItemSpy).toHaveBeenCalledTimes(1);
+      expect(deleteAssemblyItemSpy).toHaveBeenCalledWith({ assemblyItem: assemblyItem, assemblyType: null });
+      expect(component.measureTypeChanged.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onAssemblyItemAdded', () => {
+    [
+      {
+        assemblyType: AssemblyType.Count,
+        assemblyMeasureType: ItemMeasureType.Count,
+        componentMeasureType: ItemMeasureType.Length,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+      {
+        assemblyType: AssemblyType.Length,
+        assemblyMeasureType: ItemMeasureType.Length,
+        componentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+    ].forEach((testCase) => {
+      it('should call addAssemblyComponentItem from estimateTakeoffFacade and emit measureTypeChanged when assemblyType changes to length and count', () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        const addAssemblyComponentItemSpy = spyOn(estimateTakeoffFacade, 'addAssemblyComponentItem');
+        const estimateLineItem = <any>{
+          id: '11',
+          assemblyType: testCase.assemblyType,
+          description: 'test assembly item',
+          measureType: testCase.assemblyMeasureType,
+          children: <any>[
+            {
+              id: '1',
+            },
+          ],
+        };
+        estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
+
+        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+        const component = fixture.componentInstance;
+        component.isAssemblyItemSearchVisible = true;
+        fixture.detectChanges();
+        component.measureTypeChanged.emit = jasmine.createSpy('emit');
+
+        const takeoffAssemblyItemSearchComponent = fixture.debugElement
+          .query(By.directive(TakeoffAssemblyItemSearchComponent))
+          .injector.get(TakeoffAssemblyItemSearchComponent);
+
+        const assemblyItem: EstimateLineItem = <any>{ id: '112', measureType: testCase.componentMeasureType };
+        takeoffAssemblyItemSearchComponent.addAssemblyItem.emit(assemblyItem);
+        fixture.detectChanges();
+
+        expect(component.newAssemblyItem).toEqual(assemblyItem);
+        expect(addAssemblyComponentItemSpy).toHaveBeenCalledTimes(1);
+        expect(addAssemblyComponentItemSpy).toHaveBeenCalledWith({
+          assemblyItem: assemblyItem,
+          assemblyType: AssemblyType.LengthAndCount,
+        });
+        expect(component.measureTypeChanged.emit).toHaveBeenCalledWith({
+          estimateLineItem: estimateLineItem,
+          measureType: testCase.expectedMeasureType,
+        });
+      });
+    });
+
+    [
+      {
+        assemblyType: AssemblyType.Count,
+        assemblyMeasureType: ItemMeasureType.Count,
+        componentMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: AssemblyType.Length,
+        assemblyMeasureType: ItemMeasureType.Length,
+        componentMeasureType: ItemMeasureType.Length,
+      },
+      {
+        assemblyType: AssemblyType.LengthAndCount,
+        assemblyMeasureType: ItemMeasureType.Length,
+        componentMeasureType: ItemMeasureType.Count,
+      },
+    ].forEach((testCase) => {
+      it('should call only addAssemblyComponentItem from estimateTakeoffFacade when assemblyType does not change to length and count', () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        const addAssemblyComponentItemSpy = spyOn(estimateTakeoffFacade, 'addAssemblyComponentItem');
+        estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+          id: '11',
+          assemblyType: testCase.assemblyType,
+          description: 'test assembly item',
+          measureType: testCase.assemblyMeasureType,
+          children: <any>[
+            {
+              id: '1',
+            },
+          ],
+        });
+
+        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+        const component = fixture.componentInstance;
+        component.isAssemblyItemSearchVisible = true;
+        fixture.detectChanges();
+        component.measureTypeChanged.emit = jasmine.createSpy('emit');
+
+        const takeoffAssemblyItemSearchComponent = fixture.debugElement
+          .query(By.directive(TakeoffAssemblyItemSearchComponent))
+          .injector.get(TakeoffAssemblyItemSearchComponent);
+
+        const assemblyItem: EstimateLineItem = <any>{ id: '112', measureType: testCase.componentMeasureType };
+        takeoffAssemblyItemSearchComponent.addAssemblyItem.emit(assemblyItem);
+        fixture.detectChanges();
+
+        expect(component.newAssemblyItem).toEqual(assemblyItem);
+        expect(addAssemblyComponentItemSpy).toHaveBeenCalledTimes(1);
+        expect(addAssemblyComponentItemSpy).toHaveBeenCalledWith({
+          assemblyItem: assemblyItem,
+          assemblyType: undefined,
+        });
+        expect(component.measureTypeChanged.emit).not.toHaveBeenCalled();
+      });
     });
   });
 });
