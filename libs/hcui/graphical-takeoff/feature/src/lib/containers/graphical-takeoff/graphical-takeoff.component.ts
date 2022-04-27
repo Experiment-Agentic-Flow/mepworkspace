@@ -266,6 +266,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           skipWhile((quantity) => !quantity)
         )
         .subscribe((quantity) => {
+          if (quantity.countedLength > 0 || quantity.countedCount > 0) {
+            this.setQuantityFieldAsReadOnly(true);
+          }
           if (quantity.countedLength === 0) {
             quantity.countedLength = undefined;
           }
