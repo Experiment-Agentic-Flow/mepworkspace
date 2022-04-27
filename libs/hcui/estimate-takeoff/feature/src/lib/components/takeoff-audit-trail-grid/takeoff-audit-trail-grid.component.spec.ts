@@ -217,6 +217,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       columnDefinitions.workBreakdownExtendedColumns = [{ dataField: testCase.dataField }];
+      columnDefinitions.length = {dataField: 'length'};
+      columnDefinitions.count = {dataField: 'count'};
+
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
@@ -255,6 +258,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
     columnDefinitions.workBreakdownExtendedColumns = [{ dataField: dataField }];
+    columnDefinitions.length = {dataField: 'length'};
+    columnDefinitions.count = {dataField: 'count'};
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
