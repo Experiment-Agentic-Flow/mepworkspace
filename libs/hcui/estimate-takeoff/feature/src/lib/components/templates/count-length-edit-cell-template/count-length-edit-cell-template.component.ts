@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -7,9 +7,9 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   styleUrls: ['./count-length-edit-cell-template.component.scss']
 })
 
-export class CountLengthEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit {
-  extensionMethods: MEPExtensionMethods;
-  isGroupingApplied: boolean;
+export class CountLengthEditCellTemplateComponent extends BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
 
   isReadOnlyCell: boolean;
 
@@ -17,9 +17,6 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
     super();
   }
 
-  ngOnInit(): void {
-  }
-  
   getCellText(cellData) {
     const { cellText, isReadOnly } = super.loadCellLookupData(cellData);
     this.isReadOnlyCell = isReadOnly;

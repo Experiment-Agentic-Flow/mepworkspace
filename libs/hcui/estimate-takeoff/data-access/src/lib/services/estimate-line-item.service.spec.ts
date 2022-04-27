@@ -596,6 +596,8 @@ describe('EstimateLineItemService', () => {
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const estimateLineItem: EstimateLineItem = <any>{
+        assemblyCount: 12,
+        assemblyLength: 35,
         children: [
           { discountMultiplier: 1, quantity: 2, unitPrice: 3, priceLaborUnit: 4, laborTotal: 5, measureType: ItemMeasureType.Count },
           { discountMultiplier: 6, quantity: 7, unitPrice: 8, priceLaborUnit: 9, laborTotal: 10, measureType: ItemMeasureType.Length },

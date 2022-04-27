@@ -464,7 +464,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const countColumn = 'count';
     const lengthColumn = 'length';
 
-    if (currentLineItem.isAssembly && currentLineItem.assemblyType) {
+    if (currentLineItem.assemblyType) {
       if (columnName === countColumn && currentLineItem.assemblyCount !== 0) {
         quantityToDisplay = currentLineItem.assemblyCount;
         isReadOnlyCell = false;

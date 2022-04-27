@@ -144,7 +144,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity,
+        validationCallback: this.validateQuantity,
       }),
       createRangeRule({
         max: 9999999999.999,
@@ -178,7 +178,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity,
+        validationCallback: this.validateQuantity,
       }),
       createRangeRule({
         max: 9999999999.999,
@@ -345,6 +345,12 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
+      return false;
+    }
+    return true;
+  }
+  validateQuantity(eventArg) {
+    if (eventArg.value === 0) {
       return false;
     }
     return true;
