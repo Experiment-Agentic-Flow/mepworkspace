@@ -17,7 +17,6 @@
 */
 
 import { Component, OnInit } from '@angular/core';
-import { SpinnerMode } from './models/spinner-mode';
 
 @Component({
   selector: 'app-spinner',
@@ -27,7 +26,6 @@ import { SpinnerMode } from './models/spinner-mode';
 export class SpinnerComponent implements OnInit {
   public defaultLoadingText = 'Loading...';
   public loadingText = '';
-  public spinnerMode = SpinnerMode.standard;
 
   constructor() {
     this.resetLoadingText();
@@ -38,10 +36,6 @@ export class SpinnerComponent implements OnInit {
 
   public setLoadingText(newLoadingText: string): void {
     this.loadingText = newLoadingText;
-  }
-
-  public setSpinnerMode(newSpinnerMode: SpinnerMode): void {
-    this.spinnerMode = newSpinnerMode;
   }
 
   public resetLoadingText(): void {

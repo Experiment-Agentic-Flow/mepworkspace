@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
@@ -8,12 +8,10 @@ import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/share
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
-export class ProjectsComponent implements OnInit {
+export class ProjectsComponent  {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
 
-  constructor(private projectsFacade: SxuiProjectsFacade, private router: Router) {}
-
-  ngOnInit(): void {}
+  constructor(private projectsFacade: SxuiProjectsFacade, private router: Router) {} 
 
   onChildGridRowDblClick = (e) => {
     this.projectsFacade.selectProject(e.data.id);

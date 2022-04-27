@@ -42,7 +42,30 @@
     "within5Miles": "dans un rayon de 5 km",
     "within10Miles": "dans un rayon de 10 km",
     "within15Miles": "dans un rayon de 15 km",
-    "anyDistance": "toute distance"
+    "anyDistance": "toute distance",
+    "companyInfo": "Informations sur la société",
+    "companyName": "Nom de la société",
+    "branch": "Succursale",
+    "address": "Adresse",
+    "city": "Ville",
+    "postalCode": "CP / Code postal",
+    "state": "État / Province / Région",
+    "country": "Pays",
+    "countries": {
+      "usa": "Vereinigte Staaten von Amerika",
+      "canada": "Canada",
+      "uk": "Royaume-Uni"
+    },
+    "supplierContactInfo": "Coordonnées du fournisseur",
+    "contactFirstName": "Prénom du contact",
+    "contactLastName": "Nom du contact",
+    "phoneNumber": "Numéro de téléphone",
+    "phoneExt": "Poste",
+    "emailAddress": "Adresse mail",
+    "myContactInfo": "Mes coordonnées",
+    "supplierAccountNumber": "Numéro de compte du fournisseur",
+    "messageToSupplier": "Message au fournisseur",
+    "submit": "Envoyer"
   },
   "requestDistributorConnectionDialog": {
     "title": "Demander une connexion fournisseur",

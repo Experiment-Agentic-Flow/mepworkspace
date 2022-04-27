@@ -15,10 +15,7 @@ import {
   CANVAS_CALLBACK_TYPE,
   linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
-import {
-  PolarSettings, VerticalLengths,
-  PointTexts
-} from '@hcworkspace/shared/user-settings/model';
+import { PolarSettings, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -44,7 +41,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     public canvasManager: CanvasManager,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService,
+    private activeCanvasService: ActiveCanvasService
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -69,9 +66,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
   @Input() isInDrawingCompareMode = false;
-  @Input() detachedMode: boolean = false;
-
+  @Input() detachedMode = false;
   @Input() canvasCommand: CanvasCommand;
+  @Input() isDisabled = false;
+
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
