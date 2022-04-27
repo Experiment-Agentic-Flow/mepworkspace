@@ -72,7 +72,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.duplicateAssembly),
       concatMap((action) =>
-        this.estimateItemService.createAssembly(action.assembly, true).pipe(
+        this.estimateItemService.duplicateAssembly(action.assembly, true).pipe(
           map((assembly) => {
             const itemDescription = assembly.itemDescription;
             this.toastService.success(
@@ -81,7 +81,8 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.duplicateAssemblySuccess({ assembly });
           }),
           catchError(() => {
-            this.toastService.error(action.assembly.itemDescription + this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate'));
+            const itemDescription = action.assembly.itemDescription;
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate', { itemDescription }));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )

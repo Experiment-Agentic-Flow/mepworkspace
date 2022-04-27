@@ -117,10 +117,10 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('duplicateAssembly$', () => {
-    it('should call createAssembly() service method and dispatch duplicateAssemblySuccess() action when service result is valid', () => {
+    it('should call duplicateAssembly() service method and dispatch duplicateAssemblySuccess() action when service result is valid', () => {
       const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(of(assembly));
+      const serviceSpy = spyOn(estimateItemService, 'duplicateAssembly').and.returnValue(of(assembly));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
@@ -136,14 +136,14 @@ describe('EstimateTakeoffEffects', () => {
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.createAssembly()', () => {
+    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateAssembly()', () => {
       actions$.next(
         EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
       );
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: '500 Server error', status: 500 };
-      spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+      spyOn(estimateItemService, 'duplicateAssembly').and.returnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');

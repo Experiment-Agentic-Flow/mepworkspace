@@ -22,6 +22,8 @@
     "cancel": "Abbrechen",
     "duplicate": "Duplizieren",
     "successDuplicate": "{{itemDescription}} wurde dupliziert",
-    "failedDuplicate": " wurde nicht dupliziert"
+    "failedDuplicate": "{{itemDescription}} wurde nicht dupliziert",
+    "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut",
+    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
   }
 }
