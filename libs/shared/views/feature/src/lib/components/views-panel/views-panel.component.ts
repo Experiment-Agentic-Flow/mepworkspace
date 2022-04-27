@@ -19,6 +19,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   filterValue: string;
   viewsLoaded = false;
   viewsCountCheck: number;
+  selectedPinnedView: View;
 
   constructor(
     private viewsFacade: ViewsFacade,
@@ -110,6 +111,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   }
 
   selectPinnedView(view: View) {
-    this.canvasManager.setDrawingView(view.drawingId, view.viewport);
+    this.selectedPinnedView = view;
+    this.canvasManager.setDrawingView(this.selectedPinnedView.drawingId, this.selectedPinnedView.viewport);
   }
 }
