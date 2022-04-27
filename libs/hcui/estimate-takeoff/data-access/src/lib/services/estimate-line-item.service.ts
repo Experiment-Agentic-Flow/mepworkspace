@@ -289,6 +289,20 @@ export class EstimateLineItemService {
     );
   }
 
+  getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
+    return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
+      map((contentItem) => {
+        const estimateLineItem = this.mapToEstimateLine(
+          estimateLineItemCreationConfig.estimateId,
+          { ...contentItem, quantity: 1 },
+          estimateLineItemCreationConfig.drawingId,
+          estimateLineItemCreationConfig.drawingName
+        );
+        return estimateLineItem;
+      })
+    );
+  }
+
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
