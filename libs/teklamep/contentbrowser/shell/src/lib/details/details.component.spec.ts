@@ -33,6 +33,8 @@ import { ManifoldMapper } from './categories/manifold-mapper';
 import { AirCurtainMapper } from './categories/air-curtain-mapper';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { BoilerMapper } from './categories/boiler-mapper';
+import { ChillerMapper } from './categories/chiller-mapper';
 import { DetailComponentMocks } from './test.mocks';
 
 describe('DetailsComponent', () => {
@@ -246,6 +248,14 @@ describe('DetailsComponent', () => {
     {
       productType: 'Air Curtain',
       class: AirCurtainMapper,
+    },
+    {
+      productType: 'Boiler',
+      class: BoilerMapper,
+    },
+    {
+      productType: 'Chiller',
+      class: ChillerMapper,
     },
     {
       productType: 'Unknown',

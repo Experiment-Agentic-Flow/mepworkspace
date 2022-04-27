@@ -17,6 +17,7 @@ export class FiltersLabelsConstants {
   static HeatingPowerAt20 = 'heatingPowerAt20C7565';
   static HeatingPowerAt20C7560 = 'heatingPowerAt20C7560';
   static HeatingPowerAt20C9070 = 'heatingPowerAt20C9070';
+  static MaximumCoolingPower = 'maximumCoolingPower';
   static CoolingCapacity = 'coolingCapacity';
   static Volume = 'volume';
   static NrOfOutlets = 'numberOfOutlets';

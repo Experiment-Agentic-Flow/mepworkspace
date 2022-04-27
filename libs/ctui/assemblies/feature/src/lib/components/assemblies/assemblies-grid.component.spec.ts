@@ -1,3 +1,6 @@
+/* eslint-disable arrow-body-style */
+/* eslint-disable prefer-arrow/prefer-arrow-functions */
+/* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { MockService, MockComponent } from 'ng-mocks';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -26,9 +29,7 @@ describe('AssembliesGridComponent', () => {
     });
 
     const assembliesServiceStub = MockService(AssembliesService, {
-      getAssembliesGridDataSource: () => {
-        return of([]);
-      },
+      getAssembliesGridDataSource: () => of([]),
     });
 
     const routerStub: Router = <any>{
@@ -59,6 +60,24 @@ describe('AssembliesGridComponent', () => {
 
   describe('Grid configuration', () => {
     it('should set grid configurations', () => {
+      const assembliesService = TestBed.inject(AssembliesService);
+      spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
+        of([
+          {
+            assemblyDescription: 'assemblyDescription',
+            createdDate: null,
+            createdBy: 'createdBy',
+            modifiedDate: null,
+            modifiedBy: 'modifiedBy',
+          },
+        ])
+      );
+
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedFolder = { id: 'testFolder' } as any;
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
@@ -68,13 +87,49 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
+  it('should remove loading spinner when data is loaded', () => {
+    const assembliesService = TestBed.inject(AssembliesService);
+    spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
+      of([
+        {
+          assemblyDescription: 'assemblyDescription',
+          createdDate: null,
+          createdBy: 'createdBy',
+          modifiedDate: null,
+          modifiedBy: 'modifiedBy',
+        },
+      ])
+    );
+
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.selectedFolder = { id: 'testFolder' } as any;
+
+    fixture.detectChanges();
+
+    expect(component.isSpinnerVisible).toBeFalsy();
+  });
+
+  it('hasAssemblies should be false if there are no assemblies', () => {
+    const assembliesService = TestBed.inject(AssembliesService);
+    spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(of(undefined));
+
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.selectedFolder = { id: 'testFolder' } as any;
+
+    fixture.detectChanges();
+
+    expect(component.hasAssemblies).toBeFalsy();
+  });
+
   it('should set selectedFolderValue when you change the selectedFolder', () => {
     const item = {
       id: '2',
       parentId: '1',
       folderName: 'Emergency Folder 2',
-      path :'path',
-      hasItems: false
+      path: 'path',
+      hasItems: false,
     };
     component.selectedFolder = item;
     expect(component.selectedFolderValue).toEqual(item);

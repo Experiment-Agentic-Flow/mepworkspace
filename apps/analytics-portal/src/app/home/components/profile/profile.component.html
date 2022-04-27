@@ -24,7 +24,7 @@
   <h4>{{ user.firstName + " " + user.lastName }}</h4>
   <div class="body-text">{{ user.email }}</div>
   <div class="body-text">{{ user.customerCName }}</div>
-  <form [formGroup]="form">
+  <form [formGroup]="profileForm">
     <div class="form-group">
       <label for="JobTitle">Job Title</label>
       <input
@@ -53,7 +53,7 @@
     type="button"
     class="btn btn-primary"
     (click)="profileSave()"
-    [disabled]="form.invalid || !isDirty()"
+    [disabled]="profileForm.invalid || !isDirty()"
   >
     Save changes
   </button>
@@ -68,7 +68,7 @@
     <form [formGroup]="customerForm">
       <div class="form-group">
         <label for="roleFriendlyName">Report Type</label>
-        <div class="input-group" *ngIf="!disableRoleControl">
+        <div class="input-group">
           <select
             class="custom-select form-control"
             formControlName="roleFriendlyName"
@@ -89,13 +89,10 @@
             </div>
           </div>
         </div>
-        <div class="input-group" *ngIf="disableRoleControl">
-          {{ viewModel.roleFriendlyName }}
-        </div>
       </div>
       <div class="form-group">
         <label for="parentCustomerId">Company</label>
-        <div class="input-group" *ngIf="!disableParentControl">
+        <div class="input-group">
           <div class="input-with-icon-left">
             <input
               id="parentCustomerId"
@@ -127,9 +124,6 @@
               <span class="sr-only">Loading...</span>
             </div>
           </div>
-        </div>
-        <div class="input-group" *ngIf="disableParentControl">
-          {{ parentCustomer?.name }}
         </div>
       </div>
       <div class="form-group">

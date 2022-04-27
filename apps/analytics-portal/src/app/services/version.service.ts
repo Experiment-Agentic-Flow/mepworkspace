@@ -23,8 +23,4 @@ export class VersionService {
   public getReportServiceVersion() {
     return this.http.get(environment.reportsVersionUrl);
   }
-
-  public getEstimationServiceVersion() {
-    return this.http.get(environment.estimationVersionUrl);
-  }
 }

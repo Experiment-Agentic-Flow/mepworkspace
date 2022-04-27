@@ -3,7 +3,15 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
+import {
+  AnnotationGroup,
+  Annotation,
+  AnnotationGroupSaveObject,
+  MultiPageRunProperties,
+  TakeOffIdsByDrawingId,
+  UnlinkTakeoffId,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+} from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -69,26 +77,32 @@ export class AnnotationsService {
     );
   }
 
-  setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[], isVisible: boolean): Observable<TakeOffIdsByDrawingId[]> {
+  setAnnotationsVisibilityByTakeoffId(
+    takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[],
+    isVisible: boolean
+  ): Observable<TakeOffIdsByDrawingIdAndMultiPageId[]> {
     const dataModel = {
       takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
       isVisible: isVisible,
     };
 
-    return this.httpClient.post<TakeOffIdsByDrawingId[]>(`${this.annotationsConfig.annotationsURI}/annotations/visibility-by-takeoffids`, dataModel);
+    return this.httpClient.post<TakeOffIdsByDrawingId[]>(
+      `${this.annotationsConfig.annotationsURI}/annotations/visibility-by-takeoffids`,
+      dataModel
+    );
   }
 
   cloneAndUnlinkAnnotations(newDrawingId: string, oldDrawingId: string) {
     const body = { newDrawingId, oldDrawingId };
-    return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/cloned-unlinked-annotations`, body);
+    return this.httpClient.post(
+      `${this.annotationsConfig.annotationsURI}/annotations/cloned-unlinked-annotations`,
+      body
+    );
   }
 
   unlinkTakeoffs(unlinkTakeoffs: UnlinkTakeoffId[]) {
     const body = { unlinkTakeoffs };
 
-    return this.httpClient.post(
-      `${this.annotationsConfig.annotationsURI}/annotations/unlink-takeoffs`,
-      body
-    );
+    return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/unlink-takeoffs`, body);
   }
 }
