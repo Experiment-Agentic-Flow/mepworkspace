@@ -108,6 +108,59 @@ describe('SliderComponent', () => {
       expect(component.disabled).toEqual(filtersDisabled);
     });
 
+  [
+    {
+      values: [
+        new SliderFilterItem('0', '13'),
+        new SliderFilterItem('1', '1'),
+        new SliderFilterItem('2', '50'),
+        new SliderFilterItem('2', '520'),
+      ],
+      currentLowValueExpected: 90,
+      currentHighValueExpected: 520,
+    },
+    {
+      values: [
+        new SliderFilterItem('0', '95'),
+        new SliderFilterItem('1', '510'),
+        new SliderFilterItem('2', '100'),
+        new SliderFilterItem('2', '1501'),
+      ],
+      currentLowValueExpected: 95,
+      currentHighValueExpected: 1500,
+    },
+    {
+      values: [
+        new SliderFilterItem('0', '95'),
+        new SliderFilterItem('1', '510'),
+        new SliderFilterItem('2', '100'),
+        new SliderFilterItem('2', '1499'),
+      ],
+      currentLowValueExpected: 95,
+      currentHighValueExpected: 1499,
+    },
+    {
+      values: [
+        new SliderFilterItem('0', '13'),
+        new SliderFilterItem('1', '1'),
+        new SliderFilterItem('2', '50'),
+        new SliderFilterItem('2', '1501'),
+      ],
+      currentLowValueExpected: 90,
+      currentHighValueExpected: 1500,
+    },
+  ].forEach((args) => {
+    it('assign data source - keeping the selected value', () => {
+      component.selectedStartValue = 90;
+      component.selectedEndValue = 1500;
+      (component as any).assignDataSource(args.values);
+
+      console.log(component.selectedStartValue);
+      expect(Number(component.currentHighValue)).toEqual(args.currentHighValueExpected);
+      expect(Number(component.currentLowValue)).toEqual(args.currentLowValueExpected);
+    });
+  });
+
   it('assign data source invalid', () => {
     const initialDataSource = component.dataSource;
     (component as any).assignDataSource(undefined);
