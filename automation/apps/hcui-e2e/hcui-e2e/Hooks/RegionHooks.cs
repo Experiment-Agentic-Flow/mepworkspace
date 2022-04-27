@@ -53,13 +53,14 @@ namespace hcui_e2e.Hooks
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
-
+          waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
-          ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
-          actionsHelper.Click(webDriverManager.WebDriver.FindElement(By.CssSelector("#goToHomeLink")));
+          WaitHelper waitHelper = new WaitHelper(webDriverManager);
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+          waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
         }
       }
 
