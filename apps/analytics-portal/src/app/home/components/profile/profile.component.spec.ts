@@ -17,7 +17,7 @@
 */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AbstractControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { UserService } from '../../../../../src/app/services/user.service';
@@ -90,11 +90,11 @@ describe('ProfileComponent', () => {
   });
 
   it('should set the jobTitle FormControl on init', async () => {
-    expect(component.form.value.jobTitle).toEqual(mockUser.jobTitle);
+    expect(component.profileForm.value.jobTitle).toEqual(mockUser.jobTitle);
   });
 
   it('should set the phoneNumber FormControl on init', async () => {
-    expect(component.form.value.phoneNumber).toEqual(mockUser.phoneNumber);
+    expect(component.profileForm.value.phoneNumber).toEqual(mockUser.phoneNumber);
   });
 
   it('should return true when calling isUserExternal for an external user', () => {
@@ -109,16 +109,8 @@ describe('ProfileComponent', () => {
   it('should call initInternalUser when calling initCustomerForm with an internal user', () => {
     const spy = spyOn(component, 'initInternalUser');
 
-    component.initCustomerForm(new ChooseCompanyViewModel(), mockUser, [], []);
+    component.initCustomerForm();
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should disable role and parent control when calling initCustomerForm with an external user', () => {
-    component.user = MockFactory.getMockUserManufacturer();
-    component.initCustomerForm(new ChooseCompanyViewModel(), component.user, [], []);
-
-    expect(component.disableParentControl).toEqual(true);
-    expect(component.disableRoleControl).toEqual(true);
   });
 
   it('should set contractorList when calling initInternalUser', () => {
@@ -233,14 +225,14 @@ describe('ProfileComponent', () => {
 
   it('should update user.jobTitle to match the FormControl when calling profileSave', () => {
     const value = 'mockJobTitle';
-    component.form.patchValue({ jobTitle: value });
+    component.profileForm.patchValue({ jobTitle: value });
     component.profileSave();
     expect(component.user.jobTitle).toEqual(value);
   });
 
   it('should update user.phoneNumber to match the FormControl when calling profileSave', () => {
     const value = 'mockPhoneNumber';
-    component.form.patchValue({ phoneNumber: value });
+    component.profileForm.patchValue({ phoneNumber: value });
     component.profileSave();
     expect(component.user.phoneNumber).toEqual(value);
   });
@@ -281,30 +273,6 @@ describe('ProfileComponent', () => {
     expect(component.childCustomers[1].id).toEqual(child2.id);
   });
 
-  it('should return true from customerForm.valid after init', () => {
-    const customer = MockFactory.getMockUserContractor();
-    const viewModel = {
-      roleFriendlyName: CustomerRole.manufacturer,
-      parentCustomerId: customer.customerId,
-      childCustomerId: customer.customerId
-    } as ChooseCompanyViewModel;
-
-    component.initCustomerForm(viewModel, customer, [], []);
-    expect(component.customerForm.valid).toEqual(true);
-  });
-
-  it('should return true from customerForm.valid after init', () => {
-    const customer = MockFactory.getMockUserContractor();
-    const viewModel = {
-      roleFriendlyName: CustomerRole.manufacturer,
-      parentCustomerId: customer.customerId,
-      childCustomerId: customer.customerId
-    } as ChooseCompanyViewModel;
-
-    component.initCustomerForm(viewModel, customer, [], []);
-    expect(component.customerForm.valid).toEqual(true);
-  });
-
   it('should navigate to an error page if there is an issue loading customers', () => {
     const customer = MockFactory.getMockUserInternal();
     const viewModel = {
@@ -320,8 +288,14 @@ describe('ProfileComponent', () => {
     );
 
     const spy = spyOn(component.errorService, 'navigateToErrorPage');
-    component.initCustomerForm(viewModel, customer, [], []);
+    component.initCustomerForm();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should define internalList after init', () => {
+    component.initCustomerForm();
+    expect(component.internalList).toBeTruthy();
+    expect(component.internalList.length).toEqual(1);
   });
 
   it('should return false from customerIsValid when parentCustomer.id === null', () => {

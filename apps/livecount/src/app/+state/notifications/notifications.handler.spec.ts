@@ -621,6 +621,30 @@ describe('NotificationsHandler', () => {
 
         expect(router.navigate).not.toHaveBeenCalled();
       });
+
+      it('should set next subJob, if given filterJobId', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: 'estimate-id',
+            filterJobId: 'sub-id',
+            filterJobName: 'Sub Name',
+          },
+        });
+        expect(estimatesFacade.setNextSubJob).toHaveBeenCalledWith('estimate-id', { id: 'sub-id', name: 'Sub Name' });
+        expect(estimatesFacade.clearSelectedSubJob).not.toHaveBeenCalled();
+      });
+
+      it('should clear selected subJob, if NOT given filterJobId', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: 'estimate-id',
+          },
+        });
+        expect(estimatesFacade.setNextSubJob).not.toHaveBeenCalled();
+        expect(estimatesFacade.clearSelectedSubJob).toHaveBeenCalled();
+      });
     });
 
     describe('softDeleteTakeoffs/restoreTakeoffs', () => {

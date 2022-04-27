@@ -14,18 +14,18 @@ describe('ProjectsEffects', () => {
   let effects: SxuiProjectsEffects;
 
   beforeEach(() => {
-    const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+    const translocoServiceStub: TranslocoService = {
+      translate: () => {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    };
-    const sxuiProjectsFacadeStub = <any>{
+    } as any;
+    const sxuiProjectsFacadeStub = {
       connectLicenseId$: of('LIC_123456'),
-    };
+    } as any;
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
@@ -51,8 +51,9 @@ describe('ProjectsEffects', () => {
     it('should fetch all boms and dispatch loadProjectsSuccess', () => {
       const service = TestBed.inject(BomService);
       const mockBom1 = {
-        bomName: 'test BOM',
-        bomDescription: 'Description of the test BOM',
+        id: "1",
+        name: 'test BOM',
+        description: 'Description of the test BOM',
         sourceType: 'Estimation MEP',
         createDate: new Date(),
         createdBy: 'John',
@@ -60,8 +61,9 @@ describe('ProjectsEffects', () => {
         projectId: "id",
       };
       const mockBom2 = {
-        bomName: 'BOM 1234',
-        bomDescription: 'wonderful serenity',
+        id: "2",
+        name: 'BOM 1234',
+        description: 'wonderful serenity',
         sourceType: 'Estimation MEP',
         createDate: new Date(),
         createdBy: 'Caroline',
