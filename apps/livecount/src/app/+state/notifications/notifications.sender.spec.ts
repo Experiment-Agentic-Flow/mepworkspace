@@ -156,6 +156,64 @@ describe('NotificationsSender', () => {
         });
       });
 
+      it('should be sent when a multi page linked group is saved using multi page id ', () => {
+        const annotationsSavedSubject = new Subject<{
+          annotationGroupIds: string[];
+          correlationId: string;
+        }>();
+        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+          countedSegments: 1,
+          countedCount: 2,
+          countedLength: 12.34,
+        });
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            multiPageId:'multiPageId',
+            estimateLineItemId: 'test-takeoff-id',
+          } as AnnotationGroup,
+          {
+            id: 'test-group-id1',
+            multiPageId:'multiPageId',
+            estimateLineItemId: 'test-takeoff-id',
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+
+        annotationsSavedSubject.next({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+
+        expect(sendMessage).toHaveBeenCalledWith({
+          action: NOTIFICATION_COMMANDS.updateTakeoffData,
+          actionParams: [
+            {
+              takeoffId: 'test-takeoff-id',
+              measurements: [
+                {
+                  measurementId: 'multiPageId',
+                  pointCount: 2,
+                  segmentCount: 1,
+                  length: 12.34,
+                  uom: 'ft',
+                  area: 0,
+                },
+              ],
+            },
+          ],
+        });
+      });
+
       it('should clear next takeoff id if it is saved', () => {
         annotationsFacade.annotationsSaved$ = of({
           annotationGroupIds: ['test-group-id'],
