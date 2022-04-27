@@ -18,7 +18,7 @@ describe('BomItemGridConfig', () => {
   it('should provide the right columns to Bom grid', () => {
     const dataFields = [
       'itemId',
-      'manufacturer',
+      'manufacturerName',
       'catalogNumber',
       'itemDescription',
       'itemType',

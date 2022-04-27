@@ -22,9 +22,9 @@ describe('BomGridColumnDefinition', () => {
         }
       },
       {
-        propertyName: 'manufacturer',
+        propertyName: 'manufacturerName',
         expected: {
-          dataField: 'manufacturer',
+          dataField: 'manufacturerName',
         },
       },
       {

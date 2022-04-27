@@ -19,9 +19,9 @@ export class BomGridColumnDefinition {
     },
   });
 
-  manufacturer = createColumnOptions({
+  manufacturerName = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.manufacturer'),
-    dataField: 'manufacturer',
+    dataField: 'manufacturerName',
     alignment: 'left',
   });
 
