@@ -31,6 +31,35 @@
         "scripts": []
       },
       "configurations": {
+        "dev": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/mep-content-portal/src/environments/environment.ts",
+              "with": "apps/mep-content-portal/src/environments/environment.dev.ts"
+            }
+          ]
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/mep-content-portal/src/environments/environment.ts",
+              "with": "apps/mep-content-portal/src/environments/environment.stg.ts"
+            }
+          ]
+        },
         "production": {
           "budgets": [
             {
@@ -51,17 +80,9 @@
             }
           ],
           "outputHashing": "all"
-        },
-        "development": {
-          "buildOptimizer": false,
-          "optimization": false,
-          "vendorChunk": true,
-          "extractLicenses": false,
-          "sourceMap": true,
-          "namedChunks": true
         }
       },
-      "defaultConfiguration": "production"
+      "defaultConfiguration": ""
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
