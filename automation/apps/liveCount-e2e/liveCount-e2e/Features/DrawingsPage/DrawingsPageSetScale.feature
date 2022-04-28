@@ -26,7 +26,7 @@ Scenario: Expand scale list and verify default scale values present
 #    | LcSelenium       | Imperial (feet, inches)      | SinglePage  | 1     |
 #    | LcSelenium       | Metric (centimeters, meters) | SinglePage  | 1     |
 #
-#Scenario: Assign Single Drawing Scale by Scale Dropdown
+#Scenario: Set Scale for All drawings uploaded
 #  Given the user for <regionIndustry> has logged in
 #  And the user creates a new <unitOfMeasure> job
 #  When the user uploads a <drawing> with <pages>
