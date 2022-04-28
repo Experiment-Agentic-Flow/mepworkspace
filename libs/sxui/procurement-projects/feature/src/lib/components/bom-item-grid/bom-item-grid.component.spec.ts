@@ -1,7 +1,7 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BomItemGridComponent } from './bom-item-grid.component';
@@ -16,45 +16,73 @@ import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { BomItemGridConfig } from './configuration/bom-item-grid.config';
+import { Bom } from 'libs/hcui/estimate-export/data-access/src/lib/models/bom.model';
 
 describe('BomGridComponent', () => {
   let component: BomItemGridComponent;
   let fixture: ComponentFixture<BomItemGridComponent>;
 
-  beforeEach(async () => {
-    const routerStub = MockService(Router);
+  beforeEach(
+    waitForAsync(() => {
+      const mockGridOptions = () => {
+        return {
+          editing: {},
+          grouping: {},
+          scrolling: {},
+          summary: {},
+          columns: [<any>{}],
+          toolbarOptions: <MEPToolbarOptions>{},
+        };
+      };
+      const routerStub = MockService(Router);
+      const gridConfigFactoryStub = MockService(BomItemGridConfig, {
+        getGridOptions: () => mockGridOptions(),
+      });
 
-    const stateServiceStub = MockService(StateService, {
-      isPublishItemsForDistributorPricingSuccess$: EMPTY,
-      isPublishItemsForDistributorPricingFailure$: EMPTY,
-      sessionToken$: EMPTY,
-      publishItemsForDistributorPricing: () => {},
-      applicationName: 'app-name',
-    });
+      const stateServiceStub = MockService(StateService, {
+        isPublishItemsForDistributorPricingSuccess$: EMPTY,
+        isPublishItemsForDistributorPricingFailure$: EMPTY,
+        sessionToken$: EMPTY,
+        publishItemsForDistributorPricing: () => {},
+        applicationName: 'app-name',
+        userId$: EMPTY
+      });
 
-    const bomServiceStub = {
-      getDataSourceConfiguration: () => {},
-    } as any;
+      const bomServiceStub = {
+        getDataSourceConfiguration: () => {},
+      } as any;
 
-    const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
-      requiredQuantity: {},
-      orderedQuantity: {},
-      outstandingQuantity: {},
-    });
+      const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
+        itemId: {
+          dataField: 'itemId',
+          groupIndex: 999,
+        },
+        requiredQuantity: {},
+        orderedQuantity: {},
+        outstandingQuantity: {},
+      });
 
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
 
-      declarations: [BomItemGridComponent, MockComponent(MEPGridComponent), MockComponent(SpinnerDirective), MockComponent(PricingStatusComponent)],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Router, useFactory: () => routerStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: BomService, useFactory: () => bomServiceStub },
-        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
-      ],
-    }).compileComponents();
-  });
+        declarations: [
+          BomItemGridComponent,
+          MockComponent(MEPGridComponent),
+          MockComponent(SpinnerDirective),
+          MockComponent(PricingStatusComponent),
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: Router, useFactory: () => routerStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: BomService, useFactory: () => bomServiceStub },
+          { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
+          { provide: BomItemGridConfig, useFactory: () => gridConfigFactoryStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BomItemGridComponent);
@@ -109,6 +137,14 @@ describe('BomGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTruthy();
+    });
+
+    it('should enable column grouping', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.showColumnGrouping).toBeTruthy();
     });
 
     it('should create the custom store for the bom items datagrid', () => {
@@ -307,7 +343,7 @@ describe('BomGridComponent', () => {
     it(`custom items should be omitted from publishing for distributor pricing`, () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'publishItemsForDistributorPricing');
-      fixture.componentInstance.bomId = "123";
+      fixture.componentInstance.bomId = '123';
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
           { itemId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
@@ -350,7 +386,7 @@ describe('BomGridComponent', () => {
           }),
         ])
       );
-      fixture.componentInstance.bomId = "123";
+      fixture.componentInstance.bomId = '123';
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
           { itemId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
@@ -393,7 +429,7 @@ describe('BomGridComponent', () => {
             }),
           ])
         );
-        fixture.componentInstance.bomId = "123"
+        fixture.componentInstance.bomId = '123';
         fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [testCase.item] } as any);
 
         // Act
@@ -441,7 +477,7 @@ describe('BomGridComponent', () => {
         },
       } as any;
 
-      component.onPricingStatusHidden({ isSuccess: true, isFinal: true});
+      component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
     });
@@ -463,7 +499,7 @@ describe('BomGridComponent', () => {
         },
       } as any;
 
-      component.onPricingStatusHidden({ isSuccess: true, isFinal: true});
+      component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
@@ -485,7 +521,7 @@ describe('BomGridComponent', () => {
         },
       } as any;
 
-      component.onPricingStatusHidden({ isSuccess: false, isFinal: true});
+      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
 
       expect(toastService.error).toHaveBeenCalledWith('translated-failure-message');
     });
@@ -497,7 +533,7 @@ describe('BomGridComponent', () => {
         },
       } as any;
 
-      component.onPricingStatusHidden({ isSuccess: false, isFinal: true});
+      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
@@ -536,7 +572,7 @@ describe('BomGridComponent', () => {
             requiredQuantity: 100,
             itemDescription: 'item-description',
             priceQuantity: 100,
-            sourcePrice: 1000
+            sourcePrice: 1000,
           },
         ],
       } as any);
@@ -596,7 +632,7 @@ describe('BomGridComponent', () => {
     const pricingStatusComponent = fixture.debugElement
       .query(By.directive(PricingStatusComponent))
       .injector.get(PricingStatusComponent);
-    pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true});
+    pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
 
     expect(component.isGridLoadPanelDisabled).toEqual(false);
   });
@@ -611,7 +647,7 @@ describe('BomGridComponent', () => {
 
     component.mepGrid.dxGrid = {
       instance: {
-        refresh: jasmine.createSpy('refresh')
+        refresh: jasmine.createSpy('refresh'),
       },
     } as any;
 
@@ -622,5 +658,22 @@ describe('BomGridComponent', () => {
 
     expect(toastService.success).not.toHaveBeenCalled();
     expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+  });
+
+  describe('Grouping selection changed', () => {
+    it('should item id always have grouping', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = {
+        instance: {
+          columnOption: jasmine.createSpy('columnOption'),
+        },
+      } as any;
+
+      component.mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['supplier']);
+
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemId', 'groupIndex', 99);
+    });
   });
 });

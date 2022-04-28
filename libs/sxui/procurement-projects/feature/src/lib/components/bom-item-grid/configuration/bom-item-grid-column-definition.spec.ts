@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
 describe('BomGridColumnDefinition', () => {
@@ -18,13 +19,20 @@ describe('BomGridColumnDefinition', () => {
       {
         propertyName: 'itemId',
         expected: {
-          dataField: 'itemId'
-        }
+          dataField: 'itemId',
+          visible: false,
+          showInColumnChooser: false,
+          customGroupCellTemplate: {
+            templateName: 'bomItemIdGroupTemplate',
+            component: BomItemIdGroupingTemplateComponent,
+          },
+        },
       },
       {
         propertyName: 'manufacturerName',
         expected: {
           dataField: 'manufacturerName',
+          allowGrouping: true,
         },
       },
       {
@@ -43,6 +51,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'commodity',
         expected: {
           dataField: 'itemType',
+          allowGrouping: true,
         },
       },
       {
@@ -62,6 +71,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'supplierName',
           allowEditing: true,
+          allowGrouping: true,
         },
       },
       {
@@ -76,6 +86,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'lastUpdated',
         expected: {
           dataField: 'lastUpdatedDate',
+          dataType: 'date',
         },
       },
       {
