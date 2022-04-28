@@ -124,6 +124,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
+  reloadLinkedViews = true;
 
   isLinkTakeoffToastShown = false;
   linkTakeoffToastContent: string;
@@ -688,6 +689,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
     this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+    this.reloadLinkedViews = true;
   }
 
   //Required on the template by the canvas toolbar.
@@ -1014,6 +1016,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           tx: event.data.viewData.absolutePanX,
           ty: event.data.viewData.absolutePanY,
         });
+        break;
       case CANVAS_CALLBACK.filterAnnotationByTakeoffIds:
         {
           this.drawingFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
@@ -1466,8 +1469,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
 
-    this.linkedViewService.loadLinkedViewsForDrawing();
-
+    if (this.reloadLinkedViews){
+      this.linkedViewService.loadLinkedViewsForDrawing();
+      this.reloadLinkedViews = false;
+    }
+    
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
