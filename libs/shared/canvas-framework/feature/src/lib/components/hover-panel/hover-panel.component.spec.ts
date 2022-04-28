@@ -29,18 +29,62 @@ describe('HoverPanelComponent', () => {
     expect(refreshSpy).toHaveBeenCalled();
   });
 
-  it('refreshPanel() should set displayName and linkId if seelction.MultiDrawingLink is truthy', () => {
+  it('refreshPanel() should set displayName and linkId if selection.multiDrawingLink is valid', () => {
     component.selection = { multiDrawingLink: { linkDrawingName: "aaa", linkRevisionId: "bbb" } };
     component.refreshPanel();
     expect(component.displayName).toEqual("aaa");
     expect(component.linkId).toEqual("bbb");
   });
 
-  it('refreshPanel() should not set displayName and linkId if seelction.MultiDrawingLink is falsy', () => {
+  it('refreshPanel() should set showLinkIcon to true if selection.multiDrawingLink is valid', () => {
+    component.selection = { multiDrawingLink: { linkDrawingName: "aaa", linkRevisionId: "bbb" } };
+    component.showLinkIcon = false;
+    component.refreshPanel();
+    expect(component.showLinkIcon).toBeTruthy();
+  });
+
+  it('refreshPanel() should set displayName and linkId if selection.linkedView is valid', () => {
+    component.selection = { linkedView: { linkDrawingName: "aaa", linkedViewId: "bbb" } };
+    component.refreshPanel();
+    expect(component.displayName).toEqual("aaa");
+    expect(component.linkId).toEqual("bbb");
+  });
+
+  it('refreshPanel() should set showLinkIcon to false if selection.linkedView is valid', () => {
+    component.selection = { linkedView: { linkDrawingName: "aaa", linkedViewId: "bbb" } };
+    component.showLinkIcon = true;
+    component.refreshPanel();
+    expect(component.showLinkIcon).toBeFalsy();
+  });
+
+  it('refreshPanel() should not set displayName and linkId if selection is falsy', () => {
     component.selection = { };
     component.refreshPanel();
     expect(component.displayName).toBeFalsy();
     expect(component.linkId).toBeFalsy();
+  });
+
+  it('refreshPanel() should not set displayName and linkId if selection is truthy but does not have multiDrawingLink or linkedView', () => {
+    component.selection = { test: "value" };
+    component.refreshPanel();
+    expect(component.displayName).toBeFalsy();
+    expect(component.linkId).toBeFalsy();
+  });
+
+  it('refreshPanel() should set showLinkIcon to true if selection.multiDrawingLink is valid after a valid linkedView call', () => {
+    component.selection = { linkedView: { linkDrawingName: "aaa", linkedViewId: "bbb" } };
+    component.refreshPanel();
+    component.selection = { multiDrawingLink: { linkDrawingName: "aaa", linkRevisionId: "bbb" } };
+    component.refreshPanel();
+    expect(component.showLinkIcon).toBeTruthy();
+  });
+
+  it('refreshPanel() should set showLinkIcon to false if selection.linkedView is valid after a valid multiDrawingLink call', () => {
+    component.selection = { multiDrawingLink: { linkDrawingName: "aaa", linkRevisionId: "bbb" } };
+    component.refreshPanel();
+    component.selection = { linkedView: { linkDrawingName: "aaa", linkedViewId: "bbb" } };
+    component.refreshPanel();
+    expect(component.showLinkIcon).toBeFalsy();
   });
 
   it('followLink() should emit linkId', () => {

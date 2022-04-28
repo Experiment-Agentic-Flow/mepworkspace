@@ -76,12 +76,14 @@ import { LinkedViewToastComponent } from '../../components/linked-view-toast/lin
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
+  let viewsFacade: ViewsFacade;
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
@@ -338,6 +340,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     );
     drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of();
 
+    viewsFacade = MockService(ViewsFacade);
+
     estimatesFacade = MockService(EstimatesFacade);
     estimatesFacade.selectedSubJob$ = of();
 
@@ -389,6 +393,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+        { provide: ViewsFacade, useFactory: () => viewsFacade },
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager },
@@ -5025,7 +5030,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(operationSpy).toHaveBeenCalled();
     });
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', fakeAsync(() => {
+    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -5046,6 +5051,30 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onNotifyUser(event);
       expect(component.hoverInfo).toEqual({
         multiDrawingLink: { linkRevisionId: 'drawingId', linkDrawingName: 'drawing name' },
+      });
+      expect(component.displayHoverPanel).toBeTruthy();
+    }));
+
+
+    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const viewsFacade = TestBed.inject(ViewsFacade);
+      drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+      viewsFacade.allViews$ = of([{id: 'partnerId', drawingId: 'drawingId'}]) as any;
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const data = {
+        tooltipInfo: {
+          display: true,
+          object: { groupType: 'linkedView', linkedViewPartnerId: 'partnerId' },
+          coords: { x: 1, y: 1 },
+        },
+      };
+      const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data };
+      component.onNotifyUser(event);
+      expect(component.hoverInfo).toEqual({
+        linkedView: { groupType: 'linkedView', linkedViewPartnerId: 'partnerId', linkDrawingName: 'drawing name' },
       });
       expect(component.displayHoverPanel).toBeTruthy();
     }));
