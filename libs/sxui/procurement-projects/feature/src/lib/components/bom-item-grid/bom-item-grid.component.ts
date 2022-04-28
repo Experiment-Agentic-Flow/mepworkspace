@@ -87,9 +87,17 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions.showColumnGrouping = true;
 
     // event handlers
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+    this.gridOptions.grouping.onGroupingSelectionChanged = () => {
+      this.mepGrid.dxGrid.instance.columnOption(
+        this.bomGridColumnDefinition.itemId.dataField,
+        'groupIndex',
+        this.bomGridColumnDefinition.itemId.groupIndex
+      );
+    };
   }
 
   private setupToolbarOptions() {
@@ -213,7 +221,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
-    if(e.isSuccess && !e.isFinal) return;
+    if (e.isSuccess && !e.isFinal) return;
 
     this.isGridLoadPanelDisabled = false;
 
