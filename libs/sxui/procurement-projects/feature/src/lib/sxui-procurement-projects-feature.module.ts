@@ -28,6 +28,7 @@ import { BomsResolverService } from './services/boms-resolver.service';
 import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { OrdersComponent } from './containers/orders/orders.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -44,7 +45,7 @@ export const projectRoutes: Route[] = [
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
-    resolve: { data: BomsResolverService }
+    resolve: { data: BomsResolverService },
   },
   {
     path: 'bom',
@@ -53,14 +54,23 @@ export const projectRoutes: Route[] = [
     data: {
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
-    }
+    },
+  },
+  {
+    path: 'orders',
+    pathMatch: 'full',
+    component: OrdersComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
   },
   {
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
-    resolve: { data: ProjectDetailsResolverService }
-  }
+    resolve: { data: ProjectDetailsResolverService },
+  },
 ];
 @NgModule({
   imports: [
@@ -90,6 +100,7 @@ export const projectRoutes: Route[] = [
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
     BomItemIdGroupingTemplateComponent,
+    OrdersComponent,
   ],
   exports: [],
   providers: [

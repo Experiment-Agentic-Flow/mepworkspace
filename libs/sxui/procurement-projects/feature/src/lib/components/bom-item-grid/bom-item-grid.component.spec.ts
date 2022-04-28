@@ -452,7 +452,7 @@ describe('BomGridComponent', () => {
       expect(disabled).toEqual(false);
     });
 
-    it('should show tooltip text from translocoService', () => {
+    it('should show tooltip text from translocoService if no row selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       orderButtonToolbarItem.tooltipText$.subscribe();
@@ -463,22 +463,23 @@ describe('BomGridComponent', () => {
       )
     });
 
-    it('should have text from translocoService', () => {
+    it('should show tooltip text from translocoService if al least 1 row is selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       orderButtonToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({selectedRowsData: undefined } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({selectedRowsData: [{ id: 1 }] } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.orderButton.text'
+        'procurementProjects.projectDetails.bomGrid.orderButton.tooltip'
       )
     });
 
-    it('should call onOrderButtonClicked on click', () => {
+    it('should navigate to /orders when clicked', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, "navigate");
       orderButtonToolbarItem.itemClicked({});
-      expect(fixture.componentInstance.onOrderButtonClicked).toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith(["/orders"]);
     });
-
 
   });
 });
