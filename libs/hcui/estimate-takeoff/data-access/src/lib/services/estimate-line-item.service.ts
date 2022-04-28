@@ -133,11 +133,7 @@ export class EstimateLineItemService {
       (child) =>
         <any>{
           ...child,
-          discountMultiplier: child.discountMultiplier,
           quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
-          unitPrice: child.unitPrice,
-          priceLaborUnit: child.priceLaborUnit,
-          labor: child.labor,
         }
     );
 
