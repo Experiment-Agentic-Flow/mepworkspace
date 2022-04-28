@@ -50,6 +50,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -228,6 +229,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
+    private viewsFacade: ViewsFacade,
     private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
     private toastService: ToastService,
@@ -1690,8 +1692,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         let hoverInfo;
         if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
           hoverInfo = { linkedView: { ...event.object } };
-          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.linkedView.drawingId);
-          hoverInfo.linkedView.linkDrawingName = drawing?.name;
+          this.viewsFacade.allViews$.pipe(take(1)).subscribe((views) => {
+            const view = views.find((view) => view.id === hoverInfo.linkedView.linkedViewPartnerId);
+            const drawing = drawings.find((drawing) => drawing.id === view.drawingId);
+            hoverInfo.linkedView.linkDrawingName = drawing?.name;
+          });
         }
         else {
           hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
