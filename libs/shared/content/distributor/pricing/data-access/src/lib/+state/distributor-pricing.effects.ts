@@ -28,7 +28,7 @@ export class DistributorPricingEffects {
           )
           .pipe(
             map((response: PublishItemsForDistributorPricingResponse) =>
-              DistributorPricingActions.publishPricingItemsSuccess({ payload: response.correlationId })
+              DistributorPricingActions.publishPricingItemsSuccess({ payload: response.pricingRequestId })
             ),
             catchError(() => {
               return of(DistributorPricingActions.publishPricingItemsFailure());
@@ -41,9 +41,9 @@ export class DistributorPricingEffects {
   publishDistributors$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorPricingActions.publishDistributors),
-      withLatestFrom(this.distributorPriceFacade.correlationId$),
-      switchMap(([action, correlationId]) =>
-        this.distributorPricingService.publishDistributors(correlationId, action.payload).pipe(
+      withLatestFrom(this.distributorPriceFacade.pricingRequestId$),
+      switchMap(([action, pricingRequestId]) =>
+        this.distributorPricingService.publishDistributors(pricingRequestId, action.payload).pipe(
           map(() => {
             return DistributorPricingActions.publishDistributorsSuccess();
           }),
@@ -58,9 +58,9 @@ export class DistributorPricingEffects {
   applyPricingSelections$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorPricingActions.applyPricingSelections),
-      withLatestFrom(this.distributorPriceFacade.correlationId$),
-      switchMap(([_, correlationId]) =>
-        this.distributorPricingService.applyPricingSelections(correlationId).pipe(
+      withLatestFrom(this.distributorPriceFacade.pricingRequestId$),
+      switchMap(([_, pricingRequestId]) =>
+        this.distributorPricingService.applyPricingSelections(pricingRequestId).pipe(
           map(() => {
             return DistributorPricingActions.applyPricingSelectionsSuccess();
           })
@@ -72,9 +72,9 @@ export class DistributorPricingEffects {
   selectLowestPrice$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorPricingActions.selectLowestPrice),
-      withLatestFrom(this.distributorPriceFacade.correlationId$),
-      switchMap(([_, correlationId]) =>
-        this.distributorPricingService.selectLowestPrice(correlationId).pipe(
+      withLatestFrom(this.distributorPriceFacade.pricingRequestId$),
+      switchMap(([_, pricingRequestId]) =>
+        this.distributorPricingService.selectLowestPrice(pricingRequestId).pipe(
           map((selectedPricesCount) => {
             return DistributorPricingActions.selectLowestPriceSuccess({ payload: selectedPricesCount });
           })

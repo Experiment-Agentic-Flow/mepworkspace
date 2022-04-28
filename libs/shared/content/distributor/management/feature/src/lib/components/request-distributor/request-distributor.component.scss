@@ -1,0 +1,100 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.request-supplier-container {
+  margin: 0 14px 20px 0;
+  padding-left: 14px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#topSection {
+  width: 100%;
+}
+
+#middleSection {
+  margin-left: -14px;
+  min-height: 600px;
+  display: flex;
+  flex-grow: 1;
+  border: 20px solid $col_gray_neutral_light;
+
+  #middleLeftSection {
+    width: 50%;
+    border-right: 10px solid $col_gray_neutral_light;
+  }
+
+  #middleRightSection {
+    width: 50%;
+    border-left: 10px solid $col_gray_neutral_light;
+  }
+}
+
+#bottomSection {
+  margin: -20px 0 0 -14px;
+  border: 20px solid $col_gray_neutral_light;
+  display: flex;
+  justify-content: flex-end;
+}
+
+#supplierInfoTitle {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 15px;
+}
+
+#subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 6px;
+  margin-bottom: 8px;
+}
+
+.inline-controls {
+  display: flex;
+  width: 100%;
+}
+
+.info-section {
+  margin: 16px;
+}
+
+.section-header {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.control-with-label {
+  margin-top: 12px;
+}
+
+.control-label {
+  color: $col_gray_8;
+}
+
+.left-hand-control {
+  margin-right: 12px;
+  width: 50%;
+}
+
+.right-hand-control {
+  width: 50%;
+}
+
+.full-width-control {
+  width: 100%;
+}
+
+.phone-and-ext {
+  display: flex;
+
+  .phone-number {
+    width: 80%;
+    margin-right: 4px;
+  }
+}
+
+#supplierMsg {
+  height: 100px;
+  resize: none;
+}

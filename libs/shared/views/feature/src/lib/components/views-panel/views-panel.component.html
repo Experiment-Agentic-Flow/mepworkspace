@@ -1,28 +1,39 @@
 <div class="views-panel" *transloco="let t; read: 'sharedViews.views'">
-  <div class="view-section" id="saveViewSection">
+  <div
+    class="view-section"
+    id="saveViewSection"
+    [mepSpinner]="!viewsLoaded"
+    mepSpinnerSize="large"
+    mepSpinnerPosition="centre"
+  >
     <form
       class="save-view-form theme-input-label"
       id="saveViewForm"
       [formGroup]="saveViewForm"
       (ngSubmit)="onSubmit($event)"
+      #submitViewForm="ngForm"
     >
-      <label class="save-view-label" id="saveViewLabel">{{ t('newViewLabel') }}</label>
-      <input
-        id="saveViewInput"
-        class="save-view-input input-with-clear theme-input"
-        [class.invalid]="invalidViewName()"
-        name="saveViewInput"
-        formControlName="saveViewInput"
-        [placeholder]="t('newViewPlaceholder')"
-        maxlength="255"
-      />
       <div>
-        <label class="theme-input-error-message" *ngIf="invalidViewName()">
-          {{ t('invalidViewName') }}
-        </label>
+        <label class="save-view-label" id="saveViewLabel">{{ t('newViewLabel') }}</label>
+        <input
+          id="view-name"
+          class="save-view-input input-with-clear theme-input"
+          [class.invalid]="saveViewForm?.controls['name']?.errors"
+          name="name"
+          formControlName="name"
+          [placeholder]="t('newViewPlaceholder')"
+          maxlength="100"
+          mepClearButton
+          autocomplete="off"
+          trim="blur"
+        />
+        <ng-container *ngIf="saveViewForm.controls['name']?.errors">
+          <label class="theme-input-error-message" *ngIf="saveViewForm.controls['name']?.errors?.duplicate">
+            {{ t('invalidViewName') }}
+          </label>
+        </ng-container>
       </div>
-
-      <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="submit">
+      <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="button" (click)="onSubmit(saveViewForm.controls['name'])">
         {{ t('newViewSaveButton') }}
       </button>
     </form>
@@ -31,11 +42,25 @@
 
   <div class="view-section" id="filterViewSection">
     <input
+      #viewFilter
       id="viewFilter"
       class="view-filter input-with-clear theme-input"
       name="viewFilter"
       [placeholder]="t('viewFilterPlaceholder')"
       maxlength="255"
+      (input)="filterViews(viewFilter.value)"
     />
+  </div>
+  <div #viewsListSection class="view-section" id="viewListSection">
+    <div>
+      <div #viewList *ngFor="let v of (viewsLoaded ? filteredViews : [])" class="view-container" title="{{v.name}}">
+        <div class="name" (click)="selectPinnedView(v)">
+          {{v.name}}
+        </div>
+        <div class="delete-icon">
+          <i class="ticons ticons-trash_outline" title="{{t('deleteView')}}" (click)="deletePinnedView(v)"></i>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

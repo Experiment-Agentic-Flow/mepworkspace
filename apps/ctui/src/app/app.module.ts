@@ -9,6 +9,7 @@ import { CtuiAssembliesFeatureModule } from '@hcworkspace/ctui/assemblies/featur
 import { LoggerModule } from '@hcworkspace/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
@@ -38,7 +39,6 @@ import { DataPersistence } from '@nrwl/angular';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
@@ -66,7 +66,7 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 @NgModule({
-  declarations: [AppComponent, ApierrorComponent],
+  declarations: [AppComponent],
   imports: [
     BrowserModule,
     HttpClientModule,

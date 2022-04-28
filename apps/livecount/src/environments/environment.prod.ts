@@ -43,7 +43,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [
-    <Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   lmpURI: 'https://meplicensing.trimble.com',
@@ -90,4 +90,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
+  viewsURI: 'https://services.trimbleplatform.com/drawings/view'
 };

@@ -1,6 +1,7 @@
 using hcui_e2e.Pages.Contacts;
 using MEP.automation.core;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -14,18 +15,78 @@ namespace hcui_e2e.Helper.Contacts
   {
     WebDriverManager _webDriverManager;
     WaitHelper waitHelper;
+    ContactsPage contactsPage;
     public ContactHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       waitHelper = new WaitHelper(_webDriverManager);
+      contactsPage = new ContactsPage(_webDriverManager);
     }
+
+
+    public void CancelCreateContact()
+    {
+      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[0];
+      NavigateToContactHelper();
+      contactsPage.ClickCreateContactButton();
+      CreateOrEditContactHelper(contacts);
+      contactsPage.ClickCancelEditButton();
+      contactsPage.WaitForCreateButtonToBeInvisibile();
+    }
+
+    public void CancelUpdateContact()
+    {
+      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
+      NavigateToContactHelper();
+      contactsPage.ClickFirstContactName();
+      contactsPage.ClickEditButton();
+      CreateOrEditContactHelper(updatedContacts);
+      contactsPage.ClickCancelEditButton();
+      contactsPage.WaitForCreateButtonToBeInvisibile();
+    }
+
+    public void CancelDeleteContact()
+    {
+      NavigateToContactHelper();
+      contactsPage.ClickFirstContactName();
+      contactsPage.ClickTrashCanButton();
+      contactsPage.ClickCancelDeleteButton();
+    }
+
     public void CreateContact()
     {
-      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@".\Contacts.json"))[0];
-      ContactsPage contactsPage = new ContactsPage(_webDriverManager); 
-      contactsPage.ClickMenuContacts();
-      waitHelper.WaitUntilUrlContains("contacts", 60);
+      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[0];
+      NavigateToContactHelper();
       contactsPage.ClickCreateContactButton();
+      CreateOrEditContactHelper(contacts);
+      contactsPage.ClickCreateButton();
+      contactsPage.WaitForCreateButtonToBeInvisibile();
+    }
+
+    public void DeleteAllContacts()
+    {
+      var count = contactsPage.CountOfAllContactsDisplayed();
+      for (int i = 0; i < count; i++)
+      {
+        contactsPage.ClickFirstContactName();
+        contactsPage.ClickDeleteButton();
+        contactsPage.ClickYesDeleteButton();
+        Thread.Sleep(Times.ONE_HUNDRED_MS);
+      }
+    }
+    public void UpdateContact()
+    {
+      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
+      NavigateToContactHelper();
+      contactsPage.ClickFirstContactName();
+      contactsPage.ClickEditButton();
+      CreateOrEditContactHelper(updatedContacts);
+      contactsPage.ClickSaveButton();
+      contactsPage.WaitForSaveButtonToBeInvisibile();
+    }
+
+    private void CreateOrEditContactHelper(Contacts contacts)
+    {
       contactsPage.EnterFirstName(contacts.FirstName);
       contactsPage.EnterLastName(contacts.LastName);
       contactsPage.EnterEmail(contacts.Email);
@@ -38,46 +99,16 @@ namespace hcui_e2e.Helper.Contacts
       contactsPage.EnterZipPostalCode(contacts.ZipPostalCode);
       contactsPage.ClickCountryDropdownArrow();
       contactsPage.SelectCountry(contacts.Country);
-      contactsPage.ClickCreateButton();
-      contactsPage.WaitForCreateButtonToBeInvisibile();
     }
 
-    public void DeleteAllContacts()
+    private void NavigateToContactHelper()
     {
-      ContactsPage contactsPage = new ContactsPage(_webDriverManager);
-      var count = contactsPage.CountOfAllContactsDisplayed();
-      for (int i = 0; i < count; i++)
-      {
-        contactsPage.ClickFirstContactName();
-        contactsPage.ClickDeleteButton();
-        contactsPage.ClickYesDeleteButton();
-        Thread.Sleep(100);
-      }
-    }
-    public void UpdateContact()
-    {
-      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
-      ContactsPage contactsPage = new ContactsPage(_webDriverManager);
       contactsPage.ClickMenuProjects();
-      waitHelper.WaitUntilUrlContains("projects", 60);
+      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
       contactsPage.ClickMenuContacts();
-      waitHelper.WaitUntilUrlContains("contacts", 60);
-      contactsPage.ClickFirstContactName();
-      contactsPage.ClickEditButton();
-      contactsPage.EnterFirstName(updatedContacts.FirstName);
-      contactsPage.EnterLastName(updatedContacts.LastName);
-      contactsPage.EnterEmail(updatedContacts.Email);
-      contactsPage.EnterTelephoneNumber(updatedContacts.TelephoneNumber);
-      contactsPage.EnterCompany(updatedContacts.Company);
-      contactsPage.EnterAddressLine1(updatedContacts.AddressLine1);
-      contactsPage.EnterAddressLine2(updatedContacts.AddressLine2);
-      contactsPage.EnterCity(updatedContacts.City);
-      contactsPage.EnterStateProvinceRegion(updatedContacts.StateProvinceRegion);
-      contactsPage.EnterZipPostalCode(updatedContacts.ZipPostalCode);
-      contactsPage.ClickCountryDropdownArrow();
-      contactsPage.SelectCountry(updatedContacts.Country);
-      contactsPage.ClickSaveButton();
-      contactsPage.WaitForSaveButtonToBeInvisibile();
+      waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
     }
+
+
   }
 }

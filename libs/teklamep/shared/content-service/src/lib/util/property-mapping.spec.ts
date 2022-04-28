@@ -2,6 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { PropertyMapping } from './property-mapping';
 
 describe('PropertyMapping', () => {
@@ -12,6 +13,35 @@ describe('PropertyMapping', () => {
 
   it('should get the correct product type name map ', () => {
     expect(PropertyMapping.ProductTypeNameMap).toEqual((PropertyMapping as any).productTypeNameMap);
+  });
+
+  [
+    { fitting: 'flowpath', showBendableFeatureFlagValue: true, expectedProductType: ['Pipe', 'Bendable Pipe'] },
+    { fitting: 'flowpath', showBendableFeatureFlagValue: false, expectedProductType: ['Pipe'] },
+    {
+      fitting: 'bend',
+      showBendableFeatureFlagValue: false,
+      expectedProductType: ['15 Elbow', '30 Elbow', '45 Elbow', '90 Elbow'],
+    },
+    { fitting: 'connection', showBendableFeatureFlagValue: false, expectedProductType: ['Union'] },
+    { fitting: 'coupling', showBendableFeatureFlagValue: false, expectedProductType: ['Coupling'] },
+    { fitting: 'doubletee', showBendableFeatureFlagValue: false, expectedProductType: ['Cross'] },
+    { fitting: 'endpiece', showBendableFeatureFlagValue: false, expectedProductType: ['Cap'] },
+    {
+      fitting: 'reducer',
+      showBendableFeatureFlagValue: false,
+      expectedProductType: ['Eccentric Reducer', 'Concentric Reducer'],
+    },
+    { fitting: 'tee', showBendableFeatureFlagValue: false, expectedProductType: ['Tee'] },
+    { fitting: 'saddleroundround', showBendableFeatureFlagValue: false, expectedProductType: ['Saddle'] },
+  ].forEach((args) => {
+    it('should get the correct product type ', () => {
+      (UserConfig as any).featureFlags = { ShowBendablePipes: args.showBendableFeatureFlagValue };
+
+      const productType = PropertyMapping.ProductTypeNameMap.get(args.fitting)();
+
+      expect(productType).toEqual(args.expectedProductType);
+    });
   });
 
   it('should get the correct product class category map ', () => {

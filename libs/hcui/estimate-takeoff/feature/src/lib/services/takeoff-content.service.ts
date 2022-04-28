@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentItem, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItem, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
@@ -19,11 +19,16 @@ export class TakeoffContentService {
     );
 
     contentProvider$.pipe();
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$, contentProvider$])
+    combineLatest([
+      this.stateService.selectedEstimateId$,
+      this.stateService.selectedDrawing$,
+      contentProvider$,
+      this.stateService.isLengthCountAssembliesEnabled$,
+    ])
       .pipe(
         take(1),
-        switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
-          return contentProvider.getContentDetails(contentItemId).pipe(
+        switchMap(([selectedEstimateId, selectedDrawing, contentProvider, isLengthCountAssembliesEnabled]) => {
+          return contentProvider.getContentDetails(contentItemId, isLengthCountAssembliesEnabled).pipe(
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const drawingName = selectedDrawing?.name;

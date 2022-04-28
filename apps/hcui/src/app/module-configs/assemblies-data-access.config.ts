@@ -3,4 +3,5 @@ import { AssembliesDataAccessConfig } from '@hcworkspace/shared/content/provider
 
 export const assembliesDataAccessConfig: AssembliesDataAccessConfig = {
   topazAssemblyURI: environment.topazAssemblyURI,
+  topazAssembliesURI: environment.topazAssembliesURI,
 };

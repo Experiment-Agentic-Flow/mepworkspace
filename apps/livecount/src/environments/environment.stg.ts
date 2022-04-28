@@ -24,8 +24,8 @@ export const environment: IEnvironment = {
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
-    drawingCompareAutoURI: 'https://drawingcompareautomatic.azurewebsites.net/api/auto',
-    drawingCompareManualURI: 'https://drawingcomparemanual.azurewebsites.net/api/manual',
+    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
@@ -43,7 +43,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [
-    <Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
@@ -90,4 +90,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
+  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view'
 };

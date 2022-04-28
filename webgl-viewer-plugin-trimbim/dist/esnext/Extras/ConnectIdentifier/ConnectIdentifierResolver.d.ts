@@ -1,5 +1,5 @@
-import { Box3 } from "@technology/webgl-viewer/dist/esnext/interfaces";
-import { Entity } from "../../interfaces";
+import { Entity } from "../../common";
+import { Box3 } from "three";
 export declare class ConnectIdentifierResolver {
     private _epsilon;
     private _spatialHashTree;
@@ -8,7 +8,11 @@ export declare class ConnectIdentifierResolver {
     private entitiesByStrings;
     private entitiesBySpatialHashes;
     private entitiesByBoundingBoxes;
-    constructor(entities: Entity[], boundingBoxesByEntities: Box3[], tolerance: number, modelScaling: number);
+    private bbIndex;
+    private bbValues;
+    private shIndex;
+    private shValues;
+    addEntities(entities: Entity[], boundingBoxesByEntities: Box3[], tolerance: number, modelScaling: number): void;
     /**
      * Tries to get the entity id(s) from persistent identifier.
      * @param entityIdentifier The entity identifier.

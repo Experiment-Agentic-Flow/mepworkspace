@@ -80,6 +80,7 @@ describe('Shared settings feature transloco scope', () => {
       'copy',
       'paste',
       'fitToWindow',
+      'crosshairs',
       'previous',
       'save',
       'cancel',

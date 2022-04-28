@@ -543,7 +543,7 @@
     },
     "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
     "drawingCompare": {
-      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+      "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     }
   },
   "graphicalTakeoff": {
@@ -1565,7 +1565,7 @@
     "quantityZeroValidationMessage": "La quantité ne peut pas être 0"
   },
   "pricingLabor": {
-    "priceUnit": "Prix à l'unité",
+    "priceUnit": "Unité de prix",
     "laborUnit": "Unité de travail",
     "pricingAndLabor": "Prix et Main-d'œuvre",
     "price": "Prix",
@@ -1658,5 +1658,12 @@
     "sites": "Sites",
     "attachments": "Pièces jointes",
     "projects": "Projets"
+  },
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Appuyez sur le bouton «Suivant» lorsque vous êtes prêt à placer le deuxième nœud pour ensuite le placer",
+      "nextButton": "Suivant ",
+      "cancelButton": "Annuler"
+    }
   }
 }

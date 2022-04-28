@@ -15,7 +15,7 @@
     <a
       class="nav-link"
       routerLink="/reports"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [routerLinkActiveOptions]="{ exact: false }"
       routerLinkActive="active"
       (click)="closeSidebar()"
     >
@@ -71,18 +71,6 @@
         >
       </span>
       Messages
-    </a>
-  </li>
-  <li *ngIf="showProfitAiFeature">
-    <a
-      class="nav-link"
-      routerLink="/profit-ai"
-      [routerLinkActiveOptions]="{ exact: true }"
-      routerLinkActive="active"
-      (click)="closeSidebar()"
-    >
-      <span class="left-nav-icon"><i class="material-icons">paid</i></span>
-      ProfitAI
     </a>
   </li>
   <li>

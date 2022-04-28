@@ -17,12 +17,13 @@ export class AirCurtainMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createLengthFilter();
     this.createHeightFilter();
     this.createWidthFilter();
     this.createHeatingCapacitySlider();
     this.createCoolingCapacitySlider();
+    this.getAllComponents(); //must be called last
   }
 
   private createLengthFilter() {
@@ -75,7 +76,7 @@ export class AirCurtainMapper extends DefaultMapper {
 
   private createHeatingCapacitySlider() {
     this.filterManager.createSliderFilter(
-      FiltersLabelsConstants.CoolingPowerAt20C712,
+      FiltersLabelsConstants.CoolingPowerAt25C712,
       PropertyConstants.coolingPower,
       PropertyConstants.stabiFilterCoolingPower,
       ComponentPropertyPathConstants.coolingPowerPath,
@@ -100,7 +101,7 @@ export class AirCurtainMapper extends DefaultMapper {
       DetailProperties.lengthXWidthXHeight,
       DetailProperties.articleNumber,
       DetailProperties.coolingCapacity,
-      DetailProperties.heatingCapacity
+      DetailProperties.heatingCapacity,
     ];
     return listMap;
   }

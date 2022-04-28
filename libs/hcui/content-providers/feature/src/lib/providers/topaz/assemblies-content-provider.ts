@@ -20,7 +20,6 @@ import {
   AssemblySearchAdapter,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
@@ -31,8 +30,7 @@ export class AssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblySearchAdapter: AssemblySearchAdapter,
     private assemblySearchService: AssemblySearchService,
-    private translocoService: TranslocoService,
-    private stateService: StateService
+    private translocoService: TranslocoService
   ) {
     this.translocoService.events$
       .pipe(
@@ -53,13 +51,10 @@ export class AssembliesContentProvider implements ContentProvider {
           },
         };
       });
-
-    this.stateService.isLengthCountAssembliesEnabled$.pipe(take(1)).subscribe((isLengthCountAssembliesEnabled) => {
-      this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
-    });
   }
 
-  getContentDetails(assemblyId: string) {
+  getContentDetails(assemblyId: string, isFeatureFlagEnabled: boolean) {
+    this.isLengthCountAssembliesEnabled = isFeatureFlagEnabled;
     return of([
       this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
       this.assemblySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
@@ -91,13 +86,26 @@ export class AssembliesContentProvider implements ContentProvider {
           catalog: Catalog.Assemblies,
         };
 
-        switch (assembly.assemblyType) {
+        if (this.isLengthCountAssembliesEnabled) {
+          const assemblyType =
+            (item.assemblyType as string) === 'Count'
+              ? AssemblyType.Count
+              : (item.assemblyType as string) === 'Length'
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+              ? AssemblyType.LengthAndCount
+              : item.assemblyType;
+          item.assemblyType = assemblyType;
+        }
+
+        switch (item.assemblyType) {
           case undefined:
           case null:
           case AssemblyType.Count: {
             item.measureType = ItemMeasureType.Count;
             break;
           }
+          case AssemblyType.LengthAndCount:
           case AssemblyType.Length: {
             item.measureType = ItemMeasureType.Length;
             break;
@@ -140,7 +148,7 @@ export class AssembliesContentProvider implements ContentProvider {
     return mappedItems;
   }
 
-  private mapPriceLaborUnit (uom: string) {
+  private mapPriceLaborUnit(uom: string) {
     switch (uom) {
       case 'E':
         return 1;
@@ -151,7 +159,7 @@ export class AssembliesContentProvider implements ContentProvider {
       default:
         return 0;
     }
-  };
+  }
 
   /**
    * The content being returned may or may not include price and labor information for the component.

@@ -8,6 +8,7 @@ using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 using OpenQA.Selenium;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
 
 namespace hcui_e2e.Hooks
 {
@@ -33,47 +34,49 @@ namespace hcui_e2e.Hooks
     public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
       ITestOutputHelper outputHelper)
     {
-      var scenrioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
-      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenrioRegionIndustry))
+      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
-        throw new Exception($"The specified regionIndustry is invalid: { scenrioRegionIndustry }");
+        throw new Exception($"The specified regionIndustry is invalid: { scenarioRegionIndustry }");
       }
       else
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
-        webDriverManager.StartWebDriver(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
 
-        if (!webDriverManager.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenrioRegionIndustry))
+        if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
-
-          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenrioRegionIndustry);
+          WaitHelper waitHelper = new WaitHelper(webDriverManager);
+          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
-
-          webDriverManager.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+          waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
+          webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
-          ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
-          actionsHelper.Click(webDriverManager.WebDriver.FindElement(By.CssSelector("#goToHomeLink")));
+          WaitHelper waitHelper = new WaitHelper(webDriverManager);
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+          waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
         }
       }
 
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl)
+      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects")
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+        WaitHelper waitHelper = new WaitHelper(webDriverManager);
+        waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
-    [AfterFeature]
-    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverManager webDriverContext)
+    [AfterTestRun]
+    public static void AfterTestRun(WebDriverManager webDriverManager)
     {
-      Console.WriteLine("Finishing Feature" + featureContext.FeatureInfo.Title);
-      webDriverContext.ReleaseWebDrivers(featureContext.FeatureInfo.Title);
+      webDriverManager.ReleaseWebDrivers();
     }
   }
 }

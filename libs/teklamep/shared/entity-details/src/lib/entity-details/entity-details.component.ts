@@ -13,8 +13,9 @@ import { HttpClient } from '@angular/common/http';
 // from package(.lock).json: "ismobilejs": "^1.0.2", "lit-element": "^2.1.0", "three": "0.112.0"
 // from tsconfig.json: "skipLibCheck": true
 // webgl assets from angular.json
-import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
+import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/WebglViewer';
 import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
+import { Color } from 'three/src/math/Color';
 
 @Component({
   selector: 'mep-entity-details',
@@ -127,6 +128,7 @@ export class EntityDetailsComponent implements OnInit {
       this.toggleView();
       this.unloadWebGlViewer();
       this.loadWebGlViewer();
+      this.checkAvailableIndex();
     } else {
       if (!this._entity) {
         // if entity is null/ undefined (when no selection is made in the product list), we don't load the 3D viewer plugin yet
@@ -144,6 +146,16 @@ export class EntityDetailsComponent implements OnInit {
       this.tabs[this.indexImage].disabled = false;
     } else {
       this.tabs[this.indexImage].disabled = true;
+    }
+  }
+
+  /**
+   * Changing selected index only if the value for the current one is undefined or unknown
+   */
+  private checkAvailableIndex() {
+    const properties = ['image', 'trimbimUrl'];
+    if (!this.entity[properties[this.selectedIndex]] || this.entity[properties[this.selectedIndex]] === 'unknown') {
+      this.selectedIndex = this.selectedIndex ? 0 : 1;
     }
   }
 
@@ -172,7 +184,10 @@ export class EntityDetailsComponent implements OnInit {
     console.log = () => {};
     const viewer = new WebglViewer({
       useWebgl2: false,
-      background: this.whiteColorHexaDecimal,
+      background: {
+        topColor: new Color(0xffeeeeee),
+        bottomColor: new Color(0xffeeeeee),
+      },
     }).addPlugin(new TrimbimPlugin());
 
     // we enable consolelog once again

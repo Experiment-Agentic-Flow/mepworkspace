@@ -31,5 +31,6 @@
   "modifiedOn": "Geändert am",
   "modifiedBy": "Geändert von",
   "selectProject": "Projekt auswählen",
-  "send": "Senden"
+  "send": "Senden",
+  "projectOwnership": "Projektverantwortlicher"
 }

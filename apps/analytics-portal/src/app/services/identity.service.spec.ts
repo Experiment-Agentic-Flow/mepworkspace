@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { environment } from '../../../src/environments/environment';
 import { MockUserService } from '../../../src/testing/mocks/mock-user.service';
+import { LogoutReasons } from '../home/models/logout-reasons';
 import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
 
@@ -27,7 +28,6 @@ const mockStateService = {
   setHasValidToken: () => { },
   setCurrentUser: () => { },
   refreshNotifications: () => { },
-  setProfitAiEligibility: () => { },
   accessToken: 'testAccessToken',
   currentUser: new UserViewModel()
 };
@@ -99,7 +99,6 @@ describe('IdentityService', () => {
     const setIsAuthenticatedSpy = spyOn(service.stateService, 'setIsAuthenticated');
     const setHasValidTokenSpy = spyOn(service.stateService, 'setHasValidToken');
     const refreshNotificationsSpy = spyOn(service.stateService, 'refreshNotifications');
-    const setProfitAiEligibilitySpy = spyOn(service.stateService, 'setProfitAiEligibility');
     const setTokenTimeoutSpy = spyOn(service.stateService, 'setTokenTimeout');
 
     service.initializeUser(testExchangeModel);
@@ -108,7 +107,6 @@ describe('IdentityService', () => {
     expect(setHasValidTokenSpy).toHaveBeenCalledWith(true);
     expect(setIdTokenSpy).toHaveBeenCalled();
     expect(refreshNotificationsSpy).toHaveBeenCalled();
-    expect(setProfitAiEligibilitySpy).toHaveBeenCalled();
     expect(setTokenTimeoutSpy).toHaveBeenCalled();
   });
 
@@ -217,5 +215,19 @@ describe('IdentityService', () => {
     const spy = spyOn(service.errorService, 'navigateToErrorPage');
     service.handleUserServiceError();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should add a value to session storage when license check is called if the current user is not set up', async () =>{
+    service.stateService.currentUser.customerId = -1;
+    service.licenseCheck();
+    expect(sessionStorage.getItem(LogoutReasons.logoutReason)).toBe(LogoutReasons.userNotFound);
+    sessionStorage.removeItem(LogoutReasons.logoutReason);
+  });
+
+  it('should add a value to session storage when license check is called if the current user is not set up', async () =>{
+    service.stateService.currentUser.customerId = -1;
+    service.licenseCheck();
+    expect(sessionStorage.getItem(LogoutReasons.logoutReason)).toBe(LogoutReasons.userNotFound);
+    sessionStorage.removeItem(LogoutReasons.logoutReason);
   });
 });
