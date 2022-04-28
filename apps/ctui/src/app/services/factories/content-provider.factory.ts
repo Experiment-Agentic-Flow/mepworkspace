@@ -19,7 +19,7 @@ export class ContentProviderFactory {
     private topazCaElectricalProvider: TopazCaElectricalContentProvider,
     private appSettingsFacade: ApplicationSettingsFacade,
   ) {
-
+    //TODO: Remove the hardcoded provider
     // this.contentProviders$ = combineLatest([
     //   this.appSettingsFacade.region$,
     // ]).pipe(
@@ -35,7 +35,7 @@ export class ContentProviderFactory {
       components: {
         resultsComponent: {
           componentConfig: {
-            columnDefinitions: this.topazUsElectricalProvider.getGridColumns(true),
+            columnDefinitions: this.topazUsElectricalProvider.getGridColumns(false),
           },
         },
       },
@@ -43,13 +43,13 @@ export class ContentProviderFactory {
 
     this.contentProviders$ = of([this.topazUsElectricalProvider]);
   }
-  private getContentProviders(region) {
-    const contentProviders: ContentProvider[] = [];
-    if (region === Discriminator.CA) {
-      contentProviders.push(this.topazCaElectricalProvider);
-    } else {
-      contentProviders.push(this.topazUsElectricalProvider);
-    }
-    return contentProviders;
-  }
+  // private getContentProviders(region) {
+  //   const contentProviders: ContentProvider[] = [];
+  //   if (region === Discriminator.CA) {
+  //     contentProviders.push(this.topazCaElectricalProvider);
+  //   } else {
+  //     contentProviders.push(this.topazUsElectricalProvider);
+  //   }
+  //   return contentProviders;
+  // }
 }

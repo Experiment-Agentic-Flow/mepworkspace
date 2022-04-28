@@ -1,10 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { CtuiAssembliesStateService } from './ctui-assemblies-state.service';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory'
 
-describe('ContentProvidersStateService', () => {
+describe('CtuiAssembliesStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [

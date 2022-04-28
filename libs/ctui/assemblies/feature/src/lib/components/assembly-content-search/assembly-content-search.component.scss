@@ -5,7 +5,6 @@
 }
 
 :host ::ng-deep #assemblyContentSearch {
-  z-index: 1;
   #header-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;
@@ -31,7 +30,6 @@
   height: 48px;
   background: $col_gray_half;
   border: 1px solid $col_gray_2;
-  z-index: 0;
 
   .dx-toolbar {
     background: $col_gray_half;
@@ -79,10 +77,10 @@
   .toolbar-button {
     padding: 8px 4px;
     cursor: pointer;
-    height: 46px;
+    height: 42px;
     margin-bottom: -6px;
     background-color: inherit;
-    border-bottom: transparent 6px solid;
+    border-bottom: transparent 3px solid;
     border-radius: 0;
     transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
 
