@@ -11,21 +11,23 @@ import { StateService } from '../../../application-services/state.service';
 export interface DrawingViewerState {
   annotations: AnnotationGroup[];
   drawingsList: Drawing[];
+  selectedDrawingId: string
 }
 @Injectable()
 export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
   constructor(private annotationsService: AnnotationsService, private stateService: StateService, private toastService: ToastService) {
-    super({ annotations: [], drawingsList: [] });
+    super({ annotations: [], drawingsList: [], selectedDrawingId: '' });
   }
   annotations$: Observable<AnnotationGroup[]> = this.select(state => state.annotations);
   drawingsList$: Observable<Drawing[]> = this.select(state => state.drawingsList);
+  selectedDrawingId$: Observable<string> = this.select(state => state.selectedDrawingId);
 
-  getSelectedDrawing(getSelectedDrawing: string) {
-    return this.select((state) => state.drawingsList.find(m => m.id === getSelectedDrawing));
+  getSelectedDrawing() {
+    return this.select((state) => state.drawingsList.find(m => m.id === state.selectedDrawingId));
   }
 
-  loadAnnotationsForDrawing = this.effect((drawingId$: Observable<string>) => {
-    return drawingId$.pipe(
+  loadAnnotationsForDrawing = this.effect(() => {
+    return this.selectedDrawingId$.pipe(
       switchMap((id) => this.annotationsService.loadAnnotationsForDrawing(id).pipe(
         tap({
           next: (annotations: AnnotationGroup[]) => this.updateAnnotations(annotations),
@@ -54,6 +56,10 @@ export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
 
   updateAnnotations = this.updater((state, annotations: AnnotationGroup[]) => ({
     ...state, annotations
+  }));
+  
+  updateSelectedDrawing = this.updater((state, drawingId: string) => ({
+    ...state, selectedDrawingId: drawingId
   }));
 
   updateDrawings = this.updater((state, drawingsList: Drawing[]) => ({
