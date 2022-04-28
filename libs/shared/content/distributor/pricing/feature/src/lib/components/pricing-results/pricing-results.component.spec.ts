@@ -35,7 +35,7 @@ describe('PriceResultsComponent', () => {
 
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
       selectedDistributors$: of([]),
-      correlationId$: of(undefined),
+      pricingRequestId$: of(undefined),
       isApplyPricingSelectionsSuccess$: EMPTY,
     });
     const stateServiceStub = MockService(StateService, {
@@ -49,7 +49,7 @@ describe('PriceResultsComponent', () => {
       acceptDistributorPrice: (id: string, distributorId: string) => EMPTY,
       clearAcceptedDistributorPrice: (id: string) => EMPTY,
       applyPricingSelections: (id: string) => EMPTY,
-      getSelectedPriceItemsCount: (correlationId: string) => EMPTY,
+      getSelectedPriceItemsCount: (pricingRequestId: string) => EMPTY,
     });
 
     const routes: Routes = [
@@ -123,11 +123,11 @@ describe('PriceResultsComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = of('correlation-Id');
+      distributorPricingFacade.pricingRequestId$ = of('pricingRequest-Id');
 
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       spyOn(distributorPricingService, 'getPricingResultsDataSource')
-        .withArgs({ correlationId: 'correlation-Id', authorizationToken: 'access-token' })
+        .withArgs({ pricingRequestId: 'pricingRequest-Id', authorizationToken: 'access-token' })
         .and.callFake(() => dataSourceMock);
 
       const fixture = TestBed.createComponent(PricingResultsComponent);
@@ -189,7 +189,7 @@ describe('PriceResultsComponent', () => {
 
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
-      testComponent.correlationId$ = of('correlation-id');
+      testComponent.pricingRequestId$ = of('pricingRequest-id');
       
       testFixture.detectChanges();
       testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
@@ -258,7 +258,7 @@ describe('PriceResultsComponent', () => {
       fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
 
-      component.correlationId$ = of('correlation-id');
+      component.pricingRequestId$ = of('pricingRequest-id');
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{});
 
@@ -303,7 +303,7 @@ describe('PriceResultsComponent', () => {
 
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
-      testComponent.correlationId$ = of('correlation-id');
+      testComponent.pricingRequestId$ = of('pricingRequest-id');
       
       testFixture.detectChanges();
       testComponent.mepGrid.dxGrid = <any>{ instance: { beginUpdate: jasmine.createSpy('beginUpdate') } };
@@ -383,7 +383,7 @@ describe('PriceResultsComponent', () => {
 
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
-      testComponent.correlationId$ = of('correlation-id');
+      testComponent.pricingRequestId$ = of('pricingRequest-id');
       
       testFixture.detectChanges();
       testComponent.mepGrid.dxGrid = <any>{ instance: { beginUpdate: jasmine.createSpy('beginUpdate') } };
@@ -493,7 +493,7 @@ describe('PriceResultsComponent', () => {
 
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
-      testComponent.correlationId$ = of('correlation-id');
+      testComponent.pricingRequestId$ = of('pricingRequest-id');
       testFixture.detectChanges();
 
       testComponent.mepGrid = <any>{
