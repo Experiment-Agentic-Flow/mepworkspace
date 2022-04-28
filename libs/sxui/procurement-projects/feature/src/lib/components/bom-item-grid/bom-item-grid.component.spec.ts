@@ -422,4 +422,63 @@ describe('BomGridComponent', () => {
       expect(spinnerDirective.mepSpinner).toBeFalsy();
     });
   });
+  describe('Order Button', () => {
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let orderButtonToolbarItem: MEPToolbarItem;
+
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      fixture.detectChanges();
+      orderButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        i => i.id === "bom-open-order-page"
+      );
+    });
+
+    it('should disable order button if no row is selected', () => {
+      let disabled: boolean;
+      orderButtonToolbarItem.disableItem$.subscribe(result => (disabled = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined} as any);
+
+      expect(disabled).toEqual(true);
+    });
+
+    it('should enable order button if a row is selected', () => {
+      let disabled: boolean;
+      orderButtonToolbarItem.disableItem$.subscribe(result => (disabled = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1}]} as any);
+
+      expect(disabled).toEqual(false);
+    });
+
+    it('should show tooltip text from translocoService', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      orderButtonToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({selectedRowsData: undefined } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.orderButton.tooltip'
+      )
+    });
+
+    it('should have text from translocoService', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      orderButtonToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({selectedRowsData: undefined } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.orderButton.text'
+      )
+    });
+
+    it('should call onOrderButtonClicked on click', () => {
+      orderButtonToolbarItem.itemClicked({});
+      expect(fixture.componentInstance.onOrderButtonClicked).toHaveBeenCalled();
+    });
+
+
+  });
 });

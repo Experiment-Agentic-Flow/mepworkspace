@@ -43,6 +43,10 @@
       "orderedQuantity": "Quantité commandée",
       "outstandingQuantity": "Quantité en souffrance",
       "Order#": "N° de bon de commande",
+      "orderButton": {
+        "tooltip": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
+        "text": "Commande"
+      },
       "pricing": {
         "getPrice": "Obtenir des prix",
         "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
