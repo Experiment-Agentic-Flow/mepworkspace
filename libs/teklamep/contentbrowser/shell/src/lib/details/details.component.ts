@@ -9,11 +9,7 @@ import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Subject } from 'rxjs';
-import {
-  ContentbrowserPropertiesPipe,
-  ContentDataService,
-  stabiContributorName,
-} from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
@@ -34,13 +30,14 @@ import { AirCurtainMapper } from './categories/air-curtain-mapper';
 import { ManifoldMapper } from './categories/manifold-mapper';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { ChillerMapper } from './categories/chiller-mapper';
+import { BoilerMapper } from './categories/boiler-mapper';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
   styleUrls: ['./details.component.scss'],
 })
 export class DetailsComponent implements OnInit {
-  representationFiles: { trimbimUrl: string; image: string } = { image: undefined, trimbimUrl: undefined };
   showDetailProperties: DetailProperty[] = [];
   showListProperties: DetailProperty[] = [];
 
@@ -52,7 +49,7 @@ export class DetailsComponent implements OnInit {
   filterProperties: FilterProperties;
   disabledFilters = false;
   currentIndex = 1;
-  pageSize = 11;
+  pageSize = 30;
 
   product: any = undefined;
   editProduct: any;
@@ -68,7 +65,6 @@ export class DetailsComponent implements OnInit {
   ) {
     this.contentbrowserPropertiesPipe = new ContentbrowserPropertiesPipe(dataService);
   }
-
   ngOnInit() {
     ContentDataService.components.haveloaded = false;
     this.setError();
@@ -79,14 +75,7 @@ export class DetailsComponent implements OnInit {
       this.contentBrowserFacade.editEntity$.pipe(first((item) => item.componentId)).subscribe((editEntity) => {
         this.firstTimeEdit = true;
         this.editProduct = editEntity;
-        const stabiContributors = this.dataService.getComponentContributors(editEntity, stabiContributorName);
-        const fileIds = stabiContributors.files.map((item) => item.fileId);
-        if (fileIds.length) {
-          this.dataService
-            .getComponentFiles(fileIds)
-            .pipe(first())
-            .subscribe((file) => this.dataService.setImageAndTrimbim(file, this.editProduct));
-        }
+        this.dataService.setImageAndGeometry(this.editProduct);
       });
       UserConfig.resetEditTrimbleId();
     }
@@ -129,10 +118,8 @@ export class DetailsComponent implements OnInit {
    * set view creation emitter
    */
   private setViewCreationEmitter() {
-    this.contentBrowserFacade.isViewCreated$.subscribe((result) => {
-      if (result) {
-        this.viewCreationEmitter.complete();
-      }
+    this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((result) => {
+      this.viewCreationEmitter.complete();
     });
   }
 
@@ -176,6 +163,12 @@ export class DetailsComponent implements OnInit {
       case productType.includes('AIR CURTAIN'): {
         return new AirCurtainMapper(this.filterManager);
       }
+      case productType.includes('CHILLER'): {
+        return new ChillerMapper(this.filterManager);
+      }
+      case productType.includes('BOILER'): {
+        return new BoilerMapper(this.filterManager);
+      }
       default:
         return new DefaultMapper(this.filterManager);
     }
@@ -214,30 +207,12 @@ export class DetailsComponent implements OnInit {
 
   selectEntity(entity: any) {
     this.product = entity;
+
     if (entity) {
       this.firstTimeEdit = false;
-      if (entity.image || entity.trimbimUrl) {
-        this.representationFiles = {
-          trimbimUrl: entity.trimbimUrl ? entity.trimbimUrl : undefined,
-          image: entity.image ? entity.image : undefined,
-        };
-      } else {
-        const stabiContributors = this.dataService.getComponentContributors(this.product, stabiContributorName);
-        const fileIds = stabiContributors.files.map((item) => item.fileId);
-        if (fileIds.length) {
-          this.dataService
-            .getComponentFiles(fileIds)
-            .pipe(first())
-            .subscribe((file) => {
-              if (file.items && fileIds.includes(file.items[0].identifier)) {
-                this.dataService.setImageAndTrimbim(file, this.product);
-                this.representationFiles = {
-                  trimbimUrl: this.product.trimbimUrl,
-                  image: this.product.image,
-                };
-              }
-            });
-        } else {
+      if (!(entity.image || entity.trimbimUrl)) {
+        this.dataService.setImageAndGeometry(this.product);
+        if (this.product.displayText === 'noGeometry') {
           this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.noGeometryItemSelected, {});
         }
       }
@@ -273,17 +248,9 @@ export class DetailsComponent implements OnInit {
 
     this.trackFilters(selectedValue, filter);
 
-    const updated = this.filterManager.tryUpdateMainFilters(
-      this.filterProperties,
-      filter.propertyPath.path,
-      selectedValue
-    );
-
-    if (!updated) {
-      this.filterProperties.additionalFilters.find(
-        (additionalFilter) => additionalFilter.propertyPath.path === filter.propertyPath.path
-      ).value = selectedValue;
-    }
+    this.filterProperties.additionalFilters.find(
+      (additionalFilter) => additionalFilter.propertyPath.path === filter.propertyPath.path
+    ).value = selectedValue;
 
     if (ContentDataService.components.haveloaded) {
       this.filterManager.updateAvailableFilterData(selectedValue, filter);

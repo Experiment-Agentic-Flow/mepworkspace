@@ -8,7 +8,7 @@ import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { FloorFCUMapper } from './floorFCU-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('FloorFCUMapperMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -22,7 +22,12 @@ describe('FloorFCUMapperMapper', () => {
   let mapper: FloorFCUMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new FloorFCUMapper(manager);
   });
 
@@ -40,9 +45,9 @@ describe('FloorFCUMapperMapper', () => {
       spyOn(mapper as any, 'createLengthFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createWidthFilter').and.callFake(() => {});
-      spyOn(mapper as any, 'createCoolingPowerAt20C712Slider').and.callFake(() => {});
+      spyOn(mapper as any, 'createCoolingPowerAt25C712Slider').and.callFake(() => {});
       spyOn(mapper as any, 'createHeatingPowerAt20C7560MediumSlider').and.callFake(() => {});
-      spyOn(manager.dataService, 'getAllComponents');
+      spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
@@ -50,7 +55,7 @@ describe('FloorFCUMapperMapper', () => {
       expect((mapper as any).createLengthFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createHeightFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createWidthFilter).toHaveBeenCalledTimes(1);
-      expect((mapper as any).createCoolingPowerAt20C712Slider).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createCoolingPowerAt25C712Slider).toHaveBeenCalledTimes(1);
       expect((mapper as any).createHeatingPowerAt20C7560MediumSlider).toHaveBeenCalledTimes(1);
     });
   });
@@ -124,7 +129,7 @@ describe('FloorFCUMapperMapper', () => {
     expect(testFilterData.dataSource.length).toEqual(1);
   });
 
-  it('createCoolingPowerAt20C712Slider', () => {
+  it('createCoolingPowerAt25C712Slider', () => {
     const testFilterProperties: FilterProperties = {
       productType: '',
       componentGroup: '',
@@ -139,7 +144,7 @@ describe('FloorFCUMapperMapper', () => {
     spyOn(manager as any, 'subscribeSliderFilter').and.callFake(() => {});
     spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
 
-    (mapper as any).createCoolingPowerAt20C712Slider();
+    (mapper as any).createCoolingPowerAt25C712Slider();
 
     expect((manager as any).createSliderFilter).toHaveBeenCalledTimes(1);
     expect((manager as any).subscribeSliderFilter).toHaveBeenCalledTimes(1);

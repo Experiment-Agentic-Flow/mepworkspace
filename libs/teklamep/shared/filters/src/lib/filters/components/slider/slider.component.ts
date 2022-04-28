@@ -24,7 +24,7 @@ export class SliderComponent implements OnInit {
   }
   @Input() filterData: SliderFilter;
   @Input() resetFiltersSubject = new Subject<any>();
-  @Input() filterDisabled = true;
+  @Input() disabled = true;
   @Output() selection = new EventEmitter<any>();
 
   filterLabel: string;
@@ -36,6 +36,8 @@ export class SliderComponent implements OnInit {
   highestValue: any;
   currentLowValue: any;
   currentHighValue: any;
+  selectedStartValue: any;
+  selectedEndValue: any;
 
   showLoadingScreen = true;
 
@@ -62,6 +64,8 @@ export class SliderComponent implements OnInit {
       start = event.start;
       end = event.end;
     }
+    this.selectedStartValue = start;
+    this.selectedEndValue = end;
     this.selection.emit([start, end]);
   }
 
@@ -83,8 +87,12 @@ export class SliderComponent implements OnInit {
     if (values && values.length > 0) {
       values = values.filter((value) => !value.disabled);
       values.sort((a, b) => +a.value - +b.value);
-      this.lowestValue = this.currentLowValue = values[0].value;
-      this.highestValue = this.currentHighValue = values[values.length - 1].value;
+
+      this.lowestValue = values[0].value;
+      this.highestValue = values[values.length - 1].value;
+
+      this.currentLowValue = this.selectedStartValue >= this.lowestValue ? this.selectedStartValue : this.lowestValue;
+      this.currentHighValue = this.selectedEndValue <= this.highestValue ? this.selectedEndValue : this.highestValue;
 
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -93,7 +101,7 @@ export class SliderComponent implements OnInit {
         }),
       });
 
-      this.filterDisabled = values.length <= 1;
+      this.disabled = values.length <= 1;
     }
   }
 }

@@ -1,5 +1,6 @@
 import { takeoffQuery } from './takeoff.selectors';
-import { CanvasCommand, COMMAND, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('Takeoff Selectors', () => {
   const ERROR_MSG = 'No Error Available';

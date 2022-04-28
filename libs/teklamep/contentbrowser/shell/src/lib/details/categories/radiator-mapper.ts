@@ -5,7 +5,7 @@
 import {
   numericalSortingFunction,
   sortAlphabeticallyWithNumbersFunction,
-  displayMilimetersDiameters
+  displayMilimetersDiameters,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -21,26 +21,12 @@ export class RadiatorMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
-    this.createSubcategoryFilter();
+    this.createDefaultFilters();
     this.createTypeFilter();
     this.createLengthFilter();
     this.createHeightFilter();
     this.createHeatingPowerAt20C7565Slider();
-  }
-
-  private createSubcategoryFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.Subcategory,
-      PropertyConstants.subcategory,
-      PropertyConstants.stabiFilterSubcategory,
-      ComponentPropertyPathConstants.subcategoryPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.subcategoryPath),
-      sortAlphabeticallyWithNumbersFunction
-    );
+    this.getAllComponents(); //must be called last
   }
 
   private createTypeFilter() {
@@ -126,7 +112,7 @@ export class RadiatorMapper extends DefaultMapper {
       DetailProperties.diameter,
       DetailProperties.heatingPowerAt20C,
       DetailProperties.maximumOperatingPressure,
-      DetailProperties.nExponent
+      DetailProperties.nExponent,
     ];
     return detailsMap;
   }

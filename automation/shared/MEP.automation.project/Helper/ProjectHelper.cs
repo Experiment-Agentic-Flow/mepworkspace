@@ -1,6 +1,7 @@
 
 using MEP.automation.core;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.project.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -30,7 +31,7 @@ namespace MEP.automation.project.Helper
       projectsPage.ClickCreateProjectButton();
       createProjectPopUpPage.EnterProjectName(ProjectName);
       createProjectPopUpPage.ClickCreateButton();
-      WaitHelper.WaitUntilUrlContains("estimates", 600);
+      WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
     }
     public void CancelCreateProject(string ProjectName)
     {
@@ -46,10 +47,10 @@ namespace MEP.automation.project.Helper
       EditProjectPopUpPage editProjectPopUpPage = new EditProjectPopUpPage(_webDriverManager);
       projectsPage.ClickOnProjectName(ProjectName);
       projectsPage.ClickEditIcon();
-      Thread.Sleep(1000);
+      Thread.Sleep(Times.ONE_SECOND);
       editProjectPopUpPage.EnterProjectName(newProjectName);
       editProjectPopUpPage.ClickSaveButton();
-      WaitHelper.WaitUntilElementIsInvisible(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"), 600);
+      WaitHelper.WaitUntilElementIsInvisible(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"), Times.MINUTE);
     }
     public void CancelEditProject(string ProjectName,string newProjectName)
     {
@@ -74,7 +75,7 @@ namespace MEP.automation.project.Helper
     {
       ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
       DeleteProjectPopUpPage deleteProjectPopUpPage = new DeleteProjectPopUpPage(_webDriverManager);
-      WebDriverWait wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(15));
+      WebDriverWait wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.THIRTY_SECONDS));
       projectsPage.ClickOnProjectName(ProjectName);
       projectsPage.ClickDeleteIcon();
       deleteProjectPopUpPage.ClickCancelButtonInPrompt();

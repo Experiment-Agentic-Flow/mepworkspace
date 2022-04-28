@@ -40,10 +40,10 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.distributorPricingFacade.correlationId$
+    this.distributorPricingFacade.pricingRequestId$
       .pipe(
         withLatestFrom(this.stateService.startingBreadcrumb$),
-        filter(([correlationId, breadcrumbs]) => !correlationId && breadcrumbs?.length > 0),
+        filter(([pricingRequestId, breadcrumbs]) => !pricingRequestId && breadcrumbs?.length > 0),
         map(([_, breadcrumbs]) => breadcrumbs[0].path),
         take(1),
         takeUntil(this.unsubscribe)

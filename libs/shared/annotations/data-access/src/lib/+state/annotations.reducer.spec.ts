@@ -8,10 +8,11 @@ import {
   AnnotationGroupSaveObject,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
+  TakeOffIdsByDrawingIdAndMultiPageId,
 } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
@@ -377,6 +378,83 @@ describe('Annotations Reducer', () => {
         correlationId: 'new-guid',
       });
     });
+
+    it('should find and replace an existing continuation points from other annotations group with in the same multipage ', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, lenght: 2, segment: 3 },
+                { count: 4, lenght: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null,
+      };
+
+      const state = <any>{
+        ...initialState,
+        annotationGroups: [
+          {
+            ...mockNewAnnotationGroup1,
+          },
+        ],
+      };
+
+      const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(found.annotations.length).toEqual(3);
+      expect(found.annotations[2].multiDrawingLink.allCounts.length).toEqual(2);
+      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(
+        mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
+      );
+    });
   });
 
   describe('saveAnnotationGroupsSuccess', () => {
@@ -631,7 +709,7 @@ describe('Annotations Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
-      expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+      expect(result.annotationGroups[1]).toEqual(mockNewAnnotationGroup);
       expect(result.isAnnotationGroupUpdated).toBe(true);
       expect(result.isCanvasRefreshEnabled).toBe(false);
     });
@@ -649,6 +727,83 @@ describe('Annotations Reducer', () => {
         annotationGroupIds: ['test-groupId'],
         correlationId: 'new-guid',
       });
+    });
+
+    it('should find and replace an existing continuation points from other annotations group with in the same multipage ', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, lenght: 2, segment: 3 },
+                { count: 4, lenght: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null,
+      };
+
+      const state = <any>{
+        ...initialState,
+        annotationGroups: [
+          {
+            ...mockNewAnnotationGroup1,
+          },
+        ],
+      };
+
+      const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(found.annotations.length).toEqual(3);
+      expect(found.annotations[2].multiDrawingLink.allCounts.length).toEqual(2);
+      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(
+        mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
+      );
     });
   });
 
@@ -803,6 +958,7 @@ describe('Annotations Reducer', () => {
               { id: 'annotationId2', visible: true, hidden: false },
               { id: 'annotationId3', visible: false, hidden: true },
             ],
+            multiPageId: 'multiPageId',
           },
           {
             id: 'groupId2',
@@ -848,6 +1004,26 @@ describe('Annotations Reducer', () => {
         expect(annotation.visible).toBe(false);
         expect(annotation.hidden).toBe(true);
       });
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      expect(result.isCanvasRefreshEnabled).toEqual(false);
+    });
+
+    it('should change visibility for updated annoations which are in the same multipage', () => {
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[] = [
+        { drawingId: 'drawingId5', takeoffIds: ['estimateLineItemId1'], multiPageId: 'multiPageId' },
+      ];
+
+      const payload = {
+        takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
+      result.annotationGroups[0].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
+      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
       expect(result.isCanvasRefreshEnabled).toEqual(false);
     });
@@ -1026,7 +1202,7 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.automaticallyAlignDrawingsError();
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
-      expect(result.currentDrawingCompareMatrix).toEqual({});     
+      expect(result.currentDrawingCompareMatrix).toEqual({});
     });
   });
 
@@ -1036,7 +1212,7 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.manuallyAlignDrawingsError();
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
-      expect(result.currentDrawingCompareMatrix).toEqual({});     
+      expect(result.currentDrawingCompareMatrix).toEqual({});
     });
   });
 });

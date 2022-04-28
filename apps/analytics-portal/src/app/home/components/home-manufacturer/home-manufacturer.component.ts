@@ -40,7 +40,10 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
 
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {
     const config = this.reportService.getIEmbedConfigurationBase(embedReport);
-    this.reportService.embedPowerBiReport(nativeElement, config);
+    const report = this.reportService.embedPowerBiReport(nativeElement, config);
+    report.on('loaded', event => {
+      nativeElement.classList.add('loaded');
+    } );
   }
 
   public initReportsExternal(): void {
@@ -93,7 +96,7 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
     const ids = environment.homeReportIds.manufacturer;
     const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     const customerId = this.isInternalRoleSelected ? '' :
-      this.isChildCustomerSelected ?
+      this.isChildCustomerSelected() ?
         this.stateService.effectiveChildCustomerId.toString() :
         this.stateService.effectiveParentCustomerId.toString();
 
@@ -144,7 +147,7 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
     return this.stateService.effectiveRole === CustomerRole.internal;
   }
 
-  public get isChildCustomerSelected(): boolean {
+  public isChildCustomerSelected(): boolean {
     return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
   }
 }

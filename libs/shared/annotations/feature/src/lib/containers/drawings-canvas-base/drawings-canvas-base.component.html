@@ -140,6 +140,10 @@
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
+  <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
+    <mep-canvas-alert *ngIf="isCanvasDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
+  </div>
+
   <mep-link-takeoff class="action-bar"></mep-link-takeoff>
 
   <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
@@ -171,7 +175,9 @@
       </mep-annotation-filters-panel>
 
 
-      <mep-views-panel *ngIf="showViews" >
+      <mep-views-panel *ngIf="showViews" 
+        [drawingId]="activeDrawing.id"
+        [estimateJobId]="selectedEstimateId">
       </mep-views-panel>
     </ng-template>
 
@@ -192,6 +198,7 @@
   <mep-canvas
     *ngIf="!isPhysicalDrawing"
     id="canvas"
+    [isDisabled]="isCanvasDisabled$ | async"
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="getDefaultUserSettings(this.userId)"
     [canvasCommand]="activeCommand"
@@ -341,3 +348,9 @@
 >
   <mep-new-style [style]="style"></mep-new-style>
 </dx-popup>
+
+<mep-linked-view-toast
+  [visible]="isLinkedViewSnackBarShown$ | async"
+  (toastCancelled)="onLinkedViewCancelled()"
+  (nextButtonClicked)="onLinkedViewNextBtnClicked()"
+></mep-linked-view-toast>

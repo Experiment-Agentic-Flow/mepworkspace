@@ -52,6 +52,9 @@ describe('AboutComponent', () => {
     expect(component.notificationVersionNo).toEqual(version);
     expect(component.userVersionNo).toEqual(version);
     expect(component.reportsVersionNo).toEqual(version);
-    expect(component.estimationVersionNo).toEqual(version);
+  });
+
+  it('should return an empty string if the version number is not provided', () => {
+    expect(component.formatVersion(null)).toBe('')
   });
 });

@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/teklamep/shared/content-service';
 import { from, Observable, Subject } from 'rxjs';
 import { first, map } from 'rxjs/operators';
-import { stringEmpty, stabiContributorName } from './util-data';
+import { stringEmpty, stabiContributorName, materiaContributorName } from './util-data';
 
 @Injectable()
 export class ContentDataService {
@@ -30,7 +30,7 @@ export class ContentDataService {
   readonly manufacturer = 'Manufacturer';
   readonly manufacturerId = 'manufacturer_id';
 
-  readonly hiddenComponentGroups = ['Pipes', 'Pipe Fittings'];
+  readonly hiddenComponentGroups = ['Pipes', 'Pipe Fittings', 'Sheet Metal']; // hide pipes, ducts and fittings
 
   constructor(private readonly contentService: ContentService) {}
 
@@ -185,20 +185,7 @@ export class ContentDataService {
     results.items
       .filter((item) => !item.trimbimUrl)
       .forEach((element) => {
-        const stabiContributors = this.getComponentContributors(element, stabiContributorName);
-        const fileIds = stabiContributors.files.map((item) => item.fileId);
-        element.displayText = 'noGeometry';
-        if (fileIds.length) {
-          const availableGeometries = stabiContributors.files.filter((file) => file.filePath.endsWith('.trb'));
-          if (availableGeometries.length) {
-            element.displayText = undefined;
-          }
-          this.getComponentFiles(fileIds)
-            .pipe(first())
-            .subscribe((file) => {
-              this.setImageAndTrimbim(file, element);
-            });
-        }
+        this.setImageAndGeometry(element);
       });
 
     return { data: results.items, usedFilters: filterProperties };
@@ -209,7 +196,7 @@ export class ContentDataService {
    * @param fileResponse
    * @param element
    */
-  setImageAndTrimbim(fileResponse: FileResponse, element: any) {
+  setImageAndTrimbimFromFileResponse(fileResponse: FileResponse, element: any) {
     if (!fileResponse || !fileResponse.items) {
       return;
     }
@@ -266,15 +253,6 @@ export class ContentDataService {
   }
 
   /**
-   * Get all manufacturers based on filters
-   * @param filters
-   */
-  getAllManufacturersForFilters(filters: FilterProperties): Observable<any> {
-    const bodyFilters = this.createViewFilters(filters);
-    return from(this.getProductClassificationsItems(PropertyConstants.ManufacturerName, bodyFilters));
-  }
-
-  /**
    * Get all values of the specified property
    * @param filters
    */
@@ -300,6 +278,43 @@ export class ContentDataService {
 
   getComponentContributors(source: any, contributorName: string) {
     return source.contributors.find((contributor) => contributor.provider === contributorName);
+  }
+
+  setMateriaImageAndGeometry(element: any): boolean {
+    const materiaContributors = this.getComponentContributors(element, materiaContributorName);
+    if (materiaContributors) {
+      element.trimbimUrl = materiaContributors.data?.trimbnail;
+      element.image = materiaContributors.data?.thumbnail;
+      element.displayText = element.trimbimUrl ? undefined : 'noGeometry';
+    }
+
+    return element.displayText !== 'noGeometry';
+  }
+
+  setStabiImageAndGeometry(element: any) {
+    const stabiContributors = this.getComponentContributors(element, stabiContributorName);
+    const fileIds = stabiContributors.files.map((item) => item.fileId);
+
+    if (fileIds.length) {
+      const availableGeometries = stabiContributors.files.filter((file) => file.filePath.endsWith('.trb'));
+      if (availableGeometries.length) {
+        element.displayText = undefined;
+      }
+      this.getComponentFiles(fileIds)
+        .pipe(first())
+        .subscribe((file) => {
+          if (file.items && fileIds.includes(file.items[0].identifier)) {
+            this.setImageAndTrimbimFromFileResponse(file, element);
+          }
+        });
+    }
+  }
+
+  setImageAndGeometry(element: any) {
+    element.displayText = 'noGeometry';
+    if (!this.setMateriaImageAndGeometry(element)) {
+      this.setStabiImageAndGeometry(element);
+    }
   }
 
   getAllComponents(filters: FilterProperties): void {
@@ -397,7 +412,7 @@ export class ContentDataService {
     filterProperties.additionalFilters.forEach((additionalFilter) => {
       if (additionalFilter.hasValue()) {
         filters.push({
-          field: additionalFilter.stabiFilterProperty,
+          field: additionalFilter.serviceCallFilterProperty,
           value: !Array.isArray(additionalFilter.value) ? additionalFilter.value : stringEmpty,
           operand: 'eq',
         });

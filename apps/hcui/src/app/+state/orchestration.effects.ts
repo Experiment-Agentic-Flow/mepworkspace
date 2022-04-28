@@ -323,6 +323,15 @@ export class OrchestrationEffects {
     )
   );
 
+  createAssemblySuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createAssemblySuccess),
+      map((action) => {
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.assembly });
+      })
+    )
+  );
+
   deleteAllEstimatesFromJustDeletedProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.deleteProjectSuccess),

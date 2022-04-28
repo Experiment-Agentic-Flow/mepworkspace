@@ -15,10 +15,10 @@ export interface CanvasTool {
   continuedRun?: boolean;
   //todo refactor out runinfo and drawing counts for a better continued drawing implementation
   runInfo?: any;
-  drawingCounts?: any;
   secondarySearchArea?: SecondarySearchArea;
   pointStyleSVG?: string;
-  drawingCompare?: boolean;
+  drawingCompare?: boolean; 
+  paused?: boolean;
 }
 
 export default class ActiveTool {
@@ -31,7 +31,8 @@ export default class ActiveTool {
     takeoffItem: null,
     secondarySearchArea: null,
     pointStyleSVG: '',
-    drawingCompare: false
+    drawingCompare: false,
+    paused: false    
   };
 
   static get tool(): CanvasTool {

@@ -54,20 +54,27 @@
           [countValue]="estimateLineItem?.assemblyCount"
           [lengthValue]="estimateLineItem?.assemblyLength"
           (countEdited)="onCountEdited($event)"
-          (lengthEdited)="onLengthEdited($event)"          
+          (lengthEdited)="onLengthEdited($event)"
         ></mep-length-count-assembly>
 
-        <mep-wbs-extended-selection #wbsExtendedSelection [form]="addAssemblyForm"> </mep-wbs-extended-selection>
+        <mep-wbs-extended-selection
+          #wbsExtendedSelection
+          [form]="addAssemblyForm"
+          [managePanelWidth]="581"
+        >
+        </mep-wbs-extended-selection>
 
         <mep-assembly-length-count-details
+          [annotationGroupId]="annotationGroupId"
           [assemblyItems]="estimateLineItem?.children"
+          [assemblyType]="assemblyType$ | async"
           [countQuantity]="countQuantity"
           [lengthQuantity]="lengthQuantity"
+          [newAssemblyItem]="newAssemblyItem"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"
           (assemblyItemChanged)="onAssemblyItemChanged($event)"
-          (assemblyTypeChanged)="onAssemblyTypeChanged($event)"
         ></mep-assembly-length-count-details>
 
         <div *ngIf="isServerSideCalculationsEnabled">
@@ -117,5 +124,6 @@
   <mep-takeoff-assembly-item-search
     *ngIf="isAssemblyItemSearchVisible"
     (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+    (addAssemblyItem)="onAssemblyItemAdded($event)"
   ></mep-takeoff-assembly-item-search>
 </ng-container>

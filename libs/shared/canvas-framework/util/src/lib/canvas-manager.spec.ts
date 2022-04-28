@@ -1,5 +1,4 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   CalibrationKnownLength,
   ImageName,
@@ -15,6 +14,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { CanvasCommand, COMMAND, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -70,8 +70,10 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
-import { Image } from 'fabric/fabric-impl';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { of } from 'rxjs';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -95,6 +97,7 @@ describe('CanvasManager', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let toastService: ToastService;
   let translocoService: TranslocoService;
+  let confirmationDialog: ConfirmationDialog;
 
   let spyResults;
   let spies;
@@ -158,6 +161,10 @@ describe('CanvasManager', () => {
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
 
+    const confirmationDialog: ConfirmationDialog = {
+      okConfirmation() {}
+    } as any;
+
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
@@ -191,7 +198,6 @@ describe('CanvasManager', () => {
     spyOn(CallbackHandler, 'invokeNotify');
 
     spyOn(CircleTool, 'bindToolCircle');
-    spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
@@ -260,6 +266,7 @@ describe('CanvasManager', () => {
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
+        { provide: ConfirmationDialog, useValue: confirmationDialog },
       ],
     }).inject(CanvasManager);
   });
@@ -316,6 +323,7 @@ describe('CanvasManager', () => {
         utilities,
         workspaceUtil,
         toastService,
+        confirmationDialog,
         translocoService
       );
 
@@ -339,6 +347,7 @@ describe('CanvasManager', () => {
       expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
+        jasmine.any(LinkedViewTool),
         jasmine.any(RectangleWorkspaceTool),
         jasmine.any(PointGroupTool),
         jasmine.any(PointGroupDrawingCompareTool),
@@ -428,6 +437,28 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('pauseActiveTool()', () => {
+    it('should set the ActiveTool.tool.paused property to true', () => {
+      ActiveTool.tool.name = 'linkedView';
+      ActiveTool.tool.paused = false;
+
+      canvasManager.pauseActiveTool();
+
+      expect(ActiveTool.tool.paused).toEqual(true);
+    });
+  });
+
+  describe('resumeActiveTool()', () => {
+    it('should set the ActiveTool.tool.paused property to false', () => {
+      ActiveTool.tool.name = 'linkedView';
+      ActiveTool.tool.paused = true;
+
+      canvasManager.resumeActiveTool();
+
+      expect(ActiveTool.tool.paused).toEqual(false);
+    });
+  });
+
   describe('clearMergedAnnotationId()', () => {
     it('should call clearMergedAnnotationId on the annotationMergeProcessor ', () => {
       canvasManager.clearMergedAnnotationId();
@@ -438,6 +469,7 @@ describe('CanvasManager', () => {
 
   describe('changeMode', () => {
     beforeEach(() => {
+      ActiveCanvas.detached = false;
       spyOn(canvasManager, 'disableAll');
     });
 
@@ -488,6 +520,7 @@ describe('CanvasManager', () => {
 
     [MODES.pan].forEach((mode) =>
       it(`should disable selection if mode is "${mode}"`, () => {
+        ActiveCanvas.detached = true;
         ActiveMode.mode.name = ('not' + mode) as any;
         canvasManager.changeMode({ name: mode });
         expect(ActiveCanvas.canvas.selection).toBe(false);
@@ -1015,6 +1048,58 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setDrawingView', () => {
+    it('should call setView if drawingId matches ActiveCanvas.drawingId without invoking CallbackHandler', () => {
+      const setViewSpy = spyOn(canvasManager, 'setView');
+      const viewport = "viewport";
+      ActiveCanvas.drawingId = "test";
+
+      canvasManager.setDrawingView("test", viewport);
+
+      expect(setViewSpy).toHaveBeenCalledWith(viewport);
+      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+    });
+
+    it('should change the drawing before calling setView if drawingId does not match ActiveCanvas.drawingId', () => {
+      const setViewSpy = spyOn(canvasManager, 'setView');
+      const viewport = "viewport";
+      ActiveCanvas.drawingId = "no match";
+      const invocation = {
+        name: Constants.CALLBACK.drawingChangedCallBack,
+        type: 'notify',
+        data: 'drawingId'
+      };
+
+      canvasManager.loadedDrawingUrl$ = of("test1");
+      canvasManager.setDrawingView('drawingId', viewport);
+      canvasManager.loadedDrawingUrl$ = of("test2");
+
+      expect(setViewSpy).toHaveBeenCalledWith(viewport);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+    });
+  });
+
+  describe('setView', () => {
+    it('should call setCanvasPanZoom and requestRenderAll for each canvas with viewport values', () => {
+      const viewport = {
+        tx: 1000,
+        ty: 500,
+        a: 80
+      };
+
+      canvasManager.setView(viewport);
+
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas, ActiveCanvas.backgroundCanvas].forEach((canvas) => {
+        expect(canvas.setCanvasPanZoom).toHaveBeenCalledWith(
+          viewport.tx,
+          viewport.ty,
+          viewport.a
+        );
+      });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
   describe('setViewport', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'fitToViewport');
@@ -1195,6 +1280,17 @@ describe('CanvasManager', () => {
       canvasManager.setBackgroundImage('image-url', 90);
     });
 
+    it('should include the crossOrigin option to ensure a CORS request is made', (done) => {
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        expect(_options).toEqual({ crossOrigin: 'anonymous' });
+        done();
+        return ActiveCanvas.canvas;
+      });
+
+      canvasManager.setBackgroundImage('image-url');
+    });
+
     it('should apply the transform matrix to the image if one has been set', (done) => {
       (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       const mockImage = {
@@ -1327,11 +1423,19 @@ describe('CanvasManager', () => {
         });
       })
     );
+
+    it(`it should not error if the canvas is null`, () => {
+      ActiveCanvas.canvas = null;
+      ActiveCanvas.foregroundCanvas = null;
+
+      expect(canvasManager.cancelRun).not.toThrow();
+    });
   });
 
   describe('endRun()', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
+        spyOn(canvasManager, 'resumeActiveTool');
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1339,6 +1443,7 @@ describe('CanvasManager', () => {
         };
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
         expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
+        expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
   });
@@ -1519,9 +1624,18 @@ describe('CanvasManager', () => {
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
-    it('should call setIsoMode in setDrawingScale', () => {
+    it('should call setIsoMode with false in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
+      spyOn(canvasManager, 'setIsoMode');
+      canvasManager.setDrawingScale(newScale);
+      expect(canvasManager.setIsoMode).toHaveBeenCalledWith(false);
+    });
+
+    it('should call setIsoMode with true in setDrawingScale', () => {
+      const newScale = Config.getDefaultScale();
+      newScale.scaleType = ScaleType.NoScale;
+      newScale.id = ISO_METRIC_SCALE_ID;
       spyOn(canvasManager, 'setIsoMode');
       canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
@@ -2923,6 +3037,228 @@ describe('CanvasManager', () => {
 
       expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
     }));
+
+    it('should call the confirmation dialog if the originalImage is undefind', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 0,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        width: 100,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.reject(), Promise.resolve(<any>revisedImg));
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
+      expect(fitImageSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should call the confirmation dialog if the revisedImage is undefined', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 100,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        width: 0,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.reject());
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
+      expect(fitImageSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should invoke cancelDrawingCompareCallBack upon confirmation of notification with image undefined', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 0,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'okConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.reject(), Promise.reject());
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.cancelDrawingCompareCallBack);
+      expect(fitImageSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should do nothing upon negative confirmation of notification with image undefined (this should never happen)', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 0,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({afterClosed$: of(false)});
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.reject(), Promise.reject());
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(CallbackHandler.invokeNotify).not.toHaveBeenCalledWith(Constants.CALLBACK.cancelDrawingCompareCallBack);
+      expect(fitImageSpy).not.toHaveBeenCalled();
+    }));
   });
 
   describe('setTextureSize()', () => {
@@ -2932,6 +3268,17 @@ describe('CanvasManager', () => {
       canvasManager.setTextureSize(42);
 
       expect(fabric.textureSize).toBe(42);
+    });
+  });
+
+  describe('loadLinkedViews()', () => {
+    it('should add each link in the array to the canvas passing in the path to the svg icon file ', () => {
+      const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink').and.returnValue();
+
+      canvasManager.loadLinkedViews([{left: 123, top: 456}, {left: 123, top: 456}, {left: 123, top: 456}]);
+
+      expect(addLinkSpy).toHaveBeenCalledWith(`/assets/estimation/images/play2.svg`,{x: 123, y: 456},false);
+      expect(addLinkSpy).toHaveBeenCalledTimes(3);
     });
   });
 
@@ -3072,6 +3419,20 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('filterAnnotationsByTakeoffIds()', () => {
+    it('should invoke CallbackHandler with name = "filterAnnotationByTakeoffIds" and type="notify"', () => {
+      const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
+
+      canvasManager.filterAnnotationsByTakeoffIds(filterTakeoffIds);
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+        type: 'notify',
+        data: { filterTakeoffIds },
+      });
+    });
+  });
+
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
@@ -3115,5 +3476,10 @@ describe('CanvasManager', () => {
 
     canvasManager.undo();
     expect(undoInRunSpy).toHaveBeenCalled();
+  });
+
+  it(`getViewportTransform should return ActiveCanvas.canvas.viewportTransform`, () => {
+    ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
+    expect(canvasManager.getViewportTransform()).toEqual([1, 2, 4, 5]);
   });
 });

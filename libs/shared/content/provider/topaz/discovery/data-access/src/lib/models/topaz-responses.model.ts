@@ -61,6 +61,7 @@ export class AccubidData {
   accubidLabor?: number;
   accubidAdd25Percent?: number;
   accubidAdd50Percent?: number;
+  uomQuantity?: number;
 }
 
 export class TradeServiceData {
@@ -74,4 +75,5 @@ export class TradeServiceData {
   packageType?: string;
   packageUom?: string;
   packageQuantity?: string;
+  uomQuantity?: number;
 }

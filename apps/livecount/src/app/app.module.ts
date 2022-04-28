@@ -113,7 +113,10 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-
+import { NgxResizeObserverModule } from 'ngx-resize-observer';
+import { viewsConfig } from './module-configs/views.config';
+import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -158,12 +161,15 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedUiModule,
+    SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedLoginOrchestrationDataAccessModule,
+    NgxResizeObserverModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
+    
   ],
   providers: [
     JobsGuard,
@@ -222,6 +228,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     },
     { provide: TermsStateServiceInterface,
       useExisting: TermsStateService,
+    },
+    {
+      provide: ViewsDataAccessStateServiceInterface,
+      useExisting: ViewsDataAccessStateService,
     },
     NotificationsFacade,
     OrchestrationFacade,
