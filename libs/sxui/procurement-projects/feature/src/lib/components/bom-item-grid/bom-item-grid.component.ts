@@ -124,7 +124,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.orderButton.text'),
         itemClicked: () => {
-          this.onOrderButtonClicked();
+          this.router.navigate(['/orders']);
         },
         tooltipText$: this.selectedRows$
           .asObservable()
@@ -209,10 +209,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           )
         );
       });
-  }
-
-  onOrderButtonClicked(url: string = '') {
-    window.open(url, '_blank');
   }
 
   private mapDistributorPricingItem(item): PricingItem {
