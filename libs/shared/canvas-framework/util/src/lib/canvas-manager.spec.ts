@@ -3277,7 +3277,8 @@ describe('CanvasManager', () => {
 
       canvasManager.loadLinkedViews([{left: 123, top: 456}, {left: 123, top: 456}, {left: 123, top: 456}]);
 
-      expect(addLinkSpy).toHaveBeenCalledWith(`/assets/estimation/images/play2.svg`,{x: 123, y: 456},false);
+      //TODO - update this test as part of HON-14452
+      expect(addLinkSpy).toHaveBeenCalledWith(`/assets/estimation/images/play2.svg`,{x: 123, y: 456},false, undefined, undefined);
       expect(addLinkSpy).toHaveBeenCalledTimes(3);
     });
   });
