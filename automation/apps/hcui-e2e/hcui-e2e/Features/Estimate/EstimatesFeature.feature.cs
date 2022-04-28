@@ -200,7 +200,7 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 40
-  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+    testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 41
   testRunner.When("Estimator double click on the estimate in the grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
