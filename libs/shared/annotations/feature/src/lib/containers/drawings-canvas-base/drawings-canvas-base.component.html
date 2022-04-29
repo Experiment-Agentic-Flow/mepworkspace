@@ -198,6 +198,7 @@
   <mep-canvas
     *ngIf="!isPhysicalDrawing"
     id="canvas"
+    [isDisabled]="isCanvasDisabled$ | async"
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="getDefaultUserSettings(this.userId)"
     [canvasCommand]="activeCommand"

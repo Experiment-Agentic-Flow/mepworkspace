@@ -4,8 +4,6 @@ using MEP.automation.core;
 using TechTalk.SpecFlow;
 using OpenQA.Selenium;
 using System.Collections.Generic;
-using System.Linq;
-using System;
 
 namespace liveCount_e2e.Pages
 {
@@ -28,17 +26,16 @@ namespace liveCount_e2e.Pages
     public bool IsCreateProjectPopUpDisplayed()
     {
       ActionsHelper.MoveToElement(CreateJobPopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-      return CreateJobPopUpTitle.Displayed;
+      return ActionsHelper.IsElementDisplayed(CreateJobPopUpTitle);
     }
-
-    public void SendKeysJobName()
+    public void SendKeysJobName(string JobName)
     {
-      DateTime date = DateTime.Now;
-      ActionsHelper.SendKeys(JobNameField, "LCC " + date);
+      ActionsHelper.SendKeys(JobNameField, JobName);
     }
     public string ReturnTextJobNameFieldValidationMessage() => ActionsHelper.ReturnText(JobNameFieldValidationMessage, By.ClassName("theme-input-error-message"));
-    public void SelectMeasurementUnit(string unitOfMeasure) => MeasurementUnitsRadioButtons.First(x => x.Text == unitOfMeasure).Click();
+    public void SelectMeasurementUnit(string unitOfMeasure) => ActionsHelper.ClickSpecificRecord(MeasurementUnitsRadioButtons, unitOfMeasure);
     public void ClickCreateButton() => ActionsHelper.Click(CreateButton);
+    public bool WaitforInvisibilityOfCreateJobButton() => ActionsHelper.IsElementInvisible(By.Id("btnCreateNewEstimate"));
     public void ClickCancelButton() => ActionsHelper.Click(CancelButton);
 
   }

@@ -8,6 +8,7 @@ using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 using OpenQA.Selenium;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
 
 namespace liveCount_e2e.Hooks
 {
@@ -45,11 +46,13 @@ namespace liveCount_e2e.Hooks
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
 
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenrioRegionIndustry);
+          WaitHelper waitHelper = new WaitHelper(webDriverManager);
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
 
           webDriverManager.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+          waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
         }
         else
         {
@@ -58,9 +61,11 @@ namespace liveCount_e2e.Hooks
         }
       }
 
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl)
+      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs")
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+        WaitHelper waitHelper = new WaitHelper(webDriverManager);
+        waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }

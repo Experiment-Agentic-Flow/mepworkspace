@@ -75,14 +75,14 @@ import { ProjectsStateService } from './module-services/projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
-
+import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
+import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
 @NgModule({
-  declarations: [AppComponent, ApierrorComponent],
+  declarations: [AppComponent],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
@@ -93,6 +93,8 @@ import { StateService as SharedContentPricingStateServiceInterface } from '@hcwo
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
+    { provide: SharedContentDistributorManagementStateServiceInterface, useExisting: SharedContentDistributorManagementStateService },
+    
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

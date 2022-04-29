@@ -56,19 +56,28 @@ export default class LinkedViewTool extends AnnotationTool {
 
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
-      fabric.loadSVGFromURL(svgPath, (objects) => {
-        objects.forEach(obj => obj.fill = '#009ad9');
-        this.options.width = 384;
-        this.options.height = 384;
-        this.options.locked = true;
-        
-        const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
-        linkView.scaleToWidth(50);
-        linkView.scaleToHeight(50);
+      this.addLink(svgPath,pCoords, true);
+    }
+    else{
+      this.options = this.resetOptions();
+    }
+  }
 
-        ActiveCanvas.canvas.add(linkView);
-        this.currentLinkAnnotations.push(linkView);
+  addLink(svgPath, pCoords,invokeCallBack){
+    fabric.loadSVGFromURL(svgPath, (objects) => {
+      objects.forEach(obj => obj.fill = '#009ad9');
+      this.options.width = 384;
+      this.options.height = 384;
+      this.options.locked = true;
+      
+      const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
+      linkView.scaleToWidth(50);
+      linkView.scaleToHeight(50);
 
+      ActiveCanvas.canvas.add(linkView);
+      this.currentLinkAnnotations.push(linkView);
+
+      if (invokeCallBack){
         CallbackHandler.invoke({
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           type: 'notify',
@@ -77,13 +86,10 @@ export default class LinkedViewTool extends AnnotationTool {
             viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom()
           },
         });
-       
-        ActiveCanvas.canvas.requestRenderAll();
-      });
-    }
-    else{
-      this.options = this.resetOptions();
-    }
+      }
+     
+      ActiveCanvas.canvas.requestRenderAll();
+    });
   }
 
   resetOptions() {

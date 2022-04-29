@@ -14,7 +14,7 @@ describe('PricingStatusService', () => {
   beforeEach(() => {
     const pricingServiceStub = MockService(DistributorPricingService);
     const pricingFacadeStub = MockService(DistributorPricingFacade, {
-      correlationId$: EMPTY,
+      pricingRequestId$: EMPTY,
     });
     const distributorPricingSignalrBuilderServiceStub = MockService(DistributorPricingSignalrBuilderService, {
       createHubConnection: (groupId: string) =>
@@ -49,11 +49,11 @@ describe('PricingStatusService', () => {
   });
 
   describe('Create hub Connection', () => {
-    const correlationIdSubject = new BehaviorSubject(undefined);
+    const pricingRequestIdSubject = new BehaviorSubject(undefined);
     let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
     beforeEach(() => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = correlationIdSubject.asObservable();
+      distributorPricingFacade.pricingRequestId$ = pricingRequestIdSubject.asObservable();
       const hubConnection = <HubConnection>{
         start: () => {
           return new Promise((resolve) => {
@@ -88,7 +88,7 @@ describe('PricingStatusService', () => {
           subject.pricingStatuses$.subscribe((pricingStatus) => {
             emit = pricingStatus;
           });
-          correlationIdSubject.next('1');
+          pricingRequestIdSubject.next('1');
           tick();
 
           hubConnectionOnSpy.calls
@@ -106,7 +106,7 @@ describe('PricingStatusService', () => {
           emit = pricingStatus;
         });
 
-        correlationIdSubject.next('2');
+        pricingRequestIdSubject.next('2');
         tick();
 
         expect(emit).toBeUndefined();
@@ -119,7 +119,7 @@ describe('PricingStatusService', () => {
 
         TestBed.inject(PricingStatusService);
 
-        correlationIdSubject.next('1');
+        pricingRequestIdSubject.next('1');
         tick();
         
         expect(pricingService.notifyDistributorPricingStatus).toHaveBeenCalled();
@@ -129,13 +129,13 @@ describe('PricingStatusService', () => {
   });
 
   describe('Stop hub Connection', () => {
-    const correlationIdSubject = new Subject<string>();
+    const pricingRequestIdSubject = new Subject<string>();
     let pricingStatusService: PricingStatusService;
     let hubConnection: HubConnection;
 
     beforeEach(fakeAsync(() => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = correlationIdSubject.asObservable();
+      distributorPricingFacade.pricingRequestId$ = pricingRequestIdSubject.asObservable();
       hubConnection = <HubConnection>{
         start: () => {
           return new Promise((resolve) => {
@@ -157,12 +157,12 @@ describe('PricingStatusService', () => {
       pricingStatusService = TestBed.inject(PricingStatusService);
       pricingStatusService.pricingStatuses$.subscribe();
 
-      correlationIdSubject.next('1');
+      pricingRequestIdSubject.next('1');
       tick();
     }));
 
     it('should stop previous hub connection when correlation id removed', fakeAsync(() => {
-      correlationIdSubject.next(undefined);
+      pricingRequestIdSubject.next(undefined);
       tick();
 
       expect(hubConnection.stop).toHaveBeenCalled();
@@ -173,7 +173,7 @@ describe('PricingStatusService', () => {
       pricingStatusService.pricingStatuses$.subscribe((pricingStatus) => {
         emit = pricingStatus;
       });
-      correlationIdSubject.next(undefined);
+      pricingRequestIdSubject.next(undefined);
       tick();
 
       expect(emit).toBeUndefined();
@@ -181,7 +181,7 @@ describe('PricingStatusService', () => {
 
     Object.keys(PricingStatuses).forEach((key) => {
       it(`should unsubscribe previous hub connection '${key}' method when correlation id removed`, fakeAsync(() => {
-        correlationIdSubject.next(undefined);
+        pricingRequestIdSubject.next(undefined);
         tick();
 
         expect(hubConnection.off).toHaveBeenCalledWith(key);

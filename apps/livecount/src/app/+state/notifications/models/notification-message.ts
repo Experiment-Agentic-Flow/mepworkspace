@@ -79,7 +79,11 @@ export type ReceivedNotificationMessage =
     }
   | {
       action: NOTIFICATION_COMMANDS.setJobActive;
-      actionParams: { id: string };
+      actionParams: {
+        id: string;
+        filterJobId?: string;
+        filterJobName?: string;
+      };
     }
   | {
       action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings;
@@ -103,5 +107,9 @@ export type ReceivedNotificationMessage =
     }
   | {
       action: NOTIFICATION_COMMANDS.selectTakeoff;
+      actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.filterTakeoff;
       actionParams: { takeoffId: string[] };
     };

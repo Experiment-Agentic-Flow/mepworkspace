@@ -38,6 +38,39 @@ describe('SharedConfirmationDialog', () => {
     expect(confirmationDialog).toBeTruthy();
   });
 
+  describe('okConfirmation', () => {
+    using.cases(
+    ['de', false],
+    ['de', true],
+    ['en-gb', false],
+    ['en-gb', true],
+    ['en-us', false],
+    ['en-us', true],
+    ['fr', false],
+    ['fr', true]).it(
+      'should call open on the dialog service with specific defaults', fakeAsync((activeLanguage, canClose) => {
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
+
+      confirmationDialog.okConfirmation('message', canClose);
+      flush();
+
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        enableClose: false,
+        width:"307px",
+        height: "auto",
+        minHeight: "120px",
+        data: {
+          title: null,
+          message: 'message',
+          primaryButtonText: 'ok',
+          secondaryButtonText: null,
+          isCloseButtonDisabled: canClose
+        }
+      })
+    }));
+  });
+
   describe('deleteConfirmation', () => {
     using.cases(['de'], ['en-gb'],['en-us']).it(
       'should call open on the dialog service with specific default if active language is not french', fakeAsync((activeLanguage) => {
@@ -56,7 +89,8 @@ describe('SharedConfirmationDialog', () => {
           title: 'permanentlyDeleteItem',
           message: 'message',
           primaryButtonText:"yesDelete",
-          secondaryButtonText:"cancelButton"
+          secondaryButtonText:"cancelButton",
+          isCloseButtonDisabled: false
         }
       })
     }));
@@ -80,7 +114,8 @@ describe('SharedConfirmationDialog', () => {
           title: 'permanentlyDeleteItem',
           message: undefined,
           primaryButtonText:"yesDelete",
-          secondaryButtonText:"cancelButton"
+          secondaryButtonText:"cancelButton",
+          isCloseButtonDisabled: false
         }
       }))
     }));
@@ -105,7 +140,8 @@ describe('SharedConfirmationDialog', () => {
           title: 'quitEdit',
           message: 'warningQuit',
           primaryButtonText:"yesQuit",
-          secondaryButtonText:"keepEditing"
+          secondaryButtonText:"keepEditing",
+          isCloseButtonDisabled: false
         }
       })
     }));
@@ -129,7 +165,8 @@ describe('SharedConfirmationDialog', () => {
           title: 'quitEdit',
           message: 'warningQuit',
           primaryButtonText:"yesQuit",
-          secondaryButtonText:"keepEditing"
+          secondaryButtonText:"keepEditing",
+          isCloseButtonDisabled: false
         }
       })
     }));
@@ -153,7 +190,8 @@ describe('SharedConfirmationDialog', () => {
           title: 'quitEdit',
           message: 'warningQuit',
           primaryButtonText:"yesQuit",
-          secondaryButtonText:"keepEditing"
+          secondaryButtonText:"keepEditing",
+          isCloseButtonDisabled: false
         }
       })
     }));
@@ -178,7 +216,8 @@ describe('SharedConfirmationDialog', () => {
           title: 'quitCreate',
           message: 'warningQuit',
           primaryButtonText:"yesQuit",
-          secondaryButtonText:"keepCreating"
+          secondaryButtonText:"keepCreating",
+          isCloseButtonDisabled: false
         }
       })
     }));
@@ -202,7 +241,8 @@ describe('SharedConfirmationDialog', () => {
           title: 'quitCreate',
           message: 'warningQuit',
           primaryButtonText:"yesQuit",
-          secondaryButtonText:"keepCreating"
+          secondaryButtonText:"keepCreating",
+          isCloseButtonDisabled: false
         }
       })
     }));
@@ -226,7 +266,8 @@ describe('SharedConfirmationDialog', () => {
           title: 'quitCreate',
           message: 'warningQuit',
           primaryButtonText:"yesQuit",
-          secondaryButtonText:"keepCreating"
+          secondaryButtonText:"keepCreating",
+          isCloseButtonDisabled: false
         }
       })
     }));
