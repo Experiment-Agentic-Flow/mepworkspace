@@ -231,4 +231,15 @@ describe('ViewsPanelComponent', () => {
       expect(setSpy).toHaveBeenCalledWith(allViewsMockData[0].drawingId, allViewsMockData[0].viewport)
     });
   });
+
+  describe('cancelCurrentTakeOff', () => {
+    it('should cancel the current takeoff if the pinned view takes me to another drawing', () => {
+      component.drawingId = 'dummy-id'
+      spyOn(component.cancelCurrentTakeOff, 'emit');
+
+      component.selectPinnedView(allViewsMockData[0]);
+
+      expect(component.cancelCurrentTakeOff.emit).toHaveBeenCalled();
+    });
+  })
 });

@@ -177,7 +177,8 @@
 
       <mep-views-panel *ngIf="showViews" 
         [drawingId]="activeDrawing.id"
-        [estimateJobId]="selectedEstimateId">
+        [estimateJobId]="selectedEstimateId"
+        (cancelCurrentTakeOff)="onCancelCurrentTakeOff()">
       </mep-views-panel>
     </ng-template>
 

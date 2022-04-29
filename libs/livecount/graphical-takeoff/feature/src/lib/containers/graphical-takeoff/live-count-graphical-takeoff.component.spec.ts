@@ -197,4 +197,18 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(component.isSpinnerVisible).toBe(false);
     });
   });
+
+  describe('onCancelCurrentTakeOff', () => {
+    it('should cancel the current takeoff', () => {
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'cancelCurrentTakeoff');
+
+      component.onCancelCurrentTakeOff();
+
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+    });
+  })
 });
