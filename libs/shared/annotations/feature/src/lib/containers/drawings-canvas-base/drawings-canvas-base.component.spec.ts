@@ -5151,4 +5151,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
     });
   });
+
+  describe('onCancelCurrentTakeOff', () => {
+    it('should cancel the current takeoff', () => {
+      spyOn(component.cancelCurrentTakeOff, 'emit');
+      component.onCancelCurrentTakeOff();
+      expect(component.cancelCurrentTakeOff.emit).toHaveBeenCalled();
+    })
+  });
+
 });

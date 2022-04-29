@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -12,6 +12,7 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
+  @Output() cancelCurrentTakeOff: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
   allViews: View[];
@@ -23,7 +24,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   constructor(
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
-    private formBuilder: FormBuilder,
+    private formBuilder: FormBuilder
   ) {}
 
   ngOnInit(): void {
@@ -111,5 +112,8 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
 
   selectPinnedView(view: View) {
     this.canvasManager.setDrawingView(view.drawingId, view.viewport);
+    if (this.drawingId !== view.drawingId) {      
+      this.cancelCurrentTakeOff.emit();
+    }
   }
 }
