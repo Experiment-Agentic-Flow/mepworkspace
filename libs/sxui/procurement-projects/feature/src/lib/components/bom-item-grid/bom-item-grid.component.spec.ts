@@ -46,7 +46,7 @@ describe('BomGridComponent', () => {
         sessionToken$: EMPTY,
         publishItemsForDistributorPricing: () => {},
         applicationName: 'app-name',
-        userId$: EMPTY
+        userId$: EMPTY,
       });
 
       const bomServiceStub = {
@@ -56,11 +56,17 @@ describe('BomGridComponent', () => {
       const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
         itemId: {
           dataField: 'itemId',
-          groupIndex: 999,
+          groupIndex: 99,
         },
-        requiredQuantity: {},
-        orderedQuantity: {},
-        outstandingQuantity: {},
+        requiredQuantity: {
+          dataField: 'requiredQuantity',
+        },
+        orderedQuantity: {
+          dataField: 'orderedQuantity',
+        },
+        outstandingQuantity: {
+          dataField: 'outstandingQuantity',
+        },
       });
 
       TestBed.configureTestingModule({
@@ -674,6 +680,71 @@ describe('BomGridComponent', () => {
       component.mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['supplier']);
 
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemId', 'groupIndex', 99);
+    });
+  });
+
+  describe('On row prepared', () => {
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let component: BomItemGridComponent;
+    let event: any;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      event = <any>{
+        rowType: 'group',
+        cells: [
+          {
+            column: {
+              dataField: 'requiredQuantity',
+            },
+          },
+          {
+            column: {
+              cssClass: 'expand',
+            },
+          },
+        ],
+        columns: [
+          {
+            dataField: 'itemId',
+            groupIndex: 99,
+          },
+        ],
+        rowElement: {
+          cells: [
+            {
+              style: {
+                visibility: 'visible',
+              },
+            },
+          ],
+        },
+        groupIndex: 0,
+      };
+    });
+
+    it('should not hide group summary column values when row type is not group', () => {
+      event.rowType = 'cell';
+
+      component.mepGrid.gridOptions.onRowPrepared(event);
+
+      expect(event.rowElement.cells[0].style.visibility).toEqual('visible');
+    });
+
+    it('should not hide group summary column values when grid grouped using item id', () => {
+      event.groupIndex = 99;
+
+      component.mepGrid.gridOptions.onRowPrepared(event);
+
+      expect(event.rowElement.cells[0].style.visibility).toEqual('visible');
+    });
+
+    it('should hide group summary column values when grid grouped other than item di', () => {
+      component.mepGrid.gridOptions.onRowPrepared(event);
+
+      expect(event.rowElement.cells[0].style.visibility).toEqual('hidden');
     });
   });
 });
