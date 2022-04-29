@@ -12,6 +12,7 @@ export class EstimateTakeoffFacade {
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
+  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsLineItemDuplicated);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
@@ -44,6 +45,10 @@ export class EstimateTakeoffFacade {
 
   deleteLineItem(itemId: string) {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItem({ itemId }));
+  }
+
+  duplicateAssembly(assembly: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
   }
 
   setSelectedLineItem(item: EstimateLineItem) {
