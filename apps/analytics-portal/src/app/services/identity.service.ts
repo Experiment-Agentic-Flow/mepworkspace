@@ -76,7 +76,6 @@ export class IdentityService {
     this.stateService.setHasValidToken(true);
     this.stateService.setIdToken(res.idToken);
     this.stateService.refreshNotifications();
-    this.stateService.setProfitAiEligibility();
     this.stateService.setTokenTimeout(moment(res.expires));
 
     this.router.navigateByUrl(this.storageService.getRedirectUrl() === '/' ?

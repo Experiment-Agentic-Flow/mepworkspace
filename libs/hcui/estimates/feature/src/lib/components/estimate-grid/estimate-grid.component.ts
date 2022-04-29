@@ -8,6 +8,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
+  defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
@@ -16,7 +17,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from '../../models/estimate-constants';
@@ -43,9 +44,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isCreateJobsFeatureEnabled = false;
   private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
+  hideCopyEstimateButton$ = new BehaviorSubject(false);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
+  isCopyJobPopUpVisible: boolean;
   hasEstimates: boolean;
 
   constructor(
@@ -74,11 +77,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         withLatestFrom(
           this.estimatesFacade.loaded$,
           this.stateService.selectedProjectId$,
+          this.stateService.featureFlagData$
         ),
         filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([allEstimates, loaded, projectId]) => {
+      .subscribe(([allEstimates, loaded, projectId, ffData]) => {
         this.projectId = projectId;
         if (loaded) {
           if (this.applicationId === ApplicationType.Mep  && this.projectId) {
@@ -96,6 +100,15 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
             } else {
               this.hideCreateEstimateButton$.next(true);
             }
+            if(ffData.LC_DebugTools) {
+              this.hideCopyEstimateButton$.next(false);
+            }
+            else {
+              this.hideCopyEstimateButton$.next(true);
+            }
+          }
+          else {
+            this.hideCopyEstimateButton$.next(true);
           }
 
           this.hasEstimates = allEstimates.length !== 0 ? true : false;
@@ -141,6 +154,18 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         itemClicked: (action: MEPToolbarItem) => {
           this.editEstimate();
         }
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.hideCopyEstimateButton$,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        id: 'copyEstimate',
+        tooltipText: "Copy Job",
+        templateCssClass: 't-input-icon t-input-icon-new ticons ticons-file_copy action-icon icon-small',
+        iconOnly: true,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.copyEstimate(this.selectedRows?.value[0]);
+        },
       },
       {
         ...defaultCreateToolbarItem,
@@ -232,5 +257,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
       }),
     ] as MEPToolbarItem[];
+  }
+
+  copyEstimate(estimate: HcuiEstimateViewModel) {
+    this.isCopyJobPopUpVisible = true;
+  }
+
+  onCloseCopyJobPopup() {
+    this.isCopyJobPopUpVisible = false;
   }
 }

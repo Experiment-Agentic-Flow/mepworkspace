@@ -8,7 +8,7 @@ import { FilterManager } from '../filter-manager';
 import { ContentBrowserFacade } from '../../+state/content-browser.facade';
 import { RadiatorMapper } from './radiator-mapper';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
-import * as mocks from '../test.mocks';
+import { DetailComponentMocks } from '../test.mocks';
 
 describe('RadiatorMapper', () => {
   const dataSource: FilterData = new FilterData();
@@ -22,7 +22,12 @@ describe('RadiatorMapper', () => {
   let mapper: RadiatorMapper;
 
   beforeEach(() => {
-    manager = new FilterManager(dataSource, dataService, mocks.mockedFilterProperties, contentBrowserFacade);
+    manager = new FilterManager(
+      dataSource,
+      dataService,
+      DetailComponentMocks.mockedFilterProperties,
+      contentBrowserFacade
+    );
     mapper = new RadiatorMapper(manager);
   });
 

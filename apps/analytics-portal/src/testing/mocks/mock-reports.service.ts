@@ -50,10 +50,6 @@ export class MockReportsService {
     return of([]);
   }
 
-  public getProfitAiReport(): Observable<EmbedReportViewModel> {
-    return of(MockFactory.getMockEmbedReportViewModel());
-  }
-
   public getUrlForEmbedReport(): string {
     return `fake/url/for/getUrlForEmbedReport`;
   }
@@ -66,26 +62,11 @@ export class MockReportsService {
     return `fake/url/for/getUrlForInternalEmbedReport`;
   }
 
-  public getUrlForProfitAIReport(): string {
-    return `fake/url/for/getUrlForProfitAIReport`;
-  }
-
-  public getUrlForProfitAiHistoryReport(customerId: string): string {
-    return `fake/url/for/getUrlForProfitAiHistoryReport`;
-  }
-
   public embedReportInHtmlElement(): Embed {
     return new MockEmbed() as unknown as Embed;
   }
 
   public resetHtmlElement(): void {
-  }
-
-  public printProfitAiReport(): void {
-  }
-
-  public getProfitAiHistoryReport(customerId: string): Observable<EmbedReportViewModel> {
-    return of(new EmbedReportViewModel());
   }
 
   public putBookmark(appId: string, userId: string, bookmarkId: string): Observable<any> {

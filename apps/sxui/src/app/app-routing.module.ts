@@ -8,7 +8,6 @@ import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shar
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { menuType } from './menu/menu-type';
 import { RedirectGuard } from './services/redirect.guard';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AccessGuard } from './services/guards/access.guard';
 
 const routes: Routes = [
@@ -100,7 +99,8 @@ const routes: Routes = [
   },
   {
     path: 'apiError',
-    component: ApierrorComponent,
+    loadChildren: () =>
+    import('@hcworkspace/shared/error/feature').then((m) => m.SharedErrorFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
