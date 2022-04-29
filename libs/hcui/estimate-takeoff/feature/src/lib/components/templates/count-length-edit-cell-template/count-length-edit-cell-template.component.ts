@@ -31,5 +31,4 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
     const { showAnnotationIcon } = super.loadCellLookupData(cellData);
      return showAnnotationIcon;
   }
-
 }
