@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomLineModel, BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
@@ -19,6 +19,8 @@ import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
+import { Column } from 'devextreme/ui/data_grid';
+import { DxElement } from 'devextreme/core/element';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -30,7 +32,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() bomId: string;
 
+  private readonly hideColumnValuesOnGrouping = [
+    this.bomGridColumnDefinition.orderedQuantity.dataField,
+    this.bomGridColumnDefinition.requiredQuantity.dataField,
+    this.bomGridColumnDefinition.outstandingQuantity.dataField,
+  ];
   private applicationName = this.stateService.applicationName;
+
   requestOptions: BomRequestOptions = {
     bomId: undefined,
     authorizationToken: undefined,
@@ -90,6 +98,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
 
     // event handlers
+    this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
     this.gridOptions.grouping.onGroupingSelectionChanged = () => {
       this.mepGrid.dxGrid.instance.columnOption(
@@ -98,6 +107,27 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         this.bomGridColumnDefinition.itemId.groupIndex
       );
     };
+  }
+
+  onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
+    if (e.isSuccess && !e.isFinal) return;
+
+    this.isGridLoadPanelDisabled = false;
+
+    if (e.isSuccess) {
+      this.toastService.success(
+        `${this.translocoService.translate(
+          'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateSuccessMessage'
+        )}`
+      );
+      this.reloadGridData();
+    } else {
+      this.toastService.error(
+        `${this.translocoService.translate(
+          'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailedMessage'
+        )}`
+      );
+    }
   }
 
   private setupToolbarOptions() {
@@ -220,29 +250,29 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     return pricingItem;
   }
 
-  onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
-    if (e.isSuccess && !e.isFinal) return;
-
-    this.isGridLoadPanelDisabled = false;
-
-    if (e.isSuccess) {
-      this.toastService.success(
-        `${this.translocoService.translate(
-          'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateSuccessMessage'
-        )}`
-      );
-      this.reloadGridData();
-    } else {
-      this.toastService.error(
-        `${this.translocoService.translate(
-          'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailedMessage'
-        )}`
-      );
-    }
-  }
-
   private reloadGridData() {
     this.mepGrid.dxGrid?.instance.refresh(true);
+  }
+
+  private onRowPrepared(event: {
+    rowType: string;
+    columns: Column[];
+    groupIndex: number;
+    rowElement: any;
+    cells: any[];
+  }) {
+    if (event.rowType === 'group') {
+      const itemIdGroupIndex = event.columns.find(
+        (column) => column.dataField === this.bomGridColumnDefinition.itemId.dataField
+      ).groupIndex;
+      if (event.groupIndex !== itemIdGroupIndex) {
+        event.cells.forEach((cell, index) => {
+          if (!!cell.column.dataField && this.hideColumnValuesOnGrouping.indexOf(cell.column.dataField) > -1) {
+            event.rowElement.cells[index].style.visibility = 'hidden';
+          }
+        });
+      }
+    }
   }
 
   ngOnDestroy() {

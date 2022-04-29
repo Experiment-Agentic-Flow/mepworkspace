@@ -20,6 +20,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'itemId',
         expected: {
           dataField: 'itemId',
+          name: 'itemId',
           visible: false,
           showInColumnChooser: false,
           customGroupCellTemplate: {
@@ -32,6 +33,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'manufacturerName',
         expected: {
           dataField: 'manufacturerName',
+          name: 'manufacturerName',
           allowGrouping: true,
         },
       },
@@ -39,18 +41,21 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'catalogNumber',
         expected: {
           dataField: 'catalogNumber',
+          name: 'catalogNumber',
         },
       },
       {
         propertyName: 'itemDescription',
         expected: {
           dataField: 'itemDescription',
+          name: 'itemDescription',
         },
       },
       {
         propertyName: 'commodity',
         expected: {
           dataField: 'itemType',
+          name: 'itemType',
           allowGrouping: true,
         },
       },
@@ -58,18 +63,21 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'sourcePrice',
         expected: {
           dataField: 'sourcePrice',
+          name: 'sourcePrice',
         },
       },
       {
         propertyName: 'priceQuantity',
         expected: {
           dataField: 'priceQuantity',
+          name: 'priceQuantity',
         },
       },
       {
         propertyName: 'supplier',
         expected: {
           dataField: 'supplierName',
+          name: 'supplierName',
           allowEditing: true,
           allowGrouping: true,
         },
@@ -78,6 +86,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'supplierPrice',
         expected: {
           dataField: 'supplierPrice',
+          name: 'supplierPrice',
           alignment: 'right',
           allowEditing: true,
         },
@@ -86,6 +95,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'lastUpdated',
         expected: {
           dataField: 'lastUpdatedDate',
+          name: 'lastUpdatedDate',
           dataType: 'date',
         },
       },
@@ -93,6 +103,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'requiredQuantity',
         expected: {
           dataField: 'requiredQuantity',
+          name: 'requiredQuantity',
           alignment: 'right',
         },
       },
@@ -100,6 +111,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'orderedQuantity',
         expected: {
           dataField: 'orderedQuantity',
+          name: 'orderedQuantity',
           alignment: 'right',
         },
       },
@@ -107,6 +119,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'outstandingQuantity',
         expected: {
           dataField: 'outstandingQuantity',
+          name: 'outstandingQuantity',
           alignment: 'right',
         },
       },
@@ -114,6 +127,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'order',
         expected: {
           dataField: 'order',
+          name: 'order',
         },
       },
     ];
