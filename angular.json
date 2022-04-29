@@ -13,11 +13,6 @@
     "ctui-assemblies-feature": "libs/ctui/assemblies/feature",
     "ctui-assemblies-model": "libs/ctui/assemblies/model",
     "ctui-e2e": "apps/ctui-e2e",
-    "sxui": "apps/sxui",
-    "sxui-e2e": "apps/sxui-e2e",
-    "sxui-procurement-projects-data-access": "libs/sxui/procurement-projects/data-access",
-    "sxui-procurement-projects-feature": "libs/sxui/procurement-projects/feature",
-    "sxui-procurement-projects-model": "libs/sxui/procurement-projects/model",
     "devextreme-test-doubles": "libs/devextreme-test-doubles",
     "elementselector": "apps/elementselector",
     "elementselector-e2e": "apps/elementselector-e2e",
@@ -76,6 +71,7 @@
     "luckinsmodule": "libs/luckinsmodule",
     "quickconnector": "apps/quickconnector",
     "quickconnector-e2e": "apps/quickconnector-e2e",
+    "shared-analytics-data-sharing": "libs/shared/analytics/data-sharing",
     "shared-annotations-data-access": "libs/shared/annotations/data-access",
     "shared-annotations-feature": "libs/shared/annotations/feature",
     "shared-annotations-model": "libs/shared/annotations/model",
@@ -165,6 +161,11 @@
     "shared-views-feature": "libs/shared/views/feature",
     "shared-views-model": "libs/shared/views/model",
     "shared-views-ui": "libs/shared/views/ui",
+    "sxui": "apps/sxui",
+    "sxui-e2e": "apps/sxui-e2e",
+    "sxui-procurement-projects-data-access": "libs/sxui/procurement-projects/data-access",
+    "sxui-procurement-projects-feature": "libs/sxui/procurement-projects/feature",
+    "sxui-procurement-projects-model": "libs/sxui/procurement-projects/model",
     "symbol-points": "libs/symbol-points",
     "systemmanager": "apps/systemmanager",
     "systemmanager-e2e": "apps/systemmanager-e2e",
@@ -198,6 +199,7 @@
     "teklamep-systemmanager-shell": "libs/teklamep/systemmanager/shell",
     "teklamep-systemmanager-util": "libs/teklamep/systemmanager/util",
     "ui-common": "libs/ui-common",
-    "utils-common": "libs/utils-common"
+    "utils-common": "libs/utils-common",
+    "data-sharing": "libs/shared/analytics/data-sharing"
   }
 }
