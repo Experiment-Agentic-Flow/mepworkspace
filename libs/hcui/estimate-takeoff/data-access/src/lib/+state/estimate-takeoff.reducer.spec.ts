@@ -1159,4 +1159,31 @@ describe('EstimateTakeoff Reducer', () => {
       });
     });
   });
+
+  describe('duplicateAssembly & duplicateAssemblySuccess', () => {
+    it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateAssembly()', () => {
+      const action = EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{} });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemDuplicated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+
+    it('should clear properties when duplicateAssemblySuccess()', () => {
+      const action = EstimateTakeoffActions.duplicateAssemblySuccess({ assembly: <EstimateLineItem>{} });
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(resultState).toBeDefined();
+
+      expect(resultState.isEstimateItemDuplicated).toBe(true);
+      expect(resultState.isEstimateItemError).toBe(false);
+      expect(resultState.selectedEstimateLineItem).toBeUndefined();
+    });
+  });
 });
