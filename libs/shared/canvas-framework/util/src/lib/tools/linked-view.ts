@@ -57,20 +57,19 @@ export default class LinkedViewTool extends AnnotationTool {
 
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
-      this.addLink(svgPath, pCoords, true, ActiveTool.properties.layerId);
+      this.addLink(svgPath, pCoords, true);
     }
     else{
       this.options = this.resetOptions();
     }
   }
 
-  addLink(svgPath, pCoords,invokeCallBack, layerId, linkedViewPartnerId = ""){
+  addLink(svgPath, pCoords, invokeCallBack, linkedViewPartnerId = ""){
     fabric.loadSVGFromURL(svgPath, (objects) => {
       objects.forEach(obj => obj.fill = '#009ad9');
       this.options.width = 384;
       this.options.height = 384;
       this.options.linkedViewPartnerId = linkedViewPartnerId;
-      this.options.layerId = layerId;
       this.options.specialType = DecorationSpecialTypes.linkDecoration;
 
       const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);

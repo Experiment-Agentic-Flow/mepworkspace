@@ -244,7 +244,6 @@ export class ObjectFactory {
 
     properties.left = points.x;
     properties.top = points.y;
-    properties.layerId = options.layerId
 
     var pathGroup = new fabric.Group(objects, properties);
     return pathGroup;
