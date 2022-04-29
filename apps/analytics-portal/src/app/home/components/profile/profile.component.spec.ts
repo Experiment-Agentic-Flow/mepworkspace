@@ -382,4 +382,12 @@ describe('ProfileComponent', () => {
     expect(component.stateService.effectiveParentCustomerId).toEqual(component.user.customerId.toString());
     expect(component.stateService.effectiveChildCustomerId).toEqual('456');
   });
+
+  it('should set the value to change whether the choose customer menu is shown', () => {
+    component.handleCustomerSelection(true);
+    expect(component.isSelectingCustomer).toEqual(true);
+
+    component.handleCustomerSelection(false);
+    expect(component.isSelectingCustomer).toEqual(false);
+  });
 });
