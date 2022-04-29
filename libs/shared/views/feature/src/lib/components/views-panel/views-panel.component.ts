@@ -14,11 +14,12 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @Input() estimateJobId: string;
   @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
-  allViews: View[];
+  allViews: View[] = [];
   filteredViews: View[];
   filterValue: string;
   viewsLoaded = false;
   viewsCountCheck: number;
+  selectedPinnedView: View;
 
   constructor(
     private viewsFacade: ViewsFacade,
@@ -29,6 +30,9 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   ngOnInit(): void {
     this.initForm();
     this.viewsFacade.allViews$.subscribe(x => {
+      if (x.length > this.allViews.length) {
+        this.resetForm();
+      }
       this.allViews = x.filter(view => view.name);
       if(this.viewsCountCheck == null) {
         this.viewsCountCheck = x.length;
@@ -50,6 +54,10 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.saveViewForm = this.formBuilder.group({
       name: []
     });
+  }
+
+  resetForm() {
+    this.saveViewForm.reset();
   }
 
   onSubmit() {
@@ -110,6 +118,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   }
 
   selectPinnedView(view: View) {
-    this.canvasManager.setDrawingView(view.drawingId, view.viewport);
+    this.selectedPinnedView = view;
+    this.canvasManager.setDrawingView(this.selectedPinnedView.drawingId, this.selectedPinnedView.viewport);
   }
 }
