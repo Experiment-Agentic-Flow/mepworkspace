@@ -1,9 +1,10 @@
 import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxDataGridModule, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridModule, DxNumberBoxComponent, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
+import { MockComponent } from 'ng-mocks';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -49,6 +50,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
         TranslocoDecimalStub,
         SvgIconComponentStub,
         MockNgbTooltip,
+        MockComponent(DxNumberBoxComponent),
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
@@ -63,4 +65,74 @@ describe('CountLengthEditCellTemplateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'length',
+        name: 'length',
+        cellTemplate: 'countLengthEditCellTemplate',
+      },
+    ];
+
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const annotationIcon = fixture.debugElement.nativeElement.querySelector('#annotationIcon') as HTMLDivElement;
+
+    expect(annotationIcon.attributes.getNamedItem('tooltipclass').value).toContain('count-length-floating-tooltip');
+    expect(annotationIcon).toBeDefined();
+  }));
+
+  it('should set read-only-cell ngClass when isReadOnly is true', fakeAsync(() => {
+    const cellLookupData = { cellText: 3, isReadOnly: true };
+    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'length',
+        name: 'length',
+        cellTemplate: 'countLengthEditCellTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector(
+      '.count-length-edit-template'
+    ) as HTMLDivElement;
+
+    expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
+  }));
+
+  it('onDataChange() should call setValue() method when a cell is updated', () => {
+    const fixture = TestBed.createComponent(CountLengthEditCellTemplateComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const cellInfo: any = {
+      setValue: () => {},
+    };
+    const event = { value: 3 };
+    const setValueSpy = spyOn(cellInfo, 'setValue');
+    component.onDataChange(event, cellInfo);
+
+    expect(setValueSpy).toHaveBeenCalledWith(3);
+  });
 });
+
