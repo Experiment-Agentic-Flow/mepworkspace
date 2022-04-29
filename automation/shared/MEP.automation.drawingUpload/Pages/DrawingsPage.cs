@@ -23,7 +23,7 @@ namespace MEP.automation.drawingUpload.Pages
     private IReadOnlyCollection<IWebElement> DrawingName => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
     private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(By.CssSelector("[data-test-field=\"createdDate\"]"));
     private IWebElement ScaleDropdown => WebDriver.FindElements(By.CssSelector("[aria-label=\"Select\"]")).ElementAt(1);
-    public IReadOnlyCollection<IWebElement> ScaleOptions => WebDriver.FindElements(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]"));
+    public IList<IWebElement> ScaleOptions => WebDriver.FindElements(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")).ToList();
 
     //Methods
     public void UploadPdfDrawing(string drawing)
@@ -40,8 +40,6 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickDrawingScaleByIndex() => ActionsHelper.Click(ScaleDropdown);
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, (By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")), Times.MINUTE);
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), (By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")), Times.MINUTE);
-
-
   }
 }
 

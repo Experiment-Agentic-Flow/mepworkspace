@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
 
 namespace MEP.automation.drawingUpload.Helper
 {
@@ -65,17 +64,26 @@ namespace MEP.automation.drawingUpload.Helper
     {
       DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
       Actions actions = new Actions(_webDriverManager.WebDriver);
+
       var count = drawingsPage.ReturnCountOfAllDrawingScaleOptions();
+      var selector = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
       string[] ScaleOptions = new string[count];
-      for (var i = 0; i < count; i++)
+
+      IList<IWebElement> ScaleOptions1 = _webDriverManager.WebDriver.FindElements(selector);
+
+      for (var i = count -1; i >= 0; i--)
       {
         if (i > 12)
         {
           actions.MoveToElement((IWebElement)drawingsPage.ScaleOptions.Last());
           actions.Perform();
-          continue;
         }
-        ScaleOptions[i] = drawingsPage.ReturnTextAllDrawingsScales(i);
+        else
+        {
+          actions.MoveToElement((IWebElement)drawingsPage.ScaleOptions.First());
+          actions.Perform();
+        }
+        ScaleOptions[i] = ScaleOptions1.ElementAt(i).Text;
       }
       return ScaleOptions;
     }
