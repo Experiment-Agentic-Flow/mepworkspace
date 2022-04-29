@@ -422,6 +422,7 @@ describe('BomGridComponent', () => {
       expect(spinnerDirective.mepSpinner).toBeFalsy();
     });
   });
+  
   describe('Order Button', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
     let orderButtonToolbarItem: MEPToolbarItem;
