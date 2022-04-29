@@ -53,7 +53,7 @@
   </div>
   <div #viewsListSection class="view-section" id="viewListSection">
     <div>
-      <div #viewList *ngFor="let v of (viewsLoaded ? filteredViews : [])" class="view-container" title="{{v.name}}">
+      <div #viewList *ngFor="let v of (viewsLoaded ? filteredViews : [])" class="view-container" title="{{v.name}}" [ngClass]="{'selected-pinned-view' : v?.id === selectedPinnedView?.id}" >
         <div class="name" (click)="selectPinnedView(v)">
           {{v.name}}
         </div>
