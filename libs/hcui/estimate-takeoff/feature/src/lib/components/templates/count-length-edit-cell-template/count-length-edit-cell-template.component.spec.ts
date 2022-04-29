@@ -1,10 +1,8 @@
 import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxTemplateDirective } from 'devextreme-angular';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxDataGridModule, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 
 @Component({
@@ -43,6 +41,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule],
       declarations: [
         CountLengthEditCellTemplateComponent,
         DxTemplateDirective,
