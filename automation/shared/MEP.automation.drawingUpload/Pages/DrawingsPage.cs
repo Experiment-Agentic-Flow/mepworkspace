@@ -4,8 +4,8 @@ using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
-using MEP.automation.core.Values;
 using OpenQA.Selenium.Support.UI;
+using MEP.automation.core.Values;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -22,10 +22,10 @@ namespace MEP.automation.drawingUpload.Pages
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(By.CssSelector("input[type=file]"));
     private IReadOnlyCollection<IWebElement> DrawingName => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
     private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(By.CssSelector("[data-test-field=\"createdDate\"]"));
-    //private IWebElement ScaleDropdown => WebDriver.FindElement(By.CssSelector("[aria-label=\"Select\"]")).FindElements(By.ClassName("dx-dropdowneditor-icon")).ElementAt(1);
     private IWebElement ScaleDropdown => WebDriver.FindElements(By.CssSelector("[aria-label=\"Select\"]")).ElementAt(1);
-    private IWebElement ScaleOptions => WebDriver.FindElement(By.ClassName("dx-item.dx-list-item")); 
+    public IReadOnlyCollection<IWebElement> ScaleOptions => WebDriver.FindElements(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]"));
 
+    //Methods
     public void UploadPdfDrawing(string drawing)
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
@@ -38,7 +38,10 @@ namespace MEP.automation.drawingUpload.Pages
     public bool IsUploadedDateTextPresent(string text, int index) => ActionsHelper.IsElementTextPresent(UploadedDate.ElementAt(index), text);
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(UploadedDate.ElementAt(index), By.CssSelector("[data-test-field=\"createdDate\"]"));
     public void ClickDrawingScaleByIndex() => ActionsHelper.Click(ScaleDropdown);
-    public string ReturnTextAllDrawingsScales() => ActionsHelper.ReturnText(ScaleOptions, By.ClassName("dx-item.dx-list-item"));
+    public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, (By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")), Times.MINUTE);
+    public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), (By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")), Times.MINUTE);
+
+
   }
 }
 

@@ -13,15 +13,18 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
   {
     private JobsHelper _jobsHelper;
     private DrawingsPage _drawingsPage;
+    private DrawingsHelper _drawingsHelper;
 
     public DrawingsPageSetScaleFeatureSteps
       (
       JobsHelper jobsHelper,
-      DrawingsPage drawingsPage
+      DrawingsPage drawingsPage,
+      DrawingsHelper drawingsHelper
       )
     {
       _jobsHelper = jobsHelper;
       _drawingsPage = drawingsPage;
+      _drawingsHelper = drawingsHelper;
     }
 
     [When(@"I expand the Scale dropdown")]
@@ -29,15 +32,26 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     {
 
       _drawingsPage.ClickDrawingScaleByIndex();
-     // _drawingsPage.ClickDrawingScaleByIndex(1);
     }
 
     [Then(@"The default list of (.*) scales is present")]
     public void ThenTheDefaultListOfScalesIsPresent(string unitOfMeasure)
     {
-      _drawingsPage.ReturnTextAllDrawingsScales().ShouldBe("ABC");
-    }
+      string[] ImperialDefaultScales = { "I 1", "I 2", "I", "I4" };
+      string[] MetricDefaultScales = { "M 1", "M 2", "M3", "M4" };
 
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions().ShouldBe(ImperialDefaultScales);
+          break;
+        case "Metric (centimeters, meters)":
+          _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions().ShouldBe(MetricDefaultScales);
+          break;
+        default:
+          break;
+      }
+    }
 
     [When(@"I assign a drawing scale by the scale dropdown")]
     public void WhenIAssignADrawingScaleByTheScaleDropdown()
