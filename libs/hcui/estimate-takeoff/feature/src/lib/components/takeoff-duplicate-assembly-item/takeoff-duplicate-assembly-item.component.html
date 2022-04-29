@@ -32,6 +32,8 @@
           [countValue]="duplicateItem?.assemblyCount"
           [lengthValue]="duplicateItem?.assemblyLength"
           [assemblyType]="duplicateItem?.assemblyType"
+          (countEdited)="onCountEdited($event)"
+          (lengthEdited)="onLengthEdited($event)"   
         ></mep-length-count-assembly>
         </div>
         <div class="form-group">
@@ -53,10 +55,10 @@
         <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"
           [editable]="false"
-          [isTotalsCalculationsEnabled]="!duplicateItem?.isAssembly"
+          [isTotalsCalculationsEnabled]="false"
           [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled$ | async"
           [(priceLaborQuantity)]="priceLabor"
-          [showPriceLaborUnitColumn]="!duplicateItem?.isAssembly"
+          [showPriceLaborUnitColumn]="false"
         ></mep-pricing-labor>
       </form>
     </ng-template>
