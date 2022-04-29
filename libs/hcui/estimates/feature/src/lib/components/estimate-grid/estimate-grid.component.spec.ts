@@ -12,6 +12,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CopyJobComponent } from '../copy-job/copy-job.component';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
@@ -119,6 +120,7 @@ describe('EstimateGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(ManageEstimateComponent),
         MockComponent(MepToolbarComponent),
+        MockComponent(CopyJobComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -775,6 +777,26 @@ describe('EstimateGridComponent', () => {
 
         expect(copySpy).toHaveBeenCalled();
       });
+    });
+
+    it('copyEstimate should set isCopyJobPopUpVisible to true', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isCopyJobPopUpVisible = false;
+      component.copyEstimate(<any>{});
+      expect(component.isCopyJobPopUpVisible).toEqual(true);
+    });
+
+    it('onCloseCopyJobPopup should set isCopyJobPopUpVisible to false', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isCopyJobPopUpVisible = true;
+      component.onCloseCopyJobPopup();
+      expect(component.isCopyJobPopUpVisible).toEqual(false);
     });
   });
 });
