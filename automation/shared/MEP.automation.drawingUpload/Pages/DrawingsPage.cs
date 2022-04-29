@@ -6,9 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using MEP.automation.core.Values;
 using OpenQA.Selenium.Support.UI;
-using System.IO;
-using System.Reflection;
-using System.Text.RegularExpressions;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -33,10 +30,7 @@ namespace MEP.automation.drawingUpload.Pages
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
       waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-      var extractPath = Regex.Split(path,"app");
-      var mainPath = extractPath[0].TrimEnd('\\');
-      UploadDrawingInputField.SendKeys($"{mainPath}\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
+      UploadDrawingInputField.SendKeys($"C:\\Projects\\Honeycomb\\mepworkspace\\automation\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
     }
     public bool IsDrawingDisplayedAtIndex(int index) => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"), Times.MINUTE);
     public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, By.CssSelector("[data-test-field=\"name\"]"), Times.MINUTE);
