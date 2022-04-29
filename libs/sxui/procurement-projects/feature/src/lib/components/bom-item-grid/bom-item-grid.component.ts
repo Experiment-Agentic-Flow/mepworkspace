@@ -30,6 +30,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() bomId: string;
   private applicationId = 'mep'; // Need to inject this as a token
+  private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
   requestOptions: BomRequestOptions = {
     bomId: undefined,
     authorizationToken: undefined,
@@ -98,7 +99,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-get-supplier-prices',
         templateCssClass: 'theme-button-outline',
-        text: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.pricing.getPrice'),
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPrice`),
         itemClicked: () => {
           this.onGetPricesClicked();
         },
@@ -108,8 +109,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             map((rows) =>
               this.translocoService.translate(
                 rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
-                  ? this.translocoService.translate('procurementProjects.projectDetails.bomGrid.pricing.getPrice')
-                  : 'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
+                  ? this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPrice`)
+                  : `${this.bomGridTranslationKey}.pricing.selectToGetPrice`
               )
             )
           ),
@@ -122,7 +123,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-open-order-page',
         templateCssClass: 'theme-button-outline',
-        text: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.orderButton.text'),
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`),
         itemClicked: () => {
           this.router.navigate(['/orders']);
         },
@@ -131,15 +132,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           .pipe(
             map((rows) =>
               this.translocoService.translate(
-                rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
-                  ? this.translocoService.translate('procurementProjects.projectDetails.bomGrid.orderButton.text')
-                  : 'procurementProjects.projectDetails.bomGrid.orderButton.tooltip'
+                rows.length > 0
+                  ? this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`)
+                  : `${this.bomGridTranslationKey}.orderButton.tooltip`
               )
             )
           ),
-        disableItem$: this.selectedRows$
-          .asObservable()
-          .pipe(map((rows) => !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0))),
+        disableItem$: this.selectedRows$.pipe(map((rows) => rows.length === 0)),
       },
     ];
   }
@@ -204,9 +203,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.isBusy = false;
         this.toastService.error(
-          this.translocoService.translate(
-            'procurementProjects.projectDetails.bomGrid.pricing.getPriceRequestFailedMessage'
-          )
+          this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPriceRequestFailedMessage`)
         );
       });
   }
