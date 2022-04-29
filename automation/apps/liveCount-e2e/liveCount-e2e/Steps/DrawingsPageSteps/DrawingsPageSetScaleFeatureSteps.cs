@@ -32,13 +32,14 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     {
 
       _drawingsPage.ClickDrawingScaleByIndex();
+
     }
 
     [Then(@"The default list of (.*) scales is present")]
     public void ThenTheDefaultListOfScalesIsPresent(string unitOfMeasure)
     {
-      string[] ImperialDefaultScales = { "I 1", "I 2", "I", "I4" };
-      string[] MetricDefaultScales = { "M 1", "M 2", "M3", "M4" };
+      string[] ImperialDefaultScales = { "1/32\" = 1'", "1/16\" = 1'", "3/32\" = 1'", "1/8\" = 1'", "3/16\" = 1'", "1/4\" = 1'", "5/16\" = 1'", "3/8\" = 1'", "1/2\" = 1'", "5/8\" = 1'", "3/4\" = 1'", "7/8\" = 1'", "1\"=1'", "1\"=10'", "1\"=20'", "1\"=30'", "1\"=40'", "1\"=50'", "1\"=60'", "1\"=80'", "1\"=100'", "1 1/2\"=1'", "3\"=1'", "Not To Scale / Isometric"};
+      string[] MetricDefaultScales = { "1 : 2500", "1 : 2000", "1 : 1000", "1 : 500", "1 : 250", "1 : 200", "1 : 125", "1 : 100", "1 : 75", "1 : 50", "1 : 25", "1 : 20", "1 : 10", "1 : 5", "1 : 1", "Not To Scale / Isometric" };
 
       switch (unitOfMeasure)
       {

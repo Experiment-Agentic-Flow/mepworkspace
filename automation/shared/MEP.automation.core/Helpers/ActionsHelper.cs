@@ -60,6 +60,19 @@ namespace MEP.automation.core.Helper
       }
     }
 
+    public int ReturnCount(IList<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      try
+      {
+        _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        return elementNames.Count;
+      }
+      catch (System.Exception)
+      {
+        return 0;
+      }
+    }
+
     public bool IsElementInvisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       try

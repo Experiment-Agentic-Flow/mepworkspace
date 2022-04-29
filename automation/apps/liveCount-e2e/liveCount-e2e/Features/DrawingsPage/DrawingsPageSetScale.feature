@@ -13,20 +13,20 @@ Scenario: Expand scale list and verify default scale values present
     | LcSelenium       | Imperial (feet, inches)      | SinglePage  | 1     |
     | LcSelenium       | Metric (centimeters, meters) | SinglePage  | 1     |
 
-#Scenario: Assign Single Drawing Scale by Scale Dropdown
-#  Given the user for <regionIndustry> has logged in
-#  And the user creates a new <unitOfMeasure> job
-#  When the user uploads a <drawing> with <pages>
-#  And I assign a drawing scale by the scale dropdown
-#  And I leave and then return to the Drawings page
-#  Then Assigned scale is retained for all drawings
-#  
-#    Examples: 
-#    | regionIndustry   | unitOfMeasure                | drawing     | pages |
-#    | LcSelenium       | Imperial (feet, inches)      | SinglePage  | 1     |
-#    | LcSelenium       | Metric (centimeters, meters) | SinglePage  | 1     |
-#
-#Scenario: Assign Single Drawing Scale by Scale Dropdown
+Scenario: Assign Single Drawing Scale by Scale Dropdown
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  When the user uploads a <drawing> with <pages>
+  And I assign a drawing scale by the scale dropdown
+  And I leave and then return to the Drawings page
+  Then Assigned scale is retained for all drawings
+  
+    Examples: 
+    | regionIndustry   | unitOfMeasure                | drawing     | pages |
+    | LcSelenium       | Imperial (feet, inches)      | SinglePage  | 1     |
+    | LcSelenium       | Metric (centimeters, meters) | SinglePage  | 1     |
+
+#Scenario: Assign Single Scale To All Selected Drawings
 #  Given the user for <regionIndustry> has logged in
 #  And the user creates a new <unitOfMeasure> job
 #  When the user uploads a <drawing> with <pages>
