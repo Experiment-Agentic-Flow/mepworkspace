@@ -35,42 +35,42 @@ export class RegionalSettingsService {
     switch (region) {
       case 'UK': {
         if (this.applicationId === ApplicationType.LiveCount) {
-          return of(new UKSettings());
+          return of(new UKSettings());       
         }
-        else {
-          const commonSettings$ = this.buildEUCommonSettings();
-          return commonSettings$.pipe(
-            map((identifier) => {
-              this.validateSettings(identifier);
-              const settings: EUSettings = {
-                luckinsIdentifier: identifier,
-              };
-              return settings;
-            })
-          );
-        }
+      else {
+        const commonSettings$ = this.buildEUCommonSettings();
+        return commonSettings$.pipe(
+          map((identifier) => {
+            this.validateSettings(identifier);
+            const settings: EUSettings = {
+              luckinsIdentifier: identifier,
+            };
+            return settings;
+          })
+        );
+      }
       }
       case 'CH': {
         if (this.applicationId === ApplicationType.LiveCount) {
           return of(new LCCHSettings());
         }
-        else {
-          const commonSettings$ = this.buildCHCommonSettings();
-          return commonSettings$.pipe(
-            map(([identifierDE, identifierFR]) => {
-              this.validateCHSettings(identifierDE, identifierFR);
-              const settings: CHSettings = {
-                DECH: {
-                  luckinsIdentifier: identifierDE,
-                },
-                FRCH: {
-                  luckinsIdentifier: identifierFR,
-                },
-              };
-              return settings;
-            })
-          );
-        }
+        else{
+        const commonSettings$ = this.buildCHCommonSettings();
+        return commonSettings$.pipe(
+          map(([identifierDE, identifierFR]) => {
+            this.validateCHSettings(identifierDE, identifierFR);
+            const settings: CHSettings = {
+              DECH: {
+                luckinsIdentifier: identifierDE,
+              },
+              FRCH: {
+                luckinsIdentifier: identifierFR,
+              },
+            };
+            return settings;
+          })
+        );
+      }
     }
       case 'US': {
         return of(new USSettings());
