@@ -180,8 +180,7 @@ describe('LinkedViewTool', () => {
         done();
       });
 
-      //TODO - update this test as part of HON-14452
-      linkedViewTool.addLink(ActiveTool.tool.pointStyleSVG,{},false, null, null);
+      linkedViewTool.addLink(ActiveTool.tool.pointStyleSVG,{},false, null);
 
       expect(fabric.loadSVGFromURL).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();

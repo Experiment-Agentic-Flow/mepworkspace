@@ -38,6 +38,7 @@ export abstract class StateService {
     abstract isDrawingsLoaded$: Observable<boolean>;
     abstract linkedViewsForDrawing$: Observable<View[]>;
     abstract linkedViewsLoaded$: Observable<boolean>;
+    abstract allViews$: Observable<View[]>;
 
 
     abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
@@ -47,7 +48,7 @@ export abstract class StateService {
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
-    abstract setSelectedSearchId(searchId:string);      
+    abstract setSelectedSearchId(searchId:string);
     abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
     abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);

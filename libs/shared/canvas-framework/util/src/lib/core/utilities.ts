@@ -165,16 +165,6 @@ export default class Utilities {
       object.hasRotatingPoint = false;
       object.hasControls = false;
     }
-
-    if (object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
-      object.lockRotation = true;
-      object.lockScalingX = true;
-      object.lockScalingY = true;
-      object.hasRotatingPoint = false;
-      object.hasControls = false;
-      object.lockMovementX = true;
-      object.lockMovementY = true;
-    }
   }
 
   static resetActiveTool() {

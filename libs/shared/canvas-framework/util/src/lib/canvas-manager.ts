@@ -678,7 +678,7 @@ export class CanvasManager {
     const linkedViewTool = new LinkedViewTool(this.dataSerializer);
 
     linkedViews.forEach(linkedView => {
-      linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`,{x: linkedView.left, y:linkedView.top},false,linkedView.layerId,linkedView.linkedViewId);
+      linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false, linkedView.linkedViewId);
     });
   }
 

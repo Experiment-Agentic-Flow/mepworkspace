@@ -52,6 +52,7 @@ export class SharedAnnotationStateService extends StateService {
   isDrawingsLoaded$: Observable<boolean>;
   linkedViewsForDrawing$: Observable<View[]>;
   linkedViewsLoaded$: Observable<boolean>;
+  allViews$: Observable<View[]>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -158,6 +159,7 @@ export class SharedAnnotationStateService extends StateService {
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.linkedViewsLoaded$ = this.viewsFacade.loaded$;
+    this.allViews$ = this.viewsFacade.allViews$;
 
     this.linkedViewsForDrawing$ = combineLatest([this.viewsFacade.allViews$, this.drawingsFacade.selectedDrawing$]).pipe(
       map(([views,selectedDrawing]) => {
@@ -198,7 +200,7 @@ export class SharedAnnotationStateService extends StateService {
   public loadViewsForEstimate(estimateId: any) {
     this.viewsFacade.loadViewsForEstimate(estimateId);
   }
-  
+
   getDrawingsForEstimate(estimateId: string) {
     return this.drawingService.getDrawingsForEstimate(estimateId);
   }
