@@ -86,6 +86,7 @@ $MobileBreak: 576px;
 
 ::ng-deep{
   .premium-only > a.nav-link{
+    cursor: default;
     color: #b6b7bb;
   }
   .premium-only > a.nav-link:hover{

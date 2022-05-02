@@ -122,7 +122,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
       let validName = false
       for(var link of this.reportTabs){
-        if(location.pathname === ('/reports/' + link.name)) validName = true;
+        if(location.pathname === ('/reports/' + link.name) && !link.disabled) validName = true;
       }
       if(location.pathname === '/reports' || !validName){
         this.routeChange(this.reportTabs[0].name);
@@ -172,28 +172,60 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       {
         title: 'downloads', name: 'downloads', disabled: false, report: null, element: null,
         tooltip: 'Where your customers are downloading your items'
-      },
-      {
-        title: 'Market Share', name: 'marketShare', disabled: false, report: null, element: null,
-        tooltip: 'How you are benchmarking against your competitors'
-      },
-      {
-        title: 'Estimates', name: 'estimates', disabled: false, report: null, element: null,
-        tooltip: 'Where your Customers are using your items prior to winning the job'
-      },
-      {
-        title: 'Quotes', name: 'quotes', disabled: false, report: null, element: null,
-        tooltip: 'Where your Customers are quoting your content to your Distributors'
-      },
-      {
-        title: 'Project Insights', name: 'projectInsights', disabled: false, report: null, element: null,
-        tooltip: 'Where your Customers are quoting your content to your Distributors'
-      },
-      {
-        title: 'Models', name: 'models', disabled: false, report: null, element: null,
-        tooltip: 'Where your Customers are using your content when creating 3D models'
       }
     ];
+    if(this.user.customerIsPremium){
+      this.reportTabs = this.reportTabs.concat(
+      [
+        {
+          title: 'Market Share', name: 'marketShare', disabled: false, report: null, element: null,
+          tooltip: 'How you are benchmarking against your competitors'
+        },
+        {
+          title: 'Estimates', name: 'estimates', disabled: false, report: null, element: null,
+          tooltip: 'Where your Customers are using your items prior to winning the job'
+        },
+        {
+          title: 'Quotes', name: 'quotes', disabled: false, report: null, element: null,
+          tooltip: 'Where your Customers are quoting your content to your Distributors'
+        },
+        {
+          title: 'Project Insights', name: 'projectInsights', disabled: false, report: null, element: null,
+          tooltip: 'Where your Customers are quoting your content to your Distributors'
+        },
+        {
+          title: 'Models', name: 'models', disabled: false, report: null, element: null,
+          tooltip: 'Where your Customers are using your content when creating 3D models'
+        }
+      ]
+      );
+    }
+    else{
+      this.reportTabs = this.reportTabs.concat(
+        [
+          {
+            title: 'Market Share', name: 'marketShare', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          },
+          {
+            title: 'Estimates', name: 'estimates', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          },
+          {
+            title: 'Quotes', name: 'quotes', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          },
+          {
+            title: 'Project Insights', name: 'projectInsights', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          },
+          {
+            title: 'Models', name: 'models', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          }
+        ]
+        );
+    }
   }
 
   public createContractorTabs(){
@@ -228,7 +260,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       	tooltip: 'Click to go to Site Analytics'
       },
       {
-        title: 'Login Data', name: 'loginData', disabled: true, report: null, element: null,
+        title: 'Login Data', name: 'loginData', disabled: false, report: null, element: null,
       	tooltip: 'Click to go to Login Data'
       },
       {
