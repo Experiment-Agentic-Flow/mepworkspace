@@ -25,10 +25,11 @@
         <tab
         #tab="routerLinkActive"
         tooltip-placement="top"
-        (selectTab)="routeChange(template.name)"
+        (selectTab)="!template.disabled && routeChange(template.name)"
         [active]="tab.isActive"
         [routerLink]="[template.name]"
-        routerLinkActive="active">
+        routerLinkActive="active"
+        customClass="{{template.disabled? 'premium-only' : ''}}">
         <ng-template tabHeading>
           <span tooltip="{{template.tooltip}}">{{template.title}}</span>
         </ng-template>
