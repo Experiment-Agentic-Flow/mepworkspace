@@ -8,7 +8,9 @@
       "selectFolder": "Select a Folder",
       "selectFolderDescription": "Select a folder on the left to see your assemblies",
       "noAssemblies": "Selected Folder has no Assemblies",
-      "noAssembliesDescription": "Drill down into another folder to see your assemblies"
+      "noAssembliesDescription": "Drill down into another folder to see your assemblies",
+      "deleteButtonTooltip": "Delete an assembly",
+      "deleteButtonDisabledTooltip": "Select an assembly to delete"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Item Description",

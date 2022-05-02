@@ -8,7 +8,9 @@
       "selectFolder": "Ordner auswählen",
       "selectFolderDescription": "Wählen Sie einen Ordner auf der linken Seite aus, um Ihre Baugruppen zu sehen",
       "noAssemblies": "Ausgewählter Ordner enthält keine Baugruppen",
-      "noAssembliesDescription": "Gehen Sie nach unten in einen anderen Ordner, um Ihre Baugruppen zu sehen"
+      "noAssembliesDescription": "Gehen Sie nach unten in einen anderen Ordner, um Ihre Baugruppen zu sehen",
+      "deleteButtonTooltip": "Eine Baugruppe löschen",
+      "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Artikelbeschreibung",

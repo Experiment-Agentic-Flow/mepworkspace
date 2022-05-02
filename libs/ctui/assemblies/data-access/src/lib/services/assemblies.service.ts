@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Assembly, AssemblyFolder, AssemblyFolderResponse, AssemblyDetail } from '@hcworkspace/ctui/assemblies/model';
-import { resultMemoize } from '@ngrx/store';
+import { Assembly, AssemblyDetail, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
 import { map } from 'rxjs/operators';
 import { AssembliesConfig } from '../config/assemblies.config';
 
@@ -9,7 +8,7 @@ import { AssembliesConfig } from '../config/assemblies.config';
   providedIn: 'root',
 })
 export class AssembliesService {
-  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
   getAssembliesForFolderByParentId(parentId: string) {
     return this.httpClient
@@ -71,5 +70,9 @@ export class AssembliesService {
       { itemDescription: 'Item description 10', size: '2/4', base: 'Cnt', quantity: 8000 },
     ];
     return resut;
+  }
+
+  deleteAssembly(fileId: string, folderPath: string) {
+    return this.httpClient.delete<any>(`${this.projectConfig.customAssemblyURI}/file/files/delete?fileId=${fileId}&folderPath=${folderPath}`);
   }
 }
