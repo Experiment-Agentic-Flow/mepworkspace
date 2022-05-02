@@ -3,6 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -30,6 +31,7 @@ describe('AssemblyContentSearchComponent', () => {
         DxToolbarModule,
         AngularSvgIconModule,
         HttpClientTestingModule,
+        TranslocoTestingModule
       ],
       providers: [
         {
