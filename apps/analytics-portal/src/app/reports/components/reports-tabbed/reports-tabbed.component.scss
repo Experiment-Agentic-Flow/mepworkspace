@@ -86,12 +86,15 @@ $MobileBreak: 576px;
 
 ::ng-deep{
   .premium-only > a.nav-link{
-    background-color: greenyellow;
-
     color: #b6b7bb;
   }
   .premium-only > a.nav-link:hover{
     background-color: transparent;
+    color: #b6b7bb;
+  }
+  .premium-only > a.nav-link:active{
+    background-color: transparent;
+    pointer-events: none;
     color: #b6b7bb;
   }
 }
