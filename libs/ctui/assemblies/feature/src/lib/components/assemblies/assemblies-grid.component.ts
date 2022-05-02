@@ -1,13 +1,17 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-
+import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
+
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -23,10 +27,11 @@ export class AssembliesGridComponent implements OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectedFolderValue: AssemblyFolder;
+  private selectedRow = new BehaviorSubject<Assembly>(undefined);
 
   @Input() set selectedFolder(value: AssemblyFolder) {
 
-    if(value){
+    if (value) {
       this.selectedFolderValue = value;
       this.isSpinnerVisible = true;
       this.setupDataSource(this.selectedFolderValue.id);
@@ -37,9 +42,35 @@ export class AssembliesGridComponent implements OnDestroy {
   constructor(
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
-    private router: Router
+    private router: Router,
+    private translocoService: TranslocoService,
+    private confirmationDialog: ConfirmationDialog,
+    private toastService: ToastService,
   ) {
     this.setupGridOptions();
+  }
+
+  deleteSelectedAssembly() {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowData = gridInstance.getSelectedRowsData();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        // this.assembliesService.deleteAssembly(selectedRowData[0], this.selectedFolderValue.path).subscribe(
+        //   () => {
+        //     this.toastService.success(
+        //       this.translocoService.translate('assemblies.assembliesGrid.successDelete')
+        //     );
+        //   },
+        //   () => {
+        //     this.toastService.error(
+        //       this.translocoService.translate('assemblies.assembliesGrid.failureDelete')
+        //     );
+        //   });
+      }
+    });
   }
 
   setupDataSource(folderId) {
@@ -58,16 +89,39 @@ export class AssembliesGridComponent implements OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
       columnRenderingMode: 'virtual',
     });
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRow.asObservable().pipe(map((row) => !row)),
+        tooltipText$: this.selectedRow
+          .asObservable()
+          .pipe(
+            map((row) =>
+              row ?
+                this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedAssembly();
+        },
+      },
+    ];
     this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
 
   onRowDblClick = (e) => {
     this.router.navigateByUrl(`/assembly-builder/${e.data.id}`);
   };
+
+  onSelectionChanged(e) {
+    this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
