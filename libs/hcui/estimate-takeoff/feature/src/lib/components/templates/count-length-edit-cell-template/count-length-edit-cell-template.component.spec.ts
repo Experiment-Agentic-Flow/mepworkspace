@@ -2,9 +2,10 @@ import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core'
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxDataGridModule, DxNumberBoxComponent, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridModule, DxNumberBoxComponent } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -42,10 +43,10 @@ describe('CountLengthEditCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule],
+      imports: [TranslocoTestingModule, DxDataGridModule],
       declarations: [
         CountLengthEditCellTemplateComponent,
-        MockDirective(DxTemplateDirective),
+        DxTemplateTestDoubleDirective,
         WrapperComponent,
         TranslocoDecimalStub,
         SvgIconComponentStub,
