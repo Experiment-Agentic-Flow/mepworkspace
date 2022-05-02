@@ -245,7 +245,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setQuantityFieldAsReadOnly(false);
   }
 
-  onCancelCurrentTakeOff() {
+  onCancelCurrentTakeoff() {
     this.stateService.clearSelectedLineItem();
     this.onTakeoffCancelled();
   }

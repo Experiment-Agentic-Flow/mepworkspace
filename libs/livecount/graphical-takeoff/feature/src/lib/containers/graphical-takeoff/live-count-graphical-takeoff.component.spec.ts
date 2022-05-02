@@ -198,7 +198,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onCancelCurrentTakeOff', () => {
+  describe('onCancelCurrentTakeoff', () => {
     it('should cancel the current takeoff', () => {
       fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -206,7 +206,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'cancelCurrentTakeoff');
 
-      component.onCancelCurrentTakeOff();
+      component.onCancelCurrentTakeoff();
 
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
     });

@@ -12,7 +12,7 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
-  @Output() cancelCurrentTakeOff: EventEmitter<any> = new EventEmitter<any>();
+  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
   allViews: View[] = [];
@@ -122,7 +122,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.selectedPinnedView = view;
     this.canvasManager.setDrawingView(this.selectedPinnedView.drawingId, this.selectedPinnedView.viewport);
     if (this.drawingId !== this.selectedPinnedView.drawingId) {      
-      this.cancelCurrentTakeOff.emit();
+      this.cancelCurrentTakeoff.emit();
     }
   }
 }

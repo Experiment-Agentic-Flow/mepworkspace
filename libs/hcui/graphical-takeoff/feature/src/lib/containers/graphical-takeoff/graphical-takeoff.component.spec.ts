@@ -1063,7 +1063,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
 
-  describe('onCancelCurrentTakeOff', () => {
+  describe('onCancelCurrentTakeoff', () => {
     it('should cancel the current takeoff', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1072,7 +1072,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(stateService, 'clearSelectedLineItem');
       spyOn(component, 'onTakeoffCancelled');
 
-      component.onCancelCurrentTakeOff()
+      component.onCancelCurrentTakeoff()
 
       expect(component.onTakeoffCancelled).toHaveBeenCalled();
       expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
