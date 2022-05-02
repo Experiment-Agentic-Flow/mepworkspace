@@ -1,8 +1,9 @@
 import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxDataGridModule, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridModule } from 'devextreme-angular';
 import { CountLengthCellTemplateComponent } from './count-length-cell-template.component';
 
 @Component({
@@ -41,10 +42,10 @@ describe('CountLengthCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule],
+      imports: [TranslocoTestingModule, DxDataGridModule],
       declarations: [
         CountLengthCellTemplateComponent,
-        DxTemplateDirective,
+        DxTemplateTestDoubleDirective,
         WrapperComponent,
         TranslocoDecimalStub,
         SvgIconComponentStub,
@@ -64,7 +65,7 @@ describe('CountLengthCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  
+
     it('should set title with value from getCellText', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
@@ -91,7 +92,7 @@ describe('CountLengthCellTemplateComponent', () => {
       expect(cellTemplate.attributes.getNamedItem('title').value).toEqual('5');
     }));
 
-  
+
 
     it('should not display the title when getCellText returns null', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
@@ -118,7 +119,7 @@ describe('CountLengthCellTemplateComponent', () => {
       expect(cellTemplate.attributes.getNamedItem('title').value).toEqual('null');
     }));
 
- 
+
     it('should set `read-only-cell` ngClass when isReadOnly is true', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
@@ -143,7 +144,7 @@ describe('CountLengthCellTemplateComponent', () => {
       expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
     }));
 
- 
+
     it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
@@ -169,7 +170,7 @@ describe('CountLengthCellTemplateComponent', () => {
       expect(annotationIcon).toBeDefined();
     }));
 
- 
+
     it('should not display the annotation icon when showAnnotationIcon is false', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
