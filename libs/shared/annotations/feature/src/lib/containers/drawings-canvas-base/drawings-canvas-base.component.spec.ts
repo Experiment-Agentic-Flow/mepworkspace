@@ -2187,8 +2187,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
+        component.activeDrawing = <any>{ id: 'drawing-id' };
   
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
