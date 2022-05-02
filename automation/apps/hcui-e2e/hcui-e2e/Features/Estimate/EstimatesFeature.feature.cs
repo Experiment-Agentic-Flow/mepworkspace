@@ -108,13 +108,13 @@ this.ScenarioInitialize(scenarioInfo);
             {
                 this.ScenarioStart();
 #line 4
-  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 5
  testRunner.And("Estimator created a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 6
- testRunner.When("Estimator click create estimate,enter valid data and click on create button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+testRunner.When("Estimator click create estimate,enter valid data and click on create button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 7
  testRunner.Then("Estimate is created and takeoff options page is shown", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -200,7 +200,7 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 40
-  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+    testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 41
   testRunner.When("Estimator double click on the estimate in the grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
@@ -243,7 +243,7 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 57
-  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 58
   testRunner.When("Estimator click on the estimate in the grid and click on edit icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
@@ -289,7 +289,7 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 75
-  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 76
   testRunner.When("Estimator click on the estimate in the grid and click on edit icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
@@ -335,7 +335,7 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 93
-  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 94
   testRunner.When("Estimator click on the estimate in the grid and click on delete icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
@@ -379,19 +379,19 @@ this.ScenarioInitialize(scenarioInfo);
             {
                 this.ScenarioStart();
 #line 110
-  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 111
-  testRunner.And("Estimator created a project and created an estimate", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 112
-  testRunner.When("Estimator click on the estimate in the grid and click on delete icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+testRunner.When("Estimator click on the estimate in the grid and click on delete icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 113
   testRunner.And("Click Cancel,Delete button in the prompt", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 114
-  testRunner.Then("Estimate is not deleted and estimate details are displayed in estimate overview p" +
+testRunner.Then("Estimate is not deleted and estimate details are displayed in estimate overview p" +
                         "age grid", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }

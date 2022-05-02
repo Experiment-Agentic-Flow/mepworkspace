@@ -116,6 +116,47 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
+  describe('duplicateAssembly$', () => {
+    it('should call duplicateAssembly() service method and dispatch duplicateAssemblySuccess() action when service result is valid', () => {
+      const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'duplicateAssembly').and.returnValue(of(assembly));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'success');
+
+      actions$.next(EstimateTakeoffActions.duplicateAssembly({ assembly }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.duplicateAssembly$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.duplicateAssemblySuccess({ assembly }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateAssembly()', () => {
+      actions$.next(
+        EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
+      );
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: '500 Server error', status: 500 };
+      spyOn(estimateItemService, 'duplicateAssembly').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.duplicateAssembly$.subscribe((result) => {
+        expect(createToastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+    });
+  });
+
   describe('createEstimateLineItem$', () => {
     it('should call createEstimateLineItem() method and dispatch createLineItemSuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = <any>{ id: '1' };
