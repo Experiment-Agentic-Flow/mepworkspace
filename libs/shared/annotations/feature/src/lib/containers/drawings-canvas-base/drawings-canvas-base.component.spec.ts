@@ -5152,11 +5152,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('onCancelCurrentTakeOff', () => {
+  describe('onCancelCurrentTakeoff', () => {
     it('should cancel the current takeoff', () => {
-      spyOn(component.cancelCurrentTakeOff, 'emit');
-      component.onCancelCurrentTakeOff();
-      expect(component.cancelCurrentTakeOff.emit).toHaveBeenCalled();
+      spyOn(component.cancelCurrentTakeoff, 'emit');
+      component.onCancelCurrentTakeoff();
+      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
     })
   });
 

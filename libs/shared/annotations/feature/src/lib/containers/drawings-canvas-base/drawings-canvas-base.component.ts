@@ -216,7 +216,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
   }
 
-  @Output() cancelCurrentTakeOff: EventEmitter<any> = new EventEmitter<any>();
+  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -1722,7 +1722,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
-  onCancelCurrentTakeOff() {
-    this.cancelCurrentTakeOff.emit();
+  onCancelCurrentTakeoff() {
+    this.cancelCurrentTakeoff.emit();
   }
 }
