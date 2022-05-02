@@ -41,9 +41,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   selectedEstimateId: string;
   uploadButtonId = 'new-drawing-list-upload-button';
   useTrimbleConversionService: boolean;
-  disableScaleMenu$ = new BehaviorSubject(true);
+  noRowsSelected$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
+  drawingExportDisabled$: Observable<boolean>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -52,9 +53,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private translocoService: TranslocoService,
     private stateService: StateService,
     private confirmationDialog: ConfirmationDialog,
-    private router: Router) {
+    private router: Router,
+    ) {
     this.configureGridOptions();
-    this.stateService.userId$
+     this.stateService.userId$
       .pipe(
         take(1),
         tap((userId) => this.userId = userId),
@@ -63,6 +65,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.isBusy$ = this.drawingsFacade.busy$;
+    this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -153,9 +156,18 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.toolbarOptions.items = [
       { ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
-        disableItem$: this.disableScaleMenu$,
+        disableItem$: this.noRowsSelected$,
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
         templateCssClass: 'ticons-scale'
+      },
+      { ...defaultCustomButtonToolbarItem,
+        id: 'downloadOnDrawingsMenuButton',
+        disableItem$: this.noRowsSelected$,
+        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.download'),
+        templateCssClass: 'ticons ticons-file_download',
+        iconOnly: true,
+        hideItem$: this.drawingExportDisabled$,
+        itemClicked: () => this.download()
       },
       {
         ...defaultDeleteToolbarItem,
@@ -336,21 +348,21 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
-      this.disableScaleMenu$.next(false);
+      this.noRowsSelected$.next(false);
       this.disableDeleteDrawing$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
-      this.disableScaleMenu$.next(true);
+      this.noRowsSelected$.next(true);
       this.disableDeleteDrawing$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
-      this.disableScaleMenu$.next(false);
+      this.noRowsSelected$.next(false);
       this.disableDeleteDrawing$.next(false);
     }
-    this.disableScaleMenu$.next(this.selectAll === false)
+    this.noRowsSelected$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
-    // I personally don't like this but Angular change detection does not kick in
-    // when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
+
+    // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
       ...this.gridOptions,
       selection: {
@@ -464,5 +476,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (event.httpStatus === 401) {
       this.stateService.clearSession();
     }
+  }
+
+  download() {
+    const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
+    this.drawingsFacade.downloadDrawings(selectedDrawingIds);
   }
 }

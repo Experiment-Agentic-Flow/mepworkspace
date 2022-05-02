@@ -662,7 +662,7 @@ export class CanvasManager {
     });
   }
 
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
+  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any, notify = true) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
       ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
@@ -685,8 +685,9 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
     }
-
-    CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
+    if (notify){
+      CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
+    }
   }
 
   //Returns an annotation Id if a merge has just taken place
@@ -2108,7 +2109,7 @@ export class CanvasManager {
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
   }
- 
+
   filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
