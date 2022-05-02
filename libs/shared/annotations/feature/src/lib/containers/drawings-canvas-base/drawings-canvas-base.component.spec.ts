@@ -309,6 +309,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
     activeCanvasService.isCanvasDisabled$ = of(false);
+    activeCanvasService.multiPageRunInprogress$ = of(false);
+    activeCanvasService.currentMultiPageRunInfo$ = of();
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
@@ -445,7 +447,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
-    component.multiPageRunInprogress$ = of(false);
+    component.isMultiPageRunInProgress$ = of(false);
     component.getScalesData();
     fixture.detectChanges();
     component.scales$.subscribe((scales) => {
@@ -461,7 +463,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.annotationGroups$ = of(groups);
     const scalesService = TestBed.inject(ScalesService);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
-    component.multiPageRunInprogress$ = of(false);
+    component.isMultiPageRunInProgress$ = of(false);
     component.getScalesData();
     fixture.detectChanges();
     component.scales$.subscribe((scales) => {
@@ -478,7 +480,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
-    component.multiPageRunInprogress$ = of(true);
+    component.isMultiPageRunInProgress$ = of(true);
     component.getScalesData();
     fixture.detectChanges();
     component.scales$.subscribe((scales) => {
@@ -1707,7 +1709,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should activate multiPageRun by invoking activateMultiPageRun()', () => {
-        component.isMultiPageRunPanelOpen = false;
+        component.isMultiPageRunInProgress$ = of(false);
         const event = { name: CANVAS_CALLBACK.continueRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
         const activateMultiPageRunSpy = spyOn(component, 'activateMultiPageRun');
 
@@ -1732,7 +1734,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should deactivate multiPageRun by invoking onMultiPageRunCancelled()', () => {
-        component.isMultiPageRunPanelOpen = false;
+        component.isMultiPageRunInProgress$ = of(false);
         const event = {
           name: CANVAS_CALLBACK.runContinuedSuccessfullyCallBack,
           data: { takeoffId: null, groupId: 'groupId_234' },
@@ -2165,6 +2167,38 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(drawingFiltersService.setOrClearFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
         expect(onAnnotationFilterChangeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
+      });
+    });
+
+    describe('drawingLoadedCallback', () => {
+      it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set', () => {
+
+        component.activeDrawing = <any>{ id: 'drawing-id-2', scale: { id: '1222',}, scaleId: '1222' };
+
+        spyOn(component, 'processCommand');
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id-1' });
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+  
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.drawingLoadedCallback
+        });
+  
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
+      });
+
+      it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
+  
+        spyOn(component, 'processCommand');
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+  
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.drawingLoadedCallback
+        });
+
+        expect(component.processCommand).not.toHaveBeenCalled();
       });
     });
   });
@@ -3322,73 +3356,38 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(canvasManager.cancelRun as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
+    it('should not dispatch cancelRun when drawing is changed and MultiPageRunInProgress is active', () => {
       const selectedDrawing = <any>{ id: 'drawing-id', scale: { id: 'test-1' } };
 
-      spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
-      spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
       spyOn(component, 'processCommand');
 
       fixture.detectChanges();
       component.onSelectedDrawingChanged(selectedDrawing);
 
-      const expected = toolsProvider.connectedLine;
-      expected.tool['continuedRun'] = true;
-      expected.tool['runInfo'] = <any>{ revisionId: 'some-id' };
-
-      expect(component.processCommand).toHaveBeenCalledWith(expected);
+      expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
 
-    it('should not dispatch connectedLine tool when drawing changed and MultiPageRunInProgress is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{ id: 'Not Set' });
+    it('should dispatch cancelRun when drawing is changed and MultiPageRunInProgress is not active', () => {
+      const selectedDrawing = <any>{ id: 'drawing-id', scale: { id: 'test-1' } };
 
-      spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
-      spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
       spyOn(component, 'processCommand');
 
       fixture.detectChanges();
-      component.ngOnInit();
+      component.onSelectedDrawingChanged(selectedDrawing);
 
-      expect(component.processCommand).not.toHaveBeenCalledWith();
-    });
-
-    it('should not dispatch connectedLine tool when drawing changed and MultiPageRunInProgress & it is same as previous drawing(as per runinfo)', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
-
-      spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
-      spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
-
-      spyOn(component, 'processCommand');
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.processCommand).not.toHaveBeenCalled();
-    });
-
-    it('should not dispatch connectedLine tool  when scale is not available for drawing', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
-
-      spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
-      spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
-
-      spyOn(component, 'processCommand');
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.processCommand).not.toHaveBeenCalled();
+      expect(canvasManager.cancelRun).toHaveBeenCalled();
     });
 
     it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
       component.isMultiPageRunDrawingChanged = false;
       component.alive = true;
-      component.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
       const stateService = TestBed.inject(StateService);
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
       stateService.selectedDrawing$ = selectedDrawingSubject.asObservable();
@@ -3404,7 +3403,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should isMultiPageRunDrawingChanged false when drawing changed and it is same as previous', () => {
       component.isMultiPageRunDrawingChanged = true;
       component.alive = true;
-      component.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' });
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' });
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
 
@@ -5000,28 +4999,42 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('multiPageRun', () => {
     beforeEach(() => {
-      component.multiPageRunInprogress$ = of(false);
-      component.currentMultiPageRunInfo$ = of();
+      activeCanvasService.multiPageRunInprogress$ = of(false);
+      activeCanvasService.currentMultiPageRunInfo$ = of();
+
+      component.isMultiPageRunInProgress$ = of(false);
+
+      spyOn(activeCanvasService, "setMultiPageRunInfo");
+      spyOn(activeCanvasService, "clearMultiPageRunInfo");
     });
 
-    it(`should set isMultiPageRunPanelOpen as true when activateMultiPageRunTool() is invoked`, () => {
+    it(`should set isMultiPageRunInProgress as true when activateMultiPageRunTool() is invoked`, (done) => {
       const operationSpy = spyOn(component.drawingTab, 'openDrawingSelector');
+      activeCanvasService.multiPageRunInprogress$ = of(true);
+      component.isMultiPageRunInProgress$ = of(true);
 
-      component.activateMultiPageRun(<any>{});
+      component.activateMultiPageRun(<any>{ revisionId: "drawing-id-1" });
 
-      expect(component.isMultiPageRunPanelOpen).toBeTruthy();
+      component.isMultiPageRunInProgress$.subscribe((runInProgress) => {
+        expect(runInProgress).toBeTruthy();
+        done();
+      });
+      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({ revisionId: "drawing-id-1" });
       expect(operationSpy).toHaveBeenCalled();
     });
 
-    it(`should set isMultiPageRunPanelOpen as false when onMultiPageRunCancelled() is invoked`, () => {
-      component.onMultiPageRunCancelled();
-      expect(component.isMultiPageRunPanelOpen).toBeFalsy();
-    });
-
-    it(`should set isMultiPageRunPanelOpen as false & close drawingSelector when onMultiPageRunCancelled() is invoked`, () => {
+    it(`should set isMultiPageRunInProgress as false & close drawingSelector when onMultiPageRunCancelled() is invoked`, (done) => {
+      activeCanvasService.multiPageRunInprogress$ = of(false);
+      component.isMultiPageRunInProgress$ = of(false);
       const operationSpy = spyOn(component.drawingTab, 'closeDrawingSelector');
+
       component.onMultiPageRunCancelled();
-      expect(component.isMultiPageRunPanelOpen).toBeFalsy();
+
+      component.isMultiPageRunInProgress$.subscribe((runInProgress) => {
+        expect(runInProgress).toBeFalsy();
+        done();
+      });
+      expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
       expect(operationSpy).toHaveBeenCalled();
     });
 
