@@ -91,6 +91,7 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private linkedPartnerIds = [];
   private readonly LINKED_VIEW_SVG = 'play2.svg';
   private readonly ASSET_PATH = "/assets/estimation/images";
 
@@ -678,7 +679,10 @@ export class CanvasManager {
     const linkedViewTool = new LinkedViewTool(this.dataSerializer);
 
     linkedViews.forEach(linkedView => {
-      linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false, linkedView.linkedViewId);
+      if(this.linkedPartnerIds.indexOf(linkedView.linkedViewId) === -1) {
+        linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false, linkedView.linkedViewId);
+        this.linkedPartnerIds.push(linkedView.linkedViewId);
+      }
     });
   }
 
