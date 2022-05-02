@@ -29,6 +29,10 @@ export class HoverPanelComponent implements OnInit, OnChanges {
       this.displayName = this.selection.multiDrawingLink.linkDrawingName;
       this.linkId = this.selection.multiDrawingLink.linkRevisionId;
     }
+    if(this.selection && this.selection.linkedView) {
+      this.displayName = this.selection.linkedView.linkDrawingName;
+      this.linkId = this.selection.linkedView.linkedViewId;
+    }
   }
 
   followLink() {
