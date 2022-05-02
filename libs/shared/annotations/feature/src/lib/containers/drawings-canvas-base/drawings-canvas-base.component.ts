@@ -1715,6 +1715,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.changeDrawing(drawingId);
   }
 
+  onNavigateToLinkedView(linkedViewPartnerId) {
+    this.stateService.allViews$.pipe(take(1)).subscribe((views) => {
+      const link = views.find(view => view.id === linkedViewPartnerId);
+      this.canvasManager.setDrawingView(link.drawingId, link.viewport);
+    });
+  }
+
   changeDrawing(drawingId) {
     this.drawingsFacade.allDrawings$
       .pipe(take(1))

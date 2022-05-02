@@ -11,10 +11,13 @@ export class HoverPanelComponent implements OnInit, OnChanges {
   @Input() display: boolean;
 
   @Output() hoverPanelEvent = new EventEmitter<any>();
+  @Output() navigateToLinkedView = new EventEmitter<any>();
 
   displayName: string;
   linkId: string;
   showLinkIcon = true;
+  linkType: string;
+
 
   constructor() { }
 
@@ -30,15 +33,30 @@ export class HoverPanelComponent implements OnInit, OnChanges {
       this.showLinkIcon = true;
       this.displayName = this.selection.multiDrawingLink.linkDrawingName;
       this.linkId = this.selection.multiDrawingLink.linkRevisionId;
+      this.linkType = 'MULTI_DRAWING';
     }
     if(this.selection && this.selection.linkedView) {
       this.showLinkIcon = false;
       this.displayName = this.selection.linkedView.linkDrawingName;
-      this.linkId = this.selection.linkedView.linkedViewId;
+      this.linkId = this.selection.linkedView.linkedViewPartnerId;     
+      this.linkType = 'LINKED_VIEW'; 
     }
   }
 
   followLink() {
-    this.hoverPanelEvent.emit(this.linkId);
+    switch (this.linkType) {
+      case 'MULTI_DRAWING':
+        this.hoverPanelEvent.emit(this.linkId);
+        break;
+
+      case 'LINKED_VIEW':
+        this.navigateToLinkedView.emit(this.linkId);
+        break;
+
+      default:
+        this.hoverPanelEvent.emit(this.linkId);
+        break;
+    }   
+    
   }
 }
