@@ -49,7 +49,7 @@
   }
 }
 
-.view-container:hover {
+.view-container:hover, .selected-pinned-view {
   background-color: $col_gray_light;
   cursor: pointer;
 }

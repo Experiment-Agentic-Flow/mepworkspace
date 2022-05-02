@@ -34,6 +34,18 @@ describe('EstimateTakeoff Actions', () => {
     expect(EstimateTakeoffActions.clearSelectedLineItem().type).toBe('[EstimateTakeoff] Clear Selected Line Item');
   });
 
+  it('should return duplicateAssembly action', () => {
+    expect(EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Assembly'
+    );
+  });
+
+  it('should return duplicateAssemblySuccess action', () => {
+    expect(EstimateTakeoffActions.duplicateAssemblySuccess({ assembly: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Assembly Success'
+    );
+  });
+
   it('should return updateSelectedLineItemAssemblyDetails action', () => {
     expect(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff]  Updating an Assembly Item'
