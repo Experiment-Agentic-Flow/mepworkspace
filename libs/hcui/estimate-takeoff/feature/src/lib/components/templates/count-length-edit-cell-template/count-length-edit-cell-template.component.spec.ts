@@ -4,7 +4,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -45,7 +45,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
       imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule],
       declarations: [
         CountLengthEditCellTemplateComponent,
-        DxTemplateDirective,
+        MockDirective(DxTemplateDirective),
         WrapperComponent,
         TranslocoDecimalStub,
         SvgIconComponentStub,

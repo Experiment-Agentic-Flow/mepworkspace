@@ -1,18 +1,25 @@
 <div *transloco="let t; read: 'estimateTakeoff'">
-  <div id="countlengthEditCell" 
-       class="count-length-edit-template"
-       *dxTemplate="let cell of 'countLengthEditCellTemplate'" 
-       [attr.data-test-row]="cell.rowIndex"
-       [attr.data-test-field]="cell.column.dataField" 
-       [ngClass]="{
-          'cell-value-manually-changed': isCellManuallyChanged(cell),
-          'read-only-cell': isReadOnlyCell
-  }">
+  <div
+    class="count-length-edit-template"
+    *dxTemplate="let cell of 'countLengthEditCellTemplate'"
+    [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField"
+    [ngClass]="{
+      'cell-value-manually-changed': isCellManuallyChanged(cell),
+      'read-only-cell': isReadOnlyCell
+    }"
+  >
     <ng-container *ngIf="isReadOnlyCell; else unlinkedQuantity">
       <div disabled="true" class="row">
-        <div id="annotationIcon" class="col-auto link-icon-container" placement="top" container="body"
-          ngbTooltip="{{ t('linkedAnnotation') }}" tooltipClass="count-length-floating-tooltip"
-          *ngIf="showAnnotation(cell)">
+        <div
+          id="annotationIcon"
+          class="col-auto link-icon-container"
+          placement="top"
+          container="body"
+          ngbTooltip="{{ t('linkedAnnotation') }}"
+          tooltipClass="count-length-floating-tooltip"
+          *ngIf="showAnnotation(cell)"
+        >
           <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon>
           <svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
         </div>
@@ -25,7 +32,8 @@
     <ng-template #unlinkedQuantity>
       <dx-number-box
         [value]="getCellText(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
-        (onValueChanged)="onDataChange($event, cell)">
+        (onValueChanged)="onDataChange($event, cell)"
+      >
       </dx-number-box>
     </ng-template>
   </div>
