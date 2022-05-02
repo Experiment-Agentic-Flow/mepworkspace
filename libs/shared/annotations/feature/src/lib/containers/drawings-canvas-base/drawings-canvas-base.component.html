@@ -266,7 +266,8 @@
     [display]="displayHoverPanel"
     [position]="hoverPanelPosition"
     [selection]="hoverInfo"
-    (hoverPanelEvent)="onHoverPanelEvent($event)">
+    (hoverPanelEvent)="onHoverPanelEvent($event)"
+    (navigateToLinkedView)="onNavigateToLinkedView($event)">
   </mep-hover-panel>
 </div>
 
