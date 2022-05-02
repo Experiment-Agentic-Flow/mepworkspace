@@ -1690,6 +1690,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+          this.linkedViewService.loadLinkedViewsForDrawing();
+          if(!event.object.linkedViewPartnerId) {
+            return;
+          }
           hoverInfo = { linkedView: { ...event.object } };
           this.stateService.allViews$.pipe(take(1)).subscribe((views) => {
             const view = views.find((view) => view.id === hoverInfo.linkedView.linkedViewPartnerId);
