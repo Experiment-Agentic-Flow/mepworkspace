@@ -24,7 +24,7 @@ import {
   DeleteDrawings,
   EditMultipleDrawingsScale,
   SaveDocumentToConvert,
-  SwapDrawings,
+  SwapDrawings, DownloadDrawings,
 } from './drawings.actions';
 import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
@@ -194,5 +194,9 @@ export class DrawingsFacade {
   }
   getDrawingsWithAnnotations(estimateId: string) {
     this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
+  }
+
+  downloadDrawings(drawingIds: string[]){
+    this.store.dispatch(new DownloadDrawings(drawingIds));
   }
 }

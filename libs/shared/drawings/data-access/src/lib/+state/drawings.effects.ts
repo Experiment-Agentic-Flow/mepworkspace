@@ -1,9 +1,22 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect, OnInitEffects } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
+import { ExportService } from '../../../../feature/src/lib/services/export.service';
 import { DrawingsState } from './drawings.reducer';
-import { concatMap, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take, throttleTime, sampleTime, tap, filter } from 'rxjs/operators';
-import { combineLatest, of } from 'rxjs';
+import {
+  concatMap,
+  catchError,
+  mergeMap,
+  mapTo,
+  map,
+  switchMap,
+  withLatestFrom,
+  take,
+  sampleTime,
+  tap,
+  filter,
+} from 'rxjs/operators';
+import { combineLatest, from, of} from 'rxjs';
 import {
   LoadDrawings,
   DrawingsLoaded,
@@ -65,6 +78,9 @@ import {
   SwapDrawings,
   SwapDrawingsSuccess,
   SwapDrawingsError,
+  DownloadDrawings,
+  DownloadDrawingsSuccess,
+  DownloadDrawingsError,
 
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
@@ -85,6 +101,7 @@ export class DrawingsEffects implements OnInitEffects {
   constructor(
     private dataPersistence: DataPersistence<DrawingsState>,
     private drawingService: DrawingsService,
+    private exportService: ExportService,
     private actions$: Actions,
     private toastService: ToastService,
     private scalesService: ScalesService,
@@ -484,4 +501,20 @@ export class DrawingsEffects implements OnInitEffects {
         );
     })
   ));
+
+  downloadDrawings$ = createEffect(() => this.actions$.pipe(
+      ofType<DownloadDrawings>(DrawingsActionTypes.DownloadDrawings),
+      switchMap((action) => {
+        return this.exportService.exportDrawings(action.drawingIds)
+          .pipe(
+            map(() => new DownloadDrawingsSuccess()),
+            tap(x => console.log(111, x)),
+            catchError( (error) => {
+              this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+              return of(new DownloadDrawingsError())
+            })
+          )
+      })
+  ))
+
 }
