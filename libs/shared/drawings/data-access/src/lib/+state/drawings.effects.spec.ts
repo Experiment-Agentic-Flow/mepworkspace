@@ -11,6 +11,7 @@ import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { ExportService } from '@hcworkspace/shared/drawings/feature';
 import { StateService } from '../application-services/state.service';
 import { Page } from '@hcworkspace/shared/drawings/model';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
@@ -29,6 +30,9 @@ import {
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
+  DownloadDrawings,
+  DownloadDrawingsError,
+  DownloadDrawingsSuccess,
   DrawingCreated,
   DrawingScalesLoadError,
   DrawingsLoaded,
@@ -83,7 +87,7 @@ describe('DrawingsEffects', () => {
   let trimbleNotificationsService: TrimbleNotificationsService;
   let stateService: StateService;
   let isometricScaleServiceStub: IsometricScalesService;
-
+  let exportService: ExportService;
   let spyResult: any;
 
   beforeEach(() => {
@@ -99,7 +103,7 @@ describe('DrawingsEffects', () => {
     stateService.isometricScale$ = of(false);
 
     drawingsService = MockService(DrawingsService);
-
+    exportService = MockService(ExportService);
     const toastServiceStub = MockService(ToastService);
 
     trimbleConversionService = MockService(TrimbleConversionService);
@@ -149,6 +153,7 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsService },
+        { provide: ExportService, useFactory: () => exportService },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -1335,17 +1340,40 @@ describe('DrawingsEffects', () => {
     it('should call swapDrawings() method and dispatch swapDrawingsError when the service errors', () => {
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(
-        throwError('swap drawing error')
-      );
-      actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6}) });
+      const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(throwError('swap drawing error'));
+      actions$ = hot('a', {
+        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+      });
 
-      expect(effects.swapDrawings$).toBeObservable(
-        hot('a', { a: new SwapDrawingsError() })
-      );
+      expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsError() }));
 
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6});
+      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        tx: 5,
+        ty: 6,
+      });
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
+  });
+
+  describe('downloadDrawings$', () => {
+   it('should emit the DownloadDrawingsSuccess action',  () =>{
+     const exportServiceStub = TestBed.inject(ExportService);
+     actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
+     spyOn(exportServiceStub, 'exportDrawings').and.returnValue(of(true));
+     const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+     expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsSuccess() }));
+   });
+
+   it('should throw error and emit the error action', () =>{
+     const exportServiceStub = TestBed.inject(ExportService);
+     actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
+     spyOn(exportServiceStub, 'exportDrawings').and.returnValue(throwError(''));
+     const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+     expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsError() }));
+   });
   });
 });
