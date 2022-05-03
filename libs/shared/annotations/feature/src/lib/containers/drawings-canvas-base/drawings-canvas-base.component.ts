@@ -204,6 +204,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
   }
 
+  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
+  
   constructor(
     private annotationSerializer: AnnotationSerializer,
     private drawingFiltersService: DrawingFiltersService,
@@ -247,7 +249,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit(): void {    
+  ngOnInit(): void {
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
@@ -986,6 +988,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           tx: event.data.viewData.absolutePanX,
           ty: event.data.viewData.absolutePanY,
         });
+        break;
       case CANVAS_CALLBACK.filterAnnotationByTakeoffIds:
         {
           this.drawingFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
@@ -1450,7 +1453,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeAnnotations = { objects };
 
     this.linkedViewService.loadLinkedViewsForDrawing();
-    
+
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
@@ -1672,9 +1675,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (event.display) {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
-        const hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
-        const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
-        hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
+        let hoverInfo;
+        if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+          this.linkedViewService.loadLinkedViewsForDrawing();
+          if(!event.object.linkedViewPartnerId) {
+            return;
+          }
+          hoverInfo = { linkedView: { ...event.object } };
+          this.stateService.allViews$.pipe(take(1)).subscribe((views) => {
+            const view = views.find((view) => view.id === hoverInfo.linkedView.linkedViewPartnerId);
+            const drawing = drawings.find((drawing) => drawing.id === view.drawingId);
+            hoverInfo.linkedView.linkDrawingName = drawing?.name;
+          });
+        }
+        else {
+          hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
+          hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
+        }
 
         this.displayHoverPanel = true;
         this.hoverInfo = hoverInfo;
@@ -1703,5 +1721,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog(false);
+  }
+
+  onCancelCurrentTakeoff() {
+    this.cancelCurrentTakeoff.emit();
   }
 }
