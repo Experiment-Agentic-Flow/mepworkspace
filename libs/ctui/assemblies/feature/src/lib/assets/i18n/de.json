@@ -16,6 +16,9 @@
       "base": "Basis",
       "qty": "Menge"
     },
+    "assembliesContentSearch": {
+      "library": "Bibliothek"
+    },
     "assemblyDetails": {
       "nameLabel": "Baugruppenname",
       "namePlaceholder": "Name eingeben"

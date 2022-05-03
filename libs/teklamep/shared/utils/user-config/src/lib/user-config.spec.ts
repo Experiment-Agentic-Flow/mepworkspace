@@ -201,4 +201,24 @@ describe('UserConfig', () => {
 
     expect(UserConfig.TrimbleIdForEdit).toEqual('');
   });
+
+  it('resetPreselectedComponentGroup', () => {
+    const preselectedComponentGroup = 'someGroup';
+    (UserConfig as any).preselectedComponentGroup = preselectedComponentGroup;
+    expect(UserConfig.PreselectedComponentGroup).toEqual(preselectedComponentGroup);
+
+    UserConfig.resetPreselectedComponentGroup();
+
+    expect(UserConfig.PreselectedComponentGroup).toEqual('');
+  });
+
+  it('resetPreselectedProductType', () => {
+    const preselectedProductType = 'someProductType';
+    (UserConfig as any).preselectedProductType = preselectedProductType;
+    expect(UserConfig.PreselectedProductType).toEqual(preselectedProductType);
+
+    UserConfig.resetPreselectedProductType();
+
+    expect(UserConfig.PreselectedProductType).toEqual('');
+  });
 });
