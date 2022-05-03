@@ -110,7 +110,7 @@ export const environment = {
       fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
     },
     internal: {
-      trimbleComponents: '',
+      trimbleComponents: '79dbcd0f-ddb1-48bc-a8ef-dad95f9f2b6f',
       accountUtility: '7948db61-c093-4508-a657-fcd29e10511b',
       siteAnalytics: '23ea3b9d-827f-49e1-ba8e-6fd819fa5153',
       loginData: '5d6b24d7-4b18-4b97-a1ef-b1f2dd203b01',
