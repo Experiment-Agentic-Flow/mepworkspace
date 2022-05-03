@@ -16,6 +16,9 @@
       "base":"Base",
       "qty": "Qty"
     },
+    "assembliesContentSearch": {
+      "library": "Library"
+    },
     "assemblyDetails": {
       "nameLabel": "Assembly Name",
       "namePlaceholder": "Enter name"
