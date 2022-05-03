@@ -217,7 +217,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
-  
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     private drawingFiltersService: DrawingFiltersService,
@@ -649,6 +649,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingChanged = true;
+    this.canvasManager.clearLinkedViews();
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
     this.isAnnotationPropertiesOpen.next(false);

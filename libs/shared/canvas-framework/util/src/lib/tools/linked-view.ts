@@ -70,7 +70,6 @@ export default class LinkedViewTool extends AnnotationTool {
       this.options.width = 384;
       this.options.height = 384;
       this.options.linkedViewPartnerId = linkedViewPartnerId;
-      this.options.specialType = DecorationSpecialTypes.linkDecoration;
 
       const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
       linkView.scaleToWidth(50);
