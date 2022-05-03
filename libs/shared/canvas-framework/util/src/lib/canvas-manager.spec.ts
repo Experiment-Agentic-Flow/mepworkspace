@@ -3288,7 +3288,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('loadAnnotations()', () => {
+  describe('clearLinkedViews()', () => {
     it('should clear linkedPartnerIds', () => {
       const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink');
       const linkedViews = [
@@ -3301,8 +3301,8 @@ describe('CanvasManager', () => {
       // second call to ensure addLink is not called
       canvasManager.loadLinkedViews(linkedViews);
 
-      // call loadAnnotations to clear linkedPartnerIds
-      canvasManager.loadAnnotations(null, null, null);
+      // call clearLinkedViews to clear linkedPartnerIds
+      canvasManager.clearLinkedViews();
       // third call to add the views again now that they have been cleared
       canvasManager.loadLinkedViews(linkedViews);
 

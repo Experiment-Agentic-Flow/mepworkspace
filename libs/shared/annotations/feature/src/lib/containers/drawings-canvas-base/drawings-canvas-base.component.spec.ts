@@ -3240,6 +3240,20 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onSelectedDrawingChanged', () => {
+    it('should call canvasManager.clearLinkedViews', () => {
+      const selectedDrawing = {
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
+        scale: {
+          id: 'Not Set',
+        },
+        scaleId: null,
+      };
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(canvasManager.clearLinkedViews as jasmine.Spy).toHaveBeenCalled();
+    });
+
     it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
       const selectedDrawing = {
         id: 'mockDrawingId1',
