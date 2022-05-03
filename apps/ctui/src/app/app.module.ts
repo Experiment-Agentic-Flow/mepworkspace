@@ -55,7 +55,7 @@ import { FeatureFlagsApiService } from './module-services/feature-flags-api.serv
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { HttpInterceptService } from './services/httpintercept.service';
+import { HttpInterceptService } from '@hcworkspace/shared/application-guard/data-access';
 import { TranslocoRootModule } from './transloco-root.module';
 
 
