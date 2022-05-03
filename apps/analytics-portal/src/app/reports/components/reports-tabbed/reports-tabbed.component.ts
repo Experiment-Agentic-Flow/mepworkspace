@@ -170,7 +170,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         tooltip: 'Search for Trade Service Item Search'
       },
       {
-        title: 'downloads', name: 'downloads', disabled: false, report: null, element: null,
+        title: 'Downloads', name: 'downloads', disabled: false, report: null, element: null,
         tooltip: 'Where your customers are downloading your items'
       }
     ];

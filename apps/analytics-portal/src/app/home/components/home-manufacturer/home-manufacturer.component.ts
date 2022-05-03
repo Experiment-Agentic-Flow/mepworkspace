@@ -23,6 +23,7 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
   @ViewChild('report7', { read: ElementRef }) report7: ElementRef;
 
   public subscriptions: Subscription[] = [];
+  public lockPremium = true;
 
   constructor(public reportService: ReportsService, public stateService: StateService, public customerService: CustomerService) { }
 
@@ -36,6 +37,8 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.lockPremium = !this.stateService.currentUser.customerIsPremium;
+    this.lockPremium = true;
   }
 
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {
