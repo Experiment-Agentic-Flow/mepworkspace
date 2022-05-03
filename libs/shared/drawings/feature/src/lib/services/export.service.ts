@@ -79,9 +79,8 @@ export class ExportService {
               exportCanvas.setBackgroundImage(f_img, null, { originX: 'left', originY: 'top' });
               exportCanvas.requestRenderAll();
 
-              let orientation: any = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
-              let pxWidth = exportCanvas.width;
-              let pxHeight = exportCanvas.height;
+              let orientation: 'p' |'l' | 'portrait' | 'landscape' = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
+              const { width: pxWidth, height: pxHeight }  = exportCanvas;
 
               let doc = new jsPDF(orientation, 'px', [pxWidth, pxHeight]);
 
