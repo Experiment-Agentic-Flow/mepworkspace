@@ -15,4 +15,3 @@ export * from './lib/resolvers/drawings.resolver';
 export * from './lib/components/takeoff-options/takeoff-options.component';
 export * from './lib/components/drawing-grid/configuration/drawing-grid-column-definition';
 export * from './lib/services/scales.service';
-export * from './lib/services/export.service';

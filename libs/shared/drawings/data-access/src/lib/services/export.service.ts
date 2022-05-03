@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { fabric } from 'fabric';
 import { Guid } from 'guid-typescript';
 import { jsPDF } from 'jspdf';
+import { AnnotationObjectLoader } from 'libs/shared/annotations/util/src/lib/annotation-object.loader';
 import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connection';
 import {from, Observable} from 'rxjs';
 import { take } from 'rxjs/operators';

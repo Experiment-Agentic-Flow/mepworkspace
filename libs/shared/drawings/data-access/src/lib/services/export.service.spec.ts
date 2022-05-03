@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { of } from 'rxjs';
 import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connection';
 import { take } from 'rxjs/operators';
 import { ExportService } from './export.service';
+import { AnnotationObjectLoader } from 'libs/shared/annotations/util/src/lib/annotation-object.loader';
 
 describe('ExportService', () => {
   const connectionStub = {
