@@ -15,5 +15,9 @@
       "size": "Size",
       "base":"Base",
       "qty": "Qty"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Assembly Name",
+      "namePlaceholder": "Enter name"
     }
 }

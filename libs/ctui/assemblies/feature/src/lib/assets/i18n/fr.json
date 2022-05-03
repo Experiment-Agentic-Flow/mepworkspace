@@ -15,5 +15,9 @@
       "size": "Taille",
       "base":"Base",
       "qty": "Qté"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Nom de l'assemblage",
+      "namePlaceholder": "Entrer un nom"
     }
 }
