@@ -687,6 +687,7 @@ export class CanvasManager {
   }
 
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
+    this.linkedPartnerIds = [];
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
       ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
