@@ -53,22 +53,28 @@ export class AssembliesGridComponent implements OnDestroy {
   deleteSelectedAssembly() {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
 
-    const gridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowData = gridInstance.getSelectedRowsData();
-
+    const selectedRowData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+    if (!selectedRowData || !selectedRowData[0]) {
+      return;
+    }
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        // this.assembliesService.deleteAssembly(selectedRowData[0], this.selectedFolderValue.path).subscribe(
-        //   () => {
-        //     this.toastService.success(
-        //       this.translocoService.translate('assemblies.assembliesGrid.successDelete')
-        //     );
-        //   },
-        //   () => {
-        //     this.toastService.error(
-        //       this.translocoService.translate('assemblies.assembliesGrid.failureDelete')
-        //     );
-        //   });
+        this.isSpinnerVisible = true;
+        this.assembliesService.deleteAssembly(selectedRowData[0].id, this.selectedFolderValue.path).subscribe(
+          () => {
+            const selectedRowKey = (this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0]);
+            this.deleteRowFromGridDataSource(selectedRowKey);
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.successDelete')
+            );
+            this.isSpinnerVisible = false;
+          },
+          () => {
+            this.toastService.error(
+              this.translocoService.translate('assemblies.assembliesGrid.failureDelete')
+            );
+            this.isSpinnerVisible = false;
+          });
       }
     });
   }
@@ -125,5 +131,10 @@ export class AssembliesGridComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  deleteRowFromGridDataSource(key: any) {
+    const rowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(key);
+    this.mepGrid.dxGrid.instance.deleteRow(rowIndex);
   }
 }

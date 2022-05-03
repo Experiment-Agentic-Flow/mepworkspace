@@ -10,7 +10,9 @@
       "noAssemblies": "Selected Folder has no Assemblies",
       "noAssembliesDescription": "Drill down into another folder to see your assemblies",
       "deleteButtonTooltip": "Delete an assembly",
-      "deleteButtonDisabledTooltip": "Select an assembly to delete"
+      "deleteButtonDisabledTooltip": "Select an assembly to delete",
+      "successDelete": "Assembly was deleted",
+      "failureDelete": "Assembly was not deleted"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Item Description",
