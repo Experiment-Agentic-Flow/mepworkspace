@@ -46,7 +46,7 @@
       <div class="report-container">
         <div class="title">
           <div class="card-text">Market Share</div>
-            <span *ngIf="lockPremium" tooltip="Requires Premium" class="tooltip-wrapper">
+            <span [tooltip]="lockPremium? 'Requires Premium' : null" class="tooltip-wrapper">
               <div class="button">
                 <button class="btn btn-sm btn-outline-dark" routerLink="/reports/marketShare"  [disabled]="lockPremium">
                   More Details...
@@ -63,7 +63,7 @@
       <div class="report-container">
         <div class="title">
           <div class="card-text">Quote Wins</div>
-            <span *ngIf="lockPremium" tooltip="Requires Premium" class="tooltip-wrapper">
+            <span [tooltip]="lockPremium? 'Requires Premium' : null"  class="tooltip-wrapper">
               <div class="button">
                 <button class="btn btn-sm btn-outline-dark" routerLink="/reports/quotes" [disabled]="lockPremium">
                   More Details...
@@ -80,7 +80,7 @@
       <div class="report-container">
         <div class="title">
           <div class="card-text">Quote Losses</div>
-            <span *ngIf="lockPremium" tooltip="Requires Premium" class="tooltip-wrapper">
+            <span [tooltip]="lockPremium? 'Requires Premium' : null"  class="tooltip-wrapper">
                 <div class="button">
                   <button class="btn btn-sm btn-outline-dark" routerLink="/reports/quotes" [disabled]="lockPremium">
                     More Details...
