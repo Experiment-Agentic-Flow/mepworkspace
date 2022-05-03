@@ -11,7 +11,6 @@ import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
-import { ExportService } from '@hcworkspace/shared/drawings/feature';
 import { StateService } from '../application-services/state.service';
 import { Page } from '@hcworkspace/shared/drawings/model';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
@@ -78,6 +77,7 @@ import {
   UploadDrawingSuccess,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
+import { ExportService } from '../services/export.service';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;

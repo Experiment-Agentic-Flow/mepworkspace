@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect, OnInitEffects } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { ExportService } from '../../../../feature/src/lib/services/export.service';
 import { DrawingsState } from './drawings.reducer';
 import {
   concatMap,
@@ -93,6 +92,7 @@ import { IsometricScalesService } from '../services/isometric-scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import { Store } from '@ngrx/store';
+import { ExportService } from '../services/export.service';
 
 @Injectable({
   providedIn: 'root',
