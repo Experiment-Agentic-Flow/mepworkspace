@@ -103,6 +103,7 @@ export default class Constants {
     drawingsLoadedForCompareCallBack: 'drawingsLoadedForCompareCallBack',
     filterAnnotationByTakeoffIds: 'filterAnnotationByTakeoffIds',
     cancelDrawingCompareCallBack: 'cancelDrawingCompareCallBack',
+    drawingChangedCallBack: 'drawingChangedCallBack'
   };
 
   static EVENTS = {
