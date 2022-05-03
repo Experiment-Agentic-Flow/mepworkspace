@@ -26,6 +26,7 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly tpassUrl: string;
   readonly type: string;
+  readonly topazURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -54,4 +55,5 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   tpassUrl = null;
   type = null;
+  topazURI = null;
 }

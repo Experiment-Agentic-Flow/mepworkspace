@@ -26,5 +26,5 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpassUrl: '',
   type: 'prod',
-
+  topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
 };
