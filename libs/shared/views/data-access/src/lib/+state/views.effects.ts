@@ -12,7 +12,7 @@ import * as ViewsActions from './views.actions';
 @Injectable()
 export class ViewsEffects {
 
-  constructor( 
+  constructor(
     private readonly actions$: Actions,
     private viewsService: ViewsService,
     private stateService: ViewsStateService) {};
@@ -33,7 +33,7 @@ export class ViewsEffects {
     )
   );
 
-  savePinnedView$ = createEffect(() => 
+  savePinnedView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ViewsActions.createPinnedView),
       withLatestFrom(
@@ -58,7 +58,7 @@ export class ViewsEffects {
     )
   );
 
-  saveLinkedView$ = createEffect(() => 
+  saveLinkedView$ = createEffect(() =>
   this.actions$.pipe(
     ofType(ViewsActions.createLinkedView),
     withLatestFrom(
@@ -86,13 +86,13 @@ export class ViewsEffects {
     })
   ));
 
-  deletePinnedView$ = createEffect(() => 
+  deletePinnedView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ViewsActions.deletePinnedView),
       switchMap((payload) => {
         return this.viewsService.deletePinnedView(payload.view).pipe(
-          map((data) => {
-            return ViewsActions.deletePinnedViewSuccess({ views: data });
+          map(() => {
+            return ViewsActions.deletePinnedViewSuccess({ viewId: payload.view.id });
           }),
           catchError(() => {
             return of(ViewsActions.deletePinnedViewFailure())

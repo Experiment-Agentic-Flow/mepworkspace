@@ -68,6 +68,28 @@ export class EstimateTakeoffEffects {
     )
   );
 
+  duplicateAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.duplicateAssembly),
+      concatMap((action) =>
+        this.estimateItemService.duplicateAssembly(action.assembly, true).pipe(
+          map((assembly) => {
+            const itemDescription = assembly.itemDescription;
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.successDuplicate', { itemDescription })
+            );
+            return EstimateTakeoffActions.duplicateAssemblySuccess({ assembly });
+          }),
+          catchError(() => {
+            const itemDescription = action.assembly.itemDescription;
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate', { itemDescription }));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
   updateEstimateLineItemQuantity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemQuantity),
@@ -138,9 +160,9 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(
         EstimateTakeoffActions.updateSelectedAssemblyQuantities,
-        EstimateTakeoffActions.updateAssemblyItem,
-        EstimateTakeoffActions.deleteAssemblyItem,
-        EstimateTakeoffActions.addAssemblyItem
+        EstimateTakeoffActions.updateAssemblyComponentItem,
+        EstimateTakeoffActions.deleteAssemblyComponentItem,
+        EstimateTakeoffActions.addAssemblyComponentItem
       ),
       withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isLengthCountAssembliesEnabled$),
       filter(

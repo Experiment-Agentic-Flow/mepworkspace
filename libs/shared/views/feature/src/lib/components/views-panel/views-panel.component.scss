@@ -49,9 +49,18 @@
   }
 }
 
+.view-container:hover, .selected-pinned-view {
+  background-color: $col_gray_light;
+  cursor: pointer;
+}
+
 .view-container:hover .delete-icon {
   display: block;
   cursor: pointer;
+
+  & i {
+    line-height: 1.3em;
+  }
 }
 
 #viewListSection {
