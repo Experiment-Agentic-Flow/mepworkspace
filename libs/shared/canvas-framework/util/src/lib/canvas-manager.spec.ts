@@ -3272,13 +3272,19 @@ describe('CanvasManager', () => {
   });
 
   describe('loadLinkedViews()', () => {
-    it('should add each link in the array to the canvas passing in the path to the svg icon file ', () => {
-      const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink').and.returnValue();
+    [
+      {left: 123, top: 456, linkedViewId: 'a'},
+      {left: 456, top: 789, linkedViewId: 'b'},
+      {left: 789, top: 123, linkedViewId: 'c'},
+    ].forEach((test) => {
+      it('should add each link in the array to the canvas passing in the path to the svg icon file ', () => {
+        const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink').and.returnValue();
 
-      canvasManager.loadLinkedViews([{left: 123, top: 456}, {left: 123, top: 456}, {left: 123, top: 456}]);
+        canvasManager.loadLinkedViews([{left: test.left, top: test.top, linkedViewId: test.linkedViewId}]);
 
-      expect(addLinkSpy).toHaveBeenCalledWith(`/assets/estimation/images/play2.svg`,{x: 123, y: 456},false);
-      expect(addLinkSpy).toHaveBeenCalledTimes(3);
+        expect(addLinkSpy).toHaveBeenCalledWith(`/assets/estimation/images/play2.svg`,{x: test.left, y: test.top}, false, test.linkedViewId );
+        expect(addLinkSpy).toHaveBeenCalledTimes(1);
+      });
     });
   });
 

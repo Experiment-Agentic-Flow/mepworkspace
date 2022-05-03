@@ -92,6 +92,14 @@ export class UserConfig {
     this.editTrimbleId = UserConfig.stringEmpty;
   }
 
+  static resetPreselectedComponentGroup() {
+    this.preselectedComponentGroup = UserConfig.stringEmpty;
+  }
+
+  static resetPreselectedProductType() {
+    this.preselectedProductType = UserConfig.stringEmpty;
+  }
+
   static setBoundObject(params: URL): string {
     this.getParametersFromURL(params);
     if (window[this.inputObjectName]) {
