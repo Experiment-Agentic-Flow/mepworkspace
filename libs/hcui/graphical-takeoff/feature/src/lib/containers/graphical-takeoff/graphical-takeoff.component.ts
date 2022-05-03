@@ -245,6 +245,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setQuantityFieldAsReadOnly(false);
   }
 
+  onCancelCurrentTakeoff() {
+    this.stateService.clearSelectedLineItem();
+    this.onTakeoffCancelled();
+  }
+
   onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffAddItemPanelApi = e.api;
 
