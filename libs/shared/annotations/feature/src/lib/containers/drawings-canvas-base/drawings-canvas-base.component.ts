@@ -1,10 +1,5 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import {
-  CanvasCallback,
-  CANVAS_CALLBACK,
-  Scale,
-  ScaleType,
-} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCallback, CANVAS_CALLBACK, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
   Annotation,
@@ -114,7 +109,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   adderOrElevationValue = 0;
   canvasSettingsAdderValue = 0;
   activeTool: string;
-  SPACE_BAR: string = 'Space';
+  SPACE_BAR = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
@@ -259,7 +254,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit(): void {    
+  ngOnInit(): void {
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
@@ -403,7 +398,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     combineLatest([
       this.annotationsFacade.annotationGroups$,
       this.estimateFacade.selectedSubJob$,
-      this.linkedViewService.linkedViewsLoaded$
+      this.linkedViewService.linkedViewsLoaded$,
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
@@ -1012,12 +1007,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           tx: event.data.viewData.absolutePanX,
           ty: event.data.viewData.absolutePanY,
         });
-      case CANVAS_CALLBACK.filterAnnotationByTakeoffIds:
-        {
-          this.drawingFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
-          this.onAnnotationFilterChange({ state: this.annotationFilterState });
-          break;
-        }
+        break;
+      case CANVAS_CALLBACK.filterAnnotationByTakeoffIds: {
+        this.drawingFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
+        this.onAnnotationFilterChange({ state: this.annotationFilterState });
+        break;
+      }
       case CANVAS_CALLBACK.drawingChangedCallBack:
         this.changeDrawing(event.data);
         break;
@@ -1091,15 +1086,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case 'saveGroups': {
-        const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(event.data.objects, event.data.options.actionType);
+        const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(
+          event.data.objects,
+          event.data.options.actionType
+        );
 
         if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))) {
-          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects });
-        }
-        else if (annotationGroupSaveObjects.length > 0) {
+          this.canvasCallback.emit({
+            name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack,
+            data: annotationGroupSaveObjects,
+          });
+
+          const takeoffIds: string[] = annotationGroupSaveObjects
+            .filter((g) => Boolean(g.estimateLineItemId))
+            .map((a) => a.estimateLineItemId);
+
+          this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
+        } else if (annotationGroupSaveObjects.length > 0) {
           this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
         }
-
         break;
       }
     }
@@ -1146,10 +1151,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
+        const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
+
         this.canvasCallback.emit({
           name: CANVAS_CALLBACK.endRunCallBack,
-          data: this.getAnnotationObjectsAsAnnotationGroup(objects),
+          data: annotationGroup,
         });
+
+        this.drawingFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -1465,7 +1474,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeAnnotations = { objects };
 
     this.linkedViewService.loadLinkedViewsForDrawing();
-    
+
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
@@ -1704,16 +1713,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   changeDrawing(drawingId) {
-    this.drawingsFacade.allDrawings$
-      .pipe(take(1))
-      .subscribe((drawings) => {
-        const drawing = drawings.find(drawing => drawing.id === drawingId);
-        if (drawing) {
-          this.displayHoverPanel = false;
-          this.hoverInfo = null;
-          this.onSelectedDrawingChanged(drawing);
-        }
-      });
+    this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+      const drawing = drawings.find((drawing) => drawing.id === drawingId);
+      if (drawing) {
+        this.displayHoverPanel = false;
+        this.hoverInfo = null;
+        this.onSelectedDrawingChanged(drawing);
+      }
+    });
   }
 
   onCreateStyleCanceled() {
