@@ -67,6 +67,9 @@ export class EstimateLineItemService {
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    if(estimateLineItem.catalog.toLowerCase() === "custom") {
+      return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/customlineitem`, estimateLineItem);
+    }
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
 
