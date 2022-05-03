@@ -38,7 +38,6 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.lockPremium = !this.stateService.currentUser.customerIsPremium;
-    this.lockPremium = true;
   }
 
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {
