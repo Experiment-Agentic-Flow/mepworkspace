@@ -666,4 +666,25 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       });
     });
   });
+  describe('length/count custom validation', () => {
+    it('should return false when quantity is zero', () => {
+      const eventArg = <any>{
+        value: 0,
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should return true when quantity is not zero', () => {
+      const eventArg = <any>{
+        value: 45,
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeTruthy;
+    });
+  });
 });
