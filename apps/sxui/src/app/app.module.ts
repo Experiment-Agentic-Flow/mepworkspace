@@ -73,7 +73,7 @@ import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.se
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProjectsStateService } from './module-services/projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { HttpInterceptService } from './services/httpintercept.service';
+import { HttpInterceptService } from '@hcworkspace/shared/application-guard/data-access';
 import { TranslocoRootModule } from './transloco-root.module';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
@@ -94,7 +94,7 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     { provide: SharedContentDistributorManagementStateServiceInterface, useExisting: SharedContentDistributorManagementStateService },
-    
+
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
