@@ -96,8 +96,4 @@ export class SharedDrawingsStateService extends StateService {
   selectPhysicalDrawing(drawingId: string) {
     this.estimatesFacade.selectPhysicalDrawing(drawingId);
   }
-
-  loadAnnotationsForDrawing(id) {
-    this.annotationsFacade.loadAnnotationsForDrawing(id)
-  }
 }

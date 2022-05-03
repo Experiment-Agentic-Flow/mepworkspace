@@ -33,7 +33,6 @@ export class SharedDrawingsStateService extends StateService {
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
-  annotationGroups$: Observable<any>;
   drawingExportDisabled$: Observable<boolean>;
 
   constructor(

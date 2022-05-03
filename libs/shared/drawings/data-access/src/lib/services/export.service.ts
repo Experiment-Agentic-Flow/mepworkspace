@@ -9,7 +9,7 @@ import { Guid } from 'guid-typescript';
 import { jsPDF } from 'jspdf';
 import { AnnotationObjectLoader } from 'libs/shared/annotations/util/src/lib/annotation-object.loader';
 import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connection';
-import {from, Observable} from 'rxjs';
+import { from, Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { svg2pdf } from 'svg2pdf.js';
 

@@ -161,7 +161,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
         templateCssClass: 'ticons-scale'
       },
       { ...defaultCustomButtonToolbarItem,
-        id: 'downloadOnDrawingsMenuButton',
+        id: 'downloadDrawingsMenuButton',
         disableItem$: this.noRowsSelected$,
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.download'),
         templateCssClass: 'ticons ticons-file_download',
@@ -187,7 +187,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
-
   }
 
   onToolbarPreparing(e) {
