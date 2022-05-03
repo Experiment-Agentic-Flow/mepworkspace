@@ -197,6 +197,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       enableNewScales$: of(false),
       enableAddersElevation$: of(true),
       userId$: of(),
+      allViews$: of(),
       allDrawings$: of([
         {
           id: 'mockDrawingId1',
@@ -5025,7 +5026,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(operationSpy).toHaveBeenCalled();
     });
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', fakeAsync(() => {
+    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -5046,6 +5047,30 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onNotifyUser(event);
       expect(component.hoverInfo).toEqual({
         multiDrawingLink: { linkRevisionId: 'drawingId', linkDrawingName: 'drawing name' },
+      });
+      expect(component.displayHoverPanel).toBeTruthy();
+    }));
+
+
+    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.allViews$ = of([{id: 'partnerId', drawingId: 'drawingId'}]) as any;
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const data = {
+        tooltipInfo: {
+          display: true,
+          object: { groupType: 'linkedView', linkedViewPartnerId: 'partnerId' },
+          coords: { x: 1, y: 1 },
+        },
+      };
+      const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data };
+      component.onNotifyUser(event);
+      expect(component.hoverInfo).toEqual({
+        linkedView: { groupType: 'linkedView', linkedViewPartnerId: 'partnerId', linkDrawingName: 'drawing name' },
       });
       expect(component.displayHoverPanel).toBeTruthy();
     }));
@@ -5151,4 +5176,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
     });
   });
+
+  describe('onCancelCurrentTakeoff', () => {
+    it('should cancel the current takeoff', () => {
+      spyOn(component.cancelCurrentTakeoff, 'emit');
+      component.onCancelCurrentTakeoff();
+      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
+    })
+  });
+
 });

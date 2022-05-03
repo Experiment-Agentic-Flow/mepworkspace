@@ -7,8 +7,6 @@ import { Observable } from 'rxjs';
 
 
 export abstract class StateService {
-
-
   abstract enableCopyPasteAnnotations$: Observable<boolean>;
 
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
@@ -38,6 +36,8 @@ export abstract class StateService {
   abstract enableLayers$: Observable<boolean>;
 
   abstract polarSettings$: Observable<PolarSettings>;
+
+  abstract enableLegend$: Observable<boolean>;
 
   abstract enablePolarModeTool$: Observable<boolean>;
 
