@@ -6,6 +6,7 @@ import {
   AnnotationFilterChangeEvent,
   AnnotationFilterState,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationUser,
   defaultKnownLength,
   DEFAULT_LAYER,
@@ -1086,7 +1087,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case 'saveGroups': {
-        const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(
+        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = this.getAnnotationGroupSaveObjects(
           event.data.objects,
           event.data.options.actionType
         );
@@ -1098,8 +1099,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           });
 
           const takeoffIds: string[] = annotationGroupSaveObjects
-            .filter((g) => Boolean(g.estimateLineItemId))
-            .map((a) => a.estimateLineItemId);
+            .filter((g) => Boolean(g.annotationGroup.estimateLineItemId))
+            .map((a) => a.annotationGroup.estimateLineItemId);
 
           this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
