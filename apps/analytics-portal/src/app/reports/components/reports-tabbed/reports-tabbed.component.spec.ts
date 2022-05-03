@@ -365,6 +365,17 @@ describe('ReportsTabbedComponent', () => {
     }
   });
 
+  it('should assign an element to non-disabled tabs when calling addElementsToTabs', async () => {
+    component.user.customerIsPremium = false;
+    component.createTabs();
+    component.addElementsToTabs();
+
+    for(const tab of component.reportTabs){
+      if(!tab.disabled) expect(tab.element).not.toBeNull();
+      else expect(tab.element).toBeNull();
+    }
+  });
+
   it('should call displayReport in routeChange if a tab is being navigated to for the first time', async () => {
     const spy = spyOn(component, 'displayReport');
     component.routeChange('quotes');
