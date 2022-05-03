@@ -119,21 +119,5 @@ describe('CountLengthEditCellTemplateComponent', () => {
 
     expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
   }));
-
-  it('onDataChange() should call setValue() method when a cell is updated', () => {
-    const fixture = TestBed.createComponent(CountLengthEditCellTemplateComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-
-    const cellInfo: any = {
-      setValue: () => {},
-    };
-    const event = { value: 3 };
-    const setValueSpy = spyOn(cellInfo, 'setValue');
-    component.onDataChange(event, cellInfo);
-
-    expect(setValueSpy).toHaveBeenCalledWith(3);
-  });
 });
 
