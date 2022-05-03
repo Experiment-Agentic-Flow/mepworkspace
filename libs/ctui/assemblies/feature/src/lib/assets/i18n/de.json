@@ -15,5 +15,8 @@
       "size": "Abmessung",
       "base":"Basis",
       "qty": "Menge"
+    },
+    "assembliesContentSearch": {
+      "library": "Bibliothek"
     }
 }
