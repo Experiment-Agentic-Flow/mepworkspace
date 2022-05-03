@@ -1,16 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ReplaySubject } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 import { BomItemGridConfig } from './bom-item-grid.config';
 
 describe('BomItemGridConfig', () => {
+  let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
+    userIdSubject = new ReplaySubject(1);
+
+    const stateServiceStub = <StateService>{
+      userId$: userIdSubject.asObservable(),
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         BomItemGridConfig,
         BomGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -47,5 +57,12 @@ describe('BomItemGridConfig', () => {
 
       expect(gridOptions).toEqual(gridConfig.options);
     });
+  });
+
+  it('should provide a storage key for saving grid state that is unique to the user and summary grid', () => {
+    userIdSubject.next('user-id-1');
+
+    const gridConfig = TestBed.inject(BomItemGridConfig);
+    expect(gridConfig.options.stateStoring.storageKey).toEqual('bom-item-grid-state-user-id-1');
   });
 });
