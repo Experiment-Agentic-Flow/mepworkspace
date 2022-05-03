@@ -10,7 +10,9 @@
       "noAssemblies": "Ausgewählter Ordner enthält keine Baugruppen",
       "noAssembliesDescription": "Gehen Sie nach unten in einen anderen Ordner, um Ihre Baugruppen zu sehen",
       "deleteButtonTooltip": "Eine Baugruppe löschen",
-      "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus"
+      "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus",
+      "successDelete": "Baugruppe wurde gelöscht",
+      "failureDelete": "Baugruppe wurde nicht gelöscht"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Artikelbeschreibung",
