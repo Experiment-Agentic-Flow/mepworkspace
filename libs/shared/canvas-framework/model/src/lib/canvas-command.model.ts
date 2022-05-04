@@ -65,6 +65,7 @@ export enum COMMAND {
   toggleAnnotations = 'toggleAnnotations',
   toggleShadows = 'toggleShadows',
   toggleCrosshair = 'toggleCrosshair',
+  toggleLegend = 'toggleLegend',
   togglePolar = 'togglePolar',
   togglePointText = 'togglePointText',
   toolActivationRequested = 'toolActivationRequested',
