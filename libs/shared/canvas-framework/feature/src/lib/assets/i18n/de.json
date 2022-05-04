@@ -26,6 +26,8 @@
       "disable": "Höhe deaktivieren"
     }
   },
+  "showLegend": "Zeichnungslegende aktivieren",
+  "hideLegend": "Zeichnungslegende deaktivieren",
   "showPointText": "Punkttext anzeigen",
   "hidePointText": "Punkttext ausblenden",
   "toast": {
