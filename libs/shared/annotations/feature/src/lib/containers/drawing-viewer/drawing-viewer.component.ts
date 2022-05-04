@@ -80,7 +80,9 @@ export class DrawingViewerComponent implements OnInit {
         this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
         this.activeAnnotations = null;
-        this.drawingViewerStore.loadAnnotationsForDrawing();
+        this.drawingViewerStore.selectedDrawingId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
+          this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
+        });
       });
     combineLatest([
       this.drawingViewerStore.annotations$,
