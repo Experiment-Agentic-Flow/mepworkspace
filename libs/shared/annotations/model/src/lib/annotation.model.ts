@@ -85,6 +85,7 @@ export interface Annotation {
   layerId?: string;
   pointText?: string;
   multiDrawingLink?: MultiDrawingLink;
+  linkedView?: LinkedView;
   multiPageId?: string;
   subJobId?: string;
 }
@@ -107,4 +108,10 @@ export interface DrawingCount {
   length: number;
   count: number;
   segment: number;
+}
+
+export interface LinkedView {
+  linkedViewId: string;
+  linkedViewDrawingName: string;
+  linkedViewGroupId: string;
 }

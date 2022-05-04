@@ -57,8 +57,14 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { TermsStateService } from './module-services/terms-state.service';
 import { HttpInterceptService } from '@hcworkspace/shared/application-guard/data-access';
 import { TranslocoRootModule } from './transloco-root.module';
-
-
+import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
+import { StateService as CtuiAssembliesStateServiceInterface } from '@hcworkspace/ctui/assemblies/feature';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -96,6 +102,9 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedGainsightDataAccessModule,
     CtuiAssembliesFeatureModule,
     CtuiAssembliesDataAccessModule.forRoot(assembliesConfig),
+    EstimateModelsModule,
+    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    
   ],
   providers: [
     {
@@ -118,7 +127,9 @@ import { TranslocoRootModule } from './transloco-root.module';
     {
       provide: AssembliesConfigService,
       useValue: assembliesConfig,
-    }
+    },
+    { provide: CtuiAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
+    { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
   ],
   bootstrap: [AppComponent],
 })
