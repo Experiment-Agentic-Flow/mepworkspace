@@ -1,0 +1,106 @@
+.project-settings-edit {
+  font-size: 24px;
+  height: 24px;
+  width: 24px;
+  color: #005f9e;
+  cursor: pointer;
+}
+
+:host h1 {
+  font-family: 'Open Sans';
+  font-size: 20px;
+  line-height: 20px;
+  padding: 0;
+  margin: 0;
+}
+
+.attribute-list-panel {
+  margin: 1.5em;
+}
+
+.card {
+  border-width: 0;
+}
+
+/* Remove left/right padding from all card components and a small padding to top and bottom. */
+.card,
+[class*='card-'] {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+h1.card-title {
+  color: #363545;
+  font-family: 'Open Sans';
+  font-size: 14px;
+  margin-bottom: 0.75rem;
+  cursor: default;
+}
+.cursor-style {
+  cursor: default;
+}
+
+p.card-text {
+  color: #8c8b96;
+  font-family: 'Open Sans';
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.total-hierarchy {
+  padding-top: 16px;
+  padding-bottom: 10px;
+  opacity: 2.5;
+  color: #8c8b96;
+  font-weight: 400;
+  font-size: 12px;
+  cursor: default;
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+  border-color: #005f9e;
+  background-color: #005f9e;
+}
+
+.custom-control-input:focus:not(:checked) ~ .custom-control-label::before {
+  border-color: #8c8b96;
+}
+
+.custom-control-input:focus ~ .custom-control-label::before {
+  box-shadow: none;
+}
+
+.toggle-focused {
+  border: 1px solid #4d90fe;
+  /*-webkit-box-shadow: 0px 0px 5px  #4D90FE;
+    box-shadow: 0px 0px 5px  #4D90FE;*/
+}
+
+.screen2-row {
+  margin-top: 17px;
+}
+
+.screen2-right-col {
+  width: 266px;
+  margin-left: 18px;
+}
+
+.label-text {
+  height: 16px;
+  font-size: 12px;
+  color: #6A6976;
+  font-weight: 400;
+}
+
+#startDate,
+.date-time {
+  border: 1px solid #eaeaef;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
+  color: #363545;
+  font-family: 'Open Sans' !important;
+  font-size: 13 !important;
+}
+
+#startDate {
+  box-shadow: none !important;
+}

@@ -1,0 +1,39 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/twineui/estimates/data-access",
+  "sourceRoot": "libs/ecui/twineui/estimates/data-access/src",
+  "prefix": "twineworkspace",
+  "architect": {
+    "lint": {
+      "builder": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ecui/twineui/estimates/data-access/tsconfig.lib.json",
+          "libs/ecui/twineui/estimates/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/estimates/data-access/**"]
+      }
+    },
+    "test": {
+      "builder": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/twineui/estimates/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/twineui/estimates/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/twineui/estimates/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/twineui-estimates-data-access"]
+    },
+    "allowedCommonJsDependencies": [
+      "lodash",
+      "jquery",
+      "flat",
+      "rxjs/Rx",
+      "bootstrap"
+    ]
+  },
+  "schematics": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  }
+}

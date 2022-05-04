@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/twineui/cost-library/data-access",
+  "sourceRoot": "libs/ecui/twineui/cost-library/data-access/src",
+  "prefix": "twineworkspace",
+  "architect": {
+    "lint": {
+      "builder": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ecui/twineui/cost-library/data-access/tsconfig.lib.json",
+          "libs/ecui/twineui/cost-library/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/cost-library/data-access/**"]
+      }
+    },
+    "test": {
+      "builder": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/twineui/cost-library/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/twineui/cost-library/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/twineui/cost-library/data-access/karma.conf.js",
+        "codeCoverageExclude": ["libs/ecui/twineui/cost-library/data-access/src/lib/models/viewmodel/**/*.ts"]
+      },
+      "outputs": ["testreports/twineui-cost-library-data-access"]
+    }
+  },
+  "schematics": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  }
+}

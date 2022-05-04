@@ -1,0 +1,28 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/twineui/work-breakdown-structures/feature",
+  "sourceRoot": "libs/ecui/twineui/work-breakdown-structures/feature/src",
+  "prefix": "twineworkspace",
+  "architect": {
+    "lint": {
+      "builder": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ecui/twineui/work-breakdown-structures/feature/tsconfig.lib.json",
+          "libs/ecui/twineui/work-breakdown-structures/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/work-breakdown-structures/feature/**"]
+      }
+    },
+    "test": {
+      "builder": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/twineui/work-breakdown-structures/feature/src/test.ts",
+        "tsConfig": "libs/ecui/twineui/work-breakdown-structures/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/twineui/work-breakdown-structures/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/twineui-work-breakdown-structures-feature"]
+    }
+  },
+  "schematics": {}
+}

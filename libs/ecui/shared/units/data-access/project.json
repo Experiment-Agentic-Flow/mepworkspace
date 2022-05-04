@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/shared/units/data-access",
+  "sourceRoot": "libs/ecui/shared/units/data-access/src",
+  "prefix": "twineworkspace",
+  "architect": {
+    "lint": {
+      "builder": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ecui/shared/units/data-access/tsconfig.lib.json",
+          "libs/ecui/shared/units/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ecui/shared/units/data-access/**"]
+      }
+    },
+    "test": {
+      "builder": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/units/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/shared/units/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/units/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-units-data-access"]
+    }
+  },
+  "schematics": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  }
+}
