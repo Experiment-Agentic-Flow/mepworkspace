@@ -42,7 +42,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
 
   addAssemblyForm: FormGroup;
-  currentAssemblyType: AssemblyType;
   countQuantity = 0;
   currencySymbol: string;
   estimateLineItem: EstimateLineItem;
@@ -171,7 +170,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         take(1)
       )
       .subscribe((item) => {
-        this.currentAssemblyType = item.assemblyType;
         this.assemblyTypeChanges.next(item.assemblyType);
       });
 
@@ -247,7 +245,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.estimateLineItem.annotationGroupId = this.annotationGroupId;
       this.estimateLineItem.assemblyCount = this.countQuantity;
       this.estimateLineItem.assemblyLength = this.lengthQuantity;
-      this.estimateLineItem.assemblyType = this.currentAssemblyType;
 
       let wbsNodes: WbsNodeExtended[] = [];
       if (this.addAssemblyForm.value.workBreakdowns != null) {
