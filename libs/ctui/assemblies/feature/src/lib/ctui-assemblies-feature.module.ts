@@ -16,6 +16,11 @@ import { AssembliesComponent } from './containers/assemblies/assemblies.componen
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { DxToolbarModule } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -26,7 +31,11 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
     SharedUserInterfaceMepGridModule,
     UiCommonModule,
     SharedUiModule,
-    CtuiAssembliesModelModule
+    CtuiAssembliesModelModule,
+    SharedContentSearchFeatureModule,
+    DxToolbarModule,
+    AngularSvgIconModule,
+    HcuiContentProvidersFeatureModule
   ],
   declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent, AssemblyBuilderComponent, AssemblyDetailsComponent, AssemblyContentSearchComponent, AssemblyDetailsGridComponent],
   providers: [
@@ -38,4 +47,6 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CtuiAssembliesFeatureModule { }
+export class CtuiAssembliesFeatureModule {
+
+}
