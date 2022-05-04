@@ -219,6 +219,8 @@ export class ContextMenuComponent implements OnDestroy {
       });
     }
 
+    
+
     //adders and elevation
     if (this.isAddersAndElevationsEnabled && this.contextProcessor.canToggleAddersAndElevations(contextInfo)) {
       if(this.canvasSettings.verticalLength === "Adder") {
