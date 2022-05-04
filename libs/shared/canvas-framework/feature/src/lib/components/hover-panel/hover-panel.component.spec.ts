@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { LinkType } from '@hcworkspace/shared/canvas-framework/model';
 
 import { HoverPanelComponent } from './hover-panel.component';
 
@@ -37,7 +38,7 @@ describe('HoverPanelComponent', () => {
   });
 
   it('refreshPanel() should set displayName and linkId if selection.linkedView is valid', () => {
-    component.selection = { linkedView: { linkDrawingName: "aaa", linkedViewId: "bbb" } };
+    component.selection = { linkedView: { linkDrawingName: "aaa", linkedViewPartnerId: "bbb" } };
     component.refreshPanel();
     expect(component.displayName).toEqual("aaa");
     expect(component.linkId).toEqual("bbb");
@@ -57,12 +58,20 @@ describe('HoverPanelComponent', () => {
     expect(component.linkId).toBeFalsy();
   });
 
-  it('followLink() should emit linkId', () => {
+  it('followLink() should emit hoverPanelEvent event when link type is multi drawing link', () => {
     component.linkId = "asdf";
+    component.linkType = LinkType.MultiDrawingLink;
     const emitSpy = spyOn(component.hoverPanelEvent, 'emit');
     component.followLink();
     expect(emitSpy).toHaveBeenCalledWith("asdf");
   });
 
+  it('followLink() should emit navigateToLinkedView event when link type is linked-view link', () => {
+    component.linkId = "asdf";
+    component.linkType = LinkType.LinkedViewLink;
+    const emitSpy = spyOn(component.navigateToLinkedView, 'emit');
+    component.followLink();
+    expect(emitSpy).toHaveBeenCalledWith("asdf");
+  });
 
 });
