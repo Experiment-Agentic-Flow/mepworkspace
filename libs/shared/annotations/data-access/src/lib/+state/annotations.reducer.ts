@@ -203,12 +203,8 @@ export function annotationsReducer(
         );
 
         if (existingIndex > -1) {
-          if (saveObject.crudOperation === CrudOperation.delete) {
-            updatedGroups.splice(existingIndex, 1);
-          } else {
-            updatedGroups[existingIndex] = saveObject.annotationGroup;           
-          }
-        } else if (saveObject.crudOperation !== CrudOperation.delete) {
+          updatedGroups[existingIndex] = saveObject.annotationGroup;           
+        } else {
           updatedGroups.push(saveObject.annotationGroup);         
         }
       });
