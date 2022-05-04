@@ -26,8 +26,8 @@ export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
     return this.select((state) => state.drawingsList.find(m => m.id === state.selectedDrawingId));
   }
 
-  loadAnnotationsForDrawing = this.effect(() => {
-    return this.selectedDrawingId$.pipe(
+  loadAnnotationsForDrawing = this.effect((drawingId$: Observable<string>) => {
+    return drawingId$.pipe(
       switchMap((id) => this.annotationsService.loadAnnotationsForDrawing(id).pipe(
         tap({
           next: (annotations: AnnotationGroup[]) => this.updateAnnotations(annotations),
