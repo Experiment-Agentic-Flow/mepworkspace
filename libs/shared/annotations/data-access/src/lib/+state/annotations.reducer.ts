@@ -46,6 +46,7 @@ import {
   unlinkTakeoffsSuccess,
   automaticallyAlignDrawingsError,
   manuallyAlignDrawingsError,
+  saveLinkedViewAnnotationsSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -188,6 +189,33 @@ export function annotationsReducer(
         ...state,
         annotationGroups: [...updatedGroups],
         annotationsSaved: buildAnnotationsSaved(savedGroupIds),
+        isCanvasRefreshEnabled: false,
+      };
+      break;
+    }
+    case saveLinkedViewAnnotationsSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
+      const savedGroupIds: string[] = [];
+
+      action.payload.forEach((saveObject) => {
+        const existingIndex = updatedGroups.findIndex(
+          (existingGroup) => saveObject.annotationGroup.id === existingGroup.id
+        );
+
+        if (existingIndex > -1) {
+          if (saveObject.crudOperation === CrudOperation.delete) {
+            updatedGroups.splice(existingIndex, 1);
+          } else {
+            updatedGroups[existingIndex] = saveObject.annotationGroup;           
+          }
+        } else if (saveObject.crudOperation !== CrudOperation.delete) {
+          updatedGroups.push(saveObject.annotationGroup);         
+        }
+      });
+
+      state = {
+        ...state,
+        annotationGroups: [...updatedGroups],
         isCanvasRefreshEnabled: false,
       };
       break;

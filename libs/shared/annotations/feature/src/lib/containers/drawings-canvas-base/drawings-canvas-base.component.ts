@@ -38,7 +38,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, groupBy, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -404,8 +404,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     combineLatest([
       this.annotationsFacade.annotationGroups$,
-      this.estimateFacade.selectedSubJob$,
-      this.linkedViewService.linkedViewsLoaded$
+      this.estimateFacade.selectedSubJob$
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
@@ -415,6 +414,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           : annotationGroups;
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
+
+        //remove annotation groups from a different drawing
+        this.annotationGroups = this.annotationGroups.filter(group => group.drawingId === this.activeDrawing.id);
+
         this.updateAnnotationFilterCategories();
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
@@ -649,7 +652,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingChanged = true;
-    this.canvasManager.clearLinkedViews();
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
     this.isAnnotationPropertiesOpen.next(false);
@@ -1467,9 +1469,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
-
-    this.linkedViewService.loadLinkedViewsForDrawing();
-
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
@@ -1693,16 +1692,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
-          this.linkedViewService.loadLinkedViewsForDrawing();
-          if(!event.object.linkedViewPartnerId) {
+          if(!event.object.linkedView?.linkedViewPartnerDrawingId) {            
             return;
           }
-          hoverInfo = { linkedView: { ...event.object } };
-          this.stateService.allViews$.pipe(take(1)).subscribe((views) => {
-            const view = views.find((view) => view.id === hoverInfo.linkedView.linkedViewPartnerId);
-            const drawing = drawings.find((drawing) => drawing.id === view.drawingId);
-            hoverInfo.linkedView.linkDrawingName = drawing?.name;
-          });
+
+          hoverInfo = { linkedView: { ...event.object.linkedView } };
+          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.linkedView.linkedViewPartnerDrawingId);
+          hoverInfo.linkedView.linkDrawingName = drawing?.name;
         }
         else {
           hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
