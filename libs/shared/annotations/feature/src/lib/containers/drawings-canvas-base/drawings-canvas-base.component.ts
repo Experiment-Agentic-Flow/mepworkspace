@@ -134,7 +134,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   );
 
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
-  isMultiPageRunPanelOpen = false;
+  isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
 
   autoCountToastContent: string;
@@ -185,18 +185,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showScaleChangeNotificationPopUp = false;
 
   isLinkedViewSnackBarShown$: Observable<boolean>;
-
-  private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
-  multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
-  public get isMultiPageRunInprogress(): boolean {
-    return this.multiPageRunInProgressSubject.getValue();
-  }
-
-  private currentMultiPageRunInfoSubject = new BehaviorSubject<any>(null);
-  currentMultiPageRunInfo$ = this.currentMultiPageRunInfoSubject.asObservable();
-  public get currentMultiPageRunInfo(): any {
-    return this.currentMultiPageRunInfoSubject.getValue();
-  }
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -276,7 +264,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.annotationGroups$,
       this.scalesService.scales$,
       this.stateService.selectedDrawing$,
-      this.multiPageRunInprogress$,
+      this.activeCanvasService.multiPageRunInprogress$,
     ]).pipe(
       takeWhile(() => this.alive),
       map(([annotations, scales, drawing, isMultiPageRun]) => {
@@ -381,8 +369,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           isDigitalDrawing: drawing.isDigitalDrawing,
           drawingName: drawing.name,
         });
-
-        this.continueMultiPageRun(drawing);
       });
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
@@ -535,7 +521,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.stateService.selectedDrawing$, this.currentMultiPageRunInfo$])
+    combineLatest([this.stateService.selectedDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
@@ -661,24 +647,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.adderElevationMode === 'Adder') {
       this.setDefaultAddersValue();
     }
-    this.cancelRun();
+    if (!this.activeCanvasService.isMultiPageRunInprogress) {
+      this.cancelRun();
+    }
     this.cancelMerge();
     this.cancelSplit();
-    this.continueMultiPageRun(selectedDrawing);
   };
-
-  private continueMultiPageRun(selectedDrawing: Drawing) {
-    if (
-      this.isMultiPageRunInprogress &&
-      selectedDrawing?.id !== this.currentMultiPageRunInfo?.revisionId &&
-      !!selectedDrawing.scale
-    ) {
-      const connectedLineTool = this.toolsProvider.connectedLine;
-      connectedLineTool.tool['continuedRun'] = true;
-      connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
-      this.processCommand(connectedLineTool);
-    }
-  }
 
   private resetAnnotations(drawingId: string) {
     // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
@@ -1020,6 +994,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.drawingChangedCallBack:
         this.changeDrawing(event.data);
         break;
+      case CANVAS_CALLBACK.drawingLoadedCallback:
+        this.continueMultiPageRun(this.activeDrawing);
+        break;
+    }
+  }
+
+  private continueMultiPageRun(selectedDrawing: Drawing) {
+    if (
+      this.activeCanvasService.isMultiPageRunInprogress &&
+      selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
+      !!selectedDrawing.scale
+    ) {
+      this.processCommand(this.toolsProvider.connectedLine);
     }
   }
 
@@ -1327,13 +1314,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private setMultiPageRun(isMultiPageRun: boolean, runInfo: any) {
-    this.isMultiPageRunPanelOpen = isMultiPageRun;
-    this.multiPageRunInProgressSubject.next(isMultiPageRun);
-    this.currentMultiPageRunInfoSubject.next(runInfo);
-
     if (isMultiPageRun) {
+      this.activeCanvasService.setMultiPageRunInfo(runInfo);
       this.drawingTab.openDrawingSelector();
     } else {
+      this.activeCanvasService.clearMultiPageRunInfo();
       this.drawingTab.closeDrawingSelector();
     }
   }
