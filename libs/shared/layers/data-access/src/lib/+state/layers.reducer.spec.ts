@@ -71,36 +71,75 @@ describe('Layers Reducer', () => {
       expect(result.nodesLoaded).toBeTruthy();
     }));
 
-    it('loadLayerNodesSuccess should nodesLoaded to true & set layers', fakeAsync(() => {
-      const state = {
-        layers: [],
-        nodesLoaded: false
-      };
-      const mockPayload: LayerNode[] = <any>[
-        {
-          id: 'id-1',
-          nodeName: 'Test',
-          metadata: { styleReferenceId: 'test-id' },
+    describe('loadLayerNodesSuccess', () => {
+      it('loadLayerNodesSuccess should nodesLoaded to true & set layers', fakeAsync(() => {
+        const state = {
+          layers: [],
+          nodesLoaded: false
+        };
+        const mockPayload: LayerNode[] = <any>[
+          {
+            id: 'id-1',
+            nodeName: 'Test',
+            metadata: { styleReferenceId: 'test-id' },
+            treeId: null,
+            forestId: null,
+            deleted: false
+          },
+        ];
+        const defaultLayerNode: LayerNode = {
+          id: 'default',
+          nodeName: 'Default',
+          metadata: { styleReferenceId: null },
           treeId: null,
           forestId: null,
           deleted: false
-        },
-      ];
-      const defaultLayerNode: LayerNode = {
-        id: 'default',
-        nodeName: 'Default',
-        metadata: { styleReferenceId: null },
-        treeId: null,
-        forestId: null,
-        deleted: false
-      };
-      const allLayerNodes = [defaultLayerNode, ...mockPayload];
-      const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
-
-      expect(result.nodesLoaded).toBeTruthy();
-      expect(result.layers).toEqual(allLayerNodes);
-    }));
-
+        };
+        const allLayerNodes = [defaultLayerNode, ...mockPayload];
+        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
+  
+        expect(result.nodesLoaded).toBeTruthy();
+        expect(result.layers).toEqual(allLayerNodes);
+      }));
+  
+      it('loadLayerNodesSuccess should not load default layer node when layers contain default', fakeAsync(() => {
+        const state = {
+          layers: [],
+          nodesLoaded: false
+        };
+        const mockPayload: LayerNode[] = <any>[
+          {
+            id: 'id-1',
+            nodeName: 'Test',
+            metadata: { styleReferenceId: 'test-id' },
+            treeId: null,
+            forestId: null,
+            deleted: false
+          },
+          {
+            id: 'id-2',
+            nodeName: 'Default',
+            metadata: { styleReferenceId: 'test-id-2' },
+            treeId: null,
+            forestId: null,
+            deleted: false
+          },
+        ];
+        const defaultLayerNode: LayerNode = {
+          id: 'default',
+          nodeName: 'Default',
+          metadata: { styleReferenceId: null },
+          treeId: null,
+          forestId: null,
+          deleted: false
+        };
+        const allLayerNodes = [...mockPayload];
+        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
+  
+        expect(result.nodesLoaded).toBeTruthy();
+        expect(result.layers).toEqual(allLayerNodes);
+      }));
+    });
 
     it('loadLayerNodes should nodesLoaded to false & clear layers', fakeAsync(() => {
       const state = {

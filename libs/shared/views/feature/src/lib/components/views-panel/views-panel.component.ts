@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -12,23 +12,28 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
+  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
-  allViews: View[];
+  allViews: View[] = [];
   filteredViews: View[];
   filterValue: string;
   viewsLoaded = false;
   viewsCountCheck: number;
+  selectedPinnedView: View;
 
   constructor(
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
-    private formBuilder: FormBuilder,
+    private formBuilder: FormBuilder
   ) {}
 
   ngOnInit(): void {
     this.initForm();
     this.viewsFacade.allViews$.subscribe(x => {
+      if (x.length > this.allViews.length) {
+        this.resetForm();
+      }
       this.allViews = x.filter(view => view.name);
       if(this.viewsCountCheck == null) {
         this.viewsCountCheck = x.length;
@@ -50,6 +55,10 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.saveViewForm = this.formBuilder.group({
       name: []
     });
+  }
+
+  resetForm() {
+    this.saveViewForm.reset();
   }
 
   onSubmit() {
@@ -110,6 +119,10 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   }
 
   selectPinnedView(view: View) {
-    this.canvasManager.setDrawingView(view.drawingId, view.viewport);
+    this.selectedPinnedView = view;
+    this.canvasManager.setDrawingView(this.selectedPinnedView.drawingId, this.selectedPinnedView.viewport);
+    if (this.drawingId !== this.selectedPinnedView.drawingId) {      
+      this.cancelCurrentTakeoff.emit();
+    }
   }
 }
