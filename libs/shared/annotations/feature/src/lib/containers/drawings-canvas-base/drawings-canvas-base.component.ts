@@ -216,6 +216,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
   }
 
+  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
+  
   constructor(
     private annotationSerializer: AnnotationSerializer,
     private drawingFiltersService: DrawingFiltersService,
@@ -1690,6 +1692,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+          this.linkedViewService.loadLinkedViewsForDrawing();
+          if(!event.object.linkedViewPartnerId) {
+            return;
+          }
           hoverInfo = { linkedView: { ...event.object } };
           this.stateService.allViews$.pipe(take(1)).subscribe((views) => {
             const view = views.find((view) => view.id === hoverInfo.linkedView.linkedViewPartnerId);
@@ -1737,5 +1743,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog(false);
+  }
+
+  onCancelCurrentTakeoff() {
+    this.cancelCurrentTakeoff.emit();
   }
 }

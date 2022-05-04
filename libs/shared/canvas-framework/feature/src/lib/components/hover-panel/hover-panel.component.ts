@@ -15,7 +15,6 @@ export class HoverPanelComponent implements OnInit, OnChanges {
 
   displayName: string;
   linkId: string;
-  showLinkIcon = true;
   linkType: string;
 
 
@@ -30,13 +29,11 @@ export class HoverPanelComponent implements OnInit, OnChanges {
 
   refreshPanel() {
     if(this.selection && this.selection.multiDrawingLink) {
-      this.showLinkIcon = true;
       this.displayName = this.selection.multiDrawingLink.linkDrawingName;
       this.linkId = this.selection.multiDrawingLink.linkRevisionId;
       this.linkType = 'MULTI_DRAWING';
     }
     if(this.selection && this.selection.linkedView) {
-      this.showLinkIcon = false;
       this.displayName = this.selection.linkedView.linkDrawingName;
       this.linkId = this.selection.linkedView.linkedViewPartnerId;     
       this.linkType = 'LINKED_VIEW'; 
