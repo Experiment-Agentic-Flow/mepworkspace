@@ -200,6 +200,7 @@
     "teklamep-systemmanager-shell": "libs/teklamep/systemmanager/shell",
     "teklamep-systemmanager-util": "libs/teklamep/systemmanager/util",
     "ui-common": "libs/ui-common",
-    "utils-common": "libs/utils-common"
+    "utils-common": "libs/utils-common",
+    "ecui": "apps/ecui"
   }
 }
