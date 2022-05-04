@@ -50,11 +50,13 @@ export class SelectorComponent implements OnInit {
     if (UserConfig.PreselectedComponentGroup) {
       this.contentBrowserFacade.LoadPreselectedComponentGroup(UserConfig.PreselectedComponentGroup);
       this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaComponentGroupButton, {});
+      UserConfig.resetPreselectedComponentGroup();
       return;
     }
     if (UserConfig.PreselectedProductType) {
       this.contentBrowserFacade.LoadPreselectedProductType(UserConfig.PreselectedProductType);
       this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaSpecificCategoryButton, {});
+      UserConfig.resetPreselectedProductType();
       return;
     }
 
