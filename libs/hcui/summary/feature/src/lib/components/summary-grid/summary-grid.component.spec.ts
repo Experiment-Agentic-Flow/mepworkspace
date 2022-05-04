@@ -1284,7 +1284,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden(true);
+      component.onPricingStatusHidden({ isSuccess: true, isFinal: true});
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
     });
@@ -1308,7 +1308,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden(true);
+      component.onPricingStatusHidden({ isSuccess: true, isFinal: true});
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
@@ -1327,7 +1327,7 @@ describe('SummaryGridComponent', () => {
       const pricingStatusComponent = fixture.debugElement
         .query(By.directive(PricingStatusComponent))
         .injector.get(PricingStatusComponent);
-      pricingStatusComponent.hidden.emit(true);
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true});
 
       expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
@@ -1341,7 +1341,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden(false);
+      component.onPricingStatusHidden({ isSuccess: false, isFinal: true});
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
