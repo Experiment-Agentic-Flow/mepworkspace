@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
+import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -76,6 +77,7 @@ export const projectRoutes: Route[] = [
     ReactiveFormsModule,
     UtilsCommonModule,
     DxTooltipModule,
+    SharedContentDistributorPricingStatusModule,
   ],
   declarations: [
     ProjectsComponent,
