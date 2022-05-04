@@ -56,6 +56,7 @@ export const environment: IEnvironment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
+    drawingLegend: false,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
