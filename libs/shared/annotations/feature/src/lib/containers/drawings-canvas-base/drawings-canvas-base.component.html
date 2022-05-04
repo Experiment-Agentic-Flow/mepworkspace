@@ -7,7 +7,7 @@
     [isDisabled]="isActiveTakeoff"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
-    [isMultiPageRunPanelOpen]= "isMultiPageRunPanelOpen"
+    [isMultiPageRunPanelOpen] = "isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
 </div>
@@ -27,7 +27,7 @@
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
-    [isMultiPageRunPanelOpen] = "isMultiPageRunPanelOpen"
+    [isMultiPageRunPanelOpen] = "isMultiPageRunInProgress$ | async"
   >
   </mep-canvas-toolbar>
 
@@ -177,7 +177,8 @@
 
       <mep-views-panel *ngIf="showViews" 
         [drawingId]="activeDrawing.id"
-        [estimateJobId]="selectedEstimateId">
+        [estimateJobId]="selectedEstimateId"
+        (cancelCurrentTakeoff)="onCancelCurrentTakeoff()">
       </mep-views-panel>
     </ng-template>
 
@@ -297,7 +298,7 @@
 </mep-autocount-toast-component>
 
 <mep-multi-page-run-toast
-  [isShown]="isMultiPageRunPanelOpen"
+  [isShown]="isMultiPageRunInProgress$ | async"
   [selectedScale]="selectedScale$ | async"
   [isDrawingSelected]="isMultiPageRunDrawingChanged"
   (multiPageRunCancelled)="onMultiPageRunCancelled()"

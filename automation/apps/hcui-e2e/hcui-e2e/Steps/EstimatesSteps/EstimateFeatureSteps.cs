@@ -88,8 +88,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail", Times.MINUTE);
     }
 
-    [Given(@"Estimator created a project and created an estimate")]
-    public void EstimatorCreatedAProjectAndCreatedAnEstimate()
+    [Given(@"the user has created an estimate in a project")]
+    public void TheUserHasCreatedAnEstimateInAProject()
     {
       _projectHelper.CreateProject("ProjectTest");
       _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);

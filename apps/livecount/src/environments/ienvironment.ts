@@ -63,6 +63,7 @@ interface IEnvironmentFeatures {
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
+  drawingLegend: boolean;
   polarModeSettings: boolean;
   symbolPoints: boolean;
   polygonWorkspaceTool: boolean;
