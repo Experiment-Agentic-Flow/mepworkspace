@@ -1,0 +1,7 @@
+{
+  "extends": "../../tslint.json",
+  "rules": {
+    "directive-selector": [true, "attribute", "twineworkspace", "camelCase"],
+    "component-selector": [true, "element", "twineworkspace", "kebab-case"]
+  }
+}
