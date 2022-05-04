@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/twineui/units/data-access",
+  "sourceRoot": "libs/ecui/twineui/units/data-access/src",
+  "prefix": "twineworkspace",
+  "architect": {
+    "lint": {
+      "builder": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ecui/twineui/units/data-access/tsconfig.lib.json",
+          "libs/ecui/twineui/units/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/units/data-access/**"]
+      }
+    },
+    "test": {
+      "builder": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/twineui/units/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/twineui/units/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/twineui/units/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/twineui-units-data-access"]
+    }
+  },
+  "schematics": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  }
+}

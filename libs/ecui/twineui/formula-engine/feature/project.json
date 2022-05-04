@@ -1,0 +1,28 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/twineui/formula-engine/feature",
+  "sourceRoot": "libs/ecui/twineui/formula-engine/feature/src",
+  "prefix": "twineworkspace",
+  "architect": {
+    "lint": {
+      "builder": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ecui/twineui/formula-engine/feature/tsconfig.lib.json",
+          "libs/ecui/twineui/formula-engine/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/formula-engine/feature/**"]
+      }
+    },
+    "test": {
+      "builder": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/twineui/formula-engine/feature/src/test.ts",
+        "tsConfig": "libs/ecui/twineui/formula-engine/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/twineui/formula-engine/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/twineui-formula-engine-feature"]
+    }
+  },
+  "schematics": {}
+}

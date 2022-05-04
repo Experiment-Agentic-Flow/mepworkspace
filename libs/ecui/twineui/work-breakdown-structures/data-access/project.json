@@ -1,0 +1,28 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/twineui/work-breakdown-structures/data-access",
+  "sourceRoot": "libs/ecui/twineui/work-breakdown-structures/data-access/src",
+  "prefix": "twineworkspace",
+  "architect": {
+    "lint": {
+      "builder": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ecui/twineui/work-breakdown-structures/data-access/tsconfig.lib.json",
+          "libs/ecui/twineui/work-breakdown-structures/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/work-breakdown-structures/data-access/**"]
+      }
+    },
+    "test": {
+      "builder": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/twineui/work-breakdown-structures/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/twineui/work-breakdown-structures/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/twineui/work-breakdown-structures/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/twineui-work-breakdown-structures-data-access"]
+    }
+  },
+  "schematics": {}
+}

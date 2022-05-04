@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/twineui/units/feature",
+  "sourceRoot": "libs/ecui/twineui/units/feature/src",
+  "prefix": "twineworkspace",
+  "architect": {
+    "lint": {
+      "builder": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/ecui/twineui/units/feature/tsconfig.lib.json",
+          "libs/ecui/twineui/units/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/units/feature/**"]
+      }
+    },
+    "test": {
+      "builder": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/twineui/units/feature/src/test.ts",
+        "tsConfig": "libs/ecui/twineui/units/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/twineui/units/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/twineui-units-feature"]
+    }
+  },
+  "schematics": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  }
+}
