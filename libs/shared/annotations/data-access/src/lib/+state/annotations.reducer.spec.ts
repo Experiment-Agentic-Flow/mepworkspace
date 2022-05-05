@@ -178,6 +178,94 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('saveLinkedViewAnnotationsSuccess', () => {
+    it('should set the saved annotation Groups in annotationGroups', () => {
+      const mockSaveGroupObject1: AnnotationGroupSaveObject = <any>{
+        annotationGroup: 
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333'
+        },
+        crudOperation: CrudOperation.save
+      };  
+      const mockSaveGroupObject2: AnnotationGroupSaveObject = <any>{
+        annotationGroup: 
+        {
+          id: '345',
+          annotations: [],
+          drawingId: '321',
+          estimateId: '333',
+          estimateLineItemId: ''
+        },
+        crudOperation: CrudOperation.save
+      };
+
+      const state = <any>{
+        ...initialState,
+        annotationGroups: [
+          { ...mockSaveGroupObject1.annotationGroup },
+          { ...mockSaveGroupObject2.annotationGroup },
+        ],
+      };
+
+      const updatedObject1 = {...mockSaveGroupObject1.annotationGroup, estimateId: '456' };
+      const updatedObject2 = {...mockSaveGroupObject2.annotationGroup, estimateId: '678' };
+
+      const newSaveGroup1 = {...mockSaveGroupObject1};
+      const newSaveGroup2 = {...mockSaveGroupObject2};
+
+      newSaveGroup1.annotationGroup = updatedObject1;
+      newSaveGroup2.annotationGroup = updatedObject2;
+      
+
+      const payload = [newSaveGroup1,newSaveGroup2];      
+
+      const action = annotationsActions.saveLinkedViewAnnotationsSuccess(payload);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(2);
+      expect(result.annotationGroups[0].estimateId).toEqual("456");
+      expect(result.annotationGroups[1].estimateId).toEqual("678");
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+    });
+
+    it('should replace the annotation Group in annotationGroups if already exists', () => {
+      const mockSaveGroupObject1: AnnotationGroupSaveObject = <any>{
+        annotationGroup: 
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333'
+        },
+        crudOperation: CrudOperation.save
+      };  
+      const mockSaveGroupObject2: AnnotationGroupSaveObject = <any>{
+        annotationGroup: 
+        {
+          id: '345',
+          annotations: [],
+          drawingId: '321',
+          estimateId: '333',
+          estimateLineItemId: ''
+        },
+        crudOperation: CrudOperation.save
+      };  
+
+      const payload = [mockSaveGroupObject1,mockSaveGroupObject2];
+      const expected = [mockSaveGroupObject1.annotationGroup, mockSaveGroupObject2.annotationGroup];
+
+      const action = annotationsActions.saveLinkedViewAnnotationsSuccess(payload);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(2);
+      expect(result.annotationGroups).toEqual(expected);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+    });
+  });
+
   describe('deleteAnnotationGroupByEstimateLineItemId', () => {
     it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
       const state = <any>{ ...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true };
