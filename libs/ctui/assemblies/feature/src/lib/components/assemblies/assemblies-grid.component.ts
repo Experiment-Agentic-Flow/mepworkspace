@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
@@ -19,7 +19,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
   styleUrls: ['./assemblies-grid.component.scss'],
   providers: [AssembliesGridConfig, AssembliesGridColumnDefinition],
 })
-export class AssembliesGridComponent implements OnDestroy {
+export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
 
   hasAssemblies = false;
@@ -27,7 +27,7 @@ export class AssembliesGridComponent implements OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectedFolderValue: AssemblyFolder;
-  private selectedRow = new BehaviorSubject<Assembly>(undefined);
+  selectedRow = new BehaviorSubject<Assembly>(undefined);
 
   @Input() set selectedFolder(value: AssemblyFolder) {
 
@@ -46,37 +46,39 @@ export class AssembliesGridComponent implements OnDestroy {
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService,
-  ) {
+  ) { }
+
+  ngOnInit(): void {
     this.setupGridOptions();
   }
 
-  deleteSelectedAssembly() {
+  deleteSelectedAssembly(assemblyToDetele: Assembly) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
 
-    const selectedRowData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
-    if (!selectedRowData || !selectedRowData[0]) {
-      return;
-    }
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.isSpinnerVisible = true;
-        this.assembliesService.deleteAssembly(selectedRowData[0].id, this.selectedFolderValue.path).subscribe(
-          () => {
-            const selectedRowKey = (this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0]);
-            this.deleteRowFromGridDataSource(selectedRowKey);
-            this.toastService.success(
-              this.translocoService.translate('assemblies.assembliesGrid.successDelete')
-            );
-            this.isSpinnerVisible = false;
-          },
-          () => {
-            this.toastService.error(
-              this.translocoService.translate('assemblies.assembliesGrid.failureDelete')
-            );
-            this.isSpinnerVisible = false;
-          });
+        this.deleteSelectedAssemblyAction(assemblyToDetele);
       }
     });
+  }
+
+  deleteSelectedAssemblyAction(assemblyToDetele: Assembly) {
+    this.isSpinnerVisible = true;
+    this.assembliesService.deleteAssembly(assemblyToDetele.id, this.selectedFolderValue.path).subscribe(
+      () => {
+        const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
+        this.deleteRowFromGridDataSource(selectedRowKey);
+        this.toastService.success(
+          this.translocoService.translate('assemblies.assembliesGrid.successDelete')
+        );
+        this.isSpinnerVisible = false;
+      },
+      () => {
+        this.toastService.error(
+          this.translocoService.translate('assemblies.assembliesGrid.failureDelete')
+        );
+        this.isSpinnerVisible = false;
+      });
   }
 
   setupDataSource(folderId) {
@@ -114,7 +116,7 @@ export class AssembliesGridComponent implements OnDestroy {
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteSelectedAssembly();
+          this.deleteSelectedAssembly(this.selectedRow.value);
         },
       },
     ];
