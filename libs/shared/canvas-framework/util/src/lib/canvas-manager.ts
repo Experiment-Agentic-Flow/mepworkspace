@@ -91,6 +91,7 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private linkedPartnerIds = [];
   private readonly LINKED_VIEW_SVG = 'play2.svg';
   private readonly ASSET_PATH = "/assets/estimation/images";
 
@@ -678,7 +679,10 @@ export class CanvasManager {
     const linkedViewTool = new LinkedViewTool(this.dataSerializer);
 
     linkedViews.forEach(linkedView => {
-      linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`,{x: linkedView.left, y:linkedView.top},false);
+      if(this.linkedPartnerIds.indexOf(linkedView.linkedViewId) === -1) {
+        linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false, linkedView.linkedViewId);
+        this.linkedPartnerIds.push(linkedView.linkedViewId);
+      }
     });
   }
 
@@ -825,6 +829,20 @@ export class CanvasManager {
     }
   }
 
+  private setMultiPageRunInfoOnTool(tool: CanvasTool) {
+    if (!this.activeCanvasService.isMultiPageRunInprogress || !this.activeCanvasService.currentMultiPageRunInfo) {
+      return;
+    }
+
+    if (ActiveCanvas.drawingId === this.activeCanvasService.currentMultiPageRunInfo?.revisionId) {
+      this.activeCanvasService.cancelRun(false);
+      return;
+    }
+
+    tool.continuedRun = true;
+    tool.runInfo = this.activeCanvasService.currentMultiPageRunInfo;
+  }
+
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
@@ -833,6 +851,7 @@ export class CanvasManager {
       this.clearSelection();
     }
 
+    this.setMultiPageRunInfoOnTool(tool);
     this.setNextTakeoffOnTool(tool);
 
     if (tool.style) {

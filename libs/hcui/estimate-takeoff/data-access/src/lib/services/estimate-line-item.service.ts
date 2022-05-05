@@ -14,7 +14,7 @@ import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
 import { map, tap } from 'rxjs/operators';
@@ -51,17 +51,20 @@ export class EstimateLineItemService {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
 
-    assembly.children = <any>assembly.children.map(
-      (child) =>
-        <any>{
-          ...child,
-          discountMultiplier: child.discountMultiplier,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-          unitPrice: child.unitPrice,
-          priceLaborUnit: child.priceLaborUnit,
-          labor: child.labor,
-        }
+    assembly.children = <any>(
+      assembly.children.map(
+        (child) =>
+          <any>{
+            ...child,
+            discountMultiplier: child.discountMultiplier,
+            quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
+            unitPrice: child.unitPrice,
+            priceLaborUnit: child.priceLaborUnit,
+            labor: child.labor,
+          }
+      )
     );
+
     return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
   }
 
@@ -97,7 +100,7 @@ export class EstimateLineItemService {
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
-  calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
+  calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem, isDuplicate = false): Observable<AssemblyPriceLabor> {
     const assemblyLength = estimateLineItem.assemblyLength;
     const assemblyCount = estimateLineItem.assemblyCount;
     const request: CalculateAssemblyPriceLaborRequest = {
@@ -108,7 +111,8 @@ export class EstimateLineItemService {
             quantity: this.assemblyCalculationService.calculateTotal(
               child,
               assemblyLength,
-              assemblyCount
+              assemblyCount,
+              isDuplicate,
             ),
             unitPrice: child.unitPrice,
             priceLaborUnit: child.priceLaborUnit,
@@ -121,6 +125,21 @@ export class EstimateLineItemService {
 
     const url = `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
+  }
+
+  duplicateAssembly(assembly: EstimateLineItem, isDuplicate: boolean) {
+    const assemblyLength = assembly.assemblyLength;
+    const assemblyCount = assembly.assemblyCount;
+
+    assembly.children = <any>assembly.children.map(
+      (child) =>
+        <any>{
+          ...child,
+          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
+        }
+    );
+
+    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/duplicate`, assembly);
   }
 
   updateEstimateLineItemQuantity(estimateLineItemId: string, quantityNum: number) {

@@ -70,7 +70,12 @@ export class NotificationsSender implements OnDestroy {
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
         const takeoffIds = annotationGroups
-          .filter((group) => groupIds.includes(group.id) && group.estimateLineItemId)
+          .filter(
+            (group) =>
+              groupIds.includes(group.id) &&
+              group.estimateLineItemId &&
+              group.annotations.every((obj) => obj.multiDrawingLink?.linkGroupId !== 'PENDING')
+          )
           .map((group) => group.estimateLineItemId);
         if (takeoffIds.length < 1) {
           return;

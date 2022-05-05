@@ -168,17 +168,17 @@ describe('BomComponent', () => {
     });
   });
 
-  describe('Destroy', () => {
-    it('should clear the currently selected BOM', () => {
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.bomUnloaded = jasmine.createSpy('bomUnloaded');
+  // describe('Destroy', () => {
+  //   it('should clear the currently selected BOM', () => {
+  //     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+  //     projectsFacade.bomUnloaded = jasmine.createSpy('bomUnloaded');
 
-      fixture = TestBed.createComponent(BomComponent);
-      component = fixture.componentInstance;
+  //     fixture = TestBed.createComponent(BomComponent);
+  //     component = fixture.componentInstance;
 
-      fixture.destroy();
+  //     fixture.destroy();
 
-      expect(projectsFacade.bomUnloaded).toHaveBeenCalled();
-    })
-  });
+  //     expect(projectsFacade.bomUnloaded).toHaveBeenCalled();
+  //   })
+  // });
 });

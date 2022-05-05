@@ -100,7 +100,8 @@ export class LinkedViewService implements OnDestroy {
       estimateJobId: openingLinkAnnotationGroup.estimateId,      
       linkedViewId: closingLinkViewId,
       top: openingLinkAnnotationGroup.annotations[0].top,
-      left: openingLinkAnnotationGroup.annotations[0].left
+      left: openingLinkAnnotationGroup.annotations[0].left,
+      annotationGroupId: openingLinkAnnotationGroup.id
     }
 
     const closingLinkAnnotationGroup = this.temporaryLinks[1].linkedViewAnnotationGroup;
@@ -111,7 +112,8 @@ export class LinkedViewService implements OnDestroy {
       estimateJobId: closingLinkAnnotationGroup.estimateId,      
       linkedViewId: openingLinkViewId,
       top: closingLinkAnnotationGroup.annotations[0].top,
-      left: closingLinkAnnotationGroup.annotations[0].left
+      left: closingLinkAnnotationGroup.annotations[0].left,
+      annotationGroupId: closingLinkAnnotationGroup.id
     }
 
     this.stateService.createLinkedView(openingLinkView, closingLinkView);
