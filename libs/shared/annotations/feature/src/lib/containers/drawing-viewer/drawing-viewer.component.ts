@@ -176,7 +176,6 @@ export class DrawingViewerComponent implements OnInit {
 
   
   onSelectedDrawingChanged = (selectedDrawing) => {
-    this.drawingChanged = true;
     this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
   };
 
