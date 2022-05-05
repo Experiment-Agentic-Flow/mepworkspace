@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HttpInterceptService, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -55,7 +55,6 @@ import { FeatureFlagsApiService } from './module-services/feature-flags-api.serv
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { HttpInterceptService } from '@hcworkspace/shared/application-guard/data-access';
 import { TranslocoRootModule } from './transloco-root.module';
 import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
 import { StateService as CtuiAssembliesStateServiceInterface } from '@hcworkspace/ctui/assemblies/feature';
@@ -104,7 +103,7 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
     CtuiAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
-    
+
   ],
   providers: [
     {
