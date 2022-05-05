@@ -938,6 +938,9 @@ export class CanvasManager {
       height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
     );
 
+    rectangle.width += rectangle.strokeWidth;
+    rectangle.height += rectangle.strokeWidth;
+
     this.utilities.setObjectSpecialStyle(rectangle);
     rectangle.setCoords();
 
