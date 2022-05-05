@@ -421,7 +421,6 @@ describe('DrawingViewerComponent', () => {
       spyOn(drawingViewerStore, "updateSelectedDrawing");
       component.onSelectedDrawingChanged("drawing1");
 
-      expect(component.drawingChanged).toBeTruthy();
       expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalled();
     });
   });
