@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '../+state/drawings.facade';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { fabric } from 'fabric';
 import { Guid } from 'guid-typescript';
@@ -12,6 +11,7 @@ import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connectio
 import { from, Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { svg2pdf } from 'svg2pdf.js';
+import { AnnotationsService } from '../../../../../annotations/data-access/src/lib/services/annotations.service';
 
 @Injectable({
   providedIn: 'root',
@@ -79,7 +79,7 @@ export class ExportService {
               exportCanvas.setBackgroundImage(f_img, null, { originX: 'left', originY: 'top' });
               exportCanvas.requestRenderAll();
 
-              let orientation: 'p' |'l' | 'portrait' | 'landscape' = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
+              const orientation: 'p' |'l' | 'portrait' | 'landscape' = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
               const { width: pxWidth, height: pxHeight }  = exportCanvas;
 
               let doc = new jsPDF(orientation, 'px', [pxWidth, pxHeight]);
@@ -87,15 +87,13 @@ export class ExportService {
               const svgContainer = document.createElement('div');
               const randomId = 'svgViewer' + Guid.create();
               svgContainer.setAttribute('id', randomId);
-              svgContainer.setAttribute('style', '{ display: none }');
-              const canvasSvg = exportCanvas.toSVG({}, (data) => {
-                /* toSVG() produces an SVG with xlink:href attribute which is now deprecated
-                 See https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/xlink:href
-                 Below code replaces the xlink:href with href
-              */
-                return data.replace(/(xlink:href)/g, 'href');
-              });
-              svgContainer.innerHTML = canvasSvg;
+
+              try {
+                svgContainer.innerHTML = exportCanvas.toSVG();
+              }
+              catch(error){
+                reject();
+              }
 
               const element = svgContainer.querySelector('svg');
 
@@ -105,18 +103,6 @@ export class ExportService {
                   resolve(true);
                 })
                 .catch((error) => {
-                  /* As a fallback when creating the PDF fails, then produce an SVG and download it */
-                  const svgBlob = new Blob([canvasSvg], { type: 'image/svg+xml;charset=utf-8' });
-                  const svgUrl = URL.createObjectURL(svgBlob);
-                  const downloadLink = document.createElement('a');
-                  console.log(svgUrl);
-                  downloadLink.href = svgUrl;
-                  downloadLink.download = `${drawingInfo.name}.svg`;
-                  document.body.appendChild(downloadLink);
-                  downloadLink.click();
-                  document.body.removeChild(downloadLink);
-
-                  console.error(error);
                   reject();
                 });
             };
