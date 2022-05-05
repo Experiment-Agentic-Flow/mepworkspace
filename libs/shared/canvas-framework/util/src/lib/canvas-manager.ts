@@ -828,6 +828,20 @@ export class CanvasManager {
     }
   }
 
+  private setMultiPageRunInfoOnTool(tool: CanvasTool) {
+    if (!this.activeCanvasService.isMultiPageRunInprogress || !this.activeCanvasService.currentMultiPageRunInfo) {
+      return;
+    }
+
+    if (ActiveCanvas.drawingId === this.activeCanvasService.currentMultiPageRunInfo?.revisionId) {
+      this.activeCanvasService.cancelRun(false);
+      return;
+    }
+
+    tool.continuedRun = true;
+    tool.runInfo = this.activeCanvasService.currentMultiPageRunInfo;
+  }
+
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
@@ -836,6 +850,7 @@ export class CanvasManager {
       this.clearSelection();
     }
 
+    this.setMultiPageRunInfoOnTool(tool);
     this.setNextTakeoffOnTool(tool);
 
     if (tool.style) {

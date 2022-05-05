@@ -9,11 +9,14 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectsStateService extends StateService {
+export class ProcurementProjectsStateService extends StateService {
+  applicationName = environment.applicationName;
+
   license$: Observable<TrimbleLicense>;
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
