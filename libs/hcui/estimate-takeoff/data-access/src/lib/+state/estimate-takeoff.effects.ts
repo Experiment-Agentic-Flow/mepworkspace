@@ -59,9 +59,13 @@ export class EstimateTakeoffEffects {
             );
             return EstimateTakeoffActions.createAssemblySuccess({ assembly });
           }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
+          catchError((err) => {
+            if (err.status === 409) {
+              return of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
+            } else {
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+              return of(EstimateTakeoffActions.estimateTakeoffError());
+            }
           })
         )
       )
