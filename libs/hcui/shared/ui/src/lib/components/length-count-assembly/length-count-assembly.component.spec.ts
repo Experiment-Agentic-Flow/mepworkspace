@@ -475,6 +475,30 @@ describe('LengthCountAssemblyComponent', () => {
       expect(component.lengthCountForm.controls.count.enabled).toEqual(true);
       expect(component.lengthCountForm.controls.length.enabled).toEqual(true);
     });
+
+    it(`should disable both count and length inputs if assemblyType is LengthAndCount and is drawings item started`, () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.assemblyType).toBeUndefined();
+
+      const inputAssemblyType = AssemblyType.LengthAndCount;
+      const newChanges: SimpleChanges = {
+        assemblyType: {
+          currentValue: inputAssemblyType,
+          firstChange: null,
+          previousValue: undefined,
+          isFirstChange: () => false,
+        },
+      };
+
+      component.isDrawingItems = true;
+      component.ngOnChanges(newChanges);
+
+      expect(component.lengthCountForm.controls.count.enabled).toEqual(false);
+      expect(component.lengthCountForm.controls.length.enabled).toEqual(false);
+    });
   });
 
   it('should reset the lengthCountForm when resetForm() is called', () => {

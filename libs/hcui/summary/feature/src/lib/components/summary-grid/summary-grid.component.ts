@@ -653,8 +653,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  onPricingStatusHidden(isSuccess: Boolean) {
-    if (isSuccess) {
+  onPricingStatusHidden(e: {isSuccess: boolean, isFinal: boolean}) {
+    if (e.isSuccess && e.isFinal) {
       this.isGridLoadPanelDisabled = false;
       this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);
       this.reloadGridData();
