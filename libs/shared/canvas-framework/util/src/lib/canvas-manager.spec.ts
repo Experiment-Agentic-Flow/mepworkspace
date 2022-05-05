@@ -554,6 +554,79 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setMultiPageRunInfoOnTool', () => {
+
+    beforeEach(() => {
+      spyOn(canvasManager, 'cancelRun');
+    });
+
+    it('should set multipage run info on tool before changing tool', () => {
+
+      ActiveCanvas.drawingId = "drawing-id-1";
+
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({ revisionId: 'drawing-id-2' });
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      canvasManager.changeTool(command);
+
+      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(setTool.continuedRun).toEqual(true);
+      expect(setTool.runInfo).toEqual({ revisionId: 'drawing-id-2' })
+    });
+
+    it('should not set multipage run info on tool if there is no multipage run in progress', () => {
+
+      ActiveCanvas.drawingId = "drawing-id-1";
+
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({ revisionId: 'drawing-id-2' });
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+
+      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      canvasManager.changeTool(command);
+
+      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(setTool.continuedRun).toBeFalsy();
+      expect(setTool.runInfo).toBeUndefined();
+    });
+
+    it('should not set multipage run info on tool if there is no multipage run info', () => {
+
+      ActiveCanvas.drawingId = "drawing-id-1";
+
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      canvasManager.changeTool(command);
+
+      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(setTool.continuedRun).toBeFalsy();
+      expect(setTool.runInfo).toBeUndefined();
+    });
+
+    it('should call cancel run if multi page run is continued on the same drawing', () => {
+
+      ActiveCanvas.drawingId = "drawing-id-2";
+
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id-2' });
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      canvasManager.changeTool(command);
+
+      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(setTool.continuedRun).toBeFalsy();
+      expect(setTool.runInfo).toBeUndefined();
+      expect(canvasManager.cancelRun).toHaveBeenCalled();
+    });
+    
+  });
+
   describe('changeTool', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'changeToolProperties');
