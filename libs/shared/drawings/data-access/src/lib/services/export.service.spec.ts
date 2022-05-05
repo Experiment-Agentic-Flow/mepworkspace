@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
 import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connection';
 import { take } from 'rxjs/operators';
-import { AnnotationsService } from '../../../../../annotations/data-access/src/lib/services/annotations.service';
 import { ExportService } from './export.service';
 import { AnnotationObjectLoader } from 'libs/shared/annotations/util/src/lib/annotation-object.loader';
 
@@ -27,7 +27,7 @@ describe('ExportService', () => {
   const drawingsFacadeStub = {
     allDrawings$: of(mockAllDrawings),
   };
-  const annotationServiceStub = {
+  const stateServiceStub = {
     loadAnnotationsForDrawing(drawingId: string) {
       return of([<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] }]);
     },
@@ -57,7 +57,7 @@ describe('ExportService', () => {
         { provide: AnnotationObjectLoader },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: Connection, useFactory: () => connectionStub },
-        { provide: AnnotationsService, useFactory: () => annotationServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
     connection = TestBed.inject(Connection);
@@ -70,14 +70,18 @@ describe('ExportService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return a promise when drawing is downloaded', (done) => {
+  it('should return a promise that resolves when drawing is downloaded', (done) => {
     const exportService = TestBed.inject(ExportService);
 
     const drawingIds = ['drawing-1'];
     trackImageOnload();
 
     spyOn(connection, 'bindConnectedObjects');
-    spyOn(canvasManager, 'bindObjectDecorations');
+    spyOn(canvasManager, 'bindObjectDecorations').and.callFake((objs) =>{
+      console.log(objs)
+      objs[0].decorations = [{top:10, left:10}];
+      return objs;
+    });
     spyOn(annotationObjectLoader, 'load').and.callThrough();
 
     exportService
@@ -92,4 +96,5 @@ describe('ExportService', () => {
 
     imageOnload();
   });
+
 });
