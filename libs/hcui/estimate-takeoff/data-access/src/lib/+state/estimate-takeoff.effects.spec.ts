@@ -114,6 +114,21 @@ describe('EstimateTakeoffEffects', () => {
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
     });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
+      actions$.next(
+        EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
+      );
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: 'Server error', status: 409 };
+      spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.createAssembly$.subscribe((result) => {
+        expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
+      });
+    });
   });
 
   describe('duplicateAssembly$', () => {
