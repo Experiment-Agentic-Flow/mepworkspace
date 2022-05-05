@@ -226,33 +226,15 @@
       "@hcworkspace/teklamep/shared/utils/pipes/virtual-array": [
         "libs/teklamep/shared/utils/pipes/virtual-array/src/index.ts"
       ],
-      "@hcworkspace/teklamep/shared/utils/user-config": [
-        "libs/teklamep/shared/utils/user-config/src/index.ts"
-      ],
-      "@hcworkspace/teklamep/shared/warning-message-box": [
-        "libs/teklamep/shared/warning-message-box/src/index.ts"
-      ],
-      "@hcworkspace/teklamep/systemmanager/shell": [
-        "libs/teklamep/systemmanager/shell/src/index.ts"
-      ],
-      "@hcworkspace/teklamep/systemmanager/util": [
-        "libs/teklamep/systemmanager/util/src/index.ts"
-      ],
-      "@hcworkspace/ui-common": [
-        "libs/ui-common/src/index.ts"
-      ],
-      "@hcworkspace/utils-common": [
-        "libs/utils-common/src/index.ts"
-      ],
-      "@twebcomponents/tc-emb-api": [
-        "tc-emb-api/src/index.ts"
-      ],
-      "exceljs": [
-        "node_modules/exceljs/dist/exceljs.js"
-      ],
-      "jszip": [
-        "node_modules/jszip/dist/jszip.min.js"
-      ],
+      "@hcworkspace/teklamep/shared/utils/user-config": ["libs/teklamep/shared/utils/user-config/src/index.ts"],
+      "@hcworkspace/teklamep/shared/warning-message-box": ["libs/teklamep/shared/warning-message-box/src/index.ts"],
+      "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
+      "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
+      "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
+      "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
+      "@twebcomponents/tc-emb-api": ["tc-emb-api/src/index.ts"],
+      "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
+      "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "@hcworkspace/ecui/twine-persist": ["libs/ecui/twine-persist/src/index.ts"],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
