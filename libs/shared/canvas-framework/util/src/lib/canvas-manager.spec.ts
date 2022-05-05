@@ -3288,28 +3288,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('clearLinkedViews()', () => {
-    it('should clear linkedPartnerIds', () => {
-      const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink');
-      const linkedViews = [
-        {left: 123, top: 456, linkedViewId: 'a'},
-        {left: 456, top: 789, linkedViewId: 'b'},
-      ];
-
-      // first call to add them to linkedPartnerIds
-      canvasManager.loadLinkedViews(linkedViews);
-      // second call to ensure addLink is not called
-      canvasManager.loadLinkedViews(linkedViews);
-
-      // call clearLinkedViews to clear linkedPartnerIds
-      canvasManager.clearLinkedViews();
-      // third call to add the views again now that they have been cleared
-      canvasManager.loadLinkedViews(linkedViews);
-
-      expect(addLinkSpy).toHaveBeenCalledTimes(4);
-    });
-  });
-
   describe('activateManualAlignmentMode()', () => {
     it('should hide the revised image and adjust the viewport using the original image', () => {
       const mockImage = <any>{ opacity: 1, name: ImageName.original };

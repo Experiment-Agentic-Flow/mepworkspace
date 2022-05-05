@@ -686,10 +686,6 @@ export class CanvasManager {
     });
   }
 
-  clearLinkedViews() {
-    this.linkedPartnerIds = [];
-  };
-
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;

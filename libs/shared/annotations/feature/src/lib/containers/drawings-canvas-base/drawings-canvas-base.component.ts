@@ -38,7 +38,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, groupBy, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -415,10 +415,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
 
-        //remove annotation groups from a different drawing
+        //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
         this.annotationGroups = this.annotationGroups.filter(group => group.drawingId === this.activeDrawing.id);
 
         this.updateAnnotationFilterCategories();
+
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
         }
