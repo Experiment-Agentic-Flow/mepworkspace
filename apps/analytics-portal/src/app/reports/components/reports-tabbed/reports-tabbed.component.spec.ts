@@ -177,6 +177,16 @@ describe('ReportsTabbedComponent', () => {
     expect(component.showChooseCompanyButton).toEqual(true);
   });
 
+  it('should set showChooseCompanyButton to true for external users if a child company is selected when calling initReportDisplay', () => {
+    const mockReports = MockFactory.getMockAllReports();
+    const mockCustomers = [MockFactory.getMockCustomerDistributor()];
+    component.user = MockFactory.getMockUserManufacturer();
+    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+    component.stateService.setEffectiveChildCustomerId('999');
+    component.initReportDisplay(mockReports, mockCustomers);
+    expect(component.showChooseCompanyButton).toEqual(true);
+  });
+
   it('should not set showChooseCompanyButton to true for internal users when calling initReportDisplay', () => {
     const mockReports = MockFactory.getMockAllReports();
     component.user = MockFactory.getMockUserInternal();
@@ -362,6 +372,17 @@ describe('ReportsTabbedComponent', () => {
 
     for(const tab of component.reportTabs){
       expect(tab.element).not.toBeNull();
+    }
+  });
+
+  it('should assign an element to non-disabled tabs when calling addElementsToTabs', async () => {
+    component.user.customerIsPremium = false;
+    component.createTabs();
+    component.addElementsToTabs();
+
+    for(const tab of component.reportTabs){
+      if(!tab.disabled) expect(tab.element).not.toBeNull();
+      else expect(tab.element).toBeNull();
     }
   });
 
