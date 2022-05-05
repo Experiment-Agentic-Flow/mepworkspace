@@ -48,10 +48,10 @@ describe('ReportsComponent', () => {
     expect(component.showTabbedReports).toEqual(true);
   });
 
-  it('should show the default report for a non-manufacturer user', () => {
-    const user = MockFactory.getMockUserInternal();
+  it('should show the default report for a distributor user', () => {
+    const user = MockFactory.getMockUserDistributor();
     component.stateService.setCurrentUser(user);
-    component.stateService.setEffectiveRole(CustomerRole.internal);
+    component.stateService.setEffectiveRole(CustomerRole.distributor);
     component.ngOnInit();
     expect(component.showDefaultReports).toEqual(true);
     expect(component.showTabbedReports).toEqual(false);
