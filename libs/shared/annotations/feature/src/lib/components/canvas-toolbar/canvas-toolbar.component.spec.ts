@@ -15,7 +15,6 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/layers/feature';
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;

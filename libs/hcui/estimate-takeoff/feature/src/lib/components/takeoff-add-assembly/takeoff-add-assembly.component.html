@@ -42,7 +42,7 @@
             <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.required">
               {{ t('descriptionRequired') }}
             </div>
-            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.duplicatedDescription">
+            <div class="theme-input-error-message" *ngIf="isLineItemDescriptionUniqueError$ | async">
               {{ t('assemblyDescriptionNotUnique') }}
             </div>
           </div>
@@ -53,8 +53,9 @@
           [isImperialMeasurement]="isImperialMeasurement"
           [countValue]="estimateLineItem?.assemblyCount"
           [lengthValue]="estimateLineItem?.assemblyLength"
+          [isDrawingItems]="isDrawingItems"
           (countEdited)="onCountEdited($event)"
-          (lengthEdited)="onLengthEdited($event)"          
+          (lengthEdited)="onLengthEdited($event)"
         ></mep-length-count-assembly>
 
         <mep-wbs-extended-selection
@@ -65,14 +66,16 @@
         </mep-wbs-extended-selection>
 
         <mep-assembly-length-count-details
+          [annotationGroupId]="annotationGroupId"
           [assemblyItems]="estimateLineItem?.children"
+          [assemblyType]="assemblyType$ | async"
           [countQuantity]="countQuantity"
           [lengthQuantity]="lengthQuantity"
+          [newAssemblyItem]="newAssemblyItem"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"
           (assemblyItemChanged)="onAssemblyItemChanged($event)"
-          (assemblyTypeChanged)="onAssemblyTypeChanged($event)"
         ></mep-assembly-length-count-details>
 
         <div *ngIf="isServerSideCalculationsEnabled">
@@ -122,5 +125,6 @@
   <mep-takeoff-assembly-item-search
     *ngIf="isAssemblyItemSearchVisible"
     (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+    (addAssemblyItem)="onAssemblyItemAdded($event)"
   ></mep-takeoff-assembly-item-search>
 </ng-container>

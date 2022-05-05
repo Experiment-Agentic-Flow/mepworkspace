@@ -104,4 +104,27 @@ export class DebugToolsPanelComponent implements OnDestroy {
       },
     });
   }
+
+  enableTakeoffEditing() {
+    this.stateService.handleDebugMessage({
+      action: 'enableTakeoffEditing',
+      actionParams: '',
+    });
+  }
+
+  disableTakeoffEditing() {
+    this.stateService.handleDebugMessage({
+      action: 'disableTakeoffEditing',
+      actionParams: '',
+    });
+  }
+
+  filterAnnotationsByTakeoffIds(){
+    this.stateService.handleDebugMessage({
+      action: 'filterTakeoff',
+      actionParams: {
+        takeoffId: [this.takeoffId],
+      },
+    });
+  }
 }

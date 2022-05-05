@@ -20,7 +20,6 @@ p {
   width: 100%;
   font-weight: 800;
   color: #363545;
-  text-align: center;
   font-size: 28px;
   margin-bottom: 24px;
   padding: 0 36px;
@@ -58,7 +57,7 @@ p {
 .hero-analytics {
   background-size: cover;
   min-height: 440px;
-  background: url('/assets/images/analytics-banner.jpg');
+  background-image: url('/assets/images/analytics-banner.jpg');
   background-position: right;
   margin-top: 122px;
 }
@@ -237,7 +236,7 @@ p {
 }
 
 .ter-feat-8__grid-item {
-	grid-column: span 4;
+	grid-column: span 6;
 }
 
 .ter-feat-8__grid-item .ter-card {
@@ -264,7 +263,6 @@ p {
 
 .ter-card__body {
 	font-size: 16px;
-	display: block;
 	padding: 32px 24px;
 	display: flex;
 	flex: 1;

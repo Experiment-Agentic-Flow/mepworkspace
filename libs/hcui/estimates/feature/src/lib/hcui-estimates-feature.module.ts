@@ -33,6 +33,7 @@ import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { CopyJobComponent } from './components/copy-job/copy-job.component';
 
 @NgModule({
   imports: [
@@ -63,7 +64,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedUserInterfaceMepToolbarModule,
     FlexLayoutModule,
   ],
-  declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
+  declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent, CopyJobComponent],
   exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   providers: [
     EstimatesResolverService,

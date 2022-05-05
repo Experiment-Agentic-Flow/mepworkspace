@@ -185,14 +185,13 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          thisLength: 0,
-          thisCount: 0,
           allCounts: {
             test: {
               revisionId: 'draw_1',
               length: 0,
               count: 0,
               segment: 0,
+              groupId: '1234'
             },
           },
         },
@@ -201,19 +200,18 @@ describe('DataSerializer', () => {
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
-        [{ id: '5678' }, { id: '1234' }],
+        [{ id: '5678' }, { id: '1234', groupId: '1234' }],
         { unCount: true, recalcOrdinal: true }
       );
 
       expect(returnedCommand.objects[0].multiDrawingLink).toEqual({
-        thisLength: 10.1,
-        thisCount: 4,
         allCounts: {
           test: {
             revisionId: 'draw_1',
             length: 10.1,
             count: 4,
             segment: 8,
+            groupId: '1234'
           },
         },
       });
@@ -236,8 +234,6 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          thisLength: 0,
-          thisCount: 0,
           allCounts: {
             test: {
               revisionId: 'not_draw_id',
@@ -257,8 +253,6 @@ describe('DataSerializer', () => {
       );
 
       expect(returnedCommand.objects[0].multiDrawingLink).toEqual({
-        thisLength: 10.1,
-        thisCount: 4,
         allCounts: {
           test: {
             revisionId: 'not_draw_id',
@@ -287,14 +281,13 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          thisLength: 0,
-          thisCount: 0,
           allCounts: {
             test: {
               revisionId: 'draw_1',
               length: 0,
               count: 0,
               segment: 0,
+              groupId: '1234'
             },
           },
         },
@@ -303,7 +296,7 @@ describe('DataSerializer', () => {
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
-        [{ id: '5678' }, { id: '1234' }],
+        [{ id: '5678' }, { id: '1234', groupId: '1234' }],
         { unCount: true, recalcOrdinal: true }
       );
 
@@ -316,10 +309,8 @@ describe('DataSerializer', () => {
           drawingId: 'draw_1',
           ordinal: 1,
           multiDrawingLink: {
-            thisLength: 10.1,
-            thisCount: 4,
             allCounts: {
-              test: { revisionId: 'draw_1', length: 10.1, count: 4, segment: 8 },
+              test: { revisionId: 'draw_1', length: 10.1, count: 4, segment: 8, groupId: '1234' },
             },
           },
         })

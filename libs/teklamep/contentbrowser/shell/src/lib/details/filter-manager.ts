@@ -38,21 +38,6 @@ export class FilterManager {
     this.contentBrowserFacade = contentBrowserFacade;
   }
 
-  /**
-   * Try update the main filters - Manufacturers, ProductType, ComponentGroup, Discipline
-   * @param filterPropertyPath
-   * @param value The value to be updated with
-   * @returns True if the any of the mantioned filters were updated, False otherwise
-   */
-  tryUpdateMainFilters(filters: FilterProperties, filterPropertyPath: string, value: any): boolean {
-    if (filterPropertyPath === ComponentPropertyPathConstants.ManufacturerNamePath.path) {
-      this.filterProperties.manufacturers = value;
-      filters.manufacturers = value;
-      return true;
-    }
-    return false;
-  }
-
   updateAvailableFilterData(selection: any, filter: CbDropdownFilter | CbSliderFilter) {
     const existingFilter = this.selectedPropertyFilters.find(
       (item) => item.propertyPath.path === filter.propertyPath.path
@@ -93,8 +78,10 @@ export class FilterManager {
     }
   }
 
-  private isProductProperty(propertyPath: PropertyPath) {
-    return propertyPath.path.startsWith('product');
+  getAllComponents() {
+    this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((_) => {
+      this.dataService.getAllComponents(this.filterProperties);
+    });
   }
 
   /**
@@ -138,11 +125,8 @@ export class FilterManager {
       getGroupNameFunction,
       getDisplayNameFunction
     );
-    if (!this.isProductProperty(propertyPath)) {
-      this.filterProperties.additionalFilters.push(
-        new AdditionalFilter(propertyName, filterPropertyName, propertyPath)
-      );
-    }
+
+    this.filterProperties.additionalFilters.push(new AdditionalFilter(propertyName, filterPropertyName, propertyPath));
 
     this.filterData.dataSource.push(dropdownFilter);
   }
@@ -223,11 +207,9 @@ export class FilterManager {
 
     this.subscribeSliderFilter(sliderFilter, getDataFunction, sortFunction);
 
-    if (!this.isProductProperty(propertyPath)) {
-      this.filterProperties.additionalFilters.push(
-        new AdditionalFilter(propertyName, filterPropertyName, propertyPath, FilterValueType.Range)
-      );
-    }
+    this.filterProperties.additionalFilters.push(
+      new AdditionalFilter(propertyName, filterPropertyName, propertyPath, FilterValueType.Range)
+    );
 
     this.filterData.dataSource.push(sliderFilter);
   }

@@ -11,11 +11,11 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { NotificationMessage } from './models/notification-message';
-import { combineLatest } from 'rxjs';
+import { ReceivedNotificationMessage } from './models/notification-message';
 
 @Injectable({
   providedIn: 'root',
@@ -34,7 +34,7 @@ export class NotificationsHandler {
     private toolsProvider: ToolsProvider
   ) {}
 
-  handle(message: NotificationMessage) {
+  handle(message: ReceivedNotificationMessage) {
     switch (message.action) {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
@@ -65,6 +65,14 @@ export class NotificationsHandler {
         this.cancelTakeoff(takeoffId);
         break;
       }
+      case NOTIFICATION_COMMANDS.enableTakeoffEditing: {
+        this.activeCanvasService.enableCanvas();
+        return;
+      }
+      case NOTIFICATION_COMMANDS.disableTakeoffEditing: {
+        this.activeCanvasService.disableCanvas();
+        return;
+      }
       case NOTIFICATION_COMMANDS.updateAccessToken: {
         const { accessToken } = message.actionParams;
         this.mepAuthenticateFacade.updateAccessToken(accessToken);
@@ -81,16 +89,8 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.setJobActive: {
-        const { id } = message.actionParams;
-        combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
-          .pipe(take(1))
-          .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
-            const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
-            if (!alreadySetJob) {
-              this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
-            }
-          });
-
+        const { id, filterJobId, filterJobName } = message.actionParams;
+        this.setJobActive(id, filterJobId, filterJobName);
         break;
       }
       case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
@@ -135,11 +135,21 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
-        const takeoffId: string[] = message.actionParams.takeoffId;
+        const takeoffIds: string[] = message.actionParams.takeoffId;
 
         if (this.activeCanvasService.isInitializedCanvasManager) {
-          this.canvasManager.selectAllObjectsByTakeoffIds(takeoffId, true);
+          this.canvasManager.selectAllObjectsByTakeoffIds(takeoffIds, true);
         }
+        break;
+      }
+      case NOTIFICATION_COMMANDS.filterTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
+
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+
+        this.canvasManager.filterAnnotationsByTakeoffIds(takeoffIds);
         break;
       }
       default: {
@@ -147,6 +157,24 @@ export class NotificationsHandler {
         break;
       }
     }
+  }
+
+  private setJobActive(id: string, subJobId: string, subJobName: string) {
+    if (subJobId) {
+      const subJob = { id: subJobId, name: subJobName };
+      this.estimatesFacade.setNextSubJob(id, subJob);
+    } else {
+      this.estimatesFacade.clearSelectedSubJob();
+    }
+
+    combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
+      .pipe(take(1))
+      .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
+        const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
+        if (!alreadySetJob) {
+          this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
+        }
+      });
   }
 
   private cancelTakeoff(takeoffId: string) {

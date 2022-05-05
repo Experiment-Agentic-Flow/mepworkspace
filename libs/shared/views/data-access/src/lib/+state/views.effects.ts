@@ -12,7 +12,7 @@ import * as ViewsActions from './views.actions';
 @Injectable()
 export class ViewsEffects {
 
-  constructor( 
+  constructor(
     private readonly actions$: Actions,
     private viewsService: ViewsService,
     private stateService: ViewsStateService) {};
@@ -33,7 +33,7 @@ export class ViewsEffects {
     )
   );
 
-  savePinnedView$ = createEffect(() => 
+  savePinnedView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ViewsActions.createPinnedView),
       withLatestFrom(
@@ -52,6 +52,50 @@ export class ViewsEffects {
           }),
           catchError(() => {
             return of(ViewsActions.createPinnedViewFailure())
+          })
+        )
+      })
+    )
+  );
+
+  saveLinkedView$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(ViewsActions.createLinkedView),
+    withLatestFrom(
+      this.stateService.userId$,
+      this.stateService.userName$,
+      this.stateService.customerId$
+    ),
+    switchMap(([payload, userId, userName, customerId]) => {
+      payload.openingLink.userId = userId;
+      payload.openingLink.userName = userName;
+      payload.openingLink.companyId = customerId;
+
+      payload.closingLink.userId = userId;
+      payload.closingLink.userName = userName;
+      payload.closingLink.companyId = customerId;
+
+      return this.viewsService.createLinkedView(payload.openingLink,payload.closingLink).pipe(
+        map((data) => {
+          return ViewsActions.createLinkedViewSuccess({ linkedViews: data});
+        }),
+        catchError(() => {
+          return of(ViewsActions.createLinkedViewFailure());
+        })
+      )
+    })
+  ));
+
+  deletePinnedView$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ViewsActions.deletePinnedView),
+      switchMap((payload) => {
+        return this.viewsService.deletePinnedView(payload.view).pipe(
+          map(() => {
+            return ViewsActions.deletePinnedViewSuccess({ viewId: payload.view.id });
+          }),
+          catchError(() => {
+            return of(ViewsActions.deletePinnedViewFailure())
           })
         )
       })

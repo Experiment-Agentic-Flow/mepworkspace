@@ -1,7 +1,7 @@
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import {
-  initialState,
+  initialState as sharedProjectsInitialState,
   ProjectsState,
   reducer as sharedProjectsReducer
 } from '@hcworkspace/shared/projects/data-access';
@@ -14,20 +14,22 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 export interface SxuiProjectsState extends ProjectsState {
   myDistributors: MyDistributor[];
   boms: BomModel[],
+  selectedBom: BomModel
 }
 
 export interface ProjectsPartialState {
   readonly [PROJECTS_FEATURE_KEY]: SxuiProjectsState;
 }
 
-export const SxuiInitialState: SxuiProjectsState = {
-  ...initialState,
+export const initialState: SxuiProjectsState = {
+  ...sharedProjectsInitialState,
   myDistributors: [],
   boms: [],
+  selectedBom: undefined
 };
 
 const projectsReducer = createReducer(
-  SxuiInitialState,
+  initialState,
   on(ProjectsActionTypes.loadProjectDistributors, (state, action) => ({
     ...state,
     myDistributors: action.distributors,
@@ -42,14 +44,23 @@ const projectsReducer = createReducer(
     ...state,
     boms: action.boms
   })),
+  on(SxuiProjectsActions.bomSelected, (state, action) => ({
+    ...state,
+    selectedBom: action.bom
+  })),
+  on(SxuiProjectsActions.bomUnloaded, (state, action) => ({
+    ...state,
+    selectedBom: null
+  })),
 );
 
-export function reducer(state: SxuiProjectsState | undefined, action: Action) {
+export const reducer = (state: SxuiProjectsState | undefined, action: Action) => {
   const baseProjectsState = sharedProjectsReducer(state, action);
   const sxuiProjectState = {
     ...baseProjectsState,
     myDistributors: state.myDistributors,
     boms: state.boms,
+    selectedBom: state.selectedBom
   };
   return projectsReducer(sxuiProjectState, action);
 }

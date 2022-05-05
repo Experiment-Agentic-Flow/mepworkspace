@@ -51,14 +51,4 @@ export class MockVersionService {
       version: MockVersionService.mockVersion
     });
   }
-
-  public getEstimationServiceVersion() {
-    return of({
-      environment: 'dev',
-      ping: 'connected',
-      serviceDescription: '',
-      serviceName: '',
-      version: MockVersionService.mockVersion
-    });
-  }
 }

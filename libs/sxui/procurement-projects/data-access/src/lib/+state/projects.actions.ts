@@ -3,25 +3,22 @@ import { MyDistributor } from '@hcworkspace/shared/content/distributor/managemen
 import { createAction, props } from '@ngrx/store';
 
 export const loadProjectDistributors = createAction(
-  '[Projects] Load Distributors',
+  '[Procurement Projects] Load Distributors',
   (distributors: MyDistributor[]) => ({ distributors })
 );
 
-export const deleteProjectDistributor = createAction('[Projects] Delete Distributor', (relationshipId: string) => ({
+export const deleteProjectDistributor = createAction('[Procurement Projects] Delete Distributor', (relationshipId: string) => ({
   relationshipId,
 }));
 
-// export const deleteProjectDistributorSuccess = createAction(
-//   '[Projects] Delete Distributor Success',
-//   (relationshipId: string) => ({ relationshipId })
-// );
+export const loadBoms = createAction('[Procurement Projects] Load Boms', (projectId: string) => ({ projectId }));
 
-// export const deleteProjectDistributorFailure = createAction('[Projects] Delete Distributor Failure');
+export const loadBomsSuccess = createAction('[Procurement Projects] Load Boms Success', props<{ boms: BomModel[] }>());
 
-export const loadBoms = createAction('[Projects] Load Boms', (projectId: string) => ({ projectId }));
+export const loadBomsFailure = createAction('[Procurement Projects] Load Boms Failure', props<{ errorMessage: any }>());
 
-export const loadBomsSuccess = createAction('[Projects] Load Boms Success', props<{ boms: BomModel[] }>());
+export const loadBomLinesSuccess = createAction('[Procurement Projects] Load Bom Lines Success');
 
-export const loadBomsFailure = createAction('[Projects] Load Boms Failure', props<{ errorMessage: any }>());
+export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 
-export const loadBomLinesSuccess = createAction('[Projects] Load Bom Lines Success');
+export const bomUnloaded = createAction('[Procurement Projects] Bom Unloaded');

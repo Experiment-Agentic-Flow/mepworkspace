@@ -6,7 +6,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { NotificationMessage } from './models/notification-message';
+import { SentNotificationMessage } from './models/notification-message';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +25,7 @@ export class NotificationsSender implements OnDestroy {
     this.unsubscribe.next();
   }
 
-  initialize(sendMessageCallback: (message: NotificationMessage) => void) {
+  initialize(sendMessageCallback: (message: SentNotificationMessage) => void) {
     this.annotationsFacade.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe(({ annotationGroupIds }) => {
       this.getTakeoffData(annotationGroupIds)
         .pipe(filter((data) => Boolean(data)))
@@ -70,7 +70,12 @@ export class NotificationsSender implements OnDestroy {
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
         const takeoffIds = annotationGroups
-          .filter((group) => groupIds.includes(group.id) && group.estimateLineItemId)
+          .filter(
+            (group) =>
+              groupIds.includes(group.id) &&
+              group.estimateLineItemId &&
+              group.annotations.every((obj) => obj.multiDrawingLink?.linkGroupId !== 'PENDING')
+          )
           .map((group) => group.estimateLineItemId);
         if (takeoffIds.length < 1) {
           return;
