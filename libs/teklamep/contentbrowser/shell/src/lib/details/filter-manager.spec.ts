@@ -11,7 +11,7 @@ import { ComponentPropertyPathConstants, ContentService } from '@hcworkspace/tek
 import { FilterManager } from './filter-manager';
 import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
-import * as mocks from './test.mocks';
+import { DetailComponentMocks } from './test.mocks';
 
 describe('FilterManager', () => {
   const contentBrowserFacade: ContentBrowserFacade = new ContentBrowserFacade(
@@ -24,10 +24,7 @@ describe('FilterManager', () => {
   beforeEach(() => {
     const dataSource: FilterData = new FilterData();
     const dataService: ContentDataService = new ContentDataService(new ContentService(null));
-    const filterProperties = {
-      ...mocks.mockedFilterProperties,
-      additionalFilters: [...mocks.mockedFilterProperties.additionalFilters],
-    };
+    const filterProperties = DetailComponentMocks.mockedFilterProperties;
     manager = new FilterManager(dataSource, dataService, filterProperties, contentBrowserFacade);
   });
 
@@ -118,6 +115,17 @@ describe('FilterManager', () => {
     });
   });
 
+  it('getAllComponents', () => {
+    contentBrowserFacade.isViewCreated$ = new BehaviorSubject(true);
+    const spy = spyOn(manager.dataService, 'getAllComponents').and.callFake(() => {});
+    const filterProperties = manager.filterProperties;
+
+    manager.getAllComponents();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith(filterProperties);
+  });
+
   it('createDropdownFilter', () => {
     const filterType = FilterType.CheckboxDropdown;
     const filterLabel = 'Label';
@@ -125,7 +133,6 @@ describe('FilterManager', () => {
     const filterPropertyName = 'someFilterProperty';
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const getDataFunction = new BehaviorSubject(['2', '1']);
-    const isProductPropertySpy = spyOn(manager as any, 'isProductProperty').and.returnValue(false);
     const subscribeDropwdonFilterSpy = spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
 
     manager.createDropdownFilter(
@@ -145,41 +152,8 @@ describe('FilterManager', () => {
     expect(dropdownFilter.propertyPath).toEqual(filterPropertyPath);
     expect(manager.filterProperties.additionalFilters.length).toEqual(3);
     expect(manager.filterProperties.additionalFilters[2].name).toEqual(propertyName);
-    expect(manager.filterProperties.additionalFilters[2].stabiFilterProperty).toEqual(filterPropertyName);
+    expect(manager.filterProperties.additionalFilters[2].serviceCallFilterProperty).toEqual(filterPropertyName);
     expect(manager.filterProperties.additionalFilters[2].valuesType).toEqual(FilterValueType.Standard);
-    expect(isProductPropertySpy).toHaveBeenCalledTimes(1);
-    expect(isProductPropertySpy).toHaveBeenCalledWith(filterPropertyPath);
-    expect(subscribeDropwdonFilterSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('createDropdownFilter - productProperty', () => {
-    const filterType = FilterType.CheckboxDropdown;
-    const filterLabel = 'Label';
-    const propertyName = 'someProperty';
-    const filterPropertyName = 'someFilterProperty';
-    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
-    const getDataFunction = new BehaviorSubject(['2', '1']);
-    const isProductPropertySpy = spyOn(manager as any, 'isProductProperty').and.returnValue(true);
-    const subscribeDropwdonFilterSpy = spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
-
-    manager.createDropdownFilter(
-      filterType,
-      filterLabel,
-      propertyName,
-      filterPropertyName,
-      filterPropertyPath,
-      false,
-      false,
-      getDataFunction
-    );
-    const dropdownFilter = (manager as any).filterData.dataSource[0] as CbDropdownFilter;
-
-    expect(dropdownFilter.filterType).toEqual(filterType);
-    expect(dropdownFilter.label).toEqual(filterLabel);
-    expect(dropdownFilter.propertyPath).toEqual(filterPropertyPath);
-    expect(manager.filterProperties.additionalFilters.length).toEqual(2);
-    expect(isProductPropertySpy).toHaveBeenCalledTimes(1);
-    expect(isProductPropertySpy).toHaveBeenCalledWith(filterPropertyPath);
     expect(subscribeDropwdonFilterSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -315,7 +289,6 @@ describe('FilterManager', () => {
     const filterPropertyName = 'someFilterProperty';
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const getDataFunction = new BehaviorSubject(['2', '1']);
-    const isProductPropertySpy = spyOn(manager as any, 'isProductProperty').and.returnValue(false);
     const subscribeSliderFilterSpy = spyOn(manager as any, 'subscribeSliderFilter').and.callFake(() => {});
 
     manager.createSliderFilter(filterLabel, propertyName, filterPropertyName, filterPropertyPath, getDataFunction);
@@ -326,32 +299,8 @@ describe('FilterManager', () => {
     expect(dropdownFilter.propertyPath).toEqual(filterPropertyPath);
     expect(manager.filterProperties.additionalFilters.length).toEqual(3);
     expect(manager.filterProperties.additionalFilters[2].name).toEqual(propertyName);
-    expect(manager.filterProperties.additionalFilters[2].stabiFilterProperty).toEqual(filterPropertyName);
+    expect(manager.filterProperties.additionalFilters[2].serviceCallFilterProperty).toEqual(filterPropertyName);
     expect(manager.filterProperties.additionalFilters[2].valuesType).toEqual(FilterValueType.Range);
-    expect(isProductPropertySpy).toHaveBeenCalledTimes(1);
-    expect(isProductPropertySpy).toHaveBeenCalledWith(filterPropertyPath);
-    expect(subscribeSliderFilterSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('createSliderFilter - productProperty', () => {
-    const filterType = FilterType.Slider;
-    const filterLabel = 'Label';
-    const propertyName = 'someProperty';
-    const filterPropertyName = 'someFilterProperty';
-    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
-    const getDataFunction = new BehaviorSubject(['2', '1']);
-    const isProductPropertySpy = spyOn(manager as any, 'isProductProperty').and.returnValue(true);
-    const subscribeSliderFilterSpy = spyOn(manager as any, 'subscribeSliderFilter').and.callFake(() => {});
-
-    manager.createSliderFilter(filterLabel, propertyName, filterPropertyName, filterPropertyPath, getDataFunction);
-    const dropdownFilter = (manager as any).filterData.dataSource[0] as CbDropdownFilter;
-
-    expect(dropdownFilter.filterType).toEqual(filterType);
-    expect(dropdownFilter.label).toEqual(filterLabel);
-    expect(dropdownFilter.propertyPath).toEqual(filterPropertyPath);
-    expect(manager.filterProperties.additionalFilters.length).toEqual(2);
-    expect(isProductPropertySpy).toHaveBeenCalledTimes(1);
-    expect(isProductPropertySpy).toHaveBeenCalledWith(filterPropertyPath);
     expect(subscribeSliderFilterSpy).toHaveBeenCalledTimes(1);
   });
 

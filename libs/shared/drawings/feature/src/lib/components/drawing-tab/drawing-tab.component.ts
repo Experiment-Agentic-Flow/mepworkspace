@@ -5,6 +5,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -25,7 +26,9 @@ export class DrawingTabComponent {
 
   constructor(private stateService: StateService,
     private translocoService: TranslocoService,
-    private toastService: ToastService) { }
+    private toastService: ToastService,
+    private router: Router,
+    ) { }
 
   onSelectedDrawingChanged(newSelection) {
     // Note sometimes this method runs more than once for any drawing selection. This is because after emitting the selection action
@@ -77,5 +80,13 @@ export class DrawingTabComponent {
     if (!this.isDisabled) {
       this.drawingsSelect.close();
     }
+  }
+
+  detachWindow(drawingId: string){
+    this.drawingsSelect.close();
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/drawing-viewer'], { queryParams: {
+        drawingId
+      }}));
+    window.open(url, '_blank');
   }
 }

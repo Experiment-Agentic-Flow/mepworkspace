@@ -10,7 +10,7 @@ const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => 
 
 const getCurrentTree = createSelector(getLayersState, (state: LayersState) => state.currentTree);
 
-const getAllLayers = createSelector(getLayersState, (state: LayersState) => state.layers);
+const getAllLayers = createSelector(getLayersState, (state: LayersState) => state.layers.sort((a, b) => (a && a.nodeName || 'Z').localeCompare(b && b.nodeName || 'Z')));
 
 const getActiveLayers = createSelector(getLayersState, (state: LayersState) => state.layers.filter(layer => !layer.deleted));
 

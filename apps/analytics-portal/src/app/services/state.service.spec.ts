@@ -289,20 +289,6 @@ describe('StateService', () => {
     expect(service.isAuthenticated).toEqual(false);
   });
 
-  it('should output false from isProfitAiEligible by default on init', () => {
-    expect(service.isProfitAiEligible).toEqual(false);
-  });
-
-  it('should output expected boolean from isProfitAiEligible after calling setProfitAiEligibility', () => {
-    service.getProfitAiEligibility = () => true;
-    service.setProfitAiEligibility();
-    expect(service.isProfitAiEligible).toEqual(true);
-
-    service.getProfitAiEligibility = () => false;
-    service.setProfitAiEligibility();
-    expect(service.isProfitAiEligible).toEqual(false);
-  });
-
   it('should return false from isDirty when compared object properties match', () => {
     const testA = {
       abc: 123,
@@ -363,27 +349,6 @@ describe('StateService', () => {
     const backButtonSpy = spyOn(service, 'initBackButtonBehavior');
     service.initBackButtonBehavior();
     expect(backButtonSpy).toHaveBeenCalled();
-  });
-
-  it('should return profitai eligiblilty as false when user is null', () => {
-    const result = service.getProfitAiEligibility();
-    expect(result).toEqual(false);
-  });
-
-  it('should return profitai eligiblilty as true when enterpriseid is not 0', () => {
-    const user = new UserViewModel();
-    user.enterpriseId = 1;
-    service.setCurrentUser(user);
-    const result = service.getProfitAiEligibility();
-    expect(result).toEqual(true);
-  });
-
-  it('should return profitai eligiblilty as false when enterpriseid is 0', () => {
-    const user = new UserViewModel();
-    user.enterpriseId = 0;
-    service.setCurrentUser(user);
-    const result = service.getProfitAiEligibility();
-    expect(result).toEqual(false);
   });
 
   it('should return user role if user is external', () => {

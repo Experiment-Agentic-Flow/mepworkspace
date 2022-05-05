@@ -10,14 +10,12 @@
     [isLoadPanelDisabled]="isGridLoadPanelDisabled"
   ></mep-grid>
 
-  <div *transloco="let t; read: 'summary.distributorPricing'">
-    <mep-pricing-status
-      *ngIf="supplierPricingEnabled$ | async"
-      data-test="pricing-status"
-      (hidden)="onPricingStatusHidden($event)"
-    >
-    </mep-pricing-status>
-  </div>
+  <mep-pricing-status
+    *ngIf="supplierPricingEnabled$ | async"
+    data-test="pricing-status"
+    (hidden)="onPricingStatusHidden($event)"
+  >
+  </mep-pricing-status>
 
   <mep-send-quote
     *ngIf="isQuotePanelVisible"

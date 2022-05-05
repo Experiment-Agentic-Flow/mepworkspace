@@ -5,6 +5,7 @@ import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { LayerNode } from "@hcworkspace/shared/layers/data-access";
 import { Observable } from "rxjs";
 import { Count, SearchResult, SelectedMatch } from "@hcworkspace/shared/autocount/model";
+import { View } from "@hcworkspace/shared/views/model";
 
 export abstract class StateService {
     abstract allDrawings$: Observable<Drawing[]>;
@@ -35,17 +36,24 @@ export abstract class StateService {
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract isDrawingsLoaded$: Observable<boolean>;
+    abstract linkedViewsForDrawing$: Observable<View[]>;
+    abstract linkedViewsLoaded$: Observable<boolean>;
+    abstract allViews$: Observable<View[]>;
 
-    abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;
+
+    abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
     abstract selectDrawing(drawingId: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
-    abstract setSelectedSearchId(searchId:string);      
+    abstract setSelectedSearchId(searchId:string);
     abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
     abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
     abstract canDeleteLinkedAnnotations();
+    abstract createLinkedView(openingLink: View, closingLink: View);
+    abstract loadViewsForEstimate(estimateId);
+    abstract getDrawingsForEstimate(estimateId: string);
 }

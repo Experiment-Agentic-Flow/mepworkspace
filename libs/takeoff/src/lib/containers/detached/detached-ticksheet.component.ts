@@ -12,13 +12,14 @@ import {
   AuditTrailRecord,
   TakeoffViewModel,
   CanvasObject,
-  CanvasCommandRequest,
-  COMMAND
+  CanvasCommandRequest
 } from '@hcworkspace/data-models/estimate-models';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access'
 import { InstructionsService } from '../../services/instructions.service';
+import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+
 @Component({
   selector: 'mep-detached-ticksheet',
   templateUrl: './detached-ticksheet.component.html',

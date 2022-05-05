@@ -2,24 +2,19 @@ import { TestBed, inject } from '@angular/core/testing';
 import { ToolsService } from './tools.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import {
-  COMMAND,
-  CanvasCommand,
-  CANVAS_OBJECT_GROUP_TYPE,
-  TOOL_TYPE,
-  TOOL_CATEGORY,
-} from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 
 import { ToolsProvider } from './tools.provider';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translate: (key) => `[${key}]`,
   };
 
-  const stateService: StateService = {
+  const stateService = {
     enableCopyPasteAnnotations$: of(true),
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
@@ -38,6 +33,7 @@ describe('ToolsService', () => {
     enableManualLinkedLengthTool$: of(true),
     canvasSettings$: of(),
     polarSettings$: of(),
+    enableLegend$: of(false),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
     enableLayers$: of(),
@@ -49,8 +45,8 @@ describe('ToolsService', () => {
     enableDebugTool$: of(),
     selectedDrawing$: of(),
     keyboardShortcuts$: of(),
-    enableLinkedViewTool$: of()
-  };
+    enableLinkedViewTool$: of(),
+  } as StateService;
 
   let toolsProvider: ToolsProvider;
   beforeEach(() => {
@@ -265,7 +261,7 @@ describe('ToolsService', () => {
         toolsProvider.highlighterLine,
         toolsProvider.highlighter,
         toolsProvider.dimensionLine,
-        toolsProvider.linkedView
+        toolsProvider.linkedView,
       ]);
     });
 
@@ -332,7 +328,12 @@ describe('ToolsService', () => {
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
-      expect(tools).toEqual([toolsProvider.area, toolsProvider.pointGroup, toolsProvider.connectedLine, toolsProvider.autoCount]);
+      expect(tools).toEqual([
+        toolsProvider.area,
+        toolsProvider.pointGroup,
+        toolsProvider.connectedLine,
+        toolsProvider.autoCount,
+      ]);
     });
 
     it('should not include manual count if not enabled', () => {
@@ -436,17 +437,16 @@ describe('ToolsService', () => {
             styleId: 'default',
             pointText: 'point-text',
             opacity: 0,
-        },
+          },
         },
       });
-      });
+    });
 
     it(
       'should return searchResults tool if the object has the groupType ="' +
         AnnotationsConstants.GROUP_TYPE.searchResults +
         '"',
       () => {
-
         const tool = TestBed.inject(ToolsService).getAdditionTool({
           groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults,
           groupId: 'gid',
@@ -481,19 +481,39 @@ describe('ToolsService', () => {
               opacity: 0,
             },
           },
-    });
+        });
       }
     );
   });
 
   describe('getModeTools()', () => {
-    it('should include polar tool', () => {
+    it('should return all mode tools if all features are enabled', () => {
+      stateService.enableLegend$ = of(true);
       stateService.enablePolarModeTool$ = of(true);
+
       const tools = TestBed.inject(ToolsService).getModeTools();
-      expect(tools).toContain(toolsProvider.polar);
+
+      expect(tools).toEqual([
+        toolsProvider.legend,
+        toolsProvider.pointText,
+        toolsProvider.crosshair,
+        toolsProvider.copy,
+        toolsProvider.paste,
+        toolsProvider.uncount,
+        toolsProvider.undo,
+        toolsProvider.disconnect,
+        toolsProvider.autoCountSearchTool,
+        toolsProvider.polar,
+      ]);
     });
 
-    it('should not include polar tool', () => {
+    it('should not include legend if not enabled', () => {
+      stateService.enableLegend$ = of(false);
+      const tools = TestBed.inject(ToolsService).getModeTools();
+      expect(tools).not.toContain(toolsProvider.legend);
+    });
+
+    it('should not include polar tool if not enabled', () => {
       stateService.enablePolarModeTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getModeTools();
       expect(tools).not.toContain(toolsProvider.polar);

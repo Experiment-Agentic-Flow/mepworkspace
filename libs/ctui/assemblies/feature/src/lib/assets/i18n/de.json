@@ -4,12 +4,23 @@
       "creationDate": "Datum der Erstellung",
       "createdBy":"Erstellt von",
       "modificationDate": "Datum der Änderung",
-      "modifiedBy":"Geändert von"
+      "modifiedBy":"Geändert von",
+      "selectFolder": "Ordner auswählen",
+      "selectFolderDescription": "Wählen Sie einen Ordner auf der linken Seite aus, um Ihre Baugruppen zu sehen",
+      "noAssemblies": "Ausgewählter Ordner enthält keine Baugruppen",
+      "noAssembliesDescription": "Gehen Sie nach unten in einen anderen Ordner, um Ihre Baugruppen zu sehen"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Artikelbeschreibung",
       "size": "Abmessung",
-      "base":"Basis",
+      "base": "Basis",
       "qty": "Menge"
+    },
+    "assembliesContentSearch": {
+      "library": "Bibliothek"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Baugruppenname",
+      "namePlaceholder": "Name eingeben"
     }
 }

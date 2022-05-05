@@ -5,15 +5,12 @@ import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   CanvasCommandRequest,
-  CanvasCommand,
-  COMMAND,
-  TOOL_TYPE,
-  TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE,
-  KEY_BINDING_ACTION,
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -31,6 +28,7 @@ export class ToolsService implements OnDestroy {
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enableAreaTool = false;
+  private enableLegend = false;
   private enablePolarMode = false;
   private enableDebugTool = false;
   private enableLinkedViewTool = false;
@@ -71,6 +69,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
+    });
+    stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
+      this.enableLegend = enableLegend;
     });
     stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
       this.enablePolarMode = enablePolarMode;
@@ -665,6 +666,9 @@ export class ToolsService implements OnDestroy {
 
   getModeTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+    if (this.enableLegend) {
+      tools.push(this.toolsProvider.legend);
+    }
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
     tools.push(this.toolsProvider.copy);

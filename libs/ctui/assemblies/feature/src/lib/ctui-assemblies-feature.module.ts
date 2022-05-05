@@ -2,7 +2,7 @@ import { AssemblyDetailsGridComponent } from './components/assembly-details-grid
 import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CtuiAssembliesModelModule } from '@hcworkspace/ctui/assemblies/model';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,6 +15,12 @@ import { FolderTreeComponent } from './components/folder-tree/folder-tree.compon
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { DxToolbarModule } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -23,8 +29,13 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedUserInterfaceMepGridModule,
+    UiCommonModule,
     SharedUiModule,
-    CtuiAssembliesModelModule
+    CtuiAssembliesModelModule,
+    SharedContentSearchFeatureModule,
+    DxToolbarModule,
+    AngularSvgIconModule,
+    HcuiContentProvidersFeatureModule
   ],
   declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent, AssemblyBuilderComponent, AssemblyDetailsComponent, AssemblyContentSearchComponent, AssemblyDetailsGridComponent],
   providers: [
@@ -34,5 +45,8 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
       multi: true,
     },
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CtuiAssembliesFeatureModule { }
+export class CtuiAssembliesFeatureModule {
+
+}

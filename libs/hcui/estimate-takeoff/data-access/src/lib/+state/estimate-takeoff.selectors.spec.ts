@@ -22,6 +22,13 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
+  it("getIsLineItemduplicated() should return the value of 'isEstimateItemDuplicated'", () => {
+    const storeState = { estimateTakeoff: { isEstimateItemDuplicated: true } };
+    const result = estimateTakeoffQuery.getIsLineItemDuplicated(storeState);
+
+    expect(result).toBe(true);
+  });
+
   it("getIsLineItemQuantityUpdated() should return the value of 'isEstimateUpdated'", () => {
     const storeState = { estimateTakeoff: { isEstimateItemQuantityUpdated: true } };
     const result = estimateTakeoffQuery.getIsLineItemQuantityUpdated(storeState);
