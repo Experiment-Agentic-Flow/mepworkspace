@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
+import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -28,6 +29,7 @@ import { BomsResolverService } from './services/boms-resolver.service';
 import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { OrdersComponent } from './containers/orders/orders.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -44,7 +46,7 @@ export const projectRoutes: Route[] = [
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
-    resolve: { data: BomsResolverService }
+    resolve: { data: BomsResolverService },
   },
   {
     path: 'bom',
@@ -53,14 +55,23 @@ export const projectRoutes: Route[] = [
     data: {
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
-    }
+    },
+  },
+  {
+    path: 'orders',
+    pathMatch: 'full',
+    component: OrdersComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
   },
   {
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
-    resolve: { data: ProjectDetailsResolverService }
-  }
+    resolve: { data: ProjectDetailsResolverService },
+  },
 ];
 @NgModule({
   imports: [
@@ -76,6 +87,7 @@ export const projectRoutes: Route[] = [
     ReactiveFormsModule,
     UtilsCommonModule,
     DxTooltipModule,
+    SharedContentDistributorPricingStatusModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -90,6 +102,7 @@ export const projectRoutes: Route[] = [
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
     BomItemIdGroupingTemplateComponent,
+    OrdersComponent,
   ],
   exports: [],
   providers: [

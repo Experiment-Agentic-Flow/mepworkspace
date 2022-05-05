@@ -6,7 +6,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { ProjectsStateService } from './projects-state.service';
+import { ProcurementProjectsStateService } from './procurement-projects-state.service';
 
 describe('Service: ProjectsSharedStateService', () => {
   beforeEach(() => {
@@ -30,7 +30,7 @@ describe('Service: ProjectsSharedStateService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        ProjectsStateService,
+        ProcurementProjectsStateService,
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
@@ -40,13 +40,13 @@ describe('Service: ProjectsSharedStateService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ProjectsStateService);
+    const subject = TestBed.inject(ProcurementProjectsStateService);
     expect(subject).toBeTruthy();
   });
 
   describe('licenseId$', () => {
     it('should provide the license', () => {
-      const subject = TestBed.inject(ProjectsStateService);
+      const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
       subject.license$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({
@@ -59,7 +59,7 @@ describe('Service: ProjectsSharedStateService', () => {
 
   describe('userId$', () => {
     it('should provide the userId$', () => {
-      const subject = TestBed.inject(ProjectsStateService);
+      const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
       subject.userId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual('111');
@@ -69,7 +69,7 @@ describe('Service: ProjectsSharedStateService', () => {
       const lFacadeStub = TestBed.inject(LicenseFacade);
       lFacadeStub.license$ = of(null);
 
-      const subject = TestBed.inject(ProjectsStateService);
+      const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
       subject.userId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toBeUndefined();
@@ -83,7 +83,7 @@ describe('Service: ProjectsSharedStateService', () => {
 
       distributorManagementFacadeStub.myDistributors$ = of(distributors);
 
-      const subject = TestBed.inject(ProjectsStateService);
+      const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
       subject.myDistributors$.subscribe((e) => emits.push(e));
       expect(emits[0].length).toEqual(1);
@@ -93,7 +93,7 @@ describe('Service: ProjectsSharedStateService', () => {
       const distributorManagementFacadeStub = TestBed.inject(DistributorManagementFacade);
       distributorManagementFacadeStub.myDistributors$ = of(null);
 
-      const subject = TestBed.inject(ProjectsStateService);
+      const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
       subject.myDistributors$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(null);
@@ -105,7 +105,7 @@ describe('Service: ProjectsSharedStateService', () => {
     const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
     spyOn(distributorPricingFacade, 'publishPricingItems');
 
-    const subject = TestBed.inject(ProjectsStateService);
+    const subject = TestBed.inject(ProcurementProjectsStateService);
     subject.publishItemsForDistributorPricing('mep', 'mob-id-1', pricingItems);
 
     expect(distributorPricingFacade.publishPricingItems).toHaveBeenCalledWith('mep', 'mob-id-1', pricingItems);
@@ -116,7 +116,7 @@ describe('Service: ProjectsSharedStateService', () => {
     mepAuthenticateFacade.sessionToken$ = of(<any>{ accessToken: 'Access Token' });
 
     const emits = [];
-    const subject = TestBed.inject(ProjectsStateService);
+    const subject = TestBed.inject(ProcurementProjectsStateService);
     subject.sessionToken$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accessToken: 'Access Token' });
