@@ -177,6 +177,14 @@ describe('NotificationsSender', () => {
             id: 'test-group-id',
             multiPageId:'multiPageId',
             estimateLineItemId: 'test-takeoff-id',
+            annotations: [
+              {
+                id: 'annotation-1',
+                multiDrawingLink: {
+                  linkGroupId: 'test-group-id1',
+                },
+              },
+            ],
           } as AnnotationGroup,
           {
             id: 'test-group-id1',
