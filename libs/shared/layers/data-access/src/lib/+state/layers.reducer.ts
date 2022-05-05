@@ -94,7 +94,7 @@ const layersReducer = createReducer(
     nodesLoaded: false
   })),
   on(LayersActions.loadLayerNodesSuccess, (state, action) => {
-    const allLayerNodes = [defaultLayerNode, ...action.layerNodes]
+    const allLayerNodes = (action.layerNodes.findIndex((layer) => layer.nodeName.toLocaleLowerCase() === defaultLayerNode.nodeName.toLocaleLowerCase()) == -1) ? [defaultLayerNode, ...action.layerNodes] : [...action.layerNodes];
     return {
       ...state,
       layers: allLayerNodes,
@@ -147,7 +147,7 @@ const layersReducer = createReducer(
       deleted: true
     };
 
-    const updatedLayers  = [...state.layers];
+    const updatedLayers = [...state.layers];
     updatedLayers[targetLayerIndex] = updatedLayer;
 
     return {
@@ -201,7 +201,7 @@ const layersReducer = createReducer(
     ...state,
     isLayerSaveInProgress: false
   })),
-  
+
   on(LayersActions.setActiveLayer, (state, action) => {
     return {
       ...state,
