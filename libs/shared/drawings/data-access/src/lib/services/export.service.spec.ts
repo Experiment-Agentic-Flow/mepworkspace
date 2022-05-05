@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { of } from 'rxjs';
 import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connection';
 import { take } from 'rxjs/operators';
+import { AnnotationsService } from '../../../../../annotations/data-access/src/lib/services/annotations.service';
 import { ExportService } from './export.service';
 import { AnnotationObjectLoader } from 'libs/shared/annotations/util/src/lib/annotation-object.loader';
 
@@ -70,7 +70,7 @@ describe('ExportService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return a promise when drawing is downloaded', async (done) => {
+  it('should return a promise when drawing is downloaded', (done) => {
     const exportService = TestBed.inject(ExportService);
 
     const drawingIds = ['drawing-1'];

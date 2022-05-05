@@ -686,7 +686,7 @@ export class CanvasManager {
     });
   }
 
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any, notify = true) {
+  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any, ) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
       ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
@@ -709,9 +709,7 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
     }
-    if (notify){
-      CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
-    }
+    CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
   //Returns an annotation Id if a merge has just taken place
