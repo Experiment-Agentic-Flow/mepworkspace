@@ -54,23 +54,20 @@ export class ExportService {
               const f_img = new fabric.Image(img);
 
               await this.annotationObjectLoader.load(annotationGroups, { canvas: exportCanvas }).then((objects) => {
-                const canvasObjects = exportCanvas.getObjects();
-                this.connection.bindConnectedObjects(canvasObjects);
-                this.canvasManager.bindObjectDecorations(canvasObjects);
+                this.connection.bindConnectedObjects(objects);
+                this.canvasManager.bindObjectDecorations(objects);
 
                 const heightOffset = img.height / 2;
                 const widthOffset = img.width / 2;
 
-                objects.forEach((objs) => {
-                  objs.top = objs.top - this.OFFSET_TOP + heightOffset;
-                  objs.left = objs.left - this.OFFSET_LEFT + widthOffset;
-                  exportCanvas.add(objs);
+                objects.forEach((obj) => {
+                  obj.top = obj.top - this.OFFSET_TOP + heightOffset;
+                  obj.left = obj.left - this.OFFSET_LEFT + widthOffset;
 
-                  if (Array.isArray(objs.decorations)) {
-                    objs.decorations.forEach((decoration) => {
+                  if (Array.isArray(obj.decorations)) {
+                    obj.decorations.forEach((decoration) => {
                       decoration.top = decoration.top - this.OFFSET_TOP + heightOffset;
                       decoration.left = decoration.left - this.OFFSET_LEFT + widthOffset;
-                      exportCanvas.add(decoration);
                     });
                   }
                 });
@@ -85,8 +82,6 @@ export class ExportService {
               let doc = new jsPDF(orientation, 'px', [pxWidth, pxHeight]);
 
               const svgContainer = document.createElement('div');
-              const randomId = 'svgViewer' + Guid.create();
-              svgContainer.setAttribute('id', randomId);
 
               try {
                 svgContainer.innerHTML = exportCanvas.toSVG();
