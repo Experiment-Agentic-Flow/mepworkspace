@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { StateService } from '../application-services/state.service';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { fabric } from 'fabric';
@@ -11,7 +12,6 @@ import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connectio
 import { from, Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { svg2pdf } from 'svg2pdf.js';
-import { AnnotationsService } from '../../../../../annotations/data-access/src/lib/services/annotations.service';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +25,7 @@ export class ExportService {
     private connection: Connection,
     private annotationObjectLoader: AnnotationObjectLoader,
     private drawingsFacade: DrawingsFacade,
-    private annotationService: AnnotationsService
+    private stateService: StateService
   ) {}
 
   exportDrawings(drawingIds: string[]): Observable<boolean> {
@@ -34,7 +34,7 @@ export class ExportService {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((_drawings) => (drawings = _drawings));
 
       drawingIds.forEach((drawingId) => {
-        this.annotationService
+        this.stateService
           .loadAnnotationsForDrawing(drawingId)
           .pipe(take(1))
           .subscribe((annotationGroups: AnnotationGroup[]) => {
@@ -98,6 +98,17 @@ export class ExportService {
                   resolve(true);
                 })
                 .catch((error) => {
+                  /* As a fallback when creating the PDF fails, then produce an SVG and download it */
+                  const svgBlob = new Blob([svgContainer.innerHTML], { type: 'image/svg+xml;charset=utf-8' });
+                  const svgUrl = URL.createObjectURL(svgBlob);
+                  const downloadLink = document.createElement('a');
+                  console.log(svgUrl);
+                  downloadLink.href = svgUrl;
+                  downloadLink.download = `${drawingInfo.name}.svg`;
+                  document.body.appendChild(downloadLink);
+                  downloadLink.click();
+                  document.body.removeChild(downloadLink);
+                  console.error(error);
                   reject();
                 });
             };
