@@ -46,6 +46,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
     selectedLineItem$: of(null),
+    isLineItemDescriptionUniqueError$: of(null),
     clearSelectedLineItem() {},
     updateSelectedLineItemDescription() {},
     addAssemblyComponentItem() {},
@@ -187,6 +188,29 @@ describe('TakeoffAddAssemblyComponent', () => {
         expect(component.assemblyTypeChanges.next).toHaveBeenCalledWith(testCase.expectedAssemblyType);
       });
     });
+
+    it('should call setIsLineItemDescriptionUniqueError with false', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const spySetIsLineItemDescriptionUniqueError = spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError')
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(spySetIsLineItemDescriptionUniqueError).toHaveBeenCalledTimes(1);
+      expect(spySetIsLineItemDescriptionUniqueError).toHaveBeenCalledWith(false);
+    });
+
+    it('should set isLineItemDescriptionUniqueError$ with isLineItemDescriptionUniqueError$ from EstimateTakeoffFacade', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDescriptionUniqueError$= of(false);
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      let isLineItemDescriptionUniqueError = true;
+      component.isLineItemDescriptionUniqueError$.subscribe((res) => (isLineItemDescriptionUniqueError = res));
+
+      expect(isLineItemDescriptionUniqueError).toEqual(false);
+    });
   });
 
   describe('onPanelClosed', () => {
@@ -214,81 +238,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       const takeoffCancelledSpy = spyOn(component.takeoffCancelled, 'emit');
       component.onPanelClosed();
       expect(takeoffCancelledSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('uniqueAssemblyDescriptionValidatorFn', () => {
-    it('should fail the validation when a description is not unique', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of({ duplicatedDescription: true }));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'NON UNIQUE VALUE' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toEqual({ duplicatedDescription: true });
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
-    });
-
-    it('should pass the validation when a description is unique', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ estimateId: 'estimateID' };
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'UNIQUE VALUE' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
-    });
-
-    it('should not validate when estimate id or description are null', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ estimateId: null };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: null });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
-    });
-
-    it('should not validate when API throws error', () => {
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(throwError('Error'));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
     });
   });
 
