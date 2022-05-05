@@ -2,12 +2,10 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
-  HostBinding,
   HostListener,
   OnDestroy,
   OnInit,
   QueryList,
-  ViewChild,
   ViewChildren
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -150,6 +148,9 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       case(CustomerRole.contractor):
         this.createContractorTabs();
         break;
+      case(CustomerRole.internal):
+        this.createInternalTabs();
+        break;
       default:
         this.showError = true;
     }
@@ -209,6 +210,38 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     ]
   }
 
+  public createInternalTabs(){
+    this.reportTabs = [
+      {
+        title: 'Trimble Components', name: 'trimbleComponents', report: null, element: null,
+      	tooltip: 'Click to go to Trimble Components'
+      },
+      {
+        title: 'Account Utility', name: 'accountUtility', report: null, element: null,
+	      tooltip: 'Click to go to Account Utility'
+      },
+      {
+        title: 'Site Analytics', name: 'siteAnalytics', report: null, element: null,
+      	tooltip: 'Click to go to Site Analytics'
+      },
+      {
+        title: 'Login Data', name: 'loginData', report: null, element: null,
+      	tooltip: 'Click to go to Login Data'
+      },
+      {
+        title: 'SysQue Activity', name: 'sysqueActivity', report: null, element: null,
+	      tooltip: 'Click to go to SysQue Activity'
+      },
+      {
+        title: 'Raw Contribution', name: 'rawContribution', report: null, element: null,
+	    tooltip: 'Click to go to Raw Contribution'
+      },
+      {
+        title: 'Manufacturer Gap Analysis', name: 'manufacturersGap', report: null, element: null,
+	    tooltip: 'Click to go to Manufacturer Gap Analysis'
+      }
+	  ]
+  }
   public addElementsToTabs() {
     this.reportViews.forEach((reportElement, index) => {
       this.reportTabs[index].element = reportElement;

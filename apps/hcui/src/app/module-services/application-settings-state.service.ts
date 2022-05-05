@@ -5,6 +5,7 @@ import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +19,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
   appUserRoutePath$: Observable<string> = of('projects');
+  applicationId$: Observable<string>;
 
   constructor(
     private customerFacade: CustomerFacade,
@@ -33,6 +35,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
+    this.applicationId$ = of(environment.applicationId);
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {

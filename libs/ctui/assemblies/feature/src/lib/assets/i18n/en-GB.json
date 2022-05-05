@@ -15,5 +15,8 @@
       "size": "Size",
       "base":"Base",
       "qty": "Qty"
+    },
+    "assembliesContentSearch": {
+      "library": "Library"
     }
 }
