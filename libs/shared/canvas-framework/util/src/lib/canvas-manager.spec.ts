@@ -757,7 +757,11 @@ describe('CanvasManager', () => {
 
       canvasManager.changeTool(command as CanvasCommand);
 
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
+        ...rectangle,
+        height: rectangle.height + rectangle.strokeWidth,
+        width: rectangle.width + rectangle.strokeWidth,
+      });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
       const expectedSettings = { x: 878, y: 441, scale: 5 };
@@ -814,7 +818,11 @@ describe('CanvasManager', () => {
 
       canvasManager.changeTool(command as CanvasCommand);
 
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
+        ...rectangle,
+        height: rectangle.height + rectangle.strokeWidth,
+        width: rectangle.width + rectangle.strokeWidth,
+      });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
 
