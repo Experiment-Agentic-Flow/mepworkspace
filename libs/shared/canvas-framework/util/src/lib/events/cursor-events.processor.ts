@@ -31,6 +31,10 @@ export class CursorEventsProcessor {
       });
     }
 
+    if ([AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.highlighterLine, AnnotationsConstants.GROUP_TYPE.areaAnnotation, AnnotationsConstants.GROUP_TYPE.connectedPolygon].includes(contextInfo?.runType)) {
+      e.preventDefault();
+      return;
+    }
     return contextInfo;
   }
 
