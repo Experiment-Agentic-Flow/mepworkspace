@@ -12,6 +12,7 @@ import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { assert } from 'console';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
@@ -21,27 +22,26 @@ describe('CreateWorkspacePopupComponent', () => {
   let scalesServiceStub: Partial<ScalesService>;
   let stateServiceStub;
   beforeEach(async () => {
-
     sessionStorageService = {
       get: jasmine.createSpy('get'),
       set: jasmine.createSpy('set'),
     };
     scalesServiceStub = {
-      scales$: of(<Scale[]>[{ id: 'test' }])
+      scales$: of(<Scale[]>[{ id: 'test' }]),
     };
 
     stateServiceStub = {
-      isCurrentDrawingScaleIsometric$: of()
+      isCurrentDrawingScaleIsometric$: of(),
     };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
         FormBuilder,
-        { provide: ScalesService, useFactory:() => scalesServiceStub},
+        { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        {provide: StateService, useFactory: () => stateServiceStub}
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   });
@@ -61,7 +61,6 @@ describe('CreateWorkspacePopupComponent', () => {
       done();
     });
   });
-
 
   it('should not be visible initially', () => {
     const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
@@ -126,6 +125,21 @@ describe('CreateWorkspacePopupComponent', () => {
       } as SaveWorkspaceCallbackData);
 
       expect(component.detailScale.value).toBe(null);
+    });
+
+    describe('scaleDropdown', () => {
+      it('should adapt dropdown options panel position when the window is resized', () => {
+        component.display({
+          workspace: { id: 'test', name: 'Scale 1' },
+        } as SaveWorkspaceCallbackData);
+
+        fixture.detectChanges();
+        const popup = document.getElementById('create-workspace-popup-dropdown');
+        const container = popup.parentElement;
+        console.log(popup);
+
+        expect(container.style.overflow).toBe('visible');
+      });
     });
 
     describe('if skipping', () => {
