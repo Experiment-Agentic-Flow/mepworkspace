@@ -1514,14 +1514,40 @@ describe('AnnotationEffects', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const toolsService = TestBed.inject(ToolsService);
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id', annotations: [{linkedView: null}] });
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id', annotations: [{linkedView: {id: "123"}}] });
 
       const mockCommand = <any>{
         command: 'updateObjectLayer',
         commandArgs: {
           groupId: 'group-id',
           layerId: 'new_layer_id',
-          linkedView: null
+          linkedView: {id: "123"}
+        },
+        executeImmediately: true,
+      };
+      
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('new_layer_id') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.annotationLayerChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
+      expect(toolsService.buildSimpleCommand).toHaveBeenCalledWith(COMMAND.updateObjectLayer,jasmine.objectContaining(mockCommand.commandArgs));
+      
+    });
+
+    it('should set linkedView to undefined if annotations is empty', () => {
+      const toolsService = TestBed.inject(ToolsService);
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id', annotations: [] });
+
+      const mockCommand = <any>{
+        command: 'updateObjectLayer',
+        commandArgs: {
+          groupId: 'group-id',
+          layerId: 'new_layer_id',
+          linkedView: undefined
         },
         executeImmediately: true,
       };
