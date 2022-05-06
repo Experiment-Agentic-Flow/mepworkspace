@@ -982,4 +982,16 @@ describe('AnnotationsFacade', () => {
       );
     });
   });
+
+  describe('saveLinkedViewAnnotations', () => {
+    it('should dispatch an action to save linked view annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.saveLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]));
+    });
+  });
 });

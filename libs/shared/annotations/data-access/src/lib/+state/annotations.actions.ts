@@ -201,6 +201,20 @@ export const saveAnnotationGroupsError = createAction(
   '[Annotations] Save Annotation Groups Error'
 )
 
+export const saveLinkedViewAnnotations = createAction(
+  '[Annotations] Save Linked View Annotations',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const saveLinkedViewAnnotationsSuccess = createAction(
+  '[Annotations] Save Linked View Annotations Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const saveLinkedViewAnnotationsError = createAction(
+  '[Annotations] Save Linked View Annotations Error'
+)
+
 export const annotationLayerChanged = createAction(
   '[Annotations] Layers Changed',
   (selectedLayerId: string) => ({ selectedLayerId })
@@ -360,7 +374,10 @@ const allAnnotationActions = union({
   cloneAndUnlinkAnnotationsError,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
-  unlinkTakeoffsError
+  unlinkTakeoffsError,
+  saveLinkedViewAnnotations,
+  saveLinkedViewAnnotationsSuccess,
+  saveLinkedViewAnnotationsError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
