@@ -64,7 +64,6 @@ namespace MEP.automation.drawingUpload.Helper
     {
       DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
       Actions actions = new Actions(_webDriverManager.WebDriver);
-
       var count = drawingsPage.ReturnCountOfAllDrawingScaleOptions();
       var selector = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
       string[] ScaleOptions = new string[count];
@@ -88,6 +87,28 @@ namespace MEP.automation.drawingUpload.Helper
       return ScaleOptions;
     }
 
+    public void SetSingleScaleMultipleDrawings(string scale)
+    {
+      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
+      drawingsPage.ClickSelectAllDrawingsCheckBox();
+      drawingsPage.ClickSetMultipleDrawingScaleButton();
+      drawingsPage.ClickFlyoutScale(scale);
+    }
+
+    public string[] ReturnScaleTextAllDrawings()
+    {
+      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
+      var count = drawingsPage.ReturnCountOfAllDrawingsDisplayed();
+      drawingsPage.IsScaleComboBoxPresent();
+      string[] AllAssignedScales = new string[count];
+
+      for (var i = 1; i < count * 2; i += 2)
+      {
+        drawingsPage.ClickDrawingScaleByIndex(i);
+        AllAssignedScales[i] = drawingsPage.ReturnTextAssignedDrawingScale();
+      }
+      return AllAssignedScales;
+    }
   }
 }
 
