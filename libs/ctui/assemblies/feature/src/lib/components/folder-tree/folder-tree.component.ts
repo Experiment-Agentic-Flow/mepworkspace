@@ -57,17 +57,22 @@ export class FolderTreeComponent implements OnInit {
   }
 
   isParentForNode(collapsedId, parentId) {
+    let found = false;
     if (parentId === collapsedId) {
-      return true;
+      found = true;
     }
-    while (parentId) {
-      const parentNode = this.treeList.instance.getNodeByKey(parentId);
-      parentId = parentNode.data.parentId;
-      if (parentId === parentNode.data.id) {
-        return true;
+    while (!found) {
+      if (parentId) {
+        const parentNode = this.treeList.instance.getNodeByKey(parentId);
+        parentId = parentNode.data.parentId;
+        if (parentNode.data.id === collapsedId) {
+          found = true;
+          break;
+        }
+      } else {
+        break;
       }
-
     }
-    return false;
+    return found;
   }
 }
