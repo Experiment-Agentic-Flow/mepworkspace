@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { StateService } from '../application-services/state.service';
-import { DrawingsFacade } from '../+state/drawings.facade';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { fabric } from 'fabric';
 import { Guid } from 'guid-typescript';
@@ -12,6 +10,8 @@ import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connectio
 import { from, Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { svg2pdf } from 'svg2pdf.js';
+import { DrawingsFacade } from '../+state/drawings.facade';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -29,93 +29,118 @@ export class ExportService {
   ) {}
 
   exportDrawings(drawingIds: string[]): Observable<boolean> {
-    return from(new Promise<boolean>((resolve, reject) => {
-      let drawings: Drawing[];
-      this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((_drawings) => (drawings = _drawings));
+    return from(
+      new Promise<boolean>((resolve, reject) => {
+        let drawings: Drawing[];
+        this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((_drawings) => (drawings = _drawings));
 
-      drawingIds.forEach((drawingId) => {
-        this.stateService
-          .loadAnnotationsForDrawing(drawingId)
-          .pipe(take(1))
-          .subscribe((annotationGroups: AnnotationGroup[]) => {
-            const drawingInfo = drawings.find((x) => x.id === drawingId);
-            const imagePath = drawingInfo.imagePath;
-            const canvasId = `canvas-${Guid.create()}`;
+        drawingIds.forEach((drawingId) => {
+          this.stateService
+            .loadAnnotationsForDrawing(drawingId)
+            .pipe(take(1))
+            .subscribe((annotationGroups: AnnotationGroup[]) => {
+              const drawingInfo = drawings.find((x) => x.id === drawingId);
+              const imagePath = drawingInfo.imagePath;
+              const canvasId = `canvas-${Guid.create()}`;
 
-            let img = new Image();
-            img.crossOrigin = 'anonymous';
+              let img = new Image();
+              img.crossOrigin = 'anonymous';
 
-            img.onload = async () => {
-              let exportCanvas = new fabric.Canvas(canvasId, { renderOnAddRemove: false, enableRetinaScaling: false });
-
-              exportCanvas.setWidth(img.width);
-              exportCanvas.setHeight(img.height);
-
-              const f_img = new fabric.Image(img);
-
-              await this.annotationObjectLoader.load(annotationGroups, { canvas: exportCanvas }).then((objects) => {
-                this.connection.bindConnectedObjects(objects);
-                this.canvasManager.bindObjectDecorations(objects);
-
-                const heightOffset = img.height / 2;
-                const widthOffset = img.width / 2;
-
-                objects.forEach((obj) => {
-                  obj.top = obj.top - this.OFFSET_TOP + heightOffset;
-                  obj.left = obj.left - this.OFFSET_LEFT + widthOffset;
-
-                  if (Array.isArray(obj.decorations)) {
-                    obj.decorations.forEach((decoration) => {
-                      decoration.top = decoration.top - this.OFFSET_TOP + heightOffset;
-                      decoration.left = decoration.left - this.OFFSET_LEFT + widthOffset;
-                    });
-                  }
+              img.onload = async () => {
+                let exportCanvas = new fabric.Canvas(canvasId, {
+                  renderOnAddRemove: false,
+                  enableRetinaScaling: false,
                 });
-              });
 
-              exportCanvas.setBackgroundImage(f_img, null, { originX: 'left', originY: 'top' });
-              exportCanvas.requestRenderAll();
+                exportCanvas.setWidth(img.width);
+                exportCanvas.setHeight(img.height);
 
-              const orientation: 'p' |'l' | 'portrait' | 'landscape' = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
-              const { width: pxWidth, height: pxHeight }  = exportCanvas;
+                const f_img = new fabric.Image(img);
 
-              let doc = new jsPDF(orientation, 'px', [pxWidth, pxHeight]);
+                await this.annotationObjectLoader.load(annotationGroups, { canvas: exportCanvas }).then((objects) => {
+                  this.connection.bindConnectedObjects(objects);
+                  this.canvasManager.bindObjectDecorations(objects);
 
-              const svgContainer = document.createElement('div');
+                  const heightOffset = img.height / 2;
+                  const widthOffset = img.width / 2;
 
-              try {
-                svgContainer.innerHTML = exportCanvas.toSVG();
-              }
-              catch(error){
-                reject();
-              }
+                  objects.forEach((obj) => {
+                    obj.top = obj.top - this.OFFSET_TOP + heightOffset;
+                    obj.left = obj.left - this.OFFSET_LEFT + widthOffset;
+                    exportCanvas.add(obj);
 
-              const element = svgContainer.querySelector('svg');
+                    if (Array.isArray(obj.decorations)) {
+                      obj.decorations.forEach((decoration) => {
+                        decoration.top = decoration.top - this.OFFSET_TOP + heightOffset;
+                        decoration.left = decoration.left - this.OFFSET_LEFT + widthOffset;
+                        exportCanvas.add(decoration);
+                      });
+                    }
+                  });
+                });
 
-              svg2pdf(element, doc)
-                .then(() => {
-                  doc.save(`${drawingInfo.name}.pdf`);
-                  resolve(true);
-                })
-                .catch((error) => {
-                  /* As a fallback when creating the PDF fails, then produce an SVG and download it */
-                  const svgBlob = new Blob([svgContainer.innerHTML], { type: 'image/svg+xml;charset=utf-8' });
-                  const svgUrl = URL.createObjectURL(svgBlob);
-                  const downloadLink = document.createElement('a');
-                  console.log(svgUrl);
-                  downloadLink.href = svgUrl;
-                  downloadLink.download = `${drawingInfo.name}.svg`;
-                  document.body.appendChild(downloadLink);
-                  downloadLink.click();
-                  document.body.removeChild(downloadLink);
-                  console.error(error);
+                exportCanvas.setBackgroundImage(f_img, null, { originX: 'left', originY: 'top' });
+                exportCanvas.requestRenderAll();
+
+                const orientation: 'p' | 'l' | 'portrait' | 'landscape' =
+                  exportCanvas.width > exportCanvas.height ? 'l' : 'p';
+                const { width: pxWidth, height: pxHeight } = exportCanvas;
+
+                let doc = new jsPDF(orientation, 'px', [pxWidth, pxHeight]);
+
+                const svgContainer = document.createElement('div');
+
+                try {
+                  svgContainer.innerHTML = exportCanvas.toSVG();
+                } catch (error) {
                   reject();
-                });
-            };
+                }
 
-            img.src = imagePath + '?_';
-          });
-      });
-    }));
+                const element = svgContainer.querySelector('svg');
+
+                svg2pdf(element, doc)
+                  .then(() => {
+                    doc.save(`${drawingInfo.name}.pdf`);
+                    resolve(true);
+                  })
+                  .catch((error) => {
+                    console.error('Conversion from SVG to PDF failed.');
+                    console.error(error);
+                    console.info('Trying again with PNG instead.');
+
+                    /* TRY EXPORTING AS PNG and download the PDF*/
+                    const orientation: any = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
+                    const mmWidth = (exportCanvas.width * 25.4) / 96;
+                    const mmHeight = (exportCanvas.height * 25.4) / 96;
+                    const canvasImage = this._exportCanvasImage(exportCanvas, 'PNG');
+
+                    const exportedDoc = new jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
+                    exportedDoc.addImage(canvasImage, 'JPEG', 0, 0, mmWidth, mmHeight);
+                    const saved = exportedDoc.save(`${drawingInfo.name}.pdf`);
+                    if (saved) {
+                      resolve(true);
+                    } else {
+                      reject();
+                    }
+                  });
+              };
+
+              img.src = imagePath + '?_';
+            });
+        });
+      })
+    );
+  }
+
+  private _exportCanvasImage(canvas, format: 'JPEG' | 'PNG') {
+    return canvas.toDataURL({
+      format,
+      quality: 1,
+      multiplier: 1,
+      left: 0,
+      top: 0,
+      width: canvas.getWidth(),
+      height: canvas.getHeight(),
+    });
   }
 }
