@@ -463,7 +463,8 @@ export class AnnotationsEffects {
     concatMap(([action, selectedAnnotationGroup]) => {
       const commandArgs = {
         groupId: selectedAnnotationGroup.id,
-        layerId: action.selectedLayerId
+        layerId: action.selectedLayerId,
+        linkedView: selectedAnnotationGroup.annotations[0]?.linkedView
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
       command.executeImmediately = true;
