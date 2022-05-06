@@ -62,11 +62,18 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
+      case GROUP_TYPE.highlighterLine:
       case GROUP_TYPE.connectedLine:
         return contextInfo.runLength >= 3;
+      case GROUP_TYPE.highlighter:
       case GROUP_TYPE.pointGroup:
       case GROUP_TYPE.searchResults:
         return contextInfo.runLength >= 1;
+      case GROUP_TYPE.polygonWorkspace:
+      case GROUP_TYPE.connectedPolygon:
+      case GROUP_TYPE.areaAnnotation:
+        return true;
+
       default:
         return false;
     }
@@ -108,6 +115,11 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case GROUP_TYPE.connectedLine:
       case GROUP_TYPE.pointGroup:
+      case GROUP_TYPE.polygonWorkspace:
+      case GROUP_TYPE.connectedPolygon:
+      case GROUP_TYPE.areaAnnotation:
+      case GROUP_TYPE.highlighterLine:
+      case GROUP_TYPE.highlighter:
       case GROUP_TYPE.searchResults:
         return true;
       default:
