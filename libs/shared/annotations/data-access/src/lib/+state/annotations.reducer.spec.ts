@@ -543,6 +543,80 @@ describe('Annotations Reducer', () => {
         mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
       );
     });
+
+    it('should update estimate line item and takeoff for groups in the same multipage ', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        estimateLineItemId: 'estimateLineItemId1',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+            takeoffId: 'estimateLineItemId1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1', takeoffId: 'estimateLineItemId1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            takeoffId: 'estimateLineItemId1',
+            multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        measureType: null,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, lenght: 2, segment: 3 },
+                { count: 4, lenght: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null,
+      };
+
+      const state = <any>{
+        ...initialState,
+        annotationGroups: [mockNewAnnotationGroup1, mockNewAnnotationGroup2],
+      };
+
+      const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup1);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g2');
+      expect(found.estimateLineItemId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
+      found.annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
+      });
+    });
   });
 
   describe('saveAnnotationGroupsSuccess', () => {
@@ -893,6 +967,80 @@ describe('Annotations Reducer', () => {
         mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
       );
     });
+
+    it('should update estimate line item and takeoff for groups in the same multipage ', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        estimateLineItemId: 'estimateLineItemId1',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+            takeoffId: 'estimateLineItemId1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1', takeoffId: 'estimateLineItemId1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            takeoffId: 'estimateLineItemId1',
+            multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        measureType: null,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, lenght: 2, segment: 3 },
+                { count: 4, lenght: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null,
+      };
+
+      const state = <any>{
+        ...initialState,
+        annotationGroups: [mockNewAnnotationGroup1, mockNewAnnotationGroup2],
+      };
+
+      const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup1);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g2');
+      expect(found.estimateLineItemId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
+      found.annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
+      });
+    });
   });
 
   describe('updateAnnotationGroup', () => {
@@ -1111,7 +1259,10 @@ describe('Annotations Reducer', () => {
         expect(annotation.visible).toBe(false);
         expect(annotation.hidden).toBe(true);
       });
-      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+      result.annotationGroups[1].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
       expect(result.isCanvasRefreshEnabled).toEqual(false);
     });
