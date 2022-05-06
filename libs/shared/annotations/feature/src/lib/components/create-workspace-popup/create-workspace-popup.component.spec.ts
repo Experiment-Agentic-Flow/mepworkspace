@@ -12,7 +12,7 @@ import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { assert } from 'console';
+import { DxPopupComponent } from 'devextreme-angular';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
@@ -129,16 +129,17 @@ describe('CreateWorkspacePopupComponent', () => {
 
     describe('scaleDropdown', () => {
       it('should adapt dropdown options panel position when the window is resized', () => {
-        component.display({
-          workspace: { id: 'test', name: 'Scale 1' },
-        } as SaveWorkspaceCallbackData);
+        const popup = fixture.debugElement.query(By.css('#create-workspace-popup-dropdown'))
+          .componentInstance as DxPopupComponent;
+        const contentElement = { parentElement: { style: { overflow: undefined } } };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id: 'create-workspace-popup-dropdown' },
+        };
 
-        fixture.detectChanges();
-        const popup = document.getElementById('create-workspace-popup-dropdown');
-        const container = popup.parentElement;
-        console.log(popup);
+        popup.onContentReady.emit(args);
 
-        expect(container.style.overflow).toBe('visible');
+        expect(contentElement.parentElement.style.overflow).toEqual('visible');
       });
     });
 
