@@ -69,12 +69,13 @@ describe('DrawingViewerComponent', () => {
     mockDrawingViewerStore = <any>{
       drawingsList$: of(<any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]),
       annotations$: of(<any>[{id: 123}]),
+      selectedDrawingId$: of(<any> 'test'),
       loadDrawingsForEstimate(){},
       loadAnnotationsForDrawing(){},
       getSelectedDrawing(drawing){
-        console.log("getSelectedDrawing", drawing)
         return of(<any>{ id: 'drawing1' })
-      }
+      },
+      updateSelectedDrawing() { }
     };
 
     TestBed.overrideComponent(
@@ -140,16 +141,18 @@ describe('DrawingViewerComponent', () => {
 
     it('should set the active drawing to the one provided by the route paramaters ', () => {      
       component.activeRoute = <any>{ queryParams: of({ drawingId: 'drawing1' }) };
-      
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      spyOn(drawingViewerStore,"updateSelectedDrawing");
       component.startSubscriptions()
      
-      expect(component.activeDrawingId).toBe('drawing1');
+      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith("drawing1");
     });
     
     it('should get selected drawing from getSelectedDrawing', () => {
       component.activeRoute = <any>{ queryParams: of({ drawingId: 'drawing1' }) };
       const annotationsFacade = TestBed.inject(AnnotationsFacade);     
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.selectedDrawingId$ = of('drawing1');
       spyOn(drawingViewerStore,"getSelectedDrawing").and.returnValue(of(<any>{ id: 'drawing1' } ));
       spyOn(annotationsFacade,"toggleCanvasRefresh");
       spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
@@ -160,7 +163,7 @@ describe('DrawingViewerComponent', () => {
       expect(component.activeDrawing).toEqual(<any>{ id: 'drawing1' });
       expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
       expect(component.activeAnnotations).toBeNull();
-      expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalledWith("drawing1");
+      expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
   
   });
@@ -259,7 +262,7 @@ describe('DrawingViewerComponent', () => {
   });
 
   describe('loadAnnotations', () => {
-    it('should set active annotations based on activeDrawingId', () => {
+    it('should set active annotations based on drawingId', () => {
       const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
       const mockObject2 = { ...mockObject, id: 'foo43' };
       const mockCanvasObjects = [mockObject, mockObject2];
@@ -409,6 +412,16 @@ describe('DrawingViewerComponent', () => {
 
         expect(component.processCommand).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('onSelectedDrawingChanged', () => {
+    it('should call updateSelectedDrawing on drawing change and set drawingChanged to true', () => {
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      spyOn(drawingViewerStore, "updateSelectedDrawing");
+      component.onSelectedDrawingChanged("drawing1");
+
+      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalled();
     });
   });
 });

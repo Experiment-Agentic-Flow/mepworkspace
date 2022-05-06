@@ -42,7 +42,7 @@
             <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.required">
               {{ t('descriptionRequired') }}
             </div>
-            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.duplicatedDescription">
+            <div class="theme-input-error-message" *ngIf="isLineItemDescriptionUniqueError$ | async">
               {{ t('assemblyDescriptionNotUnique') }}
             </div>
           </div>
