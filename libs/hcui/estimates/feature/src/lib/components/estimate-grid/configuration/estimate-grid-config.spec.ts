@@ -36,13 +36,13 @@ describe('Service: EstimateGridConfig', () => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
   });
-  it('should provide the right columns to Estimate grid  whene applicationType is Livecount', () => {
+  it('should provide the right columns to Estimate grid  when applicationType is Livecount', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.applicationId$ = of(ApplicationType.LiveCount);
-    const dataFields = ['name', 'createdDate', 'lastUpdatedDate'];
+    const dataFields = ['name', 'createdDate'];
     const config = TestBed.inject(EstimateGridConfig);
     config.applicationType = ApplicationType.LiveCount
-    config.options.columns = <any>['name', 'createdDate', 'lastUpdatedDate'];
+    config.options.columns = <any>['name', 'createdDate'];
     expect(config.options.columns.length).toEqual(dataFields.length);
   });
 

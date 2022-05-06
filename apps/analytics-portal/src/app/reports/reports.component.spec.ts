@@ -38,11 +38,28 @@ describe('ReportsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show the manufacturer report for a premium manufacturer user', () => {
+  it('should show the tabbed report for a manufacturer user', () => {
     const user = MockFactory.getMockUserManufacturer();
-    user.customerIsPremium = true;
     component.stateService.setCurrentUser(user);
     component.stateService.setEffectiveRole(CustomerRole.manufacturer);
+    component.ngOnInit();
+    expect(component.showDefaultReports).toEqual(false);
+    expect(component.showTabbedReports).toEqual(true);
+  });
+
+  it('should show the tabbed report for an internal user', () => {
+    const user = MockFactory.getMockUserInternal();
+    component.stateService.setCurrentUser(user);
+    component.stateService.setEffectiveRole(CustomerRole.internal);
+    component.ngOnInit();
+    expect(component.showDefaultReports).toEqual(false);
+    expect(component.showTabbedReports).toEqual(true);
+  });
+
+  it('should show the tabbed report for a contractor user', () => {
+    const user = MockFactory.getMockUserContractor();
+    component.stateService.setCurrentUser(user);
+    component.stateService.setEffectiveRole(CustomerRole.contractor);
     component.ngOnInit();
     expect(component.showDefaultReports).toEqual(false);
     expect(component.showTabbedReports).toEqual(true);
@@ -56,15 +73,4 @@ describe('ReportsComponent', () => {
     expect(component.showDefaultReports).toEqual(true);
     expect(component.showTabbedReports).toEqual(false);
   });
-
-  it('should show the default report for a non-premium manufacturer user', () => {
-    const user = MockFactory.getMockUserManufacturer();
-    user.customerIsPremium = false;
-    component.stateService.setCurrentUser(user);
-    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
-    component.ngOnInit();
-    expect(component.showDefaultReports).toEqual(true);
-    expect(component.showTabbedReports).toEqual(false);
-  });
-
 });

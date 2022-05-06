@@ -10,9 +10,15 @@ namespace hcui_e2e.Pages.TakeoffOptions
   public class TakeoffOptionsPage : BasePageModel
   {
     private IWebElement _continueWithoutDrawingButton => WebDriver.FindElement(By.Id("btnNavigateTicksheet"));
+    private IWebElement _continueWithDrawingButton => WebDriver.FindElement(By.Id("btnNavigateDrawings"));
+
     public TakeoffOptionsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
+
     public void ClickContinueWithoutDrawingButton() => ActionsHelper.Click(_continueWithoutDrawingButton);
+
+    public void ClickContinueWithDrawingButton() => ActionsHelper.Click(_continueWithDrawingButton);
   }
+
 }
