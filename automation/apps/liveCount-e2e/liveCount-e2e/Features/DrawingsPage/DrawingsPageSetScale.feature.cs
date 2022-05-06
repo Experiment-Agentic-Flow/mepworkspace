@@ -125,6 +125,53 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
+        [Xunit.SkippableTheoryAttribute(DisplayName="Assign Single Drawing Scale by Scale Dropdown")]
+        [Xunit.TraitAttribute("FeatureTitle", "Lcc Drawings Page Set Scale")]
+        [Xunit.TraitAttribute("Description", "Assign Single Drawing Scale by Scale Dropdown")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", new string[0])]
+        public void AssignSingleDrawingScaleByScaleDropdown(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            argumentsOfScenario.Add("drawing", drawing);
+            argumentsOfScenario.Add("pages", pages);
+            argumentsOfScenario.Add("scale", scale);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Assign Single Drawing Scale by Scale Dropdown", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 16
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 17
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 18
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 19
+  testRunner.When(string.Format("the user uploads a {0} with {1}", drawing, pages), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 20
+  testRunner.And(string.Format("I assign a drawing {0} by the scale dropdown", scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 21
+  testRunner.And("I leave and then return to the Drawings page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 22
+  testRunner.Then("Assigned scale is retained for all drawings", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
         [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
         [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
         public class FixtureData : System.IDisposable

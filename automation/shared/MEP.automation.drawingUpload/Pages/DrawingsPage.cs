@@ -24,7 +24,9 @@ namespace MEP.automation.drawingUpload.Pages
     private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(By.CssSelector("[data-test-field=\"createdDate\"]"));
     private IWebElement ScaleDropdown => WebDriver.FindElements(By.CssSelector("[aria-label=\"Select\"]")).ElementAt(1);
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")).ToList();
-
+    private IReadOnlyCollection<IWebElement> ScalesCombobox => WebDriver.FindElements(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]"));
+    private IReadOnlyCollection<IWebElement> AssignedDrawingScale => WebDriver.FindElements(By.CssSelector("[class=\"dx-texteditor-input-container\"]"));
+  
     //Methods
     public void UploadPdfDrawing(string drawing)
     {
@@ -40,6 +42,14 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickDrawingScaleByIndex() => ActionsHelper.Click(ScaleDropdown);
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, (By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")), Times.MINUTE);
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), (By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")), Times.MINUTE);
+    public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]"));
+    public void SelectScale(string drawingScale)
+    {
+      ClickDrawingScaleByIndex();
+      ActionsHelper.ClickSpecificRecord(ScalesCombobox, drawingScale, Times.MINUTE);
+    }
+    public string ReturnTextAssignedDrawingScale(int index) => ActionsHelper.ReturnText(AssignedDrawingScale.ElementAt(index), By.CssSelector("[class=\"dx-texteditor-container\"]"));
+
   }
 }
 
