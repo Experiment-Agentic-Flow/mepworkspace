@@ -145,6 +145,8 @@ export class AnnotationSerializer {
         annotationClone[key] = group[key];
       });
 
+      annotationClone.userName = group.user?.name;
+
       // necessary for free hand highlighter
       if (annotationClone.highlighterPath) {
         annotationClone[this.PATH_PROPERTY_KEY] = JSON.parse(annotationClone.highlighterPath);
