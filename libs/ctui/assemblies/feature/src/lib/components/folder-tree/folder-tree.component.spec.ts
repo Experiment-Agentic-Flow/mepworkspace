@@ -369,7 +369,7 @@ describe('FolderTreeComponent', () => {
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
           // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getNodeByKey() {
-            return { data: { id: '123456789' } };
+            return { data: { id: '123456789' ,parentId: '2' } };
           },
           getDataSource: () =>
             <any>{
