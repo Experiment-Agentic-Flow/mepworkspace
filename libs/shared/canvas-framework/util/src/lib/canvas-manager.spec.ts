@@ -729,7 +729,7 @@ describe('CanvasManager', () => {
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
       rectangle.height = 95;
       rectangle.width = 120;
-      rectangle.strokeWidth = 4;
+      rectangle.strokeWidth = 5;
       rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
@@ -759,8 +759,9 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
         ...rectangle,
-        height: rectangle.height + rectangle.strokeWidth,
-        width: rectangle.width + rectangle.strokeWidth,
+        strokeWidth: 2,
+        height: rectangle.height + 2,
+        width: rectangle.width + 2,
       });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
@@ -791,7 +792,7 @@ describe('CanvasManager', () => {
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
       rectangle.height = 95;
       rectangle.width = 120;
-      rectangle.strokeWidth = 4;
+      rectangle.strokeWidth = 5;
       rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
@@ -820,8 +821,9 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
         ...rectangle,
-        height: rectangle.height + rectangle.strokeWidth,
-        width: rectangle.width + rectangle.strokeWidth,
+        strokeWidth: 2,
+        height: rectangle.height + 2,
+        width: rectangle.width + 2,
       });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
