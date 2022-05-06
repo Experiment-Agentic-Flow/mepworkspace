@@ -18,6 +18,7 @@ export class AnnotationSerializer {
    * the path property of fabric.Path annotation
    */
   private readonly PATH_PROPERTY_KEY = 'path';
+  private readonly OBJECTS_PROPERTY_KEY = 'objects';
 
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
@@ -129,6 +130,14 @@ export class AnnotationSerializer {
         annotation.highlighterPath = JSON.stringify(annotation[this.PATH_PROPERTY_KEY]);
       }
 
+      if (annotation[this.OBJECTS_PROPERTY_KEY]) {
+        annotation.objects.forEach(object => {
+          if( object[this.PATH_PROPERTY_KEY]){
+            object[this.PATH_PROPERTY_KEY] = JSON.stringify(object[this.PATH_PROPERTY_KEY]);
+          }
+        });
+      }
+     
       return annotation;
     });
 
