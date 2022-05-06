@@ -36,6 +36,7 @@ export class BomService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
       loadUrl: `${this.config.contentProcurementManagerURI}/bom-lines/${requestOptions.bomId}`,
+      updateUrl: `${this.config.contentProcurementManagerURI}/bom-lines/`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
