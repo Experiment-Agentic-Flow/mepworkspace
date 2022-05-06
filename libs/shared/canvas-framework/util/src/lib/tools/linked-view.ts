@@ -23,7 +23,6 @@ import { AnnotationTool } from './tool.annotation';
 export default class LinkedViewTool extends AnnotationTool {
   private currentLinkAnnotations: any[] = [];
 
-
   constructor(private dataSerializer: DataSerializer) {
     super();
   }
@@ -48,47 +47,48 @@ export default class LinkedViewTool extends AnnotationTool {
     if (!ActiveTool.tool.paused) {
       this.options.ordinal = this.options.ordinal + 1;
 
-     //Always create a new group id
+      //Always create a new group id
       this.options.groupId = ObjectUtils.generateGuid();
 
       let pCoords = ActiveCanvas.canvas.getPointer(event.e);
+      this.options.left = pCoords.x;
+      this.options.top = pCoords.y;
 
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
       this.addLink(svgPath, pCoords, true);
-    }
-    else{
+    } else {
       this.options = this.resetOptions();
     }
   }
 
-  addLink(svgPath, pCoords, invokeCallBack, linkedViewPartnerId = ""){
-    fabric.loadSVGFromURL(svgPath, (objects) => {
-      objects.forEach(obj => obj.fill = '#009ad9');
-      this.options.width = 384;
-      this.options.height = 384;
-      this.options.linkedViewPartnerId = linkedViewPartnerId;
+  addLink(svgPath, pCoords: { x: number; y: number }, invokeCallBack) {
+    // fabric.loadSVGFromURL(svgPath, (objects) => {
+    //   objects.forEach((obj) => (obj.fill = '#009ad9'));
+      // this.options.width = 384;
+      // this.options.height = 384;
+      // this.options.linkedViewPartnerId = linkedViewPartnerId;
 
-      const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
-      linkView.scaleToWidth(50);
-      linkView.scaleToHeight(50);
+      const linkView = ObjectFactory.buildLinkedView(this.options);
+      // linkView.scaleToWidth(50);
+      // linkView.scaleToHeight(50);
 
       ActiveCanvas.canvas.add(linkView);
       this.currentLinkAnnotations.push(linkView);
 
-      if (invokeCallBack){
+      if (invokeCallBack) {
         CallbackHandler.invoke({
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           type: 'notify',
           data: {
-            linkData: [this.dataSerializer.serializeObject(linkView)] ,
-            viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom()
+            linkData: [this.dataSerializer.serializeObject(linkView)],
+            viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
           },
         });
       }
 
       ActiveCanvas.canvas.requestRenderAll();
-    });
+    // });
   }
 
   resetOptions() {
@@ -99,7 +99,7 @@ export default class LinkedViewTool extends AnnotationTool {
     return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView;
   }
 
-  cancelRun(args: { isExternal?: boolean; }): void {
+  cancelRun(args: { isExternal?: boolean }): void {
     this.currentLinkAnnotations.forEach((annotation) => {
       ObjectUtils.destroy(annotation);
     });
@@ -118,4 +118,3 @@ export default class LinkedViewTool extends AnnotationTool {
     this.currentLinkAnnotations = [];
   }
 }
-

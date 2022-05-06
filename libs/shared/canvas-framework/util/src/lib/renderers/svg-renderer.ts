@@ -12,7 +12,13 @@ export class SvgRenderer {
 
   setCanvasContext = (canvasContext) => (this.ctx = canvasContext);
 
-  renderFromCacheByUrl(svgUrl, size = null, fill = null, strokeColor = null, cacheMissCallback = null) {
+  renderFromCacheByUrl(
+    svgUrl,
+    size: number = null,
+    fill: string = null,
+    strokeColor: string = null,
+    cacheMissCallback = null
+  ) {
     const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
     if (!svgGroup) {
       this.cacheByUrl(svgUrl, cacheMissCallback).catch(console.warn);
