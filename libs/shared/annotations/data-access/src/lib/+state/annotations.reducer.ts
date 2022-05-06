@@ -154,7 +154,7 @@ export function annotationsReducer(
       if (oldIndex > -1) {
         newState.annotationGroups.splice(oldIndex, 1);
       }
-      updateDrawingCounts(newState.annotationGroups, action.payload);
+      updateMultiPageGroups(newState.annotationGroups, action.payload);
       state = {
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
@@ -278,7 +278,7 @@ export function annotationsReducer(
       if (groupIndex > -1) {
         updatedList.splice(groupIndex, 1);
       }
-      updateDrawingCounts(updatedList, action.payload);
+      updateMultiPageGroups(updatedList, action.payload);
       state = {
         ...state,
         annotationGroups: [...updatedList, action.payload],
@@ -407,16 +407,9 @@ export function annotationsReducer(
         );
 
         if (annotationsVisibilityChangedForCurrentDrawing) {
-          if (takeOffIdsByDrawingId.multiPageId) {
-            //use multi page id because not all groups in the same multipage have the estimateLineItemId
-            updateAnnotationGroups.push(
-              ...updatedGroups.filter((group) => takeOffIdsByDrawingId.multiPageId === group.multiPageId)
-            );
-          } else {
-            takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
-              updateAnnotationGroups.push(...updatedGroups.filter((group) => takeoffId === group.estimateLineItemId));
-            });
-          }
+          takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
+            updateAnnotationGroups.push(...updatedGroups.filter((group) => takeoffId === group.estimateLineItemId));
+          });
         }
       });
       updateAnnotationGroups.forEach((group) => {
@@ -556,7 +549,7 @@ function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotation
   };
 }
 
-function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
+function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
   if (currentAnnotationGroup.multiPageId) {
     const multiPageAnnotationGroups: AnnotationGroup[] = annotationGroups
       .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
@@ -565,9 +558,15 @@ function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotat
     const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink)
       .multiDrawingLink.allCounts;
     multiPageAnnotationGroups.forEach((annotationGroup) => {
+      //update drawingCounts
       const connectionPoints = annotationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
       connectionPoints.forEach((connectionPoint) => {
         connectionPoint.multiDrawingLink.allCounts = drawingCounts;
+      });
+      //update estinateLineItem and takeoff
+      annotationGroup.estimateLineItemId = currentAnnotationGroup.estimateLineItemId;
+      annotationGroup.annotations.forEach((annotation) => {
+        annotation.takeoffId = currentAnnotationGroup.estimateLineItemId;
       });
       const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annotationGroup.id);
       annotationGroups[index] = annotationGroup;
