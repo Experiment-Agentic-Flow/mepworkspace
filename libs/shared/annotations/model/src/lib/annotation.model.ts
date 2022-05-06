@@ -1,3 +1,5 @@
+import { TransformMatrix } from "@hcworkspace/shared/drawings/model";
+
 export interface Annotation {
   id: string;
   adder?: number;
@@ -85,8 +87,10 @@ export interface Annotation {
   layerId?: string;
   pointText?: string;
   multiDrawingLink?: MultiDrawingLink;
+  linkedView?: LinkedView;
   multiPageId?: string;
   subJobId?: string;
+  objects?: any;
 }
 
 export interface MultiDrawingLink {
@@ -107,4 +111,11 @@ export interface DrawingCount {
   length: number;
   count: number;
   segment: number;
+}
+
+export interface LinkedView {
+  linkedViewPartnerGroupId: string;
+  viewport: TransformMatrix;  
+  linkedViewPartnerDrawingName?: string;
+  linkedViewPartnerDrawingId: string
 }
