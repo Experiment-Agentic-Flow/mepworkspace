@@ -9,6 +9,9 @@ import CallbackHandler from '../core/callback-handler';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
 import { using } from 'jasmine-test-cases';
+import ActiveRun from '../+state/active-run';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
@@ -231,6 +234,32 @@ describe('CursorEventsProcessor', () => {
   describe('onMouseOver', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
       subject.onMouseOver(mouseEvent, target);
+    });
+
+    it('should invoke callback if mouse is over linkedView and run is not in progress', () => {
+      ActiveRun.inProgress = false;
+      const target = {groupType: AnnotationsConstants.GROUP_TYPE.linkedView};
+      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY)
+      const args = {
+        name: Constants.CALLBACK.displayTooltipCallBack,
+        type: 'notify',
+        data: {
+          tooltipInfo: {
+            object: target,
+            display: true,
+            coords
+          }
+        },
+      };
+      subject.onMouseOver(mouseEvent, target);
+      expect(CallbackHandler.invoke as jasmine.Spy).toHaveBeenCalledWith(args);
+    });
+
+    it('should not invoke callback if mouse is over linkedView and run is progress', () => {
+      ActiveRun.inProgress = true;
+      const target = {specialType: DecorationSpecialTypes.linkDecoration, groupType: AnnotationsConstants.GROUP_TYPE.linkedView};
+      subject.onMouseOver(mouseEvent, target);
+      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
     });
   });
 

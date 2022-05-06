@@ -480,6 +480,22 @@ export class ToolsProvider {
     };
   }
 
+  get legend(): CanvasCommand {
+    return {
+      id: 'canvasToolLegend',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleLegend,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.showLegend'),
+      onName: this.translocoService.translate('canvas.hideLegend'),
+      svgIcon: this.assetPath('legend.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
   get pointText(): CanvasCommand {
     return {
       id: 'canvasToolPointText',

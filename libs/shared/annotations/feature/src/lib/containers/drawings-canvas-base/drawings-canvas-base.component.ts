@@ -1,16 +1,12 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import {
-  CanvasCallback,
-  CANVAS_CALLBACK,
-  Scale,
-  ScaleType,
-} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCallback, CANVAS_CALLBACK, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
   Annotation,
   AnnotationFilterChangeEvent,
   AnnotationFilterState,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationUser,
   defaultKnownLength,
   DEFAULT_LAYER,
@@ -114,7 +110,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   adderOrElevationValue = 0;
   canvasSettingsAdderValue = 0;
   activeTool: string;
-  SPACE_BAR: string = 'Space';
+  SPACE_BAR = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
@@ -138,7 +134,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   );
 
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
-  isMultiPageRunPanelOpen = false;
+  isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
 
   autoCountToastContent: string;
@@ -190,18 +186,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   isLinkedViewSnackBarShown$: Observable<boolean>;
 
-  private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
-  multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
-  public get isMultiPageRunInprogress(): boolean {
-    return this.multiPageRunInProgressSubject.getValue();
-  }
-
-  private currentMultiPageRunInfoSubject = new BehaviorSubject<any>(null);
-  currentMultiPageRunInfo$ = this.currentMultiPageRunInfoSubject.asObservable();
-  public get currentMultiPageRunInfo(): any {
-    return this.currentMultiPageRunInfoSubject.getValue();
-  }
-
   displayHoverPanel = false;
   hoverInfo = null;
   hoverPanelPosition = {
@@ -215,6 +199,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
   }
+
+  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -259,7 +245,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit(): void {    
+  ngOnInit(): void {
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
@@ -278,7 +264,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.annotationGroups$,
       this.scalesService.scales$,
       this.stateService.selectedDrawing$,
-      this.multiPageRunInprogress$,
+      this.activeCanvasService.multiPageRunInprogress$,
     ]).pipe(
       takeWhile(() => this.alive),
       map(([annotations, scales, drawing, isMultiPageRun]) => {
@@ -383,8 +369,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           isDigitalDrawing: drawing.isDigitalDrawing,
           drawingName: drawing.name,
         });
-
-        this.continueMultiPageRun(drawing);
       });
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
@@ -402,8 +386,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     combineLatest([
       this.annotationsFacade.annotationGroups$,
-      this.estimateFacade.selectedSubJob$,
-      this.linkedViewService.linkedViewsLoaded$
+      this.estimateFacade.selectedSubJob$
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
@@ -413,7 +396,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           : annotationGroups;
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
+
+        //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
+        this.annotationGroups = this.annotationGroups.filter(group => group.drawingId === this.activeDrawing.id);
+
         this.updateAnnotationFilterCategories();
+
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
         }
@@ -537,7 +525,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.stateService.selectedDrawing$, this.currentMultiPageRunInfo$])
+    combineLatest([this.stateService.selectedDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
@@ -663,24 +651,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.adderElevationMode === 'Adder') {
       this.setDefaultAddersValue();
     }
-    this.cancelRun();
+    if (!this.activeCanvasService.isMultiPageRunInprogress) {
+      this.cancelRun();
+    }
     this.cancelMerge();
     this.cancelSplit();
-    this.continueMultiPageRun(selectedDrawing);
   };
-
-  private continueMultiPageRun(selectedDrawing: Drawing) {
-    if (
-      this.isMultiPageRunInprogress &&
-      selectedDrawing?.id !== this.currentMultiPageRunInfo?.revisionId &&
-      !!selectedDrawing.scale
-    ) {
-      const connectedLineTool = this.toolsProvider.connectedLine;
-      connectedLineTool.tool['continuedRun'] = true;
-      connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
-      this.processCommand(connectedLineTool);
-    }
-  }
 
   private resetAnnotations(drawingId: string) {
     // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
@@ -1012,6 +988,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           tx: event.data.viewData.absolutePanX,
           ty: event.data.viewData.absolutePanY,
         });
+        break;
       case CANVAS_CALLBACK.filterAnnotationByTakeoffIds:
         {
           this.drawingFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
@@ -1021,6 +998,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.drawingChangedCallBack:
         this.changeDrawing(event.data);
         break;
+      case CANVAS_CALLBACK.drawingLoadedCallback:
+        this.continueMultiPageRun(this.activeDrawing);
+        break;
+    }
+  }
+
+  private continueMultiPageRun(selectedDrawing: Drawing) {
+    if (
+      this.activeCanvasService.isMultiPageRunInprogress &&
+      selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
+      !!selectedDrawing.scale
+    ) {
+      this.processCommand(this.toolsProvider.connectedLine);
     }
   }
 
@@ -1091,15 +1081,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case 'saveGroups': {
-        const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(event.data.objects, event.data.options.actionType);
+        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = this.getAnnotationGroupSaveObjects(
+          event.data.objects,
+          event.data.options.actionType
+        );
 
         if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))) {
-          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects });
-        }
-        else if (annotationGroupSaveObjects.length > 0) {
+          this.canvasCallback.emit({
+            name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack,
+            data: annotationGroupSaveObjects,
+          });
+
+          const takeoffIds: string[] = annotationGroupSaveObjects
+            .filter((g) => Boolean(g.annotationGroup.estimateLineItemId))
+            .map((a) => a.annotationGroup.estimateLineItemId);
+
+          this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
+        } else if (annotationGroupSaveObjects.length > 0) {
           this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
         }
-
         break;
       }
     }
@@ -1146,10 +1146,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
+        const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
+
         this.canvasCallback.emit({
           name: CANVAS_CALLBACK.endRunCallBack,
-          data: this.getAnnotationObjectsAsAnnotationGroup(objects),
+          data: annotationGroup,
         });
+
+        this.drawingFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -1314,13 +1318,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private setMultiPageRun(isMultiPageRun: boolean, runInfo: any) {
-    this.isMultiPageRunPanelOpen = isMultiPageRun;
-    this.multiPageRunInProgressSubject.next(isMultiPageRun);
-    this.currentMultiPageRunInfoSubject.next(runInfo);
-
     if (isMultiPageRun) {
+      this.activeCanvasService.setMultiPageRunInfo(runInfo);
       this.drawingTab.openDrawingSelector();
     } else {
+      this.activeCanvasService.clearMultiPageRunInfo();
       this.drawingTab.closeDrawingSelector();
     }
   }
@@ -1463,9 +1465,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
-
-    this.linkedViewService.loadLinkedViewsForDrawing();
-    
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
@@ -1687,9 +1686,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (event.display) {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
-        const hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
-        const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
-        hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
+        let hoverInfo;
+        if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+          if(!event.object.linkedView?.linkedViewPartnerDrawingId) {            
+            return;
+          }
+
+          hoverInfo = { linkedView: { ...event.object.linkedView } };
+          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.linkedView.linkedViewPartnerDrawingId);
+          hoverInfo.linkedView.linkDrawingName = drawing?.name;
+        }
+        else {
+          hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
+          hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
+        }
 
         this.displayHoverPanel = true;
         this.hoverInfo = hoverInfo;
@@ -1704,19 +1715,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   changeDrawing(drawingId) {
-    this.drawingsFacade.allDrawings$
-      .pipe(take(1))
-      .subscribe((drawings) => {
-        const drawing = drawings.find(drawing => drawing.id === drawingId);
-        if (drawing) {
-          this.displayHoverPanel = false;
-          this.hoverInfo = null;
-          this.onSelectedDrawingChanged(drawing);
-        }
-      });
+    this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+      const drawing = drawings.find((drawing) => drawing.id === drawingId);
+      if (drawing) {
+        this.displayHoverPanel = false;
+        this.hoverInfo = null;
+        this.onSelectedDrawingChanged(drawing);
+      }
+    });
   }
 
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog(false);
+  }
+
+  onCancelCurrentTakeoff() {
+    this.cancelCurrentTakeoff.emit();
   }
 }

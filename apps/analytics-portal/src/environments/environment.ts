@@ -127,6 +127,15 @@ export const environment = {
       sysque: '865a9159-dab8-43cb-8124-69c27e44a402',
       mepContent: '443247a1-8107-41e6-91b7-4a9df494c4b7',
       fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
+    },
+    internal: {
+      trimbleComponents: 'f9699c1f-025b-4e43-b654-1fe9a7e26308',
+      accountUtility: 'bf149c41-482e-4de6-89aa-315b7040b3d8',
+      siteAnalytics: 'c322a132-9682-440d-8c39-bb20254aa902',
+      loginData: 'aab5237a-103f-4373-ad44-2c3fe5bbe6e9',
+      sysqueActivity: '76d8d394-474d-455b-8c60-e8eac0134da3',
+      rawContribution: '6b17438a-d868-4041-b0e2-5f3e8e5f94bb',
+      manufacturersGap: '5dbe19d1-76bd-43e7-a266-638c8466b1e9'
     }
   }
 };

@@ -76,8 +76,26 @@ $MobileBreak: 576px;
       padding-top: 10px;
     }
   }
+
 }
 
 .tabset, .tab-content, .tab-pane, .tabbable {
+  pointer-events: none;
   height: 80.6vh
+}
+
+::ng-deep{
+  .premium-only > a.nav-link{
+    cursor: default;
+    color: #b6b7bb;
+  }
+  .premium-only > a.nav-link:hover{
+    background-color: transparent;
+    color: #b6b7bb;
+  }
+  .premium-only > a.nav-link:active{
+    background-color: transparent;
+    pointer-events: none;
+    color: #b6b7bb;
+  }
 }

@@ -51,22 +51,27 @@ export class EstimateLineItemService {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
 
-    assembly.children = <any>assembly.children.map(
-      (child) =>
-        <any>{
-          ...child,
-          discountMultiplier: child.discountMultiplier,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-          unitPrice: child.unitPrice,
-          priceLaborUnit: child.priceLaborUnit,
-          labor: child.labor,
-        }
+    assembly.children = <any>(
+      assembly.children.map(
+        (child) =>
+          <any>{
+            ...child,
+            discountMultiplier: child.discountMultiplier,
+            quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
+            unitPrice: child.unitPrice,
+            priceLaborUnit: child.priceLaborUnit,
+            labor: child.labor,
+          }
+      )
     );
 
     return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
+    if(estimateLineItem.catalog.toLowerCase() === "custom") {
+      return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/customlineitem`, estimateLineItem);
+    }
     const formData = new FormData();
     formData.append('values', JSON.stringify(estimateLineItem));
 
