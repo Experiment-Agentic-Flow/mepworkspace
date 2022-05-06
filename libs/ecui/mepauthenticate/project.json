@@ -21,7 +21,7 @@
       "outputs": ["testreports/mepauthenticate"]
     },
     "lint": {
-      "builder": "@angular-devkit/build-angular:tslint",
+      "builder": "@angular-eslint/builder:lint",
       "options": {
         "tsConfig": ["libs/ecui/mepauthenticate/tsconfig.lib.json", "libs/ecui/mepauthenticate/tsconfig.spec.json"],
         "exclude": ["**/node_modules/**"]
