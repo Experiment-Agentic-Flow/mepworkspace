@@ -1363,7 +1363,7 @@ describe('DrawingsEffects', () => {
    it('should emit the DownloadDrawingsSuccess action',  () =>{
      const exportServiceStub = TestBed.inject(ExportService);
      actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
-     spyOn(exportServiceStub, 'exportDrawings').and.returnValue(of(true));
+     spyOn(exportServiceStub, 'exportDrawings').and.returnValue(of({} as any));
      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsSuccess() }));
    });

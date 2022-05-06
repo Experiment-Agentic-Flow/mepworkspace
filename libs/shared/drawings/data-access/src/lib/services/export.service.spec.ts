@@ -8,7 +8,7 @@ import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connectio
 import { take } from 'rxjs/operators';
 import { ExportService } from './export.service';
 import { AnnotationObjectLoader } from 'libs/shared/annotations/util/src/lib/annotation-object.loader';
-
+import * as SVG2PDF from 'svg2pdf.js';
 describe('ExportService', () => {
   const connectionStub = {
     bindConnectedObjects() {},
@@ -70,7 +70,7 @@ describe('ExportService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return a promise that resolves when drawing is downloaded', (done) => {
+  it('should return a promise that resolves when drawing is converted to SVG and downloaded', (done) => {
     const exportService = TestBed.inject(ExportService);
 
     const drawingIds = ['drawing-1'];
@@ -78,11 +78,13 @@ describe('ExportService', () => {
 
     spyOn(connection, 'bindConnectedObjects');
     spyOn(canvasManager, 'bindObjectDecorations').and.callFake((objs) =>{
-      console.log(objs)
       objs[0].decorations = [{top:10, left:10}];
       return objs;
     });
     spyOn(annotationObjectLoader, 'load').and.callThrough();
+    spyOn(fabric.Canvas.prototype, 'add').and.callFake((data) => {
+      return <any>{ };
+    });
 
     exportService
       .exportDrawings(drawingIds)
@@ -91,10 +93,10 @@ describe('ExportService', () => {
         expect(connection.bindConnectedObjects).toHaveBeenCalled();
         expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
         expect(annotationObjectLoader.load).toHaveBeenCalled();
+        expect(result).toBeTruthy();
         done();
       });
 
     imageOnload();
   });
-
 });

@@ -28,9 +28,9 @@ export class ExportService {
     private stateService: StateService
   ) {}
 
-  exportDrawings(drawingIds: string[]): Observable<boolean> {
+  exportDrawings(drawingIds: string[]): Observable<jsPDF> {
     return from(
-      new Promise<boolean>((resolve, reject) => {
+      new Promise<jsPDF>((resolve, reject) => {
         let drawings: Drawing[];
         this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((_drawings) => (drawings = _drawings));
 
@@ -100,8 +100,8 @@ export class ExportService {
 
                 svg2pdf(element, doc)
                   .then(() => {
-                    doc.save(`${drawingInfo.name}.pdf`);
-                    resolve(true);
+                    const result = doc.save(`${drawingInfo.name}.pdf`);
+                    resolve(result);
                   })
                   .catch((error) => {
                     console.error('Conversion from SVG to PDF failed.');
@@ -118,7 +118,7 @@ export class ExportService {
                     exportedDoc.addImage(canvasImage, 'JPEG', 0, 0, mmWidth, mmHeight);
                     const saved = exportedDoc.save(`${drawingInfo.name}.pdf`);
                     if (saved) {
-                      resolve(true);
+                      resolve(saved);
                     } else {
                       reject();
                     }
