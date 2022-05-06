@@ -103,6 +103,20 @@ describe('CursorEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('pan:cancelled');
     }));
+
+    it('should NOT return context info if run type is polygonWorkspace, or highlighterLine or areaAnnotation or connectedPolygon', fakeAsync(() => {
+      const contextInfo = {
+        activeRun: true,
+        runType: 'polygonWorkspace'
+      } as ContextInfo;
+      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue(contextInfo);
+      mouseEvent = { ...mouseEvent, preventDefault() { } }
+      const result = subject.onContextMenu(mouseEvent);
+      tick();
+
+      expect(contextProcessor.buildContextInfo).toHaveBeenCalled();
+      expect(result).toBeUndefined();
+    }));
   });
 
   describe('onMouseDown', () => {
