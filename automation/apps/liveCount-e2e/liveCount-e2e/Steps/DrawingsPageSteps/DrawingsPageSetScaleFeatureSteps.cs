@@ -1,30 +1,29 @@
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using liveCount_e2e.Pages;
-using liveCount_e2e.Helper;
 using TechTalk.SpecFlow;
 using Shouldly;
-using System;
+using System.Threading;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {
   [Binding]
   class DrawingsPageSetScaleFeatureSteps
   {
-    private JobsHelper _jobsHelper;
     private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
 
     public DrawingsPageSetScaleFeatureSteps
       (
-      JobsHelper jobsHelper,
       DrawingsPage drawingsPage,
-      DrawingsHelper drawingsHelper
+      DrawingsHelper drawingsHelper,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage
       )
     {
-      _jobsHelper = jobsHelper;
       _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
     }
 
     [When(@"I expand the Scale dropdown")]
@@ -54,22 +53,25 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       }
     }
 
-    [When(@"I assign a drawing scale by the scale dropdown")]
-    public void WhenIAssignADrawingScaleByTheScaleDropdown()
+    [When(@"I assign a drawing (.*) by the scale dropdown")]
+    public void WhenIAssignADrawingByTheScaleDropdown(string scale)
     {
-  
+      _drawingsPage.SelectScale(scale);
     }
 
     [When(@"I leave and then return to the Drawings page")]
     public void WhenILeaveAndThenReturnToTheDrawingsPage()
     {
-
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
     }
 
     [Then(@"Assigned scale is retained for all drawings")]
     public void ThenAssignedScaleIsRetainedForAllDrawings()
     {
-
+      _drawingsPage.IsScaleComboBoxPresent();
+      // need to fix method as the locator is not returning any text
+      _drawingsPage.ReturnTextAssignedDrawingScale(1).ShouldBe("123");
     }
 
     [When(@"I set scale for all drawings")]
