@@ -14,7 +14,7 @@
       "outputs": ["testreports/ui-common"]
     },
     "lint": {
-      "builder": "@angular-devkit/build-angular:tslint",
+      "builder": "@angular-eslint/builder:lint",
       "options": {
         "tsConfig": ["libs/ecui/ui-common/tsconfig.lib.json", "libs/ecui/ui-common/tsconfig.spec.json"],
         "exclude": ["**/node_modules/**"]
