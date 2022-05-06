@@ -1,11 +1,16 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
 
 @Injectable()
 export class BomGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService,
+
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   itemId = createColumnOptions({
     dataField: 'itemId',
@@ -70,7 +75,14 @@ export class BomGridColumnDefinition {
     dataField: 'supplierPrice',
     name: 'supplierPrice',
     allowEditing: true,
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     alignment: 'right',
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+      }),
+    ],
   });
 
   lastUpdated = createColumnOptions({
@@ -107,4 +119,10 @@ export class BomGridColumnDefinition {
     dataField: 'order',
     name: 'order',
   });
+
+  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
 }
