@@ -56,7 +56,14 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public bsModalRef: BsModalRef;
   public reportLayoutType: models.LayoutType;
   public reportBookmarkName = '';
-  public reportTabs: { title: string; name: string; disabled: boolean; report: EmbedReportViewModel; element: ElementRef; tooltip: string }[];
+  public reportTabs: {
+    title: string;
+    name: string;
+    disabled: boolean;
+    report: EmbedReportViewModel;
+    element: ElementRef;
+    tooltip: string;
+  }[];
   public activeTab: any;
   public loading = false;
   public storedTab: TabDirective;
@@ -67,6 +74,18 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   private tabChangeTimer: any;
   private subscriptions: Subscription[] = [];
 
+  constructor(
+    public reportsService: ReportsService,
+    public customerService: CustomerService,
+    public logService: LogService,
+    public stateService: StateService,
+    public storageService: StorageService,
+    public userService: UserService,
+    public modalService: ModalService,
+    public errorService: ErrorService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) { }
 
   public get isChildCustomerSelected(): boolean {
     return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
@@ -90,18 +109,9 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     return this.user.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase();
   }
 
-  constructor(
-    public reportsService: ReportsService,
-    public customerService: CustomerService,
-    public logService: LogService,
-    public stateService: StateService,
-    public storageService: StorageService,
-    public userService: UserService,
-    public modalService: ModalService,
-    public errorService: ErrorService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) { }
+  public get reportIdForTab() {
+    return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
+  }
 
   @HostListener('window:resize', ['$event']) onResize() {
     clearTimeout(this.resizeTimer);
@@ -120,9 +130,11 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.createTabs();
       //sets page to ads to start
       this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
-      let validName = false
-      for(var link of this.reportTabs){
-        if(location.pathname === ('/reports/' + link.name) && !link.disabled) validName = true;
+      let validName = false;
+      for(const link of this.reportTabs){
+        if(location.pathname === ('/reports/' + link.name) && !link.disabled) {
+          validName = true;
+        }
       }
       if(location.pathname === '/reports' || !validName){
         this.routeChange(this.reportTabs[0].name);
@@ -242,7 +254,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         title: 'FabShop', name: 'fabShop', disabled: false, report: null, element: null,
         tooltip: 'Click to go to FabShop Data'
       }
-    ]
+    ];
   }
 
   public createInternalTabs(){
@@ -275,7 +287,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         title: 'Manufacturer Gap Analysis', name: 'manufacturersGap', disabled: false, report: null, element: null,
 	    tooltip: 'Click to go to Manufacturer Gap Analysis'
       }
-	  ]
+	  ];
   }
   public addElementsToTabs() {
     this.reportViews.forEach((reportElement, index) => {
@@ -376,10 +388,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public getReportIdForRole(role: string): string {
     const result = this.reports.filter(x => x.friendlyName === role);
     return result.length > 0 ? result[0].id : null;
-  }
-
-  public get reportIdForTab() {
-    return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
   }
 
   public embedPowerBIReport(): void {
@@ -488,7 +496,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public async routeChange(tabName: string): Promise<any> {
     this.activeTab = this.reportTabs.find(obj => obj.name === tabName);
-
     this.router.navigate([tabName], { relativeTo: this.route });
     // displays report on first time
     if (!this.activeTab.report) {

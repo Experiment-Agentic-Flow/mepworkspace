@@ -315,10 +315,10 @@ describe('ReportsTabbedComponent', () => {
   it('should return the first report for a given role in getReportIdForRole', () => {
     const report1 = new ReportViewModel();
     report1.friendlyName = CustomerRole.manufacturer;
-    report1.id = 'id1'
+    report1.id = 'id1';
     const report2 = new ReportViewModel();
     report2.friendlyName = CustomerRole.contractor;
-    report2.id = 'id2'
+    report2.id = 'id2';
     component.reports = [report1, report2];
 
     expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(report2.id);
@@ -327,10 +327,10 @@ describe('ReportsTabbedComponent', () => {
   it('should return null if no reports are found in getReportIdForRole', () => {
     const report1 = new ReportViewModel();
     report1.friendlyName = CustomerRole.manufacturer;
-    report1.id = 'id1'
+    report1.id = 'id1';
     const report2 = new ReportViewModel();
     report2.friendlyName = CustomerRole.manufacturer;
-    report2.id = 'id2'
+    report2.id = 'id2';
     component.reports = [report1, report2];
 
     expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(null);
@@ -381,8 +381,12 @@ describe('ReportsTabbedComponent', () => {
     component.addElementsToTabs();
 
     for(const tab of component.reportTabs){
-      if(!tab.disabled) expect(tab.element).not.toBeNull();
-      else expect(tab.element).toBeNull();
+      if(!tab.disabled) {
+        expect(tab.element).not.toBeNull();
+      }
+      else {
+        expect(tab.element).toBeNull();
+      }
     }
   });
 
