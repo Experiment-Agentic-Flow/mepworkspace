@@ -1,7 +1,9 @@
+/* eslint-disable prefer-arrow/prefer-arrow-functions */
+/* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 /* tslint:disable:no-unused-variable */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, flush, fakeAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssembliesConfig, AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
@@ -191,5 +193,75 @@ describe('FolderTreeComponent', () => {
       expect(result).toBeTruthy();
       expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
     });
+  });
+  describe('onRowCollapsed', () => {
+
+    it('should select the parent node when the row is collapsed and selected node is not undefined', fakeAsync(() => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows:jasmine.createSpy('deselectRows').and.returnValue('111'),
+          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
+          getSelectedRowsData() {
+            return [{ id: '123456' }];
+          },
+          getDataSource: () => <any>{
+            store: () => <any>{
+              load: () => new Promise<any[]>((resolve, reject) => {
+                resolve(<any>[{ id: '1', hasAnnotation: true }]);
+              })
+            },
+          }
+        }
+      };
+      const element = {
+        key :'id123'
+      }
+
+      component.onRowCollapsed(element);
+
+     fixture.detectChanges();
+      flush();
+      expect(component.treeList.instance.selectRows).toHaveBeenCalled();
+      expect(component.treeList.instance.deselectRows).toHaveBeenCalled();
+    }));
+
+    it('should not select the parent node when the row is collapsed and selected node is undefined', fakeAsync(() => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows:jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getSelectedRowsData() {
+            return [undefined];
+          },
+          getDataSource: () => <any>{
+            store: () => <any>{
+              load: () => new Promise<any[]>((resolve, reject) => {
+                resolve(<any>[{ id: '1', hasAnnotation: true }]);
+              })
+            },
+          }
+        }
+      };
+      const element = {
+        key :'id123'
+      }
+
+      component.onRowCollapsed(element);
+
+     fixture.detectChanges();
+      flush();
+      expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
+    }));
   });
 });

@@ -1,6 +1,7 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
+import { DxTreeListComponent } from 'devextreme-angular';
 
 export const ROOT_FOLDER = "root";
 @Component({
@@ -12,6 +13,7 @@ export class FolderTreeComponent implements OnInit {
   rootFolderPath = ROOT_FOLDER;
   @Output() selectedFolder = new EventEmitter<AssemblyFolder>();
   assembliesFoldersDataSource: any = {};
+  @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
 
   constructor(private service: AssembliesService) {
     this.assembliesFoldersDataSource = {
@@ -38,5 +40,13 @@ export class FolderTreeComponent implements OnInit {
   onSelectionChanged(e) {
     const item = e.selectedRowsData || [];
     this.selectedFolder.emit(item[0]);
+  }
+
+  onRowCollapsed(e) {
+    const selectedRowData = this.treeList.instance.getSelectedRowsData();
+    if (selectedRowData[0]) {
+      this.treeList.instance.selectRows(e.key, true);
+      this.treeList.instance.deselectRows(selectedRowData[0].id);
+    }
   }
 }
