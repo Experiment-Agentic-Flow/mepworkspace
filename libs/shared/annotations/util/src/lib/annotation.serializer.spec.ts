@@ -215,6 +215,39 @@ describe('AnnotationSerializer', () => {
 
       expect(result.annotations[0].highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
     });
+
+    it('should stringify the path property inside the annotation.objects collection', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          id: 1,
+          objects: [
+            {
+              path: [
+                ['M', 15.267, 45.785],
+                ['L', 742.359, 754.324, 985.759],
+              ]
+            } 
+          ],
+        }),
+      ]);
+
+      expect(result.annotations[0].objects[0].path).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
+    });
+
+    it('should not set the path property inside the annotation.objects collection if it does not exist in rawshapes', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          id: 1,
+          objects: [
+            {
+              
+            } 
+          ],
+        }),
+      ]);
+
+      expect(result.annotations[0].objects[0].path).toBeUndefined();
+    });
   });
 
   describe('ungroup()', () => {

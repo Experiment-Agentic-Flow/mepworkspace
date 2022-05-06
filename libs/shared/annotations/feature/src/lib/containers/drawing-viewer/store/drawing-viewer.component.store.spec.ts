@@ -27,7 +27,7 @@ describe('DrawingViewerStore', () => {
   };
   class MockStore {
     public select(obj) {
-      return of({ drawingsList: [{ id: 'test' }] })
+      return of({ drawingsList: [{ id: 'test' }] , annotations: [{ id: 'A' }, { id: 'B' }], selectedDrawingId: 'test'})
     }
   }
   beforeEach(() => {
@@ -89,8 +89,8 @@ describe('DrawingViewerStore', () => {
 
       const annotationsService: AnnotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(of<any>([{ id: 'A' }, { id: 'B' }]));
-
-      service.loadAnnotationsForDrawing('test')
+      service.selectedDrawingId$ = of('test');
+      service.loadAnnotationsForDrawing('test');
       expect(serviceSpy).toHaveBeenCalled();
     });
 
@@ -115,4 +115,16 @@ describe('DrawingViewerStore', () => {
     });
   });
 
+  it('should update selected drawing id to state', () => {
+    const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+    service.select = <any>{
+      annotations: null,
+      drawingsList: null,
+      selectedDrawingId: 'test'
+    }
+    const result = service.updateSelectedDrawing('test');
+
+    expect(result).toBeDefined();
+    expect(service.select['selectedDrawingId']).toEqual('test');
+  });
 });

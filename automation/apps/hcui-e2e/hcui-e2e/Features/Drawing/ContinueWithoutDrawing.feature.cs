@@ -28,7 +28,7 @@ namespace hcui_e2e.Features.Drawing
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
-#line 1 "ContinueWithoutDrawingFeature.feature"
+#line 1 "ContinueWithoutDrawing.feature"
 #line hidden
         
         public ContinueWithoutDrawingFeature(ContinueWithoutDrawingFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
