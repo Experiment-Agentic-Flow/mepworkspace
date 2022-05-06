@@ -1351,7 +1351,6 @@ export class CanvasManager {
   }
 
   updateLinkedViewLayer(properties: { groupId: string, layerId: string, linkedView: any }){
-    
     const objectLinkedViewGroup = Selector.getObjectGroup(properties.groupId);
     const groupSaveObjects = [{group: this.updateLayerIdOnGroup(objectLinkedViewGroup,properties.layerId), crudOperation: CrudOperation.save }]
     
@@ -1363,6 +1362,7 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveAnnotationGroups(groupSaveObjects, { isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate });
+    this.bindObjectDecorations();    
   }
 
   updateObjectLabel(properties: any) {
