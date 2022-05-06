@@ -5,7 +5,7 @@
   "prefix": "twineworkspace",
   "architect": {
     "lint": {
-      "builder": "@angular-devkit/build-angular:tslint",
+      "builder": "@angular-eslint/builder:lint",
       "options": {
         "tsConfig": [
           "libs/ecui/shared/formulas/feature/tsconfig.lib.json",

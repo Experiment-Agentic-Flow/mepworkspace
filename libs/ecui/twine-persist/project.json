@@ -14,7 +14,7 @@
       "outputs": ["testreports/twine-persist"]
     },
     "lint": {
-      "builder": "@angular-devkit/build-angular:tslint",
+      "builder": "@angular-eslint/builder:lint",
       "options": {
         "tsConfig": ["libs/ecui/twine-persist/tsconfig.lib.json", "libs/ecui/twine-persist/tsconfig.spec.json"],
         "exclude": ["**/node_modules/**"]
