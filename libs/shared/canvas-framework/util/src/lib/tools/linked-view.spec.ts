@@ -78,7 +78,7 @@ describe('LinkedViewTool', () => {
       });
 
       describe('if active tool is not paused', () => {
-        it('should set the Active.tool.groupId to the generatedId if an id hasnt already been set', (done) => {
+        it('should set groupId to a new guid', (done) => {
           ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";
           const event = new MouseEvent('test', { button: 0 });
           spyOn(ObjectUtils,"generateGuid");

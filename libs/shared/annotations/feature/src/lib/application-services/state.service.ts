@@ -36,9 +36,6 @@ export abstract class StateService {
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract isDrawingsLoaded$: Observable<boolean>;
-    abstract linkedViewsForDrawing$: Observable<View[]>;
-    abstract linkedViewsLoaded$: Observable<boolean>;
-    abstract allViews$: Observable<View[]>;
 
 
     abstract handleDebugMessage(message: { action: string; actionParams: any }): void;

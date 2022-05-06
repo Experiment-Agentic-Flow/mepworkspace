@@ -246,15 +246,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.drawing.dataField:
-        const drawing = this.allDrawings.find((drawing) => drawing.id === cell.data.key);
-
-        //when a real drawing is not found, check against the estimate's Physical Drawings (which will work for MBE items also)
-        const drawingName = drawing?.name ?? this.estimatePhysicalDrawings.find((dr) => dr.id === cell.data.key)?.name;
-
-        return {
-          estimateId: this.requestOptions.estimateId,
-          drawingName: drawingName,
-        };
+        return this.getDrawingDetails(cell.data.key);
       case wbsColumn.dataField:
         const tree = this.getTreeBywbsDataField(wbsColumn.dataField);
 
@@ -274,6 +266,18 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private reloadGridData() {
     this.mepGrid.dxGrid?.instance.refresh(true);
+  }
+
+  private getDrawingDetails(drawingId) {
+    const drawing = this.allDrawings.find((drawing) => drawing.id === drawingId);
+
+    //when a real drawing is not found, check against the estimate's Physical Drawings (which will work for MBE items also)
+    const drawingName = drawing?.name ?? this.estimatePhysicalDrawings.find((dr) => dr.id === drawingId)?.name;
+
+    return {
+      estimateId: this.requestOptions.estimateId,
+      drawingName: drawingName,
+    };
   }
 
   private getTreeBywbsDataField(wbsDataField) {
@@ -455,7 +459,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       loadCellLookupData: this.loadCellLookupData,
     });
     this.gridOptions.summary = this.setupSummaryTotals();
-    this.gridOptions.export = { customizeExcelCell: this.customizeExcelCell };
+    this.gridOptions.export = { customizeExcelCell: (options) => this.customizeExcelCell(options) };
 
     // event handlers
     this.gridOptions.onContentReady = this.onContentReady;
@@ -650,11 +654,25 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           options.numberFormat = '0.000';
           break;
       }
+    } else if (options.gridCell.rowType === 'group') {
+      switch (options.gridCell.column.dataField) {
+        case 'drawingId':
+          const drawingId = options.gridCell.value;
+          const drawingDetails = this.getDrawingDetails(drawingId);
+
+          if (!drawingDetails.drawingName || drawingDetails.estimateId === drawingId) {
+            const noDrawingTranslation = this.translocoService.translate('summary.grouping.noDrawing');
+            options.value = `${options.gridCell.column.caption}: ${noDrawingTranslation}`;
+          } else {
+            options.value = `${options.gridCell.column.caption}: ${drawingDetails.drawingName}`;
+          }
+          break;
+      }
     }
   }
 
-  onPricingStatusHidden(isSuccess: Boolean) {
-    if (isSuccess) {
+  onPricingStatusHidden(e: {isSuccess: boolean, isFinal: boolean}) {
+    if (e.isSuccess && e.isFinal) {
       this.isGridLoadPanelDisabled = false;
       this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);
       this.reloadGridData();

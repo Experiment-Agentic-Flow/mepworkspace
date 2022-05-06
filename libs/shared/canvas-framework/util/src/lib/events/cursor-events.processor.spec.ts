@@ -238,7 +238,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should invoke callback if mouse is over linkedView and run is not in progress', () => {
       ActiveRun.inProgress = false;
-      const target = {specialType: DecorationSpecialTypes.linkDecoration, groupType: AnnotationsConstants.GROUP_TYPE.linkedView};
+      const target = {groupType: AnnotationsConstants.GROUP_TYPE.linkedView};
       const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY)
       const args = {
         name: Constants.CALLBACK.displayTooltipCallBack,
