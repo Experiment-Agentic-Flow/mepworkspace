@@ -45,6 +45,7 @@ import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { AssemblyLengthCountDetailsComponent } from './components/assembly-length-count-details/assembly-length-count-details.component';
 import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
+import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -162,6 +163,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffAddAssemblyComponent,
     CountLengthCellTemplateComponent,
     AssemblyLengthCountDetailsComponent,
+    CountLengthEditCellTemplateComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory, {
     provide: TRANSLOCO_SCOPE,
