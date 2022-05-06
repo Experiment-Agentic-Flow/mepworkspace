@@ -370,6 +370,18 @@ describe('Utilities', () => {
         expect(object.hasRotatingPoint).toBe(false);
       });
     });
+
+    it(`should set behavior if groupType is linked view `, () => {
+      const object = { type: '', groupType:  AnnotationsConstants.GROUP_TYPE.linkedView, set: jasmine.createSpy('object.set') } as any;
+
+      Utilities.setObjectSelectionBehavior(object);
+
+      expect(object.hasControls).toBe(false);
+      expect(object.lockRotation).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+      expect(object.hasRotatingPoint).toBe(false);
+    });
   });
 
   describe('resetCursorForActiveMode()', () => {
