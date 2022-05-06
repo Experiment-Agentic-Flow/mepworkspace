@@ -36,7 +36,7 @@ export class HoverPanelComponent implements OnInit, OnChanges {
     }
     if(this.selection && this.selection.linkedView) {
       this.displayName = this.selection.linkedView.linkDrawingName;
-      this.linkId = this.selection.linkedView.linkedViewPartnerId;     
+      this.linkId = this.selection.linkedView.linkedViewPartnerGroupId;     
       this.linkType = LinkType.LinkedViewLink; 
     }
   }
@@ -48,7 +48,7 @@ export class HoverPanelComponent implements OnInit, OnChanges {
         break;
 
       case LinkType.LinkedViewLink:
-        this.navigateToLinkedView.emit(this.linkId);
+        this.navigateToLinkedView.emit(this.selection.linkedView);
         break;
 
       default:
