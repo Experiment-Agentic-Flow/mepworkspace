@@ -29,9 +29,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"I expand the Scale dropdown")]
     public void WhenIExpandTheScaleDropdown()
     {
-
-      _drawingsPage.ClickDrawingScaleByIndex();
-
+      _drawingsPage.ClickDrawingScaleByIndex(1);
     }
 
     [Then(@"The default list of (.*) scales is present")]
@@ -53,10 +51,16 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       }
     }
 
+    [When(@"I assign a drawing (.*) for (.*) by the scale dropdown")]
+    public void WhenIAssignADrawingForByTheScaleDropdown(int pages, string scale)
+    {
+      _drawingsPage.SelectScale(pages, scale);
+    }
+
     [When(@"I assign a drawing (.*) by the scale dropdown")]
     public void WhenIAssignADrawingByTheScaleDropdown(string scale)
     {
-      _drawingsPage.SelectScale(scale);
+      _drawingsPage.SelectScale(1, scale);
     }
 
     [When(@"I leave and then return to the Drawings page")]
@@ -66,30 +70,26 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       _leftHandNavigationPanelPage.ClickDrawingsLink();
     }
 
-    [Then(@"Assigned scale is retained for all drawings")]
-    public void ThenAssignedScaleIsRetainedForAllDrawings()
+    [Then(@"Assigned (.*) is retained for drawing")]
+    public void ThenAssignedIsRetainedForDrawing(string scale)
     {
       _drawingsPage.IsScaleComboBoxPresent();
-      // need to fix method as the locator is not returning any text
-      _drawingsPage.ReturnTextAssignedDrawingScale(1).ShouldBe("123");
+      _drawingsPage.ClickDrawingScaleByIndex(1);
+      _drawingsPage.ReturnTextAssignedDrawingScale().ShouldBe(scale);
     }
 
-    [When(@"I set scale for all drawings")]
-    public void WhenISetScaleForAllDrawings()
+    [When(@"I set (.*) for all drawings")]
+    public void WhenISetForAllDrawings(string scale)
     {
-  
+      _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
     }
 
-    [When(@"I set scale for (.*) selected drawings")]
-    public void WhenISetScaleForSelectedDrawings(int p0)
+    [Then(@"Assigned (.*) is retained for all drawings")]
+    public void ThenAssignedIsRetainedForAllDrawings(string scale)
     {
-   
-    }
+      string[] AssignedImperialScale = { "1/32\" = 1'", };
 
-    [Then(@"The non selected drawings have no set scale")]
-    public void ThenTheNonSelectedDrawingsHaveNoSetScale()
-    {
-
+      _drawingsHelper.ReturnScaleTextAllDrawings().ShouldBe(AssignedImperialScale);
     }
 
     [Then(@"The set scale button is disabled")]

@@ -20,13 +20,15 @@ namespace liveCount_e2e.Features.DrawingsPage
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [Xunit.TraitAttribute("Category", "DrawingsPage")]
+    [Xunit.TraitAttribute("Category", "Scales")]
     public partial class LccDrawingsPageSetScaleFeature : object, Xunit.IClassFixture<LccDrawingsPageSetScaleFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private static string[] featureTags = new string[] {
-                "DrawingsPage"};
+                "DrawingsPage",
+                "Scales"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
@@ -166,7 +168,54 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.And("I leave and then return to the Drawings page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 22
-  testRunner.Then("Assigned scale is retained for all drawings", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.Then(string.Format("Assigned {0} is retained for drawing", scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Assign Single Scale To All Selected Drawings")]
+        [Xunit.TraitAttribute("FeatureTitle", "Lcc Drawings Page Set Scale")]
+        [Xunit.TraitAttribute("Description", "Assign Single Scale To All Selected Drawings")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "4Page", "4", "1/8\" = 1\'", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "4Page", "4", "1 : 500", new string[0])]
+        public void AssignSingleScaleToAllSelectedDrawings(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            argumentsOfScenario.Add("drawing", drawing);
+            argumentsOfScenario.Add("pages", pages);
+            argumentsOfScenario.Add("scale", scale);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Assign Single Scale To All Selected Drawings", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 29
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 30
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 31
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 32
+  testRunner.When(string.Format("the user uploads a {0} with {1}", drawing, pages), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 33
+  testRunner.And(string.Format("I set {0} for all drawings", scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 34
+  testRunner.And("I leave and then return to the Drawings page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 35
+  testRunner.Then(string.Format("Assigned {0} is retained for all drawings", scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
