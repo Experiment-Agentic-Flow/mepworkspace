@@ -184,18 +184,6 @@ describe('ItemQuantityComponent', () => {
       expect(emitValueSpy).toHaveBeenCalled();
     });
 
-    it(`should disable quantity input if is force read only`, () => {
-      const valueChangedArgs = {
-        value: 123,
-        event: {},
-      };
-
-      component.forceReadonly = true;
-      component.onValueChanged(valueChangedArgs);
-
-      expect(component.quantityForm.controls.quantity.enabled).toEqual(false);
-    });
-
     it('should NOT emit the value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
       const valueChangedArgs = {
         value: 123,
