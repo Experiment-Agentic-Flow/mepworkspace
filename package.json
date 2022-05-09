@@ -78,7 +78,7 @@
     "@types/faker": "5.5.9",
     "@types/jest": "26.0.24",
     "angular-oauth2-oidc": "13.0.1",
-    "angular-oauth2-oidc-jwks": "9.0.0",
+    "angular-oauth2-oidc-jwks": "13.0.1",
     "angular-split": "13.2.0",
     "angular-svg-icon": "8.0.0",
     "angular2-hotkeys": "2.2.0",
