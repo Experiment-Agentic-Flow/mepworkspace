@@ -26,7 +26,6 @@ import { MockStateService } from '../../../../../src/testing/mocks/mock-state.se
 import { MockUserService } from '../../../../../src/testing/mocks/mock-user.service';
 import { ProfileComponent } from './profile.component';
 import { HttpClientModule } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
 import { CustomerRole } from '../../../models/customer-role';
 import { ErrorComponent } from '../../../shared/error/error.component';
 import { ChooseCompanyViewModel } from '../../../reports/models/choose-company-view-model';
@@ -39,6 +38,7 @@ import { ErrorService } from '../../../services/error.service';
 import { MockErrorService } from '../../../../testing/mocks/mock-error.service';
 import { CustomerViewModel } from '../../../models/customer-view-model';
 import { userInfo } from 'os';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('ProfileComponent', () => {
   let component: ProfileComponent;
@@ -59,7 +59,7 @@ describe('ProfileComponent', () => {
         { provide: ReportsService, useClass: MockReportsService}
       ],
       imports: [FormsModule, ReactiveFormsModule, HttpClientModule, TypeaheadModule.forRoot(),
-        RouterModule.forRoot([
+        RouterTestingModule.withRoutes([
         {path: 'error', component: ErrorComponent},
         {path: 'dummy', component: ReportsComponent}
       ])]
