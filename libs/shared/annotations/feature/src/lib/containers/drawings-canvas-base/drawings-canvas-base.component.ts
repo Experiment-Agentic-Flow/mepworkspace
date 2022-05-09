@@ -1436,7 +1436,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     if (this.annotationLayers?.length > 0) {
       this.annotationLayers.forEach((layer) => {
-        this.annotationFilterState.layers[layer.id] = true;
+        if (layer) {
+          this.annotationFilterState.layers[layer.id] = true;
+        }
       });
     }
     this.annotationFiltersInUse = false;
