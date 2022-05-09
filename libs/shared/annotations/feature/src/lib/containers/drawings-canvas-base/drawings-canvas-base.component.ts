@@ -1723,7 +1723,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onNavigateToLinkedView(link) {
-    this.canvasManager.setDrawingView(link.linkedViewPartnerDrawingId, link.viewport);
+    this.canvasManager.setDrawingView(link.drawingId, link.viewport);
   }
 
   changeDrawing(drawingId) {
