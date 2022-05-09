@@ -27,6 +27,9 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
 
   constructor(public reportService: ReportsService, public stateService: StateService, public customerService: CustomerService) { }
 
+  public get isInternalRoleSelected(): boolean {
+    return this.stateService.effectiveRole === CustomerRole.internal;
+  }
   ngAfterViewInit(): void {
     if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
       this.initReportsInternal();
@@ -143,10 +146,6 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
         .subscribe((x: EmbedReportViewModel) => {
           this.embedReport(x, this.report7.nativeElement);
         }));
-  }
-
-  public get isInternalRoleSelected(): boolean {
-    return this.stateService.effectiveRole === CustomerRole.internal;
   }
 
   public isChildCustomerSelected(): boolean {
