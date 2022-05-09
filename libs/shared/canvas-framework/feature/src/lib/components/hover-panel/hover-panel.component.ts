@@ -12,7 +12,6 @@ export class HoverPanelComponent implements OnInit, OnChanges {
   @Input() display: boolean;
 
   @Output() hoverPanelEvent = new EventEmitter<any>();
-  @Output() navigateToLinkedView = new EventEmitter<any>();
 
   displayName: string;
   linkId: string;
