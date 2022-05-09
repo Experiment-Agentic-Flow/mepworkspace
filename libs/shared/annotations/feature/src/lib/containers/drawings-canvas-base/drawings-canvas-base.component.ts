@@ -2,6 +2,7 @@ import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output
 import { CanvasCallback, CANVAS_CALLBACK, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
+  ActionType,
   Annotation,
   AnnotationFilterChangeEvent,
   AnnotationFilterState,
@@ -1098,7 +1099,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
           this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
-          this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+          if (event.data.options.actionType === ActionType.linkedViewDelete){
+            this.annotationsFacade.deleteLinkedViewAnnotations(annotationGroupSaveObjects);
+          }
+          else{
+            this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+          }
         }
         break;
       }
