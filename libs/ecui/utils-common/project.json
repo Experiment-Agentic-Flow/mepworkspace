@@ -21,8 +21,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/ecui/utils-common/tsconfig.lib.json", "libs/ecui/utils-common/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/ecui/utils-common/**/*.ts",
+          "libs/ecui/utils-common/**/*.html"
+        ]
       }
     }
   },
