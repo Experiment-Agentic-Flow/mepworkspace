@@ -50,6 +50,11 @@ export default class PatternSearchTool extends AnnotationTool {
     this.mouseState = 'down';
     this.options.groupId = ObjectUtils.generateGuid();
     this.rectangle = ObjectFactory.buildRectangle(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 0, 0);
+
+    if (ActiveTool.tool.secondarySearchArea) {
+      this.rectangle.strokeWidth = 0.5;
+    }
+
     this.utilities.setObjectSpecialStyle(this.rectangle);
     this.rectangle.setCoords();
     this.canvas.add(this.rectangle);
@@ -169,8 +174,8 @@ export default class PatternSearchTool extends AnnotationTool {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
     // transpose width and height for 90 degrees rotation
-    const width = is90DegreesRotation ? object.height:  object.width;
-    const height = is90DegreesRotation? object.width:  object.height;
+    const width = is90DegreesRotation ? object.height : object.width;
+    const height = is90DegreesRotation ? object.width : object.height;
 
     const patternWidth = width * vectorRasterDpiRatio;
     const patternHeight = height * vectorRasterDpiRatio;
