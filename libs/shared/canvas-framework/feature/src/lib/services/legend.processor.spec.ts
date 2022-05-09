@@ -107,7 +107,7 @@ describe('LegendProcessor', () => {
         expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
       });
 
-      fit('happy', async () => {
+      it('happy', async () => {
         // ARRANGE
         const canvas = {
           add: jasmine.createSpy('canvas.add'),
