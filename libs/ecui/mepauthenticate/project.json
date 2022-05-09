@@ -23,8 +23,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/ecui/mepauthenticate/tsconfig.lib.json", "libs/ecui/mepauthenticate/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/ecui/mepauthenticate/**/*.ts",
+          "libs/ecui/mepauthenticate/**/*.html"
+        ]
       }
     }
   }

@@ -14,8 +14,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/ecui/meplicense/tsconfig.lib.json", "libs/ecui/meplicense/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/ecui/meplicense/**/*.ts",
+          "libs/ecui/meplicense/**/*.html"
+        ]
       }
     },
     "test": {

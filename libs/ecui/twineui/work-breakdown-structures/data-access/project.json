@@ -7,11 +7,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/ecui/twineui/work-breakdown-structures/data-access/tsconfig.lib.json",
-          "libs/ecui/twineui/work-breakdown-structures/data-access/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/work-breakdown-structures/data-access/**"]
+        "lintFilePatterns": [
+          "libs/ecui/twineui/work-breakdown-structures/data-access/**/*.ts",
+          "libs/ecui/twineui/work-breakdown-structures/data-access/**/*.html"
+        ]
       }
     },
     "test": {

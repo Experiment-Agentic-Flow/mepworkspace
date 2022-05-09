@@ -16,8 +16,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/ecui/twine-persist/tsconfig.lib.json", "libs/ecui/twine-persist/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "libs/ecui/twine-persist/**/*.ts",
+          "libs/ecui/twine-persist/**/*.html"
+        ]
       }
     }
   },

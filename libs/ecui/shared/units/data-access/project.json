@@ -7,11 +7,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/ecui/shared/units/data-access/tsconfig.lib.json",
-          "libs/ecui/shared/units/data-access/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/ecui/shared/units/data-access/**"]
+        "lintFilePatterns": [
+          "libs/ecui/shared/units/data-access/**/*.ts",
+          "libs/ecui/shared/units/data-access/**/*.html"
+        ]
       }
     },
     "test": {
