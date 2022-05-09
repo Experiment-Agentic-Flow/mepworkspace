@@ -104,6 +104,10 @@ export class AnnotationDeleteProcessor {
 
     ActiveCanvas.canvas.requestRenderAll();
 
+    if (objects[0].groupType === GROUP_TYPE.linkedView){
+      return true;
+    }
+
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     if (updatedGroup.length > 0) {
       this.dataSerializer.saveObjects(updatedGroup, {
@@ -224,7 +228,7 @@ export class AnnotationDeleteProcessor {
    */
   deleteLinkedView(selectedGroup){
 
-    if (selectedGroup[0].drawingId ===  selectedGroup[0].linkedView.linkedViewPartnerDrawingId){
+    if (selectedGroup[0].drawingId ===  selectedGroup[0].linkedView?.linkedViewPartnerDrawingId){
       const partnerGroup = Selector.getObjectGroup(selectedGroup[0].linkedView.linkedViewPartnerGroupId);
 
       if (partnerGroup){
