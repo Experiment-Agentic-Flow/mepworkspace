@@ -623,7 +623,7 @@ describe('CanvasManager', () => {
       expect(setTool.runInfo).toBeUndefined();
       expect(canvasManager.cancelRun).toHaveBeenCalled();
     });
-    
+
   });
 
   describe('changeTool', () => {
@@ -1673,6 +1673,7 @@ describe('CanvasManager', () => {
         spyOn(canvasManager, 'setActiveRevisionId');
         spyOn(canvasManager, 'setActiveRevisionName');
         spyOn(canvasManager, 'setDrawingScale');
+        spyOn(canvasManager, 'setDrawingDPI');
 
         canvasManager.loadDrawing(drawing);
 
@@ -1682,7 +1683,36 @@ describe('CanvasManager', () => {
         expect(canvasManager.setActiveRevisionId).toHaveBeenCalledWith(drawing.id);
         expect(canvasManager.setActiveRevisionName).toHaveBeenCalledWith(drawing.name);
         expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
+        expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.SVG_IMAGE_DPI);
       });
+    });
+
+    it(`should set drawing DPI as ${Config.RASTER_IMAGE_DPI} if drawing image is png`, () => {
+      const drawing = {
+        id: 'Test',
+        userId: 'Test',
+        name: 'Test',
+        originalFileName: 'Test',
+        imagePath: 'Test.png',
+        thumbnailPath: 'Test',
+        estimateId: 'Test',
+        scaleId: 'Test',
+        rotation: 5,
+        drawingStatus: 'Test',
+        pageNumber: 5,
+        order: 5,
+        isConverting: false,
+        createdDate: 'Test',
+        scale: null,
+        isDigitalDrawing: false,
+        isNoDrawing: false,
+        hasAnnotations: false,
+        transformMatrix: { test: 123.45 },
+      };
+
+      spyOn(canvasManager, 'setDrawingDPI');
+      canvasManager.loadDrawing(drawing);
+      expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.RASTER_IMAGE_DPI);
     });
   });
 
@@ -2424,7 +2454,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateLinkedViewLayer', () => {   
+  describe('updateLinkedViewLayer', () => {
     it('should find the group of the link selected and update its layer id and ignore its partner link if it is on a different drawing', () => {
       const groupObj1 = { groupId: 'gid', layerId: 'layer-id1', drawingId: "456", set(newLayerId){ this.layerId = newLayerId}, dirty: false };
       spyOn(canvasManager, 'saveObjects');
@@ -2468,7 +2498,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
-    
+
   });
 
   describe('updateObjectLayer', () => {
@@ -2478,7 +2508,7 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
       spyOn(canvasManager, 'bindObjectDecorations');
-      
+
       groupObj1 = { groupId: GROUP_ID, layerId: 'layer-id1', set: jasmine.createSpy('set'), dirty: false };
       spyResults.Selector.getObjectGroup = [groupObj1];
     });
@@ -2519,7 +2549,7 @@ describe('CanvasManager', () => {
       const properties = { groupId: GROUP_ID, layerId: 'layer-id1', linkedView: {linkedViewPartnerGroupId: "123"} };
 
       canvasManager.updateObjectLayer(properties);
-      
+
       expect(canvasManager.updateLinkedViewLayer).toHaveBeenCalledWith(properties);
     });
   });
