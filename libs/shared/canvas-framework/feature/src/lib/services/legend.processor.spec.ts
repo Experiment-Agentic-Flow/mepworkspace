@@ -10,6 +10,7 @@ import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 import { LegendProcessor, LEGEND_CONSTANTS } from './legend.processor';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('LegendProcessor', () => {
@@ -46,13 +47,14 @@ describe('LegendProcessor', () => {
     spyOn(console, 'error').and.callThrough();
 
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [TranslocoTestingModule],
       providers: [
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: CanvasManager, useFactory: () => canvasManager },
         { provide: LegendAnnotationProcessor, useFactory: () => legendAnnotationProcessor },
         { provide: LegendItemProcessor, useFactory: () => legendItemProcessor },
         { provide: StateService, useFactory: () => stateService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
 
