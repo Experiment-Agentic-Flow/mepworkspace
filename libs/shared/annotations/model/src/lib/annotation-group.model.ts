@@ -35,4 +35,5 @@ export enum ActionType{
   split = "split",
   merge = "merge",
   addPoint = "addPoint",
+  linkedViewUpdate = "linkedViewUpdate"
 }
