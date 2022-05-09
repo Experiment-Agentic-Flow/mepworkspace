@@ -1119,6 +1119,32 @@ describe('Annotations Selectors', () => {
       expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual([]);
     });
 
+    it('should return [] if no group found that matches selected group id', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.circle,
+                  adder: 12,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual([]);
+    });
+
+
     it('should return [] if annotation group is not connectedLine and type is not circle', () => {
       storeState = {
         annotations: {

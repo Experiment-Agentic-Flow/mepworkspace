@@ -103,6 +103,7 @@ describe('CursorEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('pan:cancelled');
     }));
+
   });
 
   describe('onMouseDown', () => {
