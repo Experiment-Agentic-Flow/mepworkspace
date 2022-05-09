@@ -125,6 +125,44 @@ describe('ActiveCanvasService', () => {
     });
   });
 
+  describe('setting multi page run information', () => {
+    it('multiPageRunInprogress should be disabled by default', (done) => {
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(false);
+          expect(multiPageRunInfo).toBe(null);
+          done();
+        });
+    });
+
+    it('setMultiPageRunInfo() should set multi page run information', (done) => {
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' });
+
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(true);
+          expect(multiPageRunInfo).toEqual({ revisionId: 'drawing-id-1' });
+          done();
+        });
+    });
+
+    it('clearMultiPageRunInfo() should remove multi page run information', (done) => {
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' });
+
+      activeCanvasService.clearMultiPageRunInfo();
+
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(false);
+          expect(multiPageRunInfo).toBe(null);
+          done();
+        });
+    });
+  });
+
   describe('cancelRun', () => {
     [true, false].forEach((isExternal) => {
       it(`should emit cancelRun with isExternal = ${isExternal} `, () => {
@@ -140,6 +178,12 @@ describe('ActiveCanvasService', () => {
       spyOn(activeCanvasService, 'clearNextTakeoff');
       activeCanvasService.cancelRun(false);
       expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+    });
+
+    it('should clear next multiPageRunInfo', () => {
+      spyOn(activeCanvasService, 'clearMultiPageRunInfo');
+      activeCanvasService.cancelRun(false);
+      expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
     });
   });
 

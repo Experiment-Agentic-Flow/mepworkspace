@@ -37,11 +37,11 @@ export class MessagesComponent implements OnInit {
   public messages: MessageViewModel[] = [];
   public selectedItem: ConversationViewModel = null;
 
+  constructor(private stateService: StateService, private messageService: MessageService) { }
+
   public get showSelectedItem(): boolean {
     return this.selectedItem && this.selectedItem.label.length > 0;
   }
-
-  constructor(private stateService: StateService, private messageService: MessageService) { }
 
   ngOnInit(): void {
     this.items = this.stateService.conversations$;
