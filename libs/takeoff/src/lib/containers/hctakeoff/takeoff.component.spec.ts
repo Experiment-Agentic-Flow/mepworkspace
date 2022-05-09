@@ -54,7 +54,7 @@ import {
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 @Component({ template: '' })
@@ -604,11 +604,21 @@ describe('TakeoffComponent', () => {
     });
 
     it('should handle on Hover Panel Event', () => {
+      const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' }
       spyOn(component, 'selectDrawingById');
 
-      component.onHoverPanelEvent('id');
+      component.onHoverPanelEvent(data);
 
-      expect(component.selectDrawingById).toHaveBeenCalled();
+      expect(component.selectDrawingById).toHaveBeenCalledWith(data.drawingId);
+    });
+
+    it('should not call selectDrawingById method on Hover Panel Event when link type is not multi drawing link', () => {
+      const data = { linkType: LinkType.LinkedViewLink, linkedViewPartnerDrawingId: '1', viewport: {a:1} }
+      spyOn(component, 'selectDrawingById');
+
+      component.onHoverPanelEvent(data);
+
+      expect(component.selectDrawingById).not.toHaveBeenCalled();
     });
 
     it('should handle on RotationChangedEvent', () => {
