@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { select } from '@ngrx/store';
 import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
@@ -68,6 +70,11 @@ export class AnnotationDeleteProcessor {
       let removeGroup = removeGroups;
       if (!removeGroup && group[0].groupType === GROUP_TYPE.connectedLine) {
         removeGroup = connectedObjects.every((x) => x.type !== 'circle' || group.includes(x));
+      }
+
+      if (group[0].groupType === GROUP_TYPE.linkedView){
+        this.deleteLinkedView(group);
+        return true;
       }
 
       const tryDelete = (object) => {
@@ -209,6 +216,39 @@ export class AnnotationDeleteProcessor {
       queuedObjectsToDelete,
     };
   }
+
+  /**
+   * deletes the current selected link view and its partner.
+   * The partner has a different groupId to its parent so 
+   * @param selectedObject 
+   */
+  deleteLinkedView(selectedGroup){
+
+    if (selectedGroup[0].drawingId ===  selectedGroup[0].linkedView.linkedViewPartnerDrawingId){
+      const partnerGroup = Selector.getObjectGroup(selectedGroup[0].linkedView.linkedViewPartnerGroupId);
+
+      if (partnerGroup){
+        ObjectUtils.destroy(partnerGroup);
+      }
+    }
+
+    ObjectUtils.destroy(selectedGroup);
+    const saveObjects = [
+      { group: [{ groupId: selectedGroup[0].groupId }], crudOperation: 'delete' },
+      { group: [{ groupId: selectedGroup[0].linkedView.linkedViewPartnerGroupId }], crudOperation: 'delete' },
+    ];
+
+    this.dataSerializer.saveAnnotationGroups([...saveObjects], {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.linkedViewDelete,
+    });
+
+    
+  }
+
 
   /**
    * @returns a point that would be disconnected (no attached counted line) if the given

@@ -235,6 +235,20 @@ export class AnnotationsEffects {
     })
   ));
 
+  deleteLinkedViewAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.deleteLinkedViewAnnotations),
+    concatMap((action) => {
+      return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+        map(_ => {
+          return AnnotationActions.deleteLinkedViewAnnotationsSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(AnnotationActions.deleteLinkedViewAnnotationsError());
+        })
+      )
+    })
+  ));
+  
   saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveNonTakeoffAnnotations),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
