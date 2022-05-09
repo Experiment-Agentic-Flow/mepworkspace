@@ -14,8 +14,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/ecui/gainsight/tsconfig.lib.json", "libs/ecui/gainsight/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/gainsight/**"]
+        "lintFilePatterns": [
+          "libs/ecui/gainsight/**/*.ts",
+          "libs/ecui/gainsight/**/*.html"
+        ]
       }
     },
     "test": {

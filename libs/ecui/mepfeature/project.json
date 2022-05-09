@@ -14,8 +14,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": ["libs/ecui/mepfeature/tsconfig.lib.json", "libs/ecui/mepfeature/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**", "!libs/ecui/mepfeature/**"]
+        "lintFilePatterns": [
+          "libs/ecui/mepfeature/**/*.ts",
+          "libs/ecui/mepfeature/**/*.html"
+        ]
       }
     },
     "test": {

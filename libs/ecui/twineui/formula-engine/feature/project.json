@@ -7,11 +7,10 @@
     "lint": {
       "builder": "@angular-eslint/builder:lint",
       "options": {
-        "tsConfig": [
-          "libs/ecui/twineui/formula-engine/feature/tsconfig.lib.json",
-          "libs/ecui/twineui/formula-engine/feature/tsconfig.spec.json"
-        ],
-        "exclude": ["**/node_modules/**", "!libs/ecui/twineui/formula-engine/feature/**"]
+        "lintFilePatterns": [
+          "libs/ecui/twineui/formula-engine/feature/**/*.ts",
+          "libs/ecui/twineui/formula-engine/feature/**/*.html"
+        ]
       }
     },
     "test": {
