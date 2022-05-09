@@ -47,6 +47,7 @@ export class BomComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-    this.projectsFacade.bomUnloaded();
+    /* We don't want to clear selected bom while come back from supplier pricing */
+    //this.projectsFacade.bomUnloaded();
   }
 }
