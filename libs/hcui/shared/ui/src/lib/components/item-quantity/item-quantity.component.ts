@@ -87,7 +87,6 @@ export class ItemQuantityComponent implements OnInit {
     if (e.event) {
       this.emitValue();
     }
-    this.isDisabledQuantity();
   }
 
   setFocus() {
@@ -114,15 +113,5 @@ export class ItemQuantityComponent implements OnInit {
 
   notEqualsZeroValidation(control: AbstractControl) {
     return control.value === 0 && !this.allowZeroQuantity ? { equalsZero: true } : null;
-  }
-
-  private isDisabledQuantity() {
-    if(this.forceReadonly) {
-      this.disableInput('quantity');
-    }
-  }
-
-  private disableInput(inputName: string) {
-    this.quantityForm?.controls[inputName].disable();
   }
 }
