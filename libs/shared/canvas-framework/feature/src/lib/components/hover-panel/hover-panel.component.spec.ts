@@ -59,7 +59,7 @@ describe('HoverPanelComponent', () => {
 
   it('followLink() should emit hoverPanelEvent event', () => {
     component.linkId = "asdf";
-    component.data = {linkedViewPartnerDrawingId: 'dummy-id', viewport: {a: 321}};
+    component.data = {drawingId: 'dummy-id', viewport: {a: 321}};
     const emitSpy = spyOn(component.hoverPanelEvent, 'emit');
     component.followLink();
     expect(emitSpy).toHaveBeenCalledWith(component.data);

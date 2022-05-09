@@ -5222,16 +5222,16 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onNavigateToLinkedView', () => {
-    it('should navigate to the linked view based on the linkedViewPartnerDrawingId and viewport', () => {
+    it('should navigate to the linked view', () => {
 
-      const link = {linkedViewPartnerDrawingId: 'dummy-id', viewport: {a: 321}}; 
+      const link = {drawingId: 'dummy-id', viewport: {a: 321}}; 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
 
       component.onNavigateToLinkedView(link);
       fixture.detectChanges();
 
-      expect(canvasManager.setDrawingView).toHaveBeenCalledWith(link.linkedViewPartnerDrawingId, link.viewport);
+      expect(canvasManager.setDrawingView).toHaveBeenCalledWith(link.drawingId, link.viewport);
     });
   });
 

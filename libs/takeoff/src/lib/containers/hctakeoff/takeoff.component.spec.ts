@@ -613,7 +613,7 @@ describe('TakeoffComponent', () => {
     });
 
     it('should not call selectDrawingById method on Hover Panel Event when link type is not multi drawing link', () => {
-      const data = { linkType: LinkType.LinkedViewLink, linkedViewPartnerDrawingId: '1', viewport: {a:1} }
+      const data = { linkType: LinkType.LinkedViewLink, drawingId: '1', viewport: {a:1} }
       spyOn(component, 'selectDrawingById');
 
       component.onHoverPanelEvent(data);
