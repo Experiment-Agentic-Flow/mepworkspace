@@ -84,7 +84,14 @@ export const updateLineItemQuantity = createAction(
   props<{ itemId: string; quantity: number }>()
 );
 
+export const updateAssemblyQuantities = createAction(
+  '[EstimateTakeoff] Update Assembly Quantities',
+  props<{ itemId: string; countQuantity: number; lengthQuantity: number }>()
+);
+
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
+
+export const updateAssemblyQuantitiesSuccess = createAction('[EstimateTakeoff] Update Assembly Quantities Success');
 
 export const setAvailableLineItemSizes = createAction(
   '[EstimateTakeoff] Set Available Line Item Sizes',
@@ -163,6 +170,8 @@ const estimateTakeoffActions = union({
   graphicalQuantityChanged,
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
+  updateAssemblyQuantities,
+  updateAssemblyQuantitiesSuccess,
   updateSelectedLineItemDescription,
   updateSelectedLineItemQuantity,
   updateSelectedAssemblyQuantities,
