@@ -93,7 +93,6 @@ export class PropertyConstants {
   static stabiFilterDiameter2Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter2Description}`;
   static stabiFilterDiameter3Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter3Description}`;
   static stabiFilterDiameter4Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter4Description}`;
-  static stabiFilterDiameter1 = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter1}`;
   static stabiFilterProductSeries = `${PropertyConstants.baseStabiExtension}${PropertyConstants.productSeries}`;
   static stabiFilterPressureStage = `${PropertyConstants.baseStabiExtension}${PropertyConstants.pressureStage}`;
   static stabiFilterDischargeHead = `${PropertyConstants.baseStabiExtension}${PropertyConstants.dischargeHead}`;
