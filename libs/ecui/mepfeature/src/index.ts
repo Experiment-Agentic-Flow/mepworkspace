@@ -1,0 +1,6 @@
+export * from './lib/mepfeature.module';
+export * from './lib/services/mep-feature.service';
+export * from './lib/publicapi/MepFeatureAuthApi';
+export * from './lib/config/MepFeatureConfig';
+export * from './lib/config/MepFeatureConfigService';
+

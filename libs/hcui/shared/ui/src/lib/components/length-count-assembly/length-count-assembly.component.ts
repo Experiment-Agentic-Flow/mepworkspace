@@ -9,7 +9,7 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 })
 export class LengthCountAssemblyComponent implements OnInit {
   @Input() isImperialMeasurement: boolean;
-  @Input() isDrawingItems: boolean;
+  @Input() forceReadonly = false;
   @Input() assemblyType: AssemblyType;
   @Input() set lengthValue(value: number) {
     this.lengthNumericRepresentation = value !== 0 ? value : null;
@@ -54,8 +54,8 @@ export class LengthCountAssemblyComponent implements OnInit {
     ];
 
     this.lengthCountForm = this.formBuilder.group({
-      length: [{ value: this.lengthNumericRepresentation, disabled: !this.isWithLengthItems || this. isDrawingItems}, validators],
-      count: [{ value: this.countNumericRepresentation, disabled: !this.isWithCountItems || this. isDrawingItems }, validators],
+      length: [{ value: this.lengthNumericRepresentation, disabled: !this.isWithLengthItems }, validators],
+      count: [{ value: this.countNumericRepresentation, disabled: !this.isWithCountItems }, validators],
     });
   }
 
@@ -67,7 +67,6 @@ export class LengthCountAssemblyComponent implements OnInit {
     if (changes.assemblyType) {
       this.updateVisibilityForLengthAndCount(changes.assemblyType.currentValue);
     }
-    this.isDisabledLengthAndCount();
   }
 
   notEqualsZeroValidation(control: AbstractControl) {
@@ -109,18 +108,11 @@ export class LengthCountAssemblyComponent implements OnInit {
       this.countEdited.emit(undefined);
     }
 
-    if(this.isWithLengthItems && !this. isDrawingItems) {
+    if(this.isWithLengthItems) {
       this.enableInput('length');
     } else {
       this.disableInput('length');
       this.lengthEdited.emit(undefined);
-    }
-  }
-
-  private isDisabledLengthAndCount() {
-    if(this. isDrawingItems) {
-      this.disableInput('count');
-      this.disableInput('length');
     }
   }
 

@@ -1,4 +1,5 @@
 <dx-popup
+  id="create-workspace-popup-dropdown"
   *transloco="let d; read: 'sharedAnnotations.workspaceProperties'"
   [height]="'auto'"
   [width]="'auto'"
@@ -11,6 +12,7 @@
   [(visible)]="workspace"
   (onHiding)="cancel()"
   [wrapperAttr]="{ class: 'graphical-takeoff-dialog' }"
+  (onContentReady)="onContentReady($event)"
 >
   <form id="createWorkspaceForm" [formGroup]="form">
     <div class="form-group">
@@ -41,8 +43,7 @@
         [clearable]="false"
         [searchable]="false"
         formControlName="detailScale"
-        appendTo="body"
-        [readonly]="isIsometricScale$ | async "
+        [readonly]="isIsometricScale$ | async"
       >
         <ng-option *ngFor="let scale of scalesData$ | async" [value]="scale">
           {{ scale.name }}
