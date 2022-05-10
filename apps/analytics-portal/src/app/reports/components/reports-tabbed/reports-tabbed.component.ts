@@ -73,7 +73,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   private resizeTimer: any;
   private subscriptions: Subscription[] = [];
 
-  private expirationTimer: number;
+  private expirationTimer: any;
 
   constructor(
     public reportsService: ReportsService,
