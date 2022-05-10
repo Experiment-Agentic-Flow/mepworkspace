@@ -42,6 +42,7 @@ describe('ContentbrowserPropertiesPipe', () => {
     externalLength1: '1',
     externalLength2: '2',
     pressureStage: '10',
+    equipmentDiameter: '200',
     diameter1Description: '20',
     diameter1DescriptionDN: 'DN20',
     diameter1DescriptionIN: "20''",
@@ -49,8 +50,8 @@ describe('ContentbrowserPropertiesPipe', () => {
     diameter2DescriptionDN: 'DN12',
     diameter2DescriptionIN: "12''",
     maximumPressureDifference: '100',
-    maximumDifferentialPressureAt20C:'150',
-    subcategory:'COLUMN'
+    maximumDifferentialPressureAt20C: '150',
+    subcategory: 'COLUMN',
   };
 
   const mockedCatalog = {
@@ -196,39 +197,50 @@ describe('ContentbrowserPropertiesPipe', () => {
       expect(result).toEqual(expectedReturnValue);
     });
 
-    [
-      { itemName: noPropValue, expectedDisplayName: unknown },
-      {
-        itemName: mockedProduct["diameter1Description"],
-        expectedDisplayName: '20 mm',
-      },
-      {
-        itemName: mockedProduct["diameter1DescriptionDN"],
-        expectedDisplayName: 'DN 20',
-      },
-      {
-        itemName: mockedProduct["diameter1DescriptionIN"],
-        expectedDisplayName: '20 in',
-      },
-    ].forEach((args) => {
-      it("should return the correct diameter1 value", () => {
-        const contentDataServiceStubSpy = spyOn(contentDataServiceStub,"getProperty").and.returnValue(args.itemName);
-        const path = ComponentPropertyPathConstants.diameter1DescriptionPath;
-    
-        const result = pipe.transform(mockedCatalog, path.path);
-    
-        expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
-        expect(result).toEqual(args.expectedDisplayName);
-      });
-    });    
+  [
+    { itemName: noPropValue, expectedDisplayName: unknown },
+    {
+      itemName: mockedProduct['diameter1Description'],
+      expectedDisplayName: '20 mm',
+    },
+    {
+      itemName: mockedProduct['diameter1DescriptionDN'],
+      expectedDisplayName: 'DN 20',
+    },
+    {
+      itemName: mockedProduct['diameter1DescriptionIN'],
+      expectedDisplayName: '20 in',
+    },
+  ].forEach((args) => {
+    it('should return the correct diameter1 value', () => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(args.itemName);
+      const path = ComponentPropertyPathConstants.diameter1DescriptionPath;
+
+      const result = pipe.transform(mockedCatalog, path.path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
+      expect(result).toEqual(args.expectedDisplayName);
+    });
+  });
 
   using
     .cases(
       [noPropValue, ComponentPropertyPathConstants.maximumPressureDifferencePath, unknown],
       [noPropValue, ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath, unknown],
-      [mockedProduct['maximumPressureDifference'], ComponentPropertyPathConstants.maximumPressureDifferencePath, '100 bar'],
-      [mockedProduct['maximumDifferentialPressureAt20C'], ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath, '150 bar'])
-    .it('should return the correct maximum differential pressure at 20 C', (mockedReturnProperty, componentPropertyPath, expectedReturnValue) => {
+      [
+        mockedProduct['maximumPressureDifference'],
+        ComponentPropertyPathConstants.maximumPressureDifferencePath,
+        '100 bar',
+      ],
+      [
+        mockedProduct['maximumDifferentialPressureAt20C'],
+        ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath,
+        '150 bar',
+      ]
+    )
+    .it(
+      'should return the correct maximum differential pressure at 20 C',
+      (mockedReturnProperty, componentPropertyPath, expectedReturnValue) => {
         const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
           mockedReturnProperty
         );
@@ -237,7 +249,8 @@ describe('ContentbrowserPropertiesPipe', () => {
 
         expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, componentPropertyPath);
         expect(result).toEqual(expectedReturnValue);
-      });
+      }
+    );
 
   it('should return received catalog value otherwise', () => {
     const path = 'random';
@@ -260,7 +273,10 @@ describe('ContentbrowserPropertiesPipe', () => {
 
       const result = pipe.transform(mockedCatalog, path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productLengthPath);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.productLengthPath
+      );
       expect(result).toEqual(args.expectedReturnValue);
     });
   });
@@ -278,7 +294,10 @@ describe('ContentbrowserPropertiesPipe', () => {
 
       const result = pipe.transform(mockedCatalog, path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productHeightPath);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.productHeightPath
+      );
       expect(result).toEqual(args.expectedReturnValue);
     });
   });
@@ -296,7 +315,10 @@ describe('ContentbrowserPropertiesPipe', () => {
 
       const result = pipe.transform(mockedCatalog, path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productWidthPath);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.productWidthPath
+      );
       expect(result).toEqual(args.expectedReturnValue);
     });
   });
@@ -314,77 +336,121 @@ describe('ContentbrowserPropertiesPipe', () => {
 
       const result = pipe.transform(mockedCatalog, path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.subcategoryPath);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.subcategoryPath
+      );
       expect(result).toEqual(args.expectedReturnValue);
     });
   });
 
   using
     .cases(
-      [{length: noPropValue, height: noPropValue}, unknown + ' x ' + unknown],
-      [mockedProduct, mockedProduct.length + ' x ' + mockedProduct.height])
+      [{ length: noPropValue, height: noPropValue }, unknown + ' x ' + unknown],
+      [mockedProduct, mockedProduct.length + ' x ' + mockedProduct.height]
+    )
     .it('should return the correct Length x Height value', (mockedReturnProperty, expectedReturnValue) => {
       const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
-      .withArgs(mockedCatalog, ComponentPropertyPathConstants.productLengthPath).and.returnValue(
-        mockedReturnProperty.length
-        )
-      .withArgs(mockedCatalog, ComponentPropertyPathConstants.productHeightPath).and.returnValue(
-        mockedReturnProperty.height
-        );
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.productLengthPath)
+        .and.returnValue(mockedReturnProperty.length)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.productHeightPath)
+        .and.returnValue(mockedReturnProperty.height);
       const path = PropertyConstants.lengthAndHeight;
 
       const result = pipe.transform(mockedCatalog, path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productLengthPath);
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productHeightPath);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.productLengthPath
+      );
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.productHeightPath
+      );
       expect(result).toEqual(expectedReturnValue);
     });
 
   using
     .cases(
-      [{length: noPropValue, height: noPropValue, width: noPropValue}, unknown + ' x ' + unknown + ' x ' +unknown],
-      [mockedProduct, mockedProduct.length + ' x ' + mockedProduct.width + ' x ' + mockedProduct.height])
+      [{ length: noPropValue, height: noPropValue, width: noPropValue }, unknown + ' x ' + unknown + ' x ' + unknown],
+      [mockedProduct, mockedProduct.length + ' x ' + mockedProduct.width + ' x ' + mockedProduct.height]
+    )
     .it('should return the correct Length x Height x Width value', (mockedReturnProperty, expectedReturnValue) => {
       const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.productLengthPath).and.returnValue(
-          mockedReturnProperty.length
-          )
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.productHeightPath).and.returnValue(
-          mockedReturnProperty.height
-          )
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.productWidthPath).and.returnValue(
-          mockedReturnProperty.width
-          );
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.productLengthPath)
+        .and.returnValue(mockedReturnProperty.length)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.productHeightPath)
+        .and.returnValue(mockedReturnProperty.height)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.productWidthPath)
+        .and.returnValue(mockedReturnProperty.width);
       const path = PropertyConstants.lengthWidthHeight;
 
       const result = pipe.transform(mockedCatalog, path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productLengthPath);
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productHeightPath);
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.productWidthPath);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.productLengthPath
+      );
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.productHeightPath
+      );
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.productWidthPath
+      );
       expect(result).toEqual(expectedReturnValue);
     });
 
   using
     .cases(
-      [{dischargeHead: mockedProduct.dischargeHead, dischargeHeadAtNominalFlowRate: noPropValue }, '40'],
-      [{dischargeHead: noPropValue, dischargeHeadAtNominalFlowRate: mockedProduct.dischargeHeadAtNominalFlowRate }, '20',])
+      [{ dischargeHead: mockedProduct.dischargeHead, dischargeHeadAtNominalFlowRate: noPropValue }, '40'],
+      [
+        { dischargeHead: noPropValue, dischargeHeadAtNominalFlowRate: mockedProduct.dischargeHeadAtNominalFlowRate },
+        '20',
+      ]
+    )
     .it('should return the correct discharge head length value', (mockedReturnProperty, expectedReturnValue) => {
       const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadPath).and.returnValue(
-          mockedReturnProperty.dischargeHead
-          )
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath).and.returnValue(
-          mockedReturnProperty.dischargeHeadAtNominalFlowRate
-          );
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadPath)
+        .and.returnValue(mockedReturnProperty.dischargeHead)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath)
+        .and.returnValue(mockedReturnProperty.dischargeHeadAtNominalFlowRate);
 
       const path = PropertyConstants.dischargeHead;
 
       const result = pipe.transform(mockedCatalog, path);
 
       expect(contentDataServiceStubSpy).toHaveBeenCalledTimes(2);
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadPath);
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.dischargeHeadPath
+      );
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.dischargeHeadAtNominalFlowRatePath
+      );
       expect(result).toEqual(expectedReturnValue);
     });
+
+  [
+    { mockedReturnProperty: noPropValue, expectedReturnValue: unknown },
+    { mockedReturnProperty: mockedProduct.equipmentDiameter, expectedReturnValue: '200 mm' },
+  ].forEach((args) => {
+    it('should return the correct equipment diameter value', () => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.equipmentDiameterPath)
+        .and.returnValue(args.mockedReturnProperty);
+
+      const path = PropertyConstants.equipmentDiameter;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
+        mockedCatalog,
+        ComponentPropertyPathConstants.equipmentDiameterPath
+      );
+      expect(result).toEqual(args.expectedReturnValue);
+    });
+  });
 });

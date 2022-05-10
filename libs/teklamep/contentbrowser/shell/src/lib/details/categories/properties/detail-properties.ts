@@ -303,4 +303,12 @@ export class DetailProperties {
     labelName: 'controlType',
     objectPropertyName: DetailProperties.templateAttributesPath + '.controlType',
   };
+  static readonly equipmentDiameter: DetailProperty = {
+    labelName: 'diameter',
+    objectPropertyName: DetailProperties.templateAttributesPath + '.diameter',
+  };
+  static readonly connectorDiameter: DetailProperty = {
+    labelName: 'connectorDiameter',
+    objectPropertyName: DetailProperties.templateAttributesPath + '.diameter1Description',
+  };
 }
