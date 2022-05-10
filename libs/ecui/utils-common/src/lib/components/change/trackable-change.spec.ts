@@ -1,0 +1,54 @@
+import { ChangeType } from "./change-type";
+import { TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "./trackable-change";
+
+describe('TrackableChange', () => {
+
+  it('TrackableChangeUpdate', () => {
+    let subject = new TrackableChangeUpdate("1", "item", "code");
+    expect(subject.changeType).toBe(ChangeType.Update);
+    expect(Object.keys(subject.toValues).length).toBe(0);
+    subject = new TrackableChangeUpdate("1", "item", "code", "a", "b");
+    expect(Object.keys(subject.toValues).length).toBe(1);
+    subject = new TrackableChangeUpdate("1", "item", "code", "a", "a");
+    expect(Object.keys(subject.toValues).length).toBe(0);
+  });
+
+  it('combine', () => {
+    let subject = new TrackableChangeUpdate("1", "item", "code");
+    subject.addFieldChange("code", "a", "b");
+    expect(Object.keys(subject.toValues).length).toBe(1);
+
+    let subject1 = new TrackableChangeUpdate("1", "item", "code1");
+    subject1.addFieldChange("code1", "c", "d");
+
+    subject.combine(subject1);
+    let keys = Object.keys(subject.toValues);
+    expect(keys.length).toBe(2);
+    expect(keys.indexOf('code1') != -1).toBeTrue();
+    expect(keys.indexOf('code') != -1).toBeTrue();
+    expect(subject.toValues['code']).toBe('b');
+    expect(subject.toValues.code1).toBe('d');
+
+    keys = Object.keys(subject.fromValues);
+    expect(keys.length).toBe(2);
+    expect(keys.indexOf('code1') != -1).toBeTrue();
+    expect(keys.indexOf('code') != -1).toBeTrue();
+    expect(subject.fromValues.code).toBe('a');
+    expect(subject.fromValues['code1']).toBe('c');
+  });
+
+  it('TrackableChangeAddRecord', () => {
+    let item = {id: "1" , typeId:"Est-Item"}
+    let subject = new TrackableChangeAddRecord(item);
+    expect(subject.addedRecord).toBe(item);
+    expect(subject.changeType).toBe(ChangeType.Add);
+  });
+
+  it('TrackableChangeDeleteRecord', () => {
+    let item = {id: "1", typeId:"Est-Item"}
+    let subject = new TrackableChangeDeleteRecord(item);
+    expect(subject.deletedRecord).toBe(item);
+    expect(subject.changeType).toBe(ChangeType.Delete);
+  });
+
+});
