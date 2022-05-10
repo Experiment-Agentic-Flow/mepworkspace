@@ -526,4 +526,48 @@ describe('ContextProcessor', () => {
       expect(result).toBe(true);
     });
   });
+
+  describe('canChangeZOrder()', () => {
+    it('should return false if selected object is not defined', () => {
+      const result = contextProcessor.canChangeZOrder({ } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    [
+      AnnotationsConstants.GROUP_TYPE.linkedView,
+      AnnotationsConstants.GROUP_TYPE.legend
+    ].forEach((groupType) =>
+      it(`should return false if group type is ${groupType}`, () => {
+        const result = contextProcessor.canChangeZOrder({
+          selectedObject:{   
+            groupType: groupType     
+          }  
+        } as ContextInfo);
+        expect(result).toBe(false);
+      }));
+    [
+      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+      AnnotationsConstants.GROUP_TYPE.arrow,
+      AnnotationsConstants.GROUP_TYPE.calibrationLine,
+      AnnotationsConstants.GROUP_TYPE.circle,
+      AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+      AnnotationsConstants.GROUP_TYPE.dimensionLine,
+      AnnotationsConstants.GROUP_TYPE.highlighter,
+      AnnotationsConstants.GROUP_TYPE.highlighterLine,
+      AnnotationsConstants.GROUP_TYPE.rectangle,
+      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+      AnnotationsConstants.GROUP_TYPE.stickyNote,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+    ].forEach((groupType) =>
+      it(`should return true if group type is ${groupType}`, () => {
+        const result = contextProcessor.canChangeZOrder({
+          selectedObject:{   
+            groupType: groupType     
+          }  
+        } as ContextInfo);
+        expect(result).toBe(true);
+      }));
+    });
 });

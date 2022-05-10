@@ -1082,6 +1082,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case 'saveGroups': {
+        if ( event.data.objects.length > 0 && event.data.options.actionType === ActionType.linkedViewDelete){
+          this.annotationsFacade.deleteLinkedViewAnnotations(event.data.objects);
+          break;
+        }
+
         const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = this.getAnnotationGroupSaveObjects(
           event.data.objects,
           event.data.options.actionType
@@ -1099,12 +1104,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
           this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
-          if (event.data.options.actionType === ActionType.linkedViewDelete){
-            this.annotationsFacade.deleteLinkedViewAnnotations(annotationGroupSaveObjects);
-          }
-          else{
-            this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
-          }
+          this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
         }
         break;
       }

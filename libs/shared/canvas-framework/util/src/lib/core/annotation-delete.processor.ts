@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { select } from '@ngrx/store';
 import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 import DataSerializer from './data-serializer';
@@ -73,8 +73,7 @@ export class AnnotationDeleteProcessor {
       }
 
       if (group[0].groupType === GROUP_TYPE.linkedView){
-        this.deleteLinkedView(group);
-        return true;
+        return this.deleteLinkedView(group);
       }
 
       const tryDelete = (object) => {
@@ -238,18 +237,18 @@ export class AnnotationDeleteProcessor {
 
     ObjectUtils.destroy(selectedGroup);
     const saveObjects = [
-      { group: [{ groupId: selectedGroup[0].groupId }], crudOperation: 'delete' },
-      { group: [{ groupId: selectedGroup[0].linkedView.linkedViewPartnerGroupId }], crudOperation: 'delete' },
+      { annotationGroup: { id: selectedGroup[0].groupId, annotations:[] }, crudOperation: 'delete' },
+      { annotationGroup: { id: selectedGroup[0].linkedView.linkedViewPartnerGroupId,  annotations:[] }, crudOperation: 'delete' },
     ];
 
-    this.dataSerializer.saveAnnotationGroups([...saveObjects], {
-      isNew: false,
-      unCount: false,
-      notify: true,
-      context: null,
-      actionType: ActionType.linkedViewDelete,
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.saveAnnotationsCallBack,
+      type: 'data',
+      action: 'saveGroups',
+      data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},
     });
 
+    return true;
     
   }
 
