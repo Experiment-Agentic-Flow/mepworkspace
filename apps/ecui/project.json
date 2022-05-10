@@ -148,7 +148,7 @@
       "outputs": ["testreports/ecui"]
     },
     "lint": {
-      "builder": "@angular-devkit/build-angular:tslint",
+      "builder": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "apps/ecui/**/*.ts",
