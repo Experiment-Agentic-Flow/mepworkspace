@@ -73,7 +73,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
@@ -5133,9 +5133,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onHoverPanelEvent', () => {
     it('should call changeDrawing with the drawingId', () => {
+      const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' }
       const changeSpy = spyOn(component, 'changeDrawing');
-      component.onHoverPanelEvent('1');
-      expect(changeSpy).toHaveBeenCalledWith('1');
+      component.onHoverPanelEvent(data);
+      expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
     });
   });
 
@@ -5218,6 +5219,20 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onCancelCurrentTakeoff();
       expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
     })
+  });
+
+  describe('onNavigateToLinkedView', () => {
+    it('should navigate to the linked view', () => {
+
+      const link = {drawingId: 'dummy-id', viewport: {a: 321}}; 
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+
+      component.onNavigateToLinkedView(link);
+      fixture.detectChanges();
+
+      expect(canvasManager.setDrawingView).toHaveBeenCalledWith(link.drawingId, link.viewport);
+    });
   });
 
 });
