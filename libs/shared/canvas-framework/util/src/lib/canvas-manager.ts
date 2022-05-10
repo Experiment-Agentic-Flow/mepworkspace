@@ -4,8 +4,10 @@ import {
   COMMAND
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
+  ActionType,
   Annotation,
   CalibrationKnownLength,
+  CrudOperation,
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
@@ -829,6 +831,20 @@ export class CanvasManager {
     }
   }
 
+  private setMultiPageRunInfoOnTool(tool: CanvasTool) {
+    if (!this.activeCanvasService.isMultiPageRunInprogress || !this.activeCanvasService.currentMultiPageRunInfo) {
+      return;
+    }
+
+    if (ActiveCanvas.drawingId === this.activeCanvasService.currentMultiPageRunInfo?.revisionId) {
+      this.activeCanvasService.cancelRun(false);
+      return;
+    }
+
+    tool.continuedRun = true;
+    tool.runInfo = this.activeCanvasService.currentMultiPageRunInfo;
+  }
+
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
@@ -837,6 +853,7 @@ export class CanvasManager {
       this.clearSelection();
     }
 
+    this.setMultiPageRunInfoOnTool(tool);
     this.setNextTakeoffOnTool(tool);
 
     if (tool.style) {
@@ -922,6 +939,9 @@ export class CanvasManager {
       width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
       height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
     );
+    rectangle.strokeWidth = 2;
+    rectangle.width += rectangle.strokeWidth;
+    rectangle.height += rectangle.strokeWidth;
 
     this.utilities.setObjectSpecialStyle(rectangle);
     rectangle.setCoords();
@@ -1296,18 +1316,33 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectLayer(properties: { groupId: string; layerId: string }) {
+  updateObjectLayer(properties: { groupId: string, layerId: string, linkedView: any }) {
     let objectGroup: any[];
-    const objectsToSave = [];
+    
     if (!properties.groupId) {
       return;
     }
-    objectGroup = Selector.getObjectGroup(properties.groupId);
 
+    if (properties.linkedView?.linkedViewPartnerGroupId){
+      this.updateLinkedViewLayer(properties);
+    }
+    else {
+      objectGroup = Selector.getObjectGroup(properties.groupId);
+      const objectsToSave = this.updateLayerIdOnGroup(objectGroup,properties.layerId);
+
+      ActiveCanvas.canvas.requestRenderAll();
+      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+      this.bindObjectDecorations();
+      objectsToSave.length = 0;
+    }
+  }
+
+  updateLayerIdOnGroup(objectGroup, layerId: string){
+    const objectsToSave = [];
     objectGroup.forEach((obj) => {
       if (obj) {
         obj.set({
-          layerId: properties.layerId,
+          layerId: layerId,
         });
 
         obj.dirty = true;
@@ -1315,10 +1350,22 @@ export class CanvasManager {
       }
     });
 
+    return objectsToSave;
+  }
+
+  updateLinkedViewLayer(properties: { groupId: string, layerId: string, linkedView: any }){
+    const objectLinkedViewGroup = Selector.getObjectGroup(properties.groupId);
+    const groupSaveObjects = [{group: this.updateLayerIdOnGroup(objectLinkedViewGroup,properties.layerId), crudOperation: CrudOperation.save }]
+    
+    //if the other link is on the same drawing, then update its layer too
+    if (objectLinkedViewGroup[0].drawingId === properties.linkedView.linkedViewPartnerDrawingId){
+      const otherLinkedViewGroup = Selector.getObjectGroup(properties.linkedView.linkedViewPartnerGroupId);
+      groupSaveObjects.push({group: this.updateLayerIdOnGroup(otherLinkedViewGroup,properties.layerId),crudOperation: CrudOperation.save });
+    }
+
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
+    this.dataSerializer.saveAnnotationGroups(groupSaveObjects, { isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate });
+    this.bindObjectDecorations();    
   }
 
   updateObjectLabel(properties: any) {

@@ -70,7 +70,12 @@ export class NotificationsSender implements OnDestroy {
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
         const takeoffIds = annotationGroups
-          .filter((group) => groupIds.includes(group.id) && group.estimateLineItemId)
+          .filter(
+            (group) =>
+              groupIds.includes(group.id) &&
+              group.estimateLineItemId &&
+              group.annotations.every((obj) => obj.multiDrawingLink?.linkGroupId !== 'PENDING')
+          )
           .map((group) => group.estimateLineItemId);
         if (takeoffIds.length < 1) {
           return;
@@ -86,12 +91,12 @@ export class NotificationsSender implements OnDestroy {
         const uom = activeDrawingScale.drawingUoM.abbreviation;
 
         const counts = takeoffIds.map((takeoffId) => {
-          const measurements = annotationGroups
+          const allMeasurements = annotationGroups
             .filter((group) => group.estimateLineItemId === takeoffId)
             .map((group) => {
               const qty = this.annotationQuantityProcessor.getGroupQuantities(group);
               return {
-                measurementId: group.id,
+                measurementId: group.multiPageId || group.id,
                 pointCount: qty.countedCount,
                 segmentCount: qty.countedSegments,
                 length: qty.countedLength,
@@ -100,6 +105,10 @@ export class NotificationsSender implements OnDestroy {
               };
             });
 
+          //get unique measurement by id
+          const measurements = allMeasurements.filter(
+            (measurement, i, arr) => arr.findIndex((m) => m.measurementId === measurement.measurementId) === i
+          );
           return { takeoffId, measurements };
         });
 

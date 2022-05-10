@@ -67,7 +67,7 @@ export class CursorEventsProcessor {
       let tooltipInfo = {};
       if ((target?.selectable && target.supportHover) ||
         (target?.specialType === DecorationSpecialTypes.linkDecoration && target.supportHover) ||
-        (target?.specialType === DecorationSpecialTypes.linkDecoration && target.groupType === AnnotationsConstants.GROUP_TYPE.linkedView)) {
+        target?.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
           object: target,
