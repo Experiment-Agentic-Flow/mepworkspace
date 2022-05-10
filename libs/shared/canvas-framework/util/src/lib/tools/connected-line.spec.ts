@@ -685,6 +685,8 @@ describe('ConnectedLineTool', () => {
 
         ActiveTool.tool.continuedRun = true;
         ActiveTool.tool.runInfo = mockRunInfo;
+        ActiveCanvas.drawingId = undefined;
+        ActiveCanvas.drawingName = undefined;
 
         connectedLineTool.onMouseUp({ e: event });
 
@@ -972,6 +974,8 @@ describe('ConnectedLineTool', () => {
 
       ActiveTool.tool.runInfo = mockRunInfo;
       ActiveTool.tool.continuedRun = true;
+      ActiveCanvas.drawingId = undefined;
+      ActiveCanvas.drawingName = undefined;
       (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
         countedLength: 1,
         countedCount: 2,
@@ -1050,8 +1054,8 @@ describe('ConnectedLineTool', () => {
         linkDrawingName: 'drawingName',
         linkLength: 23,
         linkPointId: 'linkPointId',
-        linkRevisionId: 'revisionId',        
-        thisDrawingName: undefined,        
+        linkRevisionId: 'revisionId',
+        thisDrawingName: undefined,
         thisRevisionId: undefined,
         linkGroupId: undefined,
       });

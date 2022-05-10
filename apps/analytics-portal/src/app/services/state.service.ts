@@ -133,6 +133,58 @@ export class StateService {
     return this.subjectUnreadConversationCount.getValue();
   }
 
+  public get effectiveRole(): string {
+    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+      if (this.subjectSelectedRole.getValue() === null) {
+        if(this.storageService.getReportRoleChoice() === null){
+          this.subjectSelectedRole.next(this.currentUser.customerRole.toLowerCase());
+        }
+        else{
+          this.subjectSelectedRole.next(this.storageService.getReportRoleChoice());
+        }
+      }
+      return this.subjectSelectedRole.getValue();
+    }
+    else{
+      return this.currentUser.customerRole;
+    }
+  }
+
+  public get effectiveParentCustomerId(): string {
+    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+      if (this.subjectSelectedParentCustomerId.getValue() === null) {
+        if(this.storageService.getReportParentCustomerId() === null){
+          this.subjectSelectedParentCustomerId.next(this.currentUser.customerId.toString());
+        }
+        else{
+          this.subjectSelectedParentCustomerId.next(this.storageService.getReportParentCustomerId());
+        }
+      }
+      return this.subjectSelectedParentCustomerId.getValue();
+    }
+    else{
+      return this.currentUser.customerId.toString();
+    }
+  }
+
+  public get effectiveChildCustomerId(): string {
+    const child = this.subjectSelectedChildCustomerId.getValue();
+    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+      if (this.subjectSelectedChildCustomerId.getValue() === null) {
+        if(this.storageService.getReportChildCustomerId() === null){
+          this.subjectSelectedChildCustomerId.next(this.currentUser.customerId.toString());
+        }
+        else{
+          this.subjectSelectedChildCustomerId.next(this.storageService.getReportChildCustomerId());
+        }
+      }
+      return this.subjectSelectedChildCustomerId.getValue();
+    }
+    else{
+      return child ? child : this.currentUser.customerId.toString();
+    }
+  }
+
   public updateConversationReadStatus(conversationId: number): void {
     const selectedNotification = this.conversations.filter(x => x.conversationId === conversationId);
 
@@ -242,64 +294,12 @@ export class StateService {
     return role === CustomerRole.manufacturer ? '/home' : environment.defaultRouterPath;
   }
 
-  public get effectiveRole(): string {
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      if (this.subjectSelectedRole.getValue() === null) {
-        if(this.storageService.getReportRoleChoice() === null){
-          this.subjectSelectedRole.next(this.currentUser.customerRole.toLowerCase());
-        }
-        else{
-          this.subjectSelectedRole.next(this.storageService.getReportRoleChoice());
-        }
-      }
-      return this.subjectSelectedRole.getValue();
-    }
-    else{
-      return this.currentUser.customerRole;
-    }
-  }
-
   public setEffectiveRole(role: string){
     this.subjectSelectedRole.next(role);
   }
 
-  public get effectiveParentCustomerId(): string {
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      if (this.subjectSelectedParentCustomerId.getValue() === null) {
-        if(this.storageService.getReportParentCustomerId() === null){
-          this.subjectSelectedParentCustomerId.next(this.currentUser.customerId.toString());
-        }
-        else{
-          this.subjectSelectedParentCustomerId.next(this.storageService.getReportParentCustomerId());
-        }
-      }
-      return this.subjectSelectedParentCustomerId.getValue();
-    }
-    else{
-      return this.currentUser.customerId.toString();
-    }
-  }
-
   public setEffectiveParentCustomerId(parentCustomerId: string){
     this.subjectSelectedParentCustomerId.next(parentCustomerId);
-  }
-
-  public get effectiveChildCustomerId(): string {
-    const child = this.subjectSelectedChildCustomerId.getValue();
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      if (this.subjectSelectedChildCustomerId.getValue() === null) {
-        if(this.storageService.getReportChildCustomerId() === null){
-          this.subjectSelectedChildCustomerId.next(this.currentUser.customerId.toString());
-        }
-        else{
-          this.subjectSelectedChildCustomerId.next(this.storageService.getReportChildCustomerId());
-        }
-      }
-      return this.subjectSelectedChildCustomerId.getValue();
-    }
-    else{
-      return child ? child : this.currentUser.customerId.toString();
-    }
   }
 
   public setEffectiveChildCustomerId(childCustomerId: string){

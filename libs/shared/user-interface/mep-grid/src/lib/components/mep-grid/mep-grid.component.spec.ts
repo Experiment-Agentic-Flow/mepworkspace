@@ -20,7 +20,6 @@ import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/sha
 import { rowSelectorColumn, MEPColumnOptions } from './options/column-options';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import DataSource from 'devextreme/data/data_source';
-import Store from 'devextreme/data/abstract_store';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { createGridOptions } from './options/grid-options';
@@ -1961,6 +1960,10 @@ describe('MEPGridComponent', () => {
     });
 
     it('should emit an grouping selection change event', () => {
+      component.allGroups = [
+        { id: 'itemType', name: 'itemType' },
+        { id: 'supplier', name: 'supplier' },
+      ];
       component.dxGrid = <any>{
         instance: {
           on: jasmine.createSpy('on'),
@@ -1990,21 +1993,25 @@ describe('MEPGridComponent', () => {
     });
 
     it('should set grouping applied on custom components', () => {
+      component.allGroups = [
+        { id: 'itemType', name: 'itemType' },
+        { id: 'supplier', name: 'supplier' },
+      ];
       component.dxGrid = <any>{
         instance: {
           on: jasmine.createSpy('on'),
           getVisibleColumns: () => {
             return [
               {
-                dataField: 'itemType',
+                name: 'itemType',
                 groupIndex: 1,
               },
               {
-                dataField: 'supplier',
+                name: 'supplier',
                 groupIndex: 0,
               },
               {
-                dataField: 'itemDescription',
+                name: 'itemDescription',
               },
             ];
           },
@@ -2020,6 +2027,38 @@ describe('MEPGridComponent', () => {
         .injector.get(MockCellTemplateComponent);
       expect(component.isGroupingApplied).toBeTruthy();
       expect(customComponent.isGroupingApplied).toBeTruthy();
+    });
+
+    it('should show selected groupings in selection popup if column have allow grouping enabled', () => {
+      component.allGroups = [
+        { id: 'supplier', name: 'supplier' },
+      ];
+      component.dxGrid = <any>{
+        instance: {
+          on: jasmine.createSpy('on'),
+          getVisibleColumns: () => {
+            return [
+              {
+                name: 'itemType',
+                groupIndex: 1,
+              },
+              {
+                name: 'supplier',
+                groupIndex: 0,
+              },
+              {
+                name: 'itemDescription',
+              },
+            ];
+          },
+        },
+      };
+      spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+
+      component.gridOptions.toolbarOptions.showColumnGrouping = true;
+      component.ngAfterViewInit();
+
+      expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith(['supplier']);
     });
   });
 

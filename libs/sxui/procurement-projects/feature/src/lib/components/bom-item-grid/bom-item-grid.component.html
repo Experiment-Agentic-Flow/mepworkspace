@@ -1,9 +1,15 @@
 <div
-  id="bomGridContainer"
+  id="bomItemGridContainer"
   class="mep-grid mep-grid-compact"
   [mepSpinner]="isBusy"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
-  <mep-grid #bomGrid id="bomItemsGrid" [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid #bomItemGrid id="bomItemsGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled"></mep-grid>
+
+  <mep-pricing-status
+    data-test="pricing-status"
+    (hidden)="onPricingStatusHidden($event)"
+  >
+  </mep-pricing-status>
 </div>

@@ -67,14 +67,6 @@ export class ProfileComponent implements OnInit {
   public parentCustomers: CustomerViewModel[] = [];
   public subscriptions: Subscription[] = [];
 
-  public get isUserExternal(): boolean {
-    return this.user?.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase();
-  }
-
-  public get isLoading(): boolean {
-    return this.isLoadingChild || this.isLoadingParent || this.isLoadingRole;
-  }
-
   constructor(public reportsService: ReportsService,
     public customerService: CustomerService,
     public userService: UserService,
@@ -82,6 +74,14 @@ export class ProfileComponent implements OnInit {
     public storageService: StorageService,
     public errorService: ErrorService,
     private router: Router) {
+  }
+
+  public get isUserExternal(): boolean {
+    return this.user?.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase();
+  }
+
+  public get isLoading(): boolean {
+    return this.isLoadingChild || this.isLoadingParent || this.isLoadingRole;
   }
 
   ngOnInit(): void {

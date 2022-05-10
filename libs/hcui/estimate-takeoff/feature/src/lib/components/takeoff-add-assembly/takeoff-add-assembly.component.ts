@@ -35,6 +35,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
+  @Input() isQuantityReadOnly: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
@@ -55,7 +56,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   newAssemblyItem: EstimateLineItem;
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
-
+  isLineItemDescriptionUniqueError$: Observable<any>;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
   assemblyTypeChanges = new BehaviorSubject<AssemblyType>(AssemblyType.Count);
@@ -84,15 +85,12 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   ) {}
 
   ngOnInit() {
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
     this.initalizeLaborAndPriceModel();
     this.addAssemblyForm = this.formBuilder.group({});
     this.addAssemblyForm.addControl(
       'assemblyDescriptionFormControl',
-      new FormControl(
-        { value: undefined, disabled: true },
-        [Validators.required, Validators.maxLength(100)],
-        this.uniqueAssemblyDescriptionValidatorFn.bind(this)
-      )
+      new FormControl({ value: undefined, disabled: true }, [Validators.required, Validators.maxLength(100)])
     );
     this.addAssemblyForm.addControl('workBreakdowns', new FormGroup({}));
 
@@ -174,6 +172,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       });
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
   }
 
   ngAfterViewInit() {
@@ -264,7 +263,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.countQuantity);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, this.countQuantity);
   }
 
   onDeleteAssemblyItemClicked(event: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
@@ -276,7 +275,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.countQuantity);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.estimateLineItem.assemblyCount);
   }
 
   onPanelClosed() {
@@ -288,19 +287,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   togglePanel(isVisible: boolean = false) {
     this.isOpen = isVisible;
     this.isOpenChange.emit(isVisible);
-  }
-
-  uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
-    if (!control.value || !this.estimateLineItem?.estimateId) {
-      return of(null);
-    }
-
-    return this.estimateLineItemService.assemblyItemExists(this.estimateLineItem.estimateId, control.value).pipe(
-      map((doesExist: boolean) => {
-        return doesExist ? { duplicatedDescription: true } : null;
-      }),
-      catchError(() => of(null))
-    );
   }
 
   private resetPanel() {
