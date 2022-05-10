@@ -44,7 +44,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 
 @Component({
@@ -1710,8 +1710,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  onHoverPanelEvent(drawingId) {
-    this.changeDrawing(drawingId);
+  onHoverPanelEvent(data) {
+    switch (data.linkType) {
+      case LinkType.MultiDrawingLink:
+        this.changeDrawing(data.drawingId)
+        break;
+
+      case LinkType.LinkedViewLink:
+        this.onNavigateToLinkedView(data);
+        break;
+    }
+  }
+
+  onNavigateToLinkedView(link) {
+    this.canvasManager.setDrawingView(link.drawingId, link.viewport);
   }
 
   changeDrawing(drawingId) {

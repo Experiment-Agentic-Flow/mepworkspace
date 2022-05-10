@@ -74,6 +74,8 @@ export interface Annotation {
   top?: number;
   transformMatrix: string;
   type: string;
+  description?: string;
+  userName?: string;
   version?: number;
   vertexStroke?: string;
   visible?: boolean;

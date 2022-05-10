@@ -216,7 +216,7 @@ describe('LinkedViewService', () => {
             top: 189, left: -456,
             linkedView: {
               linkedViewPartnerGroupId: "78910", 
-              viewport:{a: 123}, 
+              viewport:{a: 567}, 
               linkedViewPartnerDrawingId: "draw_2"
             }
           }
@@ -235,7 +235,7 @@ describe('LinkedViewService', () => {
               left: 432,
               linkedView: {
                 linkedViewPartnerGroupId: "1234", 
-                viewport:{a: 567}, 
+                viewport:{a: 123}, 
                 linkedViewPartnerDrawingId: "draw_1"
               }
             }
