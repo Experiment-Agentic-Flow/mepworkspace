@@ -154,11 +154,11 @@ export class EstimateLineItemService {
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
   }
 
-  updateAssemblyQuantities(estimateLineItemId: string, countQuantity: number, lengthQuantity: number) {
+  updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
     const formData = new FormData();
 
     formData.append('key', estimateLineItemId);
-    formData.append('values', JSON.stringify({ count: countQuantity, length: lengthQuantity }));
+    formData.append('values', JSON.stringify({ count: count, length: length }));
 
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
   }

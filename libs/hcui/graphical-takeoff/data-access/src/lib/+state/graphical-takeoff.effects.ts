@@ -185,16 +185,16 @@ export class GraphicalTakeoffEffects {
     )
   );
 
-  updateAssemblyAnnotationGroup$ = createEffect(() =>
+  updateLineItemAnnotationGroup$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(GraphicalTakeoffActions.updateAssemblyAnnotationGroup),
+    ofType(GraphicalTakeoffActions.updateLineItemAnnotationGroup),
     switchMap((action) => {
-      const { isAssemblyQuantitiesUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
+      const { isLineItemQuantitiesUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
       const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
 
-      this.estimateTakeoffFacade.updateAssemblyQuantities(action.annotationGroup.estimateLineItemId, action.countQuantity, action.lengthQuantity);
+      this.estimateTakeoffFacade.updateLineItemQuantities(action.annotationGroup.estimateLineItemId, action.count, action.length);
 
-      const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isAssemblyQuantitiesUpdated$]).pipe(
+      const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemQuantitiesUpdated$]).pipe(
         filter(([error, success]) => error || success),
         take(1),
         map(([error, success]) => {
