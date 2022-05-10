@@ -15,7 +15,7 @@ export class AddDistributorGridColumnDefinition {
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
       sortIndex: 0,
       sortOrder: 'asc',
-      cellTemplate: null,
+      cellTemplate: 'defaultCell'
     });
   }
 
