@@ -28,7 +28,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.manufacturer'),
     dataField: 'manufacturerName',
     name: 'manufacturerName',
-    allowGrouping: true
+    allowGrouping: true,
   });
 
   catalogNumber = createColumnOptions({
@@ -47,7 +47,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.commodity'),
     dataField: 'itemType',
     name: 'itemType',
-    allowGrouping: true
+    allowGrouping: true,
   });
 
   sourcePrice = createColumnOptions({
@@ -67,7 +67,7 @@ export class BomGridColumnDefinition {
     dataField: 'supplierName',
     name: 'supplierName',
     allowEditing: true,
-    allowGrouping: true
+    allowGrouping: true,
   });
 
   supplierPrice = createColumnOptions({
