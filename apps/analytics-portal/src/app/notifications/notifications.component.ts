@@ -36,11 +36,11 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   public hasItems = false;
   public subscriptions: Subscription[] = [];
 
+  constructor(private stateService: StateService) { }
+
   public get showSelectedItem(): boolean {
     return this.selectedItem !== null;
   }
-
-  constructor(private stateService: StateService) { }
 
   ngOnInit(): void {
     this.items = this.stateService.notifications$;

@@ -11,7 +11,7 @@
             *ngFor="let item of items | async"
             (click)="openNotification(item)"
           >
-            <i class="modus-icon material-icons">notifications</i>
+            <em class="modus-icon material-icons">notifications</em>
             <div [class.unread]="!item.isRead">
               <div class="body-text">{{ item.shortSubject }}</div>
               <div class="card-caption pt-1">{{ item.displaySentDate }}</div>
@@ -42,12 +42,12 @@
             aria-label="Close"
             (click)="hideSelected()"
           >
-            <i class="modus-icon material-icons">close</i>
+            <em class="modus-icon material-icons">close</em>
           </a>
         </div>
       </div>
       <div class="content-body">
-        <iframe #iframe ng-onload="iframeLoaded()" scrolling="no"></iframe>
+        <iframe #iframe ng-onload="iframeLoaded()" scrolling="no" title="document"></iframe>
       </div>
     </div>
   </div>

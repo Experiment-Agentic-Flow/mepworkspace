@@ -28,6 +28,15 @@
   },
   "showLegend": "Zeichnungslegende aktivieren",
   "hideLegend": "Zeichnungslegende deaktivieren",
+  "legendHeader": {
+    "style": "Stil",
+    "quantity":"Menge",
+    "description":"Bezeichnung",
+    "type":"Typ",
+    "estimator":"Kalkulator"
+  },
+  "legendItemCount" :"Anzahl",  
+  "legendItemLenght":"Länge",
   "showPointText": "Punkttext anzeigen",
   "hidePointText": "Punkttext ausblenden",
   "toast": {

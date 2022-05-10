@@ -44,7 +44,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 
 @Component({
@@ -201,7 +201,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
-  
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     private drawingFiltersService: DrawingFiltersService,
@@ -386,8 +386,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     combineLatest([
       this.annotationsFacade.annotationGroups$,
-      this.estimateFacade.selectedSubJob$,
-      this.linkedViewService.linkedViewsLoaded$,
+      this.estimateFacade.selectedSubJob$
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
@@ -397,7 +396,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           : annotationGroups;
         this.isMergeToastShown = false;
         this.isSplitToastShown = false;
+
+        //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
+        this.annotationGroups = this.annotationGroups.filter(group => group.drawingId === this.activeDrawing.id);
+
         this.updateAnnotationFilterCategories();
+
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
         }
@@ -1461,9 +1465,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
-
-    this.linkedViewService.loadLinkedViewsForDrawing();
-
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
@@ -1687,16 +1688,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
-          this.linkedViewService.loadLinkedViewsForDrawing();
-          if(!event.object.linkedViewPartnerId) {
+          if(!event.object.linkedView?.linkedViewPartnerDrawingId) {            
             return;
           }
-          hoverInfo = { linkedView: { ...event.object } };
-          this.stateService.allViews$.pipe(take(1)).subscribe((views) => {
-            const view = views.find((view) => view.id === hoverInfo.linkedView.linkedViewPartnerId);
-            const drawing = drawings.find((drawing) => drawing.id === view.drawingId);
-            hoverInfo.linkedView.linkDrawingName = drawing?.name;
-          });
+
+          hoverInfo = { linkedView: { ...event.object.linkedView } };
+          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.linkedView.linkedViewPartnerDrawingId);
+          hoverInfo.linkedView.linkDrawingName = drawing?.name;
         }
         else {
           hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
@@ -1712,8 +1710,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  onHoverPanelEvent(drawingId) {
-    this.changeDrawing(drawingId);
+  onHoverPanelEvent(data) {
+    switch (data.linkType) {
+      case LinkType.MultiDrawingLink:
+        this.changeDrawing(data.drawingId)
+        break;
+
+      case LinkType.LinkedViewLink:
+        this.onNavigateToLinkedView(data);
+        break;
+    }
+  }
+
+  onNavigateToLinkedView(link) {
+    this.canvasManager.setDrawingView(link.drawingId, link.viewport);
   }
 
   changeDrawing(drawingId) {

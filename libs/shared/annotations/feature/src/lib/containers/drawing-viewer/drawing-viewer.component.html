@@ -4,6 +4,7 @@
       *ngFor="let tab of tabs"
       [drawingsAndScales]="drawingAndScale$ | async"
       (drawingSearchChanged)="onDrawingSearchChanged($event)"
+      (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
       [selectedDrawing]="activeDrawing"
     >
     </mep-drawing-tab>
