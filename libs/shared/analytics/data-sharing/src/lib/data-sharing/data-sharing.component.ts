@@ -1,8 +1,12 @@
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { GetProfileResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/get-profile-response-model';
+import { switchMap } from 'rxjs/operators';
+
 import { PostDataSharingPreferenceResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/post-data-sharing-preference-response-model';
 import { DataSharingConfig } from 'libs/shared/analytics/data-sharing/src/lib/config/data-sharing-config';
+import { GetUserRelationsResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/get-user-relations-response-model';
+import { of } from 'rxjs';
+import { DeleteUserRelationsResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/delete-user-relation-response-model';
 
 
 @Component({
@@ -20,32 +24,54 @@ export class DataSharingComponent implements OnInit {
   @Input() title = '';
   @Input() text = '';
   @Input() buttonText = '';
-  @Input() accepted = false;
-  @Input() uuid ='';
+  @Input() userUuid ='';
   @Output() acceptedResponse = new EventEmitter();
   @Output() rejectedResponse = new EventEmitter();
   @Output() errorResponse = new EventEmitter();
-  
-  public profileUrl = `${this.dataSharingConfig.profilesBaseUrl}}profiles/users/${this.uuid}/relations`;
+
+  public consentRelationUuid: string? = null;
+  public disableSubmit = true;
+  public accepted = false;
 
   ngOnInit(): void {
+    this.getUserRelations().pipe(switchMap(response => {
+      response.relations.forEach((relation) => {
+        const accepted = relation.targetProfileTrn === this.dataSharingConfig.acceptedConsentTrn;
+        const rejected = relation.targetProfileTrn === this.dataSharingConfig.rejectedConsentTrn;
+        if(accepted || rejected) {
+          this.accepted = accepted;
+          this.consentRelationUuid = relation.uuid;
+        }
+      });
+      
+      return this.consentRelationUuid? this.deleteUserRelation(this.consentRelationUuid): of(null)
+    })).subscribe(
+      (response) => {
+        this.consentRelationUuid = null;
+        this.disableSubmit = false;
+      },
+      () => this.errorResponse.emit()
+    )
+  }
+
+  public getUserRelations() {
+    return this.http.get<GetUserRelationsResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}/profiles/users/${this.userUuid}/relations/_filter`)
   }
   
+  public deleteUserRelation(relationUuid: string) {
+    return this.http.delete<DeleteUserRelationsResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}/profiles/relations/${relationUuid}`)
+  }
 
-  public submitDataSharingPreference() {
-    console.log('accepted', this.accepted)
-    this.http.get<GetProfileResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}profiles/users/me`).subscribe((response: GetProfileResponseModel) => {
-      this.http.post<PostDataSharingPreferenceResponseModel>(this.profileUrl, {
-        context:response.trn,
-        targetProfileTrn: "trn:profiles:consents:dec4a9a7-1e8b-4e12-8767-472acaa69548",
-        relationName:  String(this.accepted),
-        attributes: {}
-      }).subscribe(
-        () => this.accepted? this.acceptedResponse.emit() : this.rejectedResponse.emit(),
-        () => this.errorResponse.emit()
-      )
-    }, () =>{
-      this.errorResponse.emit()
+  public postUserRelation() {
+    return this.http.post<PostDataSharingPreferenceResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}/profiles/users/${this.userUuid}/relations`, {
+      context: `trn:profiles:users:${this.userUuid}`,
+      targetProfileTrn: this.accepted? this.dataSharingConfig.acceptedConsentTrn : this.dataSharingConfig.rejectedConsentTrn,
+      relationName:  'provides',
+      attributes: {}
     })
+    .subscribe(
+      () => this.accepted? this.acceptedResponse.emit() : this.rejectedResponse.emit(),
+      () => this.errorResponse.emit()
+    )
   }
 }
