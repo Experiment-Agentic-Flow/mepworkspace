@@ -1652,7 +1652,7 @@ describe('CanvasManager', () => {
           userId: 'Test',
           name: 'Test',
           originalFileName: 'Test',
-          imagePath: 'Test',
+          imagePath: 'Test.svg',
           thumbnailPath: 'Test',
           estimateId: 'Test',
           scaleId: 'Test',
