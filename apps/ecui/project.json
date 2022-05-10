@@ -150,8 +150,10 @@
     "lint": {
       "builder": "@angular-devkit/build-angular:tslint",
       "options": {
-        "tsConfig": ["apps/ecui/tsconfig.app.json", "apps/ecui/tsconfig.spec.json"],
-        "exclude": ["**/node_modules/**"]
+        "lintFilePatterns": [
+          "apps/ecui/**/*.ts",
+          "apps/ecui/**/*.html"
+        ]
       }
     }
   }
