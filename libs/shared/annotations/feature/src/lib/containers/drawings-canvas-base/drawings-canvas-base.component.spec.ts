@@ -2983,6 +2983,29 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
       });
 
+      it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
+        const fakeEvent = {
+          action: 'saveGroups',
+          data: {
+            objects: [
+              { annotationGroup: {id: "123"} , crudOperation: 'delete' },
+              { annotationGroup: {id: "456"} , crudOperation: 'delete' },
+            ],
+            options: { actionType: ActionType.linkedViewDelete },
+          },
+        };
+
+        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+        spyOn(annotationsFacade, "deleteLinkedViewAnnotations");
+
+        component.onDataChanged(fakeEvent);
+
+        expect(annotationsFacadeStub.deleteLinkedViewAnnotations).toHaveBeenCalledWith([
+          { annotationGroup: {id: "123"} , crudOperation: 'delete' },
+        { annotationGroup: {id: "456"} , crudOperation: 'delete' },
+        ]);
+      });
+
       it(`should NOT call saveAnnotationGroups on the facade, when command objects is empty`, () => {
         const commandObject = { objects: [], options: { runEnded: false, isNew: false, actionType: ActionType.split } };
         const fakeEvent = {
