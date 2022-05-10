@@ -114,7 +114,7 @@ testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry)
   testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 7
-testRunner.When("the user clicks on Continue without drawing button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+testRunner.When("the user selects an option to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 8
 testRunner.Then("the fullscreen takeoff page is displayed", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
