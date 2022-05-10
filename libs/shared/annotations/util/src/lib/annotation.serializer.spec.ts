@@ -256,29 +256,32 @@ describe('AnnotationSerializer', () => {
         annotations: [{ id: '1' }, { id: '2' }],
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
+        user: { name: 'Zaphod' },
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
       } as AnnotationGroup);
 
       expect(result[0]).toEqual({
         id: '1',
+        userName: 'Zaphod',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         selectable: true,
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
       } as any);
 
       expect(result[1]).toEqual({
         id: '2',
+        userName: 'Zaphod',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         selectable: true,
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
       } as any);
     });
 
@@ -306,6 +309,18 @@ describe('AnnotationSerializer', () => {
 
         expect((result[0] as any).selectable).toEqual(testCase.expected);
       });
+    });
+
+    it('should set userName', () => {
+      const result = annotationSerializer.ungroup({
+        user: {
+          id: 'test-user-id',
+          name: 'Zaphod Beeblebrox',
+        },
+        annotations: [{}],
+      } as AnnotationGroup);
+
+      expect(result[0].userName).toBe('Zaphod Beeblebrox');
     });
   });
 });
