@@ -1,0 +1,57 @@
+import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+
+export class PanelToolbarItem {
+    name: string;
+    caption: string;
+    icon: string;
+    disabled = false;
+    selected = false;
+    visible = true;
+}
+
+@Component({
+    // tslint:disable-next-line: component-selector
+    selector: "panel-toolbar",
+    templateUrl: "./panel-toolbar.component.html",
+    styleUrls: [
+        "./panel-toolbar.component.css"
+    ]
+})
+export class PanelToolbarComponent {
+    @Input() items: PanelToolbarItem[] = [];
+    @Input() expandCollapseTitles: string[] = ['Expand', 'Collapse'];
+    @Output() itemClicked = new EventEmitter<string>();
+
+    expanded = false;
+
+    get visibleItems() { return this.items.filter(it => it.visible); }
+
+    toolbarClick(name: string): void {
+        if (name === 'toggle') {
+            this.expanded = !this.expanded;
+        } else {
+            const item = this.items.mustFind(it => it.name === name);
+            if (item.disabled) return;
+
+            const selected = this.items.firstOrDefault(it => it.selected);
+            if (selected) selected.selected = false;
+            
+            item.selected = true;
+            this.itemClicked.emit(name);
+        }
+    }
+
+    onKeyUpItem(event: KeyboardEvent, name: string) {
+        if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+            this.toolbarClick(name);
+        }
+    }
+
+    @Input() set sidePanelVisible(value: boolean) {
+        if (!value) {
+            const item = this.items.firstOrDefault(it => it.selected);
+            if (item) item.selected = false;
+        }
+    }
+}

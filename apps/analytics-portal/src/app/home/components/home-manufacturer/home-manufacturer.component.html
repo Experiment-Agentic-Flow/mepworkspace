@@ -17,9 +17,9 @@
         <div class="title">
           <div class="card-text">Advertisements</div>
           <div class="button">
-            <a class="btn btn-sm btn-outline-dark" routerLink="/reports/ads">
+            <button class="btn btn-sm btn-outline-dark" routerLink="/reports/ads">
               More Details...
-            </a>
+            </button>
           </div>
         </div>
         <img
@@ -32,9 +32,9 @@
         <div class="title">
           <div class="card-text">Search</div>
           <div class="button">
-            <a class="btn btn-sm btn-outline-dark" routerLink="/reports/itemSearch">
+            <button class="btn btn-sm btn-outline-dark" routerLink="/reports/itemSearch">
               More Details...
-            </a>
+            </button>
           </div>
         </div>
         <img
@@ -46,11 +46,13 @@
       <div class="report-container">
         <div class="title">
           <div class="card-text">Market Share</div>
-          <div class="button">
-            <a class="btn btn-sm btn-outline-dark" routerLink="/reports/marketShare">
-              More Details...
-            </a>
-          </div>
+            <span [tooltip]="lockPremium? 'Requires Premium' : null" class="tooltip-wrapper">
+              <div class="button">
+                <button class="btn btn-sm btn-outline-dark" routerLink="/reports/marketShare"  [disabled]="lockPremium">
+                  More Details...
+                </button>
+              </div>
+            </span>
         </div>
         <img
           src="../../../../assets/images/loader2.gif"
@@ -61,11 +63,13 @@
       <div class="report-container">
         <div class="title">
           <div class="card-text">Quote Wins</div>
-          <div class="button">
-            <a class="btn btn-sm btn-outline-dark" routerLink="/reports/quotes">
-              More Details...
-            </a>
-          </div>
+            <span [tooltip]="lockPremium? 'Requires Premium' : null"  class="tooltip-wrapper">
+              <div class="button">
+                <button class="btn btn-sm btn-outline-dark" routerLink="/reports/quotes" [disabled]="lockPremium">
+                  More Details...
+                </button>
+              </div>
+            </span>
         </div>
         <img
           src="../../../../assets/images/loader2.gif"
@@ -76,11 +80,13 @@
       <div class="report-container">
         <div class="title">
           <div class="card-text">Quote Losses</div>
-          <div class="button">
-            <a class="btn btn-sm btn-outline-dark" routerLink="/reports/quotes">
-              More Details...
-            </a>
-          </div>
+            <span [tooltip]="lockPremium? 'Requires Premium' : null"  class="tooltip-wrapper">
+                <div class="button">
+                  <button class="btn btn-sm btn-outline-dark" routerLink="/reports/quotes" [disabled]="lockPremium">
+                    More Details...
+                  </button>
+                </div>
+            </span>
         </div>
         <img
           src="../../../../assets/images/loader2.gif"
@@ -92,9 +98,9 @@
         <div class="title">
           <div class="card-text">Downloads</div>
           <div class="button">
-            <a class="btn btn-sm btn-outline-dark" routerLink="/reports/downloads">
+            <button class="btn btn-sm btn-outline-dark" routerLink="/reports/downloads">
               More Details...
-            </a>
+            </button>
           </div>
         </div>
         <img

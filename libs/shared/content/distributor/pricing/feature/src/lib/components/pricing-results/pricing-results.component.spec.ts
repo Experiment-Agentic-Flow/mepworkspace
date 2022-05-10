@@ -228,14 +228,14 @@ describe('PriceResultsComponent', () => {
     });
 
     it('should NOT refresh the grid when the pricing status closes with failure', () => {
-      pricingStatusComponent.hidden.emit(false);
+      pricingStatusComponent.hidden.emit({ isSuccess: false, isFinal: true });
       fixture.detectChanges();
 
       expect(dataSource.reload).not.toHaveBeenCalled();
     });
 
     it('should refresh grid when the pricing status closes with success', () => {
-      pricingStatusComponent.hidden.emit(true);
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
       fixture.detectChanges();
 
       expect(dataSource.reload).toHaveBeenCalled();
@@ -245,7 +245,7 @@ describe('PriceResultsComponent', () => {
     it('should reactivate the grid spinner when status closes with success', () => {
       component.isGridLoadPanelDisabled = true;
 
-      pricingStatusComponent.hidden.emit(true);
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
       fixture.detectChanges();
 
       expect(component.isGridLoadPanelDisabled).toEqual(false);

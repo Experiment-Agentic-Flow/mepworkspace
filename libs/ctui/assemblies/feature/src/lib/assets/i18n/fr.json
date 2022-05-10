@@ -15,5 +15,12 @@
       "size": "Taille",
       "base":"Base",
       "qty": "Qté"
+    },
+    "assembliesContentSearch": {
+      "library": "Bibliothèque"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Nom de l'assemblage",
+      "namePlaceholder": "Entrer un nom"
     }
 }

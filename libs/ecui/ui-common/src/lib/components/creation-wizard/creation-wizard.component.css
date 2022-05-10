@@ -1,0 +1,19 @@
+.close-button {
+  font-size: 34px;
+  color: #009AD9;
+  cursor: pointer;
+  margin-left: -4px;
+  margin-right: -10px;
+  vertical-align: middle;
+}
+
+#esc-text {
+  height: 20px;
+  color: #009AD9;
+  font-family: "Open Sans";
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 5px;
+  cursor: pointer;
+  margin: 0px 22px 0px 14px;
+}
