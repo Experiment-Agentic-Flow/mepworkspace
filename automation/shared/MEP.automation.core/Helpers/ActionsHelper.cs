@@ -3,6 +3,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace MEP.automation.core.Helper
 {
@@ -23,7 +24,12 @@ namespace MEP.automation.core.Helper
     public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
-      elementName.Clear();
+      elementName.SendKeys(Text);
+    }
+    public void ClearAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Click(elementName, maxWaitMs);
+      elementName.SendKeys(Keys.Backspace);
       elementName.SendKeys(Text);
     }
 

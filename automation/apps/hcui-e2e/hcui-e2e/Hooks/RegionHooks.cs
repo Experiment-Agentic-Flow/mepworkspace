@@ -53,7 +53,7 @@ namespace hcui_e2e.Hooks
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
-          waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
+          waitHelper.WaitUntilElementIsVisible(By.Id("createButton"), Times.MINUTE);
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
