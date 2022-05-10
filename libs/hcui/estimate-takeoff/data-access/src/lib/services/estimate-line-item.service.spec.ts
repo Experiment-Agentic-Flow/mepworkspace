@@ -445,6 +445,54 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('POST');
   });
 
+  it('createEstimateLineItem() should call make a post call to the create custom estimate line item endpoint when catalog is set as custom', () => {
+    const estimateLineItem: EstimateLineItem = {
+      id: "id",
+      catalog: Catalog.Custom,
+      catalogNumber: '12345',
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: '1',
+      itemDescription: 'Test description',
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: 0,
+      manufacturer: 'test manufacturer',
+      material: ' ',
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceTotal: 0,
+      priceLaborUnit: 100,
+      priceLaborUnitDisplayValue: '100',
+      priceQuantity: 1,
+      laborQuantity: 1,
+      sizeString: 'No Size',
+      sizes: [],
+      unitPrice: 123.89,
+      quantity: 0,
+      wbsMetadata: {},
+      isAssembly: false,
+    };
+
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const results = [];
+    subject.createEstimateLineItem(estimateLineItem).subscribe(eli => {
+      results.push(eli);
+    });
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/customlineitem');
+    request.flush(estimateLineItem);
+
+    expect(results.length).toEqual(1);
+    expect(results[0]).toEqual(estimateLineItem);
+    expect(request.request.method).toEqual('POST');
+  });
+
   it('should delete the EstimateLineItem', () => {
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
@@ -639,6 +687,8 @@ describe('EstimateLineItemService', () => {
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const estimateLineItem: EstimateLineItem = <any>{
+        assemblyCount: 12,
+        assemblyLength: 35,
         children: [
           {
             discountMultiplier: 1,
