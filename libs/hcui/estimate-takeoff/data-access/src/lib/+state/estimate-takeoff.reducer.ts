@@ -11,7 +11,7 @@ import cloneDeep from 'lodash/cloneDeep';
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
 export interface EstimateTakeoffState {
-  isAssemblyQuantitiesUpdated: boolean;
+  isLineItemQuantitiesUpdated: boolean;
   isAuditTrailLoaded: boolean;
   isAutoFittingsToggled: boolean;
   selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
@@ -32,7 +32,7 @@ export interface EstimateTakeoffPartialState {
 export const initialState: EstimateTakeoffState = {
   // set initial required properties
   selectedEstimateLineItem: undefined,
-  isAssemblyQuantitiesUpdated: false,
+  isLineItemQuantitiesUpdated: false,
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
@@ -130,18 +130,18 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.updateAssemblyQuantities.type: {
+    case EstimateTakeoffActions.updateLineItemQuantities.type: {
       state = {
         ...state,
-        isAssemblyQuantitiesUpdated: false,
+        isLineItemQuantitiesUpdated: false,
         isEstimateItemError: false,
       };
       break;
     }
-    case EstimateTakeoffActions.updateAssemblyQuantitiesSuccess.type: {
+    case EstimateTakeoffActions.updateLineItemQuantitiesSuccess.type: {
       state = {
         ...state,
-        isAssemblyQuantitiesUpdated: true,
+        isLineItemQuantitiesUpdated: true,
       };
       break;
     }

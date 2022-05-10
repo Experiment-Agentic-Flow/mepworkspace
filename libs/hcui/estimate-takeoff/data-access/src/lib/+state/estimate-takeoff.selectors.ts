@@ -24,9 +24,9 @@ export const getIsLineItemQuantityUpdated = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemQuantityUpdated
 );
 
-export const getIsAssemblyQuantitiesUpdated = createSelector(
+export const getIsLineItemQuantitiesUpdated = createSelector(
   getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isAssemblyQuantitiesUpdated
+  (state: EstimateTakeoffState) => state.isLineItemQuantitiesUpdated
 );
 
 export const getIsLineItemDeleted = createSelector(
@@ -65,7 +65,7 @@ export const getIsAutoFittingsToggled = createSelector(
 
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
-  getIsAssemblyQuantitiesUpdated,
+  getIsLineItemQuantitiesUpdated,
   getIsLineItemCreated,
   getIsLineItemQuantityUpdated,
   getIsLineItemDeleted,

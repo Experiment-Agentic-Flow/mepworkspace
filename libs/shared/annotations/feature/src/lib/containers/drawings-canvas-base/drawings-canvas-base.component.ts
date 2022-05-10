@@ -152,7 +152,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK; data: any }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasAssemblyAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasLineItemAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
@@ -1239,7 +1239,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const countedCount = groupCount.countedCount;
     const countedLength = groupCount.countedLength;
     if(this.isFeatureQuantityColumn && this.isLengthCountAssemblies) {
-      this.canvasAssemblyAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
     }
     else {
       const quantity = countedLength === 0 ? countedCount : countedLength;

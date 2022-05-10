@@ -45,9 +45,9 @@ export const updateAnnotationGroupFailure = createAction(
   props<{ message: any }>()
 );
 
-export const updateAssemblyAnnotationGroup = createAction(
-  '[GraphicalTakeoff] Update Assembly Annotation Group',
-  props<{ annotationGroup: AnnotationGroup; countQuantity: number; lengthQuantity: number }>());
+export const updateLineItemAnnotationGroup = createAction(
+  '[GraphicalTakeoff] Update Line Item Annotation Group',
+  props<{ annotationGroup: AnnotationGroup; count: number; length: number }>());
 
 export const deleteTakeoff = createAction(
   '[GraphicalTakeoff] Delete Takeoff',

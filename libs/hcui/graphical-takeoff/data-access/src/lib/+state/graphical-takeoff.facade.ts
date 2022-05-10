@@ -29,8 +29,8 @@ export class GraphicalTakeoffFacade {
       this.store.dispatch(GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotationGroup, quantity: quantity }));
   }
 
-  updateAssemblyAnnotationGroup(annotationGroup: AnnotationGroup, countQuantity: number, lengthQuantity: number) {
-    this.store.dispatch(GraphicalTakeoffActions.updateAssemblyAnnotationGroup({ annotationGroup: annotationGroup, countQuantity: countQuantity, lengthQuantity: lengthQuantity }));
+  updateLineItemAnnotationGroup(annotationGroup: AnnotationGroup, count: number, length: number) {
+    this.store.dispatch(GraphicalTakeoffActions.updateLineItemAnnotationGroup({ annotationGroup: annotationGroup, count: count, length: length }));
 }
 
   deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
