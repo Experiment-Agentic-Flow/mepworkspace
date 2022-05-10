@@ -21,6 +21,7 @@ namespace hcui_e2e.Pages.TakeoffOptions
       WaitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
       ActionsHelper.Click(_continueWithoutDrawingButton);
     }
+    public void ClickContinueWithDrawingButton() => ActionsHelper.Click(_continueWithDrawingButton);
   }
 
 }
