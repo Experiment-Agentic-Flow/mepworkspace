@@ -157,6 +157,24 @@ describe('LegendProcessor', () => {
             ],
             style: [],
           },
+          {
+            estimator: 'A.D.',
+            quantity: 77.68,
+            type: 'test',
+            description: [],
+            showQuantity: true,
+            svgShapes: [
+              {
+                svg: '<g><test>third item line</test></g>',
+                svgType: 'line',
+              },
+              {
+                svg: '<g><test>third item circle</test></g>',
+                svgType: 'circle',
+              },
+            ],
+            style: [],
+          },
         ];
         (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
 
@@ -309,11 +327,12 @@ describe('LegendProcessor', () => {
           .map((x) => x.trim())
           .join('');
         const svgStart = `<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='xMinYMin'><title>Legend</title>`;
-        const svgHeader = `<g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'><text  id='_1'  x='0' dy='1em'>Style</text><text  id='sortLegendQuantity_2'  x='125' dy='1em'>Quantity</text><text  id='sortLegendDescription_3'  x='250' dy='1em'>Description</text><text  id='sortLegendType_4'  x='375' dy='1em'>Type</text><text  id='sortLegendEstimator_5'  x='500' dy='1em'>Estimator</text></g>`;
-        const svgRow1 = `<g x="0" y="35" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(15, 55)"><test>first item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>4</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="35" text-anchor="start">First item, first description row</text><text id="descriptionItem_3" x="250" y="75" text-anchor="start">first item, second description row</text></g><text id="typeItem_4" x="375" dy='1.5em'>pointGroup</text><text id="estimatorItem_5" x="500" dy='1.5em'>Z.B.</text></g>`;
-        const svgRow2 = `<g x="0" y="115" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 135)"><test>second item line</test></g><g transform="translate(15, 135)"><test>second item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>connectedLine</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
-        const svgEnd = `<rect x='0' width='700' fill-opacity='0'  height='20' y='155'></rect></svg>`;
-        const expectedSvgString = svgStart + svgHeader + svgRow1 + svgRow2 + svgEnd;
+        const svgHeader = `<g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'><text  id='_1'  x='0' dy='1em'>en.canvas.legendHeader.style</text><text  id='sortLegendQuantity_2'  x='125' dy='1em'>en.canvas.legendHeader.quantity</text><text  id='sortLegendDescription_3'  x='250' dy='1em'>en.canvas.legendHeader.description</text><text  id='sortLegendType_4'  x='375' dy='1em'>en.canvas.legendHeader.type</text><text  id='sortLegendEstimator_5'  x='500' dy='1em'>en.canvas.legendHeader.estimator</text></g>`;
+        const svgRow1 = `<g x="0" y="35" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(15, 55)"><test>first item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>4</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="35" text-anchor="start">First item, first description row</text><text id="descriptionItem_3" x="250" y="75" text-anchor="start">first item, second description row</text></g><text id="typeItem_4" x="375" dy='1.5em'>en.canvas.legendItemCount</text><text id="estimatorItem_5" x="500" dy='1.5em'>Z.B.</text></g>`;
+        const svgRow2 = `<g x="0" y="115" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 135)"><test>second item line</test></g><g transform="translate(15, 135)"><test>second item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>en.canvas.legendItemLenght</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
+        const svgRow3 = `<g x="0" y="155" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 175)"><test>third item line</test></g><g transform="translate(15, 175)"><test>third item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>test</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
+        const svgEnd = `<rect x='0' width='700' fill-opacity='0'  height='20' y='195'></rect></svg>`;
+        const expectedSvgString = svgStart + svgHeader + svgRow1 + svgRow2 + svgRow3 + svgEnd;
         expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
         // verify shiftColumnsByMaxDescription

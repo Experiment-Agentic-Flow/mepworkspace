@@ -358,9 +358,25 @@ export class LegendProcessor {
             break;
           }
           case LEGEND_CONSTANTS.TYPE: {
+            let legendItemType;
+            switch (legendItem.type) {
+              case GROUP_TYPE.pointGroup:
+              case GROUP_TYPE.searchResults: {
+                legendItemType = this.translocoService.translate(`${featureScopeName}.legendItemCount`);
+                break;
+              }
+              case GROUP_TYPE.connectedLine: {
+                legendItemType = this.translocoService.translate(`${featureScopeName}.legendItemLenght`);
+                break;
+              }
+              default: {
+                legendItemType = legendItem.type;
+                break;
+              }
+            }
             content = `<text id="${LEGEND_CONSTANTS.TYPE + '_' + order}" x="${
               this.options.defaultColumnWidth * (order - 1)
-            }" dy='1.5em'>${legendItem.type}</text>`;
+            }" dy='1.5em'>${legendItemType}</text>`;
             break;
           }
           case LEGEND_CONSTANTS.ESTIMATOR: {
@@ -397,7 +413,7 @@ export class LegendProcessor {
      */
     const buildLegendHeader = () => {
       const headerItems = [
-        { id: '', text: this.translocoService.translate(`${featureScopeName}.legendHeader.syle`) }, //TODO: why id is ''?
+        { id: '', text: this.translocoService.translate(`${featureScopeName}.legendHeader.style`) },
         {
           id: LEGEND_CONSTANTS.SORT_QUANTITY,
           text: this.translocoService.translate(`${featureScopeName}.legendHeader.quantity`),

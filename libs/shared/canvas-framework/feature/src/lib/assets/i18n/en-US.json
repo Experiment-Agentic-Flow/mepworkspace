@@ -29,12 +29,14 @@
   "showLegend": "Activate Drawing Legend",
   "hideLegend": "Deactivate Drawing Legend",
   "legendHeader": {
-    "syle": "Style",
+    "style": "Style",
     "quantity":"Quantity",
     "description":"Description",
     "type":"Type",
     "estimator":"Estimator"
   },
+  "legendItemCount" :"Count",  
+  "legendItemLenght":"Length",
   "showPointText": "Show Point Text",
   "hidePointText": "Hide Point Text",
   "toast": {
