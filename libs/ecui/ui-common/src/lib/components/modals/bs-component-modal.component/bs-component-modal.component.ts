@@ -1,0 +1,41 @@
+import { Component, Input, OnDestroy } from '@angular/core';
+import * as $ from "jquery";
+
+@Component({
+  selector: 'twineworkspace-bs-component-modal',
+  templateUrl: './bs-component-modal.component.html',
+  styleUrls: ['./bs-component-modal.component.scss']
+})
+export class BsComponentModalComponent implements OnDestroy{
+
+  @Input() id = "bs-component-modal";
+  @Input() closeClickOutside = false;
+  @Input() modalDialog = true;
+  @Input() closeOnEsc = false;
+  @Input() backgroundColor = 'white';
+  @Input() class: string[] = [];
+  @Input() style: { [key: string]: string } = {};
+
+  ngOnDestroy() {
+    const modalBackdrop = document.getElementsByClassName('modal-backdrop show');
+    for (let i = 0; i < modalBackdrop.length; i++) {
+      modalBackdrop.item(i).remove();
+    }
+  }
+
+  // this is here for ModalAdapter
+  init(data: any) {
+    // not used at this point
+  }
+
+  show() {
+    $(`#${this.id}`).modal({
+      backdrop: (this.modalDialog ? (this.closeClickOutside ? true : 'static') : false),
+      keyboard: this.closeOnEsc
+    });
+  }
+
+  hide() {
+    $(`#${this.id}`).modal('hide');
+  }
+}

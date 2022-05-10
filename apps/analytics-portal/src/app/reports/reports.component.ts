@@ -39,7 +39,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   async ngOnInit(){
     this.customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
-    if(([CustomerRole.manufacturer, CustomerRole.contractor].includes(this.customerRole)) && this.stateService.currentUser.customerIsPremium) {
+    if(this.customerRole !== CustomerRole.distributor) {
       this.showTabbedReports = true;
     }
     else {
