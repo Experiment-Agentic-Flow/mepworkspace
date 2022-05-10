@@ -255,7 +255,9 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.gridOptions.export.customizeExcelCell).toEqual(fixture.componentInstance.customizeExcelCell);
+      expect(JSON.stringify(component.gridOptions.export.customizeExcelCell)).toEqual(
+        JSON.stringify(fixture.componentInstance.customizeExcelCell)
+      );
     });
 
     it('should have the spinner disabled initially', () => {
@@ -1024,7 +1026,7 @@ describe('SummaryGridComponent', () => {
 
   describe('customizeExcelCell', () => {
     describe('- on gridCell rowType - ', () => {
-      it('should not change anything if it is not of type equals data', () => {
+      it('should not change anything if it is not an existing customized type', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         const component = fixture.componentInstance;
         const exportArgs = { gridCell: { rowType: 'notDataType' }, value: 5 };
@@ -1113,6 +1115,105 @@ describe('SummaryGridComponent', () => {
               component.customizeExcelCell(exportArgs);
 
               expect(exportArgs).toEqual(expectedCustomizeExcelCellOptions);
+            });
+          });
+        });
+      });
+
+      describe('- equals of type group-', () => {
+        describe('- on column dataField -', () => {
+          describe('- equals to drawingId -', () => {
+            it('should set no drawing translation when drawing name is not defined', () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const translocoService = TestBed.inject(TranslocoService);
+              translocoService.translate = jasmine
+                .createSpy('translate')
+                .and.returnValue('')
+                .withArgs('summary.grouping.noDrawing')
+                .and.returnValue('No Drawing');
+              const exportArgs = {
+                gridCell: {
+                  rowType: 'group',
+                  value: 'invalid-drawing-id',
+                  column: { dataField: 'drawingId', caption: 'Drawing' },
+                },
+                value: 'Drawing',
+              };
+              component.requestOptions.estimateId = 'estimateId';
+              const stateService = TestBed.inject(StateService);
+              stateService.allDrawings$ = of([]);
+              fixture.detectChanges();
+
+              component.customizeExcelCell(exportArgs);
+
+              expect(exportArgs.value).toEqual('Drawing: No Drawing');
+            });
+
+            it('should set no drawing translation when no drawing is used', () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const translocoService = TestBed.inject(TranslocoService);
+              translocoService.translate = jasmine
+                .createSpy('translate')
+                .and.returnValue('')
+                .withArgs('summary.grouping.noDrawing')
+                .and.returnValue('No Drawing');
+              const exportArgs = {
+                gridCell: {
+                  rowType: 'group',
+                  value: 'no-drawing-id',
+                  column: { dataField: 'drawingId', caption: 'Drawing' },
+                },
+                value: 'Drawing',
+              };
+              component.requestOptions.estimateId = 'no-drawing-id';
+              const stateService = TestBed.inject(StateService);
+              stateService.allDrawings$ = of([]);
+              fixture.detectChanges();
+
+              component.customizeExcelCell(exportArgs);
+
+              expect(exportArgs.value).toEqual('Drawing: No Drawing');
+            });
+
+            it('should set drawing translation when real drawing is associated', () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const exportArgs = {
+                gridCell: {
+                  rowType: 'group',
+                  value: 'real-drawing-id',
+                  column: { dataField: 'drawingId', caption: 'Drawing' },
+                },
+                value: 'Drawing',
+              };
+              component.requestOptions.estimateId = 'estimateId';
+              const stateService = TestBed.inject(StateService);
+              stateService.allDrawings$ = of([<any>{ id: 'real-drawing-id', name: 'Real Drawing' }]);
+              fixture.detectChanges();
+
+              component.customizeExcelCell(exportArgs);
+
+              expect(exportArgs.value).toEqual('Drawing: Real Drawing');
+            });
+          });
+
+          describe('- not equals to drawingId -', () => {
+            it('should not change the args', () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const exportArgs = {
+                gridCell: {
+                  rowType: 'group',
+                  column: { dataField: 'otherColumn' },
+                },
+                value: 'Drawing',
+              };
+
+              component.customizeExcelCell(exportArgs);
+
+              expect(exportArgs.value).toEqual('Drawing');
             });
           });
         });
@@ -1284,7 +1385,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden(true);
+      component.onPricingStatusHidden({ isSuccess: true, isFinal: true});
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
     });
@@ -1308,7 +1409,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden(true);
+      component.onPricingStatusHidden({ isSuccess: true, isFinal: true});
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
@@ -1327,7 +1428,7 @@ describe('SummaryGridComponent', () => {
       const pricingStatusComponent = fixture.debugElement
         .query(By.directive(PricingStatusComponent))
         .injector.get(PricingStatusComponent);
-      pricingStatusComponent.hidden.emit(true);
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true});
 
       expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
@@ -1341,7 +1442,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden(false);
+      component.onPricingStatusHidden({ isSuccess: false, isFinal: true});
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });

@@ -1,6 +1,6 @@
 export interface BomLineModel {
+  id: string
   bomId: string;
-  bomLineId: string;
   itemId: string;
   catalog: string;
   manufacturerName: string;

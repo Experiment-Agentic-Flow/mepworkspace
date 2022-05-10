@@ -59,8 +59,34 @@ export class EstimateTakeoffEffects {
             );
             return EstimateTakeoffActions.createAssemblySuccess({ assembly });
           }),
+          catchError((err) => {
+            if (err.status === 409) {
+              return of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
+            } else {
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+              return of(EstimateTakeoffActions.estimateTakeoffError());
+            }
+          })
+        )
+      )
+    )
+  );
+
+  duplicateAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.duplicateAssembly),
+      concatMap((action) =>
+        this.estimateItemService.duplicateAssembly(action.assembly, true).pipe(
+          map((assembly) => {
+            const itemDescription = assembly.itemDescription;
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.successDuplicate', { itemDescription })
+            );
+            return EstimateTakeoffActions.duplicateAssemblySuccess({ assembly });
+          }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            const itemDescription = action.assembly.itemDescription;
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate', { itemDescription }));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
