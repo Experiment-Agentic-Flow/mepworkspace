@@ -211,6 +211,30 @@ export class AnnotationsEffects {
     })
   ));
 
+  saveLinkedViewAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveLinkedViewAnnotations),
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
+      action.payload.forEach((saveObject) => {
+        if (!saveObject.annotationGroup.user) {
+          saveObject.annotationGroup.user = {
+            id: userId,
+            name: userName
+          }
+        }
+      });     
+
+      return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+        map(_ => {
+          return AnnotationActions.saveLinkedViewAnnotationsSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(AnnotationActions.saveLinkedViewAnnotationsError());
+        })
+      )
+    })
+  ));
+
   saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveNonTakeoffAnnotations),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
@@ -439,7 +463,8 @@ export class AnnotationsEffects {
     concatMap(([action, selectedAnnotationGroup]) => {
       const commandArgs = {
         groupId: selectedAnnotationGroup.id,
-        layerId: action.selectedLayerId
+        layerId: action.selectedLayerId,
+        linkedView: selectedAnnotationGroup.annotations[0]?.linkedView
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
       command.executeImmediately = true;

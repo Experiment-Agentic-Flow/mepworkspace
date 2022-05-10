@@ -53,7 +53,7 @@ describe('AnnotationEffects', () => {
     saveLog() {},
   };
 
-  const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand', 'buildSimpleCommand']);
+  const mockToolsService = MockService(ToolsService);  
 
   const mockCancelRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
@@ -135,7 +135,7 @@ describe('AnnotationEffects', () => {
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: ToolsService, useValue: mockToolsService },
+        { provide: ToolsService, useFactory: () => mockToolsService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
@@ -262,6 +262,191 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('saveLinkedViewAnnotations$', () => {
+    it('should call saveAnnotationGroups() and dispatch saveLinkedViewAnnotationsSuccess$ action when succesfull', () => {
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: {
+            id: 'id1',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+          },
+          crudOperation: CrudOperation.save
+        },
+        {
+          annotationGroup: {
+            id: 'id2',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+          },
+          crudOperation: CrudOperation.save,
+        },
+      ];
+
+      const expected = [
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save         
+        },
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save
+        },
+      ];
+
+      actions$ = hot('a', { a: AnnotationsActions.saveLinkedViewAnnotations(<any>annotationGroupSaveObjects) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>expected) })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(expected);
+    });
+
+    it('should add current user info to the annotation data if no user info is present', () => {
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: {
+            id: 'id1',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+          },
+          crudOperation: CrudOperation.save
+        },
+        {
+          annotationGroup: {
+            id: 'id2',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+          },
+          crudOperation: CrudOperation.save
+        },
+      ];
+
+      const expected = [
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          crudOperation: CrudOperation.save          
+        },
+        {
+          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          crudOperation: CrudOperation.save
+        },
+      ];
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.userId$ = of('abc42');
+      stateServiceStub.userName$ = of('weasley');
+
+      actions$ = hot('a', { a: AnnotationsActions.saveLinkedViewAnnotations(<any>annotationGroupSaveObjects) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>expected) })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(expected);
+    });
+
+    it('should NOT add current user info to the annotation data if user info is present', () => {
+      const annotationGroups = [
+        {
+          annotationGroup: {
+            id: 'id1',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+            user: {
+              id: 'def43',
+              name: 'potter',
+            },
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+        {
+          annotationGroup: {
+            id: 'id2',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+            user: {
+              id: 'def43',
+              name: 'potter',
+            },
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.userId$ = of('abc42');
+      stateServiceStub.userName$ = of('weasley');
+
+      actions$ = hot('a', { a: AnnotationsActions.saveLinkedViewAnnotations(<any>annotationGroups) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>annotationGroups) })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroups);
+    });
+
+    it('should call saveAnnotationGroups() and dispatch saveLinkedViewAnnotationsError on error', () => {
+      const expected = <any>[
+        {
+          annotationGroup: {
+            id: 'test',
+            user: { id: '', name: '' },
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+        {
+          annotationGroup: {
+            id: 'test1',
+            user: { id: '', name: '' },
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
+
+      actions$ = hot('a', { a: AnnotationsActions.saveLinkedViewAnnotations(expected) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError('save error'));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(expected);
     });
   });
 
@@ -802,7 +987,7 @@ describe('AnnotationEffects', () => {
 
   describe('createAnnotationGroup$', () => {
     it('should start the current takeoff', () => {
-      mockToolsService.buildCommand.and.returnValue(of(mockStartRunCommand));
+      spyOn(mockToolsService,"buildCommand").and.returnValue(of(mockStartRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.createAnnotationGroup({}) });
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
@@ -815,7 +1000,7 @@ describe('AnnotationEffects', () => {
 
   describe('cancelTakeoff$', () => {
     it('should cancel the current takeoff', () => {
-      mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
+      spyOn(mockToolsService,"buildCommand").and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
@@ -828,7 +1013,7 @@ describe('AnnotationEffects', () => {
 
   describe('resetTakeoff$', () => {
     it('should reset the current takeoff', () => {
-      mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
+      spyOn(mockToolsService,"buildCommand").and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.resetCurrentTakeoff() });
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
@@ -841,7 +1026,7 @@ describe('AnnotationEffects', () => {
 
   describe('endRun$', () => {
     it('should dispatch end run command upon save annotation success', () => {
-      mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
+      spyOn(mockToolsService,"buildCommand").and.returnValue(of(mockEndRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}) });
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
@@ -1119,7 +1304,7 @@ describe('AnnotationEffects', () => {
       };
       stylesFacade.styles$ = of(<any>[mockStyle]);
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged('style1') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationStyleChanged$).toBeObservable(
@@ -1143,7 +1328,7 @@ describe('AnnotationEffects', () => {
       };
 
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationWorkspaceLabelChanged(label) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationWorkspaceLabelChanged$).toBeObservable(
@@ -1169,7 +1354,7 @@ describe('AnnotationEffects', () => {
       };
 
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationWorkspaceDetailScaleChanged(detailScale) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationWorkspaceDetailScaleChanged$).toBeObservable(
@@ -1194,7 +1379,7 @@ describe('AnnotationEffects', () => {
       };
 
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationNoteTextChanged(text) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationNoteTextChanged$).toBeObservable(
@@ -1217,7 +1402,7 @@ describe('AnnotationEffects', () => {
       };
 
       annotationFacade.selectedAnnotationGroup$ = of(null);
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationNoteTextChanged(text) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationNoteTextChanged$).toBeObservable(
@@ -1244,7 +1429,7 @@ describe('AnnotationEffects', () => {
 
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
       annotationFacade.selectedAnnotationIds$ = of(<any>selectedAnnotationIds);
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationPointTextChanged(text) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationPointTextChanged$).toBeObservable(
@@ -1269,7 +1454,7 @@ describe('AnnotationEffects', () => {
 
       annotationFacade.selectedAnnotationGroup$ = of(null);
       annotationFacade.selectedAnnotationIds$ = of(<any>selectedAnnotationIds);
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationPointTextChanged(text) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationPointTextChanged$).toBeObservable(
@@ -1293,7 +1478,7 @@ describe('AnnotationEffects', () => {
       };
       annotationFacade.selectedAnnotationId$ = of('test-1');
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.includeInCount(true) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.includeInCountChanged$).toBeObservable(
@@ -1316,7 +1501,7 @@ describe('AnnotationEffects', () => {
       };
       annotationFacade.selectedAnnotationId$ = of('test-1');
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.includeInLength(true) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.includeInLengthChanged$).toBeObservable(
@@ -1327,22 +1512,55 @@ describe('AnnotationEffects', () => {
 
   describe('annotationLayerChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
+      const toolsService = TestBed.inject(ToolsService);
       const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id', annotations: [{linkedView: {id: "123"}}] });
+
       const mockCommand = <any>{
         command: 'updateObjectLayer',
         commandArgs: {
-          groupId: 'group1',
-          layerId: '1',
+          groupId: 'group-id',
+          layerId: 'new_layer_id',
+          linkedView: {id: "123"}
         },
         executeImmediately: true,
       };
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('id') });
+      
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('new_layer_id') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
       expect(annotationsEffects.annotationLayerChanged$).toBeObservable(
         hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
       );
+      expect(toolsService.buildSimpleCommand).toHaveBeenCalledWith(COMMAND.updateObjectLayer,jasmine.objectContaining(mockCommand.commandArgs));
+      
+    });
+
+    it('should set linkedView to undefined if annotations is empty', () => {
+      const toolsService = TestBed.inject(ToolsService);
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id', annotations: [] });
+
+      const mockCommand = <any>{
+        command: 'updateObjectLayer',
+        commandArgs: {
+          groupId: 'group-id',
+          layerId: 'new_layer_id',
+          linkedView: undefined
+        },
+        executeImmediately: true,
+      };
+      
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('new_layer_id') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.annotationLayerChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
+      expect(toolsService.buildSimpleCommand).toHaveBeenCalledWith(COMMAND.updateObjectLayer,jasmine.objectContaining(mockCommand.commandArgs));
+      
     });
   });
 
@@ -1361,7 +1579,7 @@ describe('AnnotationEffects', () => {
       };
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
       annotationFacade.selectedAnnotationIds$ = of(['sa1']);
-      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      spyOn(mockToolsService,"buildSimpleCommand").and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.annotationAdderElevationValueChanged(12, 'adder') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationAdderElevationValueChanged$).toBeObservable(

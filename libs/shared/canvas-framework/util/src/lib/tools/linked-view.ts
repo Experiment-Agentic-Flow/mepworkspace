@@ -48,10 +48,8 @@ export default class LinkedViewTool extends AnnotationTool {
     if (!ActiveTool.tool.paused) {
       this.options.ordinal = this.options.ordinal + 1;
 
-      if (!this.options.groupId) {
-        this.options.groupId = ObjectUtils.generateGuid();
-        ActiveTool.tool.groupId = this.options.groupId;
-      }
+     //Always create a new group id
+      this.options.groupId = ObjectUtils.generateGuid();
 
       let pCoords = ActiveCanvas.canvas.getPointer(event.e);
 
@@ -70,7 +68,6 @@ export default class LinkedViewTool extends AnnotationTool {
       this.options.width = 384;
       this.options.height = 384;
       this.options.linkedViewPartnerId = linkedViewPartnerId;
-      this.options.specialType = DecorationSpecialTypes.linkDecoration;
 
       const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
       linkView.scaleToWidth(50);
