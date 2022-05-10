@@ -9,6 +9,8 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
 
+const { GROUP_TYPE } = AnnotationsConstants;
+
 describe('ContextProcessor', () => {
   let contextProcessor: ContextProcessor;
 
@@ -118,7 +120,7 @@ describe('ContextProcessor', () => {
     it('should return false for a length run with 2 objects', () => {
       const result = contextProcessor.canEndRun({
         activeRun: true,
-        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runType: GROUP_TYPE.connectedLine,
         runLength: 2,
       } as ContextInfo);
       expect(result).toBe(false);
@@ -127,7 +129,25 @@ describe('ContextProcessor', () => {
     it('should return true for a length run with 3 objects', () => {
       const result = contextProcessor.canEndRun({
         activeRun: true,
-        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runType: GROUP_TYPE.connectedLine,
+        runLength: 3,
+      } as ContextInfo);
+      expect(result).toBe(true);
+    });
+
+    it('should return false for a highlighter with 2 objects', () => {
+      const result = contextProcessor.canEndRun({
+        activeRun: true,
+        runType: GROUP_TYPE.highlighterLine,
+        runLength: 2,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true for a highlighter with 3 objects', () => {
+      const result = contextProcessor.canEndRun({
+        activeRun: true,
+        runType: GROUP_TYPE.highlighterLine,
         runLength: 3,
       } as ContextInfo);
       expect(result).toBe(true);
@@ -136,7 +156,7 @@ describe('ContextProcessor', () => {
     it('should return false for a count run with 0 objects', () => {
       const result = contextProcessor.canEndRun({
         activeRun: true,
-        runType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+        runType: GROUP_TYPE.pointGroup,
         runLength: 0,
       } as ContextInfo);
       expect(result).toBe(false);
@@ -145,7 +165,7 @@ describe('ContextProcessor', () => {
     it('should return true for a count run with 1 object', () => {
       const result = contextProcessor.canEndRun({
         activeRun: true,
-        runType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+        runType: GROUP_TYPE.pointGroup,
         runLength: 1,
       } as ContextInfo);
       expect(result).toBe(true);
@@ -154,18 +174,72 @@ describe('ContextProcessor', () => {
     it('should return true for a search result run with 1 object', () => {
       const result = contextProcessor.canEndRun({
         activeRun: true,
-        runType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+        runType: GROUP_TYPE.pointGroup,
         runLength: 1,
       } as ContextInfo);
       expect(result).toBe(true);
     });
+
+    it('should return false for a freehand highlighter run with 0 object', () => {
+      const result = contextProcessor.canEndRun({
+        activeRun: true,
+        runType: GROUP_TYPE.highlighter,
+        runLength: 0,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true for a freehand highlighter run with 1 object', () => {
+      const result = contextProcessor.canEndRun({
+        activeRun: true,
+        runType: GROUP_TYPE.highlighter,
+        runLength: 1,
+      } as ContextInfo);
+      expect(result).toBe(true);
+    });
+
+    [
+      GROUP_TYPE.areaAnnotation,
+      GROUP_TYPE.connectedPolygon,
+      GROUP_TYPE.polygonWorkspace,
+    ].forEach((groupType) =>
+      it('should return true if run type is ${groupType}', () => {
+        const result = contextProcessor.canEndRun({
+          activeRun: true,
+          runType: groupType,
+        } as ContextInfo);
+        expect(result).toBe(true)
+      })
+    );
+
+    [
+      GROUP_TYPE.arrow,
+      GROUP_TYPE.calibrationLine,
+      GROUP_TYPE.circle,
+      GROUP_TYPE.dimensionLine,
+      GROUP_TYPE.linkedView,
+      GROUP_TYPE.rectangle,
+      GROUP_TYPE.rectangleWorkspace,
+      GROUP_TYPE.stickyNote,
+      
+    ].forEach((groupType) => {
+      it('should return false if run type is ${groupType}', () =>{
+        const result = contextProcessor.canEndRun({
+            activeRun: true,
+            runType: groupType,
+        }as ContextInfo);
+        expect(result).toBe(false)
+      })
+    }
+
+    );
   });
 
   describe('canToggleAddersAndElevations', () => {
     it('should return false if run is not active', () => {
       const result = contextProcessor.canToggleAddersAndElevations({
         activeRun: false,
-        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runType: GROUP_TYPE.connectedLine,
       } as ContextInfo);
       expect(result).toBe(false);
     });
@@ -174,27 +248,27 @@ describe('ContextProcessor', () => {
       it(`should return true if run type is connectedLine`, () => {
         const result = contextProcessor.canToggleAddersAndElevations({
           activeRun: true,
-          runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          runType: GROUP_TYPE.connectedLine,
         } as ContextInfo);
         expect(result).toBe(true);
       });
 
       [
-        AnnotationsConstants.GROUP_TYPE.areaAnnotation,
-        AnnotationsConstants.GROUP_TYPE.arrow,
-        AnnotationsConstants.GROUP_TYPE.calibrationLine,
-        AnnotationsConstants.GROUP_TYPE.circle,
-        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-        AnnotationsConstants.GROUP_TYPE.dimensionLine,
-        AnnotationsConstants.GROUP_TYPE.highlighter,
-        AnnotationsConstants.GROUP_TYPE.highlighterLine,
-        AnnotationsConstants.GROUP_TYPE.linkedView,
-        AnnotationsConstants.GROUP_TYPE.rectangle,
-        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-        AnnotationsConstants.GROUP_TYPE.stickyNote,
-        AnnotationsConstants.GROUP_TYPE.searchResults,
-        AnnotationsConstants.GROUP_TYPE.pointGroup,
-        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+        GROUP_TYPE.areaAnnotation,
+        GROUP_TYPE.arrow,
+        GROUP_TYPE.calibrationLine,
+        GROUP_TYPE.circle,
+        GROUP_TYPE.connectedPolygon,
+        GROUP_TYPE.dimensionLine,
+        GROUP_TYPE.highlighter,
+        GROUP_TYPE.highlighterLine,
+        GROUP_TYPE.linkedView,
+        GROUP_TYPE.rectangle,
+        GROUP_TYPE.rectangleWorkspace,
+        GROUP_TYPE.stickyNote,
+        GROUP_TYPE.searchResults,
+        GROUP_TYPE.pointGroup,
+        GROUP_TYPE.polygonWorkspace,
       ].forEach((groupType) =>
         it(`should return false if run type is ${groupType}`, () => {
           const result = contextProcessor.canToggleAddersAndElevations({
@@ -211,7 +285,7 @@ describe('ContextProcessor', () => {
     it('should return false if run is not active', () => {
       const result = contextProcessor.canMultiPageRun({
         activeRun: false,
-        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runType: GROUP_TYPE.connectedLine,
       } as ContextInfo);
       expect(result).toBe(false);
     });
@@ -219,7 +293,7 @@ describe('ContextProcessor', () => {
     it('should return false for a length run with 2 objects', () => {
       const result = contextProcessor.canMultiPageRun({
         activeRun: true,
-        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runType: GROUP_TYPE.connectedLine,
         runLength: 2,
       } as ContextInfo);
       expect(result).toBe(false);
@@ -228,28 +302,28 @@ describe('ContextProcessor', () => {
     it('should return true for a length run with 3 objects', () => {
       const result = contextProcessor.canMultiPageRun({
         activeRun: true,
-        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runType: GROUP_TYPE.connectedLine,
         runLength: 3,
       } as ContextInfo);
       expect(result).toBe(true);
     });
 
     [
-      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
-      AnnotationsConstants.GROUP_TYPE.arrow,
-      AnnotationsConstants.GROUP_TYPE.calibrationLine,
-      AnnotationsConstants.GROUP_TYPE.circle,
-      AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-      AnnotationsConstants.GROUP_TYPE.dimensionLine,
-      AnnotationsConstants.GROUP_TYPE.highlighter,
-      AnnotationsConstants.GROUP_TYPE.highlighterLine,
-      AnnotationsConstants.GROUP_TYPE.linkedView,
-      AnnotationsConstants.GROUP_TYPE.rectangle,
-      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-      AnnotationsConstants.GROUP_TYPE.stickyNote,
-      AnnotationsConstants.GROUP_TYPE.searchResults,
-      AnnotationsConstants.GROUP_TYPE.pointGroup,
-      AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      GROUP_TYPE.areaAnnotation,
+      GROUP_TYPE.arrow,
+      GROUP_TYPE.calibrationLine,
+      GROUP_TYPE.circle,
+      GROUP_TYPE.connectedPolygon,
+      GROUP_TYPE.dimensionLine,
+      GROUP_TYPE.highlighter,
+      GROUP_TYPE.highlighterLine,
+      GROUP_TYPE.linkedView,
+      GROUP_TYPE.rectangle,
+      GROUP_TYPE.rectangleWorkspace,
+      GROUP_TYPE.stickyNote,
+      GROUP_TYPE.searchResults,
+      GROUP_TYPE.pointGroup,
+      GROUP_TYPE.polygonWorkspace,
     ].forEach((groupType) =>
       it(`should return false if run type is ${groupType}`, () => {
         const result = contextProcessor.canMultiPageRun({
@@ -265,16 +339,21 @@ describe('ContextProcessor', () => {
     it('should return false if run is not active', () => {
       const result = contextProcessor.canCancelRun({
         activeRun: false,
-        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runType: GROUP_TYPE.connectedLine,
       } as ContextInfo);
       expect(result).toBe(false);
     });
 
     describe('if run is active', () => {
       [
-        AnnotationsConstants.GROUP_TYPE.connectedLine,
-        AnnotationsConstants.GROUP_TYPE.pointGroup,
-        AnnotationsConstants.GROUP_TYPE.searchResults,
+        GROUP_TYPE.connectedLine,
+        GROUP_TYPE.pointGroup,
+        GROUP_TYPE.areaAnnotation,
+        GROUP_TYPE.connectedPolygon,
+        GROUP_TYPE.polygonWorkspace,
+        GROUP_TYPE.highlighter,
+        GROUP_TYPE.highlighterLine,
+        GROUP_TYPE.searchResults,
       ].forEach((groupType) =>
         it(`should return true if run type is ${groupType}`, () => {
           const result = contextProcessor.canCancelRun({
@@ -286,19 +365,14 @@ describe('ContextProcessor', () => {
       );
 
       [
-        AnnotationsConstants.GROUP_TYPE.areaAnnotation,
-        AnnotationsConstants.GROUP_TYPE.arrow,
-        AnnotationsConstants.GROUP_TYPE.calibrationLine,
-        AnnotationsConstants.GROUP_TYPE.circle,
-        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-        AnnotationsConstants.GROUP_TYPE.dimensionLine,
-        AnnotationsConstants.GROUP_TYPE.highlighter,
-        AnnotationsConstants.GROUP_TYPE.highlighterLine,
-        AnnotationsConstants.GROUP_TYPE.linkedView,
-        AnnotationsConstants.GROUP_TYPE.rectangle,
-        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-        AnnotationsConstants.GROUP_TYPE.stickyNote,
-        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+        GROUP_TYPE.arrow,
+        GROUP_TYPE.calibrationLine,
+        GROUP_TYPE.circle,
+        GROUP_TYPE.dimensionLine,
+        GROUP_TYPE.linkedView,
+        GROUP_TYPE.rectangle,
+        GROUP_TYPE.rectangleWorkspace,
+        GROUP_TYPE.stickyNote,
       ].forEach((groupType) =>
         it(`should return false if run type is ${groupType}`, () => {
           const result = contextProcessor.canCancelRun({
@@ -315,13 +389,13 @@ describe('ContextProcessor', () => {
     it('should return false if run is not active', () => {
       const result = contextProcessor.canUndoInRun({
         activeRun: false,
-        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runType: GROUP_TYPE.connectedLine,
       } as ContextInfo);
       expect(result).toBe(false);
     });
 
     describe('if run is active', () => {
-      [AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.pointGroup].forEach((groupType) =>
+      [GROUP_TYPE.connectedLine, GROUP_TYPE.pointGroup].forEach((groupType) =>
         it(`should return true if run type is ${groupType}`, () => {
           const result = contextProcessor.canUndoInRun({
             activeRun: true,
@@ -332,20 +406,20 @@ describe('ContextProcessor', () => {
       );
 
       [
-        AnnotationsConstants.GROUP_TYPE.areaAnnotation,
-        AnnotationsConstants.GROUP_TYPE.arrow,
-        AnnotationsConstants.GROUP_TYPE.calibrationLine,
-        AnnotationsConstants.GROUP_TYPE.circle,
-        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-        AnnotationsConstants.GROUP_TYPE.dimensionLine,
-        AnnotationsConstants.GROUP_TYPE.highlighter,
-        AnnotationsConstants.GROUP_TYPE.highlighterLine,
-        AnnotationsConstants.GROUP_TYPE.linkedView,
-        AnnotationsConstants.GROUP_TYPE.rectangle,
-        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-        AnnotationsConstants.GROUP_TYPE.stickyNote,
-        AnnotationsConstants.GROUP_TYPE.searchResults,
-        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+        GROUP_TYPE.areaAnnotation,
+        GROUP_TYPE.arrow,
+        GROUP_TYPE.calibrationLine,
+        GROUP_TYPE.circle,
+        GROUP_TYPE.connectedPolygon,
+        GROUP_TYPE.dimensionLine,
+        GROUP_TYPE.highlighter,
+        GROUP_TYPE.highlighterLine,
+        GROUP_TYPE.linkedView,
+        GROUP_TYPE.rectangle,
+        GROUP_TYPE.rectangleWorkspace,
+        GROUP_TYPE.stickyNote,
+        GROUP_TYPE.searchResults,
+        GROUP_TYPE.polygonWorkspace,
       ].forEach((groupType) =>
         it(`should return false if run type is ${groupType}`, () => {
           const result = contextProcessor.canUndoInRun({
