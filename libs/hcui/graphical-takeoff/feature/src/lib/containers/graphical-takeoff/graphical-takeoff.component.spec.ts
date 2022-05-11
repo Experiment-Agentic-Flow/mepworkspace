@@ -711,6 +711,14 @@ describe('GraphicalTakeoffComponent', () => {
       }));
 
       [
+         {
+          countedLength: 0,
+          countedCount: 0,
+          expected: {
+            countedLength: undefined,
+            countedCount: undefined,
+          }
+        },
         {
           countedLength: 0,
           countedCount: 7,
@@ -1062,4 +1070,20 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+
+  describe('onCancelCurrentTakeoff', () => {
+    it('should cancel the current takeoff', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      
+      spyOn(stateService, 'clearSelectedLineItem');
+      spyOn(component, 'onTakeoffCancelled');
+
+      component.onCancelCurrentTakeoff()
+
+      expect(component.onTakeoffCancelled).toHaveBeenCalled();
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+    });
+  });
 });

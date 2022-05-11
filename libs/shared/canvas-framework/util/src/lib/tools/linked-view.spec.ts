@@ -59,7 +59,7 @@ describe('LinkedViewTool', () => {
     describe('if anything but left mouse clicked', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
-       
+
         spyOn(fabric, 'loadSVGFromURL');
         linkedViewTool.onMouseUp({ e: event });
         expect(fabric.loadSVGFromURL).not.toHaveBeenCalled();
@@ -70,18 +70,18 @@ describe('LinkedViewTool', () => {
       it('should reset options if active tool is paused', () => {
         ActiveTool.tool.paused = true;
         spyOn(linkedViewTool, 'resetOptions');
-        const event = new MouseEvent('test', { button: 0 }); 
-      
+        const event = new MouseEvent('test', { button: 0 });
+
         linkedViewTool.onMouseUp({ e: event });
-        
+
         expect(linkedViewTool.resetOptions).toHaveBeenCalled();
       });
 
       describe('if active tool is not paused', () => {
-        it('should set the Active.tool.groupId to the generatedId if an id hasnt already been set', (done) => {
-          ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";         
-          const event = new MouseEvent('test', { button: 0 });   
-          spyOn(ObjectUtils,"generateGuid"); 
+        it('should set groupId to a new guid', (done) => {
+          ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";
+          const event = new MouseEvent('test', { button: 0 });
+          spyOn(ObjectUtils,"generateGuid");
           spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
 
           spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
@@ -94,11 +94,11 @@ describe('LinkedViewTool', () => {
           expect(ObjectUtils.generateGuid).toHaveBeenCalled();
         });
 
-        it('should get the pointer from the mouse event', (done) => {         
-          const event = new MouseEvent('test', { button: 0 });   
-          spyOn(ObjectUtils,"generateGuid"); 
+        it('should get the pointer from the mouse event', (done) => {
+          const event = new MouseEvent('test', { button: 0 });
+          spyOn(ObjectUtils,"generateGuid");
           spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
-                    
+
           spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
             callback([new fabric.Object(), new fabric.Object()],null);
             done();
@@ -108,36 +108,36 @@ describe('LinkedViewTool', () => {
 
           expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
         });
-      
+
 
         it('should load play2 SVG Icon and invoke linkedViewPointPlaced callback and render the canvas', (done) => {
-          ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";         
-          const event = new MouseEvent('test', { button: 0 });    
+          ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";
+          const event = new MouseEvent('test', { button: 0 });
           spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
 
           spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
             expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-    
+
             callback([new fabric.Object(), new fabric.Object()],null);
 
-            expect(dataSerializer.serializeObject).toHaveBeenCalledWith(jasmine.objectContaining({id: "1234"}));    
-    
+            expect(dataSerializer.serializeObject).toHaveBeenCalledWith(jasmine.objectContaining({id: "1234"}));
+
             expect(CallbackHandler.invoke).toHaveBeenCalledWith(
               {
                 name: CANVAS_CALLBACK.linkedViewPointPlaced,
                 type: 'notify',
-                data: { 
+                data: {
                   linkData: [{ id: '12345' }],
                   viewData: {zoomValue: 123, absolutePanX: 456, absolutePanY: 789}
                 },
               }
             );
-    
+
             done();
           });
 
           linkedViewTool.onMouseUp({ e: event });
-         
+
           expect(fabric.loadSVGFromURL).toHaveBeenCalled();
           expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
         });
@@ -148,7 +148,7 @@ describe('LinkedViewTool', () => {
   describe('isActive', () => {
     it('should return true if active tool name is linkedView', () => {
       ActiveTool.tool.name = "linkedView";
-      
+
       const isActive = linkedViewTool.isActive();
 
       expect(isActive).toBe(true);
@@ -156,7 +156,7 @@ describe('LinkedViewTool', () => {
 
     it('should return false if active tool name is not linkedView', () => {
       ActiveTool.tool.name = "test";
-      
+
       const isActive = linkedViewTool.isActive();
 
       expect(isActive).toBe(false);
@@ -165,8 +165,8 @@ describe('LinkedViewTool', () => {
 
   describe('addLink', () => {
     it('should load play2 SVG Icon but not invoke linkedViewPointPlaced callback if invokeCallBack is false and render the canvas', (done) => {
-      ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";         
-      const event = new MouseEvent('test', { button: 0 });    
+      ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";
+      const event = new MouseEvent('test', { button: 0 });
       spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
 
       spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
@@ -180,8 +180,8 @@ describe('LinkedViewTool', () => {
         done();
       });
 
-      linkedViewTool.addLink(ActiveTool.tool.pointStyleSVG,{},false);
-     
+      linkedViewTool.addLink(ActiveTool.tool.pointStyleSVG,{},false, null);
+
       expect(fabric.loadSVGFromURL).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });

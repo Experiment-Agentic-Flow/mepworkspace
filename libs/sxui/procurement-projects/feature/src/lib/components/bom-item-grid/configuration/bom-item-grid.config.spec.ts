@@ -1,16 +1,72 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { ReplaySubject } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 import { BomItemGridConfig } from './bom-item-grid.config';
 
 describe('BomItemGridConfig', () => {
+  let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
+    userIdSubject = new ReplaySubject(1);
+
+    const stateServiceStub = <StateService>{
+      userId$: userIdSubject.asObservable(),
+    };
+
+    const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
+      itemId: {
+        dataField: 'itemId',
+      },
+      manufacturerName: {
+        dataField: 'manufacturerName',
+      },
+      catalogNumber: {
+        dataField: 'catalogNumber',
+      },
+      itemDescription: {
+        dataField: 'itemDescription',
+      },
+      commodity: {
+        dataField: 'itemType',
+      },
+      sourcePrice: {
+        dataField: 'sourcePrice',
+      },
+      priceQuantity: {
+        dataField: 'priceQuantity',
+      },
+      supplier: {
+        dataField: 'supplierName',
+      },
+      supplierPrice: {
+        dataField: 'supplierPrice',
+      },
+      lastUpdated: {
+        dataField: 'lastUpdatedDate',
+      },
+      requiredQuantity: {
+        dataField: 'requiredQuantity',
+      },
+      orderedQuantity: {
+        dataField: 'orderedQuantity',
+      },
+      outstandingQuantity: {
+        dataField: 'outstandingQuantity',
+      },
+      order: {
+        dataField: 'order',
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         BomItemGridConfig,
-        BomGridColumnDefinition,
+        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -18,13 +74,13 @@ describe('BomItemGridConfig', () => {
   it('should provide the right columns to Bom grid', () => {
     const dataFields = [
       'itemId',
-      'manufacturer',
+      'manufacturerName',
       'catalogNumber',
       'itemDescription',
       'itemType',
-      'estimatePrice',
-      'uom',
-      'supplier',
+      'sourcePrice',
+      'priceQuantity',
+      'supplierName',
       'supplierPrice',
       'lastUpdatedDate',
       'requiredQuantity',
@@ -47,5 +103,12 @@ describe('BomItemGridConfig', () => {
 
       expect(gridOptions).toEqual(gridConfig.options);
     });
+  });
+
+  it('should provide a storage key for saving grid state that is unique to the user and summary grid', () => {
+    userIdSubject.next('user-id-1');
+
+    const gridConfig = TestBed.inject(BomItemGridConfig);
+    expect(gridConfig.options.stateStoring.storageKey).toEqual('bom-item-grid-state-user-id-1');
   });
 });

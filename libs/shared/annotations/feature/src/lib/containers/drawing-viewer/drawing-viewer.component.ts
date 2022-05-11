@@ -25,7 +25,6 @@ export class DrawingViewerComponent implements OnInit {
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
 
   activeDrawing: Drawing = null;
-  activeDrawingId: string;
   activeAnnotations: { objects: any[] } = null;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
@@ -69,10 +68,10 @@ export class DrawingViewerComponent implements OnInit {
     });
     this.activeRoute.queryParams.subscribe(params => {
       if (params.drawingId) {
-        this.activeDrawingId = params.drawingId;
+        this.drawingViewerStore.updateSelectedDrawing(params.drawingId);
       }
     });
-    this.drawingViewerStore.getSelectedDrawing(this.activeDrawingId)
+    this.drawingViewerStore.getSelectedDrawing()
       .pipe((takeUntil(this.unsubscribe)),
         filter((drawing) => !!drawing)
       )
@@ -81,7 +80,9 @@ export class DrawingViewerComponent implements OnInit {
         this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
         this.activeAnnotations = null;
-        this.drawingViewerStore.loadAnnotationsForDrawing(this.activeDrawingId);
+        this.drawingViewerStore.selectedDrawingId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
+          this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
+        });
       });
     combineLatest([
       this.drawingViewerStore.annotations$,
@@ -172,6 +173,11 @@ export class DrawingViewerComponent implements OnInit {
   onDrawingSearchChanged(searchText: string) {
     this.drawingSearchText.next(searchText);
   }
+
+  
+  onSelectedDrawingChanged = (selectedDrawing) => {
+    this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
