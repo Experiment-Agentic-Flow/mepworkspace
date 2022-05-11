@@ -26,7 +26,7 @@ import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { InstructionsService } from '../../services/instructions.service';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-takeoff',
@@ -530,8 +530,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.processCommandRequest(request);
   }
 
-  onHoverPanelEvent(id) {
-    this.selectDrawingById(id);
+  onHoverPanelEvent(data) {
+    if(data.linkType === LinkType.MultiDrawingLink) {
+      this.selectDrawingById(data.drawingId);
+    }
   }
 
   onRotationChangedEvent(event) {

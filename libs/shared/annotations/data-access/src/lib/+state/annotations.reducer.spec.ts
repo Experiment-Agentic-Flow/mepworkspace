@@ -1454,4 +1454,35 @@ describe('Annotations Reducer', () => {
       expect(result.currentDrawingCompareMatrix).toEqual({});
     });
   });
+
+  describe('deleteLinkedViewAnnotationsSuccess', () => {
+    it('should remove the deleted groups from annotationGroups', () => {
+     
+      const existingGroups = [
+       { id: '111' },
+       { id: '113' },
+       { id: '112' }
+      ];
+     
+      const annotationGroupSaveObjects = [
+        {annotationGroup: { id: '111' } },
+        {annotationGroup: { id: '112' } },
+      ];
+    
+      const state = <any>{
+        ...initialState,
+        annotationGroups: existingGroups
+      };
+
+      const action = annotationsActions.deleteLinkedViewAnnotationsSuccess(<any>annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+    
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(1);
+      expect(result.annotationGroups).toEqual(<any>[{ id: '113' }]);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+    });
+  });
 });
+
+

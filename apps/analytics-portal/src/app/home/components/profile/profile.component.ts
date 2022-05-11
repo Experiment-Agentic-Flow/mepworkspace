@@ -55,6 +55,7 @@ export class ProfileComponent implements OnInit {
   public isLoadingRole = false;
   public isLoadingParent = false;
   public isLoadingChild = false;
+  public isSelectingCustomer = false;
   public reports: ReportViewModel[];
   public chooseCompanyViewModel: ChooseCompanyViewModel;
   public selectedNameWithCount = '';
@@ -317,6 +318,11 @@ export class ProfileComponent implements OnInit {
 
   public close(): void {
     this.closeEvent.emit();
+  }
+
+  public handleCustomerSelection(flag: boolean){
+    this.isSelectingCustomer = flag;
+    console.log(this.isSelectingCustomer);
   }
 
   public async profileSave() {
