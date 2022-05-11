@@ -1,6 +1,14 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  MultiPageRunProperties,
+  TakeOffIdsByDrawingId,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/annotations/model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const createAnnotationGroup = createAction(
   '[Annotations] Create AnnotationGroup',
@@ -193,6 +201,34 @@ export const saveAnnotationGroupsError = createAction(
   '[Annotations] Save Annotation Groups Error'
 )
 
+export const saveLinkedViewAnnotations = createAction(
+  '[Annotations] Save Linked View Annotations',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const saveLinkedViewAnnotationsSuccess = createAction(
+  '[Annotations] Save Linked View Annotations Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const saveLinkedViewAnnotationsError = createAction(
+  '[Annotations] Save Linked View Annotations Error'
+)
+
+export const deleteLinkedViewAnnotations = createAction(
+  '[Annotations] Delete Linked View Annotations',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const deleteLinkedViewAnnotationsSuccess = createAction(
+  '[Annotations] Delete Linked View Annotations Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const deleteLinkedViewAnnotationsError = createAction(
+  '[Annotations] Delete Linked View Annotations Error'
+)
+
 export const annotationLayerChanged = createAction(
   '[Annotations] Layers Changed',
   (selectedLayerId: string) => ({ selectedLayerId })
@@ -224,13 +260,13 @@ export const setAnnotationsVisibilityByTakeoffId = createAction(
 
 export const setAnnotationsVisibilityByTakeoffIdSuccess = createAction(
   '[Annotations] Set Visibility By Takeoff Id Success',
-  (payload: {takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
+  (payload: { takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[]; isVisible: boolean }) => payload
 );
 
 export const setAnnotationsVisibilityByTakeoffIdError = createAction(
   '[Annotations] Set Visibility By Takeoff Id Error'
 );
-  
+
 export const manuallyAlignDrawings = createAction(
   '[Annotations] Manual Align Drawings',
   (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})
@@ -352,7 +388,13 @@ const allAnnotationActions = union({
   cloneAndUnlinkAnnotationsError,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
-  unlinkTakeoffsError
+  unlinkTakeoffsError,
+  saveLinkedViewAnnotations,
+  saveLinkedViewAnnotationsSuccess,
+  saveLinkedViewAnnotationsError,
+  deleteLinkedViewAnnotations,
+  deleteLinkedViewAnnotationsSuccess,
+  deleteLinkedViewAnnotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

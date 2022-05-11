@@ -1,5 +1,4 @@
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
-import { verticalLength } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION, verticalLength } from '@hcworkspace/shared/user-settings/model';
 import { defaultPerformanceData, SettingsState } from './user-settings.reducer';
 import { userSettingsQuery } from './user-settings.selectors';
 

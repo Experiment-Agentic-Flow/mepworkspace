@@ -12,7 +12,7 @@ export const environment: IEnvironment = {
   authorizationURI: '',
   clientIdQ: '',
   consumerKey: '',
-  customAssemblyURI: 'https://services.trimbleplatform.com/customassembly',
+  assetURI: 'https://services.trimbleplatform.com/asset',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
   licenseURI: '',
@@ -27,5 +27,5 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpassUrl: '',
   type: 'prod',
-
+  topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
 };

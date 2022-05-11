@@ -34,26 +34,26 @@ export class DistributorPricingService {
     );
   }
 
-  publishDistributors(correlationId: string, distributors: Distributor[]): Observable<boolean> {
+  publishDistributors(pricingRequestId: string, distributors: Distributor[]): Observable<boolean> {
     const body = {
-      correlationId,
+      pricingRequestId,
       distributors,
     };
     return this.httpClient.post<boolean>(`${this.env.distributorPricingURI}/publishDistributors`, body);
   }
 
-  notifyDistributorPricingStatus(correlationId: string): Observable<void> {
-    return this.httpClient.post<void>(`${this.env.distributorPricingURI}/notifyStatus/${correlationId}`, null);
+  notifyDistributorPricingStatus(pricingRequestId: string): Observable<void> {
+    return this.httpClient.post<void>(`${this.env.distributorPricingURI}/notifyStatus/${pricingRequestId}`, null);
   }
 
   getPricingResultsDataSource(requestOptions: PricingResultsRequestOptions): DataSource {
     if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
-    if (!requestOptions.correlationId) throw new Error('invalid options: correlation id not provided');
+    if (!requestOptions.pricingRequestId) throw new Error('invalid options: correlation id not provided');
 
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.env.distributorPricingURI}/GetPricingResults/${requestOptions.correlationId}`,
+      loadUrl: `${this.env.distributorPricingURI}/GetPricingResults/${requestOptions.pricingRequestId}`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -76,19 +76,19 @@ export class DistributorPricingService {
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body);
   }
 
-  applyPricingSelections(correlationId: string) {
-    const body = { correlationId };
+  applyPricingSelections(pricingRequestId: string) {
+    const body = { pricingRequestId };
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body);
   }
 
-  selectLowestPrice(correlationId: string): Observable<number> {
-    const body = { correlationId };
+  selectLowestPrice(pricingRequestId: string): Observable<number> {
+    const body = { pricingRequestId };
     return this.httpClient.post<number>(this.env.distributorPricingURI + '/SelectLowestPrice', body);
   }
 
-  getSelectedPriceItemsCount(correlationId: string): Observable<SelectedPriceItemsCountDetails> {
+  getSelectedPriceItemsCount(pricingRequestId: string): Observable<SelectedPriceItemsCountDetails> {
     return this.httpClient.get<SelectedPriceItemsCountDetails>(
-      `${this.env.distributorPricingURI}/GetSelectedPriceItemsCount/${correlationId}`
+      `${this.env.distributorPricingURI}/GetSelectedPriceItemsCount/${pricingRequestId}`
     );
   }
 

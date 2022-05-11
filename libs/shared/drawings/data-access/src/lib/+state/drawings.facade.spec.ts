@@ -14,7 +14,7 @@ import {
   ConvertDrawing,
   ConvertDrawingError,
   DeleteDrawing,
-  DeleteDrawings,
+  DeleteDrawings, DownloadDrawings,
   DrawingCreated,
   EditDrawingName,
   EditDrawingOrder,
@@ -529,6 +529,16 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
       subject.getDrawingsWithAnnotations('estimateId');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new GetDrawingsWithAnnotations('estimateId'));
+    });
+  });
+
+  describe('downloadDrawings', () => {
+    it('should dispatch an action to download drawings', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.downloadDrawings(['drawing-id']);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id']));
     });
   });
 });

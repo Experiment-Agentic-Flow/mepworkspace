@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from './tools.provider';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
@@ -65,18 +66,18 @@ describe('ToolsProvider', () => {
   describe('linkedView', () => {
     it('should get linked view command', () => {
       const canvasCommand = toolsProvider.linkedView;
-      
+
       expect(canvasCommand).toEqual({
         id: 'canvasLinkedView',
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
         executeImmediately: true,
-        name: 'en.takeoff.footer.linkedView',       
-        tool: { 
+        name: 'en.takeoff.footer.linkedView',
+        tool: {
           name: CANVAS_OBJECT_GROUP_TYPE.linkedView,
           pointStyleSVG: '/assets/estimation/images/play2.svg',
-        },      
+        },
         cssIcon: 'ticons ticons-link',
         enabled: true,
         active: false

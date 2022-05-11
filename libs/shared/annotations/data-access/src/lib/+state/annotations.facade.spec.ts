@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -980,6 +980,30 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         annotationsActions.unlinkTakeoffs({ unlinkTakeoffIds: [{ takeoffId: 'takeoffId', groupId: 'groupId' }] })
       );
+    });
+  });
+
+  describe('saveLinkedViewAnnotations', () => {
+    it('should dispatch an action to save linked view annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.saveLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]));
+    });
+  });
+
+  describe('deleteLinkedViewAnnotations', () => {
+    it('should dispatch an action to delete linked view annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.deleteLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]));
     });
   });
 });

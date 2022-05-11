@@ -1,0 +1,384 @@
+import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Wbs as WbsVM,
+  EditingWbsRow,
+  WbsSettingsVM,
+  WbsTypeClients,
+  WbsItemsFacade,
+  WbsType,
+  WbsDto
+} from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Subject } from 'rxjs';
+import { takeUntil, filter } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { ActivatedRoute } from '@angular/router';
+import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
+import { EstimateService, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
+import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import {
+  BreadcrumbItem,
+  SidePanelComponent,
+  SnackbarService,
+  SnackbarEntryMessageType,
+  SnackbarEntryActionType
+} from '@hcworkspace/ecui/ui-common';
+import { FieldUtils, FileHelper } from '@hcworkspace/ecui/utils-common';
+
+@Component({
+  selector: 'twineworkspace-wbs',
+  templateUrl: './wbs.component.html',
+  styleUrls: ['./wbs.component.scss']
+})
+export class WbsComponent implements OnInit, OnDestroy {
+  accept = FileHelper.acceptCtsvExts; // Alias
+  // Tuple of [text, value]
+  readonly breadcrumbItems: BreadcrumbItem[] = [];
+  wbsTypes: WbsType[];
+  wbsHierarchy: WbsType;
+  wbses: EditingWbsRow[];
+  allWbses: EditingWbsRow[] = [];
+  isSidePanel: false;
+  wbsSettings = new WbsSettingsVM();
+  busy = false;
+  private unsubscribe = new Subject<void>();
+  estimateInfo = new MEPEstimateDto();
+  title: string = 'Wbs System-Level Table';
+  @Output() close = new EventEmitter();
+
+  @ViewChild('settingsPanel') settingsPanel: SidePanelComponent;
+  @ViewChild('wbsSettingsPanel') wbsSettingsPanel: WbsSettingsComponent;
+
+  private _wbsId: string;
+  @Input() 
+  set wbsId(id: string) {
+    this._wbsId = id;
+    this.initWbsItems();
+  }
+  get wbsId() : string {
+    return this._wbsId;
+  }
+
+  // TODO: caller
+  
+  constructor(
+    private systemWbsesFacade: SystemwbsesFacade,
+    private translation: TranslocoService,
+    private readonly _snackbarService: SnackbarService,
+    private readonly estimatesService: EstimateService,
+    private route: ActivatedRoute,
+    private wbsItemsFacade: WbsItemsFacade
+  ) {}
+
+  private initWbsItems() {
+    EditingWbsRow.errorId = '';
+    this.busy = true;
+    this.systemWbsesFacade.selectWbsTypes(this.wbsId);
+
+    this.systemWbsesFacade.itemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+      if (data !== undefined && data !== null) {
+        this.busy = false;
+        this.systemWbsesFacade.clearImportedItems();
+
+        // Reload after successful import
+        if (data === true) {
+          this.busy = true;
+          this.systemWbsesFacade.selectWbsTypes(this.wbsId);
+        }
+      }
+    });
+  }
+
+  ngOnInit() {
+    EditingWbsRow.errorId = '';
+
+    if (this.wbsId) {
+      this.initWbsItems();
+    }
+    else {
+      this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
+        this.wbsId = params['wbsId'];
+
+        if (this.wbsId) {
+          this.initWbsItems();
+        }
+      });
+    }
+
+    this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
+      EditingWbsRow.errorId = '';
+      if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+        //this.wbsLoaded = true;
+        this.busy = false;
+        const selectedWbsTypeDtos = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
+
+        this.wbsTypes = selectedWbsTypeDtos.map(dto => WbsType.fromDto(dto));
+
+        const wbsHierarchyDto = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
+        this.wbsHierarchy = WbsType.fromDto(wbsHierarchyDto);
+        this.setBreadcrumbs(this.wbsHierarchy.name);
+
+        const wbses: WbsDto[] = [];
+        selectedWbsTypeDtos
+          .filter(t => t.wbses != null && t.wbses.length > 0)
+          .forEach(t => {
+            wbses.push(...t.wbses);
+          });
+
+        this.wbses = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
+
+        if (this.wbses.length === 0) {
+          this.addLevel();
+        }
+
+        if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchyDto.clientId) {
+          this.estimatesService
+            .getById(wbsHierarchyDto.clientId)
+            .pipe(takeUntil(this.unsubscribe))
+            .subscribe(estimateData => {
+              this.estimateInfo = estimateData;
+              this.setBreadcrumbs(this.wbsHierarchy.name);
+            });
+        }
+      }
+    });
+
+    this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updatedWbsType => {
+      if (this.wbsHierarchy && updatedWbsType) {
+        if (this.wbsHierarchy.id === updatedWbsType.id) {
+          this.setBreadcrumbs(updatedWbsType.name);
+        }
+      }
+    });
+
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      if (this.wbsHierarchy) {
+        this.setBreadcrumbs(this.wbsHierarchy.name);
+      }
+    });
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        if (this.wbsHierarchy) {
+          this.setBreadcrumbs(this.wbsHierarchy.name);
+        }
+      });
+
+    this.wbsItemsFacade.deletedWbsItem$.pipe(takeUntil(this.unsubscribe)).subscribe(id => {
+      if (id) {
+        this.showSnackbar(this.translation.translate('wbs.itemsContainer.deleteSuccess'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+      }
+
+      this.wbsItemsFacade.clearWbsItemsState();
+    });
+
+    this.systemWbsesFacade.error$.subscribe(error => {
+      if (error) {
+        this.busy = false;
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+    this._snackbarService.clearEntry();
+  }
+
+  get hasWbsError(): boolean {
+    return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== 'new';
+  }
+
+  wbsContainerStyleHeight(): string {
+    if (!this.wbsHierarchy.clientId)
+      return "calc(100vh - 290px)"; //for full screen system wbs
+
+    return "calc(100vh - 418px)"; //for estimate wbs side panel
+  }
+
+  addLevel() {
+    if (!this.hasWbsError) {
+      this.wbses.forEach(w => {
+        w.isExpanded = false;
+      });
+
+      const wbs = new WbsVM();
+      wbs.workBreakDownTypeId = this.wbsTypes[0].id;
+      wbs.parentWorkBreakDownId = null;
+      wbs.wbsType = this.wbsTypes[0];
+
+      const wbsRow = EditingWbsRow.fromWbsVM(wbs);
+      wbsRow.levelNo = 1;
+      wbsRow.isRowSelected = true;
+      this.wbses.push(wbsRow);
+      this.allWbses.push(wbsRow);
+      EditingWbsRow.errorId = 'new';
+
+      setTimeout(() => {
+        if (wbsRow.codeInput && wbsRow.codeInput.input && wbsRow.codeInput.input.nativeElement) {
+          wbsRow.codeInput.input.nativeElement.focus();
+        }
+      }, 0);
+    }
+  }
+
+  get importText() {
+    return this.translation.translate('import');
+  }
+
+  fileBrowse() {
+    const elem = document.getElementById('fileImport') as HTMLInputElement;
+    elem.click();
+  }
+
+  setFile(event: any) {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    const file: File = event.target.files[0];
+    const formData: FormData = new FormData();
+    formData.append('file', file, file.name);
+
+    this.busy = true;
+    this.systemWbsesFacade.importItems(this.wbsId, formData);
+    this.systemWbsesFacade.itemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+        // Clearing error to enable add level button
+        if (data === true) {
+          EditingWbsRow.errorId = '';
+          this.showSnackbar(this.translation.translate('wbs.itemsContainer.wbsImported'), SnackbarEntryActionType.None,SnackbarEntryMessageType.Success);
+        }
+        else if(data === false){
+          this.showSnackbar(this.translation.translate('wbs.itemsContainer.noWbsImported'), SnackbarEntryActionType.None,SnackbarEntryMessageType.Error);
+        }
+    });
+  }
+
+  breadcrumbClicked(event) {
+    if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate) {
+      this.close.emit();
+    }
+  }
+
+  setBreadcrumbs(libName: string) {
+    this.breadcrumbItems.clear();
+    if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate) {
+      this.title = this.translation.translate('wbs.title-est');
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createClickItem(this.estimateInfo.name, '')
+      );
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createLabelItem(libName)
+      );
+    } else {
+      this.title = this.translation.translate('wbs.title');
+      // TODO: Use right path if other than libraries
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createRouteItem(this.translation.translate('wbs.breadcrumbTitle'), '/libraries/wbsType')
+      );
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createLabelItem(libName)
+      );
+    }
+  }
+
+  formWbses(wbses: WbsVM[]): EditingWbsRow[] {
+    const result: EditingWbsRow[] = [];
+
+    wbses
+      .filter(wbs => wbs.parentWorkBreakDownId == null)
+      .sort(WbsVM.compareWbsItems)
+      .forEach(wbs => {
+        const wbsVM = new WbsVM();
+        wbsVM.loadFromDto(wbs);
+        wbsVM.wbsType = this.wbsTypes[0];
+
+        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+        wbsRow.levelNo = 1;
+        result.push(wbsRow);
+        this.allWbses.push(wbsRow);
+
+        this.formWbes(wbses, wbsRow);
+      });
+
+    return result;
+  }
+
+  formWbes(wbses: WbsVM[], parentWbs: EditingWbsRow) {
+    wbses
+      .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
+      .sort(WbsVM.compareWbsItems)
+      .forEach(wbs => {
+        const wbsVM = new WbsVM();
+        wbsVM.loadFromDto(wbs);
+        wbsVM.parent = parentWbs.wbs;
+        wbsVM.wbsType = this.wbsTypes[parentWbs.levelNo];
+
+        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+        wbsRow.levelNo = parentWbs.levelNo + 1;
+        wbsRow.editingWbsRowParent = parentWbs;
+        parentWbs.children.push(wbsRow);
+        this.allWbses.push(wbsRow);
+
+        this.formWbes(wbses, wbsRow);
+      });
+  }
+
+  showSettings: boolean = false;
+
+  openSettings() {
+    if (this.settingsPanel) {
+      this.showSettings = true;
+
+      let lastModifiedDetails = [];
+      lastModifiedDetails = [this.wbsHierarchy, ...this.wbsTypes].map(h => {
+        return {
+          lastModified: h.lastModified,
+          lastModifiedBy: h.lastModifiedBy
+        };
+      });
+      lastModifiedDetails.push(
+        ...this.allWbses
+          .filter(wbs => wbs.wbs.lastModified && wbs.wbs.lastModifiedBy)
+          .map(h => {
+            return {
+              lastModified: h.wbs.lastModified,
+              lastModifiedBy: h.wbs.lastModifiedBy
+            };
+          })
+      );
+      const item = lastModifiedDetails.max((item1, item2) => {
+        if (item1.lastModified > item2.lastModified) {
+          return 1;
+        } else if (item1.lastModified < item2.lastModified) {
+          return -1;
+        }
+        return 0;
+      });
+      this.wbsSettings.wbsHierarchy = this.wbsHierarchy;
+      this.wbsSettings.wbsTypes = this.wbsTypes;
+      this.wbsSettings.lastModified = item.lastModified;
+      this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
+      this.wbsSettingsPanel.loadWbsSettingsData(this.wbsSettings, true);
+      this.settingsPanel.show();
+    }
+  }
+
+  onCloseSettings() {
+    this.showSettings = false;
+    const wbs = this.allWbses.find(w => w.wbsHasError);
+
+    if (wbs) {
+      wbs.setFocusOnErrorElement();
+    }
+  }
+
+  // Snackbar stuff
+  public showSnackbar(
+    messageId: string,
+    actionType: SnackbarEntryActionType,
+    messageType: SnackbarEntryMessageType,
+  ) {
+    this._snackbarService.show('WBS Items', messageType, messageId, actionType);
+  }
+}

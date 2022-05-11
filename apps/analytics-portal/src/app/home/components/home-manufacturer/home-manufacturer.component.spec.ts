@@ -66,5 +66,5 @@ describe('HomeManufacturerComponent', () => {
     state.setEffectiveChildCustomerId('999');
     component.initReportsInternal();
     expect(spy).toHaveBeenCalled();
-  })
+  });
 });

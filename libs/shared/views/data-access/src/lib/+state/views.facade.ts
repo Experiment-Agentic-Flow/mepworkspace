@@ -21,4 +21,12 @@ export class ViewsFacade {
   createPinnedView(view: View) {
     this.store.dispatch(ViewsActions.createPinnedView({view: view }));
   }
+
+  createLinkedView(openingLink: View, closingLink: View) {
+    this.store.dispatch(ViewsActions.createLinkedView({openingLink, closingLink }));
+  }
+  
+  deletePinnedView(view: View) {
+    this.store.dispatch(ViewsActions.deletePinnedView({view: view}));
+  }
 }

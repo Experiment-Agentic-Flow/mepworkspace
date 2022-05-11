@@ -1,14 +1,9 @@
 import { Injectable } from '@angular/core';
-import {
-  CanvasCommand,
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  KEY_BINDING_ACTION,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -258,7 +253,7 @@ export class ToolsProvider {
       },
       cssIcon: 'ticons ticons-link',
       enabled: true,
-      active: false
+      active: false,
     };
   }
 
@@ -288,7 +283,7 @@ export class ToolsProvider {
       tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
         pointStyleSVG: this.assetPath('gps_fixed.svg'),
-        drawingCompare: true
+        drawingCompare: true,
       },
       svgIcon: '',
       enabled: true,
@@ -432,7 +427,7 @@ export class ToolsProvider {
       },
       svgIcon: this.assetPath('length.svg'),
       enabled: true,
-      active: false
+      active: false,
     };
   }
 
@@ -485,6 +480,22 @@ export class ToolsProvider {
     };
   }
 
+  get legend(): CanvasCommand {
+    return {
+      id: 'canvasToolLegend',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleLegend,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.showLegend'),
+      onName: this.translocoService.translate('canvas.hideLegend'),
+      svgIcon: this.assetPath('legend.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
   get pointText(): CanvasCommand {
     return {
       id: 'canvasToolPointText',
@@ -520,7 +531,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,
-      hotkey: KEY_BINDING_ACTION.search
+      hotkey: KEY_BINDING_ACTION.search,
     };
   }
 
