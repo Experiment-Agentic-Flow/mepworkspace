@@ -30,7 +30,7 @@ export class ContentDataService {
   readonly manufacturer = 'Manufacturer';
   readonly manufacturerId = 'manufacturer_id';
 
-  readonly hiddenComponentGroups = ['Pipes', 'Pipe Fittings'];
+  readonly hiddenComponentGroups = ['Pipes', 'Pipe Fittings', 'Sheet Metal']; // hide pipes, ducts and fittings
 
   constructor(private readonly contentService: ContentService) {}
 

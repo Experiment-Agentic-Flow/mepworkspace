@@ -21,21 +21,21 @@ export class PricingStatusService {
     private distributorPricingFacade: DistributorPricingFacade,
     private distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService
   ) {
-    this.distributorPricingFacade.correlationId$
-      .pipe(filter((correlationId) => !!correlationId))
-      .subscribe((correlationId) => {
-        this.createHubConnection(correlationId)
+    this.distributorPricingFacade.pricingRequestId$
+      .pipe(filter((pricingRequestId) => !!pricingRequestId))
+      .subscribe((pricingRequestId) => {
+        this.createHubConnection(pricingRequestId)
       });
 
-      this.distributorPricingFacade.correlationId$
-      .pipe(filter((correlationId) => !correlationId))
+      this.distributorPricingFacade.pricingRequestId$
+      .pipe(filter((pricingRequestId) => !pricingRequestId))
       .subscribe(_ => {
         this.stopExistingHubConnection()
       });
   }
 
-  private createHubConnection(correlationId: string) {
-    this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(correlationId);
+  private createHubConnection(pricingRequestId: string) {
+    this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(pricingRequestId);
     this.hubConnection
       .start()
       .then(() => {
@@ -44,7 +44,7 @@ export class PricingStatusService {
             this.pricingStatusesSubject.next(<PricingStatuses>key);
           });
         });
-        this.pricingService.notifyDistributorPricingStatus(correlationId).subscribe();
+        this.pricingService.notifyDistributorPricingStatus(pricingRequestId).subscribe();
       })
       .catch(() => {
         this.pricingStatusesSubject.next(undefined);

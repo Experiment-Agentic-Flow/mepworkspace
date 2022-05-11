@@ -2,6 +2,7 @@
   [elementAttr]="{ id: 'context-menu' }"
   [dataSource]="items"
   target="{{ target }}"
+  [focusStateEnabled]="items.length > 0"
   (onItemClick)="onItemClick($event)"
   (onShowing)="onShowing($event)"
 >

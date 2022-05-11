@@ -5,6 +5,7 @@ import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access'
 import { ROUTE_PATHS } from '../app.constants';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +19,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$ = of(false);
   appUserRoutePath$ = of(ROUTE_PATHS.JOBS);
+  applicationId$: Observable<string>;
 
   constructor(
     private customerFacade: CustomerFacade,
@@ -31,6 +33,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.productSku$ = this.customerFacade.sku$;
     this.isEUContent$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
+    this.applicationId$ = of(environment.applicationId);
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {

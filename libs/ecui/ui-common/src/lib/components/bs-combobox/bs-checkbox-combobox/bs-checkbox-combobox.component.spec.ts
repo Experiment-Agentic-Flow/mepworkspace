@@ -1,0 +1,221 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MatIconModule, MatIcon } from '@angular/material/icon';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { BsCheckBoxComboBoxComponent } from './bs-checkbox-combobox.component';
+import { EventEmitter } from '@angular/core';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { BsBaseItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
+import { KeyboardEventKey } from '../../common/keyboard';
+
+describe(BsCheckBoxComboBoxComponent.name, () => {
+  let component: BsCheckBoxComboBoxComponent;
+  let fixture: ComponentFixture<BsCheckBoxComboBoxComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, MatIconModule],
+      declarations: [BsCheckBoxComboBoxComponent, CustomCheckBoxComponent]
+    })
+      .overrideModule(MatIconModule, {
+        remove: {
+          declarations: [MatIcon],
+          exports: [MatIcon]
+        },
+        add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+        }
+      })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(BsCheckBoxComboBoxComponent);
+    component = fixture.componentInstance;
+    component.id = 'bscbcb';
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+    expect(component.checkedItemIds).toBeUndefined();
+
+    const helper = new TestHelper(fixture.debugElement);
+    const buttonId = component.id;//`${component.id}Button`;
+    // Must have these
+    helper.mustHaveIds([buttonId, `${component.id}Sel`, `${component.id}List`]);
+
+    // And not these
+    helper.cantHaveIds([`${component.id}Ok`, `${component.id}Cancel`]);
+  });
+
+  it('should work with items', () => {
+    component.checkBoxClicked(undefined);
+    fixture.detectChanges();
+
+    component.itemsSource = [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }];
+    component.checkedItemIds = [];
+
+    // .spec (or ChromeHeadless) calls OnInit, but not OnChanges, so do it here
+    if (!component.items) {
+      component.items = BsBaseItem.sourceToItems(
+        component.itemsSource,
+        (text: string) => new BsBaseItem(text),
+        component.textPath,
+        component.keyPath
+      );
+    }
+    // Checkboxes are covered by CustomCheckBoxComponent's
+
+    component.checkedItemIds = ['key'];
+    component.checkBoxClicked('key');
+
+    component.checkedItemIds = [];
+    component.checkBoxClicked(component.items[1].key);
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    const elem = helper.getById(`${component.id}Sel`);
+    expect(elem).toBeDefined();
+    expect(elem.innerText).toBe('Name2');
+  });
+
+  it('can be disabled', () => {
+    component.disabled = true;
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    const buttonId = component.id;//`${component.id}Button`;
+    const button = helper.getById<HTMLButtonElement>(buttonId);
+    expect(button.disabled).toBeTruthy();
+  });
+
+  it('verify event emitters and get boolean properties', () => {
+    component.cssBorderBottom = 'white';
+    const getBorderBottom = component.getBorderBottom;
+
+    component.buttonClicked = undefined;
+    component.okClicked();
+    fixture.detectChanges();
+
+    component.buttonClicked = undefined;
+    component.cancelClicked();
+    fixture.detectChanges();
+
+    component.buttonClicked = new EventEmitter();
+    spyOn(component.buttonClicked, 'emit');
+    component.okClicked();
+    expect(component.buttonClicked.emit).toHaveBeenCalledWith(true);
+    fixture.detectChanges();
+
+    component.buttonClicked = new EventEmitter();
+    spyOn(component.buttonClicked, 'emit');
+    component.cancelClicked();
+    expect(component.buttonClicked.emit).toHaveBeenCalledWith(false);
+
+    const okButtonEnabled = component.okButtonEnabled;
+    expect(okButtonEnabled).toBeTruthy();
+
+    const cancelButtonEnabled = component.cancelButtonEnabled;
+    expect(cancelButtonEnabled).toBeTruthy();
+  });
+
+  it('should be focus out', () => {
+    component.focusOut = new EventEmitter();
+    component.isError = false;
+    spyOn(component.focusOut, 'emit');
+    component.onFocusOut();
+    expect(component.focusOut.emit).toHaveBeenCalled();
+    fixture.detectChanges();
+
+    component.id = '12';
+    component.isError = true;
+    component.focused = false;
+    component.onFocusOut();
+
+    document.createElement('div').id = component.id;
+    fixture.detectChanges();
+    component.onFocusOut();
+    expect(document.getElementById(component.id)).toBeDefined();
+  });
+  it('should get correct border bottom', () => {
+    component.isError = true;
+    let borderBottom = component.borderBottom;
+    expect(component.hasError).toBeTruthy();
+    expect(borderBottom).toBe('2px solid #E72B2D');
+    expect(component.liveBorderBottom).toBe('2px solid #E72B2D');
+
+    component.isError = false;
+    component.focused = true;
+    borderBottom = component.borderBottom;
+    expect(borderBottom).toBe('2px solid #009AD9');
+    expect(component.liveBorderBottom).toBe('2px solid #009AD9');
+
+    component.isError = false;
+    component.focused = false;
+    borderBottom = component.borderBottom;
+    expect(borderBottom).toBe('none');
+    component.isCssNoBorder = false;
+    expect(component.liveBorderBottom).toBe('1px solid #EAEAEF');
+
+    component.isError = false;
+    component.focused = false;
+    component.isCssNoBorder = true;
+    expect(component.liveBorderBottom).toBe('none');
+  });
+
+  it('verify isError to be false with onClick', () => {
+    component.isError = true;
+    component.onClick();
+    fixture.detectChanges();
+    expect(component.isError).toBeFalsy();
+  });
+
+  it('should select checkbox with keyboard actions', () => {
+    const item = new BsBaseItem('name');
+    item.text = 'name';
+    item.key = '1';
+    const keyboardEvent = {
+      key: KeyboardEventKey.ArrowLeft,
+      preventDefault: () => {},
+      stopPropagation: () => {}
+    } as KeyboardEvent;
+    component.onKeyDown(keyboardEvent, item);
+    fixture.detectChanges();
+
+    const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    spyOn(event, 'stopPropagation');
+    component.onKeyDown(event, item);
+    expect(event.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('On Changes', () => {
+    component.items = [];
+    component.ngOnChanges({});
+    expect(component.items.length).toEqual(0);
+
+    component.itemsSource = [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }]
+    component.ngOnChanges({
+      itemsSource: <any>{ currentValue: [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }]  }
+    });
+    expect(component.items.length).toEqual(3);
+  });
+
+  it('set Border Bottom', () => {
+    expect(component.borderBottom).toEqual('none');
+
+    component.focused = false;
+    component.cssBorderBottom = undefined;
+    component.setBorderBottom();
+
+    component.cssBorderBottom = '10px';
+    component.setBorderBottom();
+    expect(component.cssBorderBottom).toEqual('1px solid #EAEAEF');
+  });
+  
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+});

@@ -12,7 +12,7 @@ export const environment: IEnvironment = {
 
   clientIdQ: '&client_id=',
   consumerKey: '9eb2b003-271e-4a33-a81e-38ace55de9ae',
-  customAssemblyURI: 'https://stg-services.trimbleplatform.ninja/customassembly',
+  assetURI: 'https://stg-services.trimbleplatform.ninja/asset',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
@@ -28,5 +28,5 @@ export const environment: IEnvironment = {
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_stg&response_type=code&redirect_uri=',
   type: 'stg',
-
+  topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3'
 };

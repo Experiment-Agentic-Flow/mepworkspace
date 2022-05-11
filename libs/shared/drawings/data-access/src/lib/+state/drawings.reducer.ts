@@ -1,10 +1,9 @@
-import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '../../../../model/src/lib/models/drawing-model';
-import { ConversionResult, Page } from '../../../../model/src/lib/models/conversion-result';
-import { UploadRequestResponse } from '../../../../model/src/lib/models/upload-request-response';
+import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
-import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { ConversionResult, Page } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
+import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -311,7 +310,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.EditMultipleDrawingsScaleSuccess:
-    case DrawingsActionTypes.EditMultipleDrawingsScaleError:{
+    case DrawingsActionTypes.EditMultipleDrawingsScaleError:
+    case DrawingsActionTypes.DownloadDrawingsSuccess:
+    case DrawingsActionTypes.DownloadDrawingsError:{
       state = {
         ...state,
         busy: false
@@ -493,7 +494,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
+    case DrawingsActionTypes.DownloadDrawings: {
+      state = {
+        ...state,
+        busy: true
+      };
+      break;
+    }
   }
   return state;
 }

@@ -1,13 +1,13 @@
 import {
-  Component,
-  OnInit,
-  OnChanges,
-  SimpleChange,
-  Input,
-  Output,
-  EventEmitter,
   AfterViewInit,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
   OnDestroy,
+  OnInit,
+  Output,
+  SimpleChange,
 } from '@angular/core';
 import {
   CanvasCallback,
@@ -15,17 +15,17 @@ import {
   CANVAS_CALLBACK_TYPE,
   linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
-import {
-  PolarSettings, VerticalLengths,
-  PointTexts
-} from '@hcworkspace/shared/user-settings/model';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { LegendProcessor } from '../../services/legend.processor';
 
 @Component({
   selector: 'mep-canvas',
@@ -42,9 +42,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private annotationClipboard: AnnotationClipboard,
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
+    private legendProcessor: LegendProcessor,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService,
+    private activeCanvasService: ActiveCanvasService
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -59,8 +60,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   @Input() userSettings: any;
   @Input() appSettings: any;
-  @Input() activeAnnotations: any;
-  @Input() activeDrawing: any;
+  @Input() activeAnnotations: { objects?: Annotation[] };
+  @Input() activeDrawing: Drawing;
   @Input() rotationChange: any;
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
@@ -69,9 +70,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
   @Input() isInDrawingCompareMode = false;
-  @Input() detachedMode: boolean = false;
-
+  @Input() detachedMode = false;
   @Input() canvasCommand: CanvasCommand;
+  @Input() isDisabled = false;
+
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
@@ -339,6 +341,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.toggleCrosshair:
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
+      case COMMAND.toggleLegend:
+        this.toggleLegend(true);
+        break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;
@@ -351,6 +356,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     } else {
       this.canvasManager.showAnnotations();
     }
+  }
+
+  private toggleLegend(enable: boolean) {
+    this.legendProcessor.toggleLegend(enable, this.activeDrawing, this.activeAnnotations?.objects);
   }
 
   clearAnnotations() {
@@ -368,7 +377,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   processDrawingChange(drawing) {
     if (drawing.rotation !== this.currentRotation && (!this.tempAnnotations || this.tempAnnotations.length === 0)) {
       this.currentRotation = drawing.rotation;
-      this.activeAnnotations = [];
+      this.activeAnnotations = { objects: [] };
       this.clearAnnotations();
     }
   }

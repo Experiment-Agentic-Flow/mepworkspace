@@ -76,6 +76,17 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
   private resizeTimer: any;
   private subscriptions: Subscription[] = [];
 
+  constructor(
+    public reportsService: ReportsService,
+    public customerService: CustomerService,
+    public logService: LogService,
+    public stateService: StateService,
+    public storageService: StorageService,
+    public userService: UserService,
+    public modalService: ModalService,
+    public errorService: ErrorService
+  ) { }
+
   public get isUserInternal(): boolean {
     return this.user.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase();
   }
@@ -100,17 +111,6 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
       this.stateService.effectiveRole
     );
   }
-
-  constructor(
-    public reportsService: ReportsService,
-    public customerService: CustomerService,
-    public logService: LogService,
-    public stateService: StateService,
-    public storageService: StorageService,
-    public userService: UserService,
-    public modalService: ModalService,
-    public errorService: ErrorService
-  ) { }
 
   @HostListener('window:resize', ['$event']) onResize() {
     clearTimeout(this.resizeTimer);
