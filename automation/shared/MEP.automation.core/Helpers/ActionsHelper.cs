@@ -111,11 +111,11 @@ namespace MEP.automation.core.Helper
       elementNames.First(x => x.Text == recordName).Click();
     }
 
-    public bool IsElementTextPresent(IWebElement element, string text)
+    public bool IsElementTextPresent(IWebElement element, string text, double maxWaitMs = Times.MINUTE)
     {
       try
       {
-        _waitHelper.WaitUntilTextToBePresentInElement(element, text);
+        _waitHelper.WaitUntilTextToBePresentInElement(element, text, maxWaitMs);
         return true;
       }
       catch (System.Exception)

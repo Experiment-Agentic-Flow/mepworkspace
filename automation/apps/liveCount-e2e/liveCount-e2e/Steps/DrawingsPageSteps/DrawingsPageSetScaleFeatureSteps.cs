@@ -3,7 +3,6 @@ using MEP.automation.drawingUpload.Pages;
 using liveCount_e2e.Pages;
 using TechTalk.SpecFlow;
 using Shouldly;
-using System.Threading;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {
@@ -75,7 +74,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     {
       _drawingsPage.IsScaleComboBoxPresent();
       _drawingsPage.ClickDrawingScaleByIndex(1);
-      _drawingsPage.ReturnTextAssignedDrawingScale().ShouldBe(scale);
+      _drawingsPage.ReturnTextAssignedDrawingScale(0).ShouldBe(scale);
     }
 
     [When(@"I set (.*) for all drawings")]
@@ -87,16 +86,15 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"Assigned (.*) is retained for all drawings")]
     public void ThenAssignedIsRetainedForAllDrawings(string scale)
     {
-      string[] AssignedImperialScale = { "1/32\" = 1'", };
+      string[] AssignedScale = { scale, scale, scale, scale };
 
-      _drawingsHelper.ReturnScaleTextAllDrawings().ShouldBe(AssignedImperialScale);
+      _drawingsHelper.ReturnScaleTextAllDrawings().ShouldBe(AssignedScale);
     }
 
     [Then(@"The set scale button is disabled")]
     public void ThenTheSetScaleButtonIsDisabled()
     {
-  
+      _drawingsPage.IsSetScaleButtonDisabledVisible().ShouldBe(true);
     }
-
   }
 }

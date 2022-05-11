@@ -39,13 +39,13 @@ Scenario: Assign Single Scale To All Selected Drawings
     | LcSelenium       | Imperial (feet, inches)      | 4Page       | 4     | 1/8" = 1'  | 
     | LcSelenium       | Metric (centimeters, meters) | 4Page       | 4     | 1 : 500    |
 
-#Scenario: Set Scale button diabled when no drawings selected
-#  Given the user for <regionIndustry> has logged in
-#  And the user creates a new <unitOfMeasure> job
-#  When the user uploads a <drawing> with <pages>
-#  Then The set scale button is disabled
-#
-#      Examples: 
-#    | regionIndustry   | unitOfMeasure                | drawing     | pages |
-#    | LcSelenium       | Imperial (feet, inches)      | SinglePage  | 1     |
-#    | LcSelenium       | Metric (centimeters, meters) | SinglePage  | 1     |
+Scenario: Set Scale button diabled when no drawings selected
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  When the user uploads a <drawing> with <pages>
+  Then The set scale button is disabled
+
+      Examples: 
+    | regionIndustry   | unitOfMeasure                | drawing     | pages |
+    | LcSelenium       | Imperial (feet, inches)      | SinglePage  | 1     |
+    | LcSelenium       | Metric (centimeters, meters) | SinglePage  | 1     |
