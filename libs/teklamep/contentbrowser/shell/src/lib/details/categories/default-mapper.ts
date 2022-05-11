@@ -19,6 +19,11 @@ export class DefaultMapper implements ICategoryMapper {
   }
 
   createCategoryFilters(): void {
+    this.createDefaultFilters();
+    this.getAllComponents(); //must be called last
+  }
+
+  protected createDefaultFilters(): void {
     if (
       this.filterManager.filterProperties.manufacturers &&
       !this.filterManager.filterProperties.manufacturers.length
@@ -26,19 +31,22 @@ export class DefaultMapper implements ICategoryMapper {
       this.createManufacturersFilter();
     }
     this.createProductSeriesFilter();
-    this.filterManager.dataService.getAllComponents(this.filterManager.filterProperties);
+  }
+
+  protected getAllComponents(): void {
+    this.filterManager.getAllComponents();
   }
 
   protected createManufacturersFilter() {
     this.filterManager.createDropdownFilter(
       FilterType.CheckboxDropdown,
       FiltersLabelsConstants.Manufacturers,
-      null,
-      null,
+      PropertyConstants.ManufacturerName,
+      PropertyConstants.ManufacturerName,
       ComponentPropertyPathConstants.ManufacturerNamePath,
       false,
       false,
-      this.filterManager.dataService.getAllManufacturersForFilters(this.filterManager.filterProperties)
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.ManufacturerNamePath)
     );
   }
 
@@ -63,7 +71,7 @@ export class DefaultMapper implements ICategoryMapper {
       DetailProperties.diameter,
       DetailProperties.articleNumber,
       DetailProperties.type,
-      DetailProperties.gtin
+      DetailProperties.gtin,
     ];
     return listMap;
   }

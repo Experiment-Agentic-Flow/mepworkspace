@@ -27,7 +27,6 @@ import { TermsComponent } from './home/components/terms/terms.component';
 import { HomeComponent } from './home/home.component';
 import { MessagesComponent } from './messages/messages.component';
 import { NotificationsComponent } from './notifications/notifications.component';
-import { ProfitAiComponent } from './profit-ai/profit-ai.component';
 import { ReportsComponent } from './reports/reports.component';
 import { ErrorComponent } from './shared/error/error.component';
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
@@ -41,9 +40,11 @@ const routes: Routes = [
   { path: 'home', component: HomeComponent, canActivate: [AuthenticationGuard] },
   { path: 'notifications', component: NotificationsComponent, canActivate: [AuthenticationGuard] },
   { path: 'messages', component: MessagesComponent, canActivate: [AuthenticationGuard] },
-  { path: 'reports', component: ReportsComponent, canActivate: [AuthenticationGuard] },
+  { path: 'reports', component: ReportsComponent,
+    canActivate: [AuthenticationGuard],
+    children:[{path: ':tab', component: ReportsComponent}]
+  },
   { path: 'help', component: HelpComponent, canActivate: [AuthenticationGuard] },
-  { path: 'profit-ai', component: ProfitAiComponent, canActivate: [AuthenticationGuard] },
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },
   { path: 'unsubscribe', component: SubscriptionShellComponent, canActivate: [AuthenticationGuard]},
   { path: 'contacts', component: ContactsComponent, canActivate: [AuthenticationGuard]},

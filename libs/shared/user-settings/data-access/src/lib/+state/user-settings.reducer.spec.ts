@@ -1,6 +1,14 @@
-
-import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths, PointTexts, verticalLength, KeyboardShortcuts, UserAppData } from '@hcworkspace/shared/user-settings/model';
+import {
+  CanvasSettings,
+  PerformanceSettings,
+  SegmentLengths,
+  VerticalLengths,
+  PointTexts,
+  verticalLength,
+  KeyboardShortcuts,
+  UserAppData,
+  KEY_BINDING_ACTION,
+} from '@hcworkspace/shared/user-settings/model';
 import * as UserSettingsActions from '../+state/user-settings.actions';
 
 import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';

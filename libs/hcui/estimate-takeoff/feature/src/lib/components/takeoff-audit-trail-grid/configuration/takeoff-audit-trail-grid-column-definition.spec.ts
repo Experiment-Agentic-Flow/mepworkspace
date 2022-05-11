@@ -98,7 +98,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'count',
         expected: {
-          dataField: 'quantity',
+          dataField: 'count',
           alignment: 'right',
           customCellTemplate: {
             templateName: 'countLengthTemplate',
@@ -113,7 +113,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'length',
         expected: {
-          dataField: 'quantity',
+          dataField: 'length',
           alignment: 'right',
           customCellTemplate: {
             templateName: 'countLengthTemplate',
@@ -664,6 +664,27 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
         expect(result).toEqual(testCase.expectedQuery);
       });
+    });
+  });
+  describe('length/count custom validation', () => {
+    it('should return false when quantity is zero', () => {
+      const eventArg = <any>{
+        value: 0,
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should return true when quantity is not zero', () => {
+      const eventArg = <any>{
+        value: 45,
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeTruthy;
     });
   });
 });

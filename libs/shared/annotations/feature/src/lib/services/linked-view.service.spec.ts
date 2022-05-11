@@ -3,9 +3,15 @@ import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { LinkedViewService } from './linked-view.service';
+import { StateService } from '../application-services/state.service';
+import { of } from 'rxjs';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { CrudOperation } from '@hcworkspace/shared/annotations/model';
 
 describe('LinkedViewService', () => {  
-  let canvasManager: CanvasManager;
+  let canvasManager: CanvasManager;  
+
+  let annotationsFacade: AnnotationsFacade = MockService(AnnotationsFacade);
 
   canvasManager = MockService(CanvasManager);
 
@@ -13,7 +19,8 @@ describe('LinkedViewService', () => {
     TestBed.configureTestingModule({
       providers: [
         LinkedViewService,
-        { provide: CanvasManager, useFactory: () => canvasManager }
+        { provide: CanvasManager, useFactory: () => canvasManager },        
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
       ],
     })
   );
@@ -60,12 +67,13 @@ describe('LinkedViewService', () => {
       expect(canvasManager.endRun).not.toHaveBeenCalled();
     });
 
-    it('should call end run if the current step after adding a link is secondLinkAdded and resume the active tool', () => {     
+    it('should call end run and save the linked view if the current step after adding a link is secondLinkAdded and resume the active tool', () => {     
       const service = TestBed.inject(LinkedViewService);
       const canvasManager = TestBed.inject(CanvasManager);
       service.currentStep = LinkedViewStep.firstLinkAdded;
       spyOn(canvasManager, "pauseActiveTool");     
       spyOn(canvasManager,"endRun");      
+      spyOn(service,"saveLinkedView").and.returnValue();
     
       const expectedResult = <any>[
         {
@@ -78,6 +86,7 @@ describe('LinkedViewService', () => {
       expect(canvasManager.pauseActiveTool).not.toHaveBeenCalled();    
       expect(service.temporaryLinks).toEqual(expectedResult);   
       expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+      expect(service.saveLinkedView).toHaveBeenCalled();
 
     });
   });
@@ -189,5 +198,70 @@ describe('LinkedViewService', () => {
       expect(inProgress).toEqual(false);
     });
   });
-   
+
+  describe('saveLinkedView', () => {
+    it('should save the 2 temporary links', () => {     
+      const service = TestBed.inject(LinkedViewService);     
+      spyOn(annotationsFacade,"saveLinkedViewAnnotations") 
+     
+      service.temporaryLinks =  service.temporaryLinks = <any>[
+        { linkedViewAnnotationGroup: {id: "1234", drawingId: "draw_1", estimateId: "est_1", annotations: [{top: 189, left: -456}]}, viewport:{a: 123}}, 
+        { linkedViewAnnotationGroup: {id: "78910", drawingId: "draw_2",estimateId: "est_2", annotations: [{top: -176, left: 432}]}, viewport:{a: 567}}
+      ];
+
+      const openingLinkedViewSaveObject = {
+        crudOperation: CrudOperation.save,
+        annotationGroup: {id: "1234", drawingId: "draw_1", estimateId: "est_1", annotations: [ 
+          {
+            top: 189, left: -456,
+            linkedView: {
+              linkedViewPartnerGroupId: "78910", 
+              viewport:{a: 567}, 
+              linkedViewPartnerDrawingId: "draw_2"
+            }
+          }
+        ]}
+      }
+
+      const closingLinkedViewSaveObject = {
+        crudOperation: CrudOperation.save,
+        annotationGroup: {
+          id: "78910", 
+          drawingId: "draw_2", 
+          estimateId: "est_2",
+          annotations: [
+            {
+              top: -176, 
+              left: 432,
+              linkedView: {
+                linkedViewPartnerGroupId: "1234", 
+                viewport:{a: 123}, 
+                linkedViewPartnerDrawingId: "draw_1"
+              }
+            }
+          ]
+        }
+      }
+      
+      service.saveLinkedView();
+
+      expect(annotationsFacade.saveLinkedViewAnnotations).toHaveBeenCalledWith([
+        jasmine.objectContaining(openingLinkedViewSaveObject), jasmine.objectContaining(closingLinkedViewSaveObject)
+      ]);
+
+      expect(service.temporaryLinks.length).toBe(0);
+
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe from any observables', () => {     
+      const service = TestBed.inject(LinkedViewService);      
+      spyOn(service.unsubscribe,"next");
+      
+      service.ngOnDestroy();
+
+      expect(service.unsubscribe.next).toHaveBeenCalledTimes(1);
+    });
+  });
 });

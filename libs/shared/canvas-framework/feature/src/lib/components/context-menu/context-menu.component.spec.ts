@@ -505,7 +505,6 @@ describe('ContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
-              console.log(item);
               expect(item.disabled).toBeTruthy();
               expect(component.isIsometric).toBeTruthy();
             });

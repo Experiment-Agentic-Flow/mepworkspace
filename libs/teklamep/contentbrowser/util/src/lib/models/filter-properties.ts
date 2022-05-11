@@ -24,20 +24,20 @@ export enum FilterValueType {
 export class AdditionalFilter {
   constructor(
     name: string,
-    stabiFilterProperty: string,
+    serviceCallFilterProperty: string,
     propertyPath: PropertyPath,
     valuesTypes?: FilterValueType,
     value?: string | string[]
   ) {
     this.name = name;
-    this.stabiFilterProperty = stabiFilterProperty;
-    this.propertyPath = propertyPath; //to delete if the component cache is not needed anymore
+    this.serviceCallFilterProperty = serviceCallFilterProperty; // used in components request filter creation
+    this.propertyPath = propertyPath; //used in cache, delete if the component cache is not needed anymore
     this.valuesType = valuesTypes ?? FilterValueType.Standard;
     this.value = value ?? stringEmpty;
   }
   readonly name: string;
   readonly propertyPath: PropertyPath;
-  readonly stabiFilterProperty: string;
+  readonly serviceCallFilterProperty: string;
   readonly valuesType: FilterValueType;
   value: string | string[];
   hasValue(): boolean {

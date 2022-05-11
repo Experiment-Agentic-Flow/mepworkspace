@@ -18,7 +18,7 @@
         <div style="text-align: center; width: 100%; padding: 25px 0 0 0">
           <button mat-raised-button onclick="launchLightbox('wXXp4FGxRZUnnrp1GRqdUt')" class="play-button btn">
             <div class="inside-play-button">
-              Have a Look&nbsp;&nbsp;<i class="material-icons">play_circle_outline</i>
+              Have a Look&nbsp;&nbsp;<em class="material-icons">play_circle_outline</em>
             </div>
           </button>
           <div id="hiddenLightbox">
@@ -141,29 +141,8 @@
           </div>
         </article>
       </div>
-      <div class="ter-feat-8__grid-item">
-        <article class="ter-card">
-          <figure class="ter-card__image">
-            <img src="./assets/images/warehouse_350x233.jpg" width="1600" height="900" alt="Warehouse"
-              typeof="foaf:Image" />
-          </figure>
-          <div class="ter-card__body">
-            <h4 class="ter-card__header">Distributor Solutions</h4>
-            <div class="ter-card__cta">
-              <p>
-                See upcoming project and inventory needs. See requests from
-                Contractors that you may not be able to fulfill. Engage with your
-                Customers and Manufacturers. Drive supply chain efficiencies. See
-                cost and product trends that will help you to be more competitive.
-              </p>
-              <a (click)="showDistributorFeature()" routerLinkActive="active">Learn More</a>
-            </div>
-          </div>
-        </article>
-      </div>
     </div>
   </section>
 </div>
 <app-bpm *ngIf="showManufacturerFeatureFlag"></app-bpm>
-<app-dist *ngIf="showDistributorFeatureFlag"></app-dist>
 <app-gc *ngIf="showContractorFeatureFlag"></app-gc>

@@ -228,5 +228,28 @@ describe('CalibrateDrawingPaneComponent', () => {
       expect(inputResetSpy).toHaveBeenCalled();
     });
   });
+
+ describe('ngOnChanges', () => {
+    it('should set isSubmitDisabled if isInputRequired is true and disableSubmit is false', () => {
+      component.isInputRequired = true;
+      component.disableSubmit = false
+      component.isSubmitDisabled = false;
+
+      component.ngOnChanges({})
+
+      expect(component.isSubmitDisabled).toBe(true);
+    });
+   
+    it('should not set isSubmitDisabled if isInputRequired is false and disableSubmit is false', () => {
+      component.isInputRequired = false;
+      component.disableSubmit = false
+      component.isSubmitDisabled = false;
+
+      component.ngOnChanges({})
+
+      expect(component.isSubmitDisabled).toBe(false);
+    });
+
+  });
   
 });
