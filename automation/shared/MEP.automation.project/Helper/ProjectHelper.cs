@@ -1,5 +1,7 @@
 
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
+using MEP.automation.core.Helper;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using MEP.automation.project.Pages;
@@ -13,7 +15,7 @@ namespace MEP.automation.project.Helper
   public class ProjectHelper : BasePageModel
   {
     private WebDriverManager _webDriverManager;
-
+        
     public ProjectHelper(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -60,6 +62,26 @@ namespace MEP.automation.project.Helper
       projectsPage.ClickEditIcon();
       editProjectPopUpPage.EnterProjectName(newProjectName);
       editProjectPopUpPage.ClickCancelButton();
+    }
+
+    public void DeleteAllProjects()
+    {
+      ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
+      DeleteProjectPopUpPage deleteProjectPopUpPage = new DeleteProjectPopUpPage(_webDriverManager);
+      WaitHelper waitHelper = new WaitHelper(_webDriverManager);
+
+      _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+      projectsPage.WaitUntilProjectNameVisible();
+
+      var count = projectsPage.ReturnNumberOfProjects();
+
+      for (int i = 0; i < count; i++)
+      {
+        projectsPage.ClickFirstProjectNameDisplayed();
+        projectsPage.ClickDeleteIcon();
+        deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
+        projectsPage.WaitUntilSpinnerIsNotVisible();
+      }
     }
 
     public void DeleteProject(string ProjectName)
