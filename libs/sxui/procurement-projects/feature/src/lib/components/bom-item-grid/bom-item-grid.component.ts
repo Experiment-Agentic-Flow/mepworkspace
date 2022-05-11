@@ -1,0 +1,304 @@
+import { Component, OnInit, ViewChild, OnDestroy, Input } from '@angular/core';
+import { Router } from '@angular/router';
+import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomLineModel, BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import {
+  createScrollOptions,
+  createSelectionOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
+import { BomItemGridConfig } from './configuration/bom-item-grid.config';
+import { Column } from 'devextreme/ui/data_grid';
+import { DxElement } from 'devextreme/core/element';
+
+@Component({
+  selector: 'mep-sxui-bom-item-grid',
+  templateUrl: './bom-item-grid.component.html',
+  styleUrls: ['./bom-item-grid.component.scss'],
+  providers: [BomItemGridConfig, BomGridColumnDefinition],
+})
+export class BomItemGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() bomId: string;
+  //private applicationId = 'mep'; // Need to inject this as a token
+  private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
+
+  private readonly hideColumnValuesOnGrouping = [
+    this.bomGridColumnDefinition.orderedQuantity.dataField,
+    this.bomGridColumnDefinition.requiredQuantity.dataField,
+    this.bomGridColumnDefinition.outstandingQuantity.dataField,
+  ];
+  private applicationName = this.stateService.applicationName;
+
+  requestOptions: BomRequestOptions = {
+    bomId: undefined,
+    authorizationToken: undefined,
+  };
+  gridOptions: MEPGridOptions;
+  selectedRows$ = new BehaviorSubject<any[]>([]);
+  private unsubscribe$ = new Subject();
+  isBusy = false;
+  isGridLoadPanelDisabled = true;
+
+  constructor(
+    private gridConfig: BomItemGridConfig,
+    private bomGridColumnDefinition: BomGridColumnDefinition,
+    private translocoLocaleService: TranslocoLocaleService,
+    private translocoService: TranslocoService,
+    private router: Router,
+    private stateService: StateService,
+    private toastService: ToastService,
+    private bomService: BomService
+  ) {}
+
+  ngOnInit(): void {
+    this.setupGridOptions();
+    this.setupToolbarOptions();
+
+    this.stateService.sessionToken$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((accessToken) => accessToken != null)
+      )
+      .subscribe((sessionToken) => {
+        this.requestOptions.authorizationToken = sessionToken.accessToken;
+        this.requestOptions.bomId = this.bomId;
+        const dataSourceConfig = this.bomService.getDataSourceConfiguration(this.requestOptions);
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;
+      });
+  }
+
+  setupGridOptions(): void {
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.width = '100%';
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      mode: 'virtual',
+      rowRenderingMode: 'virtual',
+    });
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      showCheckBoxesMode: 'always',
+      allowSelectAll: true,
+    });
+    this.gridOptions.summary = this.setupGroupingTotals();
+    this.gridOptions.grouping.autoExpandAll = true;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions.showColumnGrouping = true;
+
+    // event handlers
+    this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+    this.gridOptions.grouping.onGroupingSelectionChanged = () => {
+      this.mepGrid.dxGrid.instance.columnOption(
+        this.bomGridColumnDefinition.itemId.dataField,
+        'groupIndex',
+        this.bomGridColumnDefinition.itemId.groupIndex
+      );
+    };
+  }
+
+  onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
+    if (e.isSuccess && !e.isFinal) return;
+
+    this.isGridLoadPanelDisabled = false;
+
+    if (e.isSuccess) {
+      this.toastService.success(
+        `${this.translocoService.translate(
+          'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateSuccessMessage'
+        )}`
+      );
+      this.reloadGridData();
+    } else {
+      this.toastService.error(
+        `${this.translocoService.translate(
+          'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailedMessage'
+        )}`
+      );
+    }
+  }
+
+  private setupToolbarOptions() {
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      // get prices button
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'bom-get-supplier-prices',
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPrice`),
+        itemClicked: () => {
+          this.onGetPricesClicked();
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+                  ? this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPrice`)
+                  : `${this.bomGridTranslationKey}.pricing.selectToGetPrice`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$
+          .asObservable()
+          .pipe(map((rows) => !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0))),
+      },
+      //order button
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'bom-open-order-page',
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`),
+        itemClicked: () => {
+          this.router.navigate(['/orders']);
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.length > 0
+                  ? this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`)
+                  : `${this.bomGridTranslationKey}.orderButton.tooltip`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$.pipe(map((rows) => rows.length === 0)),
+      },
+    ];
+  }
+
+  private setupGroupingTotals() {
+    return {
+      groupItems: [
+        {
+          column: this.bomGridColumnDefinition.requiredQuantity.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.bomGridColumnDefinition.requiredQuantity.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+        },
+        {
+          column: this.bomGridColumnDefinition.orderedQuantity.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.bomGridColumnDefinition.orderedQuantity.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+        },
+        {
+          column: this.bomGridColumnDefinition.outstandingQuantity.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.bomGridColumnDefinition.outstandingQuantity.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 2, 2),
+        },
+      ],
+    };
+  }
+
+  private localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
+
+  private onSelectionChanged = (event) => {
+    this.selectedRows$.next(event.selectedRowsData || []);
+  };
+
+  private onGetPricesClicked() {
+    this.isBusy = true;
+    this.stateService.publishItemsForDistributorPricing(
+      this.applicationName,
+      this.bomId,
+      this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+    );
+
+    this.stateService.isPublishItemsForDistributorPricingSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.router.navigate(['/pricing']);
+      });
+
+    this.stateService.isPublishItemsForDistributorPricingFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.isBusy = false;
+        this.toastService.error(
+          this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPriceRequestFailedMessage`)
+        );
+      });
+  }
+
+  private mapDistributorPricingItem(item: BomLineModel): PricingItem {
+    const pricingItem: PricingItem = {
+      itemDescription: item.itemDescription,
+      quantity: item.requiredQuantity,
+      size: null,
+      uom: item.priceQuantity,
+      budget: item.sourcePrice,
+      identifier: item.itemId,
+      source: undefined,
+      componentInstanceId: item.id,
+    };
+    switch (item.catalog) {
+      case Catalog.Luckins:
+        pricingItem.source = IdentifierSource.LUCKINS;
+        break;
+      case Catalog.BuildingData:
+        pricingItem.source = IdentifierSource.BUILDINGDATA;
+        break;
+      default:
+        pricingItem.source = IdentifierSource.TOPAZID;
+    }
+    return pricingItem;
+  }
+
+  private reloadGridData() {
+    this.mepGrid.dxGrid?.instance.refresh(true);
+  }
+
+  private onRowPrepared(event: {
+    rowType: string;
+    columns: Column[];
+    groupIndex: number;
+    rowElement: any;
+    cells: any[];
+  }) {
+    if (event.rowType === 'group') {
+      const itemIdGroupIndex = event.columns.find(
+        (column) => column.dataField === this.bomGridColumnDefinition.itemId.dataField
+      ).groupIndex;
+      if (event.groupIndex !== itemIdGroupIndex) {
+        event.cells.forEach((cell, index) => {
+          if (!!cell.column.dataField && this.hideColumnValuesOnGrouping.indexOf(cell.column.dataField) > -1) {
+            event.rowElement.cells[index].style.visibility = 'hidden';
+          }
+        });
+      }
+    }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+}

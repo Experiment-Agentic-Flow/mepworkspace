@@ -1,0 +1,130 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from "@angular/router/testing"
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from "@angular/material/icon";
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+
+import { FilterComponent } from "./filter-component"
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from '../../buttons/secondary-button/secondary-button.component';
+import { ComboBoxComponent } from '../../combobox/combobox.component';
+import { FilterComboBoxComponent } from '../filter-combobox-component/filter-combobox-component';
+import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
+import { InnerFilterComponent } from '../inner-filter.component/inner-filter.component';
+import { FilterSource } from '../filter-conditions/filter-source';
+
+describe(FilterComponent.name, () => {
+    let component: FilterComponent;
+    let fixture: ComponentFixture<FilterComponent>;
+
+    beforeEach(async(() => {
+        TestBed.configureTestingModule({
+          imports: [MatIconModule, RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+          declarations: [
+            CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+            FilterComboBoxComponent, FilterComponent, FilterConditionComponent, InnerFilterComponent
+          ]
+        })
+        .compileComponents();
+      }));
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(FilterComponent);
+        component = fixture.componentInstance;
+        // Let each case to detect changes since some need more set up
+      });
+
+    it("should create", ()=>{
+      fixture.detectChanges();
+      expect(component).toBeDefined()
+    });
+
+    it("should have required UI", ()=>{
+      fixture.detectChanges();
+
+      const data1 = new FilterSource("role", "Role");
+      data1.source = [];
+
+      component.source = [data1];
+      fixture.detectChanges();
+
+      const helper = new TestHelper(fixture.debugElement);
+      helper.mustHaveIds(["fcb0"]);
+
+      const elem = helper.getById("fcb0-text");
+      expect(elem).toBeDefined();
+      expect(elem.innerText).toBe(data1.displayName);
+    });
+
+    it("can search", () => {
+      // Further setup
+      const entities: TestEntity[] = [
+        {id: "1", firstname: "Daniel", lastname: "Weng"},
+        {id: "2", firstname: "Ed", lastname: "Downs"},
+        {id: "3", firstname: "Daniel", lastname: "Roberts"},
+      ];
+
+      component.recordSrc = entities;
+
+      // Can search by first name
+      const data1 = new FilterSource("firstname", "First Name");
+      data1.filterFunc = filterUsingInclude;
+      // valueName must be firstname
+      data1.valueName = data1.textName = data1.columnName;
+      data1.displayName = "First Name";
+      // Can use first names instead
+      data1.source = entities;
+
+      component.source = [data1];
+      component.selectedOptionsToFilter = [];
+      fixture.detectChanges();
+
+      // All boxes should be checked
+      expect(component.selectedOptionsToFilter.length).toBe(entities.length);
+
+      const helper = new TestHelper(fixture.debugElement);
+      const elem = helper.getByClassName("userCountNumber");
+      expect(elem).toBeDefined();
+
+      component.filterResult.subscribe((data: TestEntity[]) => expect(data.length).toBe(entities.length));
+
+      component.search();
+      fixture.detectChanges();
+
+      component.clearFilters("firstname");
+      fixture.detectChanges();
+      expect(component.selectedOptionsToFilter.length).toBe(entities.length);
+    });
+
+    it('should clear filter', () => {
+      component.selectedOptionsToFilter = [{columnName: 'firstname',filterItem: {checked: 'false'} }, {columnName: 'firstname', filterItem: {checked: 'false'} }];
+      component.clearFilters("firstname");
+      fixture.detectChanges();
+      expect(component.selectedOptionsToFilter.length).toBe(0);
+    })
+
+    function filterUsingInclude(item: any, columnName: string, filterColumnValues: any[]): boolean {
+      if (item[columnName]) {
+        const prop = item[columnName];
+        //console.log("filterUsingInclude", columnName, prop)
+        return filterColumnValues.includes(prop.toString());
+      }
+      else {
+        return false;
+      }
+    }
+
+    afterAll(() => {
+      TestBed.resetTestingModule();
+    });
+});
+
+class TestEntity {
+  id: string;
+  firstname: string;
+  lastname: string;
+}

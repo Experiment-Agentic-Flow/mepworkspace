@@ -1,0 +1,18 @@
+<div class="row h-100" *transloco="let tl; read: 'libraries'">
+  <div class="col h-100 d-flex flex-column">
+    <div id="libraries-title" class="row">
+      <div class="col">
+        <combo-title [title]="tl('title')" isVisibleSearchIcon="true" style="width: 100%"> </combo-title>
+      </div>
+    </div>
+    <div class="row flex-grow-1 overflow-hidden" style="outline-color: transparent" tabindex="-1">
+      <div class="col h-100" style="overflow-x: hidden; overflow-y: auto">
+        <twineworkspace-costlibraries (loaderStatus)="showLoader = $event.showLoader"></twineworkspace-costlibraries>
+        <twineworkspace-systemlevel-tables
+          (wbsTypeDeleted)="showLoader = $event.showLoader"
+        ></twineworkspace-systemlevel-tables>
+      </div>
+    </div>
+  </div>
+</div>
+<twineworkspace-spinner [loading]="showLoader"></twineworkspace-spinner>

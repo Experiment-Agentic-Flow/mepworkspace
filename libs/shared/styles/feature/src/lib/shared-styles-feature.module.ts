@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {SharedCanvasFrameworkFeatureModule} from '@hcworkspace/shared/canvas-framework/feature';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { DxDataGridModule, DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
+import { DxDataGridModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StylesOverviewComponent } from './components/styles-overview/styles-overview.component';
@@ -36,7 +36,9 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     AngularSvgIconModule,
     FormsModule,
     SharedCanvasFrameworkFeatureModule,
-    NgxTrimDirectiveModule
+    NgxTrimDirectiveModule,
+    DxSelectBoxModule,
+    DxTextBoxModule
   ],
   declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent, PointStyleTemplateComponent],
   exports: [StylesOverviewComponent, StyleSelectorComponent, NewStyleComponent],
