@@ -16,6 +16,11 @@ namespace MEP.automation.core.Helper
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
+    public string GetUrl()
+    {
+      Thread.Sleep(2000);
+      return _webDriverManager.WebDriver.Url;
+    }
     public void Click(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
