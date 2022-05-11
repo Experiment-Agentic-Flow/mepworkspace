@@ -9,17 +9,17 @@ describe('Distributor Pricing Selectors', () => {
   beforeEach(() => {
     storeState = {
       distributorPricing: {
-        correlationId: undefined,
+        pricingRequestId: undefined,
         selectedDistributors: [],
         isApplyingPrices: false,
       },
     };
   });
 
-  describe('getCorrelationId', () => {
-    it('should return the correlationId', () => {
-      storeState.distributorPricing.correlationId = '1';
-      const result = distributorPricingQuery.getCorrelationId(storeState);
+  describe('getPricingRequestId', () => {
+    it('should return the pricingRequestId', () => {
+      storeState.distributorPricing.pricingRequestId = '1';
+      const result = distributorPricingQuery.getPricingRequestId(storeState);
 
       expect(result).toEqual('1');
     });
@@ -43,7 +43,7 @@ describe('Distributor Pricing Selectors', () => {
   });
 
   describe('getIsApplyingSelections', () => {
-    it('should return the correlationId', () => {
+    it('should return the pricingRequestId', () => {
       storeState.distributorPricing.isApplyingPrices = true;
       const result = distributorPricingQuery.getIsApplyingPrices(storeState);
       expect(result).toEqual(true);
