@@ -2,6 +2,7 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
+import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -13,7 +14,7 @@ export class AssemblyDetailsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
-  constructor(private gridConfig: AssemblyDetailsGridConfig) {
+  constructor(private gridConfig: AssemblyDetailsGridConfig, private service: AssembliesService) {
     this.setupGridOptions();
   }
 
@@ -29,14 +30,7 @@ export class AssemblyDetailsGridComponent implements OnInit {
       rowRenderingMode: 'virtual',
     });
 
-    this.gridOptions.dataSource = [
-      {
-        itemDescription: 'Item description',
-        size: '1/2',
-        base: 'Cnt',
-        quantity: 10,
-      },
-    ];
+    this.gridOptions.dataSource = this.service.getAssemblyDetails();
   }
   ngOnInit() {}
 }

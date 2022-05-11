@@ -1,19 +1,67 @@
 import { Injectable } from '@angular/core';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from './config/annotation-constants';
 import sortBy from 'lodash/sortBy';
 import { AnnotationSerializer } from './annotation.serializer';
-const TYPE = AnnotationsConstants.TYPE;
-
+import { AnnotationObjectInfo } from './canvas/annotation.object.info';
+import groupBy from 'lodash/groupBy';
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationQuantityProcessor {
-  constructor(private annotationSerializer: AnnotationSerializer) { }
+  constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
 
   getGroupQuantities(annotationGroup: AnnotationGroup) {
-    const annotations = this.annotationSerializer.ungroup(annotationGroup);
-    return this.getQuantities(annotations);
+    if (this.annotationObjectInfo.isMultiPageRun(annotationGroup)) {
+      return this.getGroupQuantitiesFromAllCounts(annotationGroup);
+    } else {
+      const annotations = this.annotationSerializer.ungroup(annotationGroup);
+      return this.getQuantities(annotations);
+    }
+  }
+
+  private getGroupQuantitiesFromAllCounts(annotationGroup: AnnotationGroup): {
+    totalCount: number;
+    countedCount: number;
+    totalSegments: number;
+    countedSegments: number;
+    totalLength: number;
+    countedLength: number;
+    adderCounts: number[];
+  } {
+    let totalCount = 0;
+    let countedCount = 0;
+    let totalLength = 0;
+    let countedLength = 0;
+    let totalSegments = 0;
+    let countedSegments = 0;
+    const adderCounts: number[] = [];
+
+    const allCounts = annotationGroup.annotations.find((annotation) => annotation.multiDrawingLink).multiDrawingLink
+      .allCounts;
+
+    const drawingCountsByGroupId = groupBy(allCounts, 'groupId');
+    Object.keys(drawingCountsByGroupId).forEach((groupId) => {
+      const groupedDrawingCounts = drawingCountsByGroupId[groupId];
+      const drawingCount = groupedDrawingCounts[0];
+      countedCount += drawingCount.count;
+      totalCount += drawingCount.count;
+
+      countedSegments += drawingCount.segment;
+      totalSegments += drawingCount.segment;
+
+      countedLength += drawingCount.length;
+      totalLength += drawingCount.length;
+    });
+
+    return {
+      totalCount,
+      countedCount,
+      totalSegments,
+      countedSegments,
+      totalLength,
+      countedLength,
+      adderCounts,
+    };
   }
 
   getQuantities(annotations: Annotation[]) {

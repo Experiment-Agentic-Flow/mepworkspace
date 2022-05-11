@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { combineLatest } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
 import { ActiveCanvasService } from './active.canvas.service';
 
@@ -76,12 +78,88 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('isCrossHairEnabled()', () => {
+  describe('toggleCrosshair()', () => {
     [true, false].forEach((value) => {
       it(`should set crosshair enabled status ${value}`, () => {
         activeCanvasService.toggleCrosshair(value);
         expect(activeCanvasService.isCrossHairEnabled).toEqual(value);
       });
+    });
+  });
+
+  describe('canvas enabling', () => {
+    it('canvas should be enabled by default', (done) => {
+      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
+        .pipe(take(1))
+        .subscribe(([enabled, disabled]) => {
+          expect(enabled).toBe(true);
+          expect(disabled).toBe(false);
+          done();
+        });
+    });
+
+    it('disableCanvas() should disable canvas', (done) => {
+      activeCanvasService.disableCanvas();
+
+      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
+        .pipe(take(1))
+        .subscribe(([enabled, disabled]) => {
+          expect(enabled).toBe(false);
+          expect(disabled).toBe(true);
+          done();
+        });
+    });
+
+    it('enableCanvas() should reenable canvas', (done) => {
+      activeCanvasService.disableCanvas();
+
+      activeCanvasService.enableCanvas();
+
+      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
+        .pipe(take(1))
+        .subscribe(([enabled, disabled]) => {
+          expect(enabled).toBe(true);
+          expect(disabled).toBe(false);
+          done();
+        });
+    });
+  });
+
+  describe('setting multi page run information', () => {
+    it('multiPageRunInprogress should be disabled by default', (done) => {
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(false);
+          expect(multiPageRunInfo).toBe(null);
+          done();
+        });
+    });
+
+    it('setMultiPageRunInfo() should set multi page run information', (done) => {
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' });
+
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(true);
+          expect(multiPageRunInfo).toEqual({ revisionId: 'drawing-id-1' });
+          done();
+        });
+    });
+
+    it('clearMultiPageRunInfo() should remove multi page run information', (done) => {
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' });
+
+      activeCanvasService.clearMultiPageRunInfo();
+
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(false);
+          expect(multiPageRunInfo).toBe(null);
+          done();
+        });
     });
   });
 
@@ -100,6 +178,12 @@ describe('ActiveCanvasService', () => {
       spyOn(activeCanvasService, 'clearNextTakeoff');
       activeCanvasService.cancelRun(false);
       expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+    });
+
+    it('should clear next multiPageRunInfo', () => {
+      spyOn(activeCanvasService, 'clearMultiPageRunInfo');
+      activeCanvasService.cancelRun(false);
+      expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
     });
   });
 
@@ -123,7 +207,6 @@ describe('ActiveCanvasService', () => {
 
       expect(activeCanvasService.isInitializedCanvasManager).toEqual(false);
     });
-
   });
 
   describe('resetInitializedCanvasManager()', () => {

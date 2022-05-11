@@ -89,7 +89,7 @@ export class UtilsService {
   }
 
   getValidEditComponent(editComponent: any): Observable<any> {
-    const productClass = editComponent.product.class.toLowerCase();
+    const productClass = editComponent?.product.class.toLowerCase();
     return this.openModeToProductClasses.get(UserConfig.OpenMode)?.includes(productClass)
       ? of(editComponent)
       : of(null);

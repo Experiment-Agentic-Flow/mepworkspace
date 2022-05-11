@@ -19,7 +19,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
-        quantity: 2,
+        assemblyItemQuantity: 2,
         assemblyItemFrequency: 1,
       },
       assemblyLength: undefined,
@@ -29,7 +29,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
-        quantity: 2,
+        assemblyItemQuantity: 2,
         assemblyItemFrequency: 1,
       },
       assemblyLength: 10,
@@ -39,7 +39,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
-        quantity: 2,
+        assemblyItemQuantity: 2,
         assemblyItemFrequency: 1,
       },
       assemblyLength: undefined,
@@ -49,19 +49,40 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
-        quantity: 2,
+        assemblyItemQuantity: 2,
         assemblyItemFrequency: 1,
       },
       assemblyLength: undefined,
       assemblyCount: 10,
       expectedResult: 20,
     },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Length,
+        quantity: 2,
+      },
+      assemblyLength: 10,
+      assemblyCount: 0,
+      isDuplicate: true,
+      expectedResult: 20,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,
+        quantity: 3,
+      },
+      assemblyLength: 0,
+      assemblyCount: 10,
+      isDuplicate: true,
+      expectedResult: 30,
+    },
   ].forEach((testcase) => {
     it('calculateTotal should return the correct value', () => {
       const result = service.calculateTotal(
         <any>testcase.estimateLineItem,
         testcase.assemblyLength,
-        testcase.assemblyCount
+        testcase.assemblyCount,
+        testcase.isDuplicate
       );
 
       expect(result).toEqual(testcase.expectedResult);
