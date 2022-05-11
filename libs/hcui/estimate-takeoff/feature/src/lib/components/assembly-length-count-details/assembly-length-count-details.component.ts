@@ -12,7 +12,7 @@ import {
 import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
 import {
@@ -41,6 +41,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   @Input() lengthQuantity = 0;
   @Input() newAssemblyItem: EstimateLineItem;
   @Input() userId: string = undefined;
+  @Input() isDrawingItems: boolean;
 
   @Output() deleteItemClicked = new EventEmitter<{
     assemblyItem: EstimateLineItem;
@@ -61,6 +62,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   minimumAssemblyItemsRequied = 1;
   resetAssemblyType = false;
   selectedRowIndex = -1;
+  disableMenu$ = new BehaviorSubject(false);
 
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
@@ -75,6 +77,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   }
 
   ngOnInit() {
+    this.disableMenu$.next(this.isDrawingItems);
     this.setupGridOptions();
     this.gridOptions.dataSource = new DataSource(<any>{
       store: new ArrayStore(<any>{ data: this.assemblyItems, key: 'id' }),
@@ -88,6 +91,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    this.disableMenu$.next(this.isDrawingItems);
     if (changes.newAssemblyItem?.currentValue) {
       const store = this.mepGrid?.dxGrid?.instance.getDataSource().store();
       store.push([{ type: 'insert', data: changes.newAssemblyItem.currentValue, index: 0 }]);
@@ -213,9 +217,12 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
                 : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.selectRowToDelete')
             )
           ),
-        disableItem$: this.selectedRows
-          .asObservable()
-          .pipe(map((rows) => !(rows?.length > 0 && this.assemblyItems.length > this.minimumAssemblyItemsRequied))),
+        disableItem$: combineLatest([this.selectedRows.asObservable(), this.disableMenu$]).pipe(
+            map(
+              ([rows, annotationStarted]) =>
+                annotationStarted || !(rows?.length > 0 && this.assemblyItems.length > this.minimumAssemblyItemsRequied)
+            )
+          ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteAssembly();
         },
@@ -223,6 +230,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
       {
         ...defaultAddToolbarItem,
         tooltipText: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.addAssemblyItem'),
+        disableItem$: this.disableMenu$,
         itemClicked: (action: MEPToolbarItem) => {
           this.addItemClicked.emit();
         },
