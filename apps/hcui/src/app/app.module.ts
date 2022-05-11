@@ -237,6 +237,7 @@ import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcwo
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-access';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
 
 @NgModule({
@@ -452,6 +453,14 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
+    MultiWindowModule.forRoot({
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 10000,
+      windowTimeout: 15000,
+      windowSaveStrategy: WindowSaveStrategy.NONE,
+    })
   ],
   bootstrap: [AppComponent],
 })

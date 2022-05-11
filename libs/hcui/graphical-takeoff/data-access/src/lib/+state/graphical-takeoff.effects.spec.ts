@@ -29,6 +29,7 @@ describe('GraphicalTakeoffEffects', () => {
     const stateServiceStub = {
       userId$: of(''),
       userName$: of(''),
+      notifyDetachedWindows() {}
     };
 
     const estimateTakeoffFacadeStub = {
@@ -101,6 +102,7 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const annotationsService = TestBed.inject(AnnotationsService);
+      const stateService = TestBed.inject(StateService);
       const effects = TestBed.inject(GraphicalTakeoffEffects);
 
       estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
@@ -108,6 +110,7 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1' }] });
 
       spyOn(annotationsFacade, 'persistAnnotation');
+      spyOn(stateService,'notifyDetachedWindows' );
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
         of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
       );
@@ -131,6 +134,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
       expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
+      expect(stateService.notifyDetachedWindows).toHaveBeenCalled();
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {

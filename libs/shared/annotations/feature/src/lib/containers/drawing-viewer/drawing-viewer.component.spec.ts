@@ -18,6 +18,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/utils-common';
+import { MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -93,7 +94,8 @@ describe('DrawingViewerComponent', () => {
       imports: [
         FeatureToggleModule,
         TranslocoTestingModule,
-        RouterTestingModule
+        RouterTestingModule,
+        MultiWindowModule
       ],
       declarations: [
         DrawingViewerComponent,
@@ -109,7 +111,8 @@ describe('DrawingViewerComponent', () => {
         { provide: DrawingViewerStore,useValue: mockDrawingViewerStore },
         { provide: ActivatedRoute,useValue: mockActivatedRoute },
         { provide: AnnotationsService,useValue: annotationsService },
-        { provide: ToastService,useValue: toastService }
+        { provide: ToastService,useValue: toastService },
+        {privide: MultiWindowService ,  useFactory: () => MultiWindowService}
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -165,7 +168,37 @@ describe('DrawingViewerComponent', () => {
       expect(component.activeAnnotations).toBeNull();
       expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
-  
+
+    it('should call loadAnnotationsForDrawing on retrieveNotification ', () => { 
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.selectedDrawingId$ = of('drawing1');
+      drawingViewerStore.loadAnnotationsForDrawing('drawing1')
+     const  multiWindowService = TestBed.inject(MultiWindowService);   
+      spyOn(multiWindowService,"onMessage").and.returnValue(of(<any>{data:{id:'drawing1'}} ));
+     
+      spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
+    
+     component.startSubscriptions();
+      component.retrieveNotification('drawing1');
+      fixture.detectChanges();
+      expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
+    });
+    
+    it('should call loadAnnotationsForDrawing on retrieveNotification ', () => { 
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.selectedDrawingId$ = of('drawing-8');
+      drawingViewerStore.loadAnnotationsForDrawing('drawing-8')
+     const  multiWindowService = TestBed.inject(MultiWindowService);   
+      spyOn(multiWindowService,"onMessage").and.returnValue(of(<any>{data:{id:'drawing2'}} ));
+     
+      spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
+    
+      component.retrieveNotification('drawing-8');
+      fixture.detectChanges();
+      expect(drawingViewerStore.loadAnnotationsForDrawing).not.toHaveBeenCalled()
+    });
+
+
   });
 
   describe('defineObservables', () => {
