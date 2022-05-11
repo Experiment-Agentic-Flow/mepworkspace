@@ -71,8 +71,9 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   private embedToken: EmbedTokenViewModel;
   private report: any;
   private resizeTimer: any;
-  private tabChangeTimer: any;
   private subscriptions: Subscription[] = [];
+
+  private expirationTimer: any;
 
   constructor(
     public reportsService: ReportsService,
@@ -147,6 +148,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   ngOnDestroy(): void {
+    clearInterval(this.expirationTimer);
     this.subscriptions.forEach(s => s.unsubscribe());
   }
 
@@ -485,7 +487,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     } else {
       this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
 
-      setTimeout(() => {
+      this.expirationTimer = setTimeout(() => {
         this.displayReport(() => {
           this.logService.writeLine(['displayReport() called at the requested interval', timeout]);
         });
