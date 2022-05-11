@@ -1652,7 +1652,7 @@ describe('CanvasManager', () => {
           userId: 'Test',
           name: 'Test',
           originalFileName: 'Test',
-          imagePath: 'Test.svg',
+          imagePath: 'Test',
           thumbnailPath: 'Test',
           estimateId: 'Test',
           scaleId: 'Test',
@@ -1687,13 +1687,14 @@ describe('CanvasManager', () => {
       });
     });
 
-    it(`should set drawing DPI as ${Config.RASTER_IMAGE_DPI} if drawing image is png`, () => {
+    it(`should set drawing DPI as ${Config.RASTER_IMAGE_DPI} if drawing has no imagePath`, () => {
       const drawing = {
         id: 'Test',
         userId: 'Test',
         name: 'Test',
         originalFileName: 'Test',
-        imagePath: 'Test.png',
+        imagePath: null,
+        pngPath: 'Test.png',
         thumbnailPath: 'Test',
         estimateId: 'Test',
         scaleId: 'Test',
@@ -1710,8 +1711,12 @@ describe('CanvasManager', () => {
         transformMatrix: { test: 123.45 },
       };
 
+      spyOn(canvasManager, 'setBackgroundImage');
       spyOn(canvasManager, 'setDrawingDPI');
       canvasManager.loadDrawing(drawing);
+      expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.pngPath, drawing.rotation, {
+        test: 123.45,
+      });
       expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.RASTER_IMAGE_DPI);
     });
   });

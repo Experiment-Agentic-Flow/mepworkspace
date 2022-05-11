@@ -598,11 +598,12 @@ export class CanvasManager {
   loadDrawing(drawing: any) {
     if (drawing && (Object.keys(drawing).length > 0)) {
       if (!drawing.rotation) drawing.rotation = 0;
-      this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
-      if (drawing.imagePath.toLowerCase().endsWith('svg')) {
-        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
-      } else {
+      if (!drawing.imagePath && drawing.pngPath) {
+        this.setBackgroundImage(drawing.pngPath, drawing.rotation, drawing.transformMatrix);
         this.setDrawingDPI(Config.RASTER_IMAGE_DPI);
+      } else {
+        this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
+        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
       }
 
       this.setActiveRevisionId(drawing.id);
