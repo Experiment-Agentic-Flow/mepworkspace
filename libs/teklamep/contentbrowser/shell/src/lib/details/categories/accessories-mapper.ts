@@ -5,7 +5,7 @@
 import {
   numericalSortingFunction,
   getDiameterGroupName,
-  getDiameterDisplayName
+  getDiameterDisplayName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { PropertyConstants, ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -21,8 +21,9 @@ export class AccessoriesMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createDiametersFilter();
+    this.getAllComponents(); //must be called last
   }
 
   private createDiametersFilter() {
@@ -48,7 +49,7 @@ export class AccessoriesMapper extends DefaultMapper {
       DetailProperties.specification,
       DetailProperties.articleNumber,
       DetailProperties.diameter,
-      DetailProperties.pressureStage
+      DetailProperties.pressureStage,
     ];
     return listMap;
   }

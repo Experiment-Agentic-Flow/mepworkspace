@@ -33,6 +33,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableStyles$: Observable<boolean>;
   enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
+  enableLegend$: Observable<boolean>;
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
@@ -102,6 +103,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
     );
     this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
+    this.enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DrawingLegend || environmentFeatures.drawingLegend)
+    );
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );

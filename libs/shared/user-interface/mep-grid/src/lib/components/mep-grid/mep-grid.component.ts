@@ -357,8 +357,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   onGroupingChanged() {
-    this.onGroupingSelectionsChanged();
     this.applyColumnGroupings();
+    this.onGroupingSelectionsChanged();
   }
 
   private onGroupingSelectionsChanged() {
@@ -378,7 +378,10 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.toolbarOptions?.showColumnGrouping) {
       this.groupByColumns = this.dxGrid.instance
         .getVisibleColumns()
-        .filter((column: Column) => column.groupIndex > -1)
+        .filter(
+          (column: Column) =>
+            column.groupIndex > -1 && this.allGroups.map((group) => group.id).indexOf(column.name) > -1
+        )
         .sort((column1: Column, column2: Column) => column1.groupIndex - column2.groupIndex)
         .map((column: Column) => column.name);
       this.setCustomComponentsGroupingApplied();

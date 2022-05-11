@@ -7,6 +7,7 @@ import { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { AnnotationTool } from './tool.annotation';
 
 /** LinkedView Tool
@@ -21,8 +22,8 @@ import { AnnotationTool } from './tool.annotation';
  */
 export default class LinkedViewTool extends AnnotationTool {
   private currentLinkAnnotations: any[] = [];
-  
-  
+
+
   constructor(private dataSerializer: DataSerializer) {
     super();
   }
@@ -38,52 +39,56 @@ export default class LinkedViewTool extends AnnotationTool {
       pointText: null,
     };
   }
-  
+
   onMouseUp(event) {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
     if (!ActiveTool.tool.paused) {
-      this.options.ordinal = this.options.ordinal + 1;      
-      
-      if (!this.options.groupId) {
-        this.options.groupId = ObjectUtils.generateGuid();
-        ActiveTool.tool.groupId = this.options.groupId;
-      } 
+      this.options.ordinal = this.options.ordinal + 1;
+
+     //Always create a new group id
+      this.options.groupId = ObjectUtils.generateGuid();
 
       let pCoords = ActiveCanvas.canvas.getPointer(event.e);
 
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
-      fabric.loadSVGFromURL(svgPath, (objects) => {
-        objects.forEach(obj => obj.fill = '#009ad9');
-        this.options.width = 384;
-        this.options.height = 384;
-        this.options.locked = true;
-        
-        const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
-        linkView.scaleToWidth(50);
-        linkView.scaleToHeight(50);
-
-        ActiveCanvas.canvas.add(linkView);
-        this.currentLinkAnnotations.push(linkView);
-
-        CallbackHandler.invoke({
-          name: CANVAS_CALLBACK.linkedViewPointPlaced,
-          type: 'notify',
-          data: { 
-            linkData: [this.dataSerializer.serializeObject(linkView)] ,
-            viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom()
-          },
-        });
-       
-        ActiveCanvas.canvas.requestRenderAll();
-      });
+      this.addLink(svgPath, pCoords, true);
     }
     else{
       this.options = this.resetOptions();
     }
+  }
+
+  addLink(svgPath, pCoords, invokeCallBack, linkedViewPartnerId = ""){
+    fabric.loadSVGFromURL(svgPath, (objects) => {
+      objects.forEach(obj => obj.fill = '#009ad9');
+      this.options.width = 384;
+      this.options.height = 384;
+      this.options.linkedViewPartnerId = linkedViewPartnerId;
+
+      const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
+      linkView.scaleToWidth(50);
+      linkView.scaleToHeight(50);
+
+      ActiveCanvas.canvas.add(linkView);
+      this.currentLinkAnnotations.push(linkView);
+
+      if (invokeCallBack){
+        CallbackHandler.invoke({
+          name: CANVAS_CALLBACK.linkedViewPointPlaced,
+          type: 'notify',
+          data: {
+            linkData: [this.dataSerializer.serializeObject(linkView)] ,
+            viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom()
+          },
+        });
+      }
+
+      ActiveCanvas.canvas.requestRenderAll();
+    });
   }
 
   resetOptions() {

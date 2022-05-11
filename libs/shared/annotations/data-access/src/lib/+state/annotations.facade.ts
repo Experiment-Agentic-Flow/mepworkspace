@@ -253,4 +253,12 @@ export class AnnotationsFacade {
   unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
     this.store.dispatch(AnnotationActions.unlinkTakeoffs({ unlinkTakeoffIds }));
   }
+
+  saveLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.saveLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects));
+  }
+
+  deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects));
+  }
 }

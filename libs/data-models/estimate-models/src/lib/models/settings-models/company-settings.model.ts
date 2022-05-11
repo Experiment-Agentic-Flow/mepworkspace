@@ -31,6 +31,10 @@ export class CHSettings extends RegionalSettings {
 
 export class USSettings extends RegionalSettings {}
 
+export class UKSettings extends RegionalSettings {}
+
+export class LCCHSettings extends RegionalSettings {}
+
 export class CASettings extends RegionalSettings {}
 
 export class UserData {
