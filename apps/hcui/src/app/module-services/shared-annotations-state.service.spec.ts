@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
@@ -24,7 +24,13 @@ describe('SharedAnnotationStateService', () => {
 
   let viewsFacade: ViewsFacade
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
+    featureFlagData$: of(),
+    get featureLengthCountAssemblies$() {
+      return EMPTY;
+    },
+    get featureQuantityColumn$() {
+      return EMPTY;
+    }
   }
 
   const estimatesFacadeStub = {
@@ -521,4 +527,17 @@ describe('SharedAnnotationStateService', () => {
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
   });
+
+  [true, false].forEach((value) =>
+    it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(value));
+
+      const service: SharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
+      let result = false;
+      service.featureQuantityColumn$.subscribe((res) => (result = res));
+
+      expect(result).toEqual(value);
+    })
+  );
 });
