@@ -108,6 +108,15 @@ export const environment = {
       sysque: '487e8ae1-413e-46f8-a93c-9d2bd0a5acd2',
       mepContent: '5939eee7-9c72-47a7-9f85-21d299025448',
       fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
+    },
+    internal: {
+      trimbleComponents: '79dbcd0f-ddb1-48bc-a8ef-dad95f9f2b6f',
+      accountUtility: '7948db61-c093-4508-a657-fcd29e10511b',
+      siteAnalytics: '23ea3b9d-827f-49e1-ba8e-6fd819fa5153',
+      loginData: '5d6b24d7-4b18-4b97-a1ef-b1f2dd203b01',
+      sysqueActivity: '681e1ec8-6bee-4204-9c84-a85cded3c2c3',
+      rawContribution: 'cf3bf054-ad7b-4100-9ba5-241fda4a90bc',
+      manufacturersGap: 'c96d3c0a-6d9e-4c25-a13e-1b85c4c6ac0d'
     }
   }
 };

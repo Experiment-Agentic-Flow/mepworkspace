@@ -77,6 +77,7 @@
     "shared-annotations-feature": "libs/shared/annotations/feature",
     "shared-annotations-model": "libs/shared/annotations/model",
     "shared-annotations-util": "libs/shared/annotations/util",
+    "shared-application-guard-data-access": "libs/shared/application-guard/data-access",
     "shared-application-settings-data-access": "libs/shared/application-settings/data-access",
     "shared-application-settings-feature": "libs/shared/application-settings/feature",
     "shared-application-settings-model": "libs/shared/application-settings/model",

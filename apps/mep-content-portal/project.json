@@ -31,6 +31,20 @@
         "scripts": []
       },
       "configurations": {
+        "development": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/mep-content-portal/src/environments/environment.ts",
+              "with": "apps/mep-content-portal/src/environments/environment.dev.ts"
+            }
+          ]
+        },
         "dev": {
           "budgets": [
             {
@@ -127,7 +141,10 @@
           "apps/mep-content-portal/src/styles.scss"
         ],
         "scripts": []
-      }
+      },
+      "outputs": [
+        "testreports/mep-content-portal"
+      ]
     }
   }
 }
