@@ -1,0 +1,19 @@
+.box-system {
+  border-radius: 2px;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+  /*margin-left: 19px;
+  margin-right: 17px;*/
+}
+
+.drop-shadow-left {
+  top: 0;
+  right: 0;
+  // z-index: 1001;
+  /*margin-top: 87px;
+  padding-bottom: 87px;*/
+}
+
+::ng-deep iframe#fmm-tc-emb {
+  border: 0 !important;
+  border-width: 0;
+}

@@ -47,6 +47,7 @@ import {
   automaticallyAlignDrawingsError,
   manuallyAlignDrawingsError,
   saveLinkedViewAnnotationsSuccess,
+  deleteLinkedViewAnnotationsSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -216,6 +217,20 @@ export function annotationsReducer(
       };
       break;
     }
+    case deleteLinkedViewAnnotationsSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
+      const groupsToDelete = action.payload.map(saveObject => saveObject.annotationGroup.id)
+      
+      const groupsWithItemsRemoved = updatedGroups.filter(group => !groupsToDelete.some(i => i === group.id));
+
+      state = {
+        ...state,
+        annotationGroups: [...groupsWithItemsRemoved],
+        isCanvasRefreshEnabled: false,
+      };
+      break;
+    }
+
     case deleteAnnotationGroupByEstimateLineItemId.type: {
       state = {
         ...state,
