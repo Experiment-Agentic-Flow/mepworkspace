@@ -26,10 +26,8 @@ namespace MEP.automation.drawingUpload.Helper
     public void WaitForAllDrawingsToBeUploaded(int pages)
     {
       DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
-
       DateTime date = DateTime.Now;
       string uploadedDate = date.ToString("MM/dd/yyyy");
-   
       drawingsPage.IsDrawingDisplayedAtIndex(pages - 1);
       drawingsPage.IsUploadedDateTextPresent(uploadedDate, pages - 1);
     }
@@ -99,13 +97,16 @@ namespace MEP.automation.drawingUpload.Helper
     {
       DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
       var count = drawingsPage.ReturnCountOfAllDrawingsDisplayed();
-      drawingsPage.IsScaleComboBoxPresent();
+      var j = 0;
       string[] AllAssignedScales = new string[count];
-
+   
       for (var i = 1; i < count * 2; i += 2)
       {
         drawingsPage.ClickDrawingScaleByIndex(i);
-        AllAssignedScales[i] = drawingsPage.ReturnTextAssignedDrawingScale();
+
+        AllAssignedScales[j] = drawingsPage.ReturnTextAssignedDrawingScale(j).ToString();
+        j++;
+        drawingsPage.ClickDrawingScaleByIndex(i);
       }
       return AllAssignedScales;
     }

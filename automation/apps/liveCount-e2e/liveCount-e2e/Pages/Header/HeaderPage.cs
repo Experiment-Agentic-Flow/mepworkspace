@@ -3,6 +3,7 @@ using MEP.automation.core.Pages;
 using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Linq;
+using MEP.automation.core.Values;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Pages
@@ -25,7 +26,7 @@ namespace liveCount_e2e.Pages
     public void ClickUserProfile() => ActionsHelper.Click(UserProfileButton);
     public void ClickSignOutButton() => ActionsHelper.Click(signOutButton);
     public void ClickConfirmSignOutButton() => ActionsHelper.Click(signOutPromptSignoutButton);
-    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton);
+    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton, Times.MINUTE);
 
   }
 }
