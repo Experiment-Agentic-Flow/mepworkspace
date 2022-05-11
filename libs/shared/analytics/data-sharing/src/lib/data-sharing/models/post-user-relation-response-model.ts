@@ -1,4 +1,4 @@
-export class PostDataSharingPreferenceResponseModel {
+export class PostUserRelatoinResponseModel {
   trn: string = '';
   uuid: string = '';
   deleted: boolean = false;
