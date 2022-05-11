@@ -33,13 +33,13 @@ export class ExpansionTankMapper extends DefaultMapper {
   public createDiametersFilter() {
     this.filterManager.createDropdownFilter(
       FilterType.SearchDropdown,
-      FiltersLabelsConstants.EquipmentDiameter,
-      PropertyConstants.equipmentDiameter,
-      PropertyConstants.stabiFilterEquipmentDiameter,
-      ComponentPropertyPathConstants.equipmentDiameterPath,
+      FiltersLabelsConstants.TankDiameter,
+      PropertyConstants.tankDiameter,
+      PropertyConstants.stabiFilterTankDiameter,
+      ComponentPropertyPathConstants.tankDiameterPath,
       true,
       true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.equipmentDiameterPath),
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.tankDiameterPath),
       numericalSortingFunction,
       undefined,
       displayMilimetersDiameters
@@ -94,7 +94,7 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.productSeries,
       DetailProperties.objectHeight,
       DetailProperties.articleNumber,
-      DetailProperties.equipmentDiameter,
+      DetailProperties.tankDiameter,
       DetailProperties.volume,
     ];
     return listMap;
@@ -109,7 +109,7 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.gtin,
       DetailProperties.etim,
       DetailProperties.objectHeight,
-      DetailProperties.equipmentDiameter,
+      DetailProperties.tankDiameter,
       DetailProperties.connectorDiameter,
       DetailProperties.volume,
     ];

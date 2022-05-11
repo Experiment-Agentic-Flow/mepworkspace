@@ -25,5 +25,5 @@ export class FiltersLabelsConstants {
   static OutletDiameter = 'outletDiameter';
   static Power = 'power';
   static ConnectorDiameter = 'connectorDiameter';
-  static EquipmentDiameter = 'equipmentDiameter';
+  static TankDiameter = 'tankDiameter';
 }
