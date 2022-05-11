@@ -3,9 +3,11 @@ import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import isArray from 'lodash/isArray';
 import orderBy from 'lodash/orderBy';
+import { featureScopeName } from '../transloco.scope';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -48,7 +50,8 @@ export class LegendProcessor {
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private legendAnnotationProcessor: LegendAnnotationProcessor,
-    private legendItemProcessor: LegendItemProcessor
+    private legendItemProcessor: LegendItemProcessor,
+    private translocoService: TranslocoService
   ) {}
 
   /**
@@ -355,9 +358,25 @@ export class LegendProcessor {
             break;
           }
           case LEGEND_CONSTANTS.TYPE: {
+            let legendItemType;
+            switch (legendItem.type) {
+              case GROUP_TYPE.pointGroup:
+              case GROUP_TYPE.searchResults: {
+                legendItemType = this.translocoService.translate(`${featureScopeName}.legendItemCount`);
+                break;
+              }
+              case GROUP_TYPE.connectedLine: {
+                legendItemType = this.translocoService.translate(`${featureScopeName}.legendItemLenght`);
+                break;
+              }
+              default: {
+                legendItemType = legendItem.type;
+                break;
+              }
+            }
             content = `<text id="${LEGEND_CONSTANTS.TYPE + '_' + order}" x="${
               this.options.defaultColumnWidth * (order - 1)
-            }" dy='1.5em'>${legendItem.type}</text>`;
+            }" dy='1.5em'>${legendItemType}</text>`;
             break;
           }
           case LEGEND_CONSTANTS.ESTIMATOR: {
@@ -394,11 +413,23 @@ export class LegendProcessor {
      */
     const buildLegendHeader = () => {
       const headerItems = [
-        { id: '', text: 'Style' },
-        { id: LEGEND_CONSTANTS.SORT_QUANTITY, text: 'Quantity' },
-        { id: LEGEND_CONSTANTS.SORT_DESCRIPTION, text: 'Description' },
-        { id: LEGEND_CONSTANTS.SORT_TYPE, text: 'Type' },
-        { id: LEGEND_CONSTANTS.SORT_ESTIMATOR, text: 'Estimator' },
+        { id: '', text: this.translocoService.translate(`${featureScopeName}.legendHeader.style`) },
+        {
+          id: LEGEND_CONSTANTS.SORT_QUANTITY,
+          text: this.translocoService.translate(`${featureScopeName}.legendHeader.quantity`),
+        },
+        {
+          id: LEGEND_CONSTANTS.SORT_DESCRIPTION,
+          text: this.translocoService.translate(`${featureScopeName}.legendHeader.description`),
+        },
+        {
+          id: LEGEND_CONSTANTS.SORT_TYPE,
+          text: this.translocoService.translate(`${featureScopeName}.legendHeader.type`),
+        },
+        {
+          id: LEGEND_CONSTANTS.SORT_ESTIMATOR,
+          text: this.translocoService.translate(`${featureScopeName}.legendHeader.estimator`),
+        },
       ];
 
       let legendHeaders = `<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='xMinYMin'><title>Legend</title><g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'>`;
