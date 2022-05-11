@@ -76,6 +76,8 @@ import { LinkedViewToastComponent } from '../../components/linked-view-toast/lin
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
+import { MultiWindowModule } from 'ngx-multi-window';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -90,6 +92,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let estimatesFacade: EstimatesFacade;
   let stylesFacade: StylesFacade;
   let linkedViewService: LinkedViewService;
+  let notifyDetachedWindowService: NotifyDetachedWindowService;
   let drawingFiltersService: DrawingFiltersService;
 
   @Directive({ selector: '[dxTemplate]' })
@@ -317,6 +320,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
     linkedViewService.linkingInProgress$ = of(false);   
 
+  
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
@@ -383,7 +387,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(MepInfographicComponent),
         MockComponent(LinkedViewToastComponent),
       ],
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -399,6 +403,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
         { provide: LinkedViewService, useFactory: () => linkedViewService },
+        { provide: notifyDetachedWindowService, useFactory: () => NotifyDetachedWindowService },
         { provide: DrawingFiltersService, useValue: drawingFiltersService },
       ],
     }).compileComponents();
@@ -428,6 +433,16 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('1234');
     });
   });
+
+  it('Should call notifyDetachedWindows from  notifyDetachedWindowService ', () => {
+    const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+    component.notityDetachedWindow$ = of(true);
+   
+    spyOn(notifyDetachedWindowService,"notifyDetachedWindows").and.returnValue();
+    component.ngOnInit();
+   
+    expect(notifyDetachedWindowService.notifyDetachedWindows).toHaveBeenCalled();
+  })
 
   it('activeDrawing$ should be stateService.selectedDrawing$', () => {
     // must be defined for use in template

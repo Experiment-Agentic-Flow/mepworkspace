@@ -13,6 +13,7 @@ import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 import { ActivatedRoute } from '@angular/router';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { Message, MultiWindowService } from 'ngx-multi-window';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -52,7 +53,8 @@ export class DrawingViewerComponent implements OnInit {
     private estimateFacade: EstimatesFacade,
     private annotationSerializer: AnnotationSerializer,
     public drawingViewerStore: DrawingViewerStore,
-    public activeRoute: ActivatedRoute
+    public activeRoute: ActivatedRoute,
+    public  multiWindowService: MultiWindowService,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -82,6 +84,7 @@ export class DrawingViewerComponent implements OnInit {
         this.activeAnnotations = null;
         this.drawingViewerStore.selectedDrawingId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
           this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
+          this.retrieveNotification(drawingId);
         });
       });
     combineLatest([
@@ -101,7 +104,13 @@ export class DrawingViewerComponent implements OnInit {
         this.canvasRefreshEnabled = isCanvasRefreshEnabled
       );
   }
-
+  retrieveNotification(drawingId) {
+    this.multiWindowService.onMessage().subscribe((message) => {
+      if (message.data.id === drawingId) {
+        this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
+      }
+    });  
+  }
   loadAnnotations() {
     const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))

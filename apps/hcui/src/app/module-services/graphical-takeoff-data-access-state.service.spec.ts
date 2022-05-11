@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { of } from 'rxjs';
 
@@ -12,10 +13,15 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     userName$: of('b2')
   };
 
+  const notifyService = {
+    notifyDetachedWindows() {}
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthStub },
+        { provide: NotifyDetachedWindowService, useFactory:() => notifyService },
       ]
     });
     service = TestBed.inject(GraphicalTakeoffDataAccessStateService);
@@ -37,5 +43,15 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     service.userName$.subscribe(value => result = value);
 
     expect(result).toEqual('b2');
+  });
+  
+  it('Should call notifyDetachedWindows to notify detached window from notifyDetachedWindowService', () => {
+    const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+    const subject = TestBed.inject(GraphicalTakeoffDataAccessStateService);
+
+    const notifyServiceSpy = spyOn(notifyDetachedWindowService, 'notifyDetachedWindows');
+    subject.notifyDetachedWindows();
+
+    expect(notifyServiceSpy).toHaveBeenCalled();
   });
 });

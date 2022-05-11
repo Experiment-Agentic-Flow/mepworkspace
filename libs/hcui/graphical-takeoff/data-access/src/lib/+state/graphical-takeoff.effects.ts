@@ -16,7 +16,6 @@ import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-
 @Injectable()
 export class GraphicalTakeoffEffects {
   constructor(
@@ -65,6 +64,9 @@ export class GraphicalTakeoffEffects {
             } else {
               return of(true);
             }
+          }),
+          tap(() => {
+            this.stateService.notifyDetachedWindows();
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.saveAnnotationsFailed'));

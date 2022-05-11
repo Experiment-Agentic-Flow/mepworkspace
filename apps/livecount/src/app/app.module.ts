@@ -116,6 +116,7 @@ import { SetJobComponent } from './set-job/set-job.component';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -167,6 +168,14 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedLoginOrchestrationDataAccessModule,
     NgxResizeObserverModule,
+    MultiWindowModule.forRoot({
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 10000,
+      windowTimeout: 15000,
+      windowSaveStrategy: WindowSaveStrategy.NONE,
+    }),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
     
@@ -235,6 +244,7 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
     },
     NotificationsFacade,
     OrchestrationFacade,
+    
   ],
   bootstrap: [AppComponent],
 })
