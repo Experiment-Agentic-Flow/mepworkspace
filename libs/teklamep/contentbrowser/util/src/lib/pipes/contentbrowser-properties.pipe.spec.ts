@@ -42,7 +42,7 @@ describe('ContentbrowserPropertiesPipe', () => {
     externalLength1: '1',
     externalLength2: '2',
     pressureStage: '10',
-    equipmentDiameter: '200',
+    tankDiameter: '200',
     diameter1Description: '20',
     diameter1DescriptionDN: 'DN20',
     diameter1DescriptionIN: "20''",
@@ -435,20 +435,20 @@ describe('ContentbrowserPropertiesPipe', () => {
 
   [
     { mockedReturnProperty: noPropValue, expectedReturnValue: unknown },
-    { mockedReturnProperty: mockedProduct.equipmentDiameter, expectedReturnValue: '200 mm' },
+    { mockedReturnProperty: mockedProduct.tankDiameter, expectedReturnValue: '200 mm' },
   ].forEach((args) => {
     it('should return the correct equipment diameter value', () => {
       const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.equipmentDiameterPath)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.tankDiameterPath)
         .and.returnValue(args.mockedReturnProperty);
 
-      const path = PropertyConstants.equipmentDiameter;
+      const path = PropertyConstants.tankDiameter;
 
       const result = pipe.transform(mockedCatalog, path);
 
       expect(contentDataServiceStubSpy).toHaveBeenCalledWith(
         mockedCatalog,
-        ComponentPropertyPathConstants.equipmentDiameterPath
+        ComponentPropertyPathConstants.tankDiameterPath
       );
       expect(result).toEqual(args.expectedReturnValue);
     });

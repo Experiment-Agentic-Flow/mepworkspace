@@ -108,9 +108,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
         value,
         ComponentPropertyPathConstants.maximumPressureDifferencePath
       );
-      return maximumDifferentialPressure !== this.noPropValue
-        ? util.displayDifferentialPressureUnit(maximumDifferentialPressure)
-        : this.unknown;
+      return maximumDifferentialPressure !== this.noPropValue ? util.displayDifferentialPressureUnit(maximumDifferentialPressure) : this.unknown;
     }
 
     if (path.includes(PropertyConstants.maximumDifferentialPressureAt20C)) {
@@ -118,14 +116,18 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
         value,
         ComponentPropertyPathConstants.maximumDifferentialPressureAt20CPath
       );
-      return maximumDifferentialPressure !== this.noPropValue
-        ? util.displayDifferentialPressureUnit(maximumDifferentialPressure)
-        : this.unknown;
+      return maximumDifferentialPressure !== this.noPropValue ? util.displayDifferentialPressureUnit(maximumDifferentialPressure) : this.unknown;
     }
 
     if (path.includes(PropertyConstants.lengthAndHeight)) {
-      let length = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.productLengthPath);
-      let height = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.productHeightPath);
+      let length = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.productLengthPath
+        );
+      let height = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.productHeightPath
+        );
 
       length = length === this.noPropValue ? this.unknown : length;
       height = height === this.noPropValue ? this.unknown : height;
@@ -134,9 +136,18 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     }
 
     if (path.includes(PropertyConstants.lengthWidthHeight)) {
-      let length = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.productLengthPath);
-      let width = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.productWidthPath);
-      let height = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.productHeightPath);
+      let length = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.productLengthPath
+        );
+      let width = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.productWidthPath
+        );
+      let height = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.productHeightPath
+        );
 
       length = length === this.noPropValue ? this.unknown : length;
       width = width === this.noPropValue ? this.unknown : width;
@@ -146,22 +157,34 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     }
 
     if (path.includes(PropertyConstants.productLength)) {
-      const length = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.productLengthPath);
-      return length !== this.noPropValue ? util.displayMilimetersDiameters(length) : this.unknown;
+      const length = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.productLengthPath
+        );
+      return length !== this.noPropValue ? util.displayMilimetersDiameters(length) : this.unknown;  
     }
 
-    if (path.includes(PropertyConstants.productHeight)) {
-      const height = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.productHeightPath);
+    if (path.includes(PropertyConstants.productHeight))  {
+      const height = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.productHeightPath
+        );
       return height !== this.noPropValue ? util.displayMilimetersDiameters(height) : this.unknown;
     }
 
-    if (path.includes(PropertyConstants.productWidth)) {
-      const width = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.productWidthPath);
+    if (path.includes(PropertyConstants.productWidth))  {
+      const width = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.productWidthPath
+        );
       return width !== this.noPropValue ? util.displayMilimetersDiameters(width) : this.unknown;
     }
 
-    if (path.includes(PropertyConstants.subcategory)) {
-      const subcategory = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.subcategoryPath);
+    if (path.includes(PropertyConstants.subcategory))  {
+      const subcategory = this.contentDataService.getProperty(
+        value, 
+        ComponentPropertyPathConstants.subcategoryPath
+        );
       return subcategory !== this.noPropValue ? util.getLowerCaseDisplayName(subcategory) : this.unknown;
     }
 
@@ -176,14 +199,14 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       return isNaN(dischargeHead) ? dischargeHeadAtNominalFlowRate.toString() : dischargeHead.toString();
     }
 
-    if (path.includes(PropertyConstants.equipmentDiameter)) {
-      const equipmentDiameter = this.contentDataService.getProperty(
+    if (path.includes(PropertyConstants.tankDiameter)) {
+      const tankDiameter = this.contentDataService.getProperty(
         value,
-        ComponentPropertyPathConstants.equipmentDiameterPath
+        ComponentPropertyPathConstants.tankDiameterPath
       );
-      return equipmentDiameter !== this.noPropValue ? util.displayMilimetersDiameters(equipmentDiameter) : this.unknown;
+      return tankDiameter !== this.noPropValue ? util.displayMilimetersDiameters(tankDiameter) : this.unknown;
     }
-
+    
     return value;
   }
 }
