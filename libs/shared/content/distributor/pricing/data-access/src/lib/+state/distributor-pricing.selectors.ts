@@ -3,7 +3,7 @@ import { DISTRIBUTOR_PRICING_FEATURE_KEY, DistributorPricingState } from './dist
 
 const getDistributorPricingState = createFeatureSelector<DistributorPricingState>(DISTRIBUTOR_PRICING_FEATURE_KEY);
 
-const getCorrelationId = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.correlationId);
+const getPricingRequestId = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.pricingRequestId);
 
 const getSelectedDistributors = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.selectedDistributors);
 
@@ -11,7 +11,7 @@ const getIsApplyingPrices = createSelector(getDistributorPricingState, (state: D
 
 export const distributorPricingQuery = {
   getDistributorPricingState,
-  getCorrelationId,
+  getPricingRequestId,
   getSelectedDistributors,
   getIsApplyingPrices
 };

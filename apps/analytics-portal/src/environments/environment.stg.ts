@@ -52,7 +52,6 @@ export const environment = {
     'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fstg-analyticsportal.mepdevelopment.net%2Flogin',
 
   // Feature override flags
-  showProfitAiFeature: true,
   showContactsFeature: false,
 
   // Web Service Urls
@@ -60,8 +59,6 @@ export const environment = {
   notificationServiceUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/',
   userServiceUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
-  profitEstimationServiceUrl: 'https://stg-analyticsprofitestimationservice.mepdevelopment.net/',
-
   // Reports
   workspaceId: 'c4a3c242-21bf-40bc-a4a4-8b84f1fae70b',
 
@@ -70,7 +67,6 @@ export const environment = {
   notificationVersionUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/Service/Health',
   reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/Service/Health',
-  estimationVersionUrl: 'https://stg-analyticsprofitestimationservice.mepdevelopment.net/Service/Health',
 
   // Email Settings
   emailApiUrl: 'https://stg-analyticscoreservice.mepdevelopment.net/Email',
@@ -94,6 +90,33 @@ export const environment = {
       quoteWins: 'efeb88bd-222a-41ba-82b1-aec7bfe85577',
       score: '0fa4accc-ad35-48dc-9d27-5712a1a2ff60',
       search: '003e47c4-8ba3-423a-9a7e-6de28d25f799',
+    }
+  },
+
+  reportIds: {
+    manufacturer: {
+      ads: 'de2bac42-5bb5-4f20-a9d5-84bca31b9cad',
+      itemSearch: '3fb53426-20f7-465f-838a-3a8f662137c9',
+      downloads: 'f4989b6c-be46-4a92-a25f-da2a63e3f40a',
+      marketShare: '46586ea8-d50e-48fa-82ec-b222abecfb8f',
+      estimates: 'cd96219c-4198-4321-b756-f3125c587846',
+      quotes: 'ddc69f63-bc24-4dcb-af4b-f0a5783d10f2',
+      projectInsights: '72063e3c-fe2b-4f77-952f-a2c2c72ba68c',
+      models: '8f617de0-4739-40bd-894c-ad6b8231e7fd'
+    },
+    contractor: {
+      sysque: '487e8ae1-413e-46f8-a93c-9d2bd0a5acd2',
+      mepContent: '5939eee7-9c72-47a7-9f85-21d299025448',
+      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
+    },
+    internal: {
+      trimbleComponents: '79dbcd0f-ddb1-48bc-a8ef-dad95f9f2b6f',
+      accountUtility: '7948db61-c093-4508-a657-fcd29e10511b',
+      siteAnalytics: '23ea3b9d-827f-49e1-ba8e-6fd819fa5153',
+      loginData: '5d6b24d7-4b18-4b97-a1ef-b1f2dd203b01',
+      sysqueActivity: '681e1ec8-6bee-4204-9c84-a85cded3c2c3',
+      rawContribution: 'cf3bf054-ad7b-4100-9ba5-241fda4a90bc',
+      manufacturersGap: 'c96d3c0a-6d9e-4c25-a13e-1b85c4c6ac0d'
     }
   }
 };

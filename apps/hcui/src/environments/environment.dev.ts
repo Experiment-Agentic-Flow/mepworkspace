@@ -55,6 +55,7 @@ export const environment: IEnvironment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
+    drawingLegend: false,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
@@ -140,6 +141,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssemblyURI: 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3',
+  topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -36,8 +37,8 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {      
-      //TODO: create annotation-review.processor 
+    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {
+      //TODO: create annotation-review.processor
       if (!target || target.counted) {
         return;
       }
@@ -64,7 +65,9 @@ export class CursorEventsProcessor {
 
     if (!ActiveRun.inProgress) {
       let tooltipInfo = {};
-      if ((target?.selectable && target.supportHover) || (target?.specialType === DecorationSpecialTypes.linkDecoration && target.supportHover)) {
+      if ((target?.selectable && target.supportHover) ||
+        (target?.specialType === DecorationSpecialTypes.linkDecoration && target.supportHover) ||
+        target?.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
           object: target,

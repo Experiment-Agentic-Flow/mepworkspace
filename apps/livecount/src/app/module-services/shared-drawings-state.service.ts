@@ -32,6 +32,7 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   useTrimbleConversionService$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
+  drawingExportDisabled$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -58,6 +59,8 @@ export class SharedDrawingsStateService extends StateService {
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
+    this.drawingExportDisabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => !(data.TruEst_LC_DrawingExport || environmentFeatures.drawingExport)));
+
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

@@ -15,6 +15,7 @@ import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
+import { ReceivedNotificationMessage } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
@@ -620,12 +621,36 @@ describe('NotificationsHandler', () => {
 
         expect(router.navigate).not.toHaveBeenCalled();
       });
+
+      it('should set next subJob, if given filterJobId', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: 'estimate-id',
+            filterJobId: 'sub-id',
+            filterJobName: 'Sub Name',
+          },
+        });
+        expect(estimatesFacade.setNextSubJob).toHaveBeenCalledWith('estimate-id', { id: 'sub-id', name: 'Sub Name' });
+        expect(estimatesFacade.clearSelectedSubJob).not.toHaveBeenCalled();
+      });
+
+      it('should clear selected subJob, if NOT given filterJobId', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setJobActive,
+          actionParams: {
+            id: 'estimate-id',
+          },
+        });
+        expect(estimatesFacade.setNextSubJob).not.toHaveBeenCalled();
+        expect(estimatesFacade.clearSelectedSubJob).toHaveBeenCalled();
+      });
     });
 
     describe('softDeleteTakeoffs/restoreTakeoffs', () => {
       [
-        { command: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, expected: false },
-        { command: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings, expected: true },
+        { command: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, expected: false } as const,
+        { command: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings, expected: true } as const,
       ].forEach((testCase) => {
         it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
           notificationsHandler.handle({
@@ -650,8 +675,8 @@ describe('NotificationsHandler', () => {
       });
 
       [
-        { command: NOTIFICATION_COMMANDS.softDeleteTakeoff, expected: false },
-        { command: NOTIFICATION_COMMANDS.restoreTakeoff, expected: true },
+        { command: NOTIFICATION_COMMANDS.softDeleteTakeoff, expected: false } as const,
+        { command: NOTIFICATION_COMMANDS.restoreTakeoff, expected: true } as const,
       ].forEach((testCase) => {
         it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
           drawingsFacade.selectedId$ = of('active_drawing_id');
@@ -674,13 +699,13 @@ describe('NotificationsHandler', () => {
       });
 
       [
-        NOTIFICATION_COMMANDS.softDeleteTakeoff,
-        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
-        NOTIFICATION_COMMANDS.restoreTakeoff,
-        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings,
+        NOTIFICATION_COMMANDS.softDeleteTakeoff as const,
+        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings as const,
+        NOTIFICATION_COMMANDS.restoreTakeoff as const,
+        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings as const,
       ].forEach((command) => {
         [null, undefined].forEach((actionParams) => {
-          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParamters are ${actionParams}`, () => {
+          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParams are ${actionParams}`, () => {
             notificationsHandler.handle({
               action: command,
               actionParams: actionParams,
@@ -690,34 +715,37 @@ describe('NotificationsHandler', () => {
         });
       });
 
-      [NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings].forEach(
-        (command) => {
-          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParamters are not array`, () => {
-            notificationsHandler.handle({
-              action: command,
-              actionParams: {
-                drawingId: 'test-drawingId',
-                takeoffIds: ['test-takeoffId'],
-              },
-            });
-            expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      [
+        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings as const,
+        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings as const,
+      ].forEach((command) => {
+        it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParams are not array`, () => {
+          notificationsHandler.handle({
+            action: command,
+            actionParams: {
+              drawingId: 'test-drawingId',
+              takeoffIds: 'test-takeoffId',
+            } as any, // bad request
           });
-        }
-      );
+          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+        });
+      });
 
       [null, undefined, 'test-takeoffId'].forEach((value) => {
-        [NOTIFICATION_COMMANDS.softDeleteTakeoff, NOTIFICATION_COMMANDS.restoreTakeoff].forEach((command) => {
-          it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade and selectedId from drawingsFacade for command ${command} if actionParamters are not array`, () => {
-            notificationsHandler.handle({
-              action: command,
-              actionParams: {
-                takeoffIds: value,
-              },
-            });
+        [NOTIFICATION_COMMANDS.softDeleteTakeoff as const, NOTIFICATION_COMMANDS.restoreTakeoff as const].forEach(
+          (command) => {
+            it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade and selectedId from drawingsFacade for command ${command} if actionParams are not array`, () => {
+              notificationsHandler.handle({
+                action: command,
+                actionParams: {
+                  takeoffId: value as any, // bad request
+                },
+              });
 
-            expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
-          });
-        });
+              expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+            });
+          }
+        );
       });
     });
 
@@ -770,6 +798,26 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('enableTakeoffEditing', () => {
+      it('should enable canvas', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.enableTakeoffEditing,
+          actionParams: '',
+        });
+        expect(activeCanvasService.enableCanvas).toHaveBeenCalled();
+      });
+    });
+
+    describe('disableTakeoffEditing', () => {
+      it('should disable canvas', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.disableTakeoffEditing,
+          actionParams: '',
+        });
+        expect(activeCanvasService.disableCanvas).toHaveBeenCalled();
+      });
+    });
+
     describe('selectTakeoff', () => {
       it('should select annotations by takeoffId if canvas is initialized', () => {
         const canvasService = TestBed.inject(ActiveCanvasService);
@@ -800,6 +848,33 @@ describe('NotificationsHandler', () => {
         });
 
         expect(canvasManager.selectAllObjectsByTakeoffIds).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('filterTakeoff', () => {
+      it('should do nothings if the takeoffIds from message.actionParams are not array (or empty)', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.filterTakeoff,
+        } as ReceivedNotificationMessage);
+
+        expect(canvasManager.filterAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.filterTakeoff,
+          actionParams: {},
+        } as ReceivedNotificationMessage);
+        expect(canvasManager.filterAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+      });
+
+      it('should filter annotations by takeoffIds on canvas', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.filterTakeoff,
+          actionParams: {
+            takeoffId: ['takeoffId1'],
+          },
+        });
+
+        expect(canvasManager.filterAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoffId1']);
       });
     });
   });

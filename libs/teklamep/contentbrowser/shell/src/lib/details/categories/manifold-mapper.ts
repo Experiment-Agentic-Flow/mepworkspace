@@ -5,7 +5,7 @@
 import {
   numericalSortingFunction,
   getDiameterDisplayName,
-  getDiameterGroupName
+  getDiameterGroupName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -21,10 +21,11 @@ export class ManifoldMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createNumberOfOutletsFilter();
     this.createMainDiameterFilter();
     this.createOutletDiameterFilter();
+    this.getAllComponents(); //must be called last
   }
 
   private createNumberOfOutletsFilter() {

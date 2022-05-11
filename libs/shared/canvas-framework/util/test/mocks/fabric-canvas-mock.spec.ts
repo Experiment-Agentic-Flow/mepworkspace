@@ -43,6 +43,7 @@ export default class FabricCanvasMock {
       setActiveObject: jasmine.createSpy('canvas.setActiveObject'),
       setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),
       setDimensions: jasmine.createSpy('canvas.setDimensions'),
+      setCanvasPanZoom: jasmine.createSpy('canvas.setCanvasPanZoom'),
       setHeight: jasmine.createSpy('canvas.setHeight'),
       setPosition: jasmine.createSpy('canvas.setPosition'),
       setWidth: jasmine.createSpy('canvas.setWidth'),

@@ -103,9 +103,26 @@ describe('AppComponent', () => {
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
 
-  it('should disable gainsight tracking when logging is disabled', () => {
+  it('should disable gainsight tracking when logging is disabled and sessionToken  is not set', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+
+    const aptrinsicService = TestBed.inject(AptrinsicService);
+    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect(initializeGainsightSpy).not.toHaveBeenCalled();
+  });
+
+  it('should disable gainsight tracking when logging is disabled and sessionToken  is set', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+      name: 'Test-Name',
+      email: 'Test-Email',
+    });
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
     const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
@@ -133,7 +150,7 @@ describe('AppComponent', () => {
     expect(initializeGainsightSpy).toHaveBeenCalled();
   });
 
-  it('it should set user settings after the translations are loaded', () => {
+ it('it should set user settings after the translations are loaded', () => {
     const fixture = TestBed.createComponent(AppComponent);
 
     const translocoService = TestBed.inject(TranslocoService);

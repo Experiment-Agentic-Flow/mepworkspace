@@ -155,7 +155,7 @@ export class HelpComponent implements OnInit {
   }
 
   public openModalProfile(): void {
-    this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.small);
+    this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
 
     this.bsModalRef.content.closeEvent.subscribe(() => {
       this.closeModal();

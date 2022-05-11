@@ -37,7 +37,6 @@ import { CustomerService } from '../../../services/customer.service';
 export class HomeDefaultComponent implements OnInit, OnDestroy {
   public bsModalRef: BsModalRef;
   public showMessagesFeature = false;
-  public showProfitAiFeature = false;
   public showContactsFeature = environment.showContactsFeature;
   public isElligibleCustomerRole = false;
   public subscriptions: Subscription[] = [];
@@ -51,10 +50,6 @@ export class HomeDefaultComponent implements OnInit, OnDestroy {
     if (customerRole === CustomerRole.contractor || customerRole === CustomerRole.manufacturer) {
       this.isElligibleCustomerRole = true;
     };
-    this.subscriptions.push(
-      this.stateService.isProfitAiEligible$.subscribe((isEligible: boolean) => {
-        this.showProfitAiFeature = isEligible && environment.showProfitAiFeature;
-      }));
   }
 
   ngOnDestroy(): void {
@@ -62,7 +57,7 @@ export class HomeDefaultComponent implements OnInit, OnDestroy {
   }
 
   public openModalProfile(): void {
-    this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.small);
+    this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
 
     this.bsModalRef.content.closeEvent.subscribe(() => {
       this.closeModal();

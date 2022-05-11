@@ -1,0 +1,33 @@
+<div id="drawing-tabs-container">
+    <mep-drawing-tab
+      #drawingTab
+      *ngFor="let tab of tabs"
+      [drawingsAndScales]="drawingAndScale$ | async"
+      (drawingSearchChanged)="onDrawingSearchChanged($event)"
+      (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
+      [selectedDrawing]="activeDrawing"
+    >
+    </mep-drawing-tab>
+    <div id="takeoffMasterContainer">
+        <mep-drawing-view-toolbar
+          id="sidePanelToolbar"
+          [activeDrawing]="activeDrawing"
+          [canRotate]="!hasVisibleAnnotations"
+          (rotationChangedEvent)="onRotationChangedEvent($event)"
+          (toolSelected)="onToolSelected($event)"
+          [detachedMode] = "true"
+        ></mep-drawing-view-toolbar>
+      
+        <mep-canvas       
+          id="canvas"
+          [activeDrawing]="activeDrawing"
+          [canvasCommand]="activeCommand"
+          [runValid]="true"
+          [detachedMode] = "true"
+          [activeAnnotations]="activeAnnotations"
+          [rotationChange]="currentRotation"
+          [isCanvasRefreshEnabled]="canvasRefreshEnabled"
+        >
+        </mep-canvas>
+      </div>
+  </div>

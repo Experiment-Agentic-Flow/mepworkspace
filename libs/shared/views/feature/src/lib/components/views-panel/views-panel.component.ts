@@ -1,8 +1,8 @@
-import { AfterViewChecked, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-views-panel',
@@ -12,32 +12,40 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 export class ViewsPanelComponent implements OnInit, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
+  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('viewsListSection') viewsListSection;
   saveViewForm: FormGroup;
-  allViews: View[];
+  allViews: View[] = [];
+  filteredViews: View[];
+  filterValue: string;
   viewsLoaded = false;
   viewsCountCheck: number;
+  selectedPinnedView: View;
 
   constructor(
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
-    private formBuilder: FormBuilder,
+    private formBuilder: FormBuilder
   ) {}
 
   ngOnInit(): void {
     this.initForm();
     this.viewsFacade.allViews$.subscribe(x => {
-      this.allViews = x;
+      if (x.length > this.allViews.length) {
+        this.resetForm();
+      }
+      this.allViews = x.filter(view => view.name);
       if(this.viewsCountCheck == null) {
         this.viewsCountCheck = x.length;
       }
+      this.filterViews(this.filterValue);
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
   }
 
   ngAfterViewChecked() {
-    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck != this.allViews.length) {
+    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck !== this.allViews.length) {
       this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
       this.viewsCountCheck = this.allViews.length;
     }
@@ -49,11 +57,12 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     });
   }
 
-  invalidViewName(): boolean {
-    return false;
+  resetForm() {
+    this.saveViewForm.reset();
   }
 
   onSubmit() {
+    if(!this.isViewNameUnique()) return;
     const transfromRaw = this.canvasManager.getViewportTransform();
     const newTransform = {
       a: transfromRaw[0],
@@ -78,4 +87,42 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
     this.viewsFacade.createPinnedView(viewToAdd);
   }
 
+  assignCopy() {
+    this.filteredViews = Object.assign([], this.allViews);
+  }
+
+  filterViews(value) {
+    this.filterValue = value;
+    if(!value) {
+      this.assignCopy();
+    }
+    else {
+      this.filteredViews = Object.assign([], this.allViews).filter(view => view.name.indexOf(value) !== -1);
+    }
+  }
+
+  isViewNameUnique() {
+    const control = this.saveViewForm.controls['name'];
+
+    if (!control.value
+        || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
+      control.setErrors({duplicate: true});
+      return false;
+    }
+
+    control.setErrors(null);
+    return true;
+  }
+
+  deletePinnedView(view: View) {
+    this.viewsFacade.deletePinnedView(view);
+  }
+
+  selectPinnedView(view: View) {
+    this.selectedPinnedView = view;
+    this.canvasManager.setDrawingView(this.selectedPinnedView.drawingId, this.selectedPinnedView.viewport);
+    if (this.drawingId !== this.selectedPinnedView.drawingId) {      
+      this.cancelCurrentTakeoff.emit();
+    }
+  }
 }

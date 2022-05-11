@@ -9,6 +9,7 @@ using Xunit.Abstractions;
 using OpenQA.Selenium;
 using MEP.automation.core.Helper;
 using MEP.automation.core.Values;
+using MEP.automation.project.Pages;
 
 namespace hcui_e2e.Hooks
 {
@@ -35,6 +36,7 @@ namespace hcui_e2e.Hooks
       ITestOutputHelper outputHelper)
     {
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      
 
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
@@ -43,9 +45,10 @@ namespace hcui_e2e.Hooks
       else
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
-        webDriverManager.StartWebDriver(featureContext.FeatureInfo.Title, scenarioRegionIndustry);
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
+        var _projectsPage = new ProjectsPage(webDriverManager);
 
-        if (!webDriverManager.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenarioRegionIndustry))
+        if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
@@ -53,30 +56,32 @@ namespace hcui_e2e.Hooks
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
-          waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
-          webDriverManager.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenarioRegionIndustry);
+          _projectsPage.WaitUntilCreateButtonVisible();
+          webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
-          ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
-          actionsHelper.Click(webDriverManager.WebDriver.FindElement(By.CssSelector("#goToHomeLink")));
+          WaitHelper waitHelper = new WaitHelper(webDriverManager);
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+          _projectsPage.WaitUntilCreateButtonVisible();
         }
       }
 
       if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects")
       {
+        var _projectsPage = new ProjectsPage(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
         waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+        _projectsPage.WaitUntilCreateButtonVisible();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
-    [AfterFeature]
-    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverManager webDriverContext)
+    [AfterTestRun]
+    public static void AfterTestRun(WebDriverManager webDriverManager)
     {
-      Console.WriteLine("Finishing Feature" + featureContext.FeatureInfo.Title);
-      webDriverContext.ReleaseWebDrivers(featureContext.FeatureInfo.Title);
+      webDriverManager.ReleaseWebDrivers();
     }
   }
 }

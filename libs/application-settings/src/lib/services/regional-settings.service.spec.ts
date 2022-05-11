@@ -3,14 +3,15 @@ import { RegionalSettingsService } from './regional-settings.service';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { USSettings, CASettings, Region, EUSettings } from '@hcworkspace/data-models/estimate-models';
+import { USSettings, CASettings, Region, EUSettings, ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../application-services/state.service';
 
 describe('RegionalSettingsService', () => {
   beforeEach(() => {
     const appSettingsstateServiceStub: AppSettingsStateService = <any>{
       createLuckinsCustomer: () => {},
-      customerName$: of('name')
+      customerName$: of('name'),
+      applicationId$: of()
     };
 
     TestBed.configureTestingModule({
@@ -26,7 +27,14 @@ describe('RegionalSettingsService', () => {
     const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
     expect(service).toBeTruthy();
   });
-
+  it('should assign applicationId$ from  appSettingsStateService ', () => {
+    const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
+    appSettingsStateService.applicationId$ = of(ApplicationType.LiveCount);
+    const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
+  
+    service.applicationId  = ApplicationType.LiveCount;
+    expect(service.applicationId).toEqual(ApplicationType.LiveCount)
+  });
   it('should return luckins identifiers for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
     const identifier = '12333';
@@ -79,6 +87,28 @@ describe('RegionalSettingsService', () => {
 
     expect(caSettings).not.toBeNull();
     expect(caSettings[0]).toEqual(jasmine.any(CASettings));
+  });
+
+  it('should return UKSettings typeof object for "UK" region if application id is livecount', () => {
+    const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
+     service.applicationId =  ApplicationType.LiveCount;
+    const UKSettings = [];
+    service.buildSettings('UK').subscribe(value => {
+      UKSettings.push(value);
+    });
+
+    expect(UKSettings).not.toBeNull();
+  });
+
+  it('should return LCCHSettings typeof object for "CH" region if application id is livecount', () => {
+    const service: RegionalSettingsService = TestBed.inject(RegionalSettingsService);
+     service.applicationId =  ApplicationType.LiveCount;
+    const LCCHSettings = [];
+    service.buildSettings('CH').subscribe(value => {
+      LCCHSettings.push(value);
+    });
+
+    expect(LCCHSettings).not.toBeNull();
   });
 
   it('should return USSettings typeof object as default', () => {

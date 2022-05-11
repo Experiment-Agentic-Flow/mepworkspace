@@ -4,10 +4,6 @@ import {
   CanvasCallback,
   CANVAS_CALLBACK_TYPE,
   CANVAS_CALLBACK,
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   PolarSettings, VerticalLengths,
@@ -21,6 +17,10 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-f
 import { StateService } from '../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { LegendProcessor } from '../../services/legend.processor';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -28,6 +28,8 @@ describe('CanvasComponent', () => {
 
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
+  let legendProcessor: LegendProcessor;
+
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
   let clearAnnotationsSpy: any;
@@ -49,7 +51,7 @@ describe('CanvasComponent', () => {
 
   let annotationReverter: AnnotationReverter;
 
-  const stateServiceStub: StateService = <any>{
+  const stateServiceStub = {
     get enableCopyPasteAnnotations$() {
       return of(true);
     },
@@ -59,8 +61,8 @@ describe('CanvasComponent', () => {
     selectedOrDefaultStyle$: of(),
     showSegmentLength$: of(),
     showVerticalLength$: of(),
-    showPointText$: of()
-  };
+    showPointText$: of(),
+  } as StateService;
 
   let spyResult: any;
 
@@ -96,6 +98,9 @@ describe('CanvasComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
+
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
       () => spyResult.StateService.enableCopyPasteAnnotations$
     );
@@ -113,6 +118,7 @@ describe('CanvasComponent', () => {
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: LegendProcessor, useValue: legendProcessor },
       ],
     }).compileComponents();
   });
@@ -121,10 +127,10 @@ describe('CanvasComponent', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     component.activeDrawing = {
-      id: 1,
+      id: '1',
       name: 'MockSVGDrawing',
-      src: '../assets/testDrawings/testPlan.svg',
-    };
+      imagePath: '../assets/testDrawings/testPlan.svg',
+    } as Drawing;
 
     component.foregroundCanvasVisible = false;
 
@@ -168,6 +174,7 @@ describe('CanvasComponent', () => {
       subJobId: ''
     };
     component.runValid = true;
+    component.detachedMode = false;
     component.activeAnnotations = {};
     component.masterContainerElement = {};
 
@@ -237,9 +244,19 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
       expect(component.processStateChange).toHaveBeenCalled();
     });
+    it('should handle activeAnnotations changes', () => {
+      component.activeAnnotations = {};
+      component.detachedMode = false;
+      component.ngOnChanges({
+        activeAnnotations: new SimpleChange(null, component.activeAnnotations, true),
+      });
+      fixture.detectChanges();
+      expect(component.canvasManager.changeMode).toHaveBeenCalled();
+    });
+
 
     it('should handle activeAnnotations changes (old takeoff behavior and for new graphical takeoff on drawing change)', () => {
-      component.activeAnnotations = [{ id: 'id' }];
+      component.activeAnnotations = { objects: [{ id: 'id' }] as Annotation[] };
       component.isCanvasRefreshEnabled = true;
 
       component.ngOnChanges({
@@ -341,14 +358,14 @@ describe('CanvasComponent', () => {
       rotation: 180,
     };
     component.currentRotation = 90;
-    component.activeAnnotations = [{ test: 'test' }];
+    component.activeAnnotations = { objects: [{ id: 'test' }] as Annotation[] };
     component.tempAnnotations = null;
 
     component.processDrawingChange(mockDrawing);
 
     expect(component.clearAnnotations).toHaveBeenCalled();
     expect(component.currentRotation).toEqual(180);
-    expect(component.activeAnnotations).toEqual([]);
+    expect(component.activeAnnotations).toEqual({ objects: [] });
   });
 
   it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is empty array and rotation has changed', () => {
@@ -356,14 +373,14 @@ describe('CanvasComponent', () => {
       rotation: 180,
     };
     component.currentRotation = 90;
-    component.activeAnnotations = [{ test: 'test' }];
+    component.activeAnnotations = { objects: [{ id: 'test' }] as Annotation[] };
     component.tempAnnotations = [];
 
     component.processDrawingChange(mockDrawing);
 
     expect(component.clearAnnotations).toHaveBeenCalled();
     expect(component.currentRotation).toEqual(180);
-    expect(component.activeAnnotations).toEqual([]);
+    expect(component.activeAnnotations).toEqual({ objects: [] });
   });
 
   it('processDrawingChange should NOT call clearAnnotations or update values if tempAnnotations has elements and rotation has changed', () => {
@@ -371,7 +388,7 @@ describe('CanvasComponent', () => {
       rotation: 180,
     };
 
-    const mockActiveAnnotations = [{ test: 'test' }];
+    const mockActiveAnnotations = { objects: [{ id: 'test' }] as Annotation[] };
     component.currentRotation = 90;
     component.activeAnnotations = mockActiveAnnotations;
     component.tempAnnotations = [{ fakeVal: 'fakeVal' }];
@@ -437,7 +454,7 @@ describe('CanvasComponent', () => {
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
 
-      component1.activeAnnotations = true;
+      component1.activeAnnotations = {};
       const processSpy = spyOn(component1, 'processAnnotationsChange');
 
       component1.ngOnInit();
@@ -449,7 +466,7 @@ describe('CanvasComponent', () => {
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
 
-      component1.activeAnnotations = false;
+      component1.activeAnnotations = null;
       const processSpy = spyOn(component1, 'processAnnotationsChange');
 
       component1.ngOnInit();
@@ -760,6 +777,44 @@ describe('CanvasComponent', () => {
 
     expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
   });
+
+  describe('process toggleLegend command', () => {
+    it('should toggle legend with active drawing and annotation objects', () => {
+      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
+      component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as Annotation] };
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleLegend,
+      } as CanvasCommand;
+      component.processCommand(mockModeCommand);
+  
+      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(
+        true,
+        {
+          id: 'test-drawing-id',
+        },
+        [{ id: 'test-annotation-id' }]
+      );
+    });
+
+    it('should toggle legend with missing annotations', () => {
+      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
+      component.activeAnnotations = undefined; // missing annotations
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleLegend,
+      } as CanvasCommand;
+      component.processCommand(mockModeCommand);
+
+      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(
+        true,
+        {
+          id: 'test-drawing-id',
+        },
+        undefined
+      );
+    });
+  })
 
   it('should log to console if command type is not handled', () => {
     const mockModeCommand: CanvasCommand = {

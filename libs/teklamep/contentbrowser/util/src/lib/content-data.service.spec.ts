@@ -728,25 +728,6 @@ describe('ContentDataService', () => {
     expect(element).toEqual(elementCoppy);
   });
 
-  it('getAllManufacturersForFilters', async () => {
-    const filters: FilterProperties = {
-      componentGroup: 'componentGroup',
-      discipline: 'discipline',
-      manufacturers: [],
-      productType: 'type',
-      additionalFilters: [],
-    };
-    const expectedBodyFilters: ViewBodyFilter[] = [];
-    const prodcutClassificationSpy = spyOn(service as any, 'getProductClassificationsItems').and.returnValue(
-      new Promise(() => {})
-    );
-    const bodyFiltersSpy = spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
-    service.getAllManufacturersForFilters(filters);
-
-    expect(bodyFiltersSpy).toHaveBeenCalledWith(filters);
-    expect(prodcutClassificationSpy).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, expectedBodyFilters);
-  });
-
   it('getAllPropertyValues - diameter', async () => {
     const testData = [
       {
