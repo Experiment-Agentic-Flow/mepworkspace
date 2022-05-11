@@ -37,7 +37,7 @@ describe('HoverPanelComponent', () => {
   });
 
   it('refreshPanel() should set displayName and linkId if selection.linkedView is valid', () => {
-    component.selection = { linkedView: { linkDrawingName: "aaa", linkedViewId: "bbb" } };
+    component.selection = { linkedView: { linkDrawingName: "aaa", linkedViewPartnerDrawingId: "bbb" } };
     component.refreshPanel();
     expect(component.displayName).toEqual("aaa");
     expect(component.linkId).toEqual("bbb");
@@ -57,12 +57,12 @@ describe('HoverPanelComponent', () => {
     expect(component.linkId).toBeFalsy();
   });
 
-  it('followLink() should emit linkId', () => {
+  it('followLink() should emit hoverPanelEvent event', () => {
     component.linkId = "asdf";
+    component.data = {drawingId: 'dummy-id', viewport: {a: 321}};
     const emitSpy = spyOn(component.hoverPanelEvent, 'emit');
     component.followLink();
-    expect(emitSpy).toHaveBeenCalledWith("asdf");
+    expect(emitSpy).toHaveBeenCalledWith(component.data);
   });
-
 
 });

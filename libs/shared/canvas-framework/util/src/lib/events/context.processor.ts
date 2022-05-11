@@ -131,7 +131,18 @@ export class ContextProcessor {
 
   canChangeZOrder(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
-    return Boolean(selectedObject && selectedObject.groupType !== GROUP_TYPE.legend);
+
+    if (!selectedObject){
+      return false;
+    }
+
+    switch(selectedObject.groupType){
+      case GROUP_TYPE.legend:
+      case  GROUP_TYPE.linkedView:
+        return false;
+      default:
+        return true;
+    }
   }
 
   canToggleLockWorkspace(contextInfo: ContextInfo) {
@@ -182,7 +193,7 @@ export class ContextProcessor {
   canCopy(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
 
-    return !contextInfo.activeRun && Boolean(selectedObject);
+    return !contextInfo.activeRun && Boolean(selectedObject) && selectedObject.groupType !== GROUP_TYPE.linkedView;
   }
 
   canPaste(contextInfo: ContextInfo) {
