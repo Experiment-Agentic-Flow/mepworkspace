@@ -15,7 +15,7 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/shared-drawings-ui/coverage'),
+      dir: join(__dirname, '../../../../testreports/data-sharing-util/coverage'),
     },
   });
 };
