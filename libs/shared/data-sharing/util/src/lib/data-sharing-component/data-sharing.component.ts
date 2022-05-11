@@ -2,11 +2,11 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular
 import { HttpClient } from '@angular/common/http';
 import { switchMap } from 'rxjs/operators';
 
-import { PostUserRelatoinResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/post-user-relation-response-model';
-import { DataSharingConfig } from 'libs/shared/analytics/data-sharing/src/lib/config/data-sharing-config';
-import { GetUserRelationsResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/get-user-relations-response-model';
+import { PostUserRelatoinResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/post-user-relation-response-model';
+import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
+import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/get-user-relations-response-model';
 import { of } from 'rxjs';
-import { DeleteUserRelationResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/delete-user-relation-response-model';
+import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/delete-user-relation-response-model';
 
 
 @Component({

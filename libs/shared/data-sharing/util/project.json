@@ -1,0 +1,18 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/data-sharing/util",
+  "sourceRoot": "libs/shared/data-sharing/util/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/data-sharing/util/src/test.ts",
+        "tsConfig": "libs/shared/data-sharing/util/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/data-sharing/util/karma.conf.js",
+        "outputs": ["testreports/data-sharing-util"]
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

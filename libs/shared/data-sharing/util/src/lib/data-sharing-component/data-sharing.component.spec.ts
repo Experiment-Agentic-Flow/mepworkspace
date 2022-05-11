@@ -4,11 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { DataSharingComponent } from './data-sharing.component';
 import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { BehaviorSubject, defer, of } from 'rxjs';
-import { DataSharingConfig } from 'libs/shared/analytics/data-sharing/src/lib/config/data-sharing-config';
-import { GetUserRelationsResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/get-user-relations-response-model';
-import { Relation } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/relation-model';
-import { DeleteUserRelationResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/delete-user-relation-response-model';
-import { PostUserRelatoinResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/post-user-relation-response-model';
+import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
+import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/get-user-relations-response-model';
+import { Relation } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/relation-model';
+import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/delete-user-relation-response-model';
+import { PostUserRelatoinResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/post-user-relation-response-model';
 
 export function asyncError<T>(errorObject: any) {
   return defer(() => Promise.reject(errorObject));
