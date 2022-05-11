@@ -64,7 +64,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   deleteSelectedAssemblyAction(assemblyToDetele: Assembly) {
     this.isSpinnerVisible = true;
-    this.assembliesService.deleteAssembly(assemblyToDetele.id, this.selectedFolderValue.path).subscribe(
+    this.assembliesService.deleteAssembly(assemblyToDetele.id).subscribe(
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);

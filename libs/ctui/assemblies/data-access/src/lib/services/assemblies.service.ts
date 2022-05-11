@@ -72,7 +72,7 @@ export class AssembliesService {
     return resut;
   }
 
-  deleteAssembly(fileId: string, folderPath: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.customAssemblyURI}/file/files/delete?fileId=${fileId}&folderPath=${folderPath}`);
+  deleteAssembly(fileId: string) {
+    return this.httpClient.delete<any>(`${this.projectConfig.customAssemblyURI}/file/files/delete?fileId=${fileId}`);
   }
 }
