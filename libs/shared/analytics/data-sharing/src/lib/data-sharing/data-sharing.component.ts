@@ -2,11 +2,11 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular
 import { HttpClient } from '@angular/common/http';
 import { switchMap } from 'rxjs/operators';
 
-import { PostDataSharingPreferenceResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/post-data-sharing-preference-response-model';
+import { PostUserRelatoinResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/post-user-relation-response-model';
 import { DataSharingConfig } from 'libs/shared/analytics/data-sharing/src/lib/config/data-sharing-config';
 import { GetUserRelationsResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/get-user-relations-response-model';
 import { of } from 'rxjs';
-import { DeleteUserRelationsResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/delete-user-relation-response-model';
+import { DeleteUserRelationResponseModel } from 'libs/shared/analytics/data-sharing/src/lib/data-sharing/models/delete-user-relation-response-model';
 
 
 @Component({
@@ -29,9 +29,10 @@ export class DataSharingComponent implements OnInit {
   @Output() rejectedResponse = new EventEmitter();
   @Output() errorResponse = new EventEmitter();
 
-  public consentRelationUuid: string? = null;
+  public consentRelationUuid: string | null = null;
   public disableSubmit = true;
   public accepted = false;
+
 
   ngOnInit(): void {
     this.getUserRelations().pipe(switchMap(response => {
@@ -43,14 +44,16 @@ export class DataSharingComponent implements OnInit {
           this.consentRelationUuid = relation.uuid;
         }
       });
-      
+      console.log(this.consentRelationUuid)
       return this.consentRelationUuid? this.deleteUserRelation(this.consentRelationUuid): of(null)
     })).subscribe(
       (response) => {
         this.consentRelationUuid = null;
         this.disableSubmit = false;
       },
-      () => this.errorResponse.emit()
+      () => {
+        this.errorResponse.emit();
+      }
     )
   }
 
@@ -59,18 +62,21 @@ export class DataSharingComponent implements OnInit {
   }
   
   public deleteUserRelation(relationUuid: string) {
-    return this.http.delete<DeleteUserRelationsResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}/profiles/relations/${relationUuid}`)
+    return this.http.delete<DeleteUserRelationResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}/profiles/relations/${relationUuid}`)
   }
 
   public postUserRelation() {
-    return this.http.post<PostDataSharingPreferenceResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}/profiles/users/${this.userUuid}/relations`, {
+    return this.http.post<PostUserRelatoinResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}/profiles/users/${this.userUuid}/relations`, {
       context: `trn:profiles:users:${this.userUuid}`,
       targetProfileTrn: this.accepted? this.dataSharingConfig.acceptedConsentTrn : this.dataSharingConfig.rejectedConsentTrn,
       relationName:  'provides',
       attributes: {}
     })
     .subscribe(
-      () => this.accepted? this.acceptedResponse.emit() : this.rejectedResponse.emit(),
+      () => {
+        console.log('accepted')
+        this.accepted? this.acceptedResponse.emit() : this.rejectedResponse.emit()
+      },
       () => this.errorResponse.emit()
     )
   }
