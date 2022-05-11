@@ -124,7 +124,7 @@ export class DrawingsEffects implements OnInitEffects {
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((data) => {
             data = data.map((d) => {
-              d.isDigitalDrawing = Boolean(d.imagePath && d.pngPath);
+              d.isDigitalDrawing = Boolean(d.imagePath || d.pngPath);
               return d;
             });
 
