@@ -65,6 +65,7 @@ namespace hcui_e2e.Helper.Contacts
 
     public void DeleteAllContacts()
     {
+      NavigateToContactHelper();
       var count = contactsPage.CountOfAllContactsDisplayed();
       for (int i = 0; i < count; i++)
       {
@@ -108,7 +109,5 @@ namespace hcui_e2e.Helper.Contacts
       contactsPage.ClickMenuContacts();
       waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
     }
-
-
   }
 }

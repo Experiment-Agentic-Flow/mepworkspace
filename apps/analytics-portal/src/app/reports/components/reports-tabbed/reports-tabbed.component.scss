@@ -80,8 +80,8 @@ $MobileBreak: 576px;
 }
 
 .tabset, .tab-content, .tab-pane, .tabbable {
-  pointer-events: none;
-  height: 80.6vh
+  //keeps report from being limited to a single modus row
+  height: calc(100vh - 182px);
 }
 
 ::ng-deep{
