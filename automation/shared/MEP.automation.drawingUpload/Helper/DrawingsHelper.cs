@@ -1,6 +1,10 @@
 using MEP.automation.core;
 using MEP.automation.drawingUpload.Pages;
+using OpenQA.Selenium.Interactions;
+using System.Collections.Generic;
+using System.Linq;
 using System;
+using OpenQA.Selenium;
 
 namespace MEP.automation.drawingUpload.Helper
 {
@@ -54,6 +58,56 @@ namespace MEP.automation.drawingUpload.Helper
         ActualUploadedDate[i] = drawingsPage.ReturnTextUploadedDate(i).ToString();
       }
       return ActualUploadedDate;
+    }
+
+    public string[] ReturnTextDrawingPageScaleDropdownOptions()
+    {
+      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      var count = drawingsPage.ReturnCountOfAllDrawingScaleOptions();
+      var selector = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+      string[] ScaleOptions = new string[count];
+
+      IList<IWebElement> ScaleOptions1 = _webDriverManager.WebDriver.FindElements(selector);
+
+      for (var i = count -1; i >= 0; i--)
+      {
+        if (i > 12)
+        {
+          actions.MoveToElement((IWebElement)drawingsPage.ScaleOptions.Last());
+          actions.Perform();
+        }
+        else
+        {
+          actions.MoveToElement((IWebElement)drawingsPage.ScaleOptions.First());
+          actions.Perform();
+        }
+        ScaleOptions[i] = ScaleOptions1.ElementAt(i).Text;
+      }
+      return ScaleOptions;
+    }
+
+    public void SetSingleScaleMultipleDrawings(string scale)
+    {
+      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
+      drawingsPage.ClickSelectAllDrawingsCheckBox();
+      drawingsPage.ClickSetMultipleDrawingScaleButton();
+      drawingsPage.ClickFlyoutScale(scale);
+    }
+
+    public string[] ReturnScaleTextAllDrawings()
+    {
+      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
+      var count = drawingsPage.ReturnCountOfAllDrawingsDisplayed();
+      drawingsPage.IsScaleComboBoxPresent();
+      string[] AllAssignedScales = new string[count];
+
+      for (var i = 1; i < count * 2; i += 2)
+      {
+        drawingsPage.ClickDrawingScaleByIndex(i);
+        AllAssignedScales[i] = drawingsPage.ReturnTextAssignedDrawingScale();
+      }
+      return AllAssignedScales;
     }
   }
 }
