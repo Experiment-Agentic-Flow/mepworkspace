@@ -73,7 +73,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
@@ -2998,6 +2998,29 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
       });
 
+      it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
+        const fakeEvent = {
+          action: 'saveGroups',
+          data: {
+            objects: [
+              { annotationGroup: {id: "123"} , crudOperation: 'delete' },
+              { annotationGroup: {id: "456"} , crudOperation: 'delete' },
+            ],
+            options: { actionType: ActionType.linkedViewDelete },
+          },
+        };
+
+        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+        spyOn(annotationsFacade, "deleteLinkedViewAnnotations");
+
+        component.onDataChanged(fakeEvent);
+
+        expect(annotationsFacadeStub.deleteLinkedViewAnnotations).toHaveBeenCalledWith([
+          { annotationGroup: {id: "123"} , crudOperation: 'delete' },
+        { annotationGroup: {id: "456"} , crudOperation: 'delete' },
+        ]);
+      });
+
       it(`should NOT call saveAnnotationGroups on the facade, when command objects is empty`, () => {
         const commandObject = { objects: [], options: { runEnded: false, isNew: false, actionType: ActionType.split } };
         const fakeEvent = {
@@ -5148,9 +5171,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onHoverPanelEvent', () => {
     it('should call changeDrawing with the drawingId', () => {
+      const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' }
       const changeSpy = spyOn(component, 'changeDrawing');
-      component.onHoverPanelEvent('1');
-      expect(changeSpy).toHaveBeenCalledWith('1');
+      component.onHoverPanelEvent(data);
+      expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
     });
   });
 
@@ -5233,6 +5257,20 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onCancelCurrentTakeoff();
       expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
     })
+  });
+
+  describe('onNavigateToLinkedView', () => {
+    it('should navigate to the linked view', () => {
+
+      const link = {drawingId: 'dummy-id', viewport: {a: 321}}; 
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+
+      component.onNavigateToLinkedView(link);
+      fixture.detectChanges();
+
+      expect(canvasManager.setDrawingView).toHaveBeenCalledWith(link.drawingId, link.viewport);
+    });
   });
 
 });
