@@ -328,7 +328,7 @@ describe('AssembliesGridComponent', () => {
 
       component.mepGrid = { dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } } } as any;
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
-      spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([]);
+      spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([] as any);
 
       component.deleteSelectedAssemblyAction({ id: "1" } as Assembly);
 
@@ -350,7 +350,7 @@ describe('AssembliesGridComponent', () => {
 
       component.mepGrid = { dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } } } as any;
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
-      const getSelectedRowKeysSpy = spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([]);
+      const getSelectedRowKeysSpy = spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([] as any);
 
       component.deleteSelectedAssemblyAction({ id: "1" } as Assembly);
 
