@@ -520,6 +520,20 @@ describe('EstimateLineItemService', () => {
     expect(request.request.body).toEqual(new FormData());
   });
 
+  it('should update the EstimateLineItem Quantities', () => {
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.updateLineItemQuantities('123456', 45.98, 12.34).subscribe();
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
+    expect(request.request.method).toEqual('PUT');
+    expect(request.request.body).toEqual(new FormData());
+  });
+
   it('should duplicate the EstimateLineItem', () => {
     const estimateLineItem: EstimateLineItem = {
       id: null,
