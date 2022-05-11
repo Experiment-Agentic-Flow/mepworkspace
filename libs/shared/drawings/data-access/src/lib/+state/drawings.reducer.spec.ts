@@ -48,7 +48,7 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   SwapDrawings,
-  GetDrawingsWithAnnotations,
+  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -916,7 +916,7 @@ describe('Drawings Reducer', () => {
     it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
       const mockdrawingsWithAnnotations: string[] = ['1', '2'];
       initialState.drawingsList = [
-        <any>{ id: '1', hasAnnotations: false }, 
+        <any>{ id: '1', hasAnnotations: false },
         <any>{ id: '2', hasAnnotations: false },
         <any>{ id: '3', hasAnnotations: true },
       ];
@@ -968,5 +968,33 @@ describe('Drawings Reducer', () => {
       expect(result.isDrawingSwapComplete).toBe(false);
       expect(result.isDrawingSwapError).toBe(false);
     });
+  });
+
+  describe('downloadDrawings', () => {
+    it('should set busy to true', () =>{
+      const drawingIds = ['drawing-1']
+      const action = new DownloadDrawings(drawingIds);
+      const state: DrawingsState = <DrawingsState>{ busy: false };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(true);
+    })
+  });
+
+  describe('downloadDrawingsSuccess', () => {
+    it('should set busy to false', () =>{
+      const action = new DownloadDrawingsSuccess();
+      const state: DrawingsState = <DrawingsState>{ busy: true };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(false);
+    })
+  });
+
+  describe('downloadDrawingsError', () => {
+    it('should set busy to false', () =>{
+      const action = new DownloadDrawingsError();
+      const state: DrawingsState = <DrawingsState>{ busy: true };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(false);
+    })
   });
 });
