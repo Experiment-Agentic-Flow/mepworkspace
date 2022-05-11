@@ -1,8 +1,8 @@
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'
-import { DataSharingComponent } from './data-sharing-component/data-sharing.component';
-import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
+import { DataSharingComponent } from './data-sharing/data-sharing.component';
+import { DataSharingConfig } from 'libs/shared/analytics/data-sharing/src/lib/config/data-sharing-config';
 
 @NgModule({
   imports: [CommonModule, FormsModule],
