@@ -117,122 +117,40 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return false for a length run with 2 objects', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.connectedLine,
-        runLength: 2,
-      } as ContextInfo);
-      expect(result).toBe(false);
-    });
-
-    it('should return true for a length run with 3 objects', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.connectedLine,
-        runLength: 3,
-      } as ContextInfo);
-      expect(result).toBe(true);
-    });
-
-    it('should return false for a highlighter with 2 objects', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.highlighterLine,
-        runLength: 2,
-      } as ContextInfo);
-      expect(result).toBe(false);
-    });
-
-    it('should return true for a highlighter with 3 objects', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.highlighterLine,
-        runLength: 3,
-      } as ContextInfo);
-      expect(result).toBe(true);
-    });
-
-    it('should return false for a count run with 0 objects', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.pointGroup,
-        runLength: 0,
-      } as ContextInfo);
-      expect(result).toBe(false);
-    });
-
-    it('should return true for a count run with 1 object', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.pointGroup,
-        runLength: 1,
-      } as ContextInfo);
-      expect(result).toBe(true);
-    });
-
-    it('should return true for a search result run with 1 object', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.pointGroup,
-        runLength: 1,
-      } as ContextInfo);
-      expect(result).toBe(true);
-    });
-
-    it('should return false for a freehand highlighter run with 0 object', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.highlighter,
-        runLength: 0,
-      } as ContextInfo);
-      expect(result).toBe(false);
-    });
-
-    it('should return true for a freehand highlighter run with 1 object', () => {
-      const result = contextProcessor.canEndRun({
-        activeRun: true,
-        runType: GROUP_TYPE.highlighter,
-        runLength: 1,
-      } as ContextInfo);
-      expect(result).toBe(true);
-    });
-
     [
-      GROUP_TYPE.areaAnnotation,
-      GROUP_TYPE.connectedPolygon,
-      GROUP_TYPE.polygonWorkspace,
-    ].forEach((groupType) =>
-      it('should return true if run type is ${groupType}', () => {
+      { groupType: GROUP_TYPE.connectedLine, runLength: 3, expected: true },
+      { groupType: GROUP_TYPE.highlighterLine, runLength: 3, expected: true },
+      { groupType: GROUP_TYPE.connectedLine, runLength: 2, expected: false },
+      { groupType: GROUP_TYPE.highlighterLine, runLength: 2, expected: false },
+      { groupType: GROUP_TYPE.highlighter, runLength: 0, expected: false },
+      { groupType: GROUP_TYPE.highlighter, runLength: 1, expected: true },
+      { groupType: GROUP_TYPE.pointGroup, runLength: 0, expected: false },
+      { groupType: GROUP_TYPE.pointGroup, runLength: 1, expected: true },
+      { groupType: GROUP_TYPE.searchResults, runLength: 1, expected: true },
+      { groupType: GROUP_TYPE.searchResults, runLength: 0, expected: false },
+      { groupType: GROUP_TYPE.areaAnnotation, runLength: 0, expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
+      { groupType: GROUP_TYPE.arrow, expected: false },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.circle, expected: false },
+      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.rectangle, expected: false },
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+    ].forEach((testCase) => {
+      it(`should  be ${testCase.expected} if group type is "${testCase.groupType}" ${
+        testCase.runLength ? `and has ${testCase.runLength} objects` : ''
+      }`, () => {
         const result = contextProcessor.canEndRun({
           activeRun: true,
-          runType: groupType,
+          runType: testCase.groupType,
+          runLength: testCase.runLength,
         } as ContextInfo);
-        expect(result).toBe(true)
-      })
-    );
-
-    [
-      GROUP_TYPE.arrow,
-      GROUP_TYPE.calibrationLine,
-      GROUP_TYPE.circle,
-      GROUP_TYPE.dimensionLine,
-      GROUP_TYPE.linkedView,
-      GROUP_TYPE.rectangle,
-      GROUP_TYPE.rectangleWorkspace,
-      GROUP_TYPE.stickyNote,
-      
-    ].forEach((groupType) => {
-      it('should return false if run type is ${groupType}', () =>{
-        const result = contextProcessor.canEndRun({
-            activeRun: true,
-            runType: groupType,
-        }as ContextInfo);
-        expect(result).toBe(false)
-      })
-    }
-
-    );
+        expect(result).toBe(testCase.expected);
+      });
+    });
   });
 
   describe('canToggleAddersAndElevations', () => {
@@ -344,44 +262,31 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    describe('if run is active', () => {
-      [
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.pointGroup,
-        GROUP_TYPE.areaAnnotation,
-        GROUP_TYPE.connectedPolygon,
-        GROUP_TYPE.polygonWorkspace,
-        GROUP_TYPE.highlighter,
-        GROUP_TYPE.highlighterLine,
-        GROUP_TYPE.searchResults,
-      ].forEach((groupType) =>
-        it(`should return true if run type is ${groupType}`, () => {
-          const result = contextProcessor.canCancelRun({
-            activeRun: true,
-            runType: groupType,
-          } as ContextInfo);
-          expect(result).toBe(true);
-        })
-      );
-
-      [
-        GROUP_TYPE.arrow,
-        GROUP_TYPE.calibrationLine,
-        GROUP_TYPE.circle,
-        GROUP_TYPE.dimensionLine,
-        GROUP_TYPE.linkedView,
-        GROUP_TYPE.rectangle,
-        GROUP_TYPE.rectangleWorkspace,
-        GROUP_TYPE.stickyNote,
-      ].forEach((groupType) =>
-        it(`should return false if run type is ${groupType}`, () => {
-          const result = contextProcessor.canCancelRun({
-            activeRun: true,
-            runType: groupType,
-          } as ContextInfo);
-          expect(result).toBe(false);
-        })
-      );
+    [
+      { groupType: GROUP_TYPE.connectedLine, expected: true },
+      { groupType: GROUP_TYPE.highlighterLine, expected: true },
+      { groupType: GROUP_TYPE.highlighter, expected: true },
+      { groupType: GROUP_TYPE.pointGroup, expected: true },
+      { groupType: GROUP_TYPE.searchResults, expected: true },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
+      { groupType: GROUP_TYPE.arrow, expected: false },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.circle, expected: false },
+      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.rectangle, expected: false },
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+    ].forEach((testCase) => {
+      it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
+        const result = contextProcessor.canCancelRun({
+          activeRun: true,
+          runType: testCase.groupType,
+        } as ContextInfo);
+        expect(result).toBe(testCase.expected);
+      });
     });
   });
 
