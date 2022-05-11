@@ -81,9 +81,6 @@ export class RequestDistributorComponent implements OnInit {
   selectedCountry(e) {
     this.formGroup.patchValue({countrySelect: e})
   }
-  isFormValid() {
-    return !this.formGroup.valid;
-  }
 
   constructor(private formBuilder: FormBuilder, private translation: TranslocoService) {
     this.formGroup = this.formBuilder.group({});
