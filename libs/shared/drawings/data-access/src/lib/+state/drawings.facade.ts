@@ -25,13 +25,13 @@ import {
   EditMultipleDrawingsScale,
   SaveDocumentToConvert,
   SwapDrawings,
+  DownloadDrawings,
 } from './drawings.actions';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { UploadRequest, StatusType } from '@hcworkspace/shared/drawings/model';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
-import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 
 @Injectable({
   providedIn: 'root'
@@ -194,5 +194,9 @@ export class DrawingsFacade {
   }
   getDrawingsWithAnnotations(estimateId: string) {
     this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
+  }
+
+  downloadDrawings(drawingIds: string[]){
+    this.store.dispatch(new DownloadDrawings(drawingIds));
   }
 }

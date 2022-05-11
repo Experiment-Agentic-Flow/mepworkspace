@@ -96,7 +96,11 @@ export enum DrawingsActionTypes {
 
   GetDrawingsWithAnnotations = '[Drawings] Get Drawings With Annotations',
   GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
-  GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error'
+  GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error',
+
+  DownloadDrawings = '[Drawings] Download Drawings',
+  DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
+  DownloadDrawingsError = '[Drawings] Download Drawings Error'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -450,6 +454,19 @@ export class RefreshDrawingsSuccess implements Action {
   constructor(public payload: Drawing[]) {}
 }
 
+export class DownloadDrawings implements Action {
+  readonly  type = DrawingsActionTypes.DownloadDrawings;
+  constructor(public drawingIds: string[]){}
+}
+
+export class DownloadDrawingsSuccess implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingsSuccess
+}
+
+export class DownloadDrawingsError implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingsError
+}
+
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | BeginConversion | BeginConversionError | SaveDocumentToConvert | SaveDocumentToConvertError
@@ -466,13 +483,13 @@ export type DrawingsAction =
   | EditMultipleDrawingsScale| EditMultipleDrawingsScaleSuccess | EditMultipleDrawingsScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | UnitsOfMeasurementLoaded
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
   // Conversion Serverless
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | GetDrawingsWithAnnotations | GetDrawingsWithAnnotationsSuccess | GetDrawingsWithAnnotationsError
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
-  | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess;
+  | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess
+  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -542,5 +559,8 @@ export const fromDrawingsActions = {
 
   RefreshDrawings,
   LowPriorityRefreshDrawings,
-  RefreshDrawingsSuccess
+  RefreshDrawingsSuccess,
+  DownloadDrawings,
+  DownloadDrawingsSuccess,
+  DownloadDrawingsError
 };
