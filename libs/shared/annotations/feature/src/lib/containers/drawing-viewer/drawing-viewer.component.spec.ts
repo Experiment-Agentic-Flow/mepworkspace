@@ -183,8 +183,8 @@ describe('DrawingViewerComponent', () => {
       fixture.detectChanges();
       expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
-    
-    it('should call loadAnnotationsForDrawing on retrieveNotification ', () => { 
+
+    it('should not call loadAnnotationsForDrawing on retrieveNotification when drawingid is different ', () => { 
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       drawingViewerStore.selectedDrawingId$ = of('drawing-8');
       drawingViewerStore.loadAnnotationsForDrawing('drawing-8')
