@@ -37,6 +37,8 @@ export class PropertyConstants {
   static diameter3 = 'diameter3';
   static diameter4Description = 'diameter4Description';
   static diameter4 = 'diameter4';
+  static tankDiameter = 'diameter';
+  static connectorDiameter = 'diameter1Description';
   static dischargeHead = 'dischargeHead';
   static dischargeHeadAtNominalFlowRate = 'dischargeHeadAtNominalFlowRate';
   static productHeight = "height"
@@ -113,6 +115,8 @@ export class PropertyConstants {
   static stabiFilterMainDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.mainDiameter}`;
   static stabiFilterOutletDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.outletDiameter}`;
   static stabiFilterPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.power}`;
+  static stabiFilterConnectorDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.connectorDiameter}`;
+  static stabiFilterTankDiameter = `${PropertyConstants.baseStabiExtension}${PropertyConstants.tankDiameter}`;
 }
 
 export class ComponentPropertyPathConstants {
@@ -360,6 +364,14 @@ export class ComponentPropertyPathConstants {
   };
   static powerPath: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.power}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static tankDiameterPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.tankDiameter}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static conectorDiameterPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.connectorDiameter}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
 }
