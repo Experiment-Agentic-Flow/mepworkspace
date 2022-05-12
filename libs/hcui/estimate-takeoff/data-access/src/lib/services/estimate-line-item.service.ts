@@ -325,7 +325,7 @@ export class EstimateLineItemService {
 
   private isNewCustomItem(estimateLineItem: EstimateLineItem) {
     return (
-      estimateLineItem.catalog.toLowerCase() === 'custom' &&
+      estimateLineItem.catalog.toLowerCase() === 'custom' && !estimateLineItem.isAssembly &&
       (estimateLineItem.itemId == null || estimateLineItem.itemId === '')
     );
   }
