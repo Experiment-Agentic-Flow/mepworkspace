@@ -608,9 +608,8 @@ describe('CanvasManager', () => {
     });
 
     it('should call cancel run if multi page run is continued on the same drawing', () => {
-      spyOn(canvasManager, 'cancelRun');
       ActiveCanvas.drawingId = "drawing-id-2";
-
+      
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id-2' });
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -621,7 +620,7 @@ describe('CanvasManager', () => {
 
       expect(setTool.continuedRun).toBeFalsy();
       expect(setTool.runInfo).toBeUndefined();
-      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      expect(activeCanvasService.cancelRun).toHaveBeenCalled();
     });
 
   });
