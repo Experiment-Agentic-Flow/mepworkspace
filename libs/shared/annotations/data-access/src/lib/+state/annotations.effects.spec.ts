@@ -265,6 +265,86 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('deleteLinkedViewAnnotations$', () => {
+    it('should call saveAnnotationGroups and dispatch deleteLinkedViewAnnotationsSuccess() action when service result is valid', () => {
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: {
+            id: 'id1',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+          },
+          crudOperation: CrudOperation.delete
+        },
+        {
+          annotationGroup: {
+            id: 'id2',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+          },
+          crudOperation: CrudOperation.delete,
+        },
+      ];
+      actions$ = hot('a', { a: AnnotationsActions.deleteLinkedViewAnnotations(<any>annotationGroupSaveObjects) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(
+        of(true)
+      );
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteLinkedViewAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteLinkedViewAnnotationsSuccess(<any>annotationGroupSaveObjects) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call saveAnnotationGroups method and dispatch deleteLinkedViewAnnotationsError when the service errors', () => {
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: {
+            id: 'id1',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+          },
+          crudOperation: CrudOperation.delete
+        },
+        {
+          annotationGroup: {
+            id: 'id2',
+            drawingId: 'drawingId',
+            estimateId: 'estimateId',
+            estimateLineItemId: null,
+            measureType: null,
+            annotations: [<any>{ id: 'test' }],
+          },
+          crudOperation: CrudOperation.delete,
+        },
+      ];
+      actions$ = hot('a', { a: AnnotationsActions.deleteLinkedViewAnnotations(<any>annotationGroupSaveObjects) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(
+        throwError('Delete annotations error')
+      );
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteLinkedViewAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteLinkedViewAnnotationsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('saveLinkedViewAnnotations$', () => {
     it('should call saveAnnotationGroups() and dispatch saveLinkedViewAnnotationsSuccess$ action when succesfull', () => {
       const annotationGroupSaveObjects = [

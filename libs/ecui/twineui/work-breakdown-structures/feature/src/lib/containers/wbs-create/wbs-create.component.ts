@@ -1,0 +1,616 @@
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  Input,
+  AfterViewInit,
+  AfterViewChecked,
+  Output,
+  EventEmitter,
+  OnDestroy
+} from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { WbsCreateHierarchyLevel, WbsCreationComponentConsts, WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+
+export class WbsClientInfo { 
+  constructor(public clientType: WbsTypeClients, public clientId: string, public caller: string) {}
+}
+
+export const enum StepIndicators {
+  none = 0,
+  step1of2 = 12,
+  step2of2 = 22,
+  // future
+  step1of3 = 13,
+  step2of3 = 23,
+  step3of3 = 33
+}
+
+@Component({
+  selector: 'twineworkspace-wbs-create',
+  templateUrl: './wbs-create.component.html',
+  styleUrls: ['./wbs-create.component.scss'],
+  host: {
+    '(document:keyup)': 'onKeyUp($event)'
+  }
+})
+export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
+  @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;
+  // To be set by estimate component; see if this component can be changed w/ minimum effort for embedding in the side panel
+  // TODO: Move it to WBS setting component if it's going to support creating estmate WBSes
+  @Input() wbsClientInfo: WbsClientInfo;
+  @Input() notVisible = false;
+  @Input() isEstimateWbsType = false;
+  @Output() cancelClicked = new EventEmitter();
+  @Output() createClicked = new EventEmitter<{wbsTypeId: string, caller: string}>();
+
+  public numberOfLevelsLogic: TextInputLogic;
+  public name: TextInputLogic;
+  public level: TextInputLogic;
+  //public title: Number;
+  public wbsCreateURL: string;
+  public focusHelper = new FocusHelper();
+  public allowFlat = false;
+  public createHierarchyOfWbsTypes = true;
+  private unsubscribe = new Subject<void>();
+
+  allWbsHierarchyNames: string[];
+  allEstimateHierarchyNames: string[];
+  allSystemWbses = [];
+  consts = WbsCreationComponentConsts;
+  allEstimateWbses: WbsTypeDto[];
+  enableOrDisableButtons = false;
+  enableOrDisableRadioButton = false;
+  hierarchyLevels: WbsCreateHierarchyLevel[] = [];
+  spinnerFocusOutCalled: boolean;
+  private translationLanguageChanged: TranslationLanguageChanged;
+
+  // keep track of where in the wizard we are
+  public step;
+  public firstStep;
+  public lastStep;
+
+  constructor(
+    private router: Router,
+    private systemWbsesFacade: SystemwbsesFacade,
+    private translation: TranslocoService
+  ) {
+    // current design will be single-panel, just the second one
+    this.firstStep = 2;
+    this.lastStep = 2;
+
+    this.setStep(this.firstStep);
+
+    this.name = new TextInputLogic();
+    this.level = new TextInputLogic();
+    //this.title = 1;
+    this.wbsCreateURL = '/wbs/create';
+    this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
+    this.numberOfLevelsLogic.setInitialValue(1);
+    this.name.validateKey = () => this.validateNameKey();
+    this.name.validateBlur = () => this.validateNameBlur();
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+  }
+
+  ngAfterViewInit() {
+    this.initializePanelFocus();
+  }
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
+  }
+
+  ngOnInit() {
+    if (this.hierarchyLevels.length === 0) {
+      this.hierarchyAdd();
+    }
+
+    this.systemWbsesFacade.loadAllSystemWbses();
+    this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
+      // allSystemWbses$ result is an array of all the system top level
+      // "hierarchy" wbsTypes, not all the system wbsTypes nor all the system wbses,
+      // Probably need to rename some of these things
+      //
+      if (this.wbsClientInfo) {
+        this.allEstimateWbses = result.filter(wbs=> wbs.clientId === this.wbsClientInfo.clientId )
+      }
+      this.allWbsHierarchyNames = result.map(wbsType => wbsType.name);
+      this.allSystemWbses = result.filter(wbsType => wbsType.wbsTypeClient === WbsTypeClients.system);
+
+      this.createDefaultWbsHierarchyName();
+    });
+
+    this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
+      if (selectedWbsTypes != null && selectedWbsTypes.length > 0) {
+        const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
+
+        if (parentWbsType != null) {
+          let delay = 0;
+          this.systemWbsesFacade.clearSelectedWbsTypes();
+          if (this.isAutoGenerateName(parentWbsType.name)) delay = 10000;
+
+          if (this.isEstimateWbsType) {
+            this.createClicked.emit({wbsTypeId: parentWbsType.rootWorkBreakDownTypeId, caller: this.wbsClientInfo.caller});
+          }
+          else {
+            setTimeout(() => this.router.navigate([`/wbs/${parentWbsType.rootWorkBreakDownTypeId}`]), delay);
+          }
+        }
+      }
+    });
+    this.systemWbsesFacade.error$.subscribe(error => {
+      if (error != null && error.status === 409) {
+        this.name.errorCode = 'wbsAlreadyExists';
+        this.name.focused = true;
+      }
+    });
+  }
+
+  private isAutoGenerateName(name: string): boolean {
+    const index = name.indexOf('@');
+    if (index > 0) {
+      const parts = name.split('@');
+      if (parts.length > 1) {
+        const afterAmperand = parts[1];
+        const char = afterAmperand[0];
+        if (char >= '0' && char <= '9') 
+          return true;
+      }
+    }
+
+    return false;
+  }
+
+  cancel() {
+    if (this.router.url.match(this.wbsCreateURL)) {
+      this.router.navigate(['/libraries']);
+    }
+  }
+
+  languageChanged() {
+    this.numberOfLevelsLogic.localeChanged();
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+    this.translationLanguageChanged.destroy();
+  }
+
+  public onKeyUp(event: KeyboardEvent) {
+    switch (event.key) {
+      case KeyboardEventKey.Escape:
+        this.cancel();
+        break;
+    }
+  }
+
+  onTabKeyEscape(event: KeyboardEvent) {
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      this.cancel();
+    }
+  }
+
+  onTabKeyEsc(event: KeyboardEvent) {
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      this.cancel();
+    }
+  }
+
+  get currentStepIsLast(): boolean {
+    return this.step === this.lastStep;
+  }
+
+  get currentStepIsFirst(): boolean {
+    return this.step === this.firstStep;
+  }
+
+  previous() {
+    this.setStep(this.step - 1);
+  }
+
+  next() {
+    this.setStep(this.step + 1);
+  }
+
+  // set the the step value and then set the correct initial focus
+  setStep(step: number) {
+    if (step < this.firstStep) step = this.firstStep;
+    // don't allow stepping before first step
+    else if (step > this.firstStep) step = this.lastStep; // don't allow stepping after last step
+
+    this.step = step;
+    this.initializePanelFocus();
+  }
+
+  initializePanelFocus(): void {
+    let focusId = '';
+    if (this.showingCreateFromOptions) {
+      focusId = 'next-button'; // TODO: waiting for the dialog to support actual radio buttons or soemthing elese we can set focus on
+    } else if (this.showingDefineWbsHierarchy) {
+      focusId = 'name';
+    } else if (this.showingRadioOptions) {
+      focusId = this.createHierarchyOfWbsTypes ? 'hierarchical-wbs-types' : 'single-wbs=types';
+    }
+
+    if (focusId) this.focusHelper.requestFocusOnId(focusId);
+  }
+
+  createWbs() {
+    const wbsTypeDto = new WbsTypeDto();
+    wbsTypeDto.name = this.name.value;
+    wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
+    const copyClient = this.wbsClientInfo && (
+      this.wbsClientInfo.caller === 'estimate-wbs'  // For estimate WBS
+      || this.wbsClientInfo.clientType === WbsTypeClients.estimate  // For estimate level alternate 
+    );
+
+    if (copyClient) {
+      wbsTypeDto.wbsTypeClient = this.wbsClientInfo.clientType;
+      wbsTypeDto.clientId = this.wbsClientInfo.clientId;
+    }
+
+    const wbsCreateCollection = [];
+    wbsCreateCollection.push(wbsTypeDto);
+
+    const dtos: WbsTypeDto[] = [];
+
+    this.hierarchyLevels.forEach(hLevel => {
+      const dto = new WbsTypeDto();
+      dto.name = hLevel.name.value;
+      dto.code = dto.name.toIdentifier();
+      if (copyClient) {
+        dto.wbsTypeClient = this.wbsClientInfo.clientType;
+        dto.clientId = this.wbsClientInfo.clientId;
+      }
+
+      dtos.push(dto);
+    });
+
+    dtos.forEach(dto => wbsCreateCollection.push(dto));
+
+    this.systemWbsesFacade.createWbs(wbsCreateCollection);
+  }
+
+  createDefaultWbsHierarchyName() {
+    let index = 1;
+    let defaultHierName = 'wbsCreationWizard.defaultHierarchyName';
+    if (this.wbsClientInfo && this.wbsClientInfo.caller === 'alternate') {
+      defaultHierName = 'wbsCreationWizard.defaultAlternateName';
+    }
+
+    if (this.allWbsHierarchyNames.length) {
+      while (true) {
+        const defaultName = this.translation.translate(defaultHierName, { value: index });
+        const existData = this.allWbsHierarchyNames.find(wbsHierarchyName => wbsHierarchyName === defaultName);
+        if (!existData) {
+          this.name.value = defaultName;
+          return;
+        } else {
+          index++;
+        }
+      }
+    } else {
+      this.name.value = this.translation.translate(defaultHierName, { value: index });
+      return;
+    }
+  }
+
+  get createButtonDisabled() {
+    if (this.step === this.lastStep)
+      return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
+
+    return false;
+  }
+
+  get nextButtonDisabled() {
+    return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
+  }
+
+  get stepIndicator(): StepIndicators {
+    const numberOfSteps = this.lastStep - this.firstStep + 1;
+
+    if (numberOfSteps === 2) {
+      if (this.step === 1) return StepIndicators.step1of2;
+      if (this.step === 2) return StepIndicators.step2of2;
+    } else if (numberOfSteps === 3) {
+      if (this.step === 1) return StepIndicators.step1of3;
+      if (this.step === 2) return StepIndicators.step2of3;
+      if (this.step === 3) return StepIndicators.step3of3;
+    }
+
+    return StepIndicators.none;
+  }
+
+  get showingPreviousButton(): boolean {
+    return this.step > this.firstStep;
+  }
+
+  get showingNextButton(): boolean {
+    return this.step < this.lastStep;
+  }
+
+  get showingCreateButton(): boolean {
+    return this.step === this.lastStep;
+  }
+
+  get showingCreateFromOptions(): boolean {
+    return this.step === 1;
+  }
+
+  get showingDefineWbsHierarchy(): boolean {
+    return this.step === 2 && this.createHierarchyOfWbsTypes;
+  }
+
+  get showingDefineWbsTypes(): boolean {
+    return (this.allowFlat && this.step === 3) || this.step === 2;
+  }
+
+  // These are for a future mode where flat table creation is supported
+  get showingRadioOptions(): boolean {
+    return this.allowFlat && this.step === 2;
+  }
+
+  get showingDefineWbsTypesSingle(): boolean {
+    return this.step === 3 && this.hierarchyLevels.length === 1;
+  }
+
+  get showingDefineWbsTypesHierarchical(): boolean {
+    return this.step === 3 && this.hierarchyLevels.length > 1;
+  }
+
+  public setCreatingSingle(): void {
+    this.createHierarchyOfWbsTypes = false;
+    this.numberOfLevelsLogic.setValueDirect(1);
+    while (this.hierarchyLevels.length > 1) this.hierarchyRemove();
+  }
+
+  public setCreatingHierarchy(): void {
+    this.createHierarchyOfWbsTypes = true;
+  }
+
+  // manage the definitipon of the wbsTypes
+
+  get hierarchyLevelHasError() {
+    return this.hierarchyLevels.any(hl => hl.name.hasError);
+  }
+
+  createNewHierarchyLevel(): WbsCreateHierarchyLevel {
+    const hierarchyLevel = new WbsCreateHierarchyLevel();
+    const levelIndex = this.hierarchyLevels.length;
+    const levelNumberText = FormatParse.getFormattedNumberText(levelIndex + 1, '');
+    hierarchyLevel.name = new TextInputLogic();
+    hierarchyLevel.index = levelIndex;
+    hierarchyLevel.name.value = this.translation.translate('wbsCreationWizard.defaultWbsTypeName', { value: levelIndex + 1 });
+    hierarchyLevel.label = this.translation.translate('wbsCreationWizard.defaultWbsTypeLabel', { value: levelNumberText });
+    hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
+    hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
+
+    return hierarchyLevel;
+  }
+
+  hierarchyAdd() {
+    if (this.spinnerFocusOutCalled === true) {
+      const previousValue = FormatParse.getFormattedNumberText(this.hierarchyLevels.length, '');
+      this.numberOfLevelsLogic.value = previousValue;
+      this.spinnerFocusOutCalled = false;
+      return;
+    }
+    const hierarchyLevel = this.createNewHierarchyLevel();
+    const hierarchyLevelInUse = this.hierarchyLevels.any(
+      p => p.name.value.toLowerCase() === hierarchyLevel.name.value.toLowerCase()
+    );
+    hierarchyLevel.name.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
+
+    if (this.hierarchyLevels.length < this.consts.maxLengths.numberOfHierarchyLevels) {
+      this.hierarchyLevels.push(hierarchyLevel);
+    } else {
+      this.numberOfLevelsLogic.errorCode = 'maximumSupportedLevelsReached';
+    }
+  }
+
+  hierarchysValidation() {
+    if (this.numberOfLevelsLogic.integerValue > this.consts.maxLengths.numberOfHierarchyLevels) {
+      this.numberOfLevelsLogic.errorCode = 'maximumSupportedLevelsReached';
+    }
+  }
+
+  hierarchiesAdd(index: string) {
+    //commented this to fix 1553, may be it will use in future
+    // if (this.numberOfLevelsLogic.integerValue == 0) {
+    //   this.hierarchyLevels = [];
+    //   this.numberOfLevelsLogic.setInitialValue(1);
+    // }
+
+    if (this.numberOfLevelsLogic.integerValue === 0 || this.numberOfLevelsLogic.value === '') {
+      const previousValue = this.hierarchyLevels.length;
+      this.numberOfLevelsLogic.setValueDirect(previousValue);
+    }
+    if (this.numberOfLevelsLogic.integerValue > this.consts.maxLengths.numberOfHierarchyLevels) {
+      const previousValue = this.hierarchyLevels.length;
+      this.numberOfLevelsLogic.setValueDirect(previousValue);
+      this.numberOfLevelsLogic.errorCode = 'maximumSupportedLevelsReached';
+      this.spinnerFocusOutCalled = true;
+    }
+    if (this.numberOfLevelsLogic.integerValue > 0) {
+      this.numberOfLevelsLogic.errorCode = '';
+    }
+
+    if (this.numberOfLevelsLogic.integerValue > this.hierarchyLevels.length) {
+      for (const ip = 1; ip <= this.numberOfLevelsLogic.integerValue - this.hierarchyLevels.length; ip + length) {
+        const hierarchyLevel = this.createNewHierarchyLevel();
+        const hierarchyLevelInUse = this.hierarchyLevels.any(
+          p => p.name.value.toLowerCase() === hierarchyLevel.name.value.toLowerCase()
+        );
+        hierarchyLevel.name.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
+        this.hierarchyLevels.push(hierarchyLevel);
+      }
+    } else {
+      const length = this.hierarchyLevels.length;
+      for (let ip = 1; ip <= length - this.numberOfLevelsLogic.integerValue; ip++) {
+        this.hierarchyLevels.pop();
+      }
+    }
+  }
+
+  hierarchyRemove() {
+    if (this.spinnerFocusOutCalled === true) {
+      const previousValue = FormatParse.getFormattedNumberText(this.hierarchyLevels.length, '');
+      this.numberOfLevelsLogic.value = previousValue;
+      this.spinnerFocusOutCalled = false;
+      return;
+    }
+    if (this.hierarchyLevels.length > 1) {
+      const hierarchyLevel = this.hierarchyLevels.pop();
+      const hierarchyLevels = this.hierarchyLevels.filter(
+        hl =>
+        FieldUtils.toLocaleLowerCase(hl.name.value).trim() === FieldUtils.toLocaleLowerCase(hierarchyLevel.name.value).trim() &&
+          (!hl.name.hasError || hl.name.errorCode === 'wbsHierarchyLevelAlreadyExists')
+      );
+
+      if (
+        hierarchyLevels &&
+        hierarchyLevels.length > 0 &&
+        hierarchyLevels.filter(hl => hl.name.hasError).length === hierarchyLevels.length
+      ) {
+        hierarchyLevels[0].name.errorCode = '';
+        let i = 1;
+        for (; i < hierarchyLevels.length; i++) {
+          hierarchyLevels[i].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+        }
+      }
+    }
+  }
+
+  onKeyHierarchyAdd(event: KeyboardEvent) {
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      this.hierarchyAdd();
+    }
+  }
+
+  onKeyHierarchyRemove(event: KeyboardEvent) {
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      this.hierarchyRemove();
+    }
+  }
+
+  validateNameKey(): boolean {
+    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
+      this.name.errorCode = 'fieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
+      return false;
+    }
+
+    this.name.errorCode = '';
+    return true;
+  }
+
+  validateNameBlur(): boolean {
+    if (!this.name.hasValue || this.name.value.trim() === '') {
+      this.name.errorCode = 'fieldIsRequired';
+      return false;
+    }
+    if (this.name.dirty && this.name.value !== undefined) {
+      const trim = this.name.value.trim();
+      // trim = trim.replace(/ +/g, " ");
+      if (this.name.value !== trim) this.name.value = trim;
+
+      if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
+        this.name.errorCode = 'fieldMustBeFewerChars';
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
+        return false;
+      }
+
+      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.wbsHierarchyName) {
+        this.name.errorCode = 'fieldMustBeMoreChars';
+        this.name.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
+        return false;
+      }
+
+      if (this.name.hasError) return false;
+    }
+
+    if(this.allEstimateWbses && this.name.dirty) {
+      const nameInUse = this.allEstimateWbses.any(wbs => wbs.name.toLowerCase() === this.name.value.toLowerCase());
+      if (!nameInUse)
+      var systemWbsesInUse = this.allSystemWbses.any(wbs => wbs.name.toLowerCase() === this.name.value.toLowerCase());
+      else
+      this.name.errorCode = nameInUse ? 'wbsAlreadyExists' : '';
+      if (systemWbsesInUse)
+      this.name.errorCode = systemWbsesInUse ? 'wbsAlreadyExists' : '';
+    } else if (this.allWbsHierarchyNames && this.name.dirty) {
+      const nameInUse = this.allWbsHierarchyNames.any(name => name.toLowerCase() === this.name.value.toLowerCase());
+      this.name.errorCode = nameInUse ? 'wbsAlreadyExists' : '';
+    }
+    return true;
+  }
+
+  validateHierarchyLevel(index: number, onKey: boolean): boolean {
+    this.hierarchyLevels
+      .filter(hl => !hl.name.hasError || hl.name.errorCode === 'fieldMustBeFewerChars')
+      .forEach(hl => {
+        const name = hl.name.value.trim();
+        if (name.length > 0 && name.length > this.consts.maxLengths.wbsTypeName) {
+          hl.name.errorCode = 'fieldMustBeFewerChars';
+          hl.name.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName };
+        } else {
+          hl.name.errorCode = '';
+        }
+      });
+
+      const groupedHierarchyLevel = this.hierarchyLevels
+      .filter(hl => hl.name && !(hl.name.errorCode === 'fieldMustBeFewerChars'))
+      .reduce((r, a) => {
+        const lower = FieldUtils.toLocaleLowerCase(a.name.value).trim();
+        r[lower] = r[lower] || [];
+        r[lower].push(a);
+        return r;
+      }, Object.create(null));
+
+    Object.keys(groupedHierarchyLevel).forEach(key => {
+      const hls = groupedHierarchyLevel[key];
+
+      if (hls.length > 1) {
+        const hl = hls.find(hl => hl.index === index);
+
+        if (hl && !hl.name.hasError) {
+          if (hls.filter(hl => hl.name.hasError).length < hls.length - 1) {
+            if (!onKey) hl.name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+          }
+        } else {
+          if (hls.filter(hl => hl.name.hasError).length === hls.length) {
+            hls[0].name.errorCode = '';
+            let i = 0;
+            for (i = 1; i < hls.length; i++) {
+              if (!onKey) hls[i].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+            }
+          }
+        }
+      } else {
+        hls[0].name.errorCode = '';
+      }
+    });
+
+    return true;
+  }
+
+  hierarchyLevelFocusOut(hierarchyLevel: WbsCreateHierarchyLevel) {
+    // If the user erases the default value and does not enter their own, set it to the default value upon clicking off the field
+    if (!hierarchyLevel.name.hasValue) {
+      hierarchyLevel.name.setInitialValue(
+        this.translation.translate<string>('wbsCreationWizard.defaultWbsTypeName', { value: hierarchyLevel.index + 1 })
+      );
+      this.validateHierarchyLevel(hierarchyLevel.index, false);
+    }
+  }
+
+  closePanelOnCancelClick() {
+    this.cancelClicked.emit();
+  }
+}
