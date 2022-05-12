@@ -17,7 +17,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
-import { Bom } from 'libs/hcui/estimate-export/data-access/src/lib/models/bom.model';
 
 describe('BomGridComponent', () => {
   let component: BomItemGridComponent;
