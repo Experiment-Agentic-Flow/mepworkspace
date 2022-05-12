@@ -848,7 +848,8 @@
       "uncount": "Uncounted Points",
       "undo": "Undo",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "addToRun": "Add to Run"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
