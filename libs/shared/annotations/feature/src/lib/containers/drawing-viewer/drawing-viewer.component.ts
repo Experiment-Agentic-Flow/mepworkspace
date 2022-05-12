@@ -106,7 +106,7 @@ export class DrawingViewerComponent implements OnInit {
   }
   retrieveNotification(drawingId) {
     this.multiWindowService.onMessage().subscribe((message) => {
-      if (message.data.id === drawingId) {
+      if (message.data.drawingId === drawingId) {
         this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
       }
     });  

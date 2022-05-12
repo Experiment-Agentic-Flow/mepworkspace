@@ -29,7 +29,7 @@ export class NotifyDetachedWindowService implements OnDestroy {
     const detachedWindows = this.multiWindowService.getKnownWindows();
     detachedWindows.forEach(window => {
       if (window.id != this.multiWindowService.id) {
-        this.multiWindowService.sendMessage(window.id, 'annotationsUpdated', this.activeDrawing)
+        this.multiWindowService.sendMessage(window.id, 'annotationsUpdated', {drawingId:  this.activeDrawing?.id})
       }
     });
   }
