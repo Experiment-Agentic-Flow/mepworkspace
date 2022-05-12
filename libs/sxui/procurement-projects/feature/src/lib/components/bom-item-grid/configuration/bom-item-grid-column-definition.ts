@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
+import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
 
 @Injectable()
 export class BomGridColumnDefinition {
@@ -23,7 +24,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.manufacturer'),
     dataField: 'manufacturerName',
     name: 'manufacturerName',
-    allowGrouping: true
+    allowGrouping: true,
   });
 
   catalogNumber = createColumnOptions({
@@ -42,7 +43,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.commodity'),
     dataField: 'itemType',
     name: 'itemType',
-    allowGrouping: true
+    allowGrouping: true,
   });
 
   sourcePrice = createColumnOptions({
@@ -62,7 +63,7 @@ export class BomGridColumnDefinition {
     dataField: 'supplierName',
     name: 'supplierName',
     allowEditing: true,
-    allowGrouping: true
+    allowGrouping: true,
   });
 
   supplierPrice = createColumnOptions({
@@ -71,6 +72,10 @@ export class BomGridColumnDefinition {
     name: 'supplierPrice',
     allowEditing: true,
     alignment: 'right',
+    customCellTemplate: {
+      templateName: 'supplierPriceCellTemplate',
+      component: SupplierPriceCellTemplateComponent,
+    },
   });
 
   lastUpdated = createColumnOptions({
