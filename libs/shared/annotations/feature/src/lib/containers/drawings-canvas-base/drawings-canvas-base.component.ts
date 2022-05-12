@@ -670,7 +670,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return !this.activeDrawing?.isDigitalDrawing;
   }
   get isPhysicalDrawing() {
-    return !(this.activeDrawing?.imagePath || this.activeDrawing?.pngPath);
+    return !this.activeDrawing?.imagePath && !this.activeDrawing?.pngPath;
   }
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
@@ -1442,7 +1442,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     if (this.annotationLayers?.length > 0) {
       this.annotationLayers.forEach((layer) => {
-        this.annotationFilterState.layers[layer.id] = true;
+        if (layer) {
+          this.annotationFilterState.layers[layer.id] = true;
+        }
       });
     }
     this.annotationFiltersInUse = false;
@@ -1694,7 +1696,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
-          if(!event.object.linkedView?.linkedViewPartnerDrawingId) {            
+          if(!event.object.linkedView?.linkedViewPartnerDrawingId) {
             return;
           }
 

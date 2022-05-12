@@ -24,7 +24,7 @@ describe('AddDistributorGridColumnDefinition', () => {
           dataField: 'name',
           sortIndex: 0,
           sortOrder: 'asc',
-          cellTemplate: null,
+          cellTemplate: 'defaultCell',
         },
       },
       {

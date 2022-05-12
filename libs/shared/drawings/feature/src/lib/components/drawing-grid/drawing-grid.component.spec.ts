@@ -9,15 +9,14 @@ import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -143,7 +142,9 @@ describe('DrawingGridComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [DrawingGridComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent, DevExtremeFileUploaderStubComponent, DxContextMenuDoubleComponent, DxTemplateTestDoubleDirective],
+      declarations: [DrawingGridComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent, DevExtremeFileUploaderStubComponent, DxContextMenuDoubleComponent, DxTemplateTestDoubleDirective,
+      MockDirective(SpinnerDirective)],
+
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
@@ -1266,7 +1267,7 @@ describe('DrawingGridComponent', () => {
 
         let expected: boolean;
         setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
-        component.disableScaleMenu$.next(true);
+        component.noRowsSelected$.next(true);
 
         expect(expected).toEqual(true);
       });
@@ -1281,11 +1282,34 @@ describe('DrawingGridComponent', () => {
 
         let expected: boolean;
         setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
-        component.disableScaleMenu$.next(true);
+        component.noRowsSelected$.next(true);
 
         expect(expected).toEqual(true);
       });
     });
+  });
+
+  describe('download', () => {
+    it('should call drawings facade download method with selected drawing ids', () =>{
+
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingFacade, 'downloadDrawings');
+
+      component.drawings = <any>[{ id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowKeys: () => ['drawing-1'],
+          },
+        },
+      };
+      component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1'];
+      fixture.detectChanges();
+
+      component.download();
+      fixture.detectChanges();
+      expect(drawingFacade.downloadDrawings).toHaveBeenCalledWith(['drawing-1']);
+    })
   });
 
 });

@@ -141,7 +141,10 @@
           "apps/mep-content-portal/src/styles.scss"
         ],
         "scripts": []
-      }
+      },
+      "outputs": [
+        "testreports/mep-content-portal"
+      ]
     }
   }
 }
