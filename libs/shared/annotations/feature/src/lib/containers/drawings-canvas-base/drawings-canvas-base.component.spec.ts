@@ -1850,7 +1850,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: {
-            targetObject: { groupId: 'id-123' },
+            targetObject: { groupId: 'id-123', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
             takeoffId: '123456',
           },
         };
@@ -1859,6 +1859,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
+        });
+      });
+
+      it('should set isAnnotationPropertiesOpen to false for Legend group', () => {
+        const event = {
+          name: CANVAS_CALLBACK.objectsSelectedCallBack,
+          data: {
+            targetObject: { groupId: 'legendGroupId', groupType: AnnotationsConstants.GROUP_TYPE.legend },
+          },
+        };
+
+        component.onNotifyUser(event);
+
+        component.isAnnotationPropertiesOpen$.subscribe((value) => {
+          expect(value).toEqual(false);
         });
       });
 
