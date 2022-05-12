@@ -255,9 +255,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
     this.defineObservables();
-    if (this.activeDrawing?.id && !this.isNoDrawing) {
-      this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
-    }
   }
 
   getScalesData() {
@@ -351,14 +348,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.removeReviewAnnotations(this.selectedSearchId);
-        this.canvasRefreshEnabled = this.drawingChanged = this.activeDrawing?.id !== drawing?.id;
-        this.activeDrawing = drawing;
-        this.resetAnnotations(drawing.id);
 
-        this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
-        this.isIsometric = !!drawing?.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
+        this.drawingChanged = this.activeDrawing?.id !== drawing.id;
+        const scaleChanged = this.activeDrawing?.scale !== drawing.scale;
+
+        this.activeDrawing = drawing;
+
+        if (this.drawingChanged || scaleChanged) {
+          this.annotationsFacade.toggleCanvasRefresh(this.drawingChanged);
+          this.resetAnnotations(drawing.id);
+        }
+
+        this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
+        this.isIsometric = !!drawing.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
 
         if (this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
@@ -371,6 +374,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
       });
+
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));

@@ -269,11 +269,13 @@ describe('CanvasComponent', () => {
     });
 
     it('should handle activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-      const oldAnnotations = { objects: [{ id: 'foo' }] };
-      const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+      component.activeDrawing = { id: 'test-drawing' } as Drawing;
+      component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
       component.isCanvasRefreshEnabled = false;
       component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
 
+      const oldAnnotations = { objects: [{ id: 'foo' }] };
+      const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
       });
@@ -281,6 +283,7 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
 
       expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, "");
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' }, [{ id: 'test-aid' }]);
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
     }));
 
@@ -586,14 +589,18 @@ describe('CanvasComponent', () => {
   });
 
   it('should reload annotations on an unloadAnnotationsCallback', () => {
-    const callback: CanvasCallback = {
+    component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
+    component.activeDrawing = { id: 'test-drawing' } as Drawing;
+
+    component.callbackDelegate({
       type: CANVAS_CALLBACK_TYPE.notify,
       name: CANVAS_CALLBACK.unloadAnnotationsCallback,
       data: '',
-    };
-    component.callbackDelegate(callback);
+    });
+
     expect(component.notificationEvent.emit).toHaveBeenCalled();
     expect(component.loadAnnotations).toHaveBeenCalled();
+    expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' }, [{ id: 'test-aid' }]);
   });
 
   it('should load the drawing on an annotationsLoadedCallback', () => {
@@ -780,14 +787,15 @@ describe('CanvasComponent', () => {
 
   describe('process toggleLegend command', () => {
     it('should toggle legend with active drawing and annotation objects', () => {
+      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
       component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
       component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as Annotation] };
-      const mockModeCommand: CanvasCommand = {
+
+      component.processCommand({
         type: TOOL_TYPE.toggle,
         command: COMMAND.toggleLegend,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-  
+      } as CanvasCommand);
+
       expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(
         true,
         {
@@ -797,22 +805,30 @@ describe('CanvasComponent', () => {
       );
     });
 
-    it('should toggle legend with missing annotations', () => {
-      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-      component.activeAnnotations = undefined; // missing annotations
-      const mockModeCommand: CanvasCommand = {
+    it('should toggle legend off if legend is already active', () => {
+      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
+
+      component.processCommand({
         type: TOOL_TYPE.toggle,
         command: COMMAND.toggleLegend,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
+      } as CanvasCommand);
 
-      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(
-        true,
-        {
-          id: 'test-drawing-id',
-        },
-        undefined
-      );
+      expect(legendProcessor.toggleLegend).toHaveBeenCalled();
+      const enable = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[0];
+      expect(enable).toBe(false);
+    });
+
+    it('should toggle legend with missing annotations', () => {
+      component.activeAnnotations = undefined; // missing annotations
+
+      component.processCommand({
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleLegend,
+      } as CanvasCommand);
+
+      expect(legendProcessor.toggleLegend).toHaveBeenCalled();
+      const annotationsArg = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[2];
+      expect(annotationsArg).toBeFalsy();
     });
   })
 
@@ -880,9 +896,21 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.changeTool).toHaveBeenCalled();
   });
 
-  it('should load annotations into the canvas library', () => {
-    component.loadAnnotations([]);
-    expect(component.canvasManager.loadAnnotations).toHaveBeenCalled();
+  describe('loadAnnotations', () => {
+
+    it('should load annotations into the canvas library', () => {
+      component.loadAnnotations();
+      expect(component.canvasManager.loadAnnotations).toHaveBeenCalled();
+    });
+
+    it('should refresh the legend', () => {
+      component.activeDrawing = { id: 'test-drawing' } as Drawing;
+      component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
+
+      component.loadAnnotations();
+
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' }, [{ id: 'test-aid' }]);
+    });
   });
 
   it('should process drawing changes', () => {

@@ -252,6 +252,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               const clearSelection = !selectedId;
 
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
+              this.refreshLegend();
               if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
@@ -342,7 +343,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
       case COMMAND.toggleLegend:
-        this.toggleLegend(true);
+        this.toggleLegend();
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -358,16 +359,22 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  private toggleLegend(enable: boolean) {
-    this.legendProcessor.toggleLegend(enable, this.activeDrawing, this.activeAnnotations?.objects);
+  private toggleLegend() {
+    const isLegendActive = this.legendProcessor.isLegendActive(this.activeDrawing);
+    this.legendProcessor.toggleLegend(!isLegendActive, this.activeDrawing, this.activeAnnotations?.objects);
+  }
+
+  private refreshLegend() {
+    this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations?.objects);
   }
 
   clearAnnotations() {
     this.canvasManager.clearAnnotations();
   }
 
-  loadAnnotations(annotations) {
-    this.canvasManager.loadAnnotations(annotations, null, null);
+  loadAnnotations() {
+    this.canvasManager.loadAnnotations(this.activeAnnotations, null, null);
+    this.refreshLegend();
   }
 
   processAnnotationsChange() {
@@ -402,7 +409,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
           if (callbackEvent.name === CANVAS_CALLBACK.unloadAnnotationsCallback) {
-            this.loadAnnotations(this.activeAnnotations);
+            this.loadAnnotations();
           }
           if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
             const activeDrawingClone = { ...this.activeDrawing };
