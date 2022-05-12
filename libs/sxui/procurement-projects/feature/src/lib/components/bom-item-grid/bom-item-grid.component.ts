@@ -5,6 +5,8 @@ import { BomLineModel, BomRequestOptions } from '@hcworkspace/sxui/procurement-p
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
+  createExtensionMethods,
+  createMEPCellNotification,
   createScrollOptions,
   createSelectionOptions,
   MEPGridComponent,
@@ -20,7 +22,7 @@ import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
-import { DxElement } from 'devextreme/core/element';
+import { PriceOrigin } from 'libs/sxui/procurement-projects/model/src/lib/models/price-origin.enum';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -31,7 +33,6 @@ import { DxElement } from 'devextreme/core/element';
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() bomId: string;
-  //private applicationId = 'mep'; // Need to inject this as a token
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
 
   private readonly hideColumnValuesOnGrouping = [
@@ -99,6 +100,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
 
+    this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
+
     // event handlers
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
@@ -110,6 +113,20 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       );
     };
   }
+
+  private showCellNotification = (cell: { data?: any; column?: Column }) => {
+    const notification = createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: 'assets/shared/images/user-updated-price.svg',
+    });
+    if (cell.column.dataField === 'supplierPrice' && cell.data.priceOrigin === PriceOrigin.UserDefined) {
+      notification.visible = true;
+      notification.tooltip = this.translocoService.translateObject(
+        'procurementProjects.projectDetails.bomGrid.pricing.userDefinedPriceTooltip'
+      );
+    }
+    return notification;
+  };
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess && !e.isFinal) return;
@@ -135,7 +152,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
-      // get prices button
       {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-get-supplier-prices',
@@ -159,7 +175,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           .asObservable()
           .pipe(map((rows) => !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0))),
       },
-      //order button
       {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-open-order-page',
