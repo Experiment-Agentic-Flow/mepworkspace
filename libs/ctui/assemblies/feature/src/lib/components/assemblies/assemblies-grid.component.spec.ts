@@ -22,7 +22,7 @@ describe('AssembliesGridComponent', () => {
       toolbarOptions: {
         visible: false,
         items: [],
-      },
+      } as any,
     } as MEPGridOptions;
     const gridConfigStub = MockService(AssembliesGridConfig, {
       getGridOptions: () => mockGridOptions
