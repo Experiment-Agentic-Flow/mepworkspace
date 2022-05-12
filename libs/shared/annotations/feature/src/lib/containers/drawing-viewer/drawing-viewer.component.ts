@@ -71,7 +71,7 @@ export class DrawingViewerComponent implements OnInit {
         this.drawingViewerStore.updateSelectedDrawing(params.drawingId);
       }
     });
-    this.drawingViewerStore.getSelectedDrawing()
+    this.drawingViewerStore.selectedDrawing$
       .pipe((takeUntil(this.unsubscribe)),
         filter((drawing) => !!drawing)
       )
