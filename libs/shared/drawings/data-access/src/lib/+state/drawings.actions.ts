@@ -498,13 +498,12 @@ export type DrawingsAction =
   | EditMultipleDrawingsScale| EditMultipleDrawingsScaleSuccess | EditMultipleDrawingsScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | UnitsOfMeasurementLoaded
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
-  | SaveLegend | SaveLegendSuccess | SaveLegendError
   // Conversion Serverless
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | GetDrawingsWithAnnotations | GetDrawingsWithAnnotationsSuccess | GetDrawingsWithAnnotationsError
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
+  | SaveLegend | SaveLegendSuccess | SaveLegendError
   | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess
   | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError;
 
