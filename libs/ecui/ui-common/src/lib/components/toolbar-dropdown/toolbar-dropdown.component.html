@@ -1,0 +1,88 @@
+<div class="row" *transloco="let tl; read: 'estimates.viewManager'">
+  <div class="col">
+    <div [id]="id" class="dropdown" [ngClass]="isHeader ? '' : 'dropdown-class'" (focusout)="onFocusOut($event)">
+      <div class="row dropdown-toggle bs-combo pl-3 pr-3 bs-combo-no-border" *ngIf="isHeader" (focus)="onFocus()">
+        <div id="{{ id }}Svg" class="col w-100">
+          <div class="row justify-content-center d-flex" style="flex-wrap:nowrap ;">
+            <div
+              id="title-header-text"
+              class="col-auto project-header-text useEllipses"
+              style="cursor: default;"
+              title="{{ estimate?.name | uppercase }}"
+            >
+              {{ estimate?.name | uppercase }}
+            </div>
+            <div class="col-auto" *ngIf="estimateDtos?.length">
+              <mat-icon
+                tabindex="0"
+                [svgIcon]="'wizard:chevrondown'"
+                style="margin-top: 15px; cursor: pointer;"
+                class="flexColumnStatic dropdown-toggle"
+                [ngClass]="iconClass"
+                (click)="toggleHeaderDropdown()"
+                (focusout)="onFocusOut($event)"
+                click-on-enter-or-space
+              ></mat-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- For some reason, dropdown-list, or overflow-y:hidden, widens the menu to contain sub-menu! -->
+      <!-- Set text sizes to itemFontSize except a few places [style.height]="menuHeight" -->
+      <ul
+        id="{{ id }}List"
+        class="dropdown-menu"
+        role="menu"
+        [style.width]="menuWidth"
+        [style.font-size]="itemFontSize"
+        [ngClass]="{ 'header-dropdown': isHeader }"
+      >
+        <!-- Tall div w/ v-scroll to wrap others under above
+        <div class='dropdown-list-li'></div>-->
+
+        <div *ngIf="isHeader" id="change-estimate" class="row pl-3 pt-2 my-2" style="user-select: none;">
+          <h3 style="font-weight: 600;">{{ tl('changeEstimate') }}</h3>
+        </div>
+
+        <div
+          id="available-views"
+          class="row pl-3 pt-2 my-2"
+          style="user-select: none;"
+          [ngStyle]="{ 'border-top': !isHeader ? '1px solid #D8D8D8' : '' }"
+          (click)="restrictDropDownClose($event)"
+        >
+          <div *ngIf="isHeader" class="col" style="font-size: 12px; line-height: 17px; color: #6A6976">
+            {{ tl('numberOfEstimates') }}&nbsp;{{ estimateDtos?.length }}
+          </div>
+        </div>
+
+        <div *ngIf="estimateDtos" class="pl-3 pr-3 pt-2 my-2">
+          <div *ngFor="let est of estimateDtos" class="row centerVertical" 
+            style="font-size: 12px; line-height: 17px; color: #262533; padding-top: 8px; padding-bottom: 8px;"
+            [style.cursor]="estimate.id===est.id? 'default':'pointer'" [tabindex]="estimate.id===est.id? -1:0"
+            (click)="navToEst(est.id)" click-on-enter-or-space>
+            {{est.name}}
+            <div *ngIf="estimate.id===est.id" style="font-size: 20px; padding-left: 8px">
+              <i class="ticons ticons-check"></i>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="return-to-estimate"
+          *ngIf="isHeader"
+        >
+          <a
+            id="navigateToEstimate"
+            tabindex="0"
+            style="cursor: pointer;"
+            (click)="navigateToEstimate()"
+            click-on-enter-or-space
+          >
+            &lt; {{ tl('returnToEstimate') }}
+          </a>
+        </div>
+      </ul>
+    </div>
+  </div>
+</div>

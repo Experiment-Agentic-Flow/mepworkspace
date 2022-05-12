@@ -994,4 +994,16 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]));
     });
   });
+
+  describe('deleteLinkedViewAnnotations', () => {
+    it('should dispatch an action to delete linked view annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.deleteLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]));
+    });
+  });
 });
