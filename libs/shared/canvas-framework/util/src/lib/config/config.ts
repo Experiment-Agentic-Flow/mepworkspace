@@ -15,7 +15,9 @@ export default class Config {
   static DECIMALS = 2;
   static SCALEMULTIPLIER = 1;
   static PANSTEP = 25;
+
   static RASTER_IMAGE_DPI = 150 // assuming PNG image used for pattern search uses this DPI
+  static SVG_IMAGE_DPI = 96;
 
   static DRAWINGSCALE: Scale = Config.getDefaultScale();
 
