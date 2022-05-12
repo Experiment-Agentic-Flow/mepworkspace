@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BomLineModel, BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineModel, BomRequestOptions, PriceOrigin } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
@@ -22,7 +22,6 @@ import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
-import { PriceOrigin } from 'libs/sxui/procurement-projects/model/src/lib/models/price-origin.enum';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -117,9 +116,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
     const notification = createMEPCellNotification({
       iconMode: 'image',
-      iconImageUrl: 'assets/shared/images/user-updated-price.svg',
+      iconImageUrl: 'assets/shared/images/user-cell-notification.svg',
     });
-    if (cell.column.dataField === 'supplierPrice' && cell.data.priceOrigin === PriceOrigin.UserDefined) {
+    if (
+      cell.column.dataField === this.bomGridColumnDefinition.supplierPrice.dataField &&
+      cell.data.priceOrigin === PriceOrigin.UserDefined
+    ) {
       notification.visible = true;
       notification.tooltip = this.translocoService.translateObject(
         'procurementProjects.projectDetails.bomGrid.pricing.userDefinedPriceTooltip'
