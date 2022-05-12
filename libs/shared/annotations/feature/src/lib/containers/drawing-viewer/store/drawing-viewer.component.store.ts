@@ -11,7 +11,7 @@ import { StateService } from '../../../application-services/state.service';
 export interface DrawingViewerState {
   annotations: AnnotationGroup[];
   drawingsList: Drawing[];
-  selectedDrawingId: string
+  selectedDrawingId: string;
 }
 @Injectable()
 export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
@@ -21,10 +21,7 @@ export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
   annotations$: Observable<AnnotationGroup[]> = this.select(state => state.annotations);
   drawingsList$: Observable<Drawing[]> = this.select(state => state.drawingsList);
   selectedDrawingId$: Observable<string> = this.select(state => state.selectedDrawingId);
-
-  getSelectedDrawing() {
-    return this.select((state) => state.drawingsList.find(m => m.id === state.selectedDrawingId));
-  }
+  selectedDrawing$: Observable<Drawing> = this.select((state) => state.drawingsList.find(m => m.id === state.selectedDrawingId));
 
   loadAnnotationsForDrawing = this.effect((drawingId$: Observable<string>) => {
     return drawingId$.pipe(
