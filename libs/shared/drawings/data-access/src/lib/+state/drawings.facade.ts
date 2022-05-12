@@ -1,37 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { drawingsQuery } from './drawings.selectors';
-import {
-  LoadDrawings,
-  ConvertDrawing,
-  SelectDrawing,
-  ClearSelectedDrawing,
-  EditDrawingName,
-  LoadDrawingScales,
-  SelectDrawingScale,
-  SetCalibratedDrawingScale,
-  EditDrawingScale,
-  DeleteDrawing,
-  EditDrawingOrder,
-  SaveCalibratedDrawingScale,
-  EditDrawingRotation,
-  QueryUploadedDrawings,
-  RequestUploadDrawingBatch,
-  SelectDrawingIds,
-  ClearSelectedDrawingIds,
-  EditDrawingStatus,
-  GetDrawingsWithAnnotations,
-  DeleteDrawings,
-  EditMultipleDrawingsScale,
-  SaveDocumentToConvert,
-  SwapDrawings,
-  DownloadDrawings,
-} from './drawings.actions';
-import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Legend, StatusType, UploadRequest } from '@hcworkspace/shared/drawings/model';
+import { Store } from '@ngrx/store';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { UploadRequest, StatusType } from '@hcworkspace/shared/drawings/model';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import {
+  ClearSelectedDrawing, ClearSelectedDrawingIds, ConvertDrawing, DeleteDrawing, DeleteDrawings, DownloadDrawings, EditDrawingName, EditDrawingOrder, EditDrawingRotation, EditDrawingScale, EditDrawingStatus, EditMultipleDrawingsScale, GetDrawingsWithAnnotations, LoadDrawings, LoadDrawingScales, QueryUploadedDrawings,
+  RequestUploadDrawingBatch, SaveCalibratedDrawingScale, SaveDocumentToConvert, SaveLegend, SelectDrawing, SelectDrawingIds, SelectDrawingScale,
+  SetCalibratedDrawingScale, SwapDrawings
+} from './drawings.actions';
+import { drawingsQuery } from './drawings.selectors';
 
 @Injectable({
   providedIn: 'root'
@@ -173,6 +152,10 @@ export class DrawingsFacade {
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
+  }
+
+  saveLegend(drawingId: string, legend: Legend) {
+    this.store.dispatch(new SaveLegend(drawingId, legend));
   }
 
   /** Conversion Serverless upload */
