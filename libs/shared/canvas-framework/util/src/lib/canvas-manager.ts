@@ -695,7 +695,7 @@ export class CanvasManager {
     });
   }
 
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
+  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any, ) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
       ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
@@ -718,7 +718,6 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
     }
-
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
