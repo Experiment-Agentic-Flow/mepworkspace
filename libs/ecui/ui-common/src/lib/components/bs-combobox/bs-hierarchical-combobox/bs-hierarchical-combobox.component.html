@@ -1,0 +1,146 @@
+<!-- Default background to white, use comboClass to override it and set others -->
+<!-- Size is independent from class -->
+<div class="row">
+  <div id="bs-hierarchical-combobox" class="col" *transloco="let tl; read: 'errorMessages'">
+    <div
+      [id]="id"
+      class="dropdown"
+      (focusout)="onFocusOut($event)"
+      [style.backgroundColor]="backgroundColor"
+      (keyup)="onKeyUp($event)"
+    >
+      <text-input
+        #searchTextInput
+        [id]="'searchTextInput'"
+        class="dropdown-toggle bs-combo"
+        [placeHolder]="placeHolder"
+        [textInput]="searchTextLogic"
+        [title]="searchTextLogic?.value"
+        [isCssMedium]="true"
+        [restoreFocusOnError]="false"
+        [simulateNextInputControlOnEnter]="false"
+        [isCssNoBorder]="true"
+        [leftIcon]="'search'"
+        [leftIconFontSize]="25"
+        [rightIcon]="rightIcon"
+        [iconSize]="'25px'"
+        [rightIconIsMaterial]="true"
+        (rightIconClick)="onRightIconClick()"
+        [rightIconTabIndex]="0"
+        (keyup)="onKeyUp($event)"
+        (focus)="onFocus()"
+        (click)="onClick()"
+      >
+      </text-input>
+
+      <!-- Based on bs-dropdown's; changes must be in sync; tabindex is required or clicking vscroll closes dropdown -->
+      <ul
+        id="{{id}}List"
+        class="dropdown-menu dropdown-list"
+        [ngClass]="{'dropdown-menu-right': alignMenuRight}"
+        [style.width]="menuWidth"
+        [style.height]="menuHeight"
+        style="max-height: 325px;"
+        tabindex="0"
+      >
+        <div *ngIf="!showNoDataFound">
+          <li
+            *ngFor="let item of visibleItems; let i = index;"
+            [ngClass]="{'dropdown-menuheight':item?.childList?.length > 0}"
+            class="dropdown-Row"
+            tabindex="-1"
+            draggable ="false"            
+          >
+            <!-- Default implementation -->
+            <ng-container *ngIf="!useTemplate">
+              <!-- Combo item doesn't have url for router link -->
+              <a
+                class="dropdown-item useEllipses centerVertical item-height header"
+                tabindex="-1" 
+                draggable ="false"            
+                name="dropdownitem"
+                [ngClass]="item?.disabled? 'field-disabled': ''"
+                [style.text-align]="itemTextAlign"
+                [style.font-size]="fontSize"
+                [title]="item.text"
+                href="javascript:void(0)"
+                (click)="expandHierarchy($event, i, item)"
+                (keyup)="onTabSelectItem($event, i, item)"
+                (keypress)="onKeyPress($event)"
+              >
+                <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
+                  <i [ngClass]="'ticons ticons-' + item.icon"></i>
+                </div>
+                {{item.text}}
+              </a>
+            </ng-container>
+
+            <!-- Custom implementation -->
+            <ng-template
+              *ngIf="useTemplate"
+              [ngTemplateOutlet]="itemTemplate"
+              [ngTemplateOutletContext]="{ item: item }"
+            >
+            </ng-template>
+
+            <div class="dropdown-submenu" [style.width]="menuWidth">
+              <div *ngFor="let child of item.childList" class="dropdown-Row" tabindex="-1">
+                <ng-container *ngIf="!useTemplate">
+                  <!-- Combo item doesn't have url for router link -->
+                  <a
+                    class="dropdown-item useEllipses centerVertical item-height"
+                    [tabindex]="child?.icon == 'false' ? -1: 0" 
+                    draggable ="false"
+                    click-on-enter-or-space
+                    name="dropdownchilditem"
+                    [ngClass]="child?.icon == 'false' ? 'field-disabled': ''"
+                    [style.text-align]="itemTextAlign"
+                    [style.font-size]="itemFontSize"
+                    [title]="child.text"
+                    href="javascript:void(0)"
+                    (click)="itemClicked(child,$event)"
+                    (keyup)="onTabSelectItem($event, child)"
+                    (keypress)="onKeyPress($event)"
+                  >
+                    <div
+                      style="font-size: 18px;margin-left: 20px;"
+                      [ngClass]="child.icon == 'true'? 'space': ''"
+                      class="centerVertical iconPadding"
+                    >
+                      <i [ngClass]="'ticons ticons-' + item.icon"></i>
+                      <label *ngIf="item.text == 'Headings'" class="label-style">{{child.icon}}</label>
+                    </div>
+                    {{child.text}}
+                  </a>
+                </ng-container>
+
+                <!-- Custom implementation -->
+                <ng-template
+                  *ngIf="useTemplate"
+                  [ngTemplateOutlet]="itemTemplate"
+                  [ngTemplateOutletContext]="{ item : item}"
+                >
+                </ng-template>
+              </div>
+            </div>
+          </li>
+        </div>
+        <div #noMatchesFound *ngIf="showNoDataFound">
+          <li class="dropdown-Row dropdown-menuheight field-disabled" style="padding-left: 10px;">
+            {{tl('noMatchesFound')}}
+          </li>
+        </div>
+      </ul>
+    </div>
+    <text-input-error
+      *ngIf="dropDownErrorCode"
+      id="{{id}}Error"
+      [code]="dropDownErrorCode"
+      [args]="dropDownErrorArgs"
+      [isBubbleErrorToolTip]="isBubbleErrorToolTip"
+      [focused]="focused"
+      [hoverErrorIcon]="hoverErrorIcon"
+    >
+    </text-input-error>
+  </div>
+</div>
