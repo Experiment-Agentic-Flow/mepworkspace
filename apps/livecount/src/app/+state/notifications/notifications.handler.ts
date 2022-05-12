@@ -152,6 +152,10 @@ export class NotificationsHandler {
         this.canvasManager.filterAnnotationsByTakeoffIds(takeoffIds);
         break;
       }
+      case NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds: {
+        this.annotationsFacade.updateDescriptionsByTakeoffIds(message.actionParams)
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
