@@ -20,6 +20,7 @@ export class AssemblyDetailsGridComponent implements OnInit {
 
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
