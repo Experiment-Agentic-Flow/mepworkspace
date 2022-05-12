@@ -1,4 +1,4 @@
-import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { NOTIFICATION_COMMANDS } from './notification-commands';
 
 export type SentNotificationMessage =
@@ -112,4 +112,8 @@ export type ReceivedNotificationMessage =
   | {
       action: NOTIFICATION_COMMANDS.filterTakeoff;
       actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds;
+      actionParams: DescriptionByTakeoffIds[];
     };
