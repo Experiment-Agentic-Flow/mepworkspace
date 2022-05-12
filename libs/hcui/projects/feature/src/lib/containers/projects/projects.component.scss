@@ -1,3 +1,15 @@
 .projects-hcui-view-container {
   height: 100%;
 }
+
+::ng-deep #projectPopupContent {
+  ::ng-deep .col:nth-child(2) {
+    display: none;
+  }
+}
+
+::ng-deep .manage-project-dialog {
+  ::ng-deep .dx-overlay-content{
+    width: 330px !important;
+  }
+}
