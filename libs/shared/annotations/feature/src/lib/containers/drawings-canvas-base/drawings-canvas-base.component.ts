@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { CanvasCallback, CANVAS_CALLBACK, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
