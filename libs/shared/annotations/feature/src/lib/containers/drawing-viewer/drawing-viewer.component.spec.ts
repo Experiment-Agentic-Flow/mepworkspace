@@ -174,7 +174,7 @@ describe('DrawingViewerComponent', () => {
       drawingViewerStore.selectedDrawingId$ = of('drawing1');
       drawingViewerStore.loadAnnotationsForDrawing('drawing1')
      const  multiWindowService = TestBed.inject(MultiWindowService);   
-      spyOn(multiWindowService,"onMessage").and.returnValue(of(<any>{data:{id:'drawing1'}} ));
+      spyOn(multiWindowService,"onMessage").and.returnValue(of(<any>{data:{drawingId:'drawing1'}} ));
      
       spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
     
@@ -189,7 +189,7 @@ describe('DrawingViewerComponent', () => {
       drawingViewerStore.selectedDrawingId$ = of('drawing-8');
       drawingViewerStore.loadAnnotationsForDrawing('drawing-8')
      const  multiWindowService = TestBed.inject(MultiWindowService);   
-      spyOn(multiWindowService,"onMessage").and.returnValue(of(<any>{data:{id:'drawing2'}} ));
+      spyOn(multiWindowService,"onMessage").and.returnValue(of(<any>{data:{drawingId:'drawing2'}} ));
      
       spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
     
