@@ -18,6 +18,7 @@ import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/sr
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -44,6 +45,8 @@ describe('GraphicalTakeoffComponent', () => {
         updateSelectedAssemblyQuantities: () => {},
       });
 
+      const canvasStateServiceStub = MockService(CanvasStateService, {enableCraftTableAssembly$: of(true)});
+
       const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
         saveAnnotationsSuccess$: EMPTY,
         updateScaleSuccess$: EMPTY,
@@ -66,6 +69,7 @@ describe('GraphicalTakeoffComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: CanvasStateService, useFactory: () => canvasStateServiceStub },
           { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
           { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
           { provide: ToastService, useFactory: () => toastServiceStub }

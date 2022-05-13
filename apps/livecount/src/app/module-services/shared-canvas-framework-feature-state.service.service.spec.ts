@@ -220,4 +220,14 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
+  describe('enableCraftTableAssembly$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_CraftTableAssemblyTakeoff: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableCraftTableAssembly$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

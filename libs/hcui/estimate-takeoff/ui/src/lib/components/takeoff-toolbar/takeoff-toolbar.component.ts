@@ -19,6 +19,7 @@ export class TakeoffToolbarComponent {
   @Input() nextButtonText: string;
   @Input() nextButtonRouterLink: string;
   @Input() showFavoritesTakeoff = true;
+  @Input() showAssemblies = false;
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
   private _activeToolbarItem: ToolbarOptions;
