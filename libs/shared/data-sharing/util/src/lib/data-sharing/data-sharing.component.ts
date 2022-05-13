@@ -5,8 +5,6 @@ import { PostUserRelationResponseModel } from 'libs/shared/data-sharing/util/src
 import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
 import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/get-user-relations-response-model';
 import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/delete-user-relation-response-model';
-import { BehaviorSubject, of } from 'rxjs';
-import { Relation } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/relation-model';
 
 
 @Component({
@@ -17,7 +15,6 @@ import { Relation } from 'libs/shared/data-sharing/util/src/lib/data-sharing/mod
 export class DataSharingComponent implements OnInit {
 
   constructor(public http: HttpClient, @Inject(DataSharingConfig) public dataSharingConfig: DataSharingConfig) {}
-
   
   @Input() imagePath = '';
   @Input() logoPath = '';
@@ -37,8 +34,8 @@ export class DataSharingComponent implements OnInit {
 
 
   ngOnInit(): void {
-    this.errorResponse.emit()
-    this.getUserRelations().subscribe(response => {
+    this.acceptedResponse.subscribe(() => console.log('subscribed in ngoninit method'))
+    setTimeout (() => this.getUserRelations().subscribe(response => {
       response.relations.forEach((relation) => {
         const accepted = relation.targetProfileTrn === this.dataSharingConfig.acceptedConsentTrn;
         const rejected = relation.targetProfileTrn === this.dataSharingConfig.rejectedConsentTrn;
@@ -53,7 +50,7 @@ export class DataSharingComponent implements OnInit {
         }
       });
     },
-    () => this.errorResponse.emit());
+    () => this.errorResponse.emit()), 0)
   }
 
   public getUserRelations() {
@@ -84,11 +81,11 @@ export class DataSharingComponent implements OnInit {
       }))
       .subscribe(() => {
           debugger
-          this.accepted? this.acceptSubmitted.emit() : this.rejectSubmitted.emit()
+          this.accepted? this.acceptedResponse.emit() : this.rejectSubmitted.emit();
         },
         () => {
           debugger
-          this.errorResponse.emit()
+          this.errorResponse.emit();
         }
       )
     } else {
