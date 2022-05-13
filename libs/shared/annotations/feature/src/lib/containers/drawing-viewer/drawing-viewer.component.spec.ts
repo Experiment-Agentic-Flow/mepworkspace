@@ -179,7 +179,6 @@ describe('DrawingViewerComponent', () => {
       spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
     
      component.startSubscriptions();
-      component.retrieveNotification('drawing1');
       fixture.detectChanges();
       expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
@@ -193,7 +192,6 @@ describe('DrawingViewerComponent', () => {
      
       spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
     
-      component.retrieveNotification('drawing-8');
       fixture.detectChanges();
       expect(drawingViewerStore.loadAnnotationsForDrawing).not.toHaveBeenCalled()
     });
