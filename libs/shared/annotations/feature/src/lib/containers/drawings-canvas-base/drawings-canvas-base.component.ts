@@ -351,13 +351,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.removeReviewAnnotations(this.selectedSearchId);
 
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
-        const scaleChanged = this.activeDrawing?.scale !== drawing.scale;
+        const scaleChanged =
+          this.activeDrawing?.scale !== drawing.scale || this.activeDrawing?.scaleId !== drawing.scaleId;
 
         this.activeDrawing = drawing;
 
         if (this.drawingChanged || scaleChanged) {
-          this.annotationsFacade.toggleCanvasRefresh(this.drawingChanged);
-          this.resetAnnotations(drawing.id);
+          this.resetAnnotations(drawing.id, this.drawingChanged);
         }
 
         this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
@@ -663,9 +663,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelSplit();
   };
 
-  private resetAnnotations(drawingId: string) {
-    // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
-    this.activeAnnotations = null;
+  private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
+    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
+    if (refreshCanvas) {
+      // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
+      this.activeAnnotations = null;
+    }
+
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
