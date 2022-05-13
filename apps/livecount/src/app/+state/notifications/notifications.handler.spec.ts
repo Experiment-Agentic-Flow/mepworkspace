@@ -877,5 +877,26 @@ describe('NotificationsHandler', () => {
         expect(canvasManager.filterAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoffId1']);
       });
     });
+
+    describe('updateDescriptionsByTakeoffIds', () => {
+      it('should update description on annotations group', () => {
+        const actionParams = [
+          {
+            takeoffIds: ['takeoffId_1', 'takeoffId_2'],
+            description: 'description-1',
+          },
+          {
+            takeoffIds: ['takeoffId_3', 'takeoffId_4'],
+            description: 'description-2',
+          },
+        ];
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds,
+          actionParams,
+        });
+
+        expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith(actionParams);
+      });
+    });
   });
 });
