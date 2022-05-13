@@ -530,6 +530,7 @@
     },
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
+    "craftTableAssemblyTakeoff": "Baugruppe",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },

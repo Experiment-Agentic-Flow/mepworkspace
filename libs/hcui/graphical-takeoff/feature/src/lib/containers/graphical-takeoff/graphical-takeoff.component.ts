@@ -125,6 +125,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
   }
 
+  onTakeOffToolbarCraftTableAssembly() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.CraftTableAssembly);
+  }
+
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
     if (!this.isBottomPanelOpen) {
       this.isBottomPanelOpen = true;
