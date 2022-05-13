@@ -598,7 +598,14 @@ export class CanvasManager {
   loadDrawing(drawing: any) {
     if (drawing && (Object.keys(drawing).length > 0)) {
       if (!drawing.rotation) drawing.rotation = 0;
-      this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
+      if (!drawing.imagePath && drawing.pngPath) {
+        this.setBackgroundImage(drawing.pngPath, drawing.rotation, drawing.transformMatrix);
+        this.setDrawingDPI(Config.RASTER_IMAGE_DPI);
+      } else {
+        this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
+        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+      }
+
       this.setActiveRevisionId(drawing.id);
       this.setActiveRevisionName(drawing.name);
       this.setDrawingScale(drawing.scale);
@@ -688,7 +695,7 @@ export class CanvasManager {
     });
   }
 
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
+  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any, ) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
       ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
@@ -711,7 +718,6 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
     }
-
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
@@ -1318,7 +1324,7 @@ export class CanvasManager {
 
   updateObjectLayer(properties: { groupId: string, layerId: string, linkedView: any }) {
     let objectGroup: any[];
-    
+
     if (!properties.groupId) {
       return;
     }
@@ -1356,7 +1362,7 @@ export class CanvasManager {
   updateLinkedViewLayer(properties: { groupId: string, layerId: string, linkedView: any }){
     const objectLinkedViewGroup = Selector.getObjectGroup(properties.groupId);
     const groupSaveObjects = [{group: this.updateLayerIdOnGroup(objectLinkedViewGroup,properties.layerId), crudOperation: CrudOperation.save }]
-    
+
     //if the other link is on the same drawing, then update its layer too
     if (objectLinkedViewGroup[0].drawingId === properties.linkedView.linkedViewPartnerDrawingId){
       const otherLinkedViewGroup = Selector.getObjectGroup(properties.linkedView.linkedViewPartnerGroupId);
@@ -1365,7 +1371,7 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveAnnotationGroups(groupSaveObjects, { isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate });
-    this.bindObjectDecorations();    
+    this.bindObjectDecorations();
   }
 
   updateObjectLabel(properties: any) {

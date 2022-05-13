@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   authorizationURI: '',
   clientIdQ: '',
   consumerKey: '',
-  customAssemblyURI: 'https://euservices.trimbleplatform.com/customassembly',
+  assetURI: 'https://euservices.trimbleplatform.com/asset',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
   licenseURI: '',
