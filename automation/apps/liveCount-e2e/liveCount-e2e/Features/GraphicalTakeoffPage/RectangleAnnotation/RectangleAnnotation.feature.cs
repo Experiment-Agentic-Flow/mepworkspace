@@ -10,7 +10,7 @@
 // ------------------------------------------------------------------------------
 #region Designer generated code
 #pragma warning disable
-namespace liveCount_e2e.Features.TakeoffPage.RectangleAnnotation
+namespace liveCount_e2e.Features.GraphicalTakeoffPage.RectangleAnnotation
 {
     using TechTalk.SpecFlow;
     using System;
@@ -44,7 +44,7 @@ namespace liveCount_e2e.Features.TakeoffPage.RectangleAnnotation
         public static void FeatureSetup()
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
-            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/TakeoffPage/RectangleAnnotation", "Lcc Rectangle annotation", null, ProgrammingLanguage.CSharp, featureTags);
+            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/GraphicalTakeoffPage/RectangleAnnotation", "Lcc Rectangle annotation", null, ProgrammingLanguage.CSharp, featureTags);
             testRunner.OnFeatureStart(featureInfo);
         }
         
@@ -120,56 +120,6 @@ this.ScenarioInitialize(scenarioInfo);
 #line hidden
 #line 8
   testRunner.When("the user launch canvas and draw a rectangle annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 9
-  testRunner.Then("the user validate rectangle annotation properties", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableTheoryAttribute(DisplayName="Draw Rectangle annotation with custom style")]
-        [Xunit.TraitAttribute("FeatureTitle", "Lcc Rectangle annotation")]
-        [Xunit.TraitAttribute("Description", "Draw Rectangle annotation with custom style")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", new string[0])]
-        public void DrawRectangleAnnotationWithCustomStyle(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string[] exampleTags)
-        {
-            string[] tagsOfScenario = exampleTags;
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw Rectangle annotation with custom style", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 16
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 17
-  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 18
-  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 19
-  testRunner.And(string.Format("the user uploads a {0} with {1} and assign a drawing {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 20
-  testRunner.When("the user launch canvas and custom style", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 21
-  testRunner.And("the user draw a rectangle annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 22
-  testRunner.Then("the user validate rectangle annotation properties", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
