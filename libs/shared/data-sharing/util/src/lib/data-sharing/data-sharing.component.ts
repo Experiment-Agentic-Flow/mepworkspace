@@ -28,13 +28,12 @@ export class DataSharingComponent implements OnInit {
   @Output() rejectSubmitted = new EventEmitter();
   @Output() errorResponse = new EventEmitter();
 
-  public consentRelationUuid: string | null = 'test';
+  public consentRelationUuid: string | null = null;
   public disableSubmit = true;
   public accepted = false;
 
 
   ngOnInit(): void {
-    this.acceptedResponse.subscribe(() => console.log('subscribed in ngoninit method'))
     setTimeout (() => this.getUserRelations().subscribe(response => {
       response.relations.forEach((relation) => {
         const accepted = relation.targetProfileTrn === this.dataSharingConfig.acceptedConsentTrn;
@@ -50,7 +49,9 @@ export class DataSharingComponent implements OnInit {
         }
       });
     },
-    () => this.errorResponse.emit()), 0)
+    () => {
+      this.errorResponse.emit()
+    }), 0)
   }
 
   public getUserRelations() {
@@ -72,19 +73,15 @@ export class DataSharingComponent implements OnInit {
   }
 
   public submitNewUserRelation() {
-    debugger
     if(this.consentRelationUuid) {
       this.deleteUserRelation(this.consentRelationUuid)
       .pipe(switchMap(() => {
-        debugger
         return this.postUserRelation();
       }))
       .subscribe(() => {
-          debugger
           this.accepted? this.acceptedResponse.emit() : this.rejectSubmitted.emit();
         },
         () => {
-          debugger
           this.errorResponse.emit();
         }
       )

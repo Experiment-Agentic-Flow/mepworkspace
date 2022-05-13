@@ -87,6 +87,7 @@ describe('DataSharingComponent', () => {
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
     component.ngOnInit();
+    tick()
     component.submitNewUserRelation();
     tick()
 
@@ -105,8 +106,9 @@ describe('DataSharingComponent', () => {
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
     component.ngOnInit();
+    tick();
     component.submitNewUserRelation();
-    tick()
+    tick();
 
     expect(getSpy).toHaveBeenCalled();
     expect(deleteSpy).toHaveBeenCalled();
@@ -124,6 +126,7 @@ describe('DataSharingComponent', () => {
     const acceptedEventSpy = spyOn(component.acceptedResponse, 'emit');
 
     component.ngOnInit();
+    tick();
     component.submitNewUserRelation();
     tick()
 
@@ -144,6 +147,7 @@ describe('DataSharingComponent', () => {
     const rejectedEventSpy = spyOn(component.rejectedResponse, 'emit');
 
     component.ngOnInit();
+    tick();
     component.submitNewUserRelation();
     tick()
 
