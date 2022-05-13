@@ -3,7 +3,7 @@ import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, mapTo, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
@@ -46,6 +46,7 @@ export class DrawingViewerComponent implements OnInit {
     },
   ];
   readonly unsubscribe = new Subject();
+  detachewindow$:Observable<any>;
 
   constructor(
     private stateService: StateService,
@@ -75,17 +76,14 @@ export class DrawingViewerComponent implements OnInit {
     });
     this.drawingViewerStore.getSelectedDrawing()
       .pipe((takeUntil(this.unsubscribe)),
-        filter((drawing) => !!drawing)
+        filter((drawing) => !!drawing),    
       )
       .subscribe((drawing) => {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
         this.activeAnnotations = null;
-        this.drawingViewerStore.selectedDrawingId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
-          this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
-          this.retrieveNotification(drawingId);
-        });
+          this.drawingViewerStore.loadAnnotationsForDrawing(drawing.id);
       });
     combineLatest([
       this.drawingViewerStore.annotations$,
@@ -98,19 +96,21 @@ export class DrawingViewerComponent implements OnInit {
         this.loadAnnotations();
       });
 
+    combineLatest([
+      this.multiWindowService.onMessage(), 
+      this.drawingViewerStore.selectedDrawingId$]).pipe(distinctUntilChanged(),
+      map(([_,id]) => id )
+    ).subscribe((drawingId) => {
+      this.drawingViewerStore.loadAnnotationsForDrawing(drawingId)
+    })
+
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((isCanvasRefreshEnabled) =>
         this.canvasRefreshEnabled = isCanvasRefreshEnabled
       );
   }
-  retrieveNotification(drawingId) {
-    this.multiWindowService.onMessage().subscribe((message) => {
-      if (message.data.drawingId === drawingId) {
-        this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
-      }
-    });  
-  }
+ 
   loadAnnotations() {
     const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
