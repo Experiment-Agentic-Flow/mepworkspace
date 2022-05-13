@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -156,6 +156,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
     showInColumnChooser: false,
     calculateFilterExpression: this.lengthFilterExpression,
+    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
   });
 
   count = createColumnOptions({
@@ -190,6 +191,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
     showInColumnChooser: false,
     calculateFilterExpression: this.countFilterExpression,
+    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
   });
 
   quantityCountLength = createColumnOptions({
@@ -419,17 +421,107 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   countFilterExpression() {
     // 'this' keyword refers to the field's configuration
-    const field = this as any;
+    // const field = this as any;
 
-    // Append the the measureType=count condition to the default filter
-    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']];
+    // field.dataField = 'quantity';
+
+    // const field2 = this as any;
+
+    // field2.dataField = 'assemblyCount';
+
+    // if (arguments[1] == null) {
+    //   arguments[1] = '=';
+    // }
+
+    // // Append the the measureType=length condition to the default filter
+    // return [
+    //   [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']],
+    //   'or',
+    //   field2.defaultCalculateFilterExpression.apply(field2, arguments),
+    // ];
+
+    const value = arguments[0];
+    let operator = arguments[1];
+
+    if (operator == null) {
+      operator = '=';
+    }
+
+    if (operator === 'between') {
+      return [
+        [
+          ['quantity', '>=', value[0]],
+          'and',
+          ['quantity', '<=', value[1]],
+          'and',
+          ['measureType', '=', 'count'],
+          'and',
+          ['isAssembly', '=', 'false'],
+        ],
+        'or',
+        [['assemblyCount', '>=', value[0]], 'and', ['assemblyCount', '<=', value[1]]],
+      ];
+    }
+
+    return [
+      [['quantity', operator, value], 'and', ['measureType', '=', 'count'], 'and', ['isAssembly', '=', 'false']],
+      'or',
+      ['assemblyCount', operator, value],
+    ];
   }
+
+  // lengthFilterExpression() {
+  //   // 'this' keyword refers to the field's configuration
+  //   const field = this as any;
+
+  //   field.dataField = 'quantity';
+
+  //   const field2 = this as any;
+
+  //   field2.dataField = 'assemblyLength';
+
+  //   if (arguments[1] == null) {
+  //     arguments[1] = '=';
+  //   }
+
+  //   // Append the the measureType=length condition to the default filter
+  //   return [
+  //     [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']],
+  //     'or',
+  //     field2.defaultCalculateFilterExpression.apply(field2, arguments),
+  //   ];
+  // }
 
   lengthFilterExpression() {
     // 'this' keyword refers to the field's configuration
     const field = this as any;
+    const value = arguments[0];
+    let operator = arguments[1];
 
-    // Append the the measureType=length condition to the default filter
-    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']];
+    if (operator == null) {
+      operator = '=';
+    }
+
+    if (operator === 'between') {
+      return [
+        [
+          ['quantity', '>=', value[0]],
+          'and',
+          ['quantity', '<=', value[1]],
+          'and',
+          ['measureType', '=', 'length'],
+          'and',
+          ['isAssembly', '=', 'false'],
+        ],
+        'or',
+        [['assemblyLength', '>=', value[0]], 'and', ['assemblyLength', '<=', value[1]]],
+      ];
+    }
+
+    return [
+      [['quantity', operator, value], 'and', ['measureType', '=', 'length'], 'and', ['isAssembly', '=', 'false']],
+      'or',
+      ['assemblyLength', operator, value],
+    ];
   }
 }
