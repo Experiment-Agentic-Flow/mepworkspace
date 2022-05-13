@@ -26,6 +26,7 @@ import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
+import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas',
@@ -45,7 +46,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private legendProcessor: LegendProcessor,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private toolsService: ToolsService
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -100,20 +102,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     let showVerticalLength;
     let showPointText;
     this.isCanvasRefreshEnabled = true;
-    this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedSegmentLength => {
-        this.canvasManager.setShowSegmentLength(selectedSegmentLength);
-      });
-    this.stateService.showVerticalLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedVerticalLength => {
-        showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
-      });
+    this.stateService.showSegmentLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedSegmentLength) => {
+      this.canvasManager.setShowSegmentLength(selectedSegmentLength);
+    });
+    this.stateService.showVerticalLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedVerticalLength) => {
+      showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
+    });
 
-    this.stateService.showPointText$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedPointText => {
-        showPointText = selectedPointText === PointTexts.showAlways;
-        this.canvasManager.togglePointText(showPointText);
-      });
+    this.stateService.showPointText$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedPointText) => {
+      showPointText = selectedPointText === PointTexts.showAlways;
+      this.canvasManager.togglePointText(showPointText);
+    });
 
     this.options = {
       canvasId: 'annotationCanvas',
@@ -136,7 +135,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
       subJobId: this.userSettings ? this.userSettings.subJobId : '',
-      runValid: this.runValid
+      runValid: this.runValid,
     };
 
     this.canvasManager.init(this.options);
@@ -151,12 +150,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.processAnnotationsChange();
     }
     this.canvasManager.changeMode({ name: MODES.select });
-    
-    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedStyle => {
-        selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
-        this.canvasManager.changeToolProperties(selectedStyle)
-      });
+
+    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedStyle) => {
+      selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
+      this.canvasManager.changeToolProperties(selectedStyle);
+    });
 
     this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((status) => {
       this.isCrosshairEnabled = status;
@@ -253,7 +251,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
               this.refreshLegend();
-              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
+              if (
+                changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length &&
+                clearSelection
+              ) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
               }
@@ -308,6 +309,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case TOOL_TYPE.debug:
           // executes command.command string on the canvasManager object, js treats it like a function call
           this.canvasManager[command.command](command.commandArgs);
+          break;
+        case TOOL_TYPE.custom:
+          if (command.command === COMMAND.addToRun) {
+            this.addToRun();
+          }
           break;
         default:
           console.log('No handler for tool.type: ' + command.type);
@@ -440,4 +446,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
   };
+
+  private addToRun() {
+    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObject();
+    if (!activeObject) {
+      return;
+    }
+
+    const tool = this.toolsService.getAdditionTool(activeObject);
+    if (!tool) {
+      return;
+    }
+
+    this.canvasManager.changeTool(tool);
+  }
 }
