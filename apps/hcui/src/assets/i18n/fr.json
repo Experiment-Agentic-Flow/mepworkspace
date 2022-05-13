@@ -850,7 +850,8 @@
       "uncount": "Points non comptés",
       "undo": "Annuler",
       "copy": "Copier",
-      "paste": "Coller"
+      "paste": "Coller",
+      "addToRun": "Ajouter à l'exécution"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
