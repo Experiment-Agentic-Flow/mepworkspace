@@ -46,6 +46,9 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   searchValuesMap: { [property: string]: string } = {};
   trySelectTimeout: any;
 
+  // common properties
+  private commonProperties: any;
+
   // edit mode
   private initialPreselection = false;
   private countPreselect = 0;
@@ -62,6 +65,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     private readonly filterStore: Store<fromESState.FiltersState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly editComponentStore: Store<fromESState.EditComponentState>,
+    private readonly commonPropertiesStore: Store<fromESState.CommonPropertiesState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly contentService: ContentService,
@@ -117,6 +121,15 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       this.editElement = editComponent;
       this.editcomponentId = editComponent.componentId;
     });
+
+    this.commonPropertiesStore.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
+      if (!commonProperties || !Object.keys(commonProperties).length) {
+        this.initialPreselection = false;
+        return;
+      }
+      this.commonProperties = commonProperties;
+      this.initialPreselection = true;
+    });
   }
 
   /**
@@ -148,7 +161,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     const selectableProps: util.SelectableProperties = {};
     selectableProps[property.propertyName] = new Array<util.SelectableItem>();
     selectableProps[property.propertyName].addSelectableItem(
-      this.utilService.populatePropertySet(property, this.editElement)
+      this.utilService.populatePropertySet(property, this.editElement, this.commonProperties)
     );
 
     if (!selectableProps[property.propertyName]) {
@@ -176,7 +189,11 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
     // set preselection boolean to false
     // if all the selectable properties lists finished preselection
-    if (this.countPreselect === Object.keys(this.selectableProperties).length) {
+    if (
+      this.countPreselect === Object.keys(this.selectableProperties).length ||
+      (this.commonProperties &&
+        this.countPreselect === this.utilService.getNoOfSelectableProperties(this.commonProperties))
+    ) {
       this.initialPreselection = false;
     }
   }
