@@ -64,16 +64,14 @@
       "account": "Account #",
       "emailOrderToSupplier": "Email order to supplier",
       "contactEmail": "Contact Email",
+      "contactEmailPlaceholder": "Enter in email address",
       "deliveryDetails": "Delivery Details",
       "requiredDate": "Required By Date",
       "shippingAddress": "Shipping Address",
       "billingAddress": "Billing Address",
       "internalNotes": "Internal Notes",
       "orderStatuses":{
-        "draft": "En traitement",
-        "submitted": "Submitted",
-        "ordered": "Ordered",
-        "declined": "Declined"
+        "draft": "En traitement"
       }
     }
   },

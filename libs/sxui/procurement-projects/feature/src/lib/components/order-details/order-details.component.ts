@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { Observable } from 'rxjs/internal/Observable';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -7,8 +10,10 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./order-details.component.scss'],
 })
 export class OrderDetailsComponent implements OnInit {
+  contacts$: Observable<Contact[]> = of([<any>{firstName: 'John', lastName:'Doe', email: 'johndoe@email.com'}]);
   orderStatuses: { key: string, translation: any}[];
   selectedOrderStatus: { key: string, translation: any};
+  isEmailOrderToSupplierChoosen = false;
 
   constructor(private translocoService: TranslocoService) {
   }
