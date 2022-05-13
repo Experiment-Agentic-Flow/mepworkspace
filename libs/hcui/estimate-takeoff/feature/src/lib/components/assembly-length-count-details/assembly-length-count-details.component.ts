@@ -11,7 +11,12 @@ import {
 } from '@angular/core';
 import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createGridOptions,
+  MEPGridOptions,
+  MEPGridComponent,
+  addOrRemoveReadOnlyCSS,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
@@ -91,11 +96,11 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.disableMenu$.next(this.isDrawingItems);
     if (changes.newAssemblyItem?.currentValue) {
       const store = this.mepGrid?.dxGrid?.instance.getDataSource().store();
       store.push([{ type: 'insert', data: changes.newAssemblyItem.currentValue, index: 0 }]);
     }
+    this.handleAnnotationStarted();
   }
 
   deleteAssembly() {
@@ -218,11 +223,11 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
             )
           ),
         disableItem$: combineLatest([this.selectedRows.asObservable(), this.disableMenu$]).pipe(
-            map(
-              ([rows, annotationStarted]) =>
-                annotationStarted || !(rows?.length > 0 && this.assemblyItems.length > this.minimumAssemblyItemsRequied)
-            )
-          ),
+          map(
+            ([rows, annotationStarted]) =>
+              annotationStarted || !(rows?.length > 0 && this.assemblyItems.length > this.minimumAssemblyItemsRequied)
+          )
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteAssembly();
         },
@@ -260,5 +265,16 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
       this.resetAssemblyType = true;
       this.assemblyType = assemblyTypeUpdated;
     }
+  }
+
+  private handleAnnotationStarted() {
+    this.disableMenu$.next(this.isDrawingItems);
+    const columns = this.mepGrid?.dxGrid?.instance.getVisibleColumns();
+    this.mepGrid?.dxGrid?.instance.columnOption('measureType', 'allowEditing', !this.isDrawingItems);
+    this.mepGrid?.dxGrid?.instance.columnOption(
+      'measureType',
+      'cssClass',
+      addOrRemoveReadOnlyCSS(!this.isDrawingItems, columns[3].cssClass)
+    );
   }
 }
