@@ -6,7 +6,17 @@ import { Store } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
 import { combineLatest, of } from 'rxjs';
 import {
-  catchError, concatMap, filter, map, mapTo, mergeMap, sampleTime, switchMap, take, tap, withLatestFrom
+  catchError,
+  concatMap,
+  filter,
+  map,
+  mapTo,
+  mergeMap,
+  sampleTime,
+  switchMap,
+  take,
+  tap,
+  withLatestFrom,
 } from 'rxjs/operators';
 import { Page } from '../../../../model/src/lib/models/conversion-result';
 import { StateService } from '../application-services/state.service';
@@ -17,22 +27,72 @@ import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
-  BeginConversion, BeginConversionError, BeginConversionSuccess, CalibratedScaleSaved, ConvertDrawing,
-  ConvertDrawingError, ConvertDrawingSuccess, DeleteDrawings, DeleteDrawingsError, DeleteDrawingsSuccess, DeleteDrawingSuccess, DownloadDrawings, DownloadDrawingsError, DownloadDrawingsSuccess, DrawingCreated, DrawingsActionTypes, DrawingScalesLoaded, DrawingScalesLoadError, DrawingsLoaded,
-  DrawingsLoadError, EditDrawingName,
-  EditDrawingNameError, EditDrawingNameSuccess, EditDrawingOrder,
-  EditDrawingOrderError, EditDrawingOrderSuccess, EditDrawingRotation,
-  EditDrawingRotationError, EditDrawingRotationSuccess, EditDrawingScale,
-  EditDrawingScaleError, EditDrawingScaleSuccess, EditDrawingStatus,
-  EditDrawingStatusError, EditDrawingStatusSuccess,
+  BeginConversion,
+  BeginConversionError,
+  BeginConversionSuccess,
+  CalibratedScaleSaved,
+  ConvertDrawing,
+  ConvertDrawingError,
+  ConvertDrawingSuccess,
+  DeleteDrawings,
+  DeleteDrawingsError,
+  DeleteDrawingsSuccess,
+  DeleteDrawingSuccess,
+  DownloadDrawings,
+  DownloadDrawingsError,
+  DownloadDrawingsSuccess,
+  DrawingCreated,
+  DrawingsActionTypes,
+  DrawingScalesLoaded,
+  DrawingScalesLoadError,
+  DrawingsLoaded,
+  DrawingsLoadError,
+  EditDrawingName,
+  EditDrawingNameError,
+  EditDrawingNameSuccess,
+  EditDrawingOrder,
+  EditDrawingOrderError,
+  EditDrawingOrderSuccess,
+  EditDrawingRotation,
+  EditDrawingRotationError,
+  EditDrawingRotationSuccess,
+  EditDrawingScale,
+  EditDrawingScaleError,
+  EditDrawingScaleSuccess,
+  EditDrawingStatus,
+  EditDrawingStatusError,
+  EditDrawingStatusSuccess,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
-  EditMultipleDrawingsScaleSuccess, GetDrawingsWithAnnotations, GetDrawingsWithAnnotationsError, GetDrawingsWithAnnotationsSuccess, LoadDrawings, LoadDrawingScales, LowPriorityRefreshDrawings, QueryUploadedDrawings, QueryUploadedDrawingsError, QueryUploadedDrawingsSuccess, RefreshDrawings,
-  RefreshDrawingsSuccess, RequestUploadDrawingBatch,
-  RequestUploadDrawingBatchError, SaveCalibratedDrawingScale, SaveCalibratedDrawingScaleError, SaveDocumentToConvertError, SaveLegend,
+  EditMultipleDrawingsScaleSuccess,
+  GetDrawingsWithAnnotations,
+  GetDrawingsWithAnnotationsError,
+  GetDrawingsWithAnnotationsSuccess,
+  LoadDrawings,
+  LoadDrawingScales,
+  LowPriorityRefreshDrawings,
+  QueryUploadedDrawings,
+  QueryUploadedDrawingsError,
+  QueryUploadedDrawingsSuccess,
+  RefreshDrawings,
+  RefreshDrawingsSuccess,
+  RequestUploadDrawingBatch,
+  RequestUploadDrawingBatchError,
+  SaveCalibratedDrawingScale,
+  SaveCalibratedDrawingScaleError,
+  SaveDocumentToConvertError,
+  SaveLegend,
   SaveLegendError,
-  SaveLegendSuccess, SwapDrawings, SwapDrawingsError, SwapDrawingsSuccess, UpdateCustomerForDrawingsOfEstimate, UpdateCustomerForDrawingsOfEstimateError, UpdateCustomerForDrawingsOfEstimateSuccess, UploadDrawing,
-  UploadDrawingError, UploadDrawingSuccess
+  SaveLegendSuccess,
+  SwapDrawings,
+  SwapDrawingsError,
+  SwapDrawingsSuccess,
+  UpdateCustomerForDrawingsOfEstimate,
+  UpdateCustomerForDrawingsOfEstimateError,
+  UpdateCustomerForDrawingsOfEstimateSuccess,
+  UploadDrawing,
+  UploadDrawingError,
+  UploadDrawingSuccess,
 } from './drawings.actions';
 import { DrawingsState } from './drawings.reducer';
 
@@ -53,7 +113,7 @@ export class DrawingsEffects implements OnInitEffects {
     private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
-  ) { }
+  ) {}
 
   ngrxOnInitEffects() {
     // The following subscription is added after effects are initialized, because it depends on state
