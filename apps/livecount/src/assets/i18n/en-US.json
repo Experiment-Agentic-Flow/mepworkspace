@@ -111,7 +111,8 @@
       "uncount": "Uncounted Points",
       "undo": "Undo",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "addToRun": "Add to Run"
     },
     "drawingScale": {
       "noScale": "No Scale",
