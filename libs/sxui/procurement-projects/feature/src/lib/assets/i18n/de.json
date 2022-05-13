@@ -54,6 +54,27 @@
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut"
       }
+    },
+    "orders":{
+      "orderDetails": "Order Details",
+      "projectName": "Name des Projekts",
+      "bomName": "Stücklistenname",
+      "purchaseOrder": "Purchase Order #",
+      "supplier": "Lieferant",
+      "account": "Account #",
+      "emailOrderToSupplier": "Email order to supplier",
+      "contactEmail": "Contact Email",
+      "deliveryDetails": "Delivery Details",
+      "requiredDate": "Required By Date",
+      "shippingAddress": "Shipping Address",
+      "billingAddress": "Billing Address",
+      "internalNotes": "Internal Notes",
+      "orderStatuses":{
+        "draft": "In Bearbeitung",
+        "submitted": "Submitted",
+        "ordered": "Ordered",
+        "declined": "Declined"
+      }
     }
   },
   "projects": "Projekte",
