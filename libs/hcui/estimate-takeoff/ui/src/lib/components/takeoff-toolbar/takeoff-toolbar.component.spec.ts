@@ -258,5 +258,20 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.addCustomItemClicked.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
     });
+
+    it('should emit craftAssemblyTableClicked when craft-table-assembly tab click', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      // fixture.componentInstance.showFavoritesTakeoff = true;
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.craftAssemblyTableClicked, 'emit');
+      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+
+      const craftTableAssemblyTakeoff = fixture.debugElement.query(By.css('#craftTableAssemblyTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+      craftTableAssemblyTakeoff.click();
+
+      expect(fixture.componentInstance.craftAssemblyTableClicked.emit).toHaveBeenCalledWith(ToolbarOptions.CraftTableAssembly);
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CraftTableAssembly);
+    });
   });
 });
