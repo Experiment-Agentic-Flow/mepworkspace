@@ -8,6 +8,7 @@
   hasItemsExpr="hasItems"
   [showColumnHeaders]="false"
   (onSelectionChanged)="onSelectionChanged($event)"
+  (onRowCollapsed)="onRowCollapsed($event)"
 >
   <dxo-selection mode="single"></dxo-selection>
   <dxi-column dataField="id" [visible]="false"></dxi-column>
@@ -25,6 +26,6 @@
 
   <div *dxTemplate="let cell of 'selectedFolderCheckMarkCellTemplate'">
     <i *ngIf="isRowSelected(cell.key, cell.component)" class="ticons ticons-check"></i>
-
   </div>
 </dx-tree-list>
+

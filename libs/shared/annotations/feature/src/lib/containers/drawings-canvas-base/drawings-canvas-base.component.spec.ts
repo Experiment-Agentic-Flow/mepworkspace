@@ -1852,7 +1852,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: {
-            targetObject: { groupId: 'id-123' },
+            targetObject: { groupId: 'id-123', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
             takeoffId: '123456',
           },
         };
@@ -1861,6 +1861,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
+        });
+      });
+
+      it('should set isAnnotationPropertiesOpen to false for Legend group', () => {
+        const event = {
+          name: CANVAS_CALLBACK.objectsSelectedCallBack,
+          data: {
+            targetObject: { groupId: 'legendGroupId', groupType: AnnotationsConstants.GROUP_TYPE.legend },
+          },
+        };
+
+        component.onNotifyUser(event);
+
+        component.isAnnotationPropertiesOpen$.subscribe((value) => {
+          expect(value).toEqual(false);
         });
       });
 
@@ -3847,6 +3862,14 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should NOT populate the filter state layers if there are no known annotation layers', () => {
         component.annotationLayers = [];
+
+        component.setDefaultAnnotationFilterState();
+
+        expect(component.annotationFilterState.layers).toEqual({});
+      });
+
+      it('should NOT populate the filter state layers if there are undefined annotation layers', () => {
+        component.annotationLayers = [ undefined ];
 
         component.setDefaultAnnotationFilterState();
 
