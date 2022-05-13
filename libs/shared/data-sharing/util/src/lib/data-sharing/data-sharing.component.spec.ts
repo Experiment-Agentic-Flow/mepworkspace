@@ -78,7 +78,8 @@ describe('DataSharingComponent', () => {
 
   it('should emit an error event when the delete fails', fakeAsync(() => {
 
-    component.dataSharingConfig.acceptedConsentTrn = 'test'
+    component.dataSharingConfig.acceptedConsentTrn = 'test';
+    component.accepted = true;
 
      
     const getSpy = spyOn(component.http, 'get').and.returnValue(new BehaviorSubject(getUserRelationsResponseBody));
@@ -86,6 +87,7 @@ describe('DataSharingComponent', () => {
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
     component.ngOnInit();
+    component.submitNewUserRelation();
     tick()
 
     expect(getSpy).toHaveBeenCalled();
@@ -103,7 +105,7 @@ describe('DataSharingComponent', () => {
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
     component.ngOnInit();
-    component.postUserRelation();
+    component.submitNewUserRelation();
     tick()
 
     expect(getSpy).toHaveBeenCalled();
@@ -122,7 +124,7 @@ describe('DataSharingComponent', () => {
     const acceptedEventSpy = spyOn(component.acceptedResponse, 'emit');
 
     component.ngOnInit();
-    component.postUserRelation();
+    component.submitNewUserRelation();
     tick()
 
     expect(getSpy).toHaveBeenCalled();
@@ -142,7 +144,7 @@ describe('DataSharingComponent', () => {
     const rejectedEventSpy = spyOn(component.rejectedResponse, 'emit');
 
     component.ngOnInit();
-    component.postUserRelation();
+    component.submitNewUserRelation();
     tick()
 
     expect(getSpy).toHaveBeenCalled();
