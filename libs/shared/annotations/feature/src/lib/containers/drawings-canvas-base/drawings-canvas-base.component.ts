@@ -939,11 +939,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         let groupId = '';
+        let groupType = '';
 
         if (event.data?.targetObject?.groupId) {
-          groupId = event.data.targetObject.groupId;
+          groupId = event.data.targetObject.groupId; 
+          groupType = event.data.targetObject.groupType;         
         } else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
+          groupType = event.data.group[0].groupType;
         }
         const selectedAnnotationIds = [
           ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
@@ -951,7 +954,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
-        this.isAnnotationPropertiesOpen.next(true);
+        this.isAnnotationPropertiesOpen.next(groupType !== AnnotationsConstants.GROUP_TYPE.legend);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
