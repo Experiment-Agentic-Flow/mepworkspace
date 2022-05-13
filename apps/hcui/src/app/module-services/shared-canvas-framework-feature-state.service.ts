@@ -48,6 +48,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableLinkedViewTool$: Observable<boolean>;
+  enableCraftTableAssembly$: Observable<boolean>;
 
   constructor(
       private licenseFacade: LicenseFacade,
@@ -98,6 +99,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableLinkedViewTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LinkedViews || environmentFeatures.linkedViews)
+    );
+    this.enableCraftTableAssembly$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_CraftTableAssemblyTakeoff || environmentFeatures.craftTableAssemblyTakeoff)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
