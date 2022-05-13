@@ -25,29 +25,29 @@
       <div fxLayout="row" fxLayoutAlign="space-between center">
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('projectName') }}</label>
-          <div class="order-details-field-value">project name</div>
+          <div class="order-field-value">project name</div>
         </div>
 
         <div fxFlex="67">
           <label class="theme-input-label">{{ t('bomName') }}</label>
-          <div class="order-details-field-value">bom name</div>
+          <div class="order-field-value">bom name</div>
         </div>
       </div>
 
       <div fxLayout="row" fxLayoutAlign="space-between center">
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
-          <div class="order-details-field-value">PO34567</div>
+          <div class="order-field-value">PO34567</div>
         </div>
 
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('supplier') }}</label>
-          <div class="order-details-field-value">supplier</div>
+          <div class="order-field-value">supplier</div>
         </div>
 
         <div fxFlex="34">
           <label class="theme-input-label">{{ t('account') }}</label>
-          <div class="order-details-field-value">account4232</div>
+          <div class="order-field-value">account4232</div>
         </div>
       </div>
 
@@ -79,11 +79,49 @@
     </div>
   </div>
 
-  <!-- <div class="delivery-details">
+  <div class="delivery-details" fxLayout="column" fxLayoutGap="13px">
     <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
-    <div></div>
-    <div></div>
-    <div></div>
-    <div></div>
-  </div> -->
+    <div>
+      <label class="theme-input-label theme-input-required-asterisk">{{ t('requiredDate') }}</label>
+      <dx-date-box
+        id="requiredDate"
+        type="date"
+        placeholder="{{ t('datePlaceholder') }}"
+        [useMaskBehavior]="true"
+        displayFormat="{{ t('dateDisplayFormat') }}"
+        pickerType="calendar"
+        applyValueMode="useButtons"
+        cancelButtonText="{{ t('cancel') }}"
+        [showClearButton]="true"
+      >
+      </dx-date-box>
+    </div>
+
+    <div>
+      <label class="theme-input-label theme-input-required-asterisk">{{ t('shippingAddress') }}</label>
+      <input class="theme-input" />
+    </div>
+
+    <div>
+      <label class="theme-input-label">{{ t('billingAddress') }}</label>
+      <div class="order-field-value">billing</div>
+    </div>
+
+    <div>
+      <div>
+        <label class="theme-input-label">{{ t('internalNotes') }}</label>
+        <!-- <label class="theme-input-label">
+          {{ distributorMessageControl?.value?.length }} / {{ distributorMessageMaxLength }}</label
+        > -->
+      </div>
+
+      <textarea
+        id="internal-notes"
+        class="theme-input"
+        name="internalNotes"
+        formControlName="internalNotes"
+        maxlength="500"
+      ></textarea>
+    </div>
+  </div>
 </div>
