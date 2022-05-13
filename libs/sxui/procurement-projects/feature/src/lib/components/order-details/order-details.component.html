@@ -1,0 +1,65 @@
+<div
+  id="details-container"
+  class="details-container"
+  *transloco="let t; read: 'procurementProjects.projectDetails.orders'"
+>
+  <div class="order-details">
+    <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
+      <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
+      <ng-select
+        id="orderStatus"
+        class="order-status-select"
+        [items]="orderStatuses"
+        bindLabel="translation"
+        name="orderStatuses"
+        [(ngModel)]="selectedOrderStatus"
+        [ngModelOptions]="{ standalone: true }"
+        [multiple]="false"
+        [clearable]="false"
+        [searchable]="false"
+      >
+      </ng-select>
+    </div>
+
+    <div fxLayout="column" fxLayoutGap="13px" class="order-details-content-container">
+      <div fxLayout="row" fxLayoutAlign="space-between center">
+        <div fxFlex="30">
+          <label class="theme-input-label">{{ t('projectName') }}</label>
+          <div>project name</div>
+        </div>
+
+        <div fxFlex="30">
+          <label class="theme-input-label">{{ t('bomName') }}</label>
+          <div>bom name</div>
+        </div>
+
+        <div fxFlex="30" class="space-element"></div>
+      </div>
+
+      <div fxLayout="row" fxLayoutAlign="space-between center">
+        <div fxFlex="30">
+          <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
+          <div>PO34567</div>
+        </div>
+
+        <div fxFlex="30">
+          <label class="theme-input-label">{{ t('supplier') }}</label>
+          <div>supplier</div>
+        </div>
+
+        <div fxFlex="30">
+          <label class="theme-input-label">{{ t('account') }}</label>
+          <div>account4232</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="delivery-details">
+    <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
+    <div></div>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+</div>

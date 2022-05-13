@@ -30,6 +30,8 @@ import { ProjectDetailsResolverService } from './services/project-details-resolv
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { OrdersComponent } from './containers/orders/orders.component';
+import { OrderDetailsComponent } from './components/order-details/order-details.component';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 export const projectRoutes: Route[] = [
   {
@@ -87,6 +89,7 @@ export const projectRoutes: Route[] = [
     ReactiveFormsModule,
     UtilsCommonModule,
     DxTooltipModule,
+    NgSelectModule,
     SharedContentDistributorPricingStatusModule,
   ],
   declarations: [
@@ -103,6 +106,7 @@ export const projectRoutes: Route[] = [
     ManageProcurementProjectAddressComponent,
     BomItemIdGroupingTemplateComponent,
     OrdersComponent,
+    OrderDetailsComponent
   ],
   exports: [],
   providers: [
