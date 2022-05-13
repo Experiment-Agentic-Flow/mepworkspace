@@ -405,7 +405,7 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
   });
 
-  it('isLineItemQuantitiesUpdated$ should return true if if line item has been updated', () => {
+  it('isLineItemQuantitiesUpdated$ should return true if line item has been updated', () => {
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
       if (selector === EstimateTakeoffSelectors.getIsLineItemQuantitiesUpdated) {
