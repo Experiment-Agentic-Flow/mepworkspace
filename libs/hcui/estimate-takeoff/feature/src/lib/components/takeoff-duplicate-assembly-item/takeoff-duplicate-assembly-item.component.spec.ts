@@ -242,6 +242,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       {
         assemblyLength: 1,
         assemblyCount: 1,
+        assemblyType: AssemblyType.LengthAndCount,
         children: [
           {
             estimateId: 'estimateId',
@@ -259,6 +260,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       },
       {
         assemblyLength: 3,
+        assemblyType: AssemblyType.Length,
         children: [
           {
             estimateId: 'estimateId',
@@ -276,6 +278,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       },
       {
         assemblyCount: 4,
+        assemblyType: AssemblyType.Count,
         children: [
           {
             estimateId: 'estimateId',
@@ -303,6 +306,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
           isAssembly: true,
           estimateId: 'estimateId',
           id: 'id',
+          assemblyType: testCase.assemblyType,
           assemblyLength: testCase.assemblyLength,
           assemblyCount: testCase.assemblyCount,
         };
@@ -317,6 +321,31 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
         expect(component.duplicateItem.children).toEqual(assemblyContents);
       });
+    });
+
+    it('should update duplicating line item assembly type and assembly count quantity when selecting old assembly', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        estimateId: 'estimateId',
+        id: 'id',
+        quantity: 5,
+      };
+      component.isOpen = true;
+      spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
+
+      fixture.componentInstance.ngOnChanges({
+        duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
+      });
+      fixture.detectChanges();
+
+      expect(component.duplicateItem.assemblyType).toEqual(AssemblyType.Count);
+      expect(component.duplicateItem.assemblyCount).toEqual(component.duplicateItem.quantity);
     });
 
     it('should display a localized error message when failed to fetch details', () => {
@@ -1676,7 +1705,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       const component = fixture.componentInstance;
       const expectedLengthValue = 5;
-      component.duplicateItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue };
+      component.duplicateItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyType: AssemblyType.LengthAndCount };
       fixture.detectChanges();
 
       const countValueReceived = 3;
@@ -1696,7 +1725,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       const component = fixture.componentInstance;
       const expectedCountValue = 7;
-      component.duplicateItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue };
+      component.duplicateItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue, assemblyType: AssemblyType.LengthAndCount };
       fixture.detectChanges();
 
       const lengthValueReceived = 2;
