@@ -13,10 +13,10 @@ import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/
     DataSharingComponent
   ]
 })
-export class SharedAnalyticsDataSharingModule {
-  static forRoot(config: DataSharingConfig): ModuleWithProviders<SharedAnalyticsDataSharingModule> {
+export class SharedDataSharingUtilModule {
+  static forRoot(config: DataSharingConfig): ModuleWithProviders<SharedDataSharingUtilModule> {
     return {
-      ngModule: SharedAnalyticsDataSharingModule,
+      ngModule: SharedDataSharingUtilModule,
       providers: [
         { provide: DataSharingConfig, useValue: config }
       ]
