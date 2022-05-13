@@ -23,43 +23,67 @@
 
     <div fxLayout="column" fxLayoutGap="13px" class="order-details-content-container">
       <div fxLayout="row" fxLayoutAlign="space-between center">
-        <div fxFlex="30">
+        <div fxFlex="33">
           <label class="theme-input-label">{{ t('projectName') }}</label>
-          <div>project name</div>
+          <div class="order-details-field-value">project name</div>
         </div>
 
-        <div fxFlex="30">
+        <div fxFlex="67">
           <label class="theme-input-label">{{ t('bomName') }}</label>
-          <div>bom name</div>
+          <div class="order-details-field-value">bom name</div>
         </div>
-
-        <div fxFlex="30" class="space-element"></div>
       </div>
 
       <div fxLayout="row" fxLayoutAlign="space-between center">
-        <div fxFlex="30">
+        <div fxFlex="33">
           <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
-          <div>PO34567</div>
+          <div class="order-details-field-value">PO34567</div>
         </div>
 
-        <div fxFlex="30">
+        <div fxFlex="33">
           <label class="theme-input-label">{{ t('supplier') }}</label>
-          <div>supplier</div>
+          <div class="order-details-field-value">supplier</div>
         </div>
 
-        <div fxFlex="30">
+        <div fxFlex="34">
           <label class="theme-input-label">{{ t('account') }}</label>
-          <div>account4232</div>
+          <div class="order-details-field-value">account4232</div>
         </div>
+      </div>
+
+      <div fxLayout="row" fxLayoutGap="10px">
+        <dx-check-box
+          id="email-order-to-supplier-checkbox"
+          [(value)]="isEmailOrderToSupplierChoosen"
+          [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+        ></dx-check-box>
+        <div id="email-order-to-supplier-text">{{ t('emailOrderToSupplier') }}</div>
+      </div>
+
+      <div class="contacts-selector">
+        <label
+          [ngClass]="
+            isEmailOrderToSupplierChoosen ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'
+          "
+          >{{ t('contactEmail') }}</label
+        >
+        <mep-contact-select
+          class="contact-select"
+          [contacts$]="contacts$"
+          [allowMultipleSelection]="true"
+          placeholder="{{ t('contactEmail') }}"
+          (selectedContactsChange)="onSelectedContactsChange($event)"
+          (createNewContact)="onCreateNewContact($event)"
+        ></mep-contact-select>
       </div>
     </div>
   </div>
 
-  <div class="delivery-details">
+  <!-- <div class="delivery-details">
     <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
     <div></div>
     <div></div>
     <div></div>
     <div></div>
-  </div>
+  </div> -->
 </div>
