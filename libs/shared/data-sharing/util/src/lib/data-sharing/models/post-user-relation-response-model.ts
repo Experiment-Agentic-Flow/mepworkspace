@@ -1,4 +1,4 @@
-export class PostUserRelatoinResponseModel {
+export class PostUserRelationResponseModel {
   trn: string = '';
   uuid: string = '';
   deleted: boolean = false;
