@@ -643,6 +643,22 @@ export class ToolsProvider {
     };
   }
 
+  get addToRun(): CanvasCommand {
+    return {
+      id: 'addToRun',
+      type: TOOL_TYPE.custom,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.addToRun,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.addToRun'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.addToRun,
+    };
+  }
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;

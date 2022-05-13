@@ -43,6 +43,7 @@ describe('ExpansionTankMapper', () => {
       (manager as any).filterProperties = testFilterProperties;
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createConnectorDiametersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createVolumeSlider').and.callFake(() => {});
       spyOn(manager, 'getAllComponents');
@@ -51,6 +52,7 @@ describe('ExpansionTankMapper', () => {
 
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createDiametersFilter).toHaveBeenCalledTimes(1);
+      expect((mapper as any).createConnectorDiametersFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createHeightFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createVolumeSlider).toHaveBeenCalledTimes(1);
     });
@@ -72,6 +74,29 @@ describe('ExpansionTankMapper', () => {
     spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
 
     (mapper as any).createDiametersFilter();
+
+    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
+    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
+    expect(testFilterProperties.additionalFilters.length).toEqual(1);
+    expect(testFilterData.dataSource.length).toEqual(1);
+  });
+
+  it('createConnectorDiametersFilter', () => {
+    const testFilterProperties: FilterProperties = {
+      productType: '',
+      componentGroup: '',
+      discipline: '',
+      manufacturers: [],
+      additionalFilters: [],
+    };
+    const testFilterData = new FilterData();
+    (manager as any).filterData = testFilterData;
+    (manager as any).filterProperties = testFilterProperties;
+    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
+    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
+    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
+
+    (mapper as any).createConnectorDiametersFilter();
 
     expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
     expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
