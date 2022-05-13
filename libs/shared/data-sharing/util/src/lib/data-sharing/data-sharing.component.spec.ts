@@ -8,7 +8,7 @@ import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/
 import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/get-user-relations-response-model';
 import { Relation } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/relation-model';
 import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/delete-user-relation-response-model';
-import { PostUserRelatoinResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/post-user-relation-response-model';
+import { PostUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/post-user-relation-response-model';
 
 export function asyncError<T>(errorObject: any) {
   return defer(() => Promise.reject(errorObject));
@@ -26,7 +26,7 @@ describe('DataSharingComponent', () => {
 
   const deleteUserRelationResponseBody = new DeleteUserRelationResponseModel();
 
-  const postUserRelatoinResponseBody = new PostUserRelatoinResponseModel();
+  const postUserRelatoinResponseBody = new PostUserRelationResponseModel();
 
   const errorResponse = new HttpErrorResponse({
     error: '404 error',
