@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxCheckBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomItemIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-itemId-grouping-template.component';
@@ -92,6 +92,7 @@ export const projectRoutes: Route[] = [
     DxTooltipModule,
     NgSelectModule,
     DxCheckBoxModule,
+    DxDateBoxModule,
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
   ],
@@ -109,7 +110,7 @@ export const projectRoutes: Route[] = [
     ManageProcurementProjectAddressComponent,
     BomItemIdGroupingTemplateComponent,
     OrdersComponent,
-    OrderDetailsComponent
+    OrderDetailsComponent,
   ],
   exports: [],
   providers: [
