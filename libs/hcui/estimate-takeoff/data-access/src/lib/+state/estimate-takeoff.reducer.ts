@@ -11,7 +11,6 @@ import cloneDeep from 'lodash/cloneDeep';
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
 export interface EstimateTakeoffState {
-  isLineItemQuantitiesUpdated: boolean;
   isAuditTrailLoaded: boolean;
   isAutoFittingsToggled: boolean;
   selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
@@ -23,6 +22,7 @@ export interface EstimateTakeoffState {
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
   lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
+  isLineItemQuantitiesUpdated: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -32,7 +32,6 @@ export interface EstimateTakeoffPartialState {
 export const initialState: EstimateTakeoffState = {
   // set initial required properties
   selectedEstimateLineItem: undefined,
-  isLineItemQuantitiesUpdated: false,
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
@@ -43,6 +42,7 @@ export const initialState: EstimateTakeoffState = {
   lineItemToCreate: undefined,
   isAuditTrailLoaded: false,
   isAutoFittingsToggled: true,
+  isLineItemQuantitiesUpdated: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -127,21 +127,6 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemQuantityUpdated: true,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.updateLineItemQuantities.type: {
-      state = {
-        ...state,
-        isLineItemQuantitiesUpdated: false,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.updateLineItemQuantitiesSuccess.type: {
-      state = {
-        ...state,
-        isLineItemQuantitiesUpdated: true,
       };
       break;
     }
@@ -400,6 +385,21 @@ export function estimatesTakeoffReducer(
               : ItemMeasureType.Length
             : state.selectedEstimateLineItem.measureType,
         },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateLineItemQuantities.type: {
+      state = {
+        ...state,
+        isLineItemQuantitiesUpdated: false,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateLineItemQuantitiesSuccess.type: {
+      state = {
+        ...state,
+        isLineItemQuantitiesUpdated: true,
       };
       break;
     }
