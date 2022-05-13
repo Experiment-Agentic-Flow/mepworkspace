@@ -1,0 +1,17 @@
+{
+  "projectType": "library",
+  "root": "libs/livecount/jobs/data-access",
+  "sourceRoot": "libs/livecount/jobs/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/livecount/jobs/data-access/src/test.ts",
+        "tsConfig": "libs/livecount/jobs/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/jobs/data-access/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:livecount", "type:data-access"]
+}
