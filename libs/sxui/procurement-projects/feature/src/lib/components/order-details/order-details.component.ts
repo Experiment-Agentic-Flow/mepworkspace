@@ -24,7 +24,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   public get emailOrderToSupplierControl() {
-    return this.orderForm.get('emailOrderToSupplier');
+    return this.orderForm?.get('emailOrderToSupplier');
   }
 
   constructor(private translocoService: TranslocoService, private formBuilder: FormBuilder) {}
