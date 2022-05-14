@@ -1,6 +1,7 @@
 <div
   id="details-container"
   class="details-container"
+  [formGroup]="orderForm"
   *transloco="let t; read: 'procurementProjects.projectDetails.orders'"
 >
   <div class="order-details">
@@ -11,8 +12,8 @@
         class="order-status-select"
         [items]="orderStatuses"
         bindLabel="translation"
-        name="orderStatuses"
-        [(ngModel)]="selectedOrderStatus"
+        name="orderStatus"
+        formControlName="orderStatus"
         [ngModelOptions]="{ standalone: true }"
         [multiple]="false"
         [clearable]="false"
@@ -25,36 +26,37 @@
       <div fxLayout="row" fxLayoutAlign="space-between center">
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('projectName') }}</label>
-          <div class="order-field-value">project name</div>
+          <div class="order-field-value">{{ orderDetailsModel.projectName }}</div>
         </div>
 
         <div fxFlex="67">
           <label class="theme-input-label">{{ t('bomName') }}</label>
-          <div class="order-field-value">bom name</div>
+          <div class="order-field-value">{{ orderDetailsModel.bomName }}</div>
         </div>
       </div>
 
       <div fxLayout="row" fxLayoutAlign="space-between center">
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
-          <div class="order-field-value">PO34567</div>
+          <div class="order-field-value">{{ orderDetailsModel.purchaseOrder }}</div>
         </div>
 
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('supplier') }}</label>
-          <div class="order-field-value">supplier</div>
+          <div class="order-field-value">{{ orderDetailsModel.supplier }}</div>
         </div>
 
         <div fxFlex="34">
           <label class="theme-input-label">{{ t('account') }}</label>
-          <div class="order-field-value">account4232</div>
+          <div class="order-field-value">{{ orderDetailsModel.account }}</div>
         </div>
       </div>
 
       <div fxLayout="row" fxLayoutGap="10px">
         <dx-check-box
           id="email-order-to-supplier-checkbox"
-          [(value)]="isEmailOrderToSupplierChoosen"
+          name="emailOrderToSupplier"
+          formControlName="emailOrderToSupplier"
           [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
         ></dx-check-box>
         <div id="email-order-to-supplier-text">{{ t('emailOrderToSupplier') }}</div>
@@ -63,7 +65,7 @@
       <div class="contacts-selector">
         <label
           [ngClass]="
-            isEmailOrderToSupplierChoosen ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'
+            emailOrderToSupplierControl?.value ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'
           "
           >{{ t('contactEmail') }}</label
         >
@@ -73,7 +75,6 @@
           [allowMultipleSelection]="true"
           placeholder="{{ t('contactEmail') }}"
           (selectedContactsChange)="onSelectedContactsChange($event)"
-          (createNewContact)="onCreateNewContact($event)"
         ></mep-contact-select>
       </div>
     </div>
@@ -86,6 +87,8 @@
       <dx-date-box
         id="requiredDate"
         type="date"
+        name="requiredDate"
+        formControlName="requiredDate"
         placeholder="{{ t('datePlaceholder') }}"
         [useMaskBehavior]="true"
         displayFormat="{{ t('dateDisplayFormat') }}"
@@ -99,20 +102,20 @@
 
     <div>
       <label class="theme-input-label theme-input-required-asterisk">{{ t('shippingAddress') }}</label>
-      <input class="theme-input" />
+      <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
     </div>
 
     <div>
       <label class="theme-input-label">{{ t('billingAddress') }}</label>
-      <div class="order-field-value">billing</div>
+      <div class="order-field-value">{{ orderDetailsModel.billingAddress }}</div>
     </div>
 
     <div>
-      <div>
+      <div fxLayoutAlign="space-between center">
         <label class="theme-input-label">{{ t('internalNotes') }}</label>
-        <!-- <label class="theme-input-label">
-          {{ distributorMessageControl?.value?.length }} / {{ distributorMessageMaxLength }}</label
-        > -->
+        <label class="theme-input-label">
+          {{ internalNotesControl?.value?.length }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
+        >
       </div>
 
       <textarea
