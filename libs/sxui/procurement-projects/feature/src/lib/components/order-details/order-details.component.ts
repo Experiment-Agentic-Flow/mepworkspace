@@ -14,7 +14,6 @@ import { OrderDetailsModel } from '@hcworkspace/sxui/procurement-projects/model'
 export class OrderDetailsComponent implements OnInit {
   contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
   orderStatuses: { key: string; translation: any }[];
-  selectedOrderStatus: { key: string; translation: any };
   orderForm: FormGroup;
   orderDetailsModel: OrderDetailsModel;
   INTERNAL_NOTES_MAX_LENGTH = 500;
