@@ -315,13 +315,14 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
-    linkedViewService.linkingInProgress$ = of(false);   
+    linkedViewService.linkingInProgress$ = of(false);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
 
     annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.selectedAnnotationsAdderElevation$ = of();
     annotationsFacade.annotationGroups$ = of([]);
@@ -329,10 +330,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.currentAnnotation$ = of();
     annotationsFacade.isCanvasRefreshEnabled$ = of();
     annotationsFacade.activeCanvasCommand$ = of();
-    spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
     annotationsFacade.isAnnotationScaleUpdated$ = of();
-    spyOn(annotationsFacade, 'deleteAnnotationGroupById');
-    spyOn(annotationsFacade, 'saveAnnotationGroups');
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
@@ -416,16 +414,67 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('loadAnnotationsForDrawing', () => {
-    it('should load annotations for the drawing if there is an active drawing and the active drawing is not no drawing on ngOnInit', () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.selectedDrawing$ = of(<any>{ id: '1234', isDigitalDrawing: true });
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'loadAnnotationsForDrawing').and.returnValue();
+  describe('resetAnnotations', () => {
+    it('should reset annotations for the drawing if there is an active drawing on init', () => {
+      stateService.selectedDrawing$ = of({ id: '1234', isDigitalDrawing: true } as Drawing);
 
       component.ngOnInit();
 
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('1234');
+      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+    });
+
+    it('should reset and refresh annotations if drawing id changed', () => {
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+
+      component.ngOnInit();
+      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
+
+      selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
+      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
+    });
+
+    it('should reset annotations if drawing scale changed', () => {
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scale: { id: 'scale-1' } } as Drawing);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+
+      component.ngOnInit();
+      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
+
+      selectedDrawingSubject.next({ id: 'drawingId-1', scale: { id: 'scale-2' } } as Drawing);
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-1');
+      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(false);
+    });
+
+    it('should reset annotations if drawing scaleId changed', () => {
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scaleId: 'scale-1' } as Drawing);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+
+      component.ngOnInit();
+      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
+
+      selectedDrawingSubject.next({ id: 'drawingId-1', scaleId: 'scale-2' } as Drawing);
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-1');
+      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(false);
+    });
+
+    it('should not reset annotations if legend changed but drawing id or scale did not change', () => {
+      const scale = { id: 'scale-1' };
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scale } as Drawing);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+
+      component.ngOnInit();
+      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
+
+      selectedDrawingSubject.next({ id: 'drawingId-1', scale, legend: { active: true } } as Drawing);
+      expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
+      expect(annotationsFacade.toggleCanvasRefresh).not.toHaveBeenCalled();
     });
   });
 
@@ -440,7 +489,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('scales$ should be scaleService.scales$', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
     const scalesService = TestBed.inject(ScalesService);
@@ -1649,7 +1697,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('getCurrentRunCallBack', () => {
       it('should update the count and call updateCurrentAnnotationGroup with all raw shape data', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
 
         const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
 
@@ -1663,12 +1710,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         expect(annotationSerializer.groupObjects).toHaveBeenCalled();
-        expect(updateCurrentAnnotationGroupSpy).toHaveBeenCalled();
+        expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalled();
       });
 
       it('should NOT update the count or call updateCurrentAnnotationGroup when the activeCommand is null', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        const updateCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
 
         const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
 
@@ -1680,7 +1726,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-        expect(updateCurrentAnnotationGroupSpy).not.toHaveBeenCalled();
+        expect(annotationsFacade.updateCurrentAnnotationGroup).not.toHaveBeenCalled();
       });
     });
 
@@ -1850,7 +1896,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: {
-            targetObject: { groupId: 'id-123' },
+            targetObject: { groupId: 'id-123', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
             takeoffId: '123456',
           },
         };
@@ -1862,11 +1908,22 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should set the selectedAnnotationGroup to the target objects groupId if exists', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(annotationsFacade, 'setSelectedAnnotationGroup');
-        spyOn(annotationsFacade, 'setSelectedAnnotationIds');
+      it('should set isAnnotationPropertiesOpen to false for Legend group', () => {
+        const event = {
+          name: CANVAS_CALLBACK.objectsSelectedCallBack,
+          data: {
+            targetObject: { groupId: 'legendGroupId', groupType: AnnotationsConstants.GROUP_TYPE.legend },
+          },
+        };
 
+        component.onNotifyUser(event);
+
+        component.isAnnotationPropertiesOpen$.subscribe((value) => {
+          expect(value).toEqual(false);
+        });
+      });
+
+      it('should set the selectedAnnotationGroup to the target objects groupId if exists', () => {
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: {
@@ -1879,7 +1936,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             ],
           },
         };
-
         component.onNotifyUser(event);
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('id-123');
@@ -1890,10 +1946,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should set the selectedAnnotationGroup to the group objects first annotations groupId if targetObject is falsy and group has an annotation ', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(annotationsFacade, 'setSelectedAnnotationGroup');
-        spyOn(annotationsFacade, 'setSelectedAnnotationIds');
-
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: {
@@ -1909,7 +1961,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             ],
           },
         };
-
         component.onNotifyUser(event);
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
@@ -1920,10 +1971,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should set the selectedAnnotationGroup to empty if the group has no objects and target object is falsy', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(annotationsFacade, 'setSelectedAnnotationGroup');
-        spyOn(annotationsFacade, 'setSelectedAnnotationIds');
-
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: {
@@ -1943,10 +1990,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should set the selectedAnnotationGroup to empty if data is null', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(annotationsFacade, 'setSelectedAnnotationGroup');
-        spyOn(annotationsFacade, 'setSelectedAnnotationIds');
-
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: { targetObject: {} },
@@ -1966,8 +2009,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: { targetObject: { _objects: [{ id: 1 }] } },
         };
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(annotationsFacade, 'setSelectedAnnotationIds');
         component.onNotifyUser(event);
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([1]);
       });
@@ -1975,13 +2016,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('selectionClearedCallBack', () => {
       it('should clear selectedAnnotationId on selectionClearedCallBack', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        const annotationsFacadeSpy = spyOn(annotationsFacade, 'clearSelectedAnnotationGroup');
         const event = { name: CANVAS_CALLBACK.selectionClearedCallBack, data: { takeoffId: '123456' } };
 
         component.onNotifyUser(event);
 
-        expect(annotationsFacadeSpy).toHaveBeenCalled();
+        expect(annotationsFacade.clearSelectedAnnotationGroup).toHaveBeenCalled();
       });
     });
     it('should set multiple objects on onNotifyUser ', () => {
@@ -2178,21 +2217,21 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id-1' });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
-  
+
         component.onNotifyUser({
           name: CANVAS_CALLBACK.drawingLoadedCallback
         });
-  
+
         expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
       });
 
       it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
         component.activeDrawing = <any>{ id: 'drawing-id' };
-  
+
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
-  
+
         component.onNotifyUser({
           name: CANVAS_CALLBACK.drawingLoadedCallback
         });
@@ -2305,7 +2344,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should do nothing if invalid event action', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const fakeEvent = { action: null };
 
       component.onDataChanged(fakeEvent);
@@ -2352,7 +2390,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
           };
-          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: mockCanvasObjects,
           });
@@ -2363,7 +2400,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
           component.onDataChanged(fakeEvent);
 
-          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
+          expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
             id: 'a1',
             drawingId: 'c3',
             estimateId: 'b2',
@@ -2383,7 +2420,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
           };
-          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: mockCanvasObjects,
           });
@@ -2403,7 +2439,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
           component.onDataChanged(fakeEvent);
 
-          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
+          expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
             ...existingGroup,
             annotations: mockCanvasObjects,
           });
@@ -2425,7 +2461,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: true, isNew: false }, groupCount: {} },
           };
-          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: mockCanvasObjects,
           });
@@ -2433,7 +2468,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
           component.onDataChanged(fakeEvent);
 
-          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
+          expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
         });
 
         it('should append takeoffId to actual takeoff filters', () => {
@@ -2615,17 +2650,11 @@ describe('DrawingsCanvasBaseComponent', () => {
             action: 'save',
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
           };
-          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-
-          const clearSelectedAnnotationIdsSpy = spyOn(
-            annotationsFacadeStub,
-            'clearSelectedAnnotationIds'
-          ).and.callThrough();
           component.annotationGroups = <any>[{ id: '1' }];
 
           component.onDataChanged(fakeEvent);
 
-          expect(clearSelectedAnnotationIdsSpy).toHaveBeenCalled();
+          expect(annotationsFacade.clearSelectedAnnotationIds).toHaveBeenCalled();
         });
       });
 
@@ -2703,7 +2732,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           },
         };
 
-        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
           multiPageId: null,
@@ -2747,7 +2775,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const event = { name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: [saveObject1, saveObject2] };
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-        expect(annotationsFacadeStub.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
       });
 
       it('should append takeoffIds to actual takeoff filters', () => {
@@ -2793,7 +2821,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           },
         };
 
-        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
         });
@@ -2813,7 +2840,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onDataChanged(fakeEvent);
 
-        expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith([
+        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([
           {
             annotationGroup: { ...existingGroup, annotations: mockCanvasObjects },
             crudOperation: 'save',
@@ -2853,7 +2880,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           objects: mockCanvasObjects,
           options: { runEnded: false, isNew: false, actionType: ActionType.split },
         };
-        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
           multiPageId: null,
@@ -2893,7 +2919,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'split',
         };
 
-        expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
       });
 
       it(`should call saveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
@@ -2940,7 +2966,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           },
         };
 
-        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
           multiPageId: null,
@@ -2980,7 +3005,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'merge',
         };
 
-        expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
       });
 
       it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
@@ -2995,12 +3020,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           },
         };
 
-        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-        spyOn(annotationsFacade, "deleteLinkedViewAnnotations");
 
         component.onDataChanged(fakeEvent);
 
-        expect(annotationsFacadeStub.deleteLinkedViewAnnotations).toHaveBeenCalledWith([
+        expect(annotationsFacade.deleteLinkedViewAnnotations).toHaveBeenCalledWith([
           { annotationGroup: {id: "123"} , crudOperation: 'delete' },
         { annotationGroup: {id: "456"} , crudOperation: 'delete' },
         ]);
@@ -3016,7 +3039,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           },
         };
 
-        const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
 
         component.selectedEstimateId = 'b2';
         component.activeDrawing = <any>{ id: 'c3' };
@@ -3025,7 +3047,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onDataChanged(fakeEvent);
 
-        expect(annotationsFacadeStub.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
       });
     });
   });
@@ -3068,7 +3090,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('isCanvasRefreshEnabled$ subscribe in ngOnInit', () => {
     it('should set value for canvasRefreshEnabled when alive is true', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isCanvasRefreshEnabled$ = of(true);
       component.alive = true;
 
@@ -3078,7 +3099,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not set value for canvasRefreshEnabled when alive is false', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isCanvasRefreshEnabled$ = of(true);
       component.canvasRefreshEnabled = false;
       component.alive = false;
@@ -3138,15 +3158,14 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('annotationGroups$ subscribe in ngOnInit', () => {
-    it(`should set value for annotationGroups and filter by drawing id is the same as the selected drawing, 
+    it(`should set value for annotationGroups and filter by drawing id is the same as the selected drawing,
     update the annotation filter categories, and run filtering on the annotation groups and set isMergeToastShown to false`, () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{id: "123"})
       const groups = <any>[{ id: 'gid0', drawingId: "123"}, { id: 'gid1', drawingId: "123" }, { id: 'gid2', drawingId: "567"}];
       annotationsFacade.annotationGroups$ = of(groups);
 
-      const linkedViewService = TestBed.inject(LinkedViewService);     
+      const linkedViewService = TestBed.inject(LinkedViewService);
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
@@ -3165,14 +3184,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isMergeToastShown).toEqual(false);
       expect(component.isSplitToastShown).toEqual(false);
     });
-    
+
 
     it('should set default annotation filter state if a drawing change occurred', () => {
       spyOn(component, 'updateAnnotationFilterCategories');
       spyOn(component, 'onAnnotationFilterChange');
       stateService.selectedDrawing$ = of({ id: 'changedId' } as Drawing);
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.annotationGroups$ = of(<any>[]);
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -3188,7 +3206,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(component, 'onAnnotationFilterChange');
       component.drawingChanged = false;
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.annotationGroups$ = of(<any>[]);
 
       // startSubscriptions() is called from ngOnInit, but that has its own call to setDefaultAnnotationFilterState
@@ -3202,7 +3219,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       estimatesFacade.selectedSubJob$ = of({ id: '1', name: 'subJob 1' });
       spyOn(component, 'updateAnnotationFilterCategories');
       spyOn(component, 'onAnnotationFilterChange');
-      
+
       component.drawingChanged = false;
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       const groups = <any>[{ id: 'gid0', subJobId: '1', drawingId: "mockDrawingId1" }, { id: 'gid1', drawingId: "'mockDrawingId1" }];
@@ -3265,8 +3282,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('toggleCanvasRefresh() should invoke toggleCanvasRefresh(true) of annotationsFacade', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOn(annotationsFacade, 'toggleCanvasRefresh');
     fixture.detectChanges();
     component.toggleCanvasRefresh();
     expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
@@ -3768,6 +3783,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFilterState.layers).toEqual({});
       });
 
+      it('should NOT populate the filter state layers if there are undefined annotation layers', () => {
+        component.annotationLayers = [ undefined ];
+
+        component.setDefaultAnnotationFilterState();
+
+        expect(component.annotationFilterState.layers).toEqual({});
+      });
+
       it('should set value to indicate filters are not in use', () => {
         component.annotationUsers = null;
 
@@ -3807,7 +3830,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.cancelSplit).toHaveBeenCalled();
       });
 
-     
+
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
         const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
         spyOn(component, 'doAnnotationFiltering').and.returnValue(group);
@@ -4896,7 +4919,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
       ];
 
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.annotationGroups$ = of(newGroups);
       component.allCountableAnnotations = oldAnnoations;
 
@@ -4999,7 +5021,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           ],
         },
       ];
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.annotationGroups$ = of(groups);
       component.allCountableAnnotations = oldAnnoations;
 
@@ -5116,7 +5137,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
-      
+
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();

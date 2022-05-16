@@ -38,7 +38,8 @@
     "convertDrawing": "Failed to process drawing",
     "editDrawingName": "Failed to update the drawing name to ",
     "physicalDrawing": "Physical Drawing",
-    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate."
+    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
+    "drawingExportError": "The drawing could not be downloaded. Please try again."
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -110,7 +111,8 @@
       "uncount": "Uncounted Points",
       "undo": "Undo",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "addToRun": "Add to Run"
     },
     "drawingScale": {
       "noScale": "No Scale",

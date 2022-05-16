@@ -11,7 +11,7 @@ export interface IEnvironment {
   readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly consumerKey: string;
-  readonly customAssemblyURI: string;
+  readonly assetURI: string;
   readonly featureFlagURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
@@ -40,7 +40,7 @@ export class IEnvironmentTest implements IEnvironment {
   authorizationURI = null;
   clientIdQ = null;
   consumerKey = null;
-  customAssemblyURI = null;
+  assetURI = null;
   featureFlagURI = null;
   licenseFeatures = null;
   licenseURI = null;

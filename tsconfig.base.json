@@ -86,6 +86,9 @@
       ],
       "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
+      "@hcworkspace/shared/assemblies/data-access": ["libs/shared/assemblies/data-access/src/index.ts"],
+      "@hcworkspace/shared/assemblies/feature": ["libs/shared/assemblies/feature/src/index.ts"],
+      "@hcworkspace/shared/assemblies/model": ["libs/shared/assemblies/model/src/index.ts"],
       "@hcworkspace/shared/autocount/data-access": ["libs/shared/autocount/data-access/src/index.ts"],
       "@hcworkspace/shared/autocount/feature": ["libs/shared/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/autocount/model": ["libs/shared/autocount/model/src/index.ts"],
@@ -151,6 +154,8 @@
       "@hcworkspace/shared/login-orchestration/data-access": [
         "libs/shared/login-orchestration/data-access/src/index.ts"
       ],
+      "@hcworkspace/shared/logout/data-access": ["libs/shared/logout/data-access/src/index.ts"],
+      "@hcworkspace/shared/logout/feature": ["libs/shared/logout/feature/src/index.ts"],
       "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/data-access": ["libs/shared/mep-license-v3/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/feature": ["libs/shared/mep-license-v3/feature/src/index.ts"],
