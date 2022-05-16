@@ -18,6 +18,7 @@ import {
   reducerError,
   reducerEditComponent,
   reducerSelectedItem,
+  reducerCommonProperties
 } from './+state/elementselector-shell.reducer';
 import { ElementSelectorEffects } from './+state/elementselector-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
@@ -48,6 +49,7 @@ import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gain
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
     StoreModule.forFeature('Error', reducerError),
     StoreModule.forFeature('EditComponent', reducerEditComponent),
+    StoreModule.forFeature('CommonProperties', reducerCommonProperties),
     StoreModule.forFeature('SelectedItem', reducerSelectedItem),
     EffectsModule.forRoot([ElementSelectorEffects]),
     TeklamepElementselectorGainsightModule,

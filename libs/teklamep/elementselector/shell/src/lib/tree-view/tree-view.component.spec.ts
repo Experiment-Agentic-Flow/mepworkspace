@@ -9,12 +9,7 @@ import { TreeViewComponent } from './tree-view.component';
 import { DevextremeTestDoublesModule, DxTreeViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import {
-  keyEvent,
-  UtilsService,
-  MeasureUnit,
-  SelectableProperties,
-} from '@hcworkspace/teklamep/elementselector/util';
+import { keyEvent, UtilsService, MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -30,6 +25,7 @@ import {
   TrimbleIdState,
   EditComponentState,
   SelectedItemState,
+  CommonPropertiesState,
 } from '../+state/elementselector-shell.reducer';
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { By } from '@angular/platform-browser';
@@ -42,6 +38,7 @@ describe('TreeViewComponent', () => {
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
     EditComponent: EditComponentState;
+    CommonProperties: CommonPropertiesState;
     SelectedItem: SelectedItemState;
   }>;
   let component: TreeViewComponent;
@@ -132,6 +129,7 @@ describe('TreeViewComponent', () => {
       editComponent: undefined,
       isComponentLoading: false,
     },
+    CommonProperties: { commonProperties: {} },
     SelectedItem: {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
@@ -170,6 +168,7 @@ describe('TreeViewComponent', () => {
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
+        CommonProperties: CommonPropertiesState;
         SelectedItem: SelectedItemState;
       }>
     >(Store) as MockStore<{
@@ -179,6 +178,7 @@ describe('TreeViewComponent', () => {
       Filters: FiltersState;
       TrimbleId: TrimbleIdState;
       EditComponent: EditComponentState;
+      CommonProperties: CommonPropertiesState;
       SelectedItem: SelectedItemState;
     }>;
     fixture = TestBed.createComponent(TreeViewComponent);
@@ -842,27 +842,7 @@ describe('TreeViewComponent', () => {
 
     using
       .cases(
-        [undefined, true, 0],
-        [
-          {
-            product: {
-              manufacturerName: 'invalid_manufacturer',
-            },
-          },
-          false,
-          0,
-        ],
-        [
-          {
-            product: {
-              manufacturerName: 'manufacturer_2',
-              line: 'invalid_productline',
-            },
-          },
-
-          false,
-          0,
-        ],
+        [undefined, true, {}, 0],
         [
           {
             product: {
@@ -871,19 +851,43 @@ describe('TreeViewComponent', () => {
             },
           },
           false,
-          1,
-        ]
+          undefined,
+          2,
+        ],
+        [undefined, false, { manufacturerName: 'manufacturer_2', productLine: 'test' }, 2]
       )
-      .it('preselectProductLine', (editComponent, isComponentLoading, selectItemCalledTimes) => {
-        spyOn(component, 'selectItem').and.callFake(() => {});
-        store.setState({ ...mockedState, EditComponent: { editComponent, isComponentLoading } });
-        component.manufacturers = TreeViewComponentMocks.manufacturers;
+      .it('preselectProductLine', (editComponent, isComponentLoading, commonProperties, selectItemCalledTimes) => {
+        spyOn(component, 'selectProductLine');
+        store.setState({
+          ...mockedState,
+          EditComponent: {
+            ...mockedState.EditComponent,
+            editComponent: editComponent,
+            isComponentLoading: isComponentLoading,
+          },
+          CommonProperties: { ...mockedState.CommonProperties, commonProperties: commonProperties },
+        });
 
         component.preselectProductLine();
 
-        expect(component.selectItem).toHaveBeenCalledTimes(selectItemCalledTimes);
+        expect(component.selectProductLine).toHaveBeenCalledTimes(selectItemCalledTimes);
       });
   });
+
+  [
+    { manufacturerName: 'manufacturer_1', productLine: 'pls_1', calledTimes: 1 },
+    { manufacturerName: 'manufacturer_1', productLine: 'random', calledTimes: 0 },
+    { manufacturerName: 'random', productLine: 'random', calledTimes: 0 },
+  ].forEach((testCase) =>
+    it('should select the correct product line', () => {
+      component.manufacturers = TreeViewComponentMocks.manufacturers;
+      spyOn(component, 'selectItem').and.callFake(() => {});
+
+      component.selectProductLine(testCase.manufacturerName, testCase.productLine);
+
+      expect(component.selectItem).toHaveBeenCalledTimes(testCase.calledTimes);
+    })
+  );
 
   using
     .cases(
