@@ -501,21 +501,6 @@ describe('AssembliesContentProvider', () => {
           component: { traser: { column3Price: 50, uom: 'C' }, accubid: { labor: 3.2, uom: 'C' } },
           expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50 },
         },
-        {
-          isLengthCountAssembliesEnabled: true,
-          component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'E' } },
-          expected: { priceLaborUnit: 100, laborHours: 320 },
-        },
-        {
-          isLengthCountAssembliesEnabled: true,
-          component: { pricing: { list: 5, uom: 'C' }, labor: { value: 14, uom: 'M' } },
-          expected: { priceLaborUnit: 1000, unitPrice: 50 },
-        },
-        {
-          isLengthCountAssembliesEnabled: true,
-          component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'C' } },
-          expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50 },
-        },
       ].forEach((testCase: any) => {
         it(`should maintain a single priceLaborUnit value the selected assembly child component when the price 7 labor uom values differ`, () => {
           const searchAdapter = TestBed.inject(AssemblySearchAdapter);
@@ -529,6 +514,49 @@ describe('AssembliesContentProvider', () => {
           };
           spyOn(assemblySearchService, 'searchAssembly').and.returnValue(of(assemblyDetail));
 
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const emits: ContentItem[] = [];
+          subject
+            .getContentDetails('42336', testCase.isLengthCountAssembliesEnabled)
+            .subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+          expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
+        });
+      });
+
+      [
+        {
+          isLengthCountAssembliesEnabled: true,
+          component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'E' } },
+          expected: { priceLaborUnit: 100, laborHours: 320 },
+          assemblyType: AssemblyType.Count
+        },
+        {
+          isLengthCountAssembliesEnabled: true,
+          component: { pricing: { list: 5, uom: 'C' }, labor: { value: 14, uom: 'M' } },
+          expected: { priceLaborUnit: 1000, unitPrice: 50 },
+          assemblyType: AssemblyType.Length
+        },
+        {
+          isLengthCountAssembliesEnabled: true,
+          component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'C' } },
+          expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50 },
+          assemblyType: AssemblyType.LengthAndCount
+        },
+      ].forEach((testCase: any) => {
+        it(`should maintain a single priceLaborUnit value the selected assembly child component when the price 7 labor uom values differ`, () => {
+          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          searchAdapter.cachedSearchResults = [];
+          searchAdapter.cachedLengthCountSearchResults = [];
+          const assemblySearchService = TestBed.inject(AssemblySearchService);
+          const assemblyDetail: LengthCountAssemblyDetail = {
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            components: [testCase.component],
+            assemblyType: testCase.assemblyType
+          };
+          spyOn(assemblySearchService, 'searchLengthCountAssembly').and.returnValue(of(assemblyDetail));
+          
           const subject = TestBed.inject(AssembliesContentProvider);
           const emits: ContentItem[] = [];
           subject
