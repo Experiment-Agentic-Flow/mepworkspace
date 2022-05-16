@@ -55,4 +55,9 @@ export class AssemblySearchService {
     const url = `${this.config.topazAssemblyURI}/StaticAssemblies/${assemblyId}?api-version=3`;
     return this.httpClient.get<AssemblyDetail>(url);
   }
+
+  searchLengthCountAssembly(assemblyId): Observable<LengthCountAssemblyDetail> {
+    const url = `${this.config.topazAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
+    return this.httpClient.get<LengthCountAssemblyDetail>(url);
+  }
 }
