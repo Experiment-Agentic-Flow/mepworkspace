@@ -64,7 +64,6 @@
       "account": "Account #",
       "emailOrderToSupplier": "Email order to supplier",
       "contactEmail": "Contact Email",
-      "contactEmailPlaceholder": "Enter in email address",
       "deliveryDetails": "Delivery Details",
       "requiredDate": "Required By Date",
       "datePlaceholder": "mm/dd/yyyy",

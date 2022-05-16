@@ -10,7 +10,7 @@
   width: 150px;
 }
 
-::ng-deep #details-container {
+:host ::ng-deep #details-container {
   .order-status-select.ng-select .ng-select-container .ng-value-container {
     justify-content: center;
   }
