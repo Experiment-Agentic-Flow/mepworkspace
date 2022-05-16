@@ -5,7 +5,32 @@ img{
   border-radius: 5px 5px 0 0;
   aspect-ratio: 2.3;
   object-fit: cover;
-  margin-bottom: 10px;
+}
+
+.top-image.with-button{
+  border-radius: 0
+}
+
+.close{
+  margin: 0;
+  background: none;
+  border: none;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem 1rem calc(1rem - 1px);
+  border-bottom: 1px solid #e0e1e9;
+  border-top-left-radius: 0.125rem;
+  border-top-right-radius: 0.125rem;
+}
+
+h5 {
+  font-size: 1rem;
+  margin-top: 0.1rem;
+  margin-bottom: 0;
 }
 
 .form-group{
