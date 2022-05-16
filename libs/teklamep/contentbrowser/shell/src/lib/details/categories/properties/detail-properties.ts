@@ -97,7 +97,7 @@ export class DetailProperties {
   };
   static readonly tankDiameter: DetailProperty = {
     labelName: 'tankDiameter',
-    objectPropertyName: DetailProperties.templateAttributesPath + '.tankDiameter',
+    objectPropertyName: DetailProperties.templateAttributesPath + '.diameter',
   };
   static readonly volume: DetailProperty = {
     labelName: 'volume',
@@ -302,5 +302,9 @@ export class DetailProperties {
   static readonly controlType: DetailProperty = {
     labelName: 'controlType',
     objectPropertyName: DetailProperties.templateAttributesPath + '.controlType',
+  };
+  static readonly connectorDiameter: DetailProperty = {
+    labelName: 'connectorDiameter',
+    objectPropertyName: DetailProperties.templateAttributesPath + '.diameter1Description',
   };
 }
