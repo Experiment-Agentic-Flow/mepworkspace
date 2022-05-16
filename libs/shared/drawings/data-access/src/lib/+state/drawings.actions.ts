@@ -1,11 +1,7 @@
+import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { Drawing, Legend, Page, TransformMatrix, UploadRequest, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import { Action } from '@ngrx/store';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing, TransformMatrix } from '../../../../model/src/lib/models/drawing-model';
 
-import { UploadRequestResponse } from '../../../../model/src/lib/models/upload-request-response';
-import { UploadRequest } from '../../../../model/src/lib/models/upload-request';
-import { Page } from '../../../../model/src/lib/models/conversion-result';
-import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
@@ -69,6 +65,10 @@ export enum DrawingsActionTypes {
   SaveCalibratedDrawingScale = '[Drawing Scales] Save Calibrated Drawing Scale',
   CalibratedScaleSaved = '[Drawing Scales] Calibrated Scale Saved',
   SaveCalibratedDrawingScaleError = '[Drawing Scales] Revert Calibrated Drawing Scale Error',
+
+  SaveLegend = '[Drawings] Save Legend',
+  SaveLegendSuccess = '[Drawings] Save Legend Success',
+  SaveLegendError = '[Drawings] Save Legend Error',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
@@ -380,6 +380,21 @@ export class SaveCalibratedDrawingScaleError implements Action {
   constructor(public payload: any) { }
 }
 
+export class SaveLegend implements Action {
+  readonly type = DrawingsActionTypes.SaveLegend;
+  constructor(public drawingId: string, public legend: Legend) { }
+}
+
+export class SaveLegendSuccess implements Action {
+  readonly type = DrawingsActionTypes.SaveLegendSuccess;
+  constructor(public drawingId: string, public legend: Legend) { }
+}
+
+export class SaveLegendError implements Action {
+  readonly type = DrawingsActionTypes.SaveLegendError;
+  constructor(public error: any, public drawingId: string, public legend: Legend) { }
+}
+
 export class UnitsOfMeasurementLoaded implements Action {
   readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
   constructor(public payload: UnitOfMeasure[]) { }
@@ -488,6 +503,7 @@ export type DrawingsAction =
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | GetDrawingsWithAnnotations | GetDrawingsWithAnnotationsSuccess | GetDrawingsWithAnnotationsError
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
+  | SaveLegend | SaveLegendSuccess | SaveLegendError
   | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess
   | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError;
 
