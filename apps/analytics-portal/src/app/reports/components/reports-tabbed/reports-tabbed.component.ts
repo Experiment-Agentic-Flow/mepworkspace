@@ -73,7 +73,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   private resizeTimer: any;
   private subscriptions: Subscription[] = [];
 
-  private expirationTimer: any;
+  private expirationTimers: any[] = [];
 
   constructor(
     public reportsService: ReportsService,
@@ -148,7 +148,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   ngOnDestroy(): void {
-    clearInterval(this.expirationTimer);
+    this.expirationTimers.forEach(e => clearInterval(e));
     this.subscriptions.forEach(s => s.unsubscribe());
   }
 
@@ -472,7 +472,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     });
   }
 
-  public setTokenExpirationListener(minutesToRefresh = 2): void {
+  public setTokenExpirationListener(minutesToRefresh = 3): void {
     const currentTime = Date.now();
     const expiration = Date.parse(this.embedToken.expiration);
     const safetyInterval = minutesToRefresh * 60 * 1000;
@@ -487,11 +487,18 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     } else {
       this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
 
-      this.expirationTimer = setTimeout(() => {
+      this.expirationTimers.push(setTimeout(() => {
+        // whichever timer runs out first will reset everything
+        this.expirationTimers.forEach(e => clearInterval(e));
+        this.reportTabs.forEach(t => {
+          t.report = null;
+          this.reportsService.resetHtmlElement(t.element.nativeElement);
+        });
+
         this.displayReport(() => {
           this.logService.writeLine(['displayReport() called at the requested interval', timeout]);
         });
-      }, timeout);
+      }, timeout));
     }
   }
 
