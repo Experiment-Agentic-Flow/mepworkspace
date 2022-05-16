@@ -39,6 +39,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   selectAll = false;
   userId: string = undefined;
   selectedEstimateId: string;
+  selectedEstimateName: string;
   uploadButtonId = 'new-drawing-list-upload-button';
   useTrimbleConversionService: boolean;
   noRowsSelected$ = new BehaviorSubject(true);
@@ -107,9 +108,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       })
     });
 
-    this.stateService.selectedEstimateId$
+
+    this.stateService.selectedEstimate$
       .pipe(take(1))
-      .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
+      .subscribe((selectedEstimate) => {
+        this.selectedEstimateId = selectedEstimate.id;
+        this.selectedEstimateName = selectedEstimate.name;
+      });
   }
 
   ngAfterViewInit() {
@@ -343,8 +348,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({ selectedRowKeys, component, selectedRowsData }: any) {
-    if (selectedRowsData.some(x => x.isConverting))
+    if (selectedRowsData.some(x => x.isConverting)) {
       return;
+    }
+
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
       this.noRowsSelected$.next(false);
@@ -361,6 +368,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.noRowsSelected$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
 
+    if(selectedRowsData.some(x => !x.isDigitalDrawing)){
+      this.noRowsSelected$.next(true);
+    }
     // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
       ...this.gridOptions,
@@ -479,6 +489,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   download() {
     const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
-    this.drawingsFacade.downloadDrawings(selectedDrawingIds);
+    this.drawingsFacade.downloadDrawings(selectedDrawingIds, this.selectedEstimateName);
   }
 }

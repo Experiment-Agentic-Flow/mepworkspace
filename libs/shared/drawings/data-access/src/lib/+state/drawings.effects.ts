@@ -505,7 +505,7 @@ export class DrawingsEffects implements OnInitEffects {
   downloadDrawings$ = createEffect(() => this.actions$.pipe(
       ofType<DownloadDrawings>(DrawingsActionTypes.DownloadDrawings),
       switchMap((action) => {
-        return this.exportService.exportDrawings(action.drawingIds)
+        return this.exportService.exportDrawings(action.drawingIds, action.estimateName)
           .pipe(
             map(() => new DownloadDrawingsSuccess()),
             catchError( (_) => {
