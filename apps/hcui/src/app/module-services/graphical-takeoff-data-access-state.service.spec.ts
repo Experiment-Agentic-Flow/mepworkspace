@@ -61,6 +61,17 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     expect(notifyServiceSpy).toHaveBeenCalled();
   });
 
+  it('Should call not call notifyDetachedWindows when enableDetachedWindows$ is false', () => {
+    const subject = TestBed.inject(GraphicalTakeoffDataAccessStateService);
+    subject.enableDetachedWindows$ = of(false);
+    const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+   
+    const notifyServiceSpy = spyOn(notifyDetachedWindowService, 'notifyDetachedWindows');
+    subject.notifyDetachedWindows();
+
+    expect(notifyServiceSpy).not.toHaveBeenCalled();
+  });
+
   describe('enableDetachedWindows$', () => {  
       it(`should provide true when TruEst_LC_DetachedWindows is true`, () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade);
