@@ -43,7 +43,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [
-    <Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
@@ -56,6 +56,7 @@ export const environment: IEnvironment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
+    drawingLegend: false,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
@@ -81,7 +82,8 @@ export const environment: IEnvironment = {
     subJobs: true,
     selectionOutline: false,
     pinnedViews: false,
-    linkedViews: false
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

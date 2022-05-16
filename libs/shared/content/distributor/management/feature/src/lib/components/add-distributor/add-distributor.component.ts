@@ -93,7 +93,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   }
 
   loadDistributors = (loadOptions): Promise<any> => {
-    const pageNumber = loadOptions['skip'] === 0 ? 1 : loadOptions['skip'] / loadOptions['take'] + 1;
+    const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
     return this.distributorManagementService
       .searchDistributors(

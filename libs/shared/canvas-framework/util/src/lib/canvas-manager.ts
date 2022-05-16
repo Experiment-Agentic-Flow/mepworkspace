@@ -4,8 +4,10 @@ import {
   COMMAND
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
+  ActionType,
   Annotation,
   CalibrationKnownLength,
+  CrudOperation,
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
@@ -80,6 +82,7 @@ import { UncountUtils } from './core/utilities.uncount';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -90,6 +93,9 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private linkedPartnerIds = [];
+  private readonly LINKED_VIEW_SVG = 'play2.svg';
+  private readonly ASSET_PATH = "/assets/estimation/images";
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -503,6 +509,25 @@ export class CanvasManager {
     ActiveCanvas.canvas.clear();
   }
 
+  setDrawingView(drawingId, viewport) {
+    if (ActiveCanvas.drawingId !== drawingId) {
+      this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
+        this.setView(viewport);
+      });
+      CallbackHandler.invoke({ name: Constants.CALLBACK.drawingChangedCallBack, type: 'notify', data: drawingId });
+    }
+    else {
+      this.setView(viewport);
+    }
+  }
+
+  setView(viewport) {
+    this.forEachCanvas((canvas) => {
+      canvas.setCanvasPanZoom(viewport.tx, viewport.ty, viewport.a);
+    });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
   setViewport(viewport: { width: number; height: number }) {
     this.forEachCanvas((canvas) => {
       canvas.setDimensions({ width: viewport.width, height: viewport.height });
@@ -573,7 +598,14 @@ export class CanvasManager {
   loadDrawing(drawing: any) {
     if (drawing && (Object.keys(drawing).length > 0)) {
       if (!drawing.rotation) drawing.rotation = 0;
-      this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
+      if (!drawing.imagePath && drawing.pngPath) {
+        this.setBackgroundImage(drawing.pngPath, drawing.rotation, drawing.transformMatrix);
+        this.setDrawingDPI(Config.RASTER_IMAGE_DPI);
+      } else {
+        this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
+        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+      }
+
       this.setActiveRevisionId(drawing.id);
       this.setActiveRevisionName(drawing.name);
       this.setDrawingScale(drawing.scale);
@@ -652,7 +684,18 @@ export class CanvasManager {
     fabric.textureSize = size;
   }
 
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
+  loadLinkedViews(linkedViews: any){
+    const linkedViewTool = new LinkedViewTool(this.dataSerializer);
+
+    linkedViews.forEach(linkedView => {
+      if(this.linkedPartnerIds.indexOf(linkedView.linkedViewId) === -1) {
+        linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false, linkedView.linkedViewId);
+        this.linkedPartnerIds.push(linkedView.linkedViewId);
+      }
+    });
+  }
+
+  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any, ) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
       ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
@@ -675,7 +718,6 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
     }
-
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
@@ -795,6 +837,20 @@ export class CanvasManager {
     }
   }
 
+  private setMultiPageRunInfoOnTool(tool: CanvasTool) {
+    if (!this.activeCanvasService.isMultiPageRunInprogress || !this.activeCanvasService.currentMultiPageRunInfo) {
+      return;
+    }
+
+    if (ActiveCanvas.drawingId === this.activeCanvasService.currentMultiPageRunInfo?.revisionId) {
+      this.activeCanvasService.cancelRun(false);
+      return;
+    }
+
+    tool.continuedRun = true;
+    tool.runInfo = this.activeCanvasService.currentMultiPageRunInfo;
+  }
+
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
@@ -803,6 +859,7 @@ export class CanvasManager {
       this.clearSelection();
     }
 
+    this.setMultiPageRunInfoOnTool(tool);
     this.setNextTakeoffOnTool(tool);
 
     if (tool.style) {
@@ -858,12 +915,11 @@ export class CanvasManager {
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
-  pauseActiveTool(){
+  pauseActiveTool() {
     ActiveTool.tool.paused = true;
-
   }
 
-  resumeActiveTool(){
+  resumeActiveTool() {
     ActiveTool.tool.paused = false;
   }
 
@@ -889,6 +945,9 @@ export class CanvasManager {
       width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
       height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
     );
+    rectangle.strokeWidth = 2;
+    rectangle.width += rectangle.strokeWidth;
+    rectangle.height += rectangle.strokeWidth;
 
     this.utilities.setObjectSpecialStyle(rectangle);
     rectangle.setCoords();
@@ -1263,18 +1322,33 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectLayer(properties: { groupId: string; layerId: string }) {
+  updateObjectLayer(properties: { groupId: string, layerId: string, linkedView: any }) {
     let objectGroup: any[];
-    const objectsToSave = [];
+
     if (!properties.groupId) {
       return;
     }
-    objectGroup = Selector.getObjectGroup(properties.groupId);
 
+    if (properties.linkedView?.linkedViewPartnerGroupId){
+      this.updateLinkedViewLayer(properties);
+    }
+    else {
+      objectGroup = Selector.getObjectGroup(properties.groupId);
+      const objectsToSave = this.updateLayerIdOnGroup(objectGroup,properties.layerId);
+
+      ActiveCanvas.canvas.requestRenderAll();
+      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+      this.bindObjectDecorations();
+      objectsToSave.length = 0;
+    }
+  }
+
+  updateLayerIdOnGroup(objectGroup, layerId: string){
+    const objectsToSave = [];
     objectGroup.forEach((obj) => {
       if (obj) {
         obj.set({
-          layerId: properties.layerId,
+          layerId: layerId,
         });
 
         obj.dirty = true;
@@ -1282,10 +1356,22 @@ export class CanvasManager {
       }
     });
 
+    return objectsToSave;
+  }
+
+  updateLinkedViewLayer(properties: { groupId: string, layerId: string, linkedView: any }){
+    const objectLinkedViewGroup = Selector.getObjectGroup(properties.groupId);
+    const groupSaveObjects = [{group: this.updateLayerIdOnGroup(objectLinkedViewGroup,properties.layerId), crudOperation: CrudOperation.save }]
+
+    //if the other link is on the same drawing, then update its layer too
+    if (objectLinkedViewGroup[0].drawingId === properties.linkedView.linkedViewPartnerDrawingId){
+      const otherLinkedViewGroup = Selector.getObjectGroup(properties.linkedView.linkedViewPartnerGroupId);
+      groupSaveObjects.push({group: this.updateLayerIdOnGroup(otherLinkedViewGroup,properties.layerId),crudOperation: CrudOperation.save });
+    }
+
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveAnnotationGroups(groupSaveObjects, { isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate });
     this.bindObjectDecorations();
-    objectsToSave.length = 0;
   }
 
   updateObjectLabel(properties: any) {
@@ -1777,7 +1863,7 @@ export class CanvasManager {
   selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
     let allTakeoffs = [];
 
-     takeoffIds.forEach((takeoffId) => {
+    takeoffIds.forEach((takeoffId) => {
       const group = Selector.getObjectsByTakeoffId(takeoffId);
 
       allTakeoffs = allTakeoffs.concat(group);
@@ -1786,7 +1872,7 @@ export class CanvasManager {
     this.selectObjects(allTakeoffs, isExternal);
   }
 
-  private selectObjects(getObjectsToSelect: any[] , isExternal: boolean) {
+  private selectObjects(getObjectsToSelect: any[], isExternal: boolean) {
     const objects = getObjectsToSelect || [];
 
     const objectsToSelect = objects.filter((obj) => obj.selectable);
@@ -2098,5 +2184,13 @@ export class CanvasManager {
 
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
+  }
+
+  filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+      type: 'notify',
+      data: { filterTakeoffIds },
+    });
   }
 }

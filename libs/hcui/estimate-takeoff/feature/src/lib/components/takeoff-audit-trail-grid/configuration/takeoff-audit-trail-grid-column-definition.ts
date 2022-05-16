@@ -22,6 +22,7 @@ import {
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
+import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
@@ -126,11 +127,15 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   length = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.length'),
-    dataField: 'quantity',
+    dataField: 'length',
     name: 'length',
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
     },
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
@@ -139,7 +144,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity,
+        validationCallback: this.validateQuantity,
       }),
       createRangeRule({
         max: 9999999999.999,
@@ -156,11 +161,15 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   count = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.count'),
-    dataField: 'quantity',
+    dataField: 'count',
     name: 'count',
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
     },
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
@@ -169,7 +178,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity,
+        validationCallback: this.validateQuantity,
       }),
       createRangeRule({
         max: 9999999999.999,
@@ -335,7 +344,13 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   });
 
   validateAssemblyQuantity(eventArg) {
-    if (eventArg.data.isAssembly && eventArg.value === 0) {
+    if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
+      return false;
+    }
+    return true;
+  }
+  validateQuantity(eventArg) {
+    if (eventArg.value === 0) {
       return false;
     }
     return true;

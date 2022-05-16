@@ -89,6 +89,8 @@ apps/hcui-e2e/Retry0/
 /.vs
 **/testreports/**/*
 
+**/tmp/nx/**/*
+
 htmlReport.html
 screenshots
 libs/teklamep/coverage/libs/web-browser-bridge/base.css

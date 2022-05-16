@@ -36,9 +36,6 @@ export class TakeoffContentService {
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
               );
-              if(isLengthCountAssembliesEnabled) {
-                estimateLineItem.assemblyType = estimateLineItem.assemblyType?.toString() === 'Length & Count' ? AssemblyType.LengthAndCount : estimateLineItem.assemblyType;
-              }
               return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
             })
           );

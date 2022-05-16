@@ -1,7 +1,8 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { ScaleType} from '@hcworkspace/data-models/estimate-models';
 import {
+  ActionType,
   CalibrationKnownLength,
+  CrudOperation,
   ImageName,
   ManualAlignStep,
   OriginalImageConfig,
@@ -71,10 +72,11 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
-import { Image } from 'fabric/fabric-impl';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { of } from 'rxjs';
+import { data } from 'jquery';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -356,7 +358,7 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
-        jasmine.any(ArrowLineTool)
+        jasmine.any(ArrowLineTool),
       ]);
     });
 
@@ -440,7 +442,7 @@ describe('CanvasManager', () => {
 
   describe('pauseActiveTool()', () => {
     it('should set the ActiveTool.tool.paused property to true', () => {
-      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.name = 'linkedView';
       ActiveTool.tool.paused = false;
 
       canvasManager.pauseActiveTool();
@@ -451,7 +453,7 @@ describe('CanvasManager', () => {
 
   describe('resumeActiveTool()', () => {
     it('should set the ActiveTool.tool.paused property to false', () => {
-      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.name = 'linkedView';
       ActiveTool.tool.paused = true;
 
       canvasManager.resumeActiveTool();
@@ -553,6 +555,74 @@ describe('CanvasManager', () => {
       } as NextTakeoff);
       expect(canvasManager.changeTool).toHaveBeenCalledWith(command);
     });
+  });
+
+  describe('setMultiPageRunInfoOnTool', () => {
+
+    it('should set multipage run info on tool before changing tool', () => {
+
+      ActiveCanvas.drawingId = "drawing-id-1";
+
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({ revisionId: 'drawing-id-2' });
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      canvasManager.changeTool(command);
+
+      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(setTool.continuedRun).toEqual(true);
+      expect(setTool.runInfo).toEqual({ revisionId: 'drawing-id-2' })
+    });
+
+    it('should not set multipage run info on tool if there is no multipage run in progress', () => {
+
+      ActiveCanvas.drawingId = "drawing-id-1";
+
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({ revisionId: 'drawing-id-2' });
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+
+      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      canvasManager.changeTool(command);
+
+      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(setTool.continuedRun).toBeFalsy();
+      expect(setTool.runInfo).toBeUndefined();
+    });
+
+    it('should not set multipage run info on tool if there is no multipage run info', () => {
+
+      ActiveCanvas.drawingId = "drawing-id-1";
+
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      canvasManager.changeTool(command);
+
+      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(setTool.continuedRun).toBeFalsy();
+      expect(setTool.runInfo).toBeUndefined();
+    });
+
+    it('should call cancel run if multi page run is continued on the same drawing', () => {
+      ActiveCanvas.drawingId = "drawing-id-2";
+      
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id-2' });
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      canvasManager.changeTool(command);
+
+      const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(setTool.continuedRun).toBeFalsy();
+      expect(setTool.runInfo).toBeUndefined();
+      expect(activeCanvasService.cancelRun).toHaveBeenCalled();
+    });
+
   });
 
   describe('changeTool', () => {
@@ -657,7 +727,7 @@ describe('CanvasManager', () => {
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
       rectangle.height = 95;
       rectangle.width = 120;
-      rectangle.strokeWidth = 4;
+      rectangle.strokeWidth = 5;
       rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
@@ -685,7 +755,12 @@ describe('CanvasManager', () => {
 
       canvasManager.changeTool(command as CanvasCommand);
 
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
+        ...rectangle,
+        strokeWidth: 2,
+        height: rectangle.height + 2,
+        width: rectangle.width + 2,
+      });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
       const expectedSettings = { x: 878, y: 441, scale: 5 };
@@ -715,7 +790,7 @@ describe('CanvasManager', () => {
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
       rectangle.height = 95;
       rectangle.width = 120;
-      rectangle.strokeWidth = 4;
+      rectangle.strokeWidth = 5;
       rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
@@ -742,7 +817,12 @@ describe('CanvasManager', () => {
 
       canvasManager.changeTool(command as CanvasCommand);
 
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
+        ...rectangle,
+        strokeWidth: 2,
+        height: rectangle.height + 2,
+        width: rectangle.width + 2,
+      });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
 
@@ -1046,6 +1126,58 @@ describe('CanvasManager', () => {
       canvasManager.changeZoom(0);
 
       expect(ActiveCanvas.zoomToPoint).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setDrawingView', () => {
+    it('should call setView if drawingId matches ActiveCanvas.drawingId without invoking CallbackHandler', () => {
+      const setViewSpy = spyOn(canvasManager, 'setView');
+      const viewport = "viewport";
+      ActiveCanvas.drawingId = "test";
+
+      canvasManager.setDrawingView("test", viewport);
+
+      expect(setViewSpy).toHaveBeenCalledWith(viewport);
+      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+    });
+
+    it('should change the drawing before calling setView if drawingId does not match ActiveCanvas.drawingId', () => {
+      const setViewSpy = spyOn(canvasManager, 'setView');
+      const viewport = "viewport";
+      ActiveCanvas.drawingId = "no match";
+      const invocation = {
+        name: Constants.CALLBACK.drawingChangedCallBack,
+        type: 'notify',
+        data: 'drawingId'
+      };
+
+      canvasManager.loadedDrawingUrl$ = of("test1");
+      canvasManager.setDrawingView('drawingId', viewport);
+      canvasManager.loadedDrawingUrl$ = of("test2");
+
+      expect(setViewSpy).toHaveBeenCalledWith(viewport);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+    });
+  });
+
+  describe('setView', () => {
+    it('should call setCanvasPanZoom and requestRenderAll for each canvas with viewport values', () => {
+      const viewport = {
+        tx: 1000,
+        ty: 500,
+        a: 80
+      };
+
+      canvasManager.setView(viewport);
+
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas, ActiveCanvas.backgroundCanvas].forEach((canvas) => {
+        expect(canvas.setCanvasPanZoom).toHaveBeenCalledWith(
+          viewport.tx,
+          viewport.ty,
+          viewport.a
+        );
+      });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
@@ -1378,13 +1510,13 @@ describe('CanvasManager', () => {
       ActiveCanvas.foregroundCanvas = null;
 
       expect(canvasManager.cancelRun).not.toThrow();
-    })
+    });
   });
 
   describe('endRun()', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
-        spyOn(canvasManager,"resumeActiveTool");
+        spyOn(canvasManager, 'resumeActiveTool');
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1540,6 +1672,7 @@ describe('CanvasManager', () => {
         spyOn(canvasManager, 'setActiveRevisionId');
         spyOn(canvasManager, 'setActiveRevisionName');
         spyOn(canvasManager, 'setDrawingScale');
+        spyOn(canvasManager, 'setDrawingDPI');
 
         canvasManager.loadDrawing(drawing);
 
@@ -1549,7 +1682,41 @@ describe('CanvasManager', () => {
         expect(canvasManager.setActiveRevisionId).toHaveBeenCalledWith(drawing.id);
         expect(canvasManager.setActiveRevisionName).toHaveBeenCalledWith(drawing.name);
         expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
+        expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.SVG_IMAGE_DPI);
       });
+    });
+
+    it(`should set drawing DPI as ${Config.RASTER_IMAGE_DPI} if drawing has no imagePath`, () => {
+      const drawing = {
+        id: 'Test',
+        userId: 'Test',
+        name: 'Test',
+        originalFileName: 'Test',
+        imagePath: null,
+        pngPath: 'Test.png',
+        thumbnailPath: 'Test',
+        estimateId: 'Test',
+        scaleId: 'Test',
+        rotation: 5,
+        drawingStatus: 'Test',
+        pageNumber: 5,
+        order: 5,
+        isConverting: false,
+        createdDate: 'Test',
+        scale: null,
+        isDigitalDrawing: false,
+        isNoDrawing: false,
+        hasAnnotations: false,
+        transformMatrix: { test: 123.45 },
+      };
+
+      spyOn(canvasManager, 'setBackgroundImage');
+      spyOn(canvasManager, 'setDrawingDPI');
+      canvasManager.loadDrawing(drawing);
+      expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.pngPath, drawing.rotation, {
+        test: 123.45,
+      });
+      expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.RASTER_IMAGE_DPI);
     });
   });
 
@@ -1584,7 +1751,7 @@ describe('CanvasManager', () => {
     it('should call setIsoMode with true in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
-      newScale.id = ISO_METRIC_SCALE_ID
+      newScale.id = ISO_METRIC_SCALE_ID;
       spyOn(canvasManager, 'setIsoMode');
       canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
@@ -2291,6 +2458,53 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('updateLinkedViewLayer', () => {
+    it('should find the group of the link selected and update its layer id and ignore its partner link if it is on a different drawing', () => {
+      const groupObj1 = { groupId: 'gid', layerId: 'layer-id1', drawingId: "456", set(newLayerId){ this.layerId = newLayerId}, dirty: false };
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([groupObj1]);
+
+      const properties = { groupId: 'gid', layerId: 'layerid2', linkedView: {linkedViewPartnerDrawingId:"123" } };
+
+      canvasManager.updateLinkedViewLayer(properties);
+
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith([
+        {
+          group: [jasmine.objectContaining({ groupId: 'gid' , layerId: jasmine.objectContaining({ layerId: 'layerid2' }), dirty: true})],
+          crudOperation: CrudOperation.save
+        }],{ isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should find the group of the link selected and update its layer id and also set its partner link layerid if it is on the same drawing', () => {
+      const groupObj1 = { groupId: 'gid1', layerId: 'layer-id1', drawingId: "123", set(newLayerId){ this.layerId = newLayerId}, dirty: false };
+      const groupObj2 = { groupId: 'gid2', layerId: 'layer-id1', drawingId: "123", set(newLayerId){ this.layerId = newLayerId}, dirty: false };
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValues([groupObj1], [groupObj2]);
+
+      const properties = { groupId: 'gid', layerId: 'layerid2', linkedView: {linkedViewPartnerDrawingId:"123" } };
+
+      canvasManager.updateLinkedViewLayer(properties);
+
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith([
+        {
+          group: [jasmine.objectContaining({ groupId: 'gid1' , layerId: jasmine.objectContaining({ layerId: 'layerid2' }), dirty: true})],
+          crudOperation: CrudOperation.save
+        },
+        {
+          group: [jasmine.objectContaining({ groupId: 'gid2' , layerId: jasmine.objectContaining({ layerId: 'layerid2' }), dirty: true})],
+          crudOperation: CrudOperation.save
+        }],{ isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+
+  });
+
   describe('updateObjectLayer', () => {
     const GROUP_ID = 'gid';
     let groupObj1: { groupId: string; layerId: string; set: any; dirty: boolean };
@@ -2298,12 +2512,13 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
       spyOn(canvasManager, 'bindObjectDecorations');
+
       groupObj1 = { groupId: GROUP_ID, layerId: 'layer-id1', set: jasmine.createSpy('set'), dirty: false };
       spyResults.Selector.getObjectGroup = [groupObj1];
     });
 
     it('should save objects with selected layerId ', () => {
-      const properties = { groupId: GROUP_ID, layerId: 'layer-id1' };
+      const properties = { groupId: GROUP_ID, layerId: 'layer-id1', linkedView: null };
       canvasManager.updateObjectLayer(properties);
 
       groupObj1.layerId = properties.layerId;
@@ -2315,7 +2530,7 @@ describe('CanvasManager', () => {
     });
 
     it('should not allow to save objects if group id is undefined', () => {
-      const properties = { groupId: undefined, layerId: 'layer-id1' };
+      const properties = { groupId: undefined, layerId: 'layer-id1', linkedView: null };
       canvasManager.updateObjectLayer(properties);
 
       expect(groupObj1.set).not.toHaveBeenCalledWith({ layerId: 'layer-id' });
@@ -2326,11 +2541,20 @@ describe('CanvasManager', () => {
 
     it('should not set object to save if object is undefined', () => {
       spyResults.Selector.getObjectGroup = [undefined];
-      const properties = { groupId: GROUP_ID, layerId: null };
+      const properties = { groupId: GROUP_ID, layerId: null , linkedView: null};
       canvasManager.updateObjectLayer(properties);
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should call updateLinkedViewLayer if the linkedview.linkedViewPartnerGroupId property is not null', () => {
+      spyOn(canvasManager,"updateLinkedViewLayer");
+      const properties = { groupId: GROUP_ID, layerId: 'layer-id1', linkedView: {linkedViewPartnerGroupId: "123"} };
+
+      canvasManager.updateObjectLayer(properties);
+
+      expect(canvasManager.updateLinkedViewLayer).toHaveBeenCalledWith(properties);
     });
   });
 
@@ -3220,6 +3444,23 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('loadLinkedViews()', () => {
+    [
+      {left: 123, top: 456, linkedViewId: 'a'},
+      {left: 456, top: 789, linkedViewId: 'b'},
+      {left: 789, top: 123, linkedViewId: 'c'},
+    ].forEach((test) => {
+      it('should add each link in the array to the canvas passing in the path to the svg icon file ', () => {
+        const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink').and.returnValue();
+
+        canvasManager.loadLinkedViews([{left: test.left, top: test.top, linkedViewId: test.linkedViewId}]);
+
+        expect(addLinkSpy).toHaveBeenCalledWith(`/assets/estimation/images/play2.svg`,{x: test.left, y: test.top}, false, test.linkedViewId );
+        expect(addLinkSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
   describe('activateManualAlignmentMode()', () => {
     it('should hide the revised image and adjust the viewport using the original image', () => {
       const mockImage = <any>{ opacity: 1, name: ImageName.original };
@@ -3357,6 +3598,20 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('filterAnnotationsByTakeoffIds()', () => {
+    it('should invoke CallbackHandler with name = "filterAnnotationByTakeoffIds" and type="notify"', () => {
+      const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
+
+      canvasManager.filterAnnotationsByTakeoffIds(filterTakeoffIds);
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+        type: 'notify',
+        data: { filterTakeoffIds },
+      });
+    });
+  });
+
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
@@ -3403,7 +3658,7 @@ describe('CanvasManager', () => {
   });
 
   it(`getViewportTransform should return ActiveCanvas.canvas.viewportTransform`, () => {
-    ActiveCanvas.canvas.viewportTransform = [1,2,4,5];
-    expect(canvasManager.getViewportTransform()).toEqual([1,2,4,5]);
+    ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
+    expect(canvasManager.getViewportTransform()).toEqual([1, 2, 4, 5]);
   });
 });

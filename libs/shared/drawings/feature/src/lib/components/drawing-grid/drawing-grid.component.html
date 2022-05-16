@@ -1,4 +1,4 @@
-<div id="drawings-container">
+<div id="drawings-container" [mepSpinner]="isBusy$ | async" mepSpinnerSize="large">
   <dx-file-uploader
     *ngIf="useTrimbleConversionService === false"
     id="upload-drawing"

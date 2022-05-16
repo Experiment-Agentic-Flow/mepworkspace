@@ -10,7 +10,7 @@ import { CanvasSettings, KeyboardShortcuts, PolarSettings, SegmentLengths } from
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -33,6 +33,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableStyles$: Observable<boolean>;
   enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
+  enableLegend$: Observable<boolean>;
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
@@ -103,6 +104,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
     );
     this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
+    this.enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DrawingLegend || environmentFeatures.drawingLegend)
+    );
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
@@ -163,5 +167,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     ));
 
     this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
+  }
+
+  saveLegend(drawingId: string, legend: Legend) {
+    this.drawingsFacade.saveLegend(drawingId, legend);
   }
 }

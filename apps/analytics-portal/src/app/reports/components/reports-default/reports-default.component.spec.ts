@@ -132,7 +132,7 @@ describe('ReportsDefaultComponent', () => {
   });
 
   it('should trigger onResize method when window is resized', () => {
-    const spy = spyOn(component, 'onResize');
+    const spy = spyOn(component, 'onResize').and.callThrough();
     window.dispatchEvent(new Event('resize'));
     expect(spy).toHaveBeenCalled();
   });
@@ -202,7 +202,21 @@ describe('ReportsDefaultComponent', () => {
     spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
     const spy = spyOn(mockModalService, 'hide');
     component.showChooseCompany();
-    mockModalRef.content.closeEvent.emit();
+    mockModalRef.content.close();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should close the modal window when the saveEvent is emitted', () => {
+    const mockModalService = TestBed.inject(ModalService);
+    const modal = TestBed.createComponent(ChooseCompanyComponent);
+    const mockModalRef = {
+      content: modal.componentInstance
+    } as BsModalRef;
+
+    spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
+    const spy = spyOn(mockModalService, 'hide');
+    component.showChooseCompany();
+    mockModalRef.content.save();
     expect(spy).toHaveBeenCalled();
   });
 
@@ -260,19 +274,19 @@ describe('ReportsDefaultComponent', () => {
   it('should show an error when calling embedPowerBIReportInternal and recieving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getInternalEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportInternal();
-    expect(fixture.nativeElement.querySelector('.error-container')).toBeDefined();
+    expect(component.showError).toEqual(true);
   });
 
   it('should show an error when calling embedPowerBIReport and recieving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReport();
-    expect(fixture.nativeElement.querySelector('.error-container')).toBeDefined();
+    expect(component.showError).toEqual(true);
   });
 
   it('should show an error when calling embedPowerBIReportChild and recieving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getChildEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportChild();
-    expect(fixture.nativeElement.querySelector('.error-container')).toBeDefined();
+    expect(component.showError).toEqual(true);
   });
 
   it('should the callback function when calling displayReport with a callback function', async () => {

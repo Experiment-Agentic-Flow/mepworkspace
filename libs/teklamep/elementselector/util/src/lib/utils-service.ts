@@ -89,7 +89,7 @@ export class UtilsService {
   }
 
   getValidEditComponent(editComponent: any): Observable<any> {
-    const productClass = editComponent.product.class.toLowerCase();
+    const productClass = editComponent?.product.class.toLowerCase();
     return this.openModeToProductClasses.get(UserConfig.OpenMode)?.includes(productClass)
       ? of(editComponent)
       : of(null);
@@ -101,35 +101,44 @@ export class UtilsService {
    * @param collection :any
    * @returns pupulated property set
    */
-  populatePropertySet(selectableProperty: Property, collection: any): SelectableItem {
+  populatePropertySet(
+    selectableProperty: Property,
+    collection: any = undefined,
+    propertiesMap: any = undefined
+  ): SelectableItem {
     const propertySet = new SelectableItem();
 
-    if (!selectableProperty || !collection) {
+    if (!selectableProperty || (!collection && !propertiesMap)) {
       return propertySet;
     }
 
-    const catalogArticle = collection.contributors.find((item) => item.provider === 'stabi').data.templateAttributes;
-    const valueToAdd = this.contentService.getJsonProperty(
-      catalogArticle,
-      selectableProperty.propertyName,
-      EType.String
-    );
+    let valueToAdd = undefined;
+    let sortingValueToAdd = undefined;
 
-    let sortingValueToAdd = this.contentService.getJsonProperty(
-      catalogArticle,
-      selectableProperty.sortingPropertyName,
-      EType.String
-    );
+    if (propertiesMap) {
+      valueToAdd = propertiesMap[selectableProperty.propertyName];
+      sortingValueToAdd = propertiesMap[selectableProperty.sortingPropertyName];
+    } else {
+      const catalogArticle = collection.contributors.find((item) => item.provider === 'stabi').data.templateAttributes;
 
-    if (sortingValueToAdd === this.noPropValue) {
+      valueToAdd = this.contentService.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String);
+
       sortingValueToAdd = this.contentService.getJsonProperty(
         catalogArticle,
-        selectableProperty.flexiblePropertyName,
+        selectableProperty.sortingPropertyName,
         EType.String
       );
-    }
 
-    sortingValueToAdd = sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
+      if (sortingValueToAdd === this.noPropValue) {
+        sortingValueToAdd = this.contentService.getJsonProperty(
+          catalogArticle,
+          selectableProperty.flexiblePropertyName,
+          EType.String
+        );
+      }
+
+      sortingValueToAdd = sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
+    }
 
     if (valueToAdd !== this.noPropValue) {
       let measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
@@ -166,5 +175,21 @@ export class UtilsService {
       }
     }
     return MeasureUnit.none;
+  }
+
+  /**
+   * Determines selectable properties in the UI
+   * @param commonProperties:object
+   * @returns number of selectable properties
+   */
+  public getNoOfSelectableProperties(commonProperties: any): number {
+    commonProperties = commonProperties ?? {};
+    let noOfSelectableProperties = 0;
+    for (let [key, _] of Object.entries(commonProperties)) {
+      if (key.match(/diameter[0-9]+Description/i) || key === 'type') {
+        noOfSelectableProperties++;
+      }
+    }
+    return noOfSelectableProperties;
   }
 }

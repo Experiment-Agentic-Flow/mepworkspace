@@ -9,6 +9,7 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 })
 export class LengthCountAssemblyComponent implements OnInit {
   @Input() isImperialMeasurement: boolean;
+  @Input() forceReadonly = false;
   @Input() assemblyType: AssemblyType;
   @Input() set lengthValue(value: number) {
     this.lengthNumericRepresentation = value !== 0 ? value : null;

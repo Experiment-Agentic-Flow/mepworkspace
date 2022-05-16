@@ -96,6 +96,7 @@ interface IEnvironmentFeatures {
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
+  drawingLegend: boolean;
   polarModeSettings: boolean;
   symbolPoints: boolean;
   polygonWorkspaceTool: boolean;
@@ -119,6 +120,7 @@ interface IEnvironmentFeatures {
   selectionOutline: boolean;
   pinnedViews: boolean;
   linkedViews: boolean;
+  craftTableAssemblyTakeoff: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

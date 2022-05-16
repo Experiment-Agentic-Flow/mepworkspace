@@ -48,6 +48,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
+  isCopyJobPopUpVisible: boolean;
   hasEstimates: boolean;
 
   constructor(
@@ -259,6 +260,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   copyEstimate(estimate: HcuiEstimateViewModel) {
-    // TODO: Implement copy job for LC
+    this.isCopyJobPopUpVisible = true;
+  }
+
+  onCloseCopyJobPopup() {
+    this.isCopyJobPopUpVisible = false;
   }
 }

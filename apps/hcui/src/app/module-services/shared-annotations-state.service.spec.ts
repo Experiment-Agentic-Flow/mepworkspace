@@ -17,9 +17,12 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('SharedAnnotationStateService', () => {
 
+  let viewsFacade: ViewsFacade
   const licenseFacadeStub = <any>{
     featureFlagData$: of()
   }
@@ -96,7 +99,7 @@ describe('SharedAnnotationStateService', () => {
   }
 
   beforeEach(() => {
-
+    viewsFacade = MockService(ViewsFacade);
     const userSettingsFacadeStub = {
       canvasSettings$: of({ verticalLength: 'Adder'})
     }
@@ -117,7 +120,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub },
         { provide: LayersFacade, useFactory:() => layersFacadeStub },
         { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
-        { provide: DrawingsService, useFactory:() => drawingsService }
+        { provide: DrawingsService, useFactory:() => drawingsService },
+        { provide: ViewsFacade, useFactory: () => viewsFacade },
       ],
     });
   });
@@ -457,6 +461,30 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  describe('createLinkedView', () => {
+    it('Should call viewsFacade.createLinkedView', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
+      spyOn(viewsFacade, 'createLinkedView');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.createLinkedView(<any>{id:"opening_link"}, <any>{id:"closing_link"});
+
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({id:"opening_link"}, {id:"closing_link"});
+    });
+  });
+
+  describe('loadViewsForEstimate', () => {
+    it('Should call viewsFacade.loadViewsForEstimate', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
+      spyOn(viewsFacade, 'loadViewsForEstimate');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.loadViewsForEstimate("est_123");
+
+      expect(viewsFacade.loadViewsForEstimate).toHaveBeenCalledWith("est_123");
+    });
   });
 
   it('should get keyboardShortcuts from SharedUserSettingsFacade', () => {

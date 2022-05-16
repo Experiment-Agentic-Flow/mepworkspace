@@ -15,38 +15,57 @@ namespace hcui_e2e.Helper.Contacts
   {
     WebDriverManager _webDriverManager;
     WaitHelper waitHelper;
+    ContactsPage contactsPage;
     public ContactHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       waitHelper = new WaitHelper(_webDriverManager);
+      contactsPage = new ContactsPage(_webDriverManager);
     }
+
+
+    public void CancelCreateContact()
+    {
+      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[0];
+      NavigateToContactHelper();
+      contactsPage.ClickCreateContactButton();
+      CreateOrEditContactHelper(contacts);
+      contactsPage.ClickCancelEditButton();
+      contactsPage.WaitForCreateButtonToBeInvisibile();
+    }
+
+    public void CancelUpdateContact()
+    {
+      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
+      NavigateToContactHelper();
+      contactsPage.ClickFirstContactName();
+      contactsPage.ClickEditButton();
+      CreateOrEditContactHelper(updatedContacts);
+      contactsPage.ClickCancelEditButton();
+      contactsPage.WaitForCreateButtonToBeInvisibile();
+    }
+
+    public void CancelDeleteContact()
+    {
+      NavigateToContactHelper();
+      contactsPage.ClickFirstContactName();
+      contactsPage.ClickTrashCanButton();
+      contactsPage.ClickCancelDeleteButton();
+    }
+
     public void CreateContact()
     {
       Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[0];
-      ContactsPage contactsPage = new ContactsPage(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
-      contactsPage.ClickMenuContacts();
-      waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
+      NavigateToContactHelper();
       contactsPage.ClickCreateContactButton();
-      contactsPage.EnterFirstName(contacts.FirstName);
-      contactsPage.EnterLastName(contacts.LastName);
-      contactsPage.EnterEmail(contacts.Email);
-      contactsPage.EnterTelephoneNumber(contacts.TelephoneNumber);
-      contactsPage.EnterCompany(contacts.Company);
-      contactsPage.EnterAddressLine1(contacts.AddressLine1);
-      contactsPage.EnterAddressLine2(contacts.AddressLine2);
-      contactsPage.EnterCity(contacts.City);
-      contactsPage.EnterStateProvinceRegion(contacts.StateProvinceRegion);
-      contactsPage.EnterZipPostalCode(contacts.ZipPostalCode);
-      contactsPage.ClickCountryDropdownArrow();
-      contactsPage.SelectCountry(contacts.Country);
+      CreateOrEditContactHelper(contacts);
       contactsPage.ClickCreateButton();
       contactsPage.WaitForCreateButtonToBeInvisibile();
     }
 
     public void DeleteAllContacts()
     {
-      ContactsPage contactsPage = new ContactsPage(_webDriverManager);
+      NavigateToContactHelper();
       var count = contactsPage.CountOfAllContactsDisplayed();
       for (int i = 0; i < count; i++)
       {
@@ -59,27 +78,36 @@ namespace hcui_e2e.Helper.Contacts
     public void UpdateContact()
     {
       Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
-      ContactsPage contactsPage = new ContactsPage(_webDriverManager);
+      NavigateToContactHelper();
+      contactsPage.ClickFirstContactName();
+      contactsPage.ClickEditButton();
+      CreateOrEditContactHelper(updatedContacts);
+      contactsPage.ClickSaveButton();
+      contactsPage.WaitForSaveButtonToBeInvisibile();
+    }
+
+    private void CreateOrEditContactHelper(Contacts contacts)
+    {
+      contactsPage.EnterFirstName(contacts.FirstName);
+      contactsPage.EnterLastName(contacts.LastName);
+      contactsPage.EnterEmail(contacts.Email);
+      contactsPage.EnterTelephoneNumber(contacts.TelephoneNumber);
+      contactsPage.EnterCompany(contacts.Company);
+      contactsPage.EnterAddressLine1(contacts.AddressLine1);
+      contactsPage.EnterAddressLine2(contacts.AddressLine2);
+      contactsPage.EnterCity(contacts.City);
+      contactsPage.EnterStateProvinceRegion(contacts.StateProvinceRegion);
+      contactsPage.EnterZipPostalCode(contacts.ZipPostalCode);
+      contactsPage.ClickCountryDropdownArrow();
+      contactsPage.SelectCountry(contacts.Country);
+    }
+
+    private void NavigateToContactHelper()
+    {
       contactsPage.ClickMenuProjects();
       waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
       contactsPage.ClickMenuContacts();
       waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
-      contactsPage.ClickFirstContactName();
-      contactsPage.ClickEditButton();
-      contactsPage.EnterFirstName(updatedContacts.FirstName);
-      contactsPage.EnterLastName(updatedContacts.LastName);
-      contactsPage.EnterEmail(updatedContacts.Email);
-      contactsPage.EnterTelephoneNumber(updatedContacts.TelephoneNumber);
-      contactsPage.EnterCompany(updatedContacts.Company);
-      contactsPage.EnterAddressLine1(updatedContacts.AddressLine1);
-      contactsPage.EnterAddressLine2(updatedContacts.AddressLine2);
-      contactsPage.EnterCity(updatedContacts.City);
-      contactsPage.EnterStateProvinceRegion(updatedContacts.StateProvinceRegion);
-      contactsPage.EnterZipPostalCode(updatedContacts.ZipPostalCode);
-      contactsPage.ClickCountryDropdownArrow();
-      contactsPage.SelectCountry(updatedContacts.Country);
-      contactsPage.ClickSaveButton();
-      contactsPage.WaitForSaveButtonToBeInvisibile();
     }
   }
 }
