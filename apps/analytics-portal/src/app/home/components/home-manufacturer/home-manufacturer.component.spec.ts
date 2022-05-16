@@ -42,12 +42,12 @@ describe('HomeManufacturerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call embedReport() 7 times when calling initReportsExternal()', () => {
+  it('should call embedReport() 8 times when calling initReportsExternal()', () => {
     const spy = spyOn(component, 'embedReport');
     component.initReportsExternal();
-    expect(spy).toHaveBeenCalledTimes(7);
+    expect(spy).toHaveBeenCalledTimes(8);
   });
-  it('should call embedReport() 7 times when calling initReportsEInternal()', () => {
+  it('should call embedReport() 8 times when calling initReportsEInternal()', () => {
     const spy = spyOn(component, 'embedReport');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
@@ -55,7 +55,7 @@ describe('HomeManufacturerComponent', () => {
     state.setEffectiveParentCustomerId('999');
     state.setEffectiveChildCustomerId('999');
     component.ngAfterViewInit();
-    expect(spy).toHaveBeenCalledTimes(7);
+    expect(spy).toHaveBeenCalledTimes(8);
   });
   it('should call isChildCustomerSelected when internal role is not selected', () => {
     const spy = spyOn(component, 'isChildCustomerSelected');
