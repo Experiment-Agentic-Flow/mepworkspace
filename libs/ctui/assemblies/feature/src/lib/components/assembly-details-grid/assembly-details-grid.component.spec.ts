@@ -65,5 +65,11 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
     });
+
+    it('should show row selector to select the row', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+    });
   });
 });
