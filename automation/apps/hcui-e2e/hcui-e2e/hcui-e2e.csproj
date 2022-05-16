@@ -82,7 +82,11 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     <None Update="TestData\ContentSearch.json">
+=======
+    <None Update="Takeoff.json">
+>>>>>>> Stashed changes
 =======
     <None Update="Takeoff.json">
 >>>>>>> Stashed changes
