@@ -116,4 +116,11 @@ export type ReceivedNotificationMessage =
   | {
       action: NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds;
       actionParams: DescriptionByTakeoffIds[];
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.updateDescription;
+      actionParams: {
+        takeoffId: string;
+        description: string;
+      };
     };
