@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -19,7 +20,8 @@ export class DrawingsDataAccessStateService extends StateService {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private annotationsService: AnnotationsService
   ) {
     super();
 
@@ -34,5 +36,9 @@ export class DrawingsDataAccessStateService extends StateService {
     this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_TrimbleConversionService)
     );
+  }
+
+  loadAnnotationsForDrawing(drawingId: string): Observable<Object> {
+    return this.annotationsService.loadAnnotationsForDrawing(drawingId);
   }
 }
