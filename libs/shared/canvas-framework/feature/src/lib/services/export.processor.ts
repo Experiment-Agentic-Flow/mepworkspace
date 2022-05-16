@@ -3,12 +3,13 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { ImageUtil } from '@hcworkspace/shared/util';
 import { fabric } from 'fabric';
 import { Guid } from 'guid-typescript';
 import jsPDF from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
 
-export const jsPDFConstants = {
+export const libs = {
   jsPDF,
   svg2pdf,
 };
@@ -21,16 +22,17 @@ export class ExportProcessor {
   private readonly OFFSET_LEFT = 150;
 
   constructor(
-    private connection: Connection,
     private annotationObjectLoader: AnnotationObjectLoader,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private connection: Connection,
+    private imageUtil: ImageUtil
   ) {}
 
   async getDocumentForExport(drawing: Drawing, annotationGroups: AnnotationGroup[]): Promise<jsPDF> {
     const imagePath = drawing.imagePath;
     const canvasId = `canvas-${Guid.create()}`;
 
-    const img = await this.loadImage(imagePath + '?_');
+    const img = await this.imageUtil.loadImage(imagePath + '?_');
 
     const exportCanvas = new fabric.Canvas(canvasId, {
       renderOnAddRemove: false,
@@ -70,7 +72,7 @@ export class ExportProcessor {
     const orientation = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
     const { width: pxWidth, height: pxHeight } = exportCanvas;
 
-    const doc = new jsPDFConstants.jsPDF(orientation, 'px', [pxWidth, pxHeight]);
+    const doc = new libs.jsPDF(orientation, 'px', [pxWidth, pxHeight]);
 
     const svgContainer = document.createElement('div');
     svgContainer.innerHTML = exportCanvas.toSVG();
@@ -78,7 +80,7 @@ export class ExportProcessor {
     const element = svgContainer.querySelector('svg');
 
     try {
-      await jsPDFConstants.svg2pdf(element, doc);
+      await libs.svg2pdf(element, doc);
       return doc;
     } catch (error) {
       console.error('Conversion from SVG to PDF failed.');
@@ -88,22 +90,13 @@ export class ExportProcessor {
     }
   }
 
-  private async loadImage(url: string) {
-    return new Promise<HTMLImageElement>((resolve) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = url;
-      img.onload = () => resolve(img);
-    });
-  }
-
   private static exportAsPng(canvas: fabric.Canvas): jsPDF {
     const orientation = canvas.width > canvas.height ? 'l' : 'p';
     const mmWidth = (canvas.width * 25.4) / 96;
     const mmHeight = (canvas.height * 25.4) / 96;
     const canvasImage = ExportProcessor._exportCanvasImage(canvas, 'PNG');
 
-    const exportedDoc = new jsPDFConstants.jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
+    const exportedDoc = new libs.jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
     exportedDoc.addImage(canvasImage, 'PNG', 0, 0, mmWidth, mmHeight);
     return exportedDoc;
   }
