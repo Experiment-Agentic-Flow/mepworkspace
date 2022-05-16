@@ -50,15 +50,14 @@ export class ProfileComponent implements OnInit {
   public user = new UserViewModel();
   public parentCustomer: CustomerViewModel;
   public busyMessage = null;
-  public form: FormGroup;
+  public profileForm: FormGroup;
   public customerForm: FormGroup;
   public isLoadingRole = false;
   public isLoadingParent = false;
   public isLoadingChild = false;
+  public isSelectingCustomer = false;
   public reports: ReportViewModel[];
-  public viewModel: ChooseCompanyViewModel;
-  public disableRoleControl = false;
-  public disableParentControl = false;
+  public chooseCompanyViewModel: ChooseCompanyViewModel;
   public selectedNameWithCount = '';
 
   public childCustomers: CustomerViewModel[] = [];
@@ -69,14 +68,6 @@ export class ProfileComponent implements OnInit {
   public parentCustomers: CustomerViewModel[] = [];
   public subscriptions: Subscription[] = [];
 
-  public get isUserExternal(): boolean {
-    return this.user?.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase();
-  }
-
-  public get isLoading(): boolean {
-    return this.isLoadingChild || this.isLoadingParent || this.isLoadingRole;
-  }
-
   constructor(public reportsService: ReportsService,
     public customerService: CustomerService,
     public userService: UserService,
@@ -86,73 +77,73 @@ export class ProfileComponent implements OnInit {
     private router: Router) {
   }
 
-  async ngOnInit() {
+  public get isUserExternal(): boolean {
+    return this.user?.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase();
+  }
+
+  public get isLoading(): boolean {
+    return this.isLoadingChild || this.isLoadingParent || this.isLoadingRole;
+  }
+
+  ngOnInit(): void {
     this.user = this.stateService.currentUser;
-    this.initForm(this.user);
-    const model = {
-      roleFriendlyName: this.stateService.effectiveRole,
+
+    this.profileForm = new FormGroup({
+      jobTitle: new FormControl(this.user.jobTitle),
+      phoneNumber: new FormControl(this.user.phoneNumber),
+      userTimezoneId: new FormControl(this.user.userTimezoneId)
+    });
+
+    this.chooseCompanyViewModel = {
+      roleFriendlyName: this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole),
       parentCustomerId: +this.stateService.effectiveParentCustomerId,
       childCustomerId: +this.stateService.effectiveChildCustomerId
     } as ChooseCompanyViewModel;
-    this.initCustomerForm(model, this.user, this.reports, this.childCustomers);
-  }
-
-  public initForm(user: UserViewModel) {
-    this.form = new FormGroup({
-      jobTitle: new FormControl(user.jobTitle),
-      phoneNumber: new FormControl(user.phoneNumber),
-      userTimezoneId: new FormControl(user.userTimezoneId)
-    });
-  }
-
-  public initCustomerForm(viewModel: ChooseCompanyViewModel, user: UserViewModel,
-    reports: ReportViewModel[], childCustomers: CustomerViewModel[]): void {
-
-    this.user = user;
-    this.viewModel = viewModel;
-    this.reports = reports;
-    this.childCustomers = childCustomers;
-    this.sortCustomerList(this.childCustomers);
 
     this.customerForm = new FormGroup({
-      roleFriendlyName: new FormControl(this.viewModel.roleFriendlyName, [Validators.required]),
-      parentCustomerId: new FormControl(this.viewModel.parentCustomerId, [Validators.required]),
-      childCustomerId: new FormControl(this.viewModel.childCustomerId, [Validators.required]),
+      roleFriendlyName: new FormControl(this.chooseCompanyViewModel.roleFriendlyName, [Validators.required]),
+      parentCustomerId: new FormControl(this.chooseCompanyViewModel.parentCustomerId, [Validators.required]),
+      childCustomerId: new FormControl(this.chooseCompanyViewModel.childCustomerId, [Validators.required]),
     });
 
-    if (this.isUserExternal) {
-      this.disableRoleControl = true;
-      this.disableParentControl = true;
-    }
-    else {
-      this.disableRoleControl = false;
-      this.disableParentControl = false;
-      this.isLoadingRole = true;
-      this.isLoadingChild = true;
-      this.isLoadingParent = true;
-
-      const contractorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.contractor);
-      const distributorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.distributor);
-      const manufacturersObservable = this.customerService.getAllCustomersByRole(CustomerRole.manufacturer);
-      const reportsObservable = this.reportsService.getAllReports(CustomerRole.internal, this.user.customerIsPremium);
-
-      const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable, reportsObservable])
-        .pipe(catchError(ErrorService.handleHttpErrorResponse));
-
-      this.subscriptions.push(
-        joinObservable.subscribe(result => {
-          this.initInternalUser(result[0], result[1], result[2], result[3]);
-        },
-          async () => {
-            this.errorService.navigateToErrorPage('An error was encountered while loading Customers');
-          })
-      );
+    if (!this.isUserExternal) {
+      this.initCustomerForm();
     }
   }
 
-  public initInternalUser(contractorList: CustomerViewModel[],
-    distributorList: CustomerViewModel[], manufacturerList: CustomerViewModel[], reportsList: ReportViewModel[]): void {
+  public initCustomerForm(): void {
+    this.isLoadingRole = true;
+    this.isLoadingChild = true;
+    this.isLoadingParent = true;
 
+    this.internalList = [{
+      id: +this.user.customerId,
+      name: 'TRIMBLE INTERNAL',
+      nameWithCount: 'TRIMBLE INTERNAL (0)',
+      role: CustomerRole.internal,
+      count: 0
+    }] as CustomerViewModel[];
+
+    const contractorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.contractor);
+    const distributorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.distributor);
+    const manufacturersObservable = this.customerService.getAllCustomersByRole(CustomerRole.manufacturer);
+    const reportsObservable = this.reportsService.getAllReports(CustomerRole.internal, this.user.customerIsPremium);
+
+    const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable, reportsObservable])
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
+
+    this.subscriptions.push(
+      joinObservable.subscribe(result => {
+        this.initInternalUser(result[0], result[1], result[2], result[3]);
+      },
+        async () => {
+          this.errorService.navigateToErrorPage('An error was encountered while loading Customers');
+        })
+    );
+  }
+
+  public initInternalUser(contractorList: CustomerViewModel[], distributorList: CustomerViewModel[],
+    manufacturerList: CustomerViewModel[], reportsList: ReportViewModel[]): void {
     this.contractorList = contractorList;
     this.distributorList = distributorList;
     this.manufacturerList = manufacturerList;
@@ -178,10 +169,9 @@ export class ProfileComponent implements OnInit {
       x.nameWithCount = this.getNameWithCount(x);
     });
 
-    this.internalList = [...this.childCustomers];
-
     this.handleRoleChange();
-    this.parentCustomer = this.getCustomerForId(this.viewModel.parentCustomerId, this.parentCustomers);
+
+    this.parentCustomer = this.getCustomerForId(this.chooseCompanyViewModel.parentCustomerId, this.parentCustomers);
     this.parentCustomer.nameWithCount = this.getNameWithCount(this.parentCustomer);
     this.selectedNameWithCount = this.parentCustomer.nameWithCount;
 
@@ -270,7 +260,7 @@ export class ProfileComponent implements OnInit {
     });
 
     const isChildCompanyIdInChildCustomers =
-      this.childCustomers.filter(c => c.id === this.viewModel.childCustomerId).length > 0;
+      this.childCustomers.filter(c => c.id === this.chooseCompanyViewModel.childCustomerId).length > 0;
 
     if (this.childCustomers.length > 0 && !isChildCompanyIdInChildCustomers) {
       this.customerForm.patchValue({
@@ -288,7 +278,7 @@ export class ProfileComponent implements OnInit {
   }
 
   public customerIsDirty(): boolean {
-    return this.stateService.isDirty(this.viewModel, this.customerForm.value);
+    return this.stateService.isDirty(this.chooseCompanyViewModel, this.customerForm.value);
   }
 
   public customerIsValid(): boolean {
@@ -310,11 +300,11 @@ export class ProfileComponent implements OnInit {
 
     if (!this.isUserExternal) {
       this.stateService.setEffectiveRole(role);
-      if(roleFriendlyName.toLowerCase() === CustomerRole.internal.toLowerCase()){
+      if (roleFriendlyName.toLowerCase() === CustomerRole.internal.toLowerCase()) {
         this.stateService.setEffectiveParentCustomerId(this.user.customerId.toString());
         this.stateService.setEffectiveChildCustomerId(this.user.customerId.toString());
       }
-      else{
+      else {
         this.stateService.setEffectiveParentCustomerId(parentCustomerId.toString());
         this.stateService.setEffectiveChildCustomerId(childCustomerId.toString());
       }
@@ -330,17 +320,22 @@ export class ProfileComponent implements OnInit {
     this.closeEvent.emit();
   }
 
+  public handleCustomerSelection(flag: boolean){
+    this.isSelectingCustomer = flag;
+    console.log(this.isSelectingCustomer);
+  }
+
   public async profileSave() {
     const userObj = new UserInformationWrapper();
     userObj.data = [];
-    userObj.data.push(new UserInformationModel(this.form.value.jobTitle, this.form.value.phoneNumber));
-    this.user.jobTitle = this.form.value.jobTitle;
-    this.user.phoneNumber = this.form.value.phoneNumber;
+    userObj.data.push(new UserInformationModel(this.profileForm.value.jobTitle, this.profileForm.value.phoneNumber));
+    this.user.jobTitle = this.profileForm.value.jobTitle;
+    this.user.phoneNumber = this.profileForm.value.phoneNumber;
     this.busyMessage = 'Updating Profile';
     this.userService.updateUserInformation(userObj).subscribe(
       () => {
-        this.user.jobTitle = this.form.value.jobTitle;
-        this.user.phoneNumber = this.form.value.phoneNumber;
+        this.user.jobTitle = this.profileForm.value.jobTitle;
+        this.user.phoneNumber = this.profileForm.value.phoneNumber;
         this.closeEvent.emit();
       }
     );
@@ -352,13 +347,13 @@ export class ProfileComponent implements OnInit {
       this.customerForm.value.childCustomerId);
     const currentLocation = this.router.url;
     this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
-        this.router.navigate([currentLocation]);
+      this.router.navigate([currentLocation]);
     });
     this.saveEvent.emit(this.customerForm.value);
     this.closeEvent.emit();
   }
 
   public isDirty(): boolean {
-    return this.stateService.isDirty(this.user, this.form.value);
+    return this.stateService.isDirty(this.user, this.profileForm.value);
   }
 }

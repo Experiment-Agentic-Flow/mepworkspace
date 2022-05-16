@@ -22,6 +22,7 @@ export interface IFeatureToggle {
   TruEst_LC_Highlighter: boolean;
   TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
+  TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_PolygonWorkspace: boolean;
@@ -52,6 +53,7 @@ export interface IFeatureToggle {
   TruEst_Dev_QuantityColumn: boolean;
   TruEst_LC_PinnedViews: boolean;
   TruEst_LC_LinkedViews: boolean;
+  TruEst_CraftTableAssemblyTakeoff: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -81,6 +83,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_Highlighter: boolean;
   TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
+  TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_PolygonWorkspace: boolean;
@@ -117,6 +120,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_QuantityColumn: boolean;
   TruEst_LC_PinnedViews: boolean;
   TruEst_LC_LinkedViews: boolean;
+  TruEst_CraftTableAssemblyTakeoff: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -146,6 +150,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_Highlighter: false,
   TruEst_LC_RectangularWorkspace: false,
   TruEst_LC_ShowOnDrawing: false,
+  TruEst_LC_DrawingLegend: false,
   TruEst_LC_PolarMode: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_PolygonWorkspace: false,
@@ -182,4 +187,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_QuantityColumn: false,
   TruEst_LC_PinnedViews: false,
   TruEst_LC_LinkedViews: false,
+  TruEst_CraftTableAssemblyTakeoff: false
 };

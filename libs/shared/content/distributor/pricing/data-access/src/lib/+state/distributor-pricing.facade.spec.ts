@@ -69,15 +69,15 @@ describe('DistributorPricingFacade', () => {
     });
   });
 
-  describe('correlationId$', () => {
+  describe('pricingRequestId$', () => {
     it('should return a correlation id', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(distributorPricingQuery.getCorrelationId, 'correlation-id');
+      storeMock.overrideSelector(distributorPricingQuery.getPricingRequestId, 'correlation-id');
 
       const subject = TestBed.inject(DistributorPricingFacade);
 
       const emits = [];
-      subject.correlationId$.subscribe((result) => emits.push(result));
+      subject.pricingRequestId$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual('correlation-id');
     });

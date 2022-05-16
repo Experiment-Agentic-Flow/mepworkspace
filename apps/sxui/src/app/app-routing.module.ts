@@ -7,8 +7,8 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { menuType } from './menu/menu-type';
-import { RedirectGuard } from './services/redirect.guard';
-import { AccessGuard } from './services/guards/access.guard';
+import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

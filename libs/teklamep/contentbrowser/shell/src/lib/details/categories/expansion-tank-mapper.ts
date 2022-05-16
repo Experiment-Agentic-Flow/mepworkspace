@@ -6,7 +6,7 @@ import {
   numericalSortingFunction,
   displayMilimetersDiameters,
   getDiameterGroupName,
-  getDiameterDisplayName
+  getDiameterDisplayName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -22,22 +22,40 @@ export class ExpansionTankMapper extends DefaultMapper {
   }
 
   createCategoryFilters(): void {
-    super.createCategoryFilters();
+    this.createDefaultFilters();
     this.createDiametersFilter();
+    this.createConnectorDiametersFilter();
     this.createHeightFilter();
     this.createVolumeSlider();
+    this.getAllComponents(); //must be called last
   }
 
   public createDiametersFilter() {
     this.filterManager.createDropdownFilter(
       FilterType.SearchDropdown,
-      FiltersLabelsConstants.Diameters,
-      PropertyConstants.diameter1Description,
-      PropertyConstants.stabiFilterDiameter1Description,
-      ComponentPropertyPathConstants.diameter1DescriptionPath,
+      FiltersLabelsConstants.TankDiameter,
+      PropertyConstants.tankDiameter,
+      PropertyConstants.stabiFilterTankDiameter,
+      ComponentPropertyPathConstants.tankDiameterPath,
       true,
       true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.tankDiameterPath),
+      numericalSortingFunction,
+      undefined,
+      displayMilimetersDiameters
+    );
+  }
+
+  public createConnectorDiametersFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.ConnectorDiameter,
+      PropertyConstants.connectorDiameter,
+      PropertyConstants.stabiFilterConnectorDiameter,
+      ComponentPropertyPathConstants.conectorDiameterPath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.conectorDiameterPath),
       numericalSortingFunction,
       getDiameterGroupName,
       getDiameterDisplayName
@@ -76,8 +94,8 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.productSeries,
       DetailProperties.objectHeight,
       DetailProperties.articleNumber,
-      DetailProperties.diameter,
-      DetailProperties.volume
+      DetailProperties.tankDiameter,
+      DetailProperties.volume,
     ];
     return listMap;
   }
@@ -91,11 +109,9 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.gtin,
       DetailProperties.etim,
       DetailProperties.objectHeight,
-      DetailProperties.diameter,
+      DetailProperties.tankDiameter,
+      DetailProperties.connectorDiameter,
       DetailProperties.volume,
-      DetailProperties.finalPressure,
-      DetailProperties.prePressure,
-      DetailProperties.maxMediumTemperature,
     ];
     return detailsMap;
   }
