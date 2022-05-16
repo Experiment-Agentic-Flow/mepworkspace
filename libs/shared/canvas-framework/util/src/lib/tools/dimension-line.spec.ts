@@ -99,18 +99,13 @@ describe('DimensionLineTool', () => {
       expect(buildLineCoords).toEqual([pCoords.x, pCoords.y, pCoords.x, pCoords.y]);
     });
 
-    it('should call connect function after canvas', () =>{
-      subject.onMouseUp({e: new MouseEvent('test')});
-      
+    it('should call connect function after canvas', () => {
+      subject.onMouseUp({ e: new MouseEvent('test') });
 
-      const vertex = (canvas.add as jasmine.Spy).calls.all()[1].args[0];
-      const connect = (connection.connect as jasmine.Spy).and.callFake(() => {
-        expect(canvas.add).toHaveBeenCalledWith({vertex: vertex});
-      });
-      
-      expect(connect).toHaveBeenCalled();
-
-    })
+      expect(canvas.add).toHaveBeenCalledTimes(3);
+      const connect = connection.connect as jasmine.Spy;
+      expect(canvas.add).toHaveBeenCalledBefore(connect);
+    });
   });
 
   describe('mouse:move', () => {
