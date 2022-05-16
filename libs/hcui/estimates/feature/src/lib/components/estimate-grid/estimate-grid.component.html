@@ -40,9 +40,9 @@
   </div>
 
   <mep-copy-job
-    (cancel)="onCloseCopyJobPopup()"
-    (submit)="onCopyJobSubmit($event)"
-    [visible]="isCopyJobPopUpVisible"    
+    (close)="onCloseCopyJobPopup($event)"    
+    [isVisible]="isCopyJobPopUpVisible"
+    [selectedEstimate]="selectedEstimate"    
     >
   </mep-copy-job>
 </ng-container>

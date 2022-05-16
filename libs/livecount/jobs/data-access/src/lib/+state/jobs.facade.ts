@@ -10,7 +10,8 @@ import * as JobsSelectors from './jobs.selectors';
 })
 export class LivecountJobsFacade { 
 
-  copyJobResult$ = this.store.select(JobsSelectors.getCopyJobResults);
+  copyJobResult$ = this.store.select(JobsSelectors.getCopyJobResult);
+  copyJobError$ = this.store.select(JobsSelectors.getCopyJobError);
 
   constructor(protected store: Store<LivecountJobsPartialState>) {}
 

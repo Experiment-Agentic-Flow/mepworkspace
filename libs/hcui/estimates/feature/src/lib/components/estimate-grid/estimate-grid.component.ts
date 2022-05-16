@@ -46,10 +46,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
   hideCopyEstimateButton$ = new BehaviorSubject(false);
+  selectedEstimate: HcuiEstimateViewModel;
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
-  isCopyJobPopUpVisible: boolean;
+  isCopyJobPopUpVisible = false;
   hasEstimates: boolean;
 
   constructor(
@@ -59,7 +60,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private stateService: StateService,
     private confirmationDialog: ConfirmationDialog,
-    private jobsFacade: LivecountJobsFacade 
+    
   ) {
     this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe(applicationId => {
       this.applicationId = applicationId;
@@ -262,15 +263,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   copyEstimate(estimate: HcuiEstimateViewModel) {
+    this.selectedEstimate = estimate;
     this.isCopyJobPopUpVisible = true;
   }
-
-  onCopyJobSubmit(e){
-    e.oldJobId = this.selectedRows?.value[0].id;
-    this.jobsFacade.copyJob(e);
-  }
-
-  onCloseCopyJobPopup() {
+ 
+  onCloseCopyJobPopup(e) {
     this.isCopyJobPopUpVisible = false;
+    if (e){
+      this.estimatesFacade.loadAll();
+    }
   }
 }
