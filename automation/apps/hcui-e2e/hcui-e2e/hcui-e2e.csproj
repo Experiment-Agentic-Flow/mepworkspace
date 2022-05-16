@@ -55,6 +55,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.company\MEP.automation.company.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
   </ItemGroup>
 
@@ -71,13 +72,20 @@
     <None Update="DevEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="FavoritesLists.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="LocalEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="StgEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+<<<<<<< Updated upstream
     <None Update="TestData\ContentSearch.json">
+=======
+    <None Update="Takeoff.json">
+>>>>>>> Stashed changes
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
