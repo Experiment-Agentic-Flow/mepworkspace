@@ -26,11 +26,13 @@ import {
   getFiltersDisabledStatus,
   initialEditComponentState,
   reducerEditComponent,
+  reducerCommonProperties,
   reducerSelectedItem,
   initialSelectedItemState,
   getSelectedManufacturer,
   getSelectedProductline,
-  getSelectedProperties
+  getSelectedProperties,
+  initialCommonPropertiesState,
 } from './elementselector-shell.reducer';
 import { MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
@@ -119,8 +121,9 @@ describe('ESShell Reducer', () => {
     },
     EditComponent: {
       editComponent: undefined,
-      isComponentLoading: true
+      isComponentLoading: true,
     },
+    CommonProperties: { commonProperties: {} },
     SelectedItem: {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
@@ -140,7 +143,6 @@ describe('ESShell Reducer', () => {
         [
           ESActions.loadToBeEditedComponentSuccess({
             editComponent: newValue,
-      
           }),
           newValue,
           false,
@@ -151,13 +153,35 @@ describe('ESShell Reducer', () => {
             errorType: newValue,
           }),
           null,
-          false
+          false,
         ]
       )
       .it('actions', (action, expectedEditComponent, expectedLoadingState) => {
         const result = reducerEditComponent(initialEditComponentState, action);
         expect(result.editComponent).toBe(expectedEditComponent);
         expect(result.isComponentLoading).toBe(expectedLoadingState);
+      });
+  });
+
+  describe('CommonProperties', () => {
+    it('undefined error state', () => {
+      const result = reducerCommonProperties(undefined, {} as any);
+      expect(result).toEqual(initialCommonPropertiesState);
+    });
+
+    using
+      .cases(
+        [{} as any, initialCommonPropertiesState.commonProperties],
+        [
+          ESActions.loadCommonProperties({
+            commonProperties: { manufacturerName: 'test' },
+          }),
+          { manufacturerName: 'test' },
+        ]
+      )
+      .it('actions', (action, expectedCommonProperties) => {
+        const result = reducerCommonProperties(initialCommonPropertiesState, action);
+        expect(result.commonProperties).toEqual(expectedCommonProperties);
       });
   });
 
