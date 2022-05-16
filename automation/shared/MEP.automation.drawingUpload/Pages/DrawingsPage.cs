@@ -4,7 +4,6 @@ using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
-using OpenQA.Selenium.Support.UI;
 using MEP.automation.core.Values;
 
 namespace MEP.automation.drawingUpload.Pages
@@ -12,26 +11,40 @@ namespace MEP.automation.drawingUpload.Pages
   public class DrawingsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
-
     public DrawingsPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager =  WebDriverManager;
     }
 
-    //Elements
-    private IWebElement UploadDrawingInputField => WebDriver.FindElement(By.CssSelector("input[type=file]"));
-    private IReadOnlyCollection<IWebElement> DrawingName => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
-    private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(By.CssSelector("[data-test-field=\"createdDate\"]"));
-    private IReadOnlyCollection<IWebElement> ScaleDropdown => WebDriver.FindElements(By.CssSelector("[aria-label=\"Select\"]"));
-    public IList<IWebElement> ScaleOptions => WebDriver.FindElements(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")).ToList();
-    private IReadOnlyCollection<IWebElement> ScalesCombobox => WebDriver.FindElements(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]"));
-    private IWebElement SelectAllDrawingsCheckBox => WebDriver.FindElements(By.CssSelector("[class=\"dx-checkbox-icon\"]")).ElementAt(0); 
-    private IWebElement SetMultipleDrawingScaleButton => WebDriver.FindElement(By.Id("setScaleOnDrawingsMenuButtonContainer")); 
-    private IReadOnlyCollection<IWebElement> ScalesFlyout => WebDriver.FindElements(By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]"));
+    // By Elements
+    private By _byAssignedDrawingScale = By.CssSelector("[aria-selected=\"true\"]");
+    private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byScaleDropdown = By.CssSelector("[aria-label=\"Select\"]");
+    public  By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
+    private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
+    private By _bySetMultipleDrawingScaleButton = By.Id("setScaleOnDrawingsMenuButtonContainer");
+    private By _bySetScaleButtonDisabled = By.CssSelector("[class=\"ticons-scale btn-disabled\"]");
+    private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
+    private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
+    
+    // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> AssignedDrawingScale => WebDriver.FindElements(_byAssignedDrawingScale);
-    By _byAssignedDrawingScale = (By.CssSelector("[aria-selected=\"true\"]"));
+    private IReadOnlyCollection<IWebElement> DrawingName => WebDriver.FindElements(_byDrawingName);
+    private IReadOnlyCollection<IWebElement> ScalesCombobox => WebDriver.FindElements(_byScalesCombobox);
+    private IReadOnlyCollection<IWebElement> ScalesFlyout => WebDriver.FindElements(_byScalesFlyout);
+    private IReadOnlyCollection<IWebElement> ScaleDropdown => WebDriver.FindElements(_byScaleDropdown);
+    private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(_byUploadedDate);
+
+    // IWebElement elements
+    private IWebElement SelectAllDrawingsCheckBox => WebDriver.FindElements(_bySelectAllDrawingsCheckBox).ElementAt(0);
+    private IWebElement SetMultipleDrawingScaleButton => WebDriver.FindElement(_bySetMultipleDrawingScaleButton);
     private IWebElement SetScaleButtonDisabled => WebDriver.FindElement(_bySetScaleButtonDisabled);
-    By _bySetScaleButtonDisabled = (By.CssSelector("[class=\"ticons-scale btn-disabled\"]")); 
+    private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
+
+    //IList<IWebElement> elements
+    public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
     //Methods
     public void UploadPdfDrawing(string drawing)
@@ -46,14 +59,14 @@ namespace MEP.automation.drawingUpload.Pages
       ActionsHelper.ClickSpecificRecord(ScalesCombobox, drawingScale, Times.MINUTE);
     }
     public void IsDrawingDisplayedAtIndex(int index) => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"), Times.MINUTE);
-    public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, By.CssSelector("[data-test-field=\"name\"]"), Times.MINUTE);
-    public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(DrawingName.ElementAt(index), By.CssSelector("[data-test-field=\"name\"]"));
-    public bool IsUploadedDateTextPresent(string text, int index) => ActionsHelper.IsElementTextPresent(UploadedDate.ElementAt(index), text , Times.MINUTE);
-    public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(UploadedDate.ElementAt(index), By.CssSelector("[data-test-field=\"createdDate\"]"));
+    public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, _byDrawingName, Times.MINUTE);
+    public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(DrawingName.ElementAt(index), _byDrawingName, Times.MINUTE);
+    public bool IsUploadedDateTextPresent(string text, int index) => ActionsHelper.IsElementTextPresent(UploadedDate.ElementAt(index), text, Times.MINUTE);
+    public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(UploadedDate.ElementAt(index), _byUploadedDate);
     public void ClickDrawingScaleByIndex(int index) => ActionsHelper.Click(ScaleDropdown.ElementAt(index));
-    public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, (By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")), Times.MINUTE);
-    public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), (By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]")), Times.MINUTE);
-    public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]"), Times.MINUTE);
+    public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, _byScaleOptions, Times.MINUTE);
+    public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), _byScaleOptions, Times.MINUTE);
+    public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox, Times.MINUTE);
     public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(SelectAllDrawingsCheckBox);
     public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(SetMultipleDrawingScaleButton);
     public void ClickFlyoutScale(string drawingScale) => ActionsHelper.ClickSpecificRecord(ScalesFlyout, drawingScale, Times.MINUTE);
