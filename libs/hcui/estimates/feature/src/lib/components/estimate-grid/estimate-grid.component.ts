@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -57,7 +58,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private route: ActivatedRoute,
     private stateService: StateService,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog,
+    private jobsFacade: LivecountJobsFacade 
   ) {
     this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe(applicationId => {
       this.applicationId = applicationId;
@@ -261,6 +263,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   copyEstimate(estimate: HcuiEstimateViewModel) {
     this.isCopyJobPopUpVisible = true;
+  }
+
+  onCopyJobSubmit(e){
+    e.oldJobId = this.selectedRows?.value[0].id;
+    this.jobsFacade.copyJob(e);
   }
 
   onCloseCopyJobPopup() {
