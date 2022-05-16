@@ -472,7 +472,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     });
   }
 
-  public setTokenExpirationListener(minutesToRefresh = 3): void {
+  public setTokenExpirationListener(minutesToRefresh = 4): void {
     const currentTime = Date.now();
     const expiration = Date.parse(this.embedToken.expiration);
     const safetyInterval = minutesToRefresh * 60 * 1000;
