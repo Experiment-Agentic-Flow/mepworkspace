@@ -456,7 +456,7 @@ export class RefreshDrawingsSuccess implements Action {
 
 export class DownloadDrawings implements Action {
   readonly  type = DrawingsActionTypes.DownloadDrawings;
-  constructor(public drawingIds: string[]){}
+  constructor(public drawingIds: string[], public estimateName: string){}
 }
 
 export class DownloadDrawingsSuccess implements Action {
