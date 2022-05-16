@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { switchMap } from 'rxjs/operators';
 import { PostUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/post-user-relation-response-model';
 import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
 import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/get-user-relations-response-model';
 import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/delete-user-relation-response-model';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -12,7 +13,7 @@ import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/s
   templateUrl: './data-sharing.component.html',
   styleUrls: ['./data-sharing.component.scss']
 })
-export class DataSharingComponent implements OnInit {
+export class DataSharingComponent implements OnInit, OnDestroy {
 
   constructor(public http: HttpClient, @Inject(DataSharingConfig) public dataSharingConfig: DataSharingConfig) {}
   
@@ -31,10 +32,11 @@ export class DataSharingComponent implements OnInit {
   public consentRelationUuid: string | null = null;
   public disableSubmit = true;
   public accepted = false;
+  public subscriptions: Subscription[] = [];
 
 
   ngOnInit(): void {
-    setTimeout (() => this.getUserRelations().subscribe(response => {
+    setTimeout (() => this.subscriptions.push(this.getUserRelations().subscribe(response => {
       response.relations.forEach((relation) => {
         const accepted = relation.targetProfileTrn === this.dataSharingConfig.acceptedConsentTrn;
         const rejected = relation.targetProfileTrn === this.dataSharingConfig.rejectedConsentTrn;
@@ -51,7 +53,11 @@ export class DataSharingComponent implements OnInit {
     },
     () => {
       this.errorResponse.emit()
-    }), 0)
+    })), 0)
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((s) => s.unsubscribe())
   }
 
   public getUserRelations() {
@@ -63,7 +69,6 @@ export class DataSharingComponent implements OnInit {
   }
 
   public postUserRelation() {
-    debugger
     return this.http.post<PostUserRelationResponseModel>(`${this.dataSharingConfig.profilesBaseUrl}/profiles/users/${this.userUuid}/relations`, {
       context: `trn:profiles:users:${this.userUuid}`,
       targetProfileTrn: this.accepted? this.dataSharingConfig.acceptedConsentTrn : this.dataSharingConfig.rejectedConsentTrn,
@@ -79,7 +84,7 @@ export class DataSharingComponent implements OnInit {
         return this.postUserRelation();
       }))
       .subscribe(() => {
-          this.accepted? this.acceptedResponse.emit() : this.rejectSubmitted.emit();
+          this.accepted? this.acceptSubmitted.emit() : this.rejectSubmitted.emit();
         },
         () => {
           this.errorResponse.emit();
