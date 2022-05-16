@@ -98,7 +98,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   ngOnChanges(changes: SimpleChanges) {
     if (changes.newAssemblyItem?.currentValue) {
       const store = this.mepGrid?.dxGrid?.instance.getDataSource().store();
-      store.push([{ type: 'insert', data: changes.newAssemblyItem.currentValue, index: 0 }]);
+      store?.push([{ type: 'insert', data: changes.newAssemblyItem.currentValue, index: 0 }]);
     }
     this.handleAnnotationStarted();
   }
@@ -269,12 +269,15 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
 
   private handleAnnotationStarted() {
     this.disableMenu$.next(this.isDrawingItems);
-    const columns = this.mepGrid?.dxGrid?.instance.getVisibleColumns();
+    const measureTypeColumn = this.mepGrid?.dxGrid?.instance
+      .getVisibleColumns()
+      .find((column) => column.name === 'measureType');
+    const measureTypeColumnCss = measureTypeColumn !== undefined ? measureTypeColumn.cssClass : '';
     this.mepGrid?.dxGrid?.instance.columnOption('measureType', 'allowEditing', !this.isDrawingItems);
     this.mepGrid?.dxGrid?.instance.columnOption(
       'measureType',
       'cssClass',
-      addOrRemoveReadOnlyCSS(!this.isDrawingItems, columns[3].cssClass)
+      addOrRemoveReadOnlyCSS(!this.isDrawingItems, measureTypeColumnCss)
     );
   }
 }
