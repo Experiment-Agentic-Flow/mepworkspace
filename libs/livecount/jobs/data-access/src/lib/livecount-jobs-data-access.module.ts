@@ -18,7 +18,10 @@ export class LivecountJobsDataAccessModule {
   static forRoot(config: LivecountJobsConfig): ModuleWithProviders<LivecountJobsDataAccessModule> {
     return {
       ngModule: LivecountJobsDataAccessModule,
-      providers: [{ provide: LivecountJobsConfig, useValue: config }],
+      providers: [
+        { provide: LivecountJobsConfig, useValue: config },
+        
+      ],
     };
   }
 }

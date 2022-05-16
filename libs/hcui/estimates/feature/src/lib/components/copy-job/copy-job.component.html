@@ -3,7 +3,7 @@
     [height]="'auto'"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
-    [(visible)]="isPopupVisible"
+    [(visible)]="isVisible"
     title="Copy Job"
     [tabIndex]="-1"
     id="copyJobPopup"
@@ -29,7 +29,7 @@
       </div>
 
       <div id="buttons-section">
-        <button class="theme-button-secondary" id="btnCancelCopyJob" (click)="closePopup()" type="button">
+        <button class="theme-button-secondary" id="btnCancelCopyJob" (click)="onCancel()" type="button">
             Cancel
         </button>
         <button class="theme-button-primary" id="btnCopyJob" type="submit">

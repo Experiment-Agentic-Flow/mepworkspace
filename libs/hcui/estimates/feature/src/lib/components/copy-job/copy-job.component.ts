@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CopyJobRequest } from '@hcworkspace/livecount/jobs/data-access';
 
 @Component({
   selector: 'mep-copy-job',
@@ -9,8 +10,9 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 export class CopyJobComponent implements OnInit {
   copyJobForm: FormGroup;
 
-  @Input() isPopupVisible;
-  @Output() close = new EventEmitter();
+  @Input("visible") isVisible;
+  @Output() cancel = new EventEmitter();
+  @Output() submit = new EventEmitter<CopyJobRequest>();
 
   constructor(private formBuilder: FormBuilder) { }
 
@@ -26,13 +28,21 @@ export class CopyJobComponent implements OnInit {
     });
   }
 
-  closePopup(){
-    this.close.emit();
+  onCancel(){
+    this.isVisible = false;
+    this.cancel.emit();
+    
   }
 
   onSubmit() {
     if(this.copyJobForm.valid) {
-      this.close.emit();
+      const copyJobRequest: CopyJobRequest = {
+        copyAnnotations: this.copyJobForm.value.copyJobCopyAnnotations,
+        copyDrawings: this.copyJobForm.value.copyJobCopyDrawings,
+        newJobName: this.copyJobForm.value.copyJobName,
+        oldJobId: ""
+      }
+      this.submit.emit(copyJobRequest);
     }
     this.copyJobName.markAsTouched();
   }
