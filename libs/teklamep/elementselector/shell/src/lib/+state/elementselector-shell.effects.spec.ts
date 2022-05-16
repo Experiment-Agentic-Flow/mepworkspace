@@ -24,6 +24,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FiltersService } from '../filters/filters.service';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import {
+  CommonPropertiesState,
   EditComponentState,
   FiltersState,
   SelectablePropertiesState,
@@ -42,6 +43,7 @@ describe('ElementSelectorEffects', () => {
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
     EditComponent: EditComponentState;
+    CommonProperties: CommonPropertiesState;
   }>;
 
   let esEffects: ElementSelectorEffects;
@@ -81,6 +83,9 @@ describe('ElementSelectorEffects', () => {
     EditComponent: {
       editComponent: undefined,
       isComponentLoading: false,
+    },
+    CommonProperties: {
+      commonProperties: {},
     },
   };
 
@@ -178,6 +183,7 @@ describe('ElementSelectorEffects', () => {
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
+        CommonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
       Error: ErrorState;
@@ -186,6 +192,7 @@ describe('ElementSelectorEffects', () => {
       Filters: FiltersState;
       TrimbleId: TrimbleIdState;
       EditComponent: EditComponentState;
+      CommonProperties: CommonPropertiesState;
     }>;
     esEffects = TestBed.inject(ElementSelectorEffects);
   });
@@ -404,10 +411,14 @@ describe('ElementSelectorEffects', () => {
   });
 
   using
-    .cases([null, 'Tee'], [{ product: { class: 'Elbow', type: '-' } }, 'bend'])
-    .it('loadFittings$', (editComponent, expectedNewFitting) => {
+    .cases(
+      [null, null, 'Tee'],
+      [{ product: { class: 'Elbow', type: '-' } }, null, 'bend'],
+      [null, { category: 'SADDLEROUNDROUND' }, 'saddleroundround']
+    )
+    .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting) => {
       actions$ = hot('-a', {
-        a: actions.initializeFilters({ editComponent }),
+        a: actions.initializeFilters({ editComponent, commonProperties }),
       });
 
       const service = TestBed.inject(FiltersService);
@@ -430,7 +441,7 @@ describe('ElementSelectorEffects', () => {
 
   it('loadFittings - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.initializeFilters({ editComponent: null }),
+      a: actions.initializeFilters({ editComponent: null, commonProperties: undefined }),
     });
 
     const service = TestBed.inject(FiltersService);
@@ -576,6 +587,11 @@ describe('ElementSelectorEffects', () => {
           errorObject: {},
           errorType: errorUtil.errorType,
         }),
+      ],
+      [
+        actions.loadCommonProperties({
+          commonProperties: {},
+        }),
       ]
     )
     .it('initializeFilters$', (action) => {
@@ -587,6 +603,7 @@ describe('ElementSelectorEffects', () => {
         hot('-a', {
           a: actions.initializeFilters({
             editComponent: undefined,
+            commonProperties: {},
           }),
         })
       );
