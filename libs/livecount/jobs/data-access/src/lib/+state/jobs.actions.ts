@@ -3,14 +3,14 @@ import { createAction, props } from '@ngrx/store';
 import { CopyJobRequest } from '../models/copy-job-request';
 import { CopyJobResult } from '../models/copy-job-result';
 
-export const copyJob = createAction(
-  '[Jobs] Copy Job', props<{payload: CopyJobRequest}>());
+export enum JobsActionTypes {
+  CopyJob = '[Jobs] Copy Job',
+  CopyJobSuccess = '[Jobs] Copy Job Success',
+  CopyJobFailure = '[Jobs] Copy Job Failure',
+}
 
-export const copyJobSuccess = createAction(
-  '[Jobs] Copy Job Success',
-  props<{ payload: CopyJobResult }>()
-);
+export const copyJob = createAction(JobsActionTypes.CopyJob, props<{payload: CopyJobRequest}>());
 
-export const copyJobFailure = createAction(
-  '[Jobs] Copy Job Failure'  
-);
+export const copyJobSuccess = createAction(JobsActionTypes.CopyJobSuccess, props<{ payload: CopyJobResult }>());
+
+export const copyJobFailure = createAction(JobsActionTypes.CopyJobFailure, props<{ error: any }>());

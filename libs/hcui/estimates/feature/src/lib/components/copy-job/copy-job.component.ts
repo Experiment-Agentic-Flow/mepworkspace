@@ -1,6 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CopyJobRequest } from '@hcworkspace/livecount/jobs/data-access';
+import { CopyJobRequest, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { Observable, Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-copy-job',
@@ -9,12 +11,17 @@ import { CopyJobRequest } from '@hcworkspace/livecount/jobs/data-access';
 })
 export class CopyJobComponent implements OnInit {
   copyJobForm: FormGroup;
+  copyJobInProgress: boolean;
+  unsubscribe$ = new Subject<void>();
 
-  @Input("visible") isVisible;
-  @Output() cancel = new EventEmitter();
-  @Output() submit = new EventEmitter<CopyJobRequest>();
+  @Input() isVisible;
+  @Input() selectedEstimate;
+  @Output() close = new EventEmitter<boolean>();  
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(
+    private formBuilder: FormBuilder,
+    private jobsFacade: LivecountJobsFacade
+    ) { }
 
   public get copyJobName() {
     return this.copyJobForm.get('copyJobName') || null;
@@ -25,12 +32,30 @@ export class CopyJobComponent implements OnInit {
       copyJobCopyDrawings: [],
       copyJobCopyAnnotations: [],
       copyJobName: [null, Validators.required],
-    });
+    }); 
+
+    this.jobsFacade.copyJobResult$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      console.log(result);
+      this.copyJobInProgress = false;
+      this.isVisible = false;
+      this.close.emit(result);
+    })
+
+    this.jobsFacade.copyJobError$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      console.log(result);
+      this.copyJobInProgress = false;
+      this.isVisible = false;
+      this.close.emit(null);
+    })
+  }
+
+  closePopup(){
+
   }
 
   onCancel(){
+    this.close.emit(false);
     this.isVisible = false;
-    this.cancel.emit();
     
   }
 
@@ -40,14 +65,21 @@ export class CopyJobComponent implements OnInit {
         copyAnnotations: this.copyJobForm.value.copyJobCopyAnnotations,
         copyDrawings: this.copyJobForm.value.copyJobCopyDrawings,
         newJobName: this.copyJobForm.value.copyJobName,
-        oldJobId: ""
+        oldJobId: this.selectedEstimate.id
       }
-      this.submit.emit(copyJobRequest);
+
+      this.copyJobInProgress = true;
+      
+      this.jobsFacade.copyJob(copyJobRequest);
     }
     this.copyJobName.markAsTouched();
   }
 
   onShowing() {
     this.copyJobForm.reset();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

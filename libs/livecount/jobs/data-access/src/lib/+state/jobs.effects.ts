@@ -24,7 +24,7 @@ export class LivecountJobsEffects {
             return LivecountJobsActions.copyJobSuccess({payload: result});
           }),
           catchError((error) => {
-            return of(LivecountJobsActions.copyJobFailure());
+            return of(LivecountJobsActions.copyJobFailure({error: error}));
           })
         );
       })
