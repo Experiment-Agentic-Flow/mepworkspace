@@ -156,4 +156,17 @@ describe('DataSharingComponent', () => {
     expect(postSpy).toHaveBeenCalled();
     expect(rejectedEventSpy).toHaveBeenCalled();
   }))
+
+  it('should emit an close event when the close button is pressed', fakeAsync(() => {
+
+    component.dataSharingConfig.rejectedConsentTrn = 'test'
+    component.closeButton = true;
+
+    component.accepted = false;
+    const closeSpy = spyOn(component.closeEvent, 'emit');
+
+    component.close();
+
+    expect(closeSpy).toHaveBeenCalled();
+  }))
 });

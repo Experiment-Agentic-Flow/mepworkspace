@@ -5,7 +5,8 @@ import { PostUserRelationResponseModel } from 'libs/shared/data-sharing/util/src
 import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
 import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/get-user-relations-response-model';
 import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/delete-user-relation-response-model';
-import { Subscription } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
+import { Relation } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/relation-model';
 
 
 @Component({
@@ -22,12 +23,14 @@ export class DataSharingComponent implements OnInit, OnDestroy {
   @Input() title = '';
   @Input() text = '';
   @Input() buttonText = '';
-  @Input() userUuid ='';
+  @Input() userUuid = '';
+  @Input() closeButton = false;
   @Output() acceptedResponse = new EventEmitter();
   @Output() rejectedResponse = new EventEmitter();
   @Output() acceptSubmitted = new EventEmitter();
   @Output() rejectSubmitted = new EventEmitter();
   @Output() errorResponse = new EventEmitter();
+  @Output() closeEvent = new EventEmitter();
 
   public consentRelationUuid: string | null = null;
   public disableSubmit = true;
@@ -93,5 +96,9 @@ export class DataSharingComponent implements OnInit, OnDestroy {
     } else {
       this.postUserRelation();
     }
+  }
+
+  public close() {
+    this.closeEvent.emit();
   }
 }
