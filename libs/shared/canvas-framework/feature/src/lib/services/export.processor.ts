@@ -1,13 +1,12 @@
 ﻿import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { fabric } from 'fabric';
 import { Guid } from 'guid-typescript';
 import jsPDF from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
-import Connection from '../../../../util/src/lib/core/connection';
 
 export const jsPDFConstants = {
   jsPDF,
