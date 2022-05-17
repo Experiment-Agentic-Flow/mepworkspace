@@ -64,6 +64,8 @@ import { topazDataAccessConfig } from './module-configs/topaz-data-access.config
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { LogoutEffects } from '@hcworkspace/shared/logout/data-access';
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -81,7 +83,7 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, LogoutEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
