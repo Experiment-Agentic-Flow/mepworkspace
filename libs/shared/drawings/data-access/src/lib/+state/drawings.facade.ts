@@ -6,22 +6,43 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
-  ClearSelectedDrawing, ClearSelectedDrawingIds, ConvertDrawing, DeleteDrawing, DeleteDrawings, DownloadDrawings, EditDrawingName, EditDrawingOrder, EditDrawingRotation, EditDrawingScale, EditDrawingStatus, EditMultipleDrawingsScale, GetDrawingsWithAnnotations, LoadDrawings, LoadDrawingScales, QueryUploadedDrawings,
-  RequestUploadDrawingBatch, SaveCalibratedDrawingScale, SaveDocumentToConvert, SaveLegend, SelectDrawing, SelectDrawingIds, SelectDrawingScale,
-  SetCalibratedDrawingScale, SwapDrawings
+  ClearSelectedDrawing,
+  ClearSelectedDrawingIds,
+  ConvertDrawing,
+  DeleteDrawing,
+  DeleteDrawings,
+  DownloadDrawings,
+  EditDrawingName,
+  EditDrawingOrder,
+  EditDrawingRotation,
+  EditDrawingScale,
+  EditDrawingStatus,
+  EditMultipleDrawingsScale,
+  GetDrawingsWithAnnotations,
+  LoadDrawings,
+  LoadDrawingScales,
+  QueryUploadedDrawings,
+  RequestUploadDrawingBatch,
+  SaveCalibratedDrawingScale,
+  SaveDocumentToConvert,
+  SaveLegend,
+  SelectDrawing,
+  SelectDrawingIds,
+  SelectDrawingScale,
+  SetCalibratedDrawingScale,
+  SwapDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DrawingsFacade {
   constructor(
     private trimbleConversionService: TrimbleConversionService,
     private store: Store<any>,
-    private stateService: StateService,
-  ) {
-  }
+    private stateService: StateService
+  ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 

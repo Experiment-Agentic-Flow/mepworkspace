@@ -351,13 +351,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.removeReviewAnnotations(this.selectedSearchId);
 
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
-        const scaleChanged = this.activeDrawing?.scale !== drawing.scale;
+        const scaleChanged =
+          this.activeDrawing?.scale !== drawing.scale || this.activeDrawing?.scaleId !== drawing.scaleId;
 
         this.activeDrawing = drawing;
 
         if (this.drawingChanged || scaleChanged) {
-          this.annotationsFacade.toggleCanvasRefresh(this.drawingChanged);
-          this.resetAnnotations(drawing.id);
+          this.resetAnnotations(drawing.id, this.drawingChanged);
         }
 
         this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
@@ -663,9 +663,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelSplit();
   };
 
-  private resetAnnotations(drawingId: string) {
-    // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
-    this.activeAnnotations = null;
+  private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
+    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
+    if (refreshCanvas) {
+      // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
+      this.activeAnnotations = null;
+    }
+
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
@@ -939,11 +943,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         let groupId = '';
+        let groupType = '';
 
         if (event.data?.targetObject?.groupId) {
-          groupId = event.data.targetObject.groupId;
+          groupId = event.data.targetObject.groupId; 
+          groupType = event.data.targetObject.groupType;         
         } else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
+          groupType = event.data.group[0].groupType;
         }
         const selectedAnnotationIds = [
           ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
@@ -951,7 +958,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
-        this.isAnnotationPropertiesOpen.next(true);
+        this.isAnnotationPropertiesOpen.next(groupType !== AnnotationsConstants.GROUP_TYPE.legend);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();

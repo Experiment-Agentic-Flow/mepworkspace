@@ -1,14 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { CanvasComponent } from './canvas.component';
-import {
-  CanvasCallback,
-  CANVAS_CALLBACK_TYPE,
-  CANVAS_CALLBACK,
-} from '@hcworkspace/data-models/estimate-models';
-import {
-  PolarSettings, VerticalLengths,
-  PointTexts
-} from '@hcworkspace/shared/user-settings/model';
+import { CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
+import { PolarSettings, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NEVER, of, Subject } from 'rxjs';
@@ -21,6 +14,8 @@ import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/s
 import { LegendProcessor } from '../../services/legend.processor';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { ToolsService } from '../../services/tools.service';
+import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -33,19 +28,20 @@ describe('CanvasComponent', () => {
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
   let clearAnnotationsSpy: any;
+  let toolsService: ToolsService;
   const polarSettings: PolarSettings = {
     angleInterval: 45,
     polarCountEnabled: false,
   };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() { },
+    translate() {},
     config: {
       availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
       defaultLang: 'en-US',
       reRenderOnLangChange: false,
     },
-    getActiveLang() { },
+    getActiveLang() {},
     langChanges$: of(),
   };
 
@@ -67,7 +63,6 @@ describe('CanvasComponent', () => {
   let spyResult: any;
 
   let activeCanvasService: ActiveCanvasService;
-
 
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
   class ContextMenuComponentStubComponent {
@@ -101,6 +96,9 @@ describe('CanvasComponent', () => {
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
+    toolsService = MockService(ToolsService);
+    spyOnAllFunctions(toolsService);
+
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
       () => spyResult.StateService.enableCopyPasteAnnotations$
     );
@@ -119,6 +117,7 @@ describe('CanvasComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LegendProcessor, useValue: legendProcessor },
+        { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();
   });
@@ -171,7 +170,7 @@ describe('CanvasComponent', () => {
       adderValue: 0,
       showOnDrawing: true,
       keybindings: {},
-      subJobId: ''
+      subJobId: '',
     };
     component.runValid = true;
     component.detachedMode = false;
@@ -254,7 +253,6 @@ describe('CanvasComponent', () => {
       expect(component.canvasManager.changeMode).toHaveBeenCalled();
     });
 
-
     it('should handle activeAnnotations changes (old takeoff behavior and for new graphical takeoff on drawing change)', () => {
       component.activeAnnotations = { objects: [{ id: 'id' }] as Annotation[] };
       component.isCanvasRefreshEnabled = true;
@@ -272,7 +270,7 @@ describe('CanvasComponent', () => {
       component.activeDrawing = { id: 'test-drawing' } as Drawing;
       component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
       component.isCanvasRefreshEnabled = false;
-      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('');
 
       const oldAnnotations = { objects: [{ id: 'foo' }] };
       const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
@@ -282,7 +280,7 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, "");
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, '');
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' }, [{ id: 'test-aid' }]);
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
     }));
@@ -291,7 +289,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.isCanvasRefreshEnabled = false;
-      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('');
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -299,7 +297,7 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "");
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, '');
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
       expect(component.canvasManager.clearSelection).toHaveBeenCalled();
       expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
@@ -309,7 +307,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.isCanvasRefreshEnabled = false;
-      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("123456");
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('123456');
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -317,12 +315,14 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "123456");
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(
+        newAnnotationsItemDeleted,
+        '123456'
+      );
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
       expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
       expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
     }));
-
 
     it('should handle rotationChange changes', () => {
       component.rotationChange = 90;
@@ -446,7 +446,7 @@ describe('CanvasComponent', () => {
         'activeUser',
         'activeIndustry',
         'activeLayer',
-        'subJobId'
+        'subJobId',
       ];
       options.forEach((opt) => {
         expect(component.options[opt]).toEqual('');
@@ -830,7 +830,7 @@ describe('CanvasComponent', () => {
       const annotationsArg = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[2];
       expect(annotationsArg).toBeFalsy();
     });
-  })
+  });
 
   it('should log to console if command type is not handled', () => {
     const mockModeCommand: CanvasCommand = {
@@ -897,7 +897,6 @@ describe('CanvasComponent', () => {
   });
 
   describe('loadAnnotations', () => {
-
     it('should load annotations into the canvas library', () => {
       component.loadAnnotations();
       expect(component.canvasManager.loadAnnotations).toHaveBeenCalled();
@@ -993,6 +992,66 @@ describe('CanvasComponent', () => {
     expect(annotationClipboard.copy).not.toHaveBeenCalled();
   });
 
+  describe('Add to run', () => {
+    it('should change tool the if the selected annotation has an additional tool', () => {
+      const activeCanvas = FabricCanvasMock.getCanvas();
+      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
+      const activeObject = { groupType: 'pointGroup' };
+      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(activeObject);
+      const commandTool = { tool: { name: 'groupType' } };
+      (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.custom,
+        command: COMMAND.addToRun,
+      } as CanvasCommand;
+      component.processCommand(mockModeCommand);
+
+      expect(toolsService.getAdditionTool).toHaveBeenCalledWith(activeObject);
+      expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
+    });
+
+    it('should not change tool on add to run if there is no active canvas', () => {
+      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(undefined);
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.custom,
+        command: COMMAND.addToRun,
+      } as CanvasCommand;
+      component.processCommand(mockModeCommand);
+
+      expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
+      expect(canvasManager.changeTool).not.toHaveBeenCalled();
+    });
+
+    it('should not change tool on add to run if there is no selected annotation', () => {
+      const activeCanvas = FabricCanvasMock.getCanvas();
+      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
+      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(undefined);
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.custom,
+        command: COMMAND.addToRun,
+      } as CanvasCommand;
+      component.processCommand(mockModeCommand);
+
+      expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
+      expect(canvasManager.changeTool).not.toHaveBeenCalled();
+    });
+
+    it('should not change tool if the selected annotation does not have an addition tool', () => {
+      const activeCanvas = FabricCanvasMock.getCanvas();
+      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
+      const activeObject = { groupType: 'pointGroup' };
+      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(activeObject);
+      (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.custom,
+        command: COMMAND.addToRun,
+      } as CanvasCommand;
+      component.processCommand(mockModeCommand);
+
+      expect(canvasManager.changeTool).not.toHaveBeenCalled();
+    });
+  });
+
   it('should enable the foreground canvas', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.switchCanvas,
@@ -1058,30 +1117,27 @@ describe('CanvasComponent', () => {
   });
 
   describe('crosshairMode', () => {
-    [false, true]
-      .forEach((status) =>
-        it(`should set crossModeEnabled ${status}`, () => {
-          const activeCanvasService = TestBed.inject(ActiveCanvasService);
-          activeCanvasService.isCrossHairEnabled$ = of(status);
-          component.ngOnInit();
-          expect(component.isCrosshairEnabled).toBe(status);
-        })
-      );
+    [false, true].forEach((status) =>
+      it(`should set crossModeEnabled ${status}`, () => {
+        const activeCanvasService = TestBed.inject(ActiveCanvasService);
+        activeCanvasService.isCrossHairEnabled$ = of(status);
+        component.ngOnInit();
+        expect(component.isCrosshairEnabled).toBe(status);
+      })
+    );
 
     [
-      { 'offsetX': 10, 'offsetY': 20 },
-      { 'offsetX': 250, 'offsetY': 500 }
-    ]
-      .forEach((value) =>
-        it(`should set crossModeEnabled crosshairLeft: ${value.offsetX} & crosshairTop: ${value.offsetY}`, () => {
-          const eventArgs = { ...value };
-          component.onMouseMove(eventArgs);
-          expect(component.crosshairLeft).toEqual(value.offsetX + 'px');
-          expect(component.crosshairTop).toEqual(value.offsetY + 'px');
-        })
-      );
-
-  })
+      { offsetX: 10, offsetY: 20 },
+      { offsetX: 250, offsetY: 500 },
+    ].forEach((value) =>
+      it(`should set crossModeEnabled crosshairLeft: ${value.offsetX} & crosshairTop: ${value.offsetY}`, () => {
+        const eventArgs = { ...value };
+        component.onMouseMove(eventArgs);
+        expect(component.crosshairLeft).toEqual(value.offsetX + 'px');
+        expect(component.crosshairTop).toEqual(value.offsetY + 'px');
+      })
+    );
+  });
 
   it('should get showPointText from stateService and set value to options object', () => {
     const stateService = TestBed.inject(StateService);
