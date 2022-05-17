@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 import { SessionToken } from '../models/session-token.model';
 
 export enum MepAuthenticateActionTypes {
+  LogoutStart = '[MepAuthenticate] Logout Start',
   LOG_OUT = '[MepAuthenticate] Logout',
   LOG_OUT_SUCCESS = '[MepAuthenticate] Logout Success',
   SetToken = '[MepAuthenticate] SetToken',
@@ -35,6 +36,10 @@ export class TokenRefreshFailed implements Action {
 }
 export class ClearToken implements Action {
   readonly type = MepAuthenticateActionTypes.CLEAR_TOKEN;
+}
+
+export class LogoutStart implements Action {
+  readonly type = MepAuthenticateActionTypes.LogoutStart;
 }
 
 export class Logout implements Action {
