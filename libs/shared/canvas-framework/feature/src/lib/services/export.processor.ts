@@ -28,23 +28,23 @@ export class ExportProcessor {
     private imageUtil: ImageUtil
   ) {}
 
-  async getDocumentForExport(drawing: Drawing, annotationGroups: AnnotationGroup[]): Promise<jsPDF> {
+  async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[]) {
     const imagePath = drawing.imagePath;
     const canvasId = `canvas-${Guid.create()}`;
 
     const img = await this.imageUtil.loadImage(imagePath + '?_');
 
-    const exportCanvas = new fabric.Canvas(canvasId, {
+    const canvas = new fabric.Canvas(canvasId, {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
     });
 
-    exportCanvas.setWidth(img.width);
-    exportCanvas.setHeight(img.height);
+    canvas.setWidth(img.width);
+    canvas.setHeight(img.height);
 
     const f_img = new fabric.Image(img);
 
-    const objects = await this.annotationObjectLoader.load(annotationGroups, { canvas: exportCanvas });
+    const objects = await this.annotationObjectLoader.load(annotationGroups, { canvas });
 
     this.connection.bindConnectedObjects(objects);
     this.canvasManager.bindObjectDecorations(objects);
@@ -55,53 +55,52 @@ export class ExportProcessor {
     objects.forEach((obj) => {
       obj.top = obj.top - this.OFFSET_TOP + heightOffset;
       obj.left = obj.left - this.OFFSET_LEFT + widthOffset;
-      exportCanvas.add(obj);
 
       if (Array.isArray(obj.decorations)) {
         obj.decorations.forEach((decoration) => {
           decoration.top = decoration.top - this.OFFSET_TOP + heightOffset;
           decoration.left = decoration.left - this.OFFSET_LEFT + widthOffset;
-          exportCanvas.add(decoration);
         });
       }
     });
 
-    exportCanvas.setBackgroundImage(f_img, null, { originX: 'left', originY: 'top' });
-    exportCanvas.requestRenderAll();
+    canvas.setBackgroundImage(f_img, null, { originX: 'left', originY: 'top' });
+    canvas.requestRenderAll();
 
-    const orientation = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
-    const { width: pxWidth, height: pxHeight } = exportCanvas;
+    return canvas;
+  }
+
+  public async exportCanvasToSvgPdf(canvas: fabric.Canvas) {
+    const orientation = canvas.width > canvas.height ? 'l' : 'p';
+    const { width: pxWidth, height: pxHeight } = canvas;
 
     const doc = new libs.jsPDF(orientation, 'px', [pxWidth, pxHeight]);
 
     const svgContainer = document.createElement('div');
-    svgContainer.innerHTML = exportCanvas.toSVG();
+    svgContainer.innerHTML = canvas.toSVG();
 
     const element = svgContainer.querySelector('svg');
 
-    try {
-      await libs.svg2pdf(element, doc);
-      return doc;
-    } catch (error) {
-      console.error('Conversion from SVG to PDF failed.');
-      console.error(error);
-      console.info('Trying again with PNG instead.');
-      return ExportProcessor.exportAsPng(exportCanvas);
-    }
+    await libs.svg2pdf(element, doc);
+
+    return doc;
   }
 
-  private static exportAsPng(canvas: fabric.Canvas): jsPDF {
+  public exportCanvasToPngPdf(canvas: fabric.Canvas): jsPDF {
+    const INCH_TO_MM = 25.4;
+    const DPI = 96;
+
     const orientation = canvas.width > canvas.height ? 'l' : 'p';
-    const mmWidth = (canvas.width * 25.4) / 96;
-    const mmHeight = (canvas.height * 25.4) / 96;
-    const canvasImage = ExportProcessor._exportCanvasImage(canvas, 'PNG');
+    const mmWidth = (canvas.width * INCH_TO_MM) / DPI;
+    const mmHeight = (canvas.height * INCH_TO_MM) / DPI;
+    const canvasImage = this.canvasToDataURL(canvas, 'PNG');
 
     const exportedDoc = new libs.jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
     exportedDoc.addImage(canvasImage, 'PNG', 0, 0, mmWidth, mmHeight);
     return exportedDoc;
   }
 
-  private static _exportCanvasImage(canvas: fabric.Canvas, format: 'JPEG' | 'PNG') {
+  private canvasToDataURL(canvas: fabric.Canvas, format: 'JPEG' | 'PNG') {
     return canvas.toDataURL({
       format,
       quality: 1,
