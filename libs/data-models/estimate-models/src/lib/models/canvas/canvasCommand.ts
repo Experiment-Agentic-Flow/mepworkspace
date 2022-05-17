@@ -58,7 +58,8 @@ export enum CANVAS_CALLBACK {
   drawingsLoadedForCompareCallBack = 'drawingsLoadedForCompareCallBack',
   filterAnnotationByTakeoffIds = 'filterAnnotationByTakeoffIds',
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
-  drawingChangedCallBack = 'drawingChangedCallBack'
+  drawingChangedCallBack = 'drawingChangedCallBack',
+  sortLegend = 'sortLegend'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
@@ -68,4 +69,5 @@ export enum CANVAS_CALLBACK_TYPE {
   keyboard = 'keyboard',
   switchCanvas = 'switchCanvas',
   other = 'other',
+  legend = 'legend'
 }
