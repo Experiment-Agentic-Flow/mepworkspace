@@ -734,6 +734,15 @@ describe('CanvasComponent', () => {
 
       expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
     });
+
+    it('should process polar override command', () => {
+      component.processCommand({
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolarOverride,
+      } as CanvasCommand);
+
+      expect(canvasManager.togglePolarModeOverride).toHaveBeenCalled();
+    })
   });
 
   [true, false].forEach((value) => {
