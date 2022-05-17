@@ -37,7 +37,6 @@ describe('AppComponent', () => {
       ],
       declarations: [AppComponent],
       providers: [
-        { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
         { provide: 'discoveryApiUrl', useValue: environment.discoveryApiUrl },
         { provide: 'nsApiUrl', useValue: environment.nsApiUrl }
       ]

@@ -25,7 +25,6 @@ import { QuickConnectorShellComponent } from './quick-connector-shell/quick-conn
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { SolutionListComponent } from './solution-list/solution-list.component';
 import { SolutionDetailsComponent } from './solution-details/solution-details.component';
-import { MsdsService } from './msds-service/msds.service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { DiscoveryService } from './discovery-service/discovery.service';
 
@@ -52,7 +51,6 @@ import { DiscoveryService } from './discovery-service/discovery.service';
   exports: [QuickConnectorShellComponent],
   providers: [
     SolutionService,
-    MsdsService,
     DiscoveryService,
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService }

@@ -57,10 +57,6 @@ describe('QuickConnectorShellComponent', () => {
         ErrorHandlerService,
         provideMockStore({ initialState: mockedState }),
         {
-          provide: 'msdsApiUrl',
-          useValue: ''
-        },
-        {
           provide: 'discoveryApiUrl',
           useValue: ''
         },
