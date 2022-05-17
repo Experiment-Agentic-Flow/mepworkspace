@@ -148,12 +148,17 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [UtilServiceMocks.itemWithOneComponent, UtilServiceMocks.mockedSelectableProperty],
-      [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem()],
-      [UtilServiceMocks.itemWithOneComponentAndMissingCategory, new SelectableItem()]
+      [UtilServiceMocks.itemWithOneComponent, UtilServiceMocks.mockedSelectableProperty, undefined],
+      [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem(), undefined],
+      [UtilServiceMocks.itemWithOneComponentAndMissingCategory, new SelectableItem(), undefined],
+      [
+        { category: { propertyName: 'diameter1Description', sortingPropertyName: 'diameter1' }, component: undefined },
+        UtilServiceMocks.mockedSelectableProperty,
+        { diameter1Description: '16', diameter: '16' },
+      ]
     )
-    .it('test if property set is populated', (input, expectedResult) => {
-      const result = utilService.populatePropertySet(input.category, input.component);
+    .it('test if property set is populated', (input, expectedResult, commonProperties) => {
+      const result = utilService.populatePropertySet(input.category, input.component, commonProperties);
 
       expect(result).toEqual(expectedResult);
     });
@@ -173,6 +178,27 @@ describe('UtilsService', () => {
       expect(utilService.getValidEditComponent(testCase.editComponent)).toBeObservable(
         hot('(a|)', { a: testCase.expectedResult })
       );
+    })
+  );
+
+  [
+    {
+      commonProperties: {
+        type: 'test',
+        diameter1Description: 'test',
+        diameter100Description: 'test',
+        productType: 'test',
+        diameter: 'test',
+      },
+      expectedResult: 3,
+    },
+    { commonProperties: {}, expectedResult: 0 },
+    { commonProperties: undefined, expectedResult: 0 },
+  ].forEach((testCase) =>
+    it('should get the correct number of selectable properties in the UI besides manufacturer and product line', () => {
+      const result = utilService.getNoOfSelectableProperties(testCase.commonProperties);
+
+      expect(result).toEqual(testCase.expectedResult);
     })
   );
 });
