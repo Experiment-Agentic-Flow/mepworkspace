@@ -147,6 +147,8 @@
   "motorPower": "Motor power",
   "incomingDiameterPS": "Incoming diameter",
   "outgoingDiameterPS": "Outgoing diameter",
+  "equipmentDiameter": "Diameter",
+  "connectorDiameter": "Connector Diameter",
   "dischargeHeadAtNominalFlowRate": "Discharge head at nominal flow rate",
   "noProductLinesAvailable": "No product lines available",
   "noProductLineSelected": "No product line selected",

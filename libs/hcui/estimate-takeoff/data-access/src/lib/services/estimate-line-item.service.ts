@@ -69,7 +69,7 @@ export class EstimateLineItemService {
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    if(estimateLineItem.catalog.toLowerCase() === "custom") {
+    if(this.isNewCustomItem(estimateLineItem)) {
       return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/customlineitem`, estimateLineItem);
     }
     const formData = new FormData();
@@ -320,6 +320,13 @@ export class EstimateLineItemService {
         );
         return estimateLineItem;
       })
+    );
+  }
+
+  private isNewCustomItem(estimateLineItem: EstimateLineItem) {
+    return (
+      estimateLineItem.catalog.toLowerCase() === 'custom' && !estimateLineItem.isAssembly &&
+      (estimateLineItem.itemId == null || estimateLineItem.itemId === '')
     );
   }
 

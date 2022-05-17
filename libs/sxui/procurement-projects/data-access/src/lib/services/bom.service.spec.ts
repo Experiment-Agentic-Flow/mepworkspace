@@ -30,7 +30,8 @@ describe('BomService', () => {
   const options: AspNetData.Options = {
     key: 'id',
     onBeforeSend: (method: any, options: any) => {},
-    loadUrl: `contentProcurementURI`,
+    loadUrl: 'contentProcurementLoadURI',
+    updateUrl: 'contentProcurementUploadURI',
     errorHandler: (error) => {},
   };
 
@@ -119,6 +120,19 @@ describe('BomService', () => {
       expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://contentprocurement/bom-lines/1');
 
       expect(datasourceConfig.dataSource.filter()).toEqual(['bomId', '=', '1']);
+    });
+
+    it('should be configured to update bom lines for the specified bom', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      config.contentProcurementManagerURI = 'http://contentprocurement';
+
+      const bomService = TestBed.inject(BomService);
+
+      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      bomService.getDataSourceConfiguration({ bomId: '1', authorizationToken: 'token' });
+
+      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://contentprocurement/bom-lines');
     });
 
     it('should be configured to dispatch an action to flag that the bom lines grid has loaded', async () => {

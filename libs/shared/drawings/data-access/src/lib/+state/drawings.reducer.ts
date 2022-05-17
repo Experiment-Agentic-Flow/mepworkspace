@@ -1,10 +1,9 @@
-import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '../../../../model/src/lib/models/drawing-model';
-import { ConversionResult, Page } from '../../../../model/src/lib/models/conversion-result';
-import { UploadRequestResponse } from '../../../../model/src/lib/models/upload-request-response';
+import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
-import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { ConversionResult, Page } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
+import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -132,9 +131,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.RefreshDrawingsSuccess: {
-      const changes = state.drawingsWithAnnotations.map( drawing => {
+      const changes = state.drawingsWithAnnotations.map(drawingId => {
         return {
-          key: drawing,
+          drawingId,
           changes: [{ property: <keyof Drawing>'hasAnnotations', value: true}]
         }
       });
@@ -285,7 +284,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.EditDrawingScale: {
       const changes = [{
-        key: action.drawingId,
+        drawingId: action.drawingId,
         changes:[{ property: <keyof Drawing>'scale', value: action.newScale}, { property: <keyof Drawing>'scaleId', value: action.newScale.id}]
       }];
       state = {
@@ -296,9 +295,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.EditMultipleDrawingsScale: {
-      const changes = action.drawingIds.map( d => {
+      const changes = action.drawingIds.map(drawingId => {
         return {
-          key: d,
+          drawingId,
           changes: [{ property: <keyof Drawing>'scale', value: action.newScale}, { property: <keyof Drawing>'scaleId', value: action.newScale.id}]
         }
       });
@@ -311,7 +310,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.EditMultipleDrawingsScaleSuccess:
-    case DrawingsActionTypes.EditMultipleDrawingsScaleError:{
+    case DrawingsActionTypes.EditMultipleDrawingsScaleError:
+    case DrawingsActionTypes.DownloadDrawingsSuccess:
+    case DrawingsActionTypes.DownloadDrawingsError:{
       state = {
         ...state,
         busy: false
@@ -356,6 +357,17 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         scales: newScalesList,
         selectedDrawingScaleId: action.calibratedScale.id
+      };
+      break;
+    }
+    case DrawingsActionTypes.SaveLegend: {
+      const changes = [{
+        drawingId: action.drawingId,
+        changes: [{ property: <keyof Drawing>'legend', value: action.legend }],
+      }];
+      state = {
+        ...state,
+        drawingsList: setProperties(state.drawingsList, changes),
       };
       break;
     }
@@ -493,7 +505,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
+    case DrawingsActionTypes.DownloadDrawings: {
+      state = {
+        ...state,
+        busy: true
+      };
+      break;
+    }
   }
   return state;
 }
@@ -545,10 +563,10 @@ function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, prop
 }
 
 //Sets one or more properties on one or more drawings and returns the updated list.
-function setProperties<k extends keyof Drawing>(items: Drawing[], changedItems: { key: string, changes: { property: k, value: Drawing[k] }[] }[] ) {
+function setProperties<k extends keyof Drawing>(items: Drawing[], changedItems: { drawingId: string, changes: { property: k, value: Drawing[k] }[] }[] ) {
   const itemsClone = [...items];
   changedItems.forEach((changedDrawing) =>{
-    const i = itemsClone.findIndex(d => d.id === changedDrawing.key);
+    const i = itemsClone.findIndex(d => d.id === changedDrawing.drawingId);
     const newItem = { ...itemsClone[i] };
     changedDrawing.changes.forEach(change => {
       newItem[change.property] = change.value;
