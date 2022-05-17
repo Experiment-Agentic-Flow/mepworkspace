@@ -156,7 +156,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it('should hide `base` column when annotation has been started', () => {
+    it('should disable editing for `base` column when annotation has been started', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
 
@@ -213,6 +213,64 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       ]);
 
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('measureType', 'allowEditing', false);
+    });
+
+    it('should be disabled add assembly button in the toolbar when annotation has been started', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.isDrawingItems = true;
+
+      component.assemblyItems = <any>[
+        {
+          id: '1',
+          itemDescription: 'item-a',
+          assemblyItemQuantity: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 2,
+        },
+      ];
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            option() {},
+            columnOption: jasmine.createSpy('columnOption'),
+            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+              store: jasmine.createSpy('store').and.returnValue({
+                push: jasmine.createSpy('push'),
+              }),
+            }),
+            getVisibleColumns: jasmine
+              .createSpy('getVisibleColumns')
+              .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
+          },
+        },
+      };
+
+      const newAssemblyItem = {
+        id: '3',
+        itemDescription: 'item-c',
+        assemblyItemQuantity: 50,
+        measureType: ItemMeasureType.Count,
+        assemblyItemFrequency: 5,
+      };
+      const newChanges: SimpleChanges = {
+        newAssemblyItem: {
+          currentValue: newAssemblyItem,
+          firstChange: null,
+          previousValue: undefined,
+          isFirstChange: () => false,
+        },
+      };
+
+      component.ngOnChanges(newChanges);
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+
+      expect(expected).toEqual(true);
     });
 
     it('should not throw when dxGrid has undefined', () => {
@@ -512,7 +570,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       expect(expected).toEqual(true);
     });
 
-    it('should NOT be enabled if one row is selected while list has more than one item and annotation has been started', () => {
+    it('should be disabled when one row is selected while list has more than one item and annotation has been started', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
       component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
