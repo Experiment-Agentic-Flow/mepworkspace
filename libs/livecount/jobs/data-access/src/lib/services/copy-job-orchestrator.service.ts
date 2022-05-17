@@ -26,8 +26,8 @@ export interface UploadDocument {
 export class CopyJobOrchestratorService {
   constructor(private jobsConfig: LivecountJobsConfig, private httpClient: HttpClient) {}
 
-  copyJob(copyJobRequest: CopyJobRequest): Observable<CopyJobResult> {   
-    return this.httpClient.post<CopyJobResult>(`${this.jobsConfig.copyJobOrchestratorURI}/copyJob`,copyJobRequest);
+  copyJob(copyJobRequest: CopyJobRequest): Observable<any> {  
+    return this.httpClient.post<any>(`${this.jobsConfig.copyJobOrchestratorURI}/copyJob`,copyJobRequest);
   }
 
  
