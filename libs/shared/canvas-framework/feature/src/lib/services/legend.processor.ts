@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend, LegendPosition, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
@@ -129,13 +129,13 @@ export class LegendProcessor {
     const legendSvg = this.buildSvgLegend(items);
 
     this.options.drawingId = activeDrawing.id;
-    // this.updateDrawingLegendOptions(
-    //   {
-    //     position: this.options.legendPosition,
-    //     sortItem: this.options.sortItem,
-    //   },
-    //   activeDrawing
-    // );
+    this.updateDrawingLegendOptions(
+      {
+        position: this.options.legendPosition,
+        sortItem: this.options.sortItem,
+      },
+      activeDrawing
+    );
 
     await this.svgLegendToCanvasLegend(legendSvg, useCanvasManager);
   }
@@ -540,9 +540,9 @@ export class LegendProcessor {
     legendObj.hidden = false;
     legendObj.counted = true;
 
-    // if (!this.options.legendPosition) {
-    this.options.legendPosition = this.options.defaultLegendPosition;
-    // }
+    if (!this.options.legendPosition) {
+      this.options.legendPosition = this.options.defaultLegendPosition;
+    }
 
     legendObj
       .set({
@@ -557,19 +557,19 @@ export class LegendProcessor {
       .setCoords();
   }
 
-  // savePosition(legend, drawing: Drawing) {
-  //   if (!legend) return;
+  saveLegendPosition(position: LegendPosition, drawing: Drawing) {
+    if (!position) return;
 
-  //   this.options.legendPosition = {
-  //     top: legend.top,
-  //     left: legend.left,
-  //     angle: legend.angle,
-  //     scaleX: legend.scaleX,
-  //     scaleY: legend.scaleY,
-  //   };
+    this.options.legendPosition = {
+      top: position.top,
+      left: position.left,
+      angle: position.angle,
+      scaleX: position.scaleX,
+      scaleY: position.scaleY,
+    };
 
-  //   this.updateDrawingLegendOptions({ position: this.options.legendPosition }, drawing);
-  // }
+    this.updateDrawingLegendOptions({ position: this.options.legendPosition }, drawing);
+  }
 
   // /**
   //  * Sorts legend on canvas and saves sorting on drawing.
@@ -710,10 +710,10 @@ export class LegendProcessor {
   private readLegendOptions(drawing: Drawing) {
     this.options.drawingId = drawing.id;
 
-    // if (drawing.legend) {
-    //   this.options.legendPosition = drawing.legend.position;
-    //   this.options.sortItem = drawing.legend.sortItem;
-    // }
+    if (drawing.legend) {
+      this.options.legendPosition = drawing.legend.position;
+      this.options.sortItem = drawing.legend.sortItem;
+    }
 
     if (drawing.scale && drawing.scale.drawingUoM) {
       this.options.quantityAbbreviation = drawing.scale.drawingUoM.abbreviation;
