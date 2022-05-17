@@ -1,107 +1,60 @@
-import { TestBed } from '@angular/core/testing';
-import { annotationsError, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { TestBed, async } from '@angular/core/testing';
+
+import { Observable, of } from 'rxjs';
+
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule } from '@nrwl/angular';
-import { cold, hot } from '@nrwl/angular/testing';
-import { Observable, of, throwError } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 
-import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
+import { NxModule, DataPersistence } from '@nrwl/angular';
+import { hot, cold } from '@nrwl/angular/testing';
 
-describe('GraphicalTakeoffEffects', () => {
-  let actions: Observable<Action>;
-  let effects: GraphicalTakeoffEffects;
+import { LivecountJobsEffects } from './jobs.effects';
+import { HttpClientModule } from '@angular/common/http';
+import { LivecountJobsConfig } from '../config/jobs.config';
+import * as JobsActions from './jobs.actions';
+import { CopyJobOrchestratorService } from '../services/copy-job-orchestrator.service';
+
+const config: LivecountJobsConfig = <any>{costLibraryURI : 'https://dev-costlibraryTest'};
+
+describe('JobsEffects', () => {
+  let actions: Observable<any>;
+  let effects: LivecountJobsEffects;
+
+  const copyJobServiceStub = <any>{
+    copyJob() {},
+  };
 
   beforeEach(() => {
-    const stateServiceStub = {
-      userId$: of('user-id'),
-      userName$: of('userName')
-    };
-
-    const annotationsServiceStub = {
-      saveAnnotationGroup: (group: AnnotationGroup) => {
-        return of(group)
-      }
-    };
-
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
-      providers: [GraphicalTakeoffEffects, 
-        provideMockActions(() => actions), 
-        provideMockStore(),
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AnnotationsService, useFactory: () => annotationsServiceStub },],
+      imports: [HttpClientModule, NxModule.forRoot()],
+      providers: [LivecountJobsEffects, DataPersistence, provideMockActions(() => actions), provideMockStore(),
+        { provide: LivecountJobsConfig, useFactory: () => config },
+        { provide: CopyJobOrchestratorService, useFactory: () => copyJobServiceStub },       
+      ]
     });
 
-    effects = TestBed.inject(GraphicalTakeoffEffects);
+    effects = TestBed.inject(LivecountJobsEffects);
   });
 
-  describe('saveAnnotations$', () => {
-    it('should call annotationsService and succeed if service returns without error', () => {
-      const annotationGroup = <any>{
-        drawingId: 'drawing-id',
-        estimateId: 'estimate-id',
-        estimateLineItemId: 'estimateLineItemId',
-        id: 'id',
-        annotations: [{}, {}]
-      };
-      const annotationService = TestBed.inject(AnnotationsService);
-      spyOn(annotationService, 'saveAnnotationGroup').and.returnValue(of(annotationGroup));
+  describe('copyJob$', () => {
+    it('should copy a job', () => {
+      spyOn(copyJobServiceStub, 'copyJob').and.returnValue(of({job: {id: "1234"}}));
 
-      actions = hot('-a-|', { a: GraphicalTakeoffActions.saveAnnotations({ annotationGroup: annotationGroup }) });
+      actions = hot('-a-|', { a: JobsActions.copyJob({payload: {oldJobId: "", newJobName: "", copyDrawings: true, copyAnnotations: true}}) });
+      const expected = hot('-a-|', { a: JobsActions.copyJobSuccess({ payload: <any>{job: {id: "1234"}} }) });
 
-      const expected = hot('-a-|', {
-        a: GraphicalTakeoffActions.saveAnnotationsSuccess(),
-      });
-
-      expect(effects.saveAnnotations$).toBeObservable(expected);
-      expect(annotationService.saveAnnotationGroup).toHaveBeenCalled();
+      expect(effects.copyJob$).toBeObservable(expected);
     });
 
-    it('should fail if called with no annotations', () => {
-      const annotationGroup = <any>{
-        drawingId: 'drawing-id',
-        estimateId: 'estimate-id',
-        estimateLineItemId: 'estimateLineItemId',
-        id: 'id',
-        annotations: []
-      };
+    it('should emit an appropriate action error', () => {
+      const response = cold('#', null, 'Expected error');
+      spyOn(copyJobServiceStub, 'copyJob').and.returnValue(response);
 
-      actions = hot('-a-|', { a: GraphicalTakeoffActions.saveAnnotations(annotationGroup) });
+      actions = hot('-a-|', { a: JobsActions.copyJob({payload: {oldJobId: "", newJobName: "", copyDrawings: true, copyAnnotations: true}}) });
 
-      const expected = hot('-a-|', {
-        a: GraphicalTakeoffActions.saveAnnotationsFailure(),
-      });
+      const expected = hot('-a-|', { a: JobsActions.copyJobFailure({ error: 'Expected error' }) });
 
-      expect(effects.saveAnnotations$).toBeObservable(expected);
-    });
-
-    it('should fail on error', () => {
-      const annotationGroup = <any>{
-        drawingId: 'drawing-id',
-        estimateId: 'estimate-id',
-        estimateLineItemId: 'estimateLineItemId',
-        id: 'id',
-        annotations: [{}, {}]
-      };
-      const annotationService = TestBed.inject(AnnotationsService);
-      spyOn(annotationService, 'saveAnnotationGroup').and.returnValue(throwError(''));
-
-
-      actions = hot('a', { a: GraphicalTakeoffActions.saveAnnotations({ annotationGroup: annotationGroup }) });
-
-      const results = [];
-      effects.saveAnnotations$.subscribe(x => results.push(x));
-
-      const expected = hot('(a|)', {
-        a: GraphicalTakeoffActions.saveAnnotationsFailure(),
-      });
-
-      expect(effects.saveAnnotations$).toBeObservable(expected);
+      expect(effects.copyJob$).toBeObservable(expected);
     });
   });
 });
