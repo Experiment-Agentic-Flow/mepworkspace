@@ -11,15 +11,11 @@ import { of } from 'rxjs';
 import { UserConfig } from '../user-config/user-config';
 import * as actions from '../+state/quick-connector-shell.actions';
 import { SolutionService } from '../solution-service/solution-service.service';
-import { MsdsService } from '../msds-service/msds.service';
 import { Entity } from '../util/element-model';
-import { IContentProviderService } from '../interfaces/content-provider-interface';
 import { DiscoveryService } from '../discovery-service/discovery.service';
 
 @Injectable()
 export class QCEffects {
-  dataService: IContentProviderService;
-
   stringEmpty = '';
   stringWhiteSpace = ' ';
   catalogArticleKey = 'catalogArticle';
@@ -28,11 +24,8 @@ export class QCEffects {
     private readonly actions$: Actions,
     private readonly store$: Store<any>,
     private readonly solutionService: SolutionService,
-    private readonly msdsService: MsdsService,
     private readonly discoveryService: DiscoveryService
-  ) {
-    this.dataService = this.msdsService;
-  }
+  ) {}
 
   loadSolutions$ = createEffect(() =>
     this.actions$.pipe(
@@ -59,9 +52,8 @@ export class QCEffects {
             }
           })
         );
-        this.dataService = UserConfig.UseTopazV3 ? this.discoveryService : this.msdsService;
 
-        return this.dataService.getComponents(ids).pipe(
+        return this.discoveryService.getComponents(ids).pipe(
           map((entities) => actions.loadDescriptions({ entities })),
           catchError((err) => of(actions.error({ error: err })))
         );

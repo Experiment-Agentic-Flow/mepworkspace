@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { forkJoin, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { IContentProviderService } from '../interfaces/content-provider-interface';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { UserConfig } from '../user-config/user-config';
 import { Entity } from '../util/element-model';
@@ -11,7 +10,7 @@ import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 @Injectable({
   providedIn: 'root'
 })
-export class DiscoveryService implements IContentProviderService {
+export class DiscoveryService {
 
   constructor(
     private client: HttpClient,
