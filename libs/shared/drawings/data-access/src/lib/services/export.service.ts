@@ -49,7 +49,7 @@ readonly WINDOW_ALERT = window.alert;
   private exportDrawing(drawingId: string, zipIt = false, zipFile: JSZip = undefined): Observable<any> {
     return this.getDrawingWithAnnotations(drawingId).pipe(
       switchMap(({ drawing, annotations }) => {
-        return from(this.exportProcessor.getDocumentForExport(drawing, annotations)).pipe(
+        return from(this.getDocumentForExport(drawing, annotations)).pipe(
           map((doc) => {
             if (zipIt) {
               /* This is required because if window.alert is available, then if the call output() method results in an error,
@@ -67,6 +67,17 @@ readonly WINDOW_ALERT = window.alert;
         );
       })
     );
+  }
+
+  private async getDocumentForExport(drawing: Drawing, annotations: AnnotationGroup[]) {
+    const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
+    try {
+      return await this.exportProcessor.exportCanvasToSvgPdf(canvas);
+    } catch(error) {
+      console.error('Conversion from SVG to PDF failed.', error);
+      console.info('Trying again with PNG instead.');
+      return this.exportProcessor.exportCanvasToPngPdf(canvas);
+    }
   }
 
   private getDrawingWithAnnotations(

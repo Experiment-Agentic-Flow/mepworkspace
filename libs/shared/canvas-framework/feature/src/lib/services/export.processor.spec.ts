@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
@@ -28,7 +29,7 @@ describe('ExportProcessor', () => {
     imageUtil = MockService(ImageUtil);
     spyOnAllFunctions(imageUtil);
 
-    spyOn(fabric, 'Canvas');
+    spyOnAllFunctions(fabric);
 
     spyOnAllFunctions(libs);
 
@@ -45,30 +46,75 @@ describe('ExportProcessor', () => {
     exportProcessor = TestBed.inject(ExportProcessor);
   });
 
-  describe('getDocumentForExport', () => {
-    it('happy', async () => {
+  describe('createCanvasForExport', () => {
+    it('should return a canvas with given annotations and background drawing', async () => {
+      // ARRANGE
       const canvas = {
         setWidth: jasmine.createSpy('canvas.setWidth'),
         setHeight: jasmine.createSpy('canvas.setWidth'),
         setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),
         requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
         toSVG: jasmine.createSpy('canvas.toSVG'),
-      };
+      } as any as fabric.Canvas;
       (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
         Object.assign(canvas, options);
-        return canvas as any as fabric.Canvas;
+        return canvas;
       });
-      (imageUtil.loadImage as jasmine.Spy).and.returnValue({});
-      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve([]));
 
-      await exportProcessor.getDocumentForExport(
+      const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
+      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
+        return fabricImage;
+      });
+
+      (imageUtil.loadImage as jasmine.Spy).and.returnValue({
+        width: 640,
+        height: 480,
+      });
+
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+        {
+          top: -10,
+          left: 30,
+          decorations: [
+            {
+              top: 20,
+              left: -40,
+            },
+          ],
+        },
+      ];
+      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
+
+      // ACT
+      const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
+      const result = await exportProcessor.createCanvasForExport(
         {
           imagePath: 'test-image-path',
         } as Drawing,
-        []
+        annotationGroups
       );
 
+      // ASSERT
+      expect(result).toBe(canvas);
+
       expect(imageUtil.loadImage).toHaveBeenCalledWith('test-image-path?_');
+      expect(canvas.setBackgroundImage).toHaveBeenCalledWith(fabricImage, null, { originX: 'left', originY: 'top' });
+      expect(canvas.setWidth).toHaveBeenCalledWith(640);
+      expect(canvas.setHeight).toHaveBeenCalledWith(480);
+
+      expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas });
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(loadedObjects[0].top).toBe(165);
+      expect(loadedObjects[0].left).toBe(170);
+      expect(loadedObjects[1].top).toBe(155);
+      expect(loadedObjects[1].left).toBe(200);
+      expect(loadedObjects[1].decorations[0].top).toBe(185);
+      expect(loadedObjects[1].decorations[0].left).toBe(130);
     });
   });
 });
