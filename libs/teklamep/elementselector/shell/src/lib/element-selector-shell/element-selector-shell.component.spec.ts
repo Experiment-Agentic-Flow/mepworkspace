@@ -35,6 +35,7 @@ import {
   TrimbleIdState,
   EditComponentState,
   SelectedItemState,
+  CommonPropertiesState,
 } from '../+state/elementselector-shell.reducer';
 import * as actions from '../+state/elementselector-shell.actions';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
@@ -54,6 +55,7 @@ describe('ElementSelectorShellComponent', () => {
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
     EditComponent: EditComponentState;
+    CommonProperties: CommonPropertiesState;
     SelectedItem: SelectedItemState;
     UserInfo: fromSharedState.UserInfoState;
   }>;
@@ -145,6 +147,7 @@ describe('ElementSelectorShellComponent', () => {
       editComponent: undefined,
       isComponentLoading: false,
     },
+    CommonProperties: { commonProperties: {} },
     SelectedItem: {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
@@ -199,6 +202,7 @@ describe('ElementSelectorShellComponent', () => {
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
+        CommonProperties: CommonPropertiesState;
         SelectedItem: SelectedItemState;
         UserInfo: fromSharedState.UserInfoState;
       }>
@@ -209,6 +213,7 @@ describe('ElementSelectorShellComponent', () => {
       Filters: FiltersState;
       TrimbleId: TrimbleIdState;
       EditComponent: EditComponentState;
+      CommonProperties: CommonPropertiesState;
       SelectedItem: SelectedItemState;
       UserInfo: fromSharedState.UserInfoState;
     }>;
@@ -280,6 +285,7 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setError').and.callFake(() => {});
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
     spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
+    spyOn(component as any, 'loadCommonProperties').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
     spyOn((component as any).userInfoStore, 'dispatch');
@@ -293,6 +299,7 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).loadEditComponent).toHaveBeenCalledTimes(1);
+    expect((component as any).loadCommonProperties).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(fromSharedState.getUserInfo());
   });
@@ -305,8 +312,8 @@ describe('ElementSelectorShellComponent', () => {
           id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         }),
       ],
-      [undefined, actions.initializeFilters({ editComponent: null })],
-      [null, actions.initializeFilters({ editComponent: null })]
+      [undefined, actions.initializeFilters({ editComponent: null, commonProperties: null })],
+      [null, actions.initializeFilters({ editComponent: null, commonProperties: null })]
     )
     .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
       spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
@@ -314,6 +321,25 @@ describe('ElementSelectorShellComponent', () => {
       spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
       (component as any).loadEditComponent();
       expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+    });
+
+  using
+    .cases(
+      [
+        { manufacturerName: 'test' },
+        actions.loadCommonProperties({
+          commonProperties: { manufacturerName: 'test' },
+        }),
+      ],
+      [undefined, actions.initializeFilters({ editComponent: null, commonProperties: null })],
+      [null, actions.initializeFilters({ editComponent: null, commonProperties: null })]
+    )
+    .it('loadCommonProperties', (commonProperties, parameterToHaveBeenCalledWith) => {
+      spyOnProperty(UserConfig, 'CommonProperties').and.returnValue(commonProperties);
+
+      spyOn((component as any).storeCommonProperties, 'dispatch').and.callFake(() => {});
+      (component as any).loadCommonProperties();
+      expect((component as any).storeCommonProperties.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
   using

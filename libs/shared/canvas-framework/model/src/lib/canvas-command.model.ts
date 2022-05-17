@@ -41,6 +41,7 @@ export enum TOOL_TYPE {
   simple = 'simple',
   state = 'state',
   debug = 'debug',
+  custom = 'custom',
 }
 
 export enum TOOL_CATEGORY {
@@ -111,4 +112,5 @@ export enum COMMAND {
   copy = 'copy',
   paste = 'paste',
   undo = 'undo',
+  addToRun = 'addToRun',
 }

@@ -51,6 +51,7 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
+    private readonly storeCommonProperties: Store<fromESState.CommonPropertiesState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly identifyService: IdentifyService
   ) {}
@@ -70,6 +71,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.loadEditComponent();
+    this.loadCommonProperties();
 
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
@@ -85,7 +87,20 @@ export class ElementSelectorShellComponent implements OnInit {
         })
       );
     } else {
-      this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null }));
+      this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
+    }
+  }
+
+  /**
+   * Loads common properties
+   */
+  private loadCommonProperties() {
+    if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
+      this.storeCommonProperties.dispatch(
+        fromESShellAction.loadCommonProperties({ commonProperties: UserConfig.CommonProperties })
+      );
+    } else {
+      this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
     }
   }
 
