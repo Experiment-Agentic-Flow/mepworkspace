@@ -67,7 +67,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   minimumAssemblyItemsRequied = 1;
   resetAssemblyType = false;
   selectedRowIndex = -1;
-  disableMenu$ = new BehaviorSubject(false);
+  isAnnotationStarted$ = new BehaviorSubject(false);
 
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
@@ -82,7 +82,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   }
 
   ngOnInit() {
-    this.disableMenu$.next(this.isDrawingItems);
+    this.isAnnotationStarted$.next(this.isDrawingItems);
     this.setupGridOptions();
     this.gridOptions.dataSource = new DataSource(<any>{
       store: new ArrayStore(<any>{ data: this.assemblyItems, key: 'id' }),
@@ -222,7 +222,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
                 : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.selectRowToDelete')
             )
           ),
-        disableItem$: combineLatest([this.selectedRows.asObservable(), this.disableMenu$]).pipe(
+        disableItem$: combineLatest([this.selectedRows.asObservable(), this.isAnnotationStarted$]).pipe(
           map(
             ([rows, annotationStarted]) =>
               annotationStarted || !(rows?.length > 0 && this.assemblyItems.length > this.minimumAssemblyItemsRequied)
@@ -235,7 +235,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
       {
         ...defaultAddToolbarItem,
         tooltipText: this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.addAssemblyItem'),
-        disableItem$: this.disableMenu$,
+        disableItem$: this.isAnnotationStarted$,
         itemClicked: (action: MEPToolbarItem) => {
           this.addItemClicked.emit();
         },
@@ -268,7 +268,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   }
 
   private handleAnnotationStarted() {
-    this.disableMenu$.next(this.isDrawingItems);
+    this.isAnnotationStarted$.next(this.isDrawingItems);
     const measureTypeColumn = this.mepGrid?.dxGrid?.instance
       .getVisibleColumns()
       .find((column) => column.name === 'measureType');
