@@ -26,7 +26,7 @@ import {
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HttpInterceptService, SharedMepAuthenticateDataAccessModule, } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -71,7 +71,6 @@ import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.se
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
@@ -92,7 +91,7 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     { provide: SharedContentDistributorManagementStateServiceInterface, useExisting: SharedContentDistributorManagementStateService },
-    
+
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

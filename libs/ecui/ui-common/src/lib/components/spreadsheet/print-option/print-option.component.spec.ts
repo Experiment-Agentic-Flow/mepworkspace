@@ -1,0 +1,40 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { PrintOptionComponent } from './print-option.component';
+
+describe(PrintOptionComponent.name, () => {
+  let component: PrintOptionComponent;
+  let fixture: ComponentFixture<PrintOptionComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [PrintOptionComponent],
+      providers: []
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(PrintOptionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should work', () => {
+    expect(component).toBeTruthy();
+
+    component.toggleShow();
+    expect(component.showGridlines).toBeTruthy();
+
+    component.onOk();
+
+    const spy = spyOn(component.close, 'emit');
+    component.onKeyDown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
+
+    component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+});

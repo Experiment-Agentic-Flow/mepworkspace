@@ -37,6 +37,8 @@ export abstract class StateService {
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract isDrawingsLoaded$: Observable<boolean>;
+    abstract featureQuantityColumn$: Observable<boolean>;
+    abstract featureLengthCountAssemblies$: Observable<boolean>;
     abstract selectedSubJob$: Observable<SubJob>;
 
 
