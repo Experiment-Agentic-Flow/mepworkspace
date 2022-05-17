@@ -351,6 +351,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     }
     return true;
   }
+
   validateQuantity(eventArg) {
     if (eventArg.value === 0) {
       return false;
@@ -420,26 +421,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   }
 
   countFilterExpression() {
-    // 'this' keyword refers to the field's configuration
-    // const field = this as any;
-
-    // field.dataField = 'quantity';
-
-    // const field2 = this as any;
-
-    // field2.dataField = 'assemblyCount';
-
-    // if (arguments[1] == null) {
-    //   arguments[1] = '=';
-    // }
-
-    // // Append the the measureType=length condition to the default filter
-    // return [
-    //   [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']],
-    //   'or',
-    //   field2.defaultCalculateFilterExpression.apply(field2, arguments),
-    // ];
-
     const value = arguments[0];
     let operator = arguments[1];
 
@@ -456,45 +437,41 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
           'and',
           ['measureType', '=', 'count'],
           'and',
-          ['isAssembly', '=', 'false'],
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
         ],
         'or',
-        [['assemblyCount', '>=', value[0]], 'and', ['assemblyCount', '<=', value[1]]],
+        [
+          ['assemblyCount', '>=', value[0]],
+          'and',
+          ['assemblyCount', '<=', value[1]],
+          'and',
+          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
       ];
     }
 
     return [
-      [['quantity', operator, value], 'and', ['measureType', '=', 'count'], 'and', ['isAssembly', '=', 'false']],
+      [
+        ['quantity', operator, value],
+        'and',
+        ['measureType', '=', 'count'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
       'or',
-      ['assemblyCount', operator, value],
+      [['assemblyCount', operator, value], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
     ];
   }
 
-  // lengthFilterExpression() {
-  //   // 'this' keyword refers to the field's configuration
-  //   const field = this as any;
-
-  //   field.dataField = 'quantity';
-
-  //   const field2 = this as any;
-
-  //   field2.dataField = 'assemblyLength';
-
-  //   if (arguments[1] == null) {
-  //     arguments[1] = '=';
-  //   }
-
-  //   // Append the the measureType=length condition to the default filter
-  //   return [
-  //     [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']],
-  //     'or',
-  //     field2.defaultCalculateFilterExpression.apply(field2, arguments),
-  //   ];
-  // }
-
   lengthFilterExpression() {
-    // 'this' keyword refers to the field's configuration
-    const field = this as any;
     const value = arguments[0];
     let operator = arguments[1];
 
@@ -511,17 +488,37 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
           'and',
           ['measureType', '=', 'length'],
           'and',
-          ['isAssembly', '=', 'false'],
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
         ],
         'or',
-        [['assemblyLength', '>=', value[0]], 'and', ['assemblyLength', '<=', value[1]]],
+        [
+          ['assemblyLength', '>=', value[0]],
+          'and',
+          ['assemblyLength', '<=', value[1]],
+          'and',
+          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
       ];
     }
 
     return [
-      [['quantity', operator, value], 'and', ['measureType', '=', 'length'], 'and', ['isAssembly', '=', 'false']],
+      [
+        ['quantity', operator, value],
+        'and',
+        ['measureType', '=', 'length'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
       'or',
-      ['assemblyLength', operator, value],
+      [['assemblyLength', operator, value], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
     ];
   }
 }
