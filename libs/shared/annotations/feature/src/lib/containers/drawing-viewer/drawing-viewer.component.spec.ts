@@ -3,7 +3,6 @@ import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -18,6 +17,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ToastService } from '@hcworkspace/utils-common';
+import { hot } from 'jasmine-marbles';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -26,7 +26,6 @@ describe('DrawingViewerComponent', () => {
   let toolsProvider: ToolsProvider;
   let annotationsFacade: AnnotationsFacade;
   let stateServiceStub: StateService;
-  let estimatesFacade: EstimatesFacade;
   let mockActivatedRoute: ActivatedRoute;
   let mockDrawingViewerStore: DrawingViewerStore;
   let toastService;
@@ -42,6 +41,7 @@ describe('DrawingViewerComponent', () => {
       allLayers$: of(),
       selectedOrDefaultStyle$: of(),
       allScales$: of(),
+      selectedSubJob$: of()
     };
 
     annotationsFacade = <any>{
@@ -50,10 +50,6 @@ describe('DrawingViewerComponent', () => {
     };
 
     toastService = MockService(ToastService);
-
-    estimatesFacade = <any>{
-      selectedSubJob$: of()
-    };
 
     mockActivatedRoute = <any>{
       queryParams: of({ drawingId: "1234" })
@@ -95,7 +91,6 @@ describe('DrawingViewerComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateServiceStub },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: DrawingViewerStore, useValue: mockDrawingViewerStore },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -124,7 +119,7 @@ describe('DrawingViewerComponent', () => {
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       spyOn(drawingViewerStore, "loadDrawingsForEstimate");
 
-      component.startSubscriptions()
+      component.startSubscriptions();
 
       expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith({ id: "1234" });
     });
@@ -133,7 +128,7 @@ describe('DrawingViewerComponent', () => {
       component.activeRoute = <any>{ queryParams: of({ drawingId: 'drawing1' }) };
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       spyOn(drawingViewerStore, "updateSelectedDrawing");
-      component.startSubscriptions()
+      component.startSubscriptions();
 
       expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith("drawing1");
     });
@@ -161,88 +156,70 @@ describe('DrawingViewerComponent', () => {
     it('should get list of drawings when no drawingSearchText', () => {
       component.drawingSearchText.next('');
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      drawingViewerStore.drawingsList$ = of(<any>[
-        { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" },
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
-      ]);
+      const drawings = <any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" },
+      { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+      { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true }]
+      drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+
       component.defineObservables();
       fixture.detectChanges();
 
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings).toEqual([
-          { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" },
-          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-          { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
-        ]);
-      });
+      expect(component.drawings$).toBeObservable(hot('a', { a: drawings }));
     });
 
     it('should get list of drawings when it have drawingSearchText', () => {
       component.drawingSearchText.next('ABC');
-      component.drawingViewerStore.drawingsList$ = of(<any>[
+      const drawings = <any>[
         { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
         { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
-      ]);
+      ]
+      component.drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
       component.defineObservables();
-
       fixture.detectChanges();
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings).toEqual([
-          { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
-          { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
-        ]);
-      });
+
+      expect(component.drawings$).toBeObservable(hot('a', {
+        a: [{ id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
+        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true }]
+      }));
     });
 
     it('should not return drawings when no drawings in state', () => {
       component.drawingSearchText.next('');
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      drawingViewerStore.drawingsList$ = of(<any>[]);
+      drawingViewerStore.drawingsList$ =  hot('a', { a: [] });
       component.defineObservables();
-
       fixture.detectChanges();
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings).toEqual([]);
-      });
+
+      expect(component.drawings$).toBeObservable(hot('a', { a: [] }));
     });
 
     it('should return drawing when no scale and scaleId ', () => {
       const stateService = TestBed.inject(StateService);
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
-      component.drawingViewerStore.drawingsList$ = of(<any>[{ name: 'drawing1', scale: null }]);
+      const drawings = <any>[{ name: 'drawing1', scale: undefined }];
+      component.drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
       component.defineObservables();
 
       fixture.detectChanges();
       component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
-      const emits = [];
-      component.drawingAndScale$.subscribe((combined) => {
-        emits.push(combined);
-      });
 
-      expect(emits.length).toEqual(1);
+      expect(component.drawingAndScale$).toBeObservable(hot('a', { a: drawings }));
     });
 
     it('should return drawing when its having scale and scaleId ', () => {
       const stateService = TestBed.inject(StateService);
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
-      component.drawingViewerStore.drawingsList$ = of(<any>[
-        { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
-      ]);
+      const drawings = <any>[ { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }];
+      component.drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
 
       component.defineObservables();
       fixture.detectChanges();
       component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
-      const emits = [];
-      component.drawingAndScale$.subscribe((combined) => {
-        emits.push(combined);
-      });
 
-      expect(emits[0]).toEqual([{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]);
-      expect(emits.length).toEqual(1);
+      expect(component.drawingAndScale$).toBeObservable(hot('a', { a: drawings }));
     });
   });
 
@@ -250,9 +227,12 @@ describe('DrawingViewerComponent', () => {
     it('should update the observable containing the search text', () => {
       const expected = 'search123';
       component.onDrawingSearchChanged(expected);
+
+      const emits = [];
       component.drawingSearchText$.subscribe((searchText) => {
-        expect(searchText).toEqual(expected);
+        emits.push(searchText);
       });
+      expect(emits[0]).toEqual(expected);
     });
   });
 
@@ -343,8 +323,8 @@ describe('DrawingViewerComponent', () => {
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       drawingViewerStore.annotations$ = of(groups);
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedSubJob$ = of(undefined);
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedSubJob$ = of(undefined);
       const changeSpy = spyOn(component, 'loadAnnotations');
       component.ngOnInit();
 
@@ -358,8 +338,8 @@ describe('DrawingViewerComponent', () => {
 
       const groups = <any>[{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }];
       component.drawingViewerStore.annotations$ = of(groups);
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedSubJob$ = of({ id: '1', name: 'subJob 1' });
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedSubJob$ = of({ id: '1', name: 'subJob 1' });
 
       component.drawingChanged = true;
       component.startSubscriptions();
