@@ -1,0 +1,14 @@
+import { FileHelper } from './file-helper';
+
+describe('FileHelper', () => {
+  it('get File Extension', () => {
+    expect(FileHelper.getFileExt('test.txt')).toBe('txt');
+    expect(FileHelper.getFileExt('')).toBe('');
+    expect(FileHelper.acceptCtsvExts).toBeDefined();
+  });
+  it('check for Image File', () => {
+    FileHelper.acceptImageExts.split(',').forEach(ext => {
+      expect(FileHelper.isImageFile('test' + ext)).toBeTruthy();
+    });
+  });
+});

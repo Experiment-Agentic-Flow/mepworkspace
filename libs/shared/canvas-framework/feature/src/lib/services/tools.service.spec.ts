@@ -503,6 +503,7 @@ describe('ToolsService', () => {
         toolsProvider.undo,
         toolsProvider.disconnect,
         toolsProvider.autoCountSearchTool,
+        toolsProvider.addToRun,
         toolsProvider.polar,
       ]);
     });
