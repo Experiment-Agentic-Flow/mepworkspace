@@ -39,7 +39,7 @@ export class ObjectEventsProcessor {
     private workspaceUtil: WorkspaceUtil,
     private pendingSelectionManager: PendingSelectionManager,
     private annotationOutlineManager: AnnotationOutlineManager
-  ) { }
+  ) {}
 
   onNewObjectAdded(object: any) {
     this.dataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
@@ -169,8 +169,7 @@ export class ObjectEventsProcessor {
       if (!this.pendingSelectionManager.verifySelection(selObject)) {
         // discard unwanted selection to prevent unexpected move or delete
         selObject.canvas.discardActiveObject();
-      }
-      else {
+      } else {
         this.pendingSelectionManager.completeSelection(selObject);
       }
       return;
@@ -204,8 +203,7 @@ export class ObjectEventsProcessor {
 
     let toggleCount = false;
     if (e.e !== undefined) {
-      if (UncountUtils.isUncountActive()) 
-      {
+      if (UncountUtils.isUncountActive()) {
         toggleCount = true;
       }
     }
@@ -470,6 +468,27 @@ export class ObjectEventsProcessor {
         ActiveCanvas.canvas.setActiveObject(this.objectsToRemove[0]);
         ActiveCanvas.canvas.requestRenderAll();
       }
+    }
+
+    this.checkForLegendSort(e);
+  }
+
+  private checkForLegendSort(e) {
+    let isLegendClicked =
+      e.target && e.target.selectable && e.target.groupType === AnnotationsConstants.GROUP_TYPE.legend;
+
+    if (!isLegendClicked) {
+      return;
+    }
+
+    if (e.subTargets && e.subTargets.length > 0) {
+      const target = e.subTargets[0];
+
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.sortLegend,
+        type: 'legend',
+        data: { columnHeaderId: target.id },
+      });
     }
   }
 
