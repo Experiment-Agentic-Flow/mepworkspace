@@ -7,12 +7,14 @@ import { ImageUtil } from '@hcworkspace/shared/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { ExportProcessor, libs } from './export.processor';
+import { LegendProcessor } from './legend.processor';
 
 describe('ExportProcessor', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
   let canvasManager: CanvasManager;
   let connection: Connection;
   let imageUtil: ImageUtil;
+  let legendProcessor: LegendProcessor;
 
   let exportProcessor: ExportProcessor;
 
@@ -29,6 +31,9 @@ describe('ExportProcessor', () => {
     imageUtil = MockService(ImageUtil);
     spyOnAllFunctions(imageUtil);
 
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
+
     spyOnAllFunctions(fabric);
 
     spyOnAllFunctions(libs);
@@ -40,6 +45,7 @@ describe('ExportProcessor', () => {
         { provide: CanvasManager, useFactory: () => canvasManager },
         { provide: Connection, useFactory: () => connection },
         { provide: ImageUtil, useFactory: () => imageUtil },
+        { provide: LegendProcessor, useFactory: () => legendProcessor },
       ],
     });
 
@@ -115,6 +121,60 @@ describe('ExportProcessor', () => {
       expect(loadedObjects[1].left).toBe(200);
       expect(loadedObjects[1].decorations[0].top).toBe(185);
       expect(loadedObjects[1].decorations[0].left).toBe(130);
+    });
+
+    it('should include legend if generated', async () => {
+      // ARRANGE
+      const canvas = {
+        setWidth: jasmine.createSpy('canvas.setWidth'),
+        setHeight: jasmine.createSpy('canvas.setWidth'),
+        setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),
+        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+        toSVG: jasmine.createSpy('canvas.toSVG'),
+      } as any as fabric.Canvas;
+      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
+      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
+        return fabricImage;
+      });
+
+      (imageUtil.loadImage as jasmine.Spy).and.returnValue({
+        width: 640,
+        height: 480,
+      });
+
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+      ];
+      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
+
+      const legendObj = {
+        top: 100,
+        left: -100,
+      };
+      (legendProcessor.generateActiveLegendOnCanvas as jasmine.Spy).and.returnValue(legendObj);
+
+      // ACT
+      const drawing = {
+        imagePath: 'test-image-path',
+      } as Drawing;
+      const result = await exportProcessor.createCanvasForExport(drawing, []);
+
+      // ASSERT
+      expect(result).toBe(canvas);
+      expect(loadedObjects[0].top).toBe(165);
+      expect(loadedObjects[0].left).toBe(170);
+
+      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(drawing, loadedObjects, canvas);
+      expect(legendObj.top).toBe(265);
+      expect(legendObj.left).toBe(70);
     });
   });
 });
