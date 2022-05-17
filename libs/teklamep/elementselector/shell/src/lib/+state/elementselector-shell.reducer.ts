@@ -5,7 +5,7 @@
 import { Action, createReducer, on, createFeatureSelector, createSelector } from '@ngrx/store';
 import * as ESActions from './elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
-import {  Property, Manufacturer, FilterItem, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
+import { Property, Manufacturer, FilterItem, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
@@ -62,6 +62,13 @@ export interface TrimbleIdState {
 export interface EditComponentState {
   editComponent: any;
   isComponentLoading: boolean;
+}
+
+/**
+ * Common Properties state interface
+ */
+export interface CommonPropertiesState {
+  commonProperties: any;
 }
 
 /**
@@ -130,6 +137,13 @@ export const initialTrimbleIdState: TrimbleIdState = {
 export const initialEditComponentState: EditComponentState = {
   editComponent: undefined,
   isComponentLoading: true,
+};
+
+/**
+ * Initial Common Properties State
+ */
+export const initialCommonPropertiesState: CommonPropertiesState = {
+  commonProperties: {},
 };
 
 /**
@@ -279,6 +293,14 @@ export const getEditComponent = createSelector(
 export const getEditComponentLoadingStatus = createSelector(
   getEditComponentState,
   (state: EditComponentState) => state.isComponentLoading
+);
+
+// COMMON PROPERTIES SECTION
+export const getCommonPropertiesState = createFeatureSelector<CommonPropertiesState>('CommonProperties');
+
+export const getCommonProperties = createSelector(
+  getCommonPropertiesState,
+  (state: CommonPropertiesState) => state.commonProperties
 );
 
 // SELECTED ITEM SECTION
@@ -461,6 +483,17 @@ const editComponentReducer = createReducer(
   )
 );
 
+const commonPropertiesReducer = createReducer(
+  initialCommonPropertiesState,
+  on(
+    ESActions.loadCommonProperties,
+    (state, { commonProperties }): CommonPropertiesState => ({
+      ...state,
+      commonProperties: Object.assign({}, commonProperties),
+    })
+  )
+);
+
 const selectedItemReducer = createReducer(
   initialSelectedItemState,
   on(ESActions.changeSelectedItemManufacturer, (state, { manufacturer }) => ({
@@ -509,6 +542,13 @@ export function reducerTrimbleId(state: TrimbleIdState | undefined, action: Acti
 
 export function reducerEditComponent(state: EditComponentState | undefined, action: Action): EditComponentState {
   return editComponentReducer(state, action);
+}
+
+export function reducerCommonProperties(
+  state: CommonPropertiesState | undefined,
+  action: Action
+): CommonPropertiesState {
+  return commonPropertiesReducer(state, action);
 }
 
 export function reducerSelectedItem(state: SelectedItemState | undefined, action: Action): SelectedItemState {
