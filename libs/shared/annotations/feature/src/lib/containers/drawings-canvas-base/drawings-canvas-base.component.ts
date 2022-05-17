@@ -2,6 +2,7 @@ import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output
 import { CanvasCallback, CANVAS_CALLBACK, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
+  ActionType,
   Annotation,
   AnnotationFilterChangeEvent,
   AnnotationFilterState,
@@ -254,9 +255,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
     this.defineObservables();
-    if (this.activeDrawing?.id && !this.isNoDrawing) {
-      this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
-    }
   }
 
   getScalesData() {
@@ -350,14 +348,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.removeReviewAnnotations(this.selectedSearchId);
-        this.canvasRefreshEnabled = this.drawingChanged = this.activeDrawing?.id !== drawing?.id;
-        this.activeDrawing = drawing;
-        this.resetAnnotations(drawing.id);
 
-        this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
-        this.isIsometric = !!drawing?.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
+        this.drawingChanged = this.activeDrawing?.id !== drawing.id;
+        const scaleChanged =
+          this.activeDrawing?.scale !== drawing.scale || this.activeDrawing?.scaleId !== drawing.scaleId;
+
+        this.activeDrawing = drawing;
+
+        if (this.drawingChanged || scaleChanged) {
+          this.resetAnnotations(drawing.id, this.drawingChanged);
+        }
+
+        this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
+        this.isIsometric = !!drawing.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
 
         if (this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
@@ -370,6 +374,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
       });
+
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
@@ -658,9 +663,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelSplit();
   };
 
-  private resetAnnotations(drawingId: string) {
-    // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
-    this.activeAnnotations = null;
+  private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
+    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
+    if (refreshCanvas) {
+      // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
+      this.activeAnnotations = null;
+    }
+
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
@@ -669,7 +678,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return !this.activeDrawing?.isDigitalDrawing;
   }
   get isPhysicalDrawing() {
-    return !(this.activeDrawing?.imagePath || this.activeDrawing?.pngPath);
+    return !this.activeDrawing?.imagePath && !this.activeDrawing?.pngPath;
   }
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
@@ -934,11 +943,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         let groupId = '';
+        let groupType = '';
 
         if (event.data?.targetObject?.groupId) {
-          groupId = event.data.targetObject.groupId;
+          groupId = event.data.targetObject.groupId; 
+          groupType = event.data.targetObject.groupType;         
         } else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
+          groupType = event.data.group[0].groupType;
         }
         const selectedAnnotationIds = [
           ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
@@ -946,7 +958,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
-        this.isAnnotationPropertiesOpen.next(true);
+        this.isAnnotationPropertiesOpen.next(groupType !== AnnotationsConstants.GROUP_TYPE.legend);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
@@ -1081,6 +1093,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case 'saveGroups': {
+        if ( event.data.objects.length > 0 && event.data.options.actionType === ActionType.linkedViewDelete){
+          this.annotationsFacade.deleteLinkedViewAnnotations(event.data.objects);
+          break;
+        }
+
         const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = this.getAnnotationGroupSaveObjects(
           event.data.objects,
           event.data.options.actionType
@@ -1436,7 +1453,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     if (this.annotationLayers?.length > 0) {
       this.annotationLayers.forEach((layer) => {
-        this.annotationFilterState.layers[layer.id] = true;
+        if (layer) {
+          this.annotationFilterState.layers[layer.id] = true;
+        }
       });
     }
     this.annotationFiltersInUse = false;
@@ -1688,7 +1707,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if(event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
-          if(!event.object.linkedView?.linkedViewPartnerDrawingId) {            
+          if(!event.object.linkedView?.linkedViewPartnerDrawingId) {
             return;
           }
 
