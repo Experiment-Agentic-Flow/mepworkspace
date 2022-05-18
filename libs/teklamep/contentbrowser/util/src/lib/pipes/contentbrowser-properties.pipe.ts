@@ -199,6 +199,14 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       return isNaN(dischargeHead) ? dischargeHeadAtNominalFlowRate.toString() : dischargeHead.toString();
     }
 
+    if (path.includes(PropertyConstants.tankDiameter)) {
+      const tankDiameter = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.tankDiameterPath
+      );
+      return tankDiameter !== this.noPropValue ? util.displayMilimetersDiameters(tankDiameter) : this.unknown;
+    }
+    
     return value;
   }
 }
