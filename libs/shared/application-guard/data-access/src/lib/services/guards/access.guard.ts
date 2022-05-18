@@ -39,7 +39,7 @@ export class AccessGuard implements CanActivate {
             return this.buildTree('region');
           }
           if (!isTermsAccepted) {
-            this.mepAuthenticationFacade.logout();
+            this.mepAuthenticationFacade.logoutStart();
             return of(false);
           }
           return this.buildTree('apiError');

@@ -10,6 +10,6 @@ export class ApiErrorComponent {
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
   logout() {
-    this.mepAuthenticateFacade.logout();
+    this.mepAuthenticateFacade.logoutStart();
   }
 }
