@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -20,9 +19,11 @@ export class ContactsPanelComponent implements OnInit {
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();
   @Output() public contactChanged = new EventEmitter<any>();
+  @Output() public keepEditing = new EventEmitter<boolean>();
 
   selectedCountry: { code: string; name: any };
   awaitingDeleteResult = false;
+  awaitingEditing = false;
 
   @Input('selectedContact') set selectedContact(value: Contact) {
     this.currentSelectedContact = value;
@@ -88,6 +89,10 @@ export class ContactsPanelComponent implements OnInit {
     this.contactChanged.emit(changedObject);
   }
 
+  private updateKeepEditing(isEditing: boolean) {
+    this.keepEditing.emit(isEditing);
+  }
+
   private dialogResult(callback: () => any, isEdit: boolean): void {
     if (this.isContactFormChanged) {
       this.quitDialog().afterClosed$.subscribe((dialogResult: any) => {
@@ -97,15 +102,22 @@ export class ContactsPanelComponent implements OnInit {
           callback();
         } else {
           this.currentSelectedContact = this.getContactFromForm();
+          this.updateKeepEditing(true);
+          this.awaitingEditing = true;
         }
       });
     } else {
       callback();
       this.isEdit = isEdit;
+      this.awaitingEditing = false;
     }
   }
 
   onOpenPanel() {
+    if (this.awaitingEditing === true) {
+      this.awaitingEditing = false;
+      return;
+    }
     if (this.currentSelectedContact && this.currentSelectedContact.id) {
       this.dialogResult(this.resetAndPatch.bind(this), true);
     } else {
@@ -114,15 +126,17 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private resetAndPatch() {
-    this.reset();
-    this.contactForm.patchValue(this.currentSelectedContact);
-    if (Object.keys(this.transloco.translateObject('countries')).includes(this.currentSelectedContact.country)) {
-      this.selectedCountry = {
-        code: this.selectedContact.country,
-        name: this.transloco.translate('countries.' + this.selectedContact.country),
-      };
-    } else {
-      this.selectedCountry = null;
+    if (this.isEdit) {
+      this.reset();
+      this.contactForm.patchValue(this.currentSelectedContact);
+      if (Object.keys(this.transloco.translateObject('countries')).includes(this.currentSelectedContact.country)) {
+        this.selectedCountry = {
+          code: this.selectedContact.country,
+          name: this.transloco.translate('countries.' + this.selectedContact.country),
+        };
+      } else {
+        this.selectedCountry = null;
+      }
     }
   }
 
