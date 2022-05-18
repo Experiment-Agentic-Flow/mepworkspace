@@ -48,6 +48,8 @@ import {
   manuallyAlignDrawingsError,
   saveLinkedViewAnnotationsSuccess,
   deleteLinkedViewAnnotationsSuccess,
+  updateDescriptionsByTakeoffIds,
+  updateDescriptionsByTakeoffIdsSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -204,9 +206,9 @@ export function annotationsReducer(
         );
 
         if (existingIndex > -1) {
-          updatedGroups[existingIndex] = saveObject.annotationGroup;           
+          updatedGroups[existingIndex] = saveObject.annotationGroup;
         } else {
-          updatedGroups.push(saveObject.annotationGroup);         
+          updatedGroups.push(saveObject.annotationGroup);
         }
       });
 
@@ -544,6 +546,33 @@ export function annotationsReducer(
             (existingGroup) => existingGroup.id === annotationGroupClone.id
           );
           annotationsGroups[existingIndex] = annotationGroupClone;
+        });
+      });
+
+      state = {
+        ...state,
+        annotationGroups: annotationsGroups,
+      };
+      break;
+    }
+    case updateDescriptionsByTakeoffIdsSuccess.type: {
+      const annotationsGroups = [...state.annotationGroups];
+
+      annotationsGroups.forEach((annotationGroup) => {
+        action.payload.forEach((descriptionByTakeoffIds) => {
+          descriptionByTakeoffIds.takeoffIds.forEach((takeoffId) => {
+            if (annotationGroup.estimateLineItemId !== takeoffId) {
+              return;
+            }
+
+            const annotationGroupClone: AnnotationGroup = cloneDeep(annotationGroup);
+            annotationGroupClone.description = descriptionByTakeoffIds.description;
+
+            const existingIndex = annotationsGroups.findIndex(
+              (existingGroup) => existingGroup.id === annotationGroupClone.id
+            );
+            annotationsGroups[existingIndex] = annotationGroupClone;
+          });
         });
       });
 
