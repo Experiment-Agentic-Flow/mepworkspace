@@ -59,6 +59,8 @@
   },
   "projects": "Projects",
   "bomList": "BOM List",
+  "ordering": "Ordering",
+  "returnToBOM": "Return to BOM",
   "estimator": "Estimator",
   "projectManager": "Project Manager",
   "internalProjectId": "Internal Project ID",
