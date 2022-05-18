@@ -9,6 +9,6 @@ export class FeatureFlagsAuthService extends MepFeatureAuthApi {
   }
 
   logout() {
-    this.mepAuthenticationFacade.logout();
+    this.mepAuthenticationFacade.logoutStart();
   }
 }
