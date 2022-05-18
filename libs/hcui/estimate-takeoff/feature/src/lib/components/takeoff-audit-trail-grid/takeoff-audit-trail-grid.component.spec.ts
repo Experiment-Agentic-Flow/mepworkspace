@@ -87,8 +87,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getGridOptions() {
         return getMockGridOptions();
       },
-      getSourceFilterValues() { },
-      getOriginValues: () => { },
+      getSourceFilterValues() {},
+      getOriginValues: () => {},
     };
 
     const estimateTakeoffFacadeStub = <any>{
