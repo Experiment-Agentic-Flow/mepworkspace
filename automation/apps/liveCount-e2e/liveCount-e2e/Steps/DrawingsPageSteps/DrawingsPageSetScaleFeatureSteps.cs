@@ -28,7 +28,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"I expand the Scale dropdown")]
     public void WhenIExpandTheScaleDropdown()
     {
-      _drawingsPage.ClickDrawingScaleByIndex(1);
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(1);
     }
 
     [Then(@"The default list of (.*) scales is present")]
@@ -53,7 +53,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"I assign a drawing (.*) by the scale dropdown")]
     public void WhenIAssignADrawingByTheScaleDropdown(string scale)
     {
-      _drawingsPage.SelectScale(1, scale);
+      _drawingsHelper.ClickScaleDropdownSelectScale(1, scale);
     }
 
     [When(@"I leave and then return to the Drawings page")]
@@ -67,7 +67,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     public void ThenAssignedIsRetainedForDrawing(string scale)
     {
       _drawingsPage.IsScaleComboBoxPresent();
-      _drawingsPage.ClickDrawingScaleByIndex(1);
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(1);
       _drawingsPage.ReturnTextAssignedDrawingScale(0).ShouldBe(scale);
     }
 

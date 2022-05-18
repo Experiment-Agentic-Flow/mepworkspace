@@ -53,25 +53,21 @@ namespace MEP.automation.drawingUpload.Pages
       waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
       UploadDrawingInputField.SendKeys($"C:\\Projects\\Honeycomb\\mepworkspace\\automation\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
     }
-    public void SelectScale(int index, string drawingScale)
-    {
-      ClickDrawingScaleByIndex(index);
-      ActionsHelper.ClickSpecificRecord(ScalesCombobox, drawingScale, Times.MINUTE);
-    }
-    public void IsDrawingDisplayedAtIndex(int index) => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"), Times.MINUTE);
-    public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, _byDrawingName, Times.MINUTE);
-    public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(DrawingName.ElementAt(index), _byDrawingName, Times.MINUTE);
-    public bool IsUploadedDateTextPresent(string text, int index) => ActionsHelper.IsElementTextPresent(UploadedDate.ElementAt(index), text, Times.MINUTE);
+    public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickSpecificRecord(ScalesCombobox, drawingScale);
+    public void WaitForAllDrawingToBeVisible(int index) => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));
+    public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, _byDrawingName);
+    public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(DrawingName.ElementAt(index), _byDrawingName);
+    public void WaitForUploadedDateTextToBePresent(string text, int index) => ActionsHelper.IsElementTextPresent(UploadedDate.ElementAt(index), text);
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(UploadedDate.ElementAt(index), _byUploadedDate);
-    public void ClickDrawingScaleByIndex(int index) => ActionsHelper.Click(ScaleDropdown.ElementAt(index));
-    public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, _byScaleOptions, Times.MINUTE);
-    public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), _byScaleOptions, Times.MINUTE);
-    public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox, Times.MINUTE);
+    public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(ScaleDropdown.ElementAt(index));
+    public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, _byScaleOptions);
+    public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), _byScaleOptions);
+    public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox);
     public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(SelectAllDrawingsCheckBox);
     public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(SetMultipleDrawingScaleButton);
-    public void ClickFlyoutScale(string drawingScale) => ActionsHelper.ClickSpecificRecord(ScalesFlyout, drawingScale, Times.MINUTE);
+    public void ClickFlyoutScale(string drawingScale) => ActionsHelper.ClickSpecificRecord(ScalesFlyout, drawingScale);
     public string ReturnTextAssignedDrawingScale(int index) => AssignedDrawingScale.ElementAt(index).Text;
-    public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled, Times.MINUTE);
+    public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
   }
 }
 
