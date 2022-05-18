@@ -38,7 +38,9 @@ describe('GraphicalTakeoffEffects', () => {
       isLineItemCreated$: of(false),
       isLineItemError$: of(false),
       updateLineItemQuantity(itemId: string, quantity: number) {},
+      updateLineItemQuantities(itemId: string, count: number, length: number) {},
       isLineItemQuantityUpdated$: of(false),
+      isLineItemQuantitiesUpdated$: of(false),
       resetIsAuditTrailLoaded() {},
     };
 
@@ -657,6 +659,199 @@ describe('GraphicalTakeoffEffects', () => {
     });
   });
   //end describe updateAnnotationGroup
+
+  describe('updateLineItemAnnotationGroup', () => {
+    it('should call updateLineItemQuantities on the estimateTakeoffFacade', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
+
+      spyOn(estimateTakeoffFacade, 'updateLineItemQuantities');
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          count: 12.3,
+          length: 45.6
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+        })
+      );
+
+      expect(estimateTakeoffFacade.updateLineItemQuantities).toHaveBeenCalledWith('est12346', 12.3, 45.6);
+    });
+
+    it('should call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantities are updated successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
+
+      spyOn(annotationsFacade, 'updateAnnotationGroup');
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          count: 12.3,
+          length: 45.6
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+        })
+      );
+
+      expect(annotationsFacade.updateAnnotationGroup).toHaveBeenCalledWith(<any>{
+        id: '123456',
+        estimateLineItemId: 'est12346',
+      });
+    });
+
+    it('should not call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantities update fails', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(false);
+
+      spyOn(annotationsFacade, 'updateAnnotationGroup');
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          count: 12.3,
+          length: 45.6
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({
+            message: Error('Estimate line item update failed'),
+          }),
+        })
+      );
+
+      expect(annotationsFacade.updateAnnotationGroup).not.toHaveBeenCalled();
+    });
+
+    it('should reload the audit trail and produce a success toast message if both the annotations and the estimate line item are updated successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const toastService = TestBed.inject(ToastService);
+
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
+      annotationsFacade.isAnnotationGroupError$ = of(false);
+      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
+
+      spyOn(toastService, 'success');
+      spyOn(toastService, 'error');
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          count: 12.3,
+          length: 45.6
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+        })
+      );
+
+      expect(toastService.success).toHaveBeenCalled();
+      expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('should not reload the audit trail and should show a toast error if both the annotations and the estimate line item are not updated successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const toastService = TestBed.inject(ToastService);
+
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
+      annotationsFacade.isAnnotationGroupError$ = of(false);
+      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
+
+      spyOn(toastService, 'error');
+      spyOn(toastService, 'success');
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          count: 12.3,
+          length: 45.6
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({
+            message: Error('Estimate line item update failed'),
+          }),
+        })
+      );
+
+      expect(toastService.error).toHaveBeenCalled();
+      expect(toastService.success).not.toHaveBeenCalled();
+    });
+
+    it('should error if the annotations are not updated successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const toastService = TestBed.inject(ToastService);
+
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
+      annotationsFacade.isAnnotationGroupError$ = of(true);
+      annotationsFacade.isAnnotationGroupUpdated$ = of(false);
+
+      spyOn(toastService, 'error');
+      spyOn(toastService, 'success');
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          count: 12.3,
+          length: 45.6
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: Error('Annotation update failed') }),
+        })
+      );
+
+      expect(toastService.error).toHaveBeenCalled();
+      expect(toastService.success).not.toHaveBeenCalled();
+    });
+  });
+  //end describe updateLineItemAnnotationGroup
 
   describe('deleteTakeoff', () => {
     it('should call estimate-line-item service and annotations facade and call reloadItems on the estimate-line-item service when finished', () => {

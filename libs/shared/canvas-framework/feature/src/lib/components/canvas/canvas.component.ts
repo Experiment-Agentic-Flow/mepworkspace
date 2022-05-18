@@ -19,13 +19,14 @@ import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
 import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
+import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas',
@@ -45,7 +46,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private legendProcessor: LegendProcessor,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private toolsService: ToolsService
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -100,20 +102,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     let showVerticalLength;
     let showPointText;
     this.isCanvasRefreshEnabled = true;
-    this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedSegmentLength => {
-        this.canvasManager.setShowSegmentLength(selectedSegmentLength);
-      });
-    this.stateService.showVerticalLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedVerticalLength => {
-        showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
-      });
+    this.stateService.showSegmentLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedSegmentLength) => {
+      this.canvasManager.setShowSegmentLength(selectedSegmentLength);
+    });
+    this.stateService.showVerticalLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedVerticalLength) => {
+      showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
+    });
 
-    this.stateService.showPointText$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedPointText => {
-        showPointText = selectedPointText === PointTexts.showAlways;
-        this.canvasManager.togglePointText(showPointText);
-      });
+    this.stateService.showPointText$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedPointText) => {
+      showPointText = selectedPointText === PointTexts.showAlways;
+      this.canvasManager.togglePointText(showPointText);
+    });
 
     this.options = {
       canvasId: 'annotationCanvas',
@@ -136,7 +135,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
       subJobId: this.userSettings ? this.userSettings.subJobId : '',
-      runValid: this.runValid
+      runValid: this.runValid,
     };
 
     this.canvasManager.init(this.options);
@@ -151,12 +150,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.processAnnotationsChange();
     }
     this.canvasManager.changeMode({ name: MODES.select });
-    
-    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedStyle => {
-        selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
-        this.canvasManager.changeToolProperties(selectedStyle)
-      });
+
+    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedStyle) => {
+      selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
+      this.canvasManager.changeToolProperties(selectedStyle);
+    });
 
     this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((status) => {
       this.isCrosshairEnabled = status;
@@ -252,7 +250,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               const clearSelection = !selectedId;
 
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
-              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
+              this.refreshLegend();
+              if (
+                changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length &&
+                clearSelection
+              ) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
               }
@@ -308,6 +310,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           // executes command.command string on the canvasManager object, js treats it like a function call
           this.canvasManager[command.command](command.commandArgs);
           break;
+        case TOOL_TYPE.custom:
+          if (command.command === COMMAND.addToRun) {
+            this.addToRun();
+          }
+          break;
         default:
           console.log('No handler for tool.type: ' + command.type);
           break;
@@ -342,7 +349,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
       case COMMAND.toggleLegend:
-        this.toggleLegend(true);
+        this.toggleLegend();
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -358,16 +365,26 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  private toggleLegend(enable: boolean) {
-    this.legendProcessor.toggleLegend(enable, this.activeDrawing, this.activeAnnotations?.objects);
+  private toggleLegend() {
+    const isLegendActive = this.legendProcessor.isLegendActive(this.activeDrawing);
+    this.legendProcessor.toggleLegend(!isLegendActive, this.activeDrawing, this.activeAnnotations?.objects);
+  }
+
+  private refreshLegend() {
+    this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations?.objects);
+  }
+
+  private saveLegendPosition(legendPosition: LegendPosition) {
+    this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
   }
 
   clearAnnotations() {
     this.canvasManager.clearAnnotations();
   }
 
-  loadAnnotations(annotations) {
-    this.canvasManager.loadAnnotations(annotations, null, null);
+  loadAnnotations() {
+    this.canvasManager.loadAnnotations(this.activeAnnotations, null, null);
+    this.refreshLegend();
   }
 
   processAnnotationsChange() {
@@ -401,8 +418,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
+
           if (callbackEvent.name === CANVAS_CALLBACK.unloadAnnotationsCallback) {
-            this.loadAnnotations(this.activeAnnotations);
+            this.loadAnnotations();
           }
           if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
             const activeDrawingClone = { ...this.activeDrawing };
@@ -410,6 +428,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
             this.setCanvasViewPort();
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK.saveLegendPositionCallBack) {
+            this.saveLegendPosition(callbackEvent.data);
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:
@@ -433,4 +454,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
   };
+
+  private addToRun() {
+    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObject();
+    if (!activeObject) {
+      return;
+    }
+
+    const tool = this.toolsService.getAdditionTool(activeObject);
+    if (!tool) {
+      return;
+    }
+
+    this.canvasManager.changeTool(tool);
+  }
 }
