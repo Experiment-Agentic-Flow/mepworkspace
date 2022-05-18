@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationGroupSaveObject, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, DescriptionByTakeoffIds, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer } from "@hcworkspace/shared/annotations/util";
 import { CanvasCommand } from "@hcworkspace/shared/canvas-framework/model";
 import { Store } from "@ngrx/store";
@@ -260,5 +260,9 @@ export class AnnotationsFacade {
 
   deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects));
+  }
+
+  updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]){
+    this.store.dispatch(AnnotationActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds));
   }
 }
