@@ -54,6 +54,7 @@ describe('GraphicalTakeoffComponent', () => {
         saveAnnotations: () => {},
         updateAnnotationGroup: () => {},
         updateScale: () => {},
+        updateLineItemAnnotationGroup: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -88,6 +89,25 @@ describe('GraphicalTakeoffComponent', () => {
     const mockEventData = { annotationGroup: {}, quantity: 3 };
     component.updateAnnotationGroup(mockEventData);
     expect(updateAnnotationGroupSpy).toHaveBeenCalledWith(mockEventData.annotationGroup, mockEventData.quantity);
+  });
+
+  it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
+    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const mockEventData = { annotationGroup: {}, countedCount: 3, countedLength: 5 };
+    const mepDrawingsCanvasBase = fixture.debugElement.query(By.directive(DrawingsCanvasBaseComponent)).injector.get(DrawingsCanvasBaseComponent);
+    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
+
+    expect(updateLineItemAnnotationGroupSpy).toHaveBeenCalledWith(
+      mockEventData.annotationGroup,
+      mockEventData.countedCount,
+      mockEventData.countedLength
+    );
   });
 
   it('should set activeDrawing', () => {
@@ -1094,7 +1114,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      
+
       spyOn(stateService, 'clearSelectedLineItem');
       spyOn(component, 'onTakeoffCancelled');
 
