@@ -35,6 +35,7 @@ import {
   FiltersState,
   TrimbleIdState,
   EditComponentState,
+  CommonPropertiesState,
 } from '../+state/elementselector-shell.reducer';
 
 describe('PropertiesTableComponent', () => {
@@ -45,6 +46,7 @@ describe('PropertiesTableComponent', () => {
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
     EditComponent: EditComponentState;
+    CommonProperties: CommonPropertiesState;
   }>;
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
@@ -105,6 +107,10 @@ describe('PropertiesTableComponent', () => {
     isComponentLoading: false,
   };
 
+  const testCommonProperties = {
+    commonProperties: { manufacturerName: 'test' },
+  };
+
   const property: Property = {
     propertyName: 'Type',
     searchMode: 'contains',
@@ -146,6 +152,9 @@ describe('PropertiesTableComponent', () => {
       editComponent: undefined,
       isCompononentLoading: false,
     },
+    CommonProperties: {
+      commonProperties: {},
+    },
   };
 
   beforeEach(() => {
@@ -182,6 +191,7 @@ describe('PropertiesTableComponent', () => {
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
+        CommonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
       Error: ErrorState;
@@ -190,6 +200,7 @@ describe('PropertiesTableComponent', () => {
       Filters: FiltersState;
       TrimbleId: TrimbleIdState;
       EditComponent: EditComponentState;
+      CommonProperties: CommonPropertiesState;
     }>;
 
     jasmine.clock().uninstall();
@@ -259,12 +270,14 @@ describe('PropertiesTableComponent', () => {
     expect((component as any).initialPreselection).toBe(false);
     expect((component as any).editElement).toBe(undefined);
     expect((component as any).editcomponentId).toBe(undefined);
+    expect((component as any).commonProperties).toBeUndefined();
   });
 
   it('test ngAfterViewInit in edit mode', () => {
     store.setState({
       ...mockedState,
       EditComponent: testEditComponent,
+      CommonProperties: undefined,
     });
 
     component.ngAfterViewInit();
@@ -272,6 +285,21 @@ describe('PropertiesTableComponent', () => {
     expect((component as any).initialPreselection).toBe(true);
     expect((component as any).editElement).toEqual(testEditComponent.editComponent);
     expect((component as any).editcomponentId).toBe(testEditComponent.editComponent.componentId);
+    expect((component as any).commonProperties).toBeUndefined();
+  });
+
+  it('test ngAfterViewInit with common properties', () => {
+    store.setState({
+      ...mockedState,
+      EditComponent: undefined,
+      CommonProperties: testCommonProperties,
+    });
+
+    component.ngAfterViewInit();
+
+    expect((component as any).initialPreselection).toBe(true);
+    expect((component as any).commonProperties).toEqual(testCommonProperties.commonProperties);
+    expect((component as any).editElement).toBeUndefined();
   });
 
   it('test preselect element edit mode - initial preselection false', () => {

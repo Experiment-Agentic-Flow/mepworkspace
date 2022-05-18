@@ -136,6 +136,7 @@ export class FiltersComponent implements OnInit {
     this.filtersStore.dispatch(
       fromESShellAction.initializeFilters({
         editComponent: null,
+        commonProperties: null,
       })
     );
   }
@@ -159,6 +160,7 @@ export class FiltersComponent implements OnInit {
     this.filtersStore.dispatch(
       fromESShellAction.initializeFilters({
         editComponent: null,
+        commonProperties: null
       })
     );
   }
