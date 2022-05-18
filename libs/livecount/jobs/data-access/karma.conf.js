@@ -8,9 +8,22 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../testreports/livecount-jobs-data-access',
+      outputFile: 'livecount-jobs-data-access.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/livecount/jobs/data-access'),
-    },
+      dir: join(__dirname, '../../../../testreports/livecount-jobs-data-access'),
+      thresholds: {
+        global: {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90
+        }
+      }
+    }
   });
 };

@@ -1,13 +1,9 @@
 import { TestBed, async } from '@angular/core/testing';
-
 import { Observable, of } from 'rxjs';
-
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-
 import { NxModule, DataPersistence } from '@nrwl/angular';
 import { hot, cold } from '@nrwl/angular/testing';
-
 import { LivecountJobsEffects } from './jobs.effects';
 import { HttpClientModule } from '@angular/common/http';
 import { LivecountJobsConfig } from '../config/jobs.config';
@@ -44,6 +40,7 @@ describe('JobsEffects', () => {
       const expected = hot('-a-|', { a: JobsActions.copyJobSuccess({ payload: <any>{job: {id: "1234"}} }) });
 
       expect(effects.copyJob$).toBeObservable(expected);
+      expect(copyJobServiceStub.copyJob).toHaveBeenCalledWith({oldJobId: "", newJobName: "", copyDrawings: true, copyAnnotations: true})
     });
 
     it('should emit an appropriate action error', () => {
@@ -55,6 +52,7 @@ describe('JobsEffects', () => {
       const expected = hot('-a-|', { a: JobsActions.copyJobFailure({ error: 'Expected error' }) });
 
       expect(effects.copyJob$).toBeObservable(expected);
+      expect(copyJobServiceStub.copyJob).toHaveBeenCalledWith({oldJobId: "", newJobName: "", copyDrawings: true, copyAnnotations: true})
     });
   });
 });
