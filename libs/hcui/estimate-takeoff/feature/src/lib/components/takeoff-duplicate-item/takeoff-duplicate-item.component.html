@@ -26,7 +26,7 @@
         [formGroup]="duplicateAuditTrailForm"
         [ngClass]="{ 'form-disabled': isFormDisabled }"
       >
-        <mep-takeoff-item-basic-detail [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
+        <mep-takeoff-item-basic-detail [showJustItemDescription]='true' [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
         <div class="form-group" id="duplicateItemQuantity">
           <label id="duplicateItemQuantityLabel" class="theme-input-label theme-input-required-asterisk">
             {{ t('quantity') }}
