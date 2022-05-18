@@ -33,6 +33,7 @@ import { OrdersComponent } from './containers/orders/orders.component';
 import { OrderDetailsComponent } from './components/order-details/order-details.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 export const projectRoutes: Route[] = [
   {
@@ -95,6 +96,7 @@ export const projectRoutes: Route[] = [
     DxDateBoxModule,
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
+    SharedUserInterfaceMepToolbarModule
   ],
   declarations: [
     ProjectsComponent,

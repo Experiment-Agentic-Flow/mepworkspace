@@ -404,4 +404,33 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
   });
+
+  it('isLineItemQuantitiesUpdated$ should return true if line item has been updated', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsLineItemQuantitiesUpdated) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isLineItemQuantitiesUpdated$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('updateLineItemQuantities() should dispatch an updateLineItemQuantities() action to update the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.updateLineItemQuantities('123456', 15, 2.36);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.updateLineItemQuantities({ itemId: '123456', count: 15, length: 2.36 })
+    );
+  });
 });
