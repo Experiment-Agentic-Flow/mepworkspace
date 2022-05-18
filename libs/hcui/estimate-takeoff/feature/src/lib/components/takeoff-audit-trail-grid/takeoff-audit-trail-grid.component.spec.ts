@@ -337,7 +337,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('set grid configuration', () => {
-    fit('should set specific configuration to the grid', () => {
+    it('should set specific configuration to the grid', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
 

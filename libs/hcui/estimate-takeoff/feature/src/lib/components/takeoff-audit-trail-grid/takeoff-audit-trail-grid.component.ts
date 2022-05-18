@@ -418,7 +418,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     let isReadOnlyCell = false;
     let showAnnotation = false;
 
-
     switch (cell.column.dataField) {
       case wbsColumn?.dataField:
         return {
