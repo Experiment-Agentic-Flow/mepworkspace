@@ -1,6 +1,6 @@
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using TechTalk.SpecFlow;
 using Shouldly;
 
@@ -48,12 +48,6 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
         default:
           break;
       }
-    }
-
-    [When(@"I assign a drawing (.*) for (.*) by the scale dropdown")]
-    public void WhenIAssignADrawingForByTheScaleDropdown(int pages, string scale)
-    {
-      _drawingsPage.SelectScale(pages, scale);
     }
 
     [When(@"I assign a drawing (.*) by the scale dropdown")]
