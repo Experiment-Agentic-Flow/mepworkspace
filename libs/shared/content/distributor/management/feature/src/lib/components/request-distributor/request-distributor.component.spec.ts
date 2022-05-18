@@ -58,4 +58,24 @@ describe('RequestDistributorComponent', () => {
     const countrySelect = fixture.debugElement.query(By.directive(CountrySelectComponent)).injector.get(CountrySelectComponent);
     expect(countrySelect.restrictedCodes).toEqual("CA,US,GB");
   });
+
+  it('should disable the submit button by default', () => {
+    const submitButton = fixture.debugElement.nativeElement.querySelector('#submitButton');
+    fixture.detectChanges();
+    expect(submitButton.disabled).toBeTruthy();
+  });
+
+  it('should enable submit button when required fields are filled in', () => {
+    const submitButton = fixture.debugElement.nativeElement.querySelector('#submitButton');
+    component.formGroup.patchValue({
+      companyName: 'test',
+      address: 'test',
+      city: 'test',
+      state: 'test',
+      postalCode: 'test',
+      countrySelect: 'test'
+    })
+    fixture.detectChanges();
+    expect(submitButton.disabled).toBeFalsy();
+  })
 });

@@ -22,7 +22,8 @@ import {
   SelectablePropertiesState,
   FiltersState,
   TrimbleIdState,
-  EditComponentState
+  EditComponentState,
+  CommonPropertiesState,
 } from '../+state/elementselector-shell.reducer';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
@@ -34,6 +35,7 @@ describe('FiltersComponent', () => {
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
     EditComponent: EditComponentState;
+    CommonProperties: CommonPropertiesState;
   }>;
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
@@ -47,8 +49,8 @@ describe('FiltersComponent', () => {
       name: 'test_name',
       productLineList: [],
       categories: undefined,
-      disabled: false
-    }
+      disabled: false,
+    },
   ];
   const testSelectablePropContent: SelectableProperties = {
     type: [
@@ -58,8 +60,8 @@ describe('FiltersComponent', () => {
         measureUnit: MeasureUnit.none,
         sortingValue: 'sortingValue_Type',
         disabled: false,
-        softSelected: false
-      }
+        softSelected: false,
+      },
     ],
     d1: [
       {
@@ -68,57 +70,60 @@ describe('FiltersComponent', () => {
         measureUnit: MeasureUnit.DN,
         sortingValue: 'sortingValue_D1',
         disabled: false,
-        softSelected: false
-      }
-    ]
+        softSelected: false,
+      },
+    ],
   };
   const testSelectablePropHeader: Property[] = [
     {
       propertyName: 'propertyName_1',
       sortingPropertyName: 'sortingPropertyName_1',
-      translationKey: 'translationKey_1'
+      translationKey: 'translationKey_1',
     },
     {
       propertyName: 'propertyName_2',
       sortingPropertyName: 'sortingPropertyName_2',
-      translationKey: 'translationKey_2'
-    }
+      translationKey: 'translationKey_2',
+    },
   ];
 
   const mockedState = {
     Error: {
-      error: newValue
+      error: newValue,
     },
     TreeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
-      showTreeViewLoading: false
+      showTreeViewLoading: false,
     },
     SelectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
-      noContent: false
+      noContent: false,
     },
     Filters: {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
       fittingsList: ['test-fitting'],
-      areFiltersDisabled: false
+      areFiltersDisabled: false,
     },
     TrimbleId: {
-      trimbleId: 'test_trimbleId'
+      trimbleId: 'test_trimbleId',
     },
     EditComponent: {
-      editComponent: undefined
-    }
+      editComponent: undefined,
+    },
+    CommonProperties: {
+      commonProperties: {},
+    },
   };
 
   const testCategories: FilterItem[] = [
     { id: 'id_coupling', name: 'test_coupling' },
-    { id: 'id_bend', name: 'test_bend' }
+    { id: 'id_bend', name: 'test_bend' },
   ];
 
   const testShapes: FilterItem[] = [
@@ -156,6 +161,7 @@ describe('FiltersComponent', () => {
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
+        CommonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
       Error: ErrorState;
@@ -164,6 +170,7 @@ describe('FiltersComponent', () => {
       Filters: FiltersState;
       TrimbleId: TrimbleIdState;
       EditComponent: EditComponentState;
+      CommonProperties: CommonPropertiesState;
     }>;
     fixture = TestBed.createComponent(FiltersComponent);
 
@@ -234,27 +241,27 @@ describe('FiltersComponent', () => {
   });
 
   using
-  .cases(
-    [
-      'ventilation',
-      actions.changeDiscipline({
-        newDiscipline: 'Ventilation',
-      }),
-    ],
-    [
-      undefined,
-      actions.changeDiscipline({
-        newDiscipline: 'Piping',
-      }),
-    ]
-  )
-  .it('ngOnInit - initialize discipline', (discipline, parameterToHaveBeenCalledWith) => {
-    spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
+    .cases(
+      [
+        'ventilation',
+        actions.changeDiscipline({
+          newDiscipline: 'Ventilation',
+        }),
+      ],
+      [
+        undefined,
+        actions.changeDiscipline({
+          newDiscipline: 'Piping',
+        }),
+      ]
+    )
+    .it('ngOnInit - initialize discipline', (discipline, parameterToHaveBeenCalledWith) => {
+      spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
 
-    spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {});
-    component.ngOnInit();
-    expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
-  });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {});
+      component.ngOnInit();
+      expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+    });
 
   using
     .cases(
@@ -323,16 +330,22 @@ describe('FiltersComponent', () => {
         ['coupling', 'bend'],
         1,
         ['en.coupling', 'en.bend'],
-        [{ id: 'bend', name: 'en.bend' }, { id: 'coupling', name: 'en.coupling' }],
-        false
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' },
+        ],
+        false,
       ],
       [
         'flowpathrect',
         ['coupling', 'bend'],
         1,
         ['en.coupling', 'en.bend'],
-        [{ id: 'bend', name: 'en.bend' }, { id: 'coupling', name: 'en.coupling' }],
-        false
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' },
+        ],
+        false,
       ]
     )
     .it(
@@ -574,33 +587,33 @@ describe('FiltersComponent', () => {
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_1',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } },
         },
-        0
+        0,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_1',
-          dropdownElement: undefined
+          dropdownElement: undefined,
         },
-        1
+        1,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_2',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } },
         },
-        0
+        0,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_2',
-          dropdownElement: undefined
+          dropdownElement: undefined,
         },
-        1
+        1,
       ]
     )
     .it('resetSearchTextOnCloseDropdownFitting', (input, expectedCallTimes) => {
@@ -608,7 +621,7 @@ describe('FiltersComponent', () => {
       component.isFitting = true;
       component.currentFitting = {
         id: input.fittingName,
-        name: input.fittingName
+        name: input.fittingName,
       };
       (component as any).dropdownContent = document.querySelector(util.dropdownContent);
       fixture.detectChanges();
@@ -635,23 +648,23 @@ describe('FiltersComponent', () => {
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: false, field: () => fieldMock }
+          component: { opened: false, field: () => fieldMock },
         },
-        1
+        1,
       ],
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: true, field: () => fieldMock }
+          component: { opened: true, field: () => fieldMock },
         },
-        0
+        0,
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, field: () => fieldMock }
+          component: { opened: false, field: () => fieldMock },
         },
-        0
+        0,
       ]
     )
     .it('test if dropdown opens on key up', (event, expectedNumberOfCalls) => {
@@ -671,13 +684,13 @@ describe('FiltersComponent', () => {
             instance: {
               element: () => {
                 return 1;
-              }
-            }
+              },
+            },
           },
           element: 1,
-          contains: false
+          contains: false,
         },
-        true
+        true,
       ],
       [
         {
@@ -686,13 +699,13 @@ describe('FiltersComponent', () => {
             instance: {
               element: () => {
                 return 1;
-              }
-            }
+              },
+            },
           },
           element: 0,
-          contains: false
+          contains: false,
         },
-        false
+        false,
       ]
     )
     .it('testDisplayRedBorder', (input, expectedResult) => {
