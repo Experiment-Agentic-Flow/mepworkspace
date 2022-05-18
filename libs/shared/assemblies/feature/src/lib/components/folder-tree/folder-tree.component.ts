@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
+import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { DxTreeListComponent } from 'devextreme-angular';
 
 export const ROOT_FOLDER = 'root';

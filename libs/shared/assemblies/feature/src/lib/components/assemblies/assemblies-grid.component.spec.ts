@@ -9,7 +9,7 @@ import { AssembliesGridComponent } from './assemblies-grid.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
-import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
+import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 

@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
+import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
