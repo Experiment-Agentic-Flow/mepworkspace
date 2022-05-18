@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -395,7 +395,20 @@ describe('LegendProcessor', () => {
         });
 
         it('should not save legend if options are the same', async () => {
-          activeDrawing.legend = { active: true } as Legend;
+          activeDrawing.legend = {
+            active: true,
+            position: {
+              top: -120,
+              left: -100,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            sortItem: {
+              property: 'quantity',
+              direction: SORT_DIRECTION.Ascending,
+            },
+          };
           await legendProcessor.toggleLegend(true, activeDrawing, annotations);
           expect(stateService.saveLegend).not.toHaveBeenCalled();
         });
@@ -404,6 +417,48 @@ describe('LegendProcessor', () => {
           activeDrawing.legend = { active: false } as Legend;
           await legendProcessor.toggleLegend(true, activeDrawing, annotations);
           expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', { active: true });
+        });
+
+        it('should save legend if position is changed', async () => {
+          activeDrawing.legend = {
+            active: true,
+            position: {
+              top: -120,
+              left: -100,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            sortItem: {
+              property: 'quantity',
+              direction: SORT_DIRECTION.Ascending,
+            },
+          };
+
+          await legendProcessor.saveLegendPosition(
+            {
+              top: -180,
+              left: -50,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            activeDrawing
+          );
+          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+            active: true,
+            position: {
+              top: -180,
+              left: -50,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            sortItem: {
+              property: 'quantity',
+              direction: 'Ascending',
+            }
+          });
         });
       });
     });
