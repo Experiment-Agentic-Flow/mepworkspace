@@ -60,8 +60,8 @@ export class CopyJobComponent implements OnInit {
   onSubmit() {
     if(this.copyJobForm.valid) {
       const copyJobRequest: CopyJobRequest = {
-        copyAnnotations: this.copyJobForm.value.copyJobCopyAnnotations,
-        copyDrawings: this.copyJobForm.value.copyJobCopyDrawings,
+        copyAnnotations: this.copyJobForm.value.copyJobCopyAnnotations || false,
+        copyDrawings: this.copyJobForm.value.copyJobCopyDrawings || false,
         newJobName: this.copyJobForm.value.copyJobName,
         oldJobId: this.selectedEstimate.id
       }
