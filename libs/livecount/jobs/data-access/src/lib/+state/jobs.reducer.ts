@@ -27,7 +27,6 @@ const reducer = createReducer(
     }
   }), 
   on(LivecountJobsActions.copyJobFailure, (state, action) => {
-    console.log("error")
     return {
       ...state,
       copyJobError: action.error

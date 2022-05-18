@@ -35,6 +35,7 @@ export class CopyJobComponent implements OnInit {
     }); 
 
     this.jobsFacade.copyJobResult$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      //Left in so administrators can see the copy job results returned
       console.log(result);
       this.copyJobInProgress = false;
       this.isVisible = false;
@@ -42,15 +43,12 @@ export class CopyJobComponent implements OnInit {
     })
 
     this.jobsFacade.copyJobError$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+       //Left in so administrators can see the copy job errors returned
       console.log(result);
       this.copyJobInProgress = false;
       this.isVisible = false;
       this.close.emit(null);
     })
-  }
-
-  closePopup(){
-
   }
 
   onCancel(){
