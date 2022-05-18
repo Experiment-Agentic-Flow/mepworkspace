@@ -3,6 +3,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace MEP.automation.core.Helper
 {
@@ -15,6 +16,11 @@ namespace MEP.automation.core.Helper
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
+    public string GetUrl()
+    {
+      Thread.Sleep(2000);
+      return _webDriverManager.WebDriver.Url;
+    }
     public void Click(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
@@ -23,7 +29,12 @@ namespace MEP.automation.core.Helper
     public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
-      elementName.Clear();
+      elementName.SendKeys(Text);
+    }
+    public void ClearAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Click(elementName, maxWaitMs);
+      elementName.SendKeys(Keys.Backspace);
       elementName.SendKeys(Text);
     }
 
