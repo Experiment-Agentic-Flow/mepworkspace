@@ -19,6 +19,9 @@ describe('AssembliesGridComponent', () => {
   beforeEach(async () => {
     const mockGridOptions = {
       columns: [{ dataField: 'name' }, { dataField: 'distributorId' }],
+      editing:{
+        mode:'cell'
+      },
       toolbarOptions: {
         visible: false,
         items: [],
@@ -226,6 +229,9 @@ describe('AssembliesGridComponent', () => {
   });
 
   it('should set selectedFolderValue when you change the selectedFolder', () => {
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
     const item = {
       id: '2',
       parentId: '1',
@@ -238,6 +244,9 @@ describe('AssembliesGridComponent', () => {
   });
 
   it('should not set selectedFolderValue when selectedFolder is undefined ', () => {
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
     component.selectedFolder = undefined;
     expect(component.selectedFolderValue).toEqual(undefined);
   });

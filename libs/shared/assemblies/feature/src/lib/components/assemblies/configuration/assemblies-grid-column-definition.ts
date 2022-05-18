@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class AssembliesGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
