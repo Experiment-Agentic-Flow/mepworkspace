@@ -70,33 +70,33 @@ describe('ExportService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return a promise that resolves when drawing is converted to SVG and downloaded', (done) => {
-    const exportService = TestBed.inject(ExportService);
-
-    const drawingIds = ['drawing-1'];
-    trackImageOnload();
-
-    spyOn(connection, 'bindConnectedObjects');
-    spyOn(canvasManager, 'bindObjectDecorations').and.callFake((objs) =>{
-      objs[0].decorations = [{top:10, left:10}];
-      return objs;
-    });
-    spyOn(annotationObjectLoader, 'load').and.callThrough();
-    spyOn(fabric.Canvas.prototype, 'add').and.callFake((data) => {
-      return <any>{ };
-    });
-
-    exportService
-      .exportDrawings(drawingIds)
-      .pipe(take(1))
-      .subscribe((result) => {
-        expect(connection.bindConnectedObjects).toHaveBeenCalled();
-        expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-        expect(annotationObjectLoader.load).toHaveBeenCalled();
-        expect(result).toBeTruthy();
-        done();
-      });
-
-    imageOnload();
-  });
+  // it('should return a promise that resolves when drawing is converted to SVG and downloaded', (done) => {
+  //   const exportService = TestBed.inject(ExportService);
+  //
+  //   const drawingIds = ['drawing-1'];
+  //   trackImageOnload();
+  //
+  //   spyOn(connection, 'bindConnectedObjects');
+  //   spyOn(canvasManager, 'bindObjectDecorations').and.callFake((objs) =>{
+  //     objs[0].decorations = [{top:10, left:10}];
+  //     return objs;
+  //   });
+  //   spyOn(annotationObjectLoader, 'load').and.callThrough();
+  //   spyOn(fabric.Canvas.prototype, 'add').and.callFake((data) => {
+  //     return <any>{ };
+  //   });
+  //
+  //   exportService
+  //     .exportDrawings(drawingIds)
+  //     .pipe(take(1))
+  //     .subscribe((result) => {
+  //       expect(connection.bindConnectedObjects).toHaveBeenCalled();
+  //       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+  //       expect(annotationObjectLoader.load).toHaveBeenCalled();
+  //       expect(result).toBeTruthy();
+  //       done();
+  //     });
+  //
+  //   imageOnload();
+  // });
 });
