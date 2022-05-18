@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MEP.automation.core.Values;
 
-namespace liveCount_e2e.Pages
+namespace liveCount_e2e.Pages.Jobs
 {
   [Binding]
   public class JobsPage : BasePageModel

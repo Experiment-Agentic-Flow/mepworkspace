@@ -6,7 +6,7 @@ using System.Linq;
 using MEP.automation.core.Values;
 using TechTalk.SpecFlow;
 
-namespace liveCount_e2e.Pages
+namespace liveCount_e2e.Pages.Header
 {
   [Binding]
 
