@@ -51,7 +51,7 @@ describe('ExportProcessor', () => {
       // ARRANGE
       const canvas = {
         setWidth: jasmine.createSpy('canvas.setWidth'),
-        setHeight: jasmine.createSpy('canvas.setWidth'),
+        setHeight: jasmine.createSpy('canvas.setHeight'),
         setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),
         requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
         toSVG: jasmine.createSpy('canvas.toSVG'),
@@ -117,4 +117,46 @@ describe('ExportProcessor', () => {
       expect(loadedObjects[1].decorations[0].left).toBe(130);
     });
   });
+
+  describe('exportCanvasToSvgPdf', () => {
+    it('should return the exported canvas as svg in a document', async () => {
+      (libs.jsPDF as any as jasmine.Spy).and.callFake(() => {
+        return  { }
+      });
+      const canvas = {
+        getHeight: jasmine.createSpy('canvas.getHeight'),
+        getWidth: jasmine.createSpy('canvas.getWidth'),
+        toSVG: jasmine.createSpy('canvas.toSVG'),
+      } as any as fabric.Canvas;
+      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const result = await exportProcessor.exportCanvasToSvgPdf(canvas);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('exportCanvasToPngPdf', () => {
+    it('should return the exported canvas as svg in a document', async () => {
+      (libs.jsPDF as any as jasmine.Spy).and.callFake(() => {
+        return  { addImage: () => { }}
+      });
+      const canvas = {
+        getHeight: jasmine.createSpy('canvas.getHeight'),
+        getWidth: jasmine.createSpy('canvas.getWidth'),
+        toDataURL: jasmine.createSpy('canvas.toDataURL'),
+      } as any as fabric.Canvas;
+      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const result = await exportProcessor.exportCanvasToPngPdf(canvas);
+
+      expect(result).toBeTruthy();
+    });
+  })
 });
