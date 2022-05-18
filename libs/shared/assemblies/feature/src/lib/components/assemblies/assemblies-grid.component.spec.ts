@@ -1,10 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
-import { of } from 'rxjs';
 import { Router } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/ctui/assemblies/data-access';
-import { Assembly } from '@hcworkspace/ctui/assemblies/model';
+import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { Assembly } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/utils-common';
