@@ -59,6 +59,8 @@
   },
   "projects": "Projekte",
   "bomList": "Stückliste",
+  "ordering": "Bestellung",
+  "returnToBOM": "Zurück zur Stückliste",
   "estimator": "Kalkulator",
   "projectManager": "Projektleiter",
   "internalProjectId": "Interne Projekt-ID",

@@ -12,6 +12,7 @@ namespace hcui_e2e.Pages.AuditTrail
   public class AuditTrailPage : BasePageModel
   {
     private WaitHelper _waitHelper;
+    private IWebElement _customItemsLink => WebDriver.FindElement(By.Id("estimateTakeoffCustomItem"));
     public AuditTrailPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _waitHelper = new WaitHelper(webDriverManager);
@@ -54,8 +55,13 @@ namespace hcui_e2e.Pages.AuditTrail
 
     // IWebElement elements
     private IWebElement _noDataText => WebDriver.FindElement(_byNoData);
-
     // methods    
+    public void ClickCustomItemsLink()
+    {
+      WaitHelper.WaitUntilUrlContains("/estimate-takeoff/audit-trail", Times.MINUTE);
+      ActionsHelper.Click(_customItemsLink);
+    }
+    
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(index), _byCatalogNumber);
 
     public string ReturnTextForDiscountMultiplier(int index) => ActionsHelper.ReturnText(_allDiscountMultipliers.ElementAt(index), _byDiscountMultiplier);

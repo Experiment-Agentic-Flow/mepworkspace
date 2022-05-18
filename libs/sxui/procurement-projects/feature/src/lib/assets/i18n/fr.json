@@ -59,6 +59,8 @@
   },
   "projects": "Projets",
   "bomList": "Liste BOM",
+  "ordering": "Commande",
+  "returnToBOM": "Retour à Nomenclature",
   "estimator": "Calculateur",
   "projectManager": "Chef de projet",
   "internalProjectId": "ID de projet interne",
