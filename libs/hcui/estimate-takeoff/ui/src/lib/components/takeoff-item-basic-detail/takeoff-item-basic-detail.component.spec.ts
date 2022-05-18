@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { HtmlElementPositioner } from 'webgl-viewer/dist/esnext/HtmlElementPositioner';
 import { TakeoffItemBasicDetailComponent } from './takeoff-item-basic-detail.component';
 
 describe('TakeoffItemDetailsViewComponent', () => {
@@ -33,8 +34,8 @@ describe('TakeoffItemDetailsViewComponent', () => {
 
   [
     { fieldId: '#itemDescription', key: 'description' },
-    { fieldId: '#itemCatalogNumber', key: 'catalogNumber' },
-    { fieldId: '#itemSize', key: 'size' },
+    { fieldId: '#itemCatalogNumber', key: 'catalogNumber'},
+    { fieldId: '#itemSize', key: 'size'},
   ].forEach((testCase) => {
     it(`should display a translated heading for field: ${testCase.fieldId}`, () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -73,5 +74,45 @@ describe('TakeoffItemDetailsViewComponent', () => {
 
       expect(fieldValue.innerText).toEqual('--');
     });
+  });
+
+  it(`should not display only item details when showJustItemDescription is true`, () => {
+    fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
+    fixture.componentInstance.showJustItemDescription=true;
+    fixture.detectChanges();
+
+    const itemDetails = fixture.debugElement.query(By.css(`#itemDetails`));
+
+    expect(itemDetails).toBeNull();
+  });
+
+  it(`should display item description when showJustItemDescription is true`, () => {
+    fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
+    fixture.componentInstance.showJustItemDescription=true;
+    fixture.detectChanges();
+
+    const itemDescription = fixture.debugElement.query(By.css(`#itemDescription`));
+
+    expect(itemDescription).toBeDefined();
+  });
+
+  it(`should display item details when showJustItemDescription is false`, () => {
+    fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
+    fixture.detectChanges();
+  
+    const itemDetails = fixture.debugElement.query(By.css(`#itemDetails`));
+    
+    expect(itemDetails).toBeDefined();
+
+  });
+
+  it(`should display item description when showJustItemDescription is false`, () => {
+    fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
+    fixture.detectChanges();
+  
+    const itemDescription = fixture.debugElement.query(By.css(`#itemDescription`));
+    
+    expect(itemDescription).toBeDefined();
+
   });
 });
