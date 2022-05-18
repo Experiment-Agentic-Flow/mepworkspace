@@ -1,6 +1,5 @@
 
 import { Action, createReducer, on } from '@ngrx/store';
-import { CopyJobResult } from '../models/copy-job-result';
 import * as LivecountJobsActions from './jobs.actions';
 
 export const JOBS_FEATURE_KEY = 'jobs';
@@ -14,13 +13,13 @@ export interface LivecountJobsPartialState {
   readonly [JOBS_FEATURE_KEY]: LivecountJobsState;
 }
 
-export const initialJobsState: LivecountJobsState = {
+export const initialState: LivecountJobsState = {
   copyJobResult: null,
   copyJobError: null
 };
 
-const jobsReducer = createReducer(
-  initialJobsState,
+const reducer = createReducer(
+  initialState,
   on(LivecountJobsActions.copyJobSuccess, (state,action) => {
     return {
       ...state,
@@ -36,7 +35,7 @@ const jobsReducer = createReducer(
   }), 
 );
 
-export function reducer(state: LivecountJobsState | undefined, action: Action) {
-  return jobsReducer(state, action);
+export function jobsReducer(state: LivecountJobsState | undefined, action: Action) {
+  return reducer(state, action);
 }
 
