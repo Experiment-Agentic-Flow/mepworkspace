@@ -23,12 +23,9 @@ namespace hcui_e2e.Steps.ContinueWithoutDrawing
       _projectHelper = projectHelper;
     }
 
-    [When(@"the user clicks on Continue without drawing button")]
-    public void WhenTheUserClicksOnContinueWithoutDrawingButton()
+    [When(@"the user selects an option to continue without drawing")]
+    public void WhenTheUserSelectsAnOptionToContinueWithoutDrawing()
     {
-      WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
-
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
