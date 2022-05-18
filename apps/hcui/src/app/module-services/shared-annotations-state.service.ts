@@ -50,6 +50,8 @@ export class SharedAnnotationStateService extends StateService {
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
+  featureQuantityColumn$: Observable<boolean>;
+  featureLengthCountAssemblies$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -156,7 +158,8 @@ export class SharedAnnotationStateService extends StateService {
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
 
-
+    this.featureQuantityColumn$ = this.licenseFacade.featureQuantityColumn$;
+    this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
     //end of constructor
   }
 

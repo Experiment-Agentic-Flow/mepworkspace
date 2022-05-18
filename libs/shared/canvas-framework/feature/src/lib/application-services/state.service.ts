@@ -1,10 +1,7 @@
-import { CanvasStyleProperties, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { CanvasSettings, PolarSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
-
+import { CanvasStyleProperties } from '@hcworkspace/data-models/estimate-models';
+import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
+import { CanvasSettings, KeyboardShortcuts, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
-
-
 
 export abstract class StateService {
   abstract enableCopyPasteAnnotations$: Observable<boolean>;
@@ -61,4 +58,6 @@ export abstract class StateService {
   abstract enableManualLinkedLengthTool$: Observable<boolean>;
   abstract enableLinkedViewTool$: Observable<boolean>;
   abstract enableCraftTableAssembly$: Observable<boolean>;
+
+  abstract saveLegend(drawingId: string, legend: Legend): void;
 }
