@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationObjectStyler, AnnotationSerializer, ObjectUtils, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/drawings/model';
 import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
@@ -104,7 +104,7 @@ export default class DataSerializer {
    */
   saveObjects(objectsToSave: any[], options: SaveOptions) {
 
-    if (objectsToSave.length === 1 && objectsToSave[0].groupType === 'legend') {
+    if (objectsToSave.length === 1 && objectsToSave[0].groupType === AnnotationsConstants.GROUP_TYPE.legend) {
       
       const legendPosition: LegendPosition = {
         top: objectsToSave[0].top,
