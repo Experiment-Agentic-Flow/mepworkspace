@@ -31,8 +31,10 @@
     [isOpen]="showAddTakeoffPanel$ | async"
     [panelHeight]="'calc(100% - 86px)'"
     [panelTopPosition]="'39px'"
+    [isQuantityReadOnly]="isQuantityReadOnly"
     (componentReady)="onTakeoffItemComponentReady($event)"
     (isOpenChange)="onTakeoffItemOpenChange($event)"
+    (measureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
     (takeoffCommitted)="onTakeoffItemCommitted()"
     (takeoffCancelled)="onTakeoffItemCancelled()"
   ></mep-takeoff-add-assembly>

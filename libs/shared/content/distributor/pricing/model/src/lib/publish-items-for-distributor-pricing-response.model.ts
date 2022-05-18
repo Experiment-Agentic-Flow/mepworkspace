@@ -1,3 +1,3 @@
 export interface PublishItemsForDistributorPricingResponse {
-  correlationId: string;
+  pricingRequestId: string;
 }

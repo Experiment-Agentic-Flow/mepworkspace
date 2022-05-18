@@ -4,8 +4,10 @@ import {
   COMMAND
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
+  ActionType,
   Annotation,
   CalibrationKnownLength,
+  CrudOperation,
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
@@ -91,6 +93,7 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private linkedPartnerIds = [];
   private readonly LINKED_VIEW_SVG = 'play2.svg';
   private readonly ASSET_PATH = "/assets/estimation/images";
 
@@ -595,7 +598,14 @@ export class CanvasManager {
   loadDrawing(drawing: any) {
     if (drawing && (Object.keys(drawing).length > 0)) {
       if (!drawing.rotation) drawing.rotation = 0;
-      this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
+      if (!drawing.imagePath && drawing.pngPath) {
+        this.setBackgroundImage(drawing.pngPath, drawing.rotation, drawing.transformMatrix);
+        this.setDrawingDPI(Config.RASTER_IMAGE_DPI);
+      } else {
+        this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
+        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+      }
+
       this.setActiveRevisionId(drawing.id);
       this.setActiveRevisionName(drawing.name);
       this.setDrawingScale(drawing.scale);
@@ -678,11 +688,14 @@ export class CanvasManager {
     const linkedViewTool = new LinkedViewTool(this.dataSerializer);
 
     linkedViews.forEach(linkedView => {
-      linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`,{x: linkedView.left, y:linkedView.top},false);
+      if(this.linkedPartnerIds.indexOf(linkedView.linkedViewId) === -1) {
+        linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false, linkedView.linkedViewId);
+        this.linkedPartnerIds.push(linkedView.linkedViewId);
+      }
     });
   }
 
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
+  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any, ) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
       ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
@@ -705,7 +718,6 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
     }
-
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
@@ -825,6 +837,20 @@ export class CanvasManager {
     }
   }
 
+  private setMultiPageRunInfoOnTool(tool: CanvasTool) {
+    if (!this.activeCanvasService.isMultiPageRunInprogress || !this.activeCanvasService.currentMultiPageRunInfo) {
+      return;
+    }
+
+    if (ActiveCanvas.drawingId === this.activeCanvasService.currentMultiPageRunInfo?.revisionId) {
+      this.activeCanvasService.cancelRun(false);
+      return;
+    }
+
+    tool.continuedRun = true;
+    tool.runInfo = this.activeCanvasService.currentMultiPageRunInfo;
+  }
+
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
@@ -833,6 +859,7 @@ export class CanvasManager {
       this.clearSelection();
     }
 
+    this.setMultiPageRunInfoOnTool(tool);
     this.setNextTakeoffOnTool(tool);
 
     if (tool.style) {
@@ -918,6 +945,9 @@ export class CanvasManager {
       width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
       height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
     );
+    rectangle.strokeWidth = 2;
+    rectangle.width += rectangle.strokeWidth;
+    rectangle.height += rectangle.strokeWidth;
 
     this.utilities.setObjectSpecialStyle(rectangle);
     rectangle.setCoords();
@@ -1292,18 +1322,33 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectLayer(properties: { groupId: string; layerId: string }) {
+  updateObjectLayer(properties: { groupId: string, layerId: string, linkedView: any }) {
     let objectGroup: any[];
-    const objectsToSave = [];
+
     if (!properties.groupId) {
       return;
     }
-    objectGroup = Selector.getObjectGroup(properties.groupId);
 
+    if (properties.linkedView?.linkedViewPartnerGroupId){
+      this.updateLinkedViewLayer(properties);
+    }
+    else {
+      objectGroup = Selector.getObjectGroup(properties.groupId);
+      const objectsToSave = this.updateLayerIdOnGroup(objectGroup,properties.layerId);
+
+      ActiveCanvas.canvas.requestRenderAll();
+      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+      this.bindObjectDecorations();
+      objectsToSave.length = 0;
+    }
+  }
+
+  updateLayerIdOnGroup(objectGroup, layerId: string){
+    const objectsToSave = [];
     objectGroup.forEach((obj) => {
       if (obj) {
         obj.set({
-          layerId: properties.layerId,
+          layerId: layerId,
         });
 
         obj.dirty = true;
@@ -1311,10 +1356,22 @@ export class CanvasManager {
       }
     });
 
+    return objectsToSave;
+  }
+
+  updateLinkedViewLayer(properties: { groupId: string, layerId: string, linkedView: any }){
+    const objectLinkedViewGroup = Selector.getObjectGroup(properties.groupId);
+    const groupSaveObjects = [{group: this.updateLayerIdOnGroup(objectLinkedViewGroup,properties.layerId), crudOperation: CrudOperation.save }]
+
+    //if the other link is on the same drawing, then update its layer too
+    if (objectLinkedViewGroup[0].drawingId === properties.linkedView.linkedViewPartnerDrawingId){
+      const otherLinkedViewGroup = Selector.getObjectGroup(properties.linkedView.linkedViewPartnerGroupId);
+      groupSaveObjects.push({group: this.updateLayerIdOnGroup(otherLinkedViewGroup,properties.layerId),crudOperation: CrudOperation.save });
+    }
+
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveAnnotationGroups(groupSaveObjects, { isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate });
     this.bindObjectDecorations();
-    objectsToSave.length = 0;
   }
 
   updateObjectLabel(properties: any) {

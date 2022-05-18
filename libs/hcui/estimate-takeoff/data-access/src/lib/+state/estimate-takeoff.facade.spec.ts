@@ -5,8 +5,7 @@ import { Store } from '@ngrx/store';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
-import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
@@ -59,7 +58,7 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    const assembly: EstimateLineItem = <EstimateLineItem>{id: '1234', isAssembly: true, children: []};
+    const assembly: EstimateLineItem = <EstimateLineItem>{ id: '1234', isAssembly: true, children: [] };
     subject.createAssembly(assembly);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createAssembly({ assembly: assembly }));
@@ -74,6 +73,17 @@ describe('EstimateTakeoffFacade', () => {
     subject.createLineItem(estimateItem);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createLineItem({ item: estimateItem }));
+  });
+
+  it('duplicateAssembly() should dispatch a duplicateAssembly() action to duplicate the AssemblyLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const assembly: EstimateLineItem = <EstimateLineItem>{ id: '1234', isAssembly: true, children: [] };
+    subject.duplicateAssembly(assembly);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.duplicateAssembly({ assembly: assembly }));
   });
 
   it('updateLineItemDescription() should dispatch an updateLineItemDescription() action to update the EstimateLineItem', () => {
@@ -353,10 +363,74 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.updateSelectedAssemblyQuantities(6,7);
+    subject.updateSelectedAssemblyQuantities(6, 7);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: 6, assemblyCount: 7 })
+    );
+  });
+
+  it('addAssemblyComponentItem should dispatch addAssemblyComponentItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const updates = { assemblyItem: <any>{}, assemblyType: AssemblyType.Count };
+
+    subject.addAssemblyComponentItem(updates);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.addAssemblyComponentItem({ updates }));
+  });
+
+  it('deleteAssemblyComponentItem should dispatch deleteAssemblyComponentItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const updates = { assemblyItem: <any>{}, assemblyType: AssemblyType.Count };
+    subject.deleteAssemblyComponentItem(updates);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteAssemblyComponentItem({ updates }));
+  });
+
+  it('updateAssemblyComponentItem should dispatch updateAssemblyComponentItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const updates = { assemblyItem: <any>{}, assemblyType: AssemblyType.Count };
+
+    subject.updateAssemblyComponentItem(updates);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
+  });
+
+  it('isLineItemQuantitiesUpdated$ should return true if line item has been updated', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsLineItemQuantitiesUpdated) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isLineItemQuantitiesUpdated$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('updateLineItemQuantities() should dispatch an updateLineItemQuantities() action to update the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.updateLineItemQuantities('123456', 15, 2.36);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.updateLineItemQuantities({ itemId: '123456', count: 15, length: 2.36 })
     );
   });
 });

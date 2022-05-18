@@ -12,9 +12,17 @@ namespace hcui_e2e.Pages.Contacts
   [Binding]
   public class ContactsPage : BasePageModel
   {
+    public ContactsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    {
+    }
+
+    // Elements
+
     private IWebElement _addressLine1Textbox => WebDriver.FindElement(By.Name("addressLine1"));
     private IWebElement _addressLine2Textbox => WebDriver.FindElement(By.Name("addressLine2"));
     private IReadOnlyCollection<IWebElement> _allContactNames => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
+    private IWebElement _cancelDeleteButton => WebDriver.FindElement(By.Id("modalCancel"));
+    private IWebElement _cancelEditButton => WebDriver.FindElement(By.Id("cancelCreateNewContact"));    
     private IWebElement _cityTextbox => WebDriver.FindElement(By.Name("city"));
     private IWebElement _companylDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"company\"]"));
     private IWebElement _companyTextbox => WebDriver.FindElement(By.Name("company"));
@@ -35,14 +43,14 @@ namespace hcui_e2e.Pages.Contacts
     private IWebElement _saveButton => WebDriver.FindElement(By.Id("createNewContact"));
     private IWebElement _stateProvinceRegionTextbox => WebDriver.FindElement(By.Name("stateProvince"));
     private IWebElement _telephoneNumberTextbox => WebDriver.FindElement(By.Name("phoneNumber"));
+    private IWebElement _trashCanButton => WebDriver.FindElement(By.Id("deleteButton"));
     private IWebElement _yesDeleteButton => WebDriver.FindElement(By.Id("modalSubmit"));
     private IWebElement _zipPostalCodeTextbox => WebDriver.FindElement(By.Name("postalCode"));
 
+    // methods
 
-    public ContactsPage(WebDriverManager webDriverManager) : base(webDriverManager)
-    {
-    }
-    
+    public void ClickCancelDeleteButton() => ActionsHelper.Click(_cancelDeleteButton);
+    public void ClickCancelEditButton() => ActionsHelper.Click(_cancelEditButton);    
     public void ClickCountryDropdownArrow() => ActionsHelper.Click(_countryDropdownArrow);
     public void ClickCreateButton() => ActionsHelper.Click(_createButton);
     public void ClickCreateContactButton() => ActionsHelper.Click(_createContactButton);
@@ -52,6 +60,7 @@ namespace hcui_e2e.Pages.Contacts
     public void ClickMenuContacts() => ActionsHelper.Click(_menuContacts);
     public void ClickMenuProjects() => ActionsHelper.Click(_menuProjects);
     public void ClickSaveButton() => ActionsHelper.Click(_saveButton);
+    public void ClickTrashCanButton() => ActionsHelper.Click(_trashCanButton);
     public void ClickYesDeleteButton() => ActionsHelper.Click(_yesDeleteButton);
     public string CompanyDisplayedValue() => ActionsHelper.ReturnText(_companylDisplayed, By.CssSelector("[data-test-field=\"company\"]"));
     public int CountOfAllContactsDisplayed() => ActionsHelper.ReturnCount(_allContactNames, By.CssSelector("[data-test-field=\"name\"]"), Times.THIRTY_SECONDS);

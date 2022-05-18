@@ -1,4 +1,4 @@
-import { EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoff Actions', () => {
@@ -32,6 +32,18 @@ describe('EstimateTakeoff Actions', () => {
 
   it('should return clearSelectedLineItem action', () => {
     expect(EstimateTakeoffActions.clearSelectedLineItem().type).toBe('[EstimateTakeoff] Clear Selected Line Item');
+  });
+
+  it('should return duplicateAssembly action', () => {
+    expect(EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Assembly'
+    );
+  });
+
+  it('should return duplicateAssemblySuccess action', () => {
+    expect(EstimateTakeoffActions.duplicateAssemblySuccess({ assembly: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Assembly Success'
+    );
   });
 
   it('should return updateSelectedLineItemAssemblyDetails action', () => {
@@ -76,5 +88,43 @@ describe('EstimateTakeoff Actions', () => {
     expect(EstimateTakeoffActions.createLineItemsSuccess({ lineItems: [<EstimateLineItem>{}] }).type).toBe(
       '[EstimateTakeoff] Create Line Items Success'
     );
+  });
+
+  it('should return addAssemblyComponentItem action', () => {
+    expect(
+      EstimateTakeoffActions.addAssemblyComponentItem({
+        updates: { assemblyItem: <any>{}, assemblyType: AssemblyType.Count },
+      }).type
+    ).toBe('[EstimateTakeoff] Add an Assembly Component Item');
+  });
+
+  it('should return deleteAssemblyComponentItem action', () => {
+    expect(
+      EstimateTakeoffActions.deleteAssemblyComponentItem({
+        updates: { assemblyItem: <any>{}, assemblyType: AssemblyType.Count },
+      }).type
+    ).toBe('[EstimateTakeoff] Delete Assembly Component Item');
+  });
+
+  it('should return updateAssemblyComponentItem action', () => {
+    expect(
+      EstimateTakeoffActions.updateAssemblyComponentItem({
+        updates: { assemblyItem: <any>{}, assemblyType: AssemblyType.Count },
+      }).type
+    ).toBe('[EstimateTakeoff] Update Assembly Component Item');
+  });
+
+  it('should return updateLineItemQuantities action', () => {
+    expect(
+      EstimateTakeoffActions.updateLineItemQuantities({
+        itemId: 'id1', count: 3, length: 1,
+      }).type
+    ).toBe('[EstimateTakeoff] Update Line Item Quantities');
+  });
+
+  it('should return updateLineItemQuantities action', () => {
+    expect(
+      EstimateTakeoffActions.updateLineItemQuantitiesSuccess().type
+    ).toBe('[EstimateTakeoff] Update Line Item Quantities Success');
   });
 });

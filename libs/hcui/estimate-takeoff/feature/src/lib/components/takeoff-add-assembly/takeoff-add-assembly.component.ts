@@ -1,16 +1,26 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { AssemblyType, EstimateLineItem, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  EstimateLineItem,
+  ItemMeasureType,
+  Origin,
+  WbsNodeExtended,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+} from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -25,13 +35,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
+  @Input() isQuantityReadOnly: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
+  @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
   @Output() takeoffCommitted = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
 
   addAssemblyForm: FormGroup;
-  assemblyType$: Observable<AssemblyType>;
   countQuantity = 0;
   currencySymbol: string;
   estimateLineItem: EstimateLineItem;
@@ -42,11 +53,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isServerSideCalculationsEnabled: boolean;
   lengthQuantity = 0;
+  newAssemblyItem: EstimateLineItem;
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
-
+  isLineItemDescriptionUniqueError$: Observable<any>;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
+  assemblyTypeChanges = new BehaviorSubject<AssemblyType>(AssemblyType.Count);
+  assemblyType$ = this.assemblyTypeChanges.asObservable();
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -71,15 +85,12 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   ) {}
 
   ngOnInit() {
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
     this.initalizeLaborAndPriceModel();
     this.addAssemblyForm = this.formBuilder.group({});
     this.addAssemblyForm.addControl(
       'assemblyDescriptionFormControl',
-      new FormControl(
-        { value: undefined, disabled: true },
-        [Validators.required, Validators.maxLength(100)],
-        this.uniqueAssemblyDescriptionValidatorFn.bind(this)
-      )
+      new FormControl({ value: undefined, disabled: true }, [Validators.required, Validators.maxLength(100)])
     );
     this.addAssemblyForm.addControl('workBreakdowns', new FormGroup({}));
 
@@ -111,7 +122,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       )
       .subscribe((lineItem) => {
         this.showBusy = false;
-        this.estimateLineItem = lineItem;
+        this.estimateLineItem = cloneDeep(lineItem);
+
         this.assemblyDescriptionControl.enable();
         this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
         this.updateLaborAndPriceModel();
@@ -149,12 +161,18 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       })
     );
 
-    this.assemblyType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
-      filter((item) => item != null),
-      map((item) => item.assemblyType)
-    );
+    //set the assembly type initially when the slider is opened
+    this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(
+        filter((item) => item != null),
+        take(1)
+      )
+      .subscribe((item) => {
+        this.assemblyTypeChanges.next(item.assemblyType);
+      });
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
   }
 
   ngAfterViewInit() {
@@ -172,8 +190,31 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.estimateTakeoffFacade.updateSelectedLineItemDescription(trimmedDescription);
   }
 
-  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  onAssemblyItemAdded(assemblyItem: EstimateLineItem) {
+    //set input property for assembly-length-count-details component, so assembly details datagrid is updated
+    this.newAssemblyItem = cloneDeep(assemblyItem);
+
+    //update assemblyType
+    let assemblyType: AssemblyType;
+    //when child measureType (newAssemblyItem) is different from the parent measureType (estimateLineItem), the assemblyType have to be handled
+    if (this.newAssemblyItem.measureType !== this.estimateLineItem.measureType) {
+      //when measureType is different and parent assemblyType is not LengthAndCount, set assemblyType to LengthAndCount and do the required changes after assemblyType changes
+      if (this.estimateLineItem.assemblyType !== AssemblyType.LengthAndCount) {
+        assemblyType = AssemblyType.LengthAndCount;
+        this.handleAssemblyTypeChanges(assemblyType);
+      }
+    }
+    this.estimateTakeoffFacade.addAssemblyComponentItem({
+      assemblyItem: this.newAssemblyItem,
+      assemblyType: assemblyType,
+    });
+  }
+
+  onAssemblyItemChanged(event: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
+    this.estimateTakeoffFacade.updateAssemblyComponentItem(event);
+    if (event.assemblyType) {
+      this.handleAssemblyTypeChanges(event.assemblyType);
+    }
   }
 
   onAddAssemblyItemClicked() {
@@ -214,7 +255,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.takeoffCommitted.emit();
       this.startAssemblyCommitSuccessStream();
       this.startAssemblyCommitFailureStream();
-
     } catch (error) {
       this.showBusy = false;
       this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
@@ -223,16 +263,19 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, count);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, this.countQuantity);
   }
 
-  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
+  onDeleteAssemblyItemClicked(event: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
+    this.estimateTakeoffFacade.deleteAssemblyComponentItem(event);
+    if (event.assemblyType) {
+      this.handleAssemblyTypeChanges(event.assemblyType);
+    }
   }
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(length, this.estimateLineItem.assemblyCount);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.estimateLineItem.assemblyCount);
   }
 
   onPanelClosed() {
@@ -246,28 +289,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.isOpenChange.emit(isVisible);
   }
 
-  uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
-    if (!control.value || !this.estimateLineItem?.estimateId) {
-      return of(null);
-    }
-
-    return this.estimateLineItemService.assemblyItemExists(this.estimateLineItem.estimateId, control.value).pipe(
-      map((doesExist: boolean) => {
-        return doesExist ? { duplicatedDescription: true } : null;
-      }),
-      catchError(() => of(null))
-    );
-  }
-
   private resetPanel() {
     this.isFormSubmitted = false;
     this.showBusy = false;
     this.addAssemblyForm.reset();
     this.clearAssemblyQuantities();
-  }
-
-  onAssemblyTypeChanged(assemblyType: AssemblyType) {
-    this.assemblyType$ = of(assemblyType);
   }
 
   private updateLaborAndPriceModel() {
@@ -326,7 +352,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.estimateTakeoffFacade.isLineItemCreated$
       .pipe(
         filter((success) => success),
-        take(1),
+        take(1)
       )
       .subscribe(() => {
         this.resetPanel();
@@ -338,11 +364,22 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
         filter((isError) => isError),
-        take(1),
+        take(1)
       )
       .subscribe(() => {
         this.showBusy = false;
         this.isFormSubmitted = false;
       });
+  }
+
+  private handleAssemblyTypeChanges(assemblyType: AssemblyType) {
+    //set new assemblyType on assemblyTypeChanges in order to enable/disable Length and Count fields on slider
+    this.assemblyTypeChanges.next(assemblyType);
+
+    //set and emit measureType when assemblyType changes, so the right type of annotation is drawn
+    //when assemblyType is Count, measureType is Count and a dot annotation is drawn
+    //when assemblyType is Length or LengthAndCount, measureType is Length and a line annotation is drawn
+    const measureType = assemblyType === AssemblyType.Count ? ItemMeasureType.Count : ItemMeasureType.Length;
+    this.measureTypeChanged.emit({ estimateLineItem: this.estimateLineItem, measureType: measureType });
   }
 }

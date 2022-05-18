@@ -35,6 +35,7 @@ describe('UserConfig', () => {
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
           featureFlags: '{"test":true}',
+          commonProperties: '{"productLine":"SANHA Therm"}',
         },
         'testToken',
         'testBoundObject',
@@ -44,6 +45,7 @@ describe('UserConfig', () => {
         'testPreselectedProductType',
         'testdiscipline',
         { test: true },
+        { productLine: 'SANHA Therm' },
         'inputObject',
         true,
       ],
@@ -57,18 +59,6 @@ describe('UserConfig', () => {
         undefined,
         Discipline.Piping.toLocaleLowerCase(),
         {},
-        'inputObject',
-        false,
-      ],
-      [
-        {},
-        undefined,
-        undefined,
-        undefined,
-        OpenMode.ForFlowpaths,
-        undefined,
-        undefined,
-        Discipline.Piping.toLocaleLowerCase(),
         {},
         'inputObject',
         false,
@@ -82,6 +72,21 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         Discipline.Piping.toLocaleLowerCase(),
+        {},
+        {},
+        'inputObject',
+        false,
+      ],
+      [
+        {},
+        undefined,
+        undefined,
+        undefined,
+        OpenMode.ForFlowpaths,
+        undefined,
+        undefined,
+        Discipline.Piping.toLocaleLowerCase(),
+        {},
         {},
         'wrongInputObjectName',
         false,
@@ -99,6 +104,7 @@ describe('UserConfig', () => {
         preselectedProductType,
         discipline,
         featureFlags,
+        commonProperties,
         inputObjectName,
         isDisciplineGiven
       ) => {
@@ -120,6 +126,7 @@ describe('UserConfig', () => {
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
         expect(UserConfig.FeatureFlags).toEqual(featureFlags);
+        expect(UserConfig.CommonProperties).toEqual(commonProperties);
         expect(resultObjectName).toBe(resultObject);
         expect(UserConfig.StringEmpty).toEqual('');
       }
@@ -200,5 +207,25 @@ describe('UserConfig', () => {
     UserConfig.resetEditTrimbleId();
 
     expect(UserConfig.TrimbleIdForEdit).toEqual('');
+  });
+
+  it('resetPreselectedComponentGroup', () => {
+    const preselectedComponentGroup = 'someGroup';
+    (UserConfig as any).preselectedComponentGroup = preselectedComponentGroup;
+    expect(UserConfig.PreselectedComponentGroup).toEqual(preselectedComponentGroup);
+
+    UserConfig.resetPreselectedComponentGroup();
+
+    expect(UserConfig.PreselectedComponentGroup).toEqual('');
+  });
+
+  it('resetPreselectedProductType', () => {
+    const preselectedProductType = 'someProductType';
+    (UserConfig as any).preselectedProductType = preselectedProductType;
+    expect(UserConfig.PreselectedProductType).toEqual(preselectedProductType);
+
+    UserConfig.resetPreselectedProductType();
+
+    expect(UserConfig.PreselectedProductType).toEqual('');
   });
 });

@@ -59,7 +59,7 @@ describe('AssembliesService', () => {
       ];
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-      config.customAssemblyURI = 'http://customassemblies.service';
+      config.assetURI = 'http://asset.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
@@ -68,7 +68,7 @@ describe('AssembliesService', () => {
       assembliesService.getAssembliesForFolderByParentId('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://customassemblies.service/folder/folders/123-tt894-sjjf-3756'
+        'http://asset.service/folder/folders/123-tt894-sjjf-3756'
       );
       request.flush(assembliesFolders);
 
@@ -80,13 +80,13 @@ describe('AssembliesService', () => {
 
   describe('getAssembliesForFolderByParentPath', () => {
     it('should get assemblies folders by parent path', () => {
-      const assembliesFolders: AssemblyFolderResponse[] = <any>[
+      const assembliesFolders: AssemblyFolderResponse[] = [
         { id: '123', path: 'Folder1' },
         { id: '1234', path: 'Folder1/Folder2' },
       ];
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-      config.customAssemblyURI = 'http://customassemblies.service';
+      config.assetURI = 'http://asset.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
@@ -94,7 +94,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.getAssembliesForFolderByParentPath().subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://customassemblies.service/folder/folders');
+      const request = httpTestingController.expectOne('http://asset.service/folder/folders');
       request.flush(assembliesFolders);
 
       expect(request.request.method).toEqual('GET');
@@ -105,13 +105,13 @@ describe('AssembliesService', () => {
 
   describe('getAssembliesGridDataSource', () => {
     it('should get assemblies list by folder id', () => {
-      const assemblies: Assembly[] = <any>[
-        { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder1/Folder2' },
+      const assemblies: Assembly[] = [
+        { id: '123', path: 'Folder1' } as Assembly,
+        { id: '1234', path: 'Folder1/Folder2' } as Assembly,
       ];
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-      config.customAssemblyURI = 'http://customassemblies.service';
+      config.assetURI = 'http://asset.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
@@ -119,7 +119,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.getAssembliesGridDataSource('folderId').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://customassemblies.service/file/files/folderId');
+      const request = httpTestingController.expectOne('http://asset.service/file/files/folderId');
       request.flush(assemblies);
 
       expect(request.request.method).toEqual('GET');
@@ -140,16 +140,16 @@ describe('AssembliesService', () => {
   describe('deleteAssembly', () => {
     it('should call delete', () => {
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-      config.customAssemblyURI = 'http://customassemblies.service';
+      config.assetURI = 'http://customassemblies.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.deleteAssembly('123-tt894-sjjf-3756', '123\\xxx').subscribe((res) => result.push(res));
+      assembliesService.deleteAssembly('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://customassemblies.service/file/files/delete?fileId=123-tt894-sjjf-3756&folderPath=123\\xxx'
+        'http://customassemblies.service/file/files/delete?fileId=123-tt894-sjjf-3756'
       );
       request.flush('');
 

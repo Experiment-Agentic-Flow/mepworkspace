@@ -8,7 +8,6 @@ import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { View } from '@hcworkspace/shared/views/model';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
@@ -63,6 +62,36 @@ describe('ViewsPanelComponent', () => {
       fixture = TestBed.createComponent(ViewsPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
+    });
+
+    describe('form reset', () => {
+      it('should reset the form after adding a view to the list', () => {
+        fixture = TestBed.createComponent(ViewsPanelComponent);
+        component = fixture.componentInstance;
+        component.allViews = [];
+        const resetSpy = spyOn(component, 'resetForm');
+  
+        const viewsFacade = TestBed.inject(ViewsFacade);
+        viewsFacade.allViews$ = of(<any>[{ name: 'abc' }]);
+        fixture.detectChanges();
+  
+        expect(resetSpy).toHaveBeenCalled();
+        expect(component.allViews.length).toBe(1);
+      });
+  
+      it('should not reset the form after deleting a view from the list', () => {
+        fixture = TestBed.createComponent(ViewsPanelComponent);
+        component = fixture.componentInstance;
+        component.allViews = <any>[{ name: 'a1' }, { name: 'b2' }, { name: 'c3' }];
+        const resetSpy = spyOn(component, 'resetForm');
+  
+        const viewsFacade = TestBed.inject(ViewsFacade);
+        viewsFacade.allViews$ = of(<any>[{ name: 'b2' }, { name: 'c3' }]);
+        fixture.detectChanges();
+  
+        expect(resetSpy).not.toHaveBeenCalled();
+        expect(component.allViews.length).toBe(2);
+      });
     });
   });
 
@@ -229,6 +258,27 @@ describe('ViewsPanelComponent', () => {
       component.selectPinnedView(allViewsMockData[0]);
 
       expect(setSpy).toHaveBeenCalledWith(allViewsMockData[0].drawingId, allViewsMockData[0].viewport)
+    });
+  });
+
+  describe('cancelCurrentTakeoff', () => {
+    it('should cancel the current takeoff if the pinned view takes me to another drawing', () => {
+      component.drawingId = 'dummy-id'
+      spyOn(component.cancelCurrentTakeoff, 'emit');
+
+      component.selectPinnedView(allViewsMockData[0]);
+
+      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
+    });
+  });
+  
+  describe('resetForm()', () => {
+    it('should call saveViewForm.reset()', () => {
+      const resetSpy = spyOn(component.saveViewForm, 'reset');
+
+      component.resetForm();
+
+      expect(resetSpy).toHaveBeenCalled();
     });
   });
 });

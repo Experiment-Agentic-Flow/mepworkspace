@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
@@ -24,7 +24,13 @@ describe('SharedAnnotationStateService', () => {
 
   let viewsFacade: ViewsFacade
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
+    featureFlagData$: of(),
+    get featureLengthCountAssemblies$() {
+      return EMPTY;
+    },
+    get featureQuantityColumn$() {
+      return EMPTY;
+    }
   }
 
   const estimatesFacadeStub = {
@@ -463,32 +469,6 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
-  describe('linkedViewsForDrawing$', () => {
-    beforeEach(() => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      drawingFacadeStub.selectedDrawing$ = of(<any>{id: "draw_123"});
-      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
-      viewsFacade.allViews$ = 
-      of(<any>[
-        {linkedViewId: "12345", id: "v_1", drawingId: "draw_123"},
-        {linkedViewId: "", id: "v_2", drawingId: "draw_123"},
-        {linkedViewId: null, id: "v_3", drawingId: "draw_123"},
-        {linkedViewId: "56789", id: "v_4", drawingId: "draw_789"}
-      ]);
-
-    });
-    it('Should return views that are linked and associated with the currently selected drawing', () => {
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      const emits = [];     
-      subject.linkedViewsForDrawing$.subscribe(e => emits.push(e));
-      
-      expect(emits[0].length).toBe(1);
-      expect(emits[0][0].id).toBe("v_1");
-      
-    });
-  });
-
   describe('createLinkedView', () => {
     it('Should call viewsFacade.createLinkedView', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
@@ -547,4 +527,43 @@ describe('SharedAnnotationStateService', () => {
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
   });
+
+  [true, false].forEach((value) =>
+    it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(value));
+
+      const service: SharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
+      let result = false;
+      service.featureQuantityColumn$.subscribe((res) => (result = res));
+
+      expect(result).toEqual(value);
+    })
+  );
+
+  [true, false].forEach((value) =>
+    it('should set featureQuantityColumn$ with the featureQuantityColumn$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(value));
+
+      let result;
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      subject.featureQuantityColumn$.subscribe((res) => (result = res));
+
+      expect(result).toEqual(value);
+    })
+  );
+
+  [true, false].forEach((value) =>
+    it('should set featureLengthCountAssemblies$ with the featureLengthCountAssemblies$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureLengthCountAssemblies$').and.returnValue(of(value));
+
+      let result;
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      subject.featureLengthCountAssemblies$.subscribe((res) => (result = res));
+
+      expect(result).toEqual(value);
+    })
+  );
 });

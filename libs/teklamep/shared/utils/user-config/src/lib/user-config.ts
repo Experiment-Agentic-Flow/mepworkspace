@@ -38,6 +38,7 @@ export class UserConfig {
   private static protractorAccessToken = UserConfig.stringEmpty;
   private static accessToken = UserConfig.stringEmpty;
   private static featureFlags: Record<string, boolean> = {};
+  private static commonProperties: Record<string, string> = {};
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
@@ -72,6 +73,10 @@ export class UserConfig {
     return UserConfig.featureFlags;
   }
 
+  static get CommonProperties() {
+    return UserConfig.commonProperties;
+  }
+
   static get AccessToken(): string {
     return UserConfig.accessToken;
   }
@@ -90,6 +95,14 @@ export class UserConfig {
 
   static resetEditTrimbleId() {
     this.editTrimbleId = UserConfig.stringEmpty;
+  }
+
+  static resetPreselectedComponentGroup() {
+    this.preselectedComponentGroup = UserConfig.stringEmpty;
+  }
+
+  static resetPreselectedProductType() {
+    this.preselectedProductType = UserConfig.stringEmpty;
   }
 
   static setBoundObject(params: URL): string {
@@ -159,6 +172,7 @@ export class UserConfig {
     const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
     const wpfFeatureFlags = 'featureFlags';
+    const wpfCommonProperties = 'commonProperties';
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
 
@@ -197,6 +211,10 @@ export class UserConfig {
 
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
+      : {};
+
+    this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
+      ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
       : {};
   }
 

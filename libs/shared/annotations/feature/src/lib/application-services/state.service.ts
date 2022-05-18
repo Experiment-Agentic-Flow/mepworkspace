@@ -36,8 +36,8 @@ export abstract class StateService {
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract isDrawingsLoaded$: Observable<boolean>;
-    abstract linkedViewsForDrawing$: Observable<View[]>;
-    abstract linkedViewsLoaded$: Observable<boolean>;
+    abstract featureQuantityColumn$: Observable<boolean>;
+    abstract featureLengthCountAssemblies$: Observable<boolean>;
 
 
     abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
@@ -47,7 +47,7 @@ export abstract class StateService {
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
-    abstract setSelectedSearchId(searchId:string);      
+    abstract setSelectedSearchId(searchId:string);
     abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
     abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
