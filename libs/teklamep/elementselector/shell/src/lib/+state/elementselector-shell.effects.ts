@@ -43,17 +43,22 @@ export class ElementSelectorEffects {
       withLatestFrom(this.store$.select((store) => store.Filters)),
       switchMap(([action, store]) =>
         this.filtersService.loadCategories(store.discipline, store.shape).pipe(
-          map((categoriesQueryResult) =>
-            actions.loadFittingsSuccess({
+          map((categoriesQueryResult) => {
+            let newFittingValue = categoriesQueryResult.defaultFitting;
+
+            if (action.editComponent) {
+              newFittingValue = PropertyMapping.productClassToCategory(
+                action.editComponent.product.class.toLowerCase(),
+                action.editComponent.product.type.toLowerCase()
+              );
+            } else if (action.commonProperties && action.commonProperties.category) {
+              newFittingValue = action.commonProperties.category.toLowerCase();
+            }
+            return actions.loadFittingsSuccess({
               fittingsList: categoriesQueryResult.categoriesList,
-              newFitting: action.editComponent
-                ? PropertyMapping.productClassToCategory(
-                    action.editComponent.product.class.toLowerCase(),
-                    action.editComponent.product.type.toLowerCase()
-                  )
-                : categoriesQueryResult.defaultFitting,
-            })
-          )
+              newFitting: newFittingValue,
+            });
+          })
         )
       ),
       catchError((err) => of(actions.displayError({ newError: err })))
@@ -265,11 +270,15 @@ export class ElementSelectorEffects {
 
   initializeFilters$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.loadToBeEditedComponentSuccess, actions.loadToBeEditedComponentFail),
-      withLatestFrom(this.store$.select((store) => store.EditComponent)),
-      map(([action, store]) => {
+      ofType(actions.loadToBeEditedComponentSuccess, actions.loadToBeEditedComponentFail, actions.loadCommonProperties),
+      withLatestFrom(
+        this.store$.select((store) => store.EditComponent),
+        this.store$.select((store) => store.CommonProperties)
+      ),
+      map(([action, storeEditComponent, storeCommonProperties]) => {
         return actions.initializeFilters({
-          editComponent: store.editComponent,
+          editComponent: storeEditComponent.editComponent,
+          commonProperties: storeCommonProperties.commonProperties,
         });
       })
     )

@@ -1,4 +1,5 @@
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Legend } from './legend-model';
 import { StatusType } from './status-type';
 
 export interface Drawing {
@@ -23,9 +24,10 @@ export interface Drawing {
   status: StatusType;
   hasAnnotations: boolean;
   transformMatrix?: TransformMatrix;
+  legend?: Legend;
 }
 
-export class TransformMatrix {
+export interface TransformMatrix {
   a: number;
   b: number;
   c: number;
