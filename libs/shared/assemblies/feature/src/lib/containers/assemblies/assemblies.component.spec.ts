@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { AssembliesComponent } from './assemblies.component';
 
 

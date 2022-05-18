@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Assembly, AssemblyDetail, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
+import { Assembly, AssemblyDetail, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
 import { map } from 'rxjs/operators';
 import { AssembliesConfig } from '../config/assemblies.config';
 

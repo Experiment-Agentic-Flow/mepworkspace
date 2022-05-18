@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Assembly, AssemblyDetail, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
+import { Assembly, AssemblyDetail, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 

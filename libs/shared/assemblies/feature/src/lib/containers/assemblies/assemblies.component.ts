@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { AssemblyFolder } from '@hcworkspace/ctui/assemblies/model';
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 
 
 @Component({
