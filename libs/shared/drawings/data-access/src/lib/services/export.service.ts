@@ -12,7 +12,8 @@ import jsPDF from 'jspdf';
 
 export const libs = {
   JSZip,
-  jsPDF
+  jsPDF,
+  saveAs,
 }
 
 @Injectable({
@@ -27,7 +28,7 @@ export class ExportService {
     private exportProcessor: ExportProcessor
   ) {}
 
-  exportDrawings(drawingIds: string[], estimateName: string): Observable<any> {
+  exportDrawings(drawingIds: string[], estimateName: string = undefined): Observable<any> {
     if (drawingIds.length > 1) {
       const zip = new libs.JSZip();
       const exportedDrawings$: Observable<any>[] = [];
@@ -42,7 +43,7 @@ export class ExportService {
           switchMap((_) => {
             return from(zip.generateAsync({ type: 'blob' })).pipe(
               map((content) => {
-                saveAs(content, `${estimateName}.zip`);
+                libs.saveAs(content, `${estimateName}.zip`);
                 window.alert = this.WINDOW_ALERT;
               })
             );
