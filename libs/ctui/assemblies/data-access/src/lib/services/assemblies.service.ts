@@ -8,7 +8,7 @@ import { AssembliesConfig } from '../config/assemblies.config';
   providedIn: 'root',
 })
 export class AssembliesService {
-  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
   getAssembliesForFolderByParentId(parentId: string) {
     return this.httpClient
@@ -70,5 +70,9 @@ export class AssembliesService {
       { itemDescription: 'Item description 10', size: '2/4', base: 'Cnt', quantity: 8000 },
     ];
     return resut;
+  }
+
+  deleteAssembly(fileId: string) {
+    return this.httpClient.delete<any>(`${this.projectConfig.assetURI}/file/files/delete?fileId=${fileId}`);
   }
 }

@@ -1,10 +1,11 @@
 <div class="orders-container">
   <div class="orders-navigation-breadcrumbs">
-    <!-- Breadcrumb here -->
+    <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
   </div>
 
   <div class="orders-toolbar">
-    <!-- Toolbar here -->
+    <mep-toolbar id="ordersToolBar" class="mep-toolbar" [toolbarItems]="ordersToolbarItems" [toolbarHeight]="32">
+    </mep-toolbar>
   </div>
 
   <div class="details-container">
