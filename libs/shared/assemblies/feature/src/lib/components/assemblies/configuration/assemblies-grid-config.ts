@@ -5,7 +5,7 @@ import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definit
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
-@Injectable()
+ @Injectable({ providedIn: 'root' })
 export class AssembliesGridConfig {
   options: MEPGridOptions;
 

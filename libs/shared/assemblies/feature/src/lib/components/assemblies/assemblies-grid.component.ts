@@ -17,7 +17,6 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
   selector: 'mep-assemblies-grid',
   templateUrl: './assemblies-grid.component.html',
   styleUrls: ['./assemblies-grid.component.scss'],
-  providers: [AssembliesGridConfig, AssembliesGridColumnDefinition],
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
