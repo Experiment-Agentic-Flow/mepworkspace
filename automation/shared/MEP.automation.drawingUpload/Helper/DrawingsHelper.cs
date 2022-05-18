@@ -11,58 +11,55 @@ namespace MEP.automation.drawingUpload.Helper
   public class DrawingsHelper
   {
     private WebDriverManager _webDriverManager;
+    private DrawingsPage _drawingsPage;
 
     public DrawingsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _drawingsPage = new DrawingsPage(webDriverManager);
     }
 
     public void UploadAnyPdfDrawing(string drawing)
     {
-      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
-      drawingsPage.UploadPdfDrawing(drawing);
+      _drawingsPage.UploadPdfDrawing(drawing);
     }
 
     public void WaitForAllDrawingsToBeUploaded(int pages)
     {
-      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
       DateTime date = DateTime.Now;
       string uploadedDate = date.ToString("MM/dd/yyyy");
-      drawingsPage.IsDrawingDisplayedAtIndex(pages - 1);
-      drawingsPage.IsUploadedDateTextPresent(uploadedDate, pages - 1);
+      _drawingsPage.WaitForAllDrawingToBeVisible(pages - 1);
+      _drawingsPage.WaitForUploadedDateTextToBePresent(uploadedDate, pages - 1);
     }
 
     public string[] ReturnTextActualDrawingNames()
     {
-      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
-      var count = drawingsPage.ReturnCountOfAllDrawingsDisplayed();
+      var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
       string[] ActualDrawingsNames = new string [count];
 
       for(var i = 0; i < count; i++)
       {
-        ActualDrawingsNames [i] = drawingsPage.ReturnTextDrawingName(i).ToString();
+        ActualDrawingsNames [i] = _drawingsPage.ReturnTextDrawingName(i).ToString();
       }
       return ActualDrawingsNames; 
     }
 
     public string[] ReturnTextActualUploadedDate()
     {
-      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
-      var count = drawingsPage.ReturnCountOfAllDrawingsDisplayed();
+      var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
       string[] ActualUploadedDate = new string[count];
 
       for (var i = 0; i < count; i++)
       {
-        ActualUploadedDate[i] = drawingsPage.ReturnTextUploadedDate(i).ToString();
+        ActualUploadedDate[i] =_drawingsPage.ReturnTextUploadedDate(i).ToString();
       }
       return ActualUploadedDate;
     }
 
     public string[] ReturnTextDrawingPageScaleDropdownOptions()
     {
-      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
       Actions actions = new Actions(_webDriverManager.WebDriver);
-      var count = drawingsPage.ReturnCountOfAllDrawingScaleOptions();
+      var count = _drawingsPage.ReturnCountOfAllDrawingScaleOptions();
       var selector = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
       string[] ScaleOptions = new string[count];
 
@@ -72,12 +69,12 @@ namespace MEP.automation.drawingUpload.Helper
       {
         if (i > 12)
         {
-          actions.MoveToElement((IWebElement)drawingsPage.ScaleOptions.Last());
+          actions.MoveToElement((IWebElement)_drawingsPage.ScaleOptions.Last());
           actions.Perform();
         }
         else
         {
-          actions.MoveToElement((IWebElement)drawingsPage.ScaleOptions.First());
+          actions.MoveToElement((IWebElement)_drawingsPage.ScaleOptions.First());
           actions.Perform();
         }
         ScaleOptions[i] = ScaleOptions1.ElementAt(i).Text;
@@ -85,28 +82,32 @@ namespace MEP.automation.drawingUpload.Helper
       return ScaleOptions;
     }
 
+    public void ClickScaleDropdownSelectScale(int index, string drawingScale)
+    {
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
+    }
+
     public void SetSingleScaleMultipleDrawings(string scale)
     {
-      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
-      drawingsPage.ClickSelectAllDrawingsCheckBox();
-      drawingsPage.ClickSetMultipleDrawingScaleButton();
-      drawingsPage.ClickFlyoutScale(scale);
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _drawingsPage.ClickSetMultipleDrawingScaleButton();
+      _drawingsPage.ClickFlyoutScale(scale);
     }
 
     public string[] ReturnScaleTextAllDrawings()
     {
-      DrawingsPage drawingsPage = new DrawingsPage(_webDriverManager);
-      var count = drawingsPage.ReturnCountOfAllDrawingsDisplayed();
+      var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
       var j = 0;
       string[] AllAssignedScales = new string[count];
    
       for (var i = 1; i < count * 2; i += 2)
       {
-        drawingsPage.ClickDrawingScaleByIndex(i);
+        _drawingsPage.ClickDrawingScaleDropdownByIndex(i);
 
-        AllAssignedScales[j] = drawingsPage.ReturnTextAssignedDrawingScale(j).ToString();
+        AllAssignedScales[j] = _drawingsPage.ReturnTextAssignedDrawingScale(j).ToString();
         j++;
-        drawingsPage.ClickDrawingScaleByIndex(i);
+        _drawingsPage.ClickDrawingScaleDropdownByIndex(i);
       }
       return AllAssignedScales;
     }
