@@ -480,6 +480,22 @@ export class ToolsProvider {
     };
   }
 
+  get legend(): CanvasCommand {
+    return {
+      id: 'canvasToolLegend',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleLegend,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.showLegend'),
+      onName: this.translocoService.translate('canvas.hideLegend'),
+      svgIcon: this.assetPath('legend.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
   get pointText(): CanvasCommand {
     return {
       id: 'canvasToolPointText',
@@ -624,6 +640,22 @@ export class ToolsProvider {
       invisible: true,
       command: COMMAND.toggleUncounted,
       hotkey: KEY_BINDING_ACTION.uncount,
+    };
+  }
+
+  get addToRun(): CanvasCommand {
+    return {
+      id: 'addToRun',
+      type: TOOL_TYPE.custom,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.addToRun,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.addToRun'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.addToRun,
     };
   }
 

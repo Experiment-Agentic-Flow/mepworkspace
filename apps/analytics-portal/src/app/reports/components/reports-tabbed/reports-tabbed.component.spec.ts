@@ -130,6 +130,12 @@ describe('ReportsTabbedComponent', () => {
     expect(component.reportTabs.length).toEqual(3);
   });
 
+  it('should create 7 tabs when internal role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.internal);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(7);
+  });
+
   it('should show an error in createTabs if role is not manufacturer or contractor', () => {
     component.stateService.setEffectiveRole(CustomerRole.distributor);
     component.createTabs();
@@ -167,6 +173,16 @@ describe('ReportsTabbedComponent', () => {
     const mockCustomers = [MockFactory.getMockCustomerDistributor(), MockFactory.getMockCustomerDistributor()];
     component.user = MockFactory.getMockUserManufacturer();
     component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+    component.initReportDisplay(mockReports, mockCustomers);
+    expect(component.showChooseCompanyButton).toEqual(true);
+  });
+
+  it('should set showChooseCompanyButton to true for external users if a child company is selected when calling initReportDisplay', () => {
+    const mockReports = MockFactory.getMockAllReports();
+    const mockCustomers = [MockFactory.getMockCustomerDistributor()];
+    component.user = MockFactory.getMockUserManufacturer();
+    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+    component.stateService.setEffectiveChildCustomerId('999');
     component.initReportDisplay(mockReports, mockCustomers);
     expect(component.showChooseCompanyButton).toEqual(true);
   });
@@ -299,10 +315,10 @@ describe('ReportsTabbedComponent', () => {
   it('should return the first report for a given role in getReportIdForRole', () => {
     const report1 = new ReportViewModel();
     report1.friendlyName = CustomerRole.manufacturer;
-    report1.id = 'id1'
+    report1.id = 'id1';
     const report2 = new ReportViewModel();
     report2.friendlyName = CustomerRole.contractor;
-    report2.id = 'id2'
+    report2.id = 'id2';
     component.reports = [report1, report2];
 
     expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(report2.id);
@@ -311,10 +327,10 @@ describe('ReportsTabbedComponent', () => {
   it('should return null if no reports are found in getReportIdForRole', () => {
     const report1 = new ReportViewModel();
     report1.friendlyName = CustomerRole.manufacturer;
-    report1.id = 'id1'
+    report1.id = 'id1';
     const report2 = new ReportViewModel();
     report2.friendlyName = CustomerRole.manufacturer;
-    report2.id = 'id2'
+    report2.id = 'id2';
     component.reports = [report1, report2];
 
     expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(null);
@@ -356,6 +372,21 @@ describe('ReportsTabbedComponent', () => {
 
     for(const tab of component.reportTabs){
       expect(tab.element).not.toBeNull();
+    }
+  });
+
+  it('should assign an element to non-disabled tabs when calling addElementsToTabs', async () => {
+    component.user.customerIsPremium = false;
+    component.createTabs();
+    component.addElementsToTabs();
+
+    for(const tab of component.reportTabs){
+      if(!tab.disabled) {
+        expect(tab.element).not.toBeNull();
+      }
+      else {
+        expect(tab.element).toBeNull();
+      }
     }
   });
 

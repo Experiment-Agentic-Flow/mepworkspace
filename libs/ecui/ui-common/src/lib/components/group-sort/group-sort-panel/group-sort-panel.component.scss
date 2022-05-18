@@ -1,0 +1,14 @@
+.focus-button {
+  color: #00437B;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.focus-button:focus, .focus-button:hover {
+  border: 1px solid#0063a3;
+  outline: 0;
+}
+
+.no-group-sort {
+  color: #9b9b9b;
+  font-weight: 300;
+}

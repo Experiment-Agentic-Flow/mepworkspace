@@ -1,5 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssemblyType, CANVAS_CALLBACK, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  CANVAS_CALLBACK,
+  EstimateLineItem,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -92,6 +96,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   updateAnnotationGroup({ annotationGroup, quantity }) {
     this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
+  }
+
+  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength }) {
+    this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
@@ -241,6 +249,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setQuantityFieldAsReadOnly(false);
   }
 
+  onCancelCurrentTakeoff() {
+    this.stateService.clearSelectedLineItem();
+    this.onTakeoffCancelled();
+  }
+
   onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffAddItemPanelApi = e.api;
 
@@ -255,7 +268,25 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
 
-    if (!this.featureLengthCountAssemblies) {
+    if (e.estimateLineItem.isAssembly && this.featureLengthCountAssemblies) {
+      this.stateService.currentAnnotationQuantities$
+        .pipe(
+          takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
+          skipWhile((quantity) => !quantity)
+        )
+        .subscribe((quantity) => {
+          if (quantity.countedLength > 0 || quantity.countedCount > 0) {
+            this.setQuantityFieldAsReadOnly(true);
+          }
+          if (quantity.countedLength === 0) {
+            quantity.countedLength = undefined;
+          }
+          if (quantity.countedCount === 0) {
+            quantity.countedCount = undefined;
+          }
+          this.stateService.updateSelectedAssemblyQuantities(quantity.countedLength, quantity.countedCount);
+        });
+    } else {
       this.annotationQuantity$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
@@ -270,24 +301,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           if (quantity) {
             this.setQuantityFieldAsReadOnly(true);
           }
-        });
-    } else {
-      this.stateService.currentAnnotationQuantities$
-        .pipe(
-          takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
-          skipWhile((quantity) => !quantity)
-        )
-        .subscribe((quantity) => {
-          if (this.selectedEstimateLineItem?.assemblyType === AssemblyType.Length) {
-            quantity.countedCount = undefined;
-          }
-          if (quantity.countedLength === 0) {
-            quantity.countedLength = undefined;
-          }
-          if (quantity.countedCount === 0) {
-            quantity.countedCount = undefined;
-          }
-          this.stateService.updateSelectedAssemblyQuantities(quantity.countedLength, quantity.countedCount);
         });
     }
   }

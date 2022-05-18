@@ -12,7 +12,7 @@ export class AssembliesService {
 
   getAssembliesForFolderByParentId(parentId: string) {
     return this.httpClient
-      .get<AssemblyFolderResponse[]>(`${this.projectConfig.customAssemblyURI}/folder/folders/${parentId}`)
+      .get<AssemblyFolderResponse[]>(`${this.projectConfig.assetURI}/folder/folders/${parentId}`)
       .pipe(
         map((items) => {
           const newItems = items.map((assemblyFolder) =>
@@ -24,7 +24,7 @@ export class AssembliesService {
   }
 
   getAssembliesForFolderByParentPath() {
-    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.projectConfig.customAssemblyURI}/folder/folders`).pipe(
+    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.projectConfig.assetURI}/folder/folders`).pipe(
       map((items) => {
         const newItems = items.map((assemblyFolder) => this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder));
         return newItems;
@@ -43,7 +43,7 @@ export class AssembliesService {
   }
 
   getAssembliesGridDataSource(folderId: string) {
-    return this.httpClient.get<Assembly[]>(`${this.projectConfig.customAssemblyURI}/file/files/${folderId}`);
+    return this.httpClient.get<Assembly[]>(`${this.projectConfig.assetURI}/file/files/${folderId}`);
   }
 
   getAssemblyDetails() {
@@ -72,7 +72,7 @@ export class AssembliesService {
     return resut;
   }
 
-  deleteAssembly(fileId: string, folderPath: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.customAssemblyURI}/file/files/delete?fileId=${fileId}&folderPath=${folderPath}`);
+  deleteAssembly(fileId: string) {
+    return this.httpClient.delete<any>(`${this.projectConfig.assetURI}/file/files/delete?fileId=${fileId}`);
   }
 }

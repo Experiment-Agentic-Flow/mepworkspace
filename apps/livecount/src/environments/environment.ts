@@ -72,6 +72,7 @@ export const environment: IEnvironment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
+    drawingLegend: false,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
@@ -97,7 +98,8 @@ export const environment: IEnvironment = {
     subJobs: true,
     selectionOutline: false,
     pinnedViews: false,
-    linkedViews: false
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

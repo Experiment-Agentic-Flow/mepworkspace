@@ -43,7 +43,7 @@ describe('DistributorPricingComponent', () => {
 
       const mockPricingFacade = MockService(DistributorPricingFacade, {
         isApplyingPrices$: EMPTY,
-        correlationId$: EMPTY
+        pricingRequestId$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -195,7 +195,7 @@ describe('DistributorPricingComponent', () => {
 
     it('should navigate the user back to the configured start route when a correlation id does not exist at load', () => {
       const pricingFacade = TestBed.inject(DistributorPricingFacade);
-      pricingFacade.correlationId$ = of(undefined);
+      pricingFacade.pricingRequestId$ = of(undefined);
 
       const stateService = TestBed.inject(StateService);
       stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
@@ -214,7 +214,7 @@ describe('DistributorPricingComponent', () => {
 
     it('should NOT navigate the user back to the configured start route when a correlation id exists at load', () => {
       const pricingFacade = TestBed.inject(DistributorPricingFacade);
-      pricingFacade.correlationId$ = of('correlation-id');
+      pricingFacade.pricingRequestId$ = of('correlation-id');
 
       const stateService = TestBed.inject(StateService);
       stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
@@ -233,7 +233,7 @@ describe('DistributorPricingComponent', () => {
 
     it('should NOT navigate the user back to the configured start route when a start route does not exist', () => {
       const pricingFacade = TestBed.inject(DistributorPricingFacade);
-      pricingFacade.correlationId$ = of(undefined);
+      pricingFacade.pricingRequestId$ = of(undefined);
 
       const stateService = TestBed.inject(StateService);
       stateService.startingBreadcrumb$ = of(undefined);
@@ -252,8 +252,8 @@ describe('DistributorPricingComponent', () => {
     
     it('should NOT navigate the user back to the configured start route when the component is not active', () => {
       const pricingFacade = TestBed.inject(DistributorPricingFacade);
-      const correlationIdSubject = new BehaviorSubject('correlation-id');
-      pricingFacade.correlationId$ = correlationIdSubject.asObservable();
+      const pricingRequestSubject = new BehaviorSubject('pricingRequest-id');
+      pricingFacade.pricingRequestId$ = pricingRequestSubject.asObservable();
 
       const stateService = TestBed.inject(StateService);
       stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
@@ -266,7 +266,7 @@ describe('DistributorPricingComponent', () => {
 
       // act
       fixture.destroy();
-      correlationIdSubject.next(undefined);
+      pricingRequestSubject.next(undefined);
 
       // assert
       expect(router.navigate).not.toHaveBeenCalled();

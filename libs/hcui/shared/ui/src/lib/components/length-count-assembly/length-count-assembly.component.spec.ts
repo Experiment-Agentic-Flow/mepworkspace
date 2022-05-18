@@ -1,4 +1,4 @@
-import { SimpleChanges } from '@angular/core';
+import { Directive, Input, SimpleChanges } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -7,6 +7,15 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { LengthCountAssemblyComponent } from './length-count-assembly.component';
+@Directive({ selector: '[readOnly]' })
+class ReadOlnyStubDirective {
+  @Input() readOnly;
+}
+
+@Directive({ selector: '[formGroup]' })
+class FormGroupStubDirective {
+  @Input() formGroup;
+}
 
 describe('LengthCountAssemblyComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
@@ -14,7 +23,11 @@ describe('LengthCountAssemblyComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [LengthCountAssemblyComponent],
+      declarations: [
+        LengthCountAssemblyComponent,
+        ReadOlnyStubDirective,
+        FormGroupStubDirective,
+      ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -556,5 +569,27 @@ describe('LengthCountAssemblyComponent', () => {
 
     expect(component.length).toBeFalsy();
     expect(component.lengthNumericRepresentation).toBe(1);
+  });
+
+  [
+    { forceReadonly: true, expectedResult: 'true'},
+    { forceReadonly: false, expectedResult: 'false'}
+  ].forEach((testCase) => {
+    it(`should set readOnly on ${testCase.expectedResult} for length and count inputs when forceReadonly is ${testCase.forceReadonly} `, () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.assemblyType).toBeUndefined();
+
+      component.forceReadonly = testCase.forceReadonly;
+      fixture.detectChanges();
+
+      const countInput = fixture.debugElement.query(By.css('#countInput')).nativeElement;
+      const lengthInput = fixture.debugElement.query(By.css('#lengthInput')).nativeElement;
+
+      expect(lengthInput.getAttribute('ng-reflect-read-only')).toEqual(testCase.expectedResult);
+      expect(countInput.getAttribute('ng-reflect-read-only')).toEqual(testCase.expectedResult);
+    });
   });
 });

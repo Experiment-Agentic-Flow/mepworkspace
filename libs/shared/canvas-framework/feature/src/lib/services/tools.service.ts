@@ -28,6 +28,7 @@ export class ToolsService implements OnDestroy {
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enableAreaTool = false;
+  private enableLegend = false;
   private enablePolarMode = false;
   private enableDebugTool = false;
   private enableLinkedViewTool = false;
@@ -68,6 +69,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
+    });
+    stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
+      this.enableLegend = enableLegend;
     });
     stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
       this.enablePolarMode = enablePolarMode;
@@ -662,6 +666,9 @@ export class ToolsService implements OnDestroy {
 
   getModeTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+    if (this.enableLegend) {
+      tools.push(this.toolsProvider.legend);
+    }
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
     tools.push(this.toolsProvider.copy);
@@ -670,6 +677,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.undo);
     tools.push(this.toolsProvider.disconnect);
     tools.push(this.toolsProvider.autoCountSearchTool);
+    tools.push(this.toolsProvider.addToRun);
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.polar);
     }

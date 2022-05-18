@@ -1,4 +1,4 @@
-import { IdentifierSource } from "./identifier-source-enum";
+import { IdentifierSource } from './identifier-source-enum';
 
 export interface PricingItem {
   budget: number;
@@ -8,4 +8,5 @@ export interface PricingItem {
   size: string;
   source: IdentifierSource;
   uom: number;
+  componentInstanceId?: string;
 }

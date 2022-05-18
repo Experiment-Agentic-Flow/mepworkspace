@@ -17,7 +17,14 @@
     "assemblyDetailsGrid": {
       "itemDescription": "Artikelbeschreibung",
       "size": "Abmessung",
-      "base":"Basis",
+      "base": "Basis",
       "qty": "Menge"
+    },
+    "assembliesContentSearch": {
+      "library": "Bibliothek"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Baugruppenname",
+      "namePlaceholder": "Name eingeben"
     }
 }

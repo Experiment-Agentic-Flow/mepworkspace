@@ -2,16 +2,16 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
-  HostBinding,
   HostListener,
   OnDestroy,
   OnInit,
   QueryList,
-  ViewChild,
   ViewChildren
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { id } from 'date-fns/locale';
 import { BsModalRef } from 'ngx-bootstrap/modal';
+import { TabDirective } from 'ngx-bootstrap/tabs';
 import { models, Page } from 'powerbi-client';
 import { Subscription, forkJoin } from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
@@ -36,7 +36,7 @@ import { ChooseCompanyComponent } from '../choose-company/choose-company.compone
 @Component({
   selector: 'app-reports-tabbed',
   templateUrl: './reports-tabbed.component.html',
-  styleUrls: [ './reports-tabbed.component.scss']
+  styleUrls: [ './reports-tabbed.component.scss'],
 })
 export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit {
 
@@ -56,16 +56,37 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public bsModalRef: BsModalRef;
   public reportLayoutType: models.LayoutType;
   public reportBookmarkName = '';
-  public reportTabs: { title: string; name: string; report: EmbedReportViewModel; element: ElementRef; tooltip: string }[];
+  public reportTabs: {
+    title: string;
+    name: string;
+    disabled: boolean;
+    report: EmbedReportViewModel;
+    element: ElementRef;
+    tooltip: string;
+  }[];
   public activeTab: any;
   public loading = false;
+  public storedTab: TabDirective;
 
   private embedToken: EmbedTokenViewModel;
   private report: any;
   private resizeTimer: any;
-  private tabChangeTimer: any;
   private subscriptions: Subscription[] = [];
 
+  private expirationTimer: any;
+
+  constructor(
+    public reportsService: ReportsService,
+    public customerService: CustomerService,
+    public logService: LogService,
+    public stateService: StateService,
+    public storageService: StorageService,
+    public userService: UserService,
+    public modalService: ModalService,
+    public errorService: ErrorService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) { }
 
   public get isChildCustomerSelected(): boolean {
     return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
@@ -89,18 +110,9 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     return this.user.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase();
   }
 
-  constructor(
-    public reportsService: ReportsService,
-    public customerService: CustomerService,
-    public logService: LogService,
-    public stateService: StateService,
-    public storageService: StorageService,
-    public userService: UserService,
-    public modalService: ModalService,
-    public errorService: ErrorService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) { }
+  public get reportIdForTab() {
+    return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
+  }
 
   @HostListener('window:resize', ['$event']) onResize() {
     clearTimeout(this.resizeTimer);
@@ -119,9 +131,11 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.createTabs();
       //sets page to ads to start
       this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
-      let validName = false
-      for(var link of this.reportTabs){
-        if(location.pathname === ('/reports/' + link.name)) validName = true;
+      let validName = false;
+      for(const link of this.reportTabs){
+        if(location.pathname === ('/reports/' + link.name) && !link.disabled) {
+          validName = true;
+        }
       }
       if(location.pathname === '/reports' || !validName){
         this.routeChange(this.reportTabs[0].name);
@@ -134,6 +148,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   ngOnDestroy(): void {
+    clearInterval(this.expirationTimer);
     this.subscriptions.forEach(s => s.unsubscribe());
   }
 
@@ -150,6 +165,9 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       case(CustomerRole.contractor):
         this.createContractorTabs();
         break;
+      case(CustomerRole.internal):
+        this.createInternalTabs();
+        break;
       default:
         this.showError = true;
     }
@@ -158,60 +176,126 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public createManufacturerTabs() {
     this.reportTabs = [
       {
-        title: 'Ads', name: 'ads', report: null, element: null,
+        title: 'Ads', name: 'ads', disabled: false, report: null, element: null,
         tooltip: 'Search to Ads'
       },
       {
-        title: 'Item Search', name: 'itemSearch', report: null, element: null,
+        title: 'Item Search', name: 'itemSearch', disabled: false, report: null, element: null,
         tooltip: 'Search for Trade Service Item Search'
       },
       {
-        title: 'downloads', name: 'downloads', report: null, element: null,
+        title: 'Downloads', name: 'downloads', disabled: false, report: null, element: null,
         tooltip: 'Where your customers are downloading your items'
-      },
-      {
-        title: 'Market Share', name: 'marketShare', report: null, element: null,
-        tooltip: 'How you are benchmarking against your competitors'
-      },
-      {
-        title: 'Estimates', name: 'estimates', report: null, element: null,
-        tooltip: 'Where your Customers are using your items prior to winning the job'
-      },
-      {
-        title: 'Quotes', name: 'quotes', report: null, element: null,
-        tooltip: 'Where your Customers are quoting your content to your Distributors'
-      },
-      {
-        title: 'Project Insights', name: 'projectInsights', report: null, element: null,
-        tooltip: 'Where your Customers are quoting your content to your Distributors'
-      },
-      {
-        title: 'Models', name: 'models', report: null, element: null,
-        tooltip: 'Where your Customers are using your content when creating 3D models'
       }
     ];
+    if(this.user.customerIsPremium){
+      this.reportTabs = this.reportTabs.concat(
+      [
+        {
+          title: 'Market Share', name: 'marketShare', disabled: false, report: null, element: null,
+          tooltip: 'How you are benchmarking against your competitors'
+        },
+        {
+          title: 'Estimates', name: 'estimates', disabled: false, report: null, element: null,
+          tooltip: 'Where your Customers are using your items prior to winning the job'
+        },
+        {
+          title: 'Quotes', name: 'quotes', disabled: false, report: null, element: null,
+          tooltip: 'Where your Customers are quoting your content to your Distributors'
+        },
+        {
+          title: 'Project Insights', name: 'projectInsights', disabled: false, report: null, element: null,
+          tooltip: 'Where your Customers are quoting your content to your Distributors'
+        },
+        {
+          title: 'Models', name: 'models', disabled: false, report: null, element: null,
+          tooltip: 'Where your Customers are using your content when creating 3D models'
+        }
+      ]
+      );
+    }
+    else{
+      this.reportTabs = this.reportTabs.concat(
+        [
+          {
+            title: 'Market Share', name: 'marketShare', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          },
+          {
+            title: 'Estimates', name: 'estimates', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          },
+          {
+            title: 'Quotes', name: 'quotes', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          },
+          {
+            title: 'Project Insights', name: 'projectInsights', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          },
+          {
+            title: 'Models', name: 'models', disabled: true, report: null, element: null,
+            tooltip: 'Requires Premium'
+          }
+        ]
+        );
+    }
   }
 
   public createContractorTabs(){
     this.reportTabs = [
       {
-        title: 'SysQue', name: 'sysque', report: null, element: null,
+        title: 'SysQue', name: 'sysque', disabled: false, report: null, element: null,
         tooltip: 'Click to go to SysQue Data'
       },
       {
-        title: 'MEPcontent', name: 'mepContent', report: null, element: null,
+        title: 'MEPcontent', name: 'mepContent', disabled: false, report: null, element: null,
         tooltip: 'Click to go to MEPcontent Data'
       },
       {
-        title: 'FabShop', name: 'fabShop', report: null, element: null,
+        title: 'FabShop', name: 'fabShop', disabled: false, report: null, element: null,
         tooltip: 'Click to go to FabShop Data'
       }
-    ]
+    ];
   }
 
+  public createInternalTabs(){
+    this.reportTabs = [
+      {
+        title: 'Trimble Components', name: 'trimbleComponents', disabled: false, report: null, element: null,
+      	tooltip: 'Click to go to Trimble Components'
+      },
+      {
+        title: 'Account Utility', name: 'accountUtility', disabled: false, report: null, element: null,
+	      tooltip: 'Click to go to Account Utility'
+      },
+      {
+        title: 'Site Analytics', name: 'siteAnalytics', disabled: false, report: null, element: null,
+      	tooltip: 'Click to go to Site Analytics'
+      },
+      {
+        title: 'Login Data', name: 'loginData', disabled: false, report: null, element: null,
+      	tooltip: 'Click to go to Login Data'
+      },
+      {
+        title: 'SysQue Activity', name: 'sysqueActivity', disabled: false,  report: null, element: null,
+	      tooltip: 'Click to go to SysQue Activity'
+      },
+      {
+        title: 'Raw Contribution', name: 'rawContribution', disabled: false, report: null, element: null,
+	    tooltip: 'Click to go to Raw Contribution'
+      },
+      {
+        title: 'Manufacturer Gap Analysis', name: 'manufacturersGap', disabled: false, report: null, element: null,
+	    tooltip: 'Click to go to Manufacturer Gap Analysis'
+      }
+	  ];
+  }
   public addElementsToTabs() {
     this.reportViews.forEach((reportElement, index) => {
-      this.reportTabs[index].element = reportElement;
+      if(!this.reportTabs[index].disabled) {
+        this.reportTabs[index].element = reportElement;
+      }
     });
   }
 
@@ -306,10 +390,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public getReportIdForRole(role: string): string {
     const result = this.reports.filter(x => x.friendlyName === role);
     return result.length > 0 ? result[0].id : null;
-  }
-
-  public get reportIdForTab() {
-    return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
   }
 
   public embedPowerBIReport(): void {
@@ -407,7 +487,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     } else {
       this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
 
-      setTimeout(() => {
+      this.expirationTimer = setTimeout(() => {
         this.displayReport(() => {
           this.logService.writeLine(['displayReport() called at the requested interval', timeout]);
         });
@@ -418,7 +498,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public async routeChange(tabName: string): Promise<any> {
     this.activeTab = this.reportTabs.find(obj => obj.name === tabName);
-
     this.router.navigate([tabName], { relativeTo: this.route });
     // displays report on first time
     if (!this.activeTab.report) {
