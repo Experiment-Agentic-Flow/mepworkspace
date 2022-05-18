@@ -6,7 +6,6 @@ using System.Collections;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
-using OpenQA.Selenium;
 using liveCount_e2e.Pages.Jobs;
 using MEP.automation.core.Helper;
 using MEP.automation.core.Values;
@@ -54,13 +53,11 @@ namespace liveCount_e2e.Hooks
           login.Password);
           _jobsPage.IsCreateJobButtonDisplayed();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
-          //waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
         }
         else
         {
           ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
           webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
-          //actionsHelper.Click(webDriverManager.WebDriver.FindElement(By.CssSelector("#goToHomeLink")));
           _jobsPage.IsCreateJobButtonDisplayed();
         }
       }

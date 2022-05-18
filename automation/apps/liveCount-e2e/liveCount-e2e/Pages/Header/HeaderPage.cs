@@ -26,7 +26,7 @@ namespace liveCount_e2e.Pages.Header
     public void ClickUserProfile() => ActionsHelper.Click(UserProfileButton);
     public void ClickSignOutButton() => ActionsHelper.Click(signOutButton);
     public void ClickConfirmSignOutButton() => ActionsHelper.Click(signOutPromptSignoutButton);
-    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton, Times.MINUTE);
+    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton);
 
   }
 }
