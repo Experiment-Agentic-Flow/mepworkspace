@@ -115,271 +115,356 @@ describe('LegendProcessor', () => {
         expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
       });
 
-      it('happy', async () => {
-        // ARRANGE
-        const canvas = {
-          add: jasmine.createSpy('canvas.add'),
-          getObjects: jasmine.createSpy('canvas.getObjects').and.returnValue([]),
-          requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-        };
-        (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
+      describe('happy', async () => {
+        let legend;
+        let canvas;
+        beforeEach(() => {
+          // ARRANGE
+          canvas = {
+            add: jasmine.createSpy('canvas.add'),
+            getObjects: jasmine.createSpy('canvas.getObjects').and.returnValue([]),
+            requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+          };
+          (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
 
-        const groups = [
-          [{}, {}, {}],
-          [{}, {}],
-        ];
-        (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
+          const groups = [
+            [{}, {}, {}],
+            [{}, {}],
+          ];
+          (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
 
-        const items: LegendItem[] = [
-          {
-            estimator: 'Z.B.',
-            quantity: 4,
-            type: 'pointGroup',
-            description: ['First item, first description row', 'first item, second description row'],
-            showQuantity: false,
-            svgShapes: [
-              {
-                svg: '<g><test>first item circle</test></g>',
-                svgType: 'circle',
-              },
-            ],
-            style: [],
-          },
-          {
-            estimator: 'A.D.',
-            quantity: 77.68,
-            type: 'connectedLine',
-            description: [],
-            showQuantity: true,
-            svgShapes: [
-              {
-                svg: '<g><test>second item line</test></g>',
-                svgType: 'line',
-              },
-              {
-                svg: '<g><test>second item circle</test></g>',
-                svgType: 'circle',
-              },
-            ],
-            style: [],
-          },
-          {
-            estimator: 'A.D.',
-            quantity: 77.68,
-            type: 'test',
-            description: [],
-            showQuantity: true,
-            svgShapes: [
-              {
-                svg: '<g><test>third item line</test></g>',
-                svgType: 'line',
-              },
-              {
-                svg: '<g><test>third item circle</test></g>',
-                svgType: 'circle',
-              },
-            ],
-            style: [],
-          },
-        ];
-        (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
+          const items: LegendItem[] = [
+            {
+              estimator: 'Z.B.',
+              quantity: 4,
+              type: 'pointGroup',
+              description: ['First item, first description row', 'first item, second description row'],
+              showQuantity: false,
+              svgShapes: [
+                {
+                  svg: '<g><test>first item circle</test></g>',
+                  svgType: 'circle',
+                },
+              ],
+              style: [],
+            },
+            {
+              estimator: 'A.D.',
+              quantity: 77.68,
+              type: 'connectedLine',
+              description: [],
+              showQuantity: true,
+              svgShapes: [
+                {
+                  svg: '<g><test>second item line</test></g>',
+                  svgType: 'line',
+                },
+                {
+                  svg: '<g><test>second item circle</test></g>',
+                  svgType: 'circle',
+                },
+              ],
+              style: [],
+            },
+            {
+              estimator: 'A.D.',
+              quantity: 77.68,
+              type: 'test',
+              description: [],
+              showQuantity: true,
+              svgShapes: [
+                {
+                  svg: '<g><test>third item line</test></g>',
+                  svgType: 'line',
+                },
+                {
+                  svg: '<g><test>third item circle</test></g>',
+                  svgType: 'circle',
+                },
+              ],
+              style: [],
+            },
+          ];
+          (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
 
-        const legendItemObjects = [
-          {
-            type: 'text',
-            left: 21.51,
-            top: 12.36,
-            width: 43.02,
-            height: 20.34,
-            text: 'Style',
-            id: '_1',
-          },
-          {
-            type: 'text',
-            left: 161.5,
-            top: 12.36,
-            width: 73,
-            height: 20.34,
-            text: 'Quantity',
-            id: 'sortLegendQuantity_2',
-          },
-          {
-            type: 'text',
-            left: 299.51,
-            top: 12.36,
-            width: 99.02,
-            height: 20.34,
-            text: 'Description',
-            id: 'sortLegendDescription_3',
-          },
-          {
-            type: 'text',
-            left: 395.34,
-            top: 12.36,
-            width: 40.68,
-            height: 20.34,
-            text: 'Type',
-            id: 'sortLegendType_4',
-          },
-          {
-            type: 'text',
-            left: 541.51,
-            top: 12.36,
-            width: 83.02,
-            height: 20.34,
-            text: 'Estimator',
-            id: 'sortLegendEstimator_5',
-          },
-          {
-            type: 'text',
-            left: 130.01,
-            top: 56.36,
-            width: 10.01,
-            height: 20.34,
-            text: '4',
-            id: 'quantityItem_2',
-          },
-          {
-            type: 'text',
-            left: 369.52,
-            top: 56.36,
-            width: 239.04,
-            height: 20.34,
-            text: 'First item, first description row',
-            id: 'descriptionItem_3',
-          },
-          {
-            type: 'text',
-            left: 381.05,
-            top: 96.36,
-            width: 262.1,
-            height: 20.34,
-            text: 'first item, second description row',
-            id: 'descriptionItem_3',
-          },
-          {
-            type: 'text',
-            left: 419.53,
-            top: 56.36,
-            width: 89.06,
-            height: 20.34,
-            text: 'pointGroup',
-            id: 'typeItem_4',
-          },
-          {
-            type: 'text',
-            left: 516.5,
-            top: 56.36,
-            width: 33,
-            height: 20.34,
-            text: 'Z.B.',
-            id: 'estimatorItem_5',
-          },
-          {
-            type: 'text',
-            left: 155.02,
-            top: 136.36,
-            width: 60.04,
-            height: 20.34,
-            text: '77.68m',
-            id: 'quantityItem_2',
-          },
-          {
-            type: 'text',
-            left: 433.55,
-            top: 136.36,
-            width: 117.1,
-            height: 20.34,
-            text: 'connectedLine',
-            id: 'typeItem_4',
-          },
-          {
-            type: 'text',
-            left: 517.5,
-            top: 136.36,
-            width: 35.01,
-            height: 20.34,
-            text: 'A.D.',
-            id: 'estimatorItem_5',
-          },
-          {
-            type: 'rect',
-            left: 350,
-            top: 165,
-            width: 700,
-            height: 20,
-          },
-        ] as any as (fabric.Object & Annotation)[];
-        (fabric.loadSVGFromString as jasmine.Spy).and.callFake((svgString, callback) => {
-          callback(legendItemObjects, {});
+          const legendItemObjects = [
+            {
+              type: 'text',
+              left: 21.51,
+              top: 12.36,
+              width: 43.02,
+              height: 20.34,
+              text: 'Style',
+              id: '_1',
+            },
+            {
+              type: 'text',
+              left: 161.5,
+              top: 12.36,
+              width: 73,
+              height: 20.34,
+              text: 'Quantity',
+              id: 'sortLegendQuantity_2',
+            },
+            {
+              type: 'text',
+              left: 299.51,
+              top: 12.36,
+              width: 99.02,
+              height: 20.34,
+              text: 'Description',
+              id: 'sortLegendDescription_3',
+            },
+            {
+              type: 'text',
+              left: 395.34,
+              top: 12.36,
+              width: 40.68,
+              height: 20.34,
+              text: 'Type',
+              id: 'sortLegendType_4',
+            },
+            {
+              type: 'text',
+              left: 541.51,
+              top: 12.36,
+              width: 83.02,
+              height: 20.34,
+              text: 'Estimator',
+              id: 'sortLegendEstimator_5',
+            },
+            {
+              type: 'text',
+              left: 130.01,
+              top: 56.36,
+              width: 10.01,
+              height: 20.34,
+              text: '4',
+              id: 'quantityItem_2',
+            },
+            {
+              type: 'text',
+              left: 369.52,
+              top: 56.36,
+              width: 239.04,
+              height: 20.34,
+              text: 'First item, first description row',
+              id: 'descriptionItem_3',
+            },
+            {
+              type: 'text',
+              left: 381.05,
+              top: 96.36,
+              width: 262.1,
+              height: 20.34,
+              text: 'first item, second description row',
+              id: 'descriptionItem_3',
+            },
+            {
+              type: 'text',
+              left: 419.53,
+              top: 56.36,
+              width: 89.06,
+              height: 20.34,
+              text: 'pointGroup',
+              id: 'typeItem_4',
+            },
+            {
+              type: 'text',
+              left: 516.5,
+              top: 56.36,
+              width: 33,
+              height: 20.34,
+              text: 'Z.B.',
+              id: 'estimatorItem_5',
+            },
+            {
+              type: 'text',
+              left: 155.02,
+              top: 136.36,
+              width: 60.04,
+              height: 20.34,
+              text: '77.68m',
+              id: 'quantityItem_2',
+            },
+            {
+              type: 'text',
+              left: 433.55,
+              top: 136.36,
+              width: 117.1,
+              height: 20.34,
+              text: 'connectedLine',
+              id: 'typeItem_4',
+            },
+            {
+              type: 'text',
+              left: 517.5,
+              top: 136.36,
+              width: 35.01,
+              height: 20.34,
+              text: 'A.D.',
+              id: 'estimatorItem_5',
+            },
+            {
+              type: 'rect',
+              left: 350,
+              top: 165,
+              width: 700,
+              height: 20,
+            },
+          ] as any as (fabric.Object & Annotation)[];
+          (fabric.loadSVGFromString as jasmine.Spy).and.callFake((svgString, callback) => {
+            callback(legendItemObjects, {});
+          });
+
+          legend = {
+            set(props) {
+              Object.assign(this, props);
+              return this;
+            },
+            setCoords: jasmine.createSpy('legend.setCoords'),
+          } as any as fabric.Group & Annotation;
+          spyOn(fabric.util, 'groupSVGElements').and.callFake((elements, options) => legend);
         });
 
-        const legend = {
-          set(props) {
-            Object.assign(this, props);
-            return this;
-          },
-          setCoords: jasmine.createSpy('legend.setCoords'),
-        } as any as fabric.Group & Annotation;
-        spyOn(fabric.util, 'groupSVGElements').and.callFake((elements, options) => legend);
+        it('should generate legend and save it', async () => {
+          // ACT
+          await legendProcessor.toggleLegend(true, activeDrawing, annotations);
 
-        // ACT
-        await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+          // ASSERT
+          const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+          const trimmedLegendSvgString = legendSvgString
+            .split('\n')
+            .map((x) => x.trim())
+            .join('');
+          const svgStart = `<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='xMinYMin'><title>Legend</title>`;
+          const svgHeader = `<g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'><text  id='_1'  x='0' dy='1em'>en.canvas.legendHeader.style</text><text  id='sortLegendQuantity_2'  x='125' dy='1em'>en.canvas.legendHeader.quantity</text><text  id='sortLegendDescription_3'  x='250' dy='1em'>en.canvas.legendHeader.description</text><text  id='sortLegendType_4'  x='375' dy='1em'>en.canvas.legendHeader.type</text><text  id='sortLegendEstimator_5'  x='500' dy='1em'>en.canvas.legendHeader.estimator</text></g>`;
+          const svgRow1 = `<g x="0" y="35" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(15, 55)"><test>first item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>4</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="35" text-anchor="start">First item, first description row</text><text id="descriptionItem_3" x="250" y="75" text-anchor="start">first item, second description row</text></g><text id="typeItem_4" x="375" dy='1.5em'>en.canvas.legendItemCount</text><text id="estimatorItem_5" x="500" dy='1.5em'>Z.B.</text></g>`;
+          const svgRow2 = `<g x="0" y="115" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 135)"><test>second item line</test></g><g transform="translate(15, 135)"><test>second item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>en.canvas.legendItemLenght</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
+          const svgRow3 = `<g x="0" y="155" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 175)"><test>third item line</test></g><g transform="translate(15, 175)"><test>third item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>test</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
+          const svgEnd = `<rect x='0' width='700' fill-opacity='0'  height='20' y='195'></rect></svg>`;
+          const expectedSvgString = svgStart + svgHeader + svgRow1 + svgRow2 + svgRow3 + svgEnd;
+          expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
-        // ASSERT
-        const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
-        const trimmedLegendSvgString = legendSvgString
-          .split('\n')
-          .map((x) => x.trim())
-          .join('');
-        const svgStart = `<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='xMinYMin'><title>Legend</title>`;
-        const svgHeader = `<g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'><text  id='_1'  x='0' dy='1em'>en.canvas.legendHeader.style</text><text  id='sortLegendQuantity_2'  x='125' dy='1em'>en.canvas.legendHeader.quantity</text><text  id='sortLegendDescription_3'  x='250' dy='1em'>en.canvas.legendHeader.description</text><text  id='sortLegendType_4'  x='375' dy='1em'>en.canvas.legendHeader.type</text><text  id='sortLegendEstimator_5'  x='500' dy='1em'>en.canvas.legendHeader.estimator</text></g>`;
-        const svgRow1 = `<g x="0" y="35" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(15, 55)"><test>first item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>4</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="35" text-anchor="start">First item, first description row</text><text id="descriptionItem_3" x="250" y="75" text-anchor="start">first item, second description row</text></g><text id="typeItem_4" x="375" dy='1.5em'>en.canvas.legendItemCount</text><text id="estimatorItem_5" x="500" dy='1.5em'>Z.B.</text></g>`;
-        const svgRow2 = `<g x="0" y="115" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 135)"><test>second item line</test></g><g transform="translate(15, 135)"><test>second item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>en.canvas.legendItemLenght</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
-        const svgRow3 = `<g x="0" y="155" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 175)"><test>third item line</test></g><g transform="translate(15, 175)"><test>third item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>test</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
-        const svgEnd = `<rect x='0' width='700' fill-opacity='0'  height='20' y='195'></rect></svg>`;
-        const expectedSvgString = svgStart + svgHeader + svgRow1 + svgRow2 + svgRow3 + svgEnd;
-        expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
+          // verify shiftColumnsByMaxDescription
+          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent()
+            .args[0] as (fabric.Group & Annotation)[];
+          const partialExpectedSvgElements = [
+            { id: '_1', left: 21.51 },
+            { id: 'sortLegendQuantity_2', left: 161.5 },
+            { id: 'sortLegendDescription_3', left: 299.51 },
+            { id: 'sortLegendType_4', left: 587.44 },
+            { id: 'sortLegendEstimator_5', left: 733.61 },
+            { id: 'quantityItem_2', left: 130.01 },
+            { id: 'descriptionItem_3', left: 369.52 },
+            { id: 'typeItem_4', left: 611.63 },
+            { id: 'estimatorItem_5', left: 708.6 },
+            { id: 'quantityItem_2', left: 130.01 },
+            { id: 'typeItem_4', left: 611.63 },
+            { id: 'estimatorItem_5', left: 708.6 },
+          ];
+          partialExpectedSvgElements.forEach((expected) => {
+            const actual = svgElements.find((x) => x.id === expected.id);
+            expect(actual.left).toBeCloseTo(expected.left);
+          });
 
-        // verify shiftColumnsByMaxDescription
-        const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as (fabric.Group &
-          Annotation)[];
-        const partialExpectedSvgElements = [
-          { id: '_1', left: 21.51 },
-          { id: 'sortLegendQuantity_2', left: 161.5 },
-          { id: 'sortLegendDescription_3', left: 299.51 },
-          { id: 'sortLegendType_4', left: 587.44 },
-          { id: 'sortLegendEstimator_5', left: 733.61 },
-          { id: 'quantityItem_2', left: 130.01 },
-          { id: 'descriptionItem_3', left: 369.52 },
-          { id: 'typeItem_4', left: 611.63 },
-          { id: 'estimatorItem_5', left: 708.6 },
-          { id: 'quantityItem_2', left: 130.01 },
-          { id: 'typeItem_4', left: 611.63 },
-          { id: 'estimatorItem_5', left: 708.6 },
-        ];
-        partialExpectedSvgElements.forEach((expected) => {
-          const actual = svgElements.find((x) => x.id === expected.id);
-          expect(actual.left).toBeCloseTo(expected.left);
+          expect(canvas.add).toHaveBeenCalledWith(legend);
+          expect(legend.id).toEqual(LEGEND_CONSTANTS.ID);
+          expect(legend.groupId).toEqual(LEGEND_CONSTANTS.GROUP_ID);
+          expect(legend.groupType).toEqual(GROUP_TYPE.legend);
+          expect(legend.selectable).toEqual(true);
+          expect(legend.hidden).toEqual(false);
+          expect(legend.counted).toEqual(true);
+          expect(legend.subTargetCheck).toEqual(true);
+          expect(legend.left).toEqual(800);
+          expect(legend.top).toEqual(370);
+          expect(legend.angle).toEqual(0);
+          expect(legend.scaleX).toEqual(1);
+          expect(legend.scaleY).toEqual(1);
+          expect(legend.lockUniScaling).toEqual(true);
+          expect(legend.lockScalingFlip).toEqual(true);
+
+          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', { active: true });
         });
 
-        expect(canvas.add).toHaveBeenCalledWith(legend);
-        expect(legend.id).toEqual(LEGEND_CONSTANTS.ID);
-        expect(legend.groupId).toEqual(LEGEND_CONSTANTS.GROUP_ID);
-        expect(legend.groupType).toEqual(GROUP_TYPE.legend);
-        expect(legend.selectable).toEqual(true);
-        expect(legend.hidden).toEqual(false);
-        expect(legend.counted).toEqual(true);
-        expect(legend.subTargetCheck).toEqual(true);
-        expect(legend.left).toEqual(800);
-        expect(legend.top).toEqual(370);
-        expect(legend.angle).toEqual(0);
-        expect(legend.scaleX).toEqual(1);
-        expect(legend.scaleY).toEqual(1);
-        expect(legend.lockUniScaling).toEqual(true);
-        expect(legend.lockScalingFlip).toEqual(true);
+        it('should read legend options from active drawing if legend is already generated when toggled', async () => {
+          activeDrawing.legend = {
+            active: true,
+            position: {
+              top: -250,
+              left: -140,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            sortItem: {
+              property: 'quantity',
+              direction: SORT_DIRECTION.Descending,
+            },
+          };
 
-        expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', { active: true });
+          // ACT
+          await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+
+          // ASSERT
+          const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
+          const trimmedLegendSvgString = legendSvgString
+            .split('\n')
+            .map((x) => x.trim())
+            .join('');
+          const svgStart = `<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='xMinYMin'><title>Legend</title>`;
+          const svgHeader = `<g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'><text  id='_1'  x='0' dy='1em'>en.canvas.legendHeader.style</text><text  id='sortLegendQuantity_2'  x='125' dy='1em'>en.canvas.legendHeader.quantity</text><text  id='sortLegendDescription_3'  x='250' dy='1em'>en.canvas.legendHeader.description</text><text  id='sortLegendType_4'  x='375' dy='1em'>en.canvas.legendHeader.type</text><text  id='sortLegendEstimator_5'  x='500' dy='1em'>en.canvas.legendHeader.estimator</text></g>`;
+          const svgRow1 = `<g x="0" y="35" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(15, 55)"><test>first item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>4</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="35" text-anchor="start">First item, first description row</text><text id="descriptionItem_3" x="250" y="75" text-anchor="start">first item, second description row</text></g><text id="typeItem_4" x="375" dy='1.5em'>en.canvas.legendItemCount</text><text id="estimatorItem_5" x="500" dy='1.5em'>Z.B.</text></g>`;
+          const svgRow2 = `<g x="0" y="115" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 135)"><test>second item line</test></g><g transform="translate(15, 135)"><test>second item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>en.canvas.legendItemLenght</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
+          const svgRow3 = `<g x="0" y="155" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 175)"><test>third item line</test></g><g transform="translate(15, 175)"><test>third item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><text id="typeItem_4" x="375" dy='1.5em'>test</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
+          const svgEnd = `<rect x='0' width='700' fill-opacity='0'  height='20' y='195'></rect></svg>`;
+          const expectedSvgString = svgStart + svgHeader + svgRow1 + svgRow2 + svgRow3 + svgEnd;
+          expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
+
+          // verify shiftColumnsByMaxDescription
+          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent()
+            .args[0] as (fabric.Group & Annotation)[];
+          const partialExpectedSvgElements = [
+            { id: '_1', left: 21.51 },
+            { id: 'sortLegendQuantity_2', left: 161.5 },
+            { id: 'sortLegendDescription_3', left: 299.51 },
+            { id: 'sortLegendType_4', left: 587.44 },
+            { id: 'sortLegendEstimator_5', left: 733.61 },
+            { id: 'quantityItem_2', left: 130.01 },
+            { id: 'descriptionItem_3', left: 369.52 },
+            { id: 'typeItem_4', left: 611.63 },
+            { id: 'estimatorItem_5', left: 708.6 },
+            { id: 'quantityItem_2', left: 130.01 },
+            { id: 'typeItem_4', left: 611.63 },
+            { id: 'estimatorItem_5', left: 708.6 },
+          ];
+          partialExpectedSvgElements.forEach((expected) => {
+            const actual = svgElements.find((x) => x.id === expected.id);
+            expect(actual.left).toBeCloseTo(expected.left);
+          });
+
+          expect(canvas.add).toHaveBeenCalledWith(legend);
+          expect(legend.id).toEqual(LEGEND_CONSTANTS.ID);
+          expect(legend.groupId).toEqual(LEGEND_CONSTANTS.GROUP_ID);
+          expect(legend.groupType).toEqual(GROUP_TYPE.legend);
+          expect(legend.selectable).toEqual(true);
+          expect(legend.hidden).toEqual(false);
+          expect(legend.counted).toEqual(true);
+          expect(legend.subTargetCheck).toEqual(true);
+          expect(legend.left).toEqual(-140);
+          expect(legend.top).toEqual(-250);
+          expect(legend.angle).toEqual(0);
+          expect(legend.scaleX).toEqual(2);
+          expect(legend.scaleY).toEqual(1.5);
+          expect(legend.lockUniScaling).toEqual(true);
+          expect(legend.lockScalingFlip).toEqual(true);
+
+          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+            active: true,
+            position: { top: -250, left: -140, angle: 0, scaleX: 2, scaleY: 1.5 },
+            sortItem: { property: 'quantity', direction: 'Ascending' },
+          });
+        });
       });
 
       describe('updateDrawingLegendOptions', () => {
@@ -457,7 +542,7 @@ describe('LegendProcessor', () => {
             sortItem: {
               property: 'quantity',
               direction: 'Ascending',
-            }
+            },
           });
         });
       });
