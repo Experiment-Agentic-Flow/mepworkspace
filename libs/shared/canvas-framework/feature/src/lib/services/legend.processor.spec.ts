@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -41,10 +41,16 @@ describe('LegendProcessor', () => {
     legendItemProcessor = MockService(LegendItemProcessor);
     spyOnAllFunctions(legendItemProcessor);
 
-    stateService = MockService(StateService);
-    stateService.enableLegend$ = of(true);
+    stateService = {
+      enableLegend$: of(true),
+      saveLegend: jasmine.createSpy('stateService.saveLegend') as any,
+    } as StateService;
 
     spyOn(console, 'error').and.callThrough();
+
+    spyOn(fabric, 'loadSVGFromString').and.callFake((svgString, callback) => {
+      callback([], {});
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -304,7 +310,7 @@ describe('LegendProcessor', () => {
             height: 20,
           },
         ] as any as (fabric.Object & Annotation)[];
-        spyOn(fabric, 'loadSVGFromString').and.callFake((svgString, callback) => {
+        (fabric.loadSVGFromString as jasmine.Spy).and.callFake((svgString, callback) => {
           callback(legendItemObjects, {});
         });
 
@@ -372,6 +378,88 @@ describe('LegendProcessor', () => {
         expect(legend.scaleY).toEqual(1);
         expect(legend.lockUniScaling).toEqual(true);
         expect(legend.lockScalingFlip).toEqual(true);
+
+        expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', { active: true });
+      });
+
+      describe('updateDrawingLegendOptions', () => {
+        beforeEach(() => {
+          const canvas = {
+            add: jasmine.createSpy('canvas.add'),
+            getObjects: jasmine.createSpy('canvas.getObjects').and.returnValue([]),
+            requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+          };
+          (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
+
+          (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => []);
+        });
+
+        it('should not save legend if options are the same', async () => {
+          activeDrawing.legend = {
+            active: true,
+            position: {
+              top: -120,
+              left: -100,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            sortItem: {
+              property: 'quantity',
+              direction: SORT_DIRECTION.Ascending,
+            },
+          };
+          await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+          expect(stateService.saveLegend).not.toHaveBeenCalled();
+        });
+
+        it('should save legend if options are different', async () => {
+          activeDrawing.legend = { active: false } as Legend;
+          await legendProcessor.toggleLegend(true, activeDrawing, annotations);
+          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', { active: true });
+        });
+
+        it('should save legend if position is changed', async () => {
+          activeDrawing.legend = {
+            active: true,
+            position: {
+              top: -120,
+              left: -100,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            sortItem: {
+              property: 'quantity',
+              direction: SORT_DIRECTION.Ascending,
+            },
+          };
+
+          await legendProcessor.saveLegendPosition(
+            {
+              top: -180,
+              left: -50,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            activeDrawing
+          );
+          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+            active: true,
+            position: {
+              top: -180,
+              left: -50,
+              angle: 0,
+              scaleX: 2,
+              scaleY: 1.5,
+            },
+            sortItem: {
+              property: 'quantity',
+              direction: 'Ascending',
+            }
+          });
+        });
       });
     });
 
@@ -412,6 +500,72 @@ describe('LegendProcessor', () => {
 
         expect(canvasManager.getActiveCanvas).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('refreshLegend', () => {
+    it('should toggle legend on if it is active', () => {
+      spyOn(legendProcessor, 'isLegendActive').and.returnValue(true);
+      spyOn(legendProcessor, 'toggleLegend');
+
+      legendProcessor.refreshLegend(activeDrawing, annotations);
+
+      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(true, activeDrawing, annotations);
+    });
+
+    it('should toggle legend off if it is not active', () => {
+      spyOn(legendProcessor, 'isLegendActive').and.returnValue(false);
+      spyOn(legendProcessor, 'toggleLegend');
+
+      legendProcessor.refreshLegend(activeDrawing, annotations);
+
+      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(false, activeDrawing, annotations);
+    });
+  });
+
+  describe('isLegendActive', () => {
+    it('should return true if feature is enabled and given drawing has an active legend', () => {
+      stateService.enableLegend$ = of(true);
+      activeDrawing.legend = { active: true } as Legend;
+
+      const result = legendProcessor.isLegendActive(activeDrawing);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if feature is disabled', () => {
+      stateService.enableLegend$ = of(false);
+      activeDrawing.legend = { active: true } as Legend;
+
+      const result = legendProcessor.isLegendActive(activeDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if given drawing legend is not active', () => {
+      stateService.enableLegend$ = of(true);
+      activeDrawing.legend = { active: false } as Legend;
+
+      const result = legendProcessor.isLegendActive(activeDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if given drawing does not have a legend', () => {
+      stateService.enableLegend$ = of(true);
+      delete activeDrawing.legend;
+
+      const result = legendProcessor.isLegendActive(activeDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if given drawing is undefined', () => {
+      stateService.enableLegend$ = of(true);
+
+      const result = legendProcessor.isLegendActive(undefined);
+
+      expect(result).toBe(false);
     });
   });
 
