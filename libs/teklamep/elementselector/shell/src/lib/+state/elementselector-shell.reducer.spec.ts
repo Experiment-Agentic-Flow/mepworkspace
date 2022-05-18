@@ -90,22 +90,22 @@ describe('ESShell Reducer', () => {
   ];
 
   const storeState = {
-    Error: {
+    error: {
       error: newValue,
     },
-    TreeView: {
+    treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
       showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
       noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
       shape: {
         id: 'test_shape',
@@ -116,15 +116,15 @@ describe('ESShell Reducer', () => {
       fittingsList: ['test-fitting'],
       areFiltersDisabled: false,
     },
-    TrimbleId: {
+    trimbleId: {
       trimbleId: 'test_trimbleId',
     },
-    EditComponent: {
+    editComponent: {
       editComponent: undefined,
       isComponentLoading: true,
     },
-    CommonProperties: { commonProperties: {} },
-    SelectedItem: {
+    commonProperties: { commonProperties: {} },
+    selectedItem: {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
       properties: [],
@@ -625,70 +625,70 @@ describe('ESShell Reducer', () => {
   describe('Selectors', () => {
     it('getError()', () => {
       const results = getError(storeState);
-      expect(results).toBe(storeState.Error.error);
+      expect(results).toBe(storeState.error.error);
     });
 
     it('getSelectablePropertiesList()', () => {
       const results = getSelectablePropertiesList(storeState);
 
-      expect(results.selectablePropertiesContent).toBe(storeState.SelectableProperties.selectablePropertiesContent);
-      expect(results.selectablePropertiesHeader).toBe(storeState.SelectableProperties.selectablePropertiesHeader);
-      expect(results.components).toBe(storeState.SelectableProperties.components);
+      expect(results.selectablePropertiesContent).toBe(storeState.selectableProperties.selectablePropertiesContent);
+      expect(results.selectablePropertiesHeader).toBe(storeState.selectableProperties.selectablePropertiesHeader);
+      expect(results.components).toBe(storeState.selectableProperties.components);
     });
 
     it('getManufacturersAndPls()', () => {
       const results = getTreeViewManufacturers(storeState);
-      expect(results.manufacturers).toBe(storeState.TreeView.manufacturers);
-      expect(results.noContent).toBe(storeState.TreeView.noContent);
+      expect(results.manufacturers).toBe(storeState.treeView.manufacturers);
+      expect(results.noContent).toBe(storeState.treeView.noContent);
     });
 
     it('getCurrentFitting()', () => {
       const results = getCurrentFitting(storeState);
 
-      expect(results.fitting).toBe(storeState.Filters.fitting);
-      expect(results.productline).toBe(storeState.Filters.selectedProductLine);
+      expect(results.fitting).toBe(storeState.filters.fitting);
+      expect(results.productline).toBe(storeState.filters.selectedProductLine);
     });
 
     it('getFittings()', () => {
       const results = getFittings(storeState);
 
-      expect(results.fitting).toBe(storeState.Filters.fitting);
-      expect(results.fittingsList).toBe(storeState.Filters.fittingsList);
+      expect(results.fitting).toBe(storeState.filters.fitting);
+      expect(results.fittingsList).toBe(storeState.filters.fittingsList);
     });
 
     it('getFiltersDisabledStatus', () => {
       const results = getFiltersDisabledStatus(storeState);
-      expect(results.areFiltersDisabled).toBe(storeState.Filters.areFiltersDisabled);
+      expect(results.areFiltersDisabled).toBe(storeState.filters.areFiltersDisabled);
     });
 
     it('getTreeViewLoading', () => {
       const results = getTreeViewLoadingScreen(storeState);
-      expect(results).toBe(storeState.TreeView.showTreeViewLoading);
+      expect(results).toBe(storeState.treeView.showTreeViewLoading);
     });
 
     it('getSelectablePropertiesLoading', () => {
       const results = getSelectablePropertiesLoadingScreen(storeState);
-      expect(results).toBe(storeState.SelectableProperties.showSelectablePropertiesLoading);
+      expect(results).toBe(storeState.selectableProperties.showSelectablePropertiesLoading);
     });
 
     it('getTrimbleId()', () => {
       const results = getTrimbleId(storeState);
-      expect(results).toBe(storeState.TrimbleId.trimbleId);
+      expect(results).toBe(storeState.trimbleId.trimbleId);
     });
 
     it('getSelectedManufacturer', () => {
       const results = getSelectedManufacturer(storeState);
-      expect(results).toBe(storeState.SelectedItem.manufacturerName);
+      expect(results).toBe(storeState.selectedItem.manufacturerName);
     });
 
     it('getSelectedProductLine', () => {
       const results = getSelectedProductline(storeState);
-      expect(results).toBe(storeState.SelectedItem.productLineName);
+      expect(results).toBe(storeState.selectedItem.productLineName);
     });
 
     it('getSelectedProperties', () => {
       const results = getSelectedProperties(storeState);
-      expect(results).toBe(storeState.SelectedItem.properties);
+      expect(results).toBe(storeState.selectedItem.properties);
     });
   });
 });
