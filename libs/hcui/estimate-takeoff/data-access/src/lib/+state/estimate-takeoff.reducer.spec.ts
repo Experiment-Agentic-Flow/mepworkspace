@@ -1186,4 +1186,26 @@ describe('EstimateTakeoff Reducer', () => {
       expect(resultState.selectedEstimateLineItem).toBeUndefined();
     });
   });
+
+  describe('updateLineItemQuantities', () => {
+    it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
+      const action = EstimateTakeoffActions.updateLineItemQuantities({ itemId: '4151', count: 2, length: 3.25 });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isLineItemQuantitiesUpdated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('updateLineItemQuantitiesSuccess', () => {
+    it('should set the isEstimateItemUpdated to true', () => {
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isLineItemQuantitiesUpdated).toBe(true);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
 });

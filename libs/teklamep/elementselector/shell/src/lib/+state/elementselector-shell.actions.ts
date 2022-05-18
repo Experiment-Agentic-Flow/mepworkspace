@@ -10,7 +10,10 @@ import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elemen
 /**
  * Initialize Filters action
  */
-export const initializeFilters = createAction('[Filters] Init filters', props<{ editComponent: any }>());
+export const initializeFilters = createAction(
+  '[Filters] Init filters',
+  props<{ editComponent: any; commonProperties: any }>()
+);
 
 /** Load Fail Action */
 export const displayError = createAction('[General] Error', props<{ newError: any }>());
@@ -101,6 +104,11 @@ export const loadToBeEditedComponentSuccess = createAction(
 export const loadToBeEditedComponentFail = createAction(
   '[EditComponent] Load Edit Component Fail',
   props<{ errorObject: any; errorType: string }>()
+);
+
+export const loadCommonProperties = createAction(
+  '[CommonProperties] Load Common Properties',
+  props<{ commonProperties: any }>()
 );
 
 export const changeSelectedItemManufacturer = createAction(
