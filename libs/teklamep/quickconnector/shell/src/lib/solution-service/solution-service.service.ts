@@ -30,8 +30,7 @@ export class SolutionService {
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${UserConfig.GetAccessToken}`,
-        'Use-Topaz-V3': `${UserConfig.UseTopazV3}`,
+        Authorization: `Bearer ${UserConfig.GetAccessToken}`
       })
     };
 

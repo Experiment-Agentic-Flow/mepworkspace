@@ -153,6 +153,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK; data: any }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasLineItemAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
@@ -202,6 +203,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
+
+  isFeatureQuantityColumn: boolean;
+  isLengthCountAssemblies: boolean;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -255,9 +259,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
     this.defineObservables();
-    if (this.activeDrawing?.id && !this.isNoDrawing) {
-      this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
-    }
+
+    this.stateService.featureQuantityColumn$.pipe(take(1)).subscribe((featureQuantityColumn) => {
+      this.isFeatureQuantityColumn = featureQuantityColumn;
+    });
+
+    this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
+      this.isLengthCountAssemblies = featureLengthCountAssemblies;
+    });
   }
 
   getScalesData() {
@@ -351,14 +360,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.removeReviewAnnotations(this.selectedSearchId);
-        this.canvasRefreshEnabled = this.drawingChanged = this.activeDrawing?.id !== drawing?.id;
-        this.activeDrawing = drawing;
-        this.resetAnnotations(drawing.id);
 
-        this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
-        this.isIsometric = !!drawing?.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
+        this.drawingChanged = this.activeDrawing?.id !== drawing.id;
+        const scaleChanged =
+          this.activeDrawing?.scale !== drawing.scale || this.activeDrawing?.scaleId !== drawing.scaleId;
+
+        this.activeDrawing = drawing;
+
+        if (this.drawingChanged || scaleChanged) {
+          this.resetAnnotations(drawing.id, this.drawingChanged);
+        }
+
+        this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
+        this.isIsometric = !!drawing.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
 
         if (this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
@@ -371,6 +386,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
       });
+
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
@@ -659,9 +675,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelSplit();
   };
 
-  private resetAnnotations(drawingId: string) {
-    // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
-    this.activeAnnotations = null;
+  private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
+    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
+    if (refreshCanvas) {
+      // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
+      this.activeAnnotations = null;
+    }
+
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
@@ -1233,9 +1253,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
+    const countedCount = groupCount.countedCount;
+    const countedLength = groupCount.countedLength;
+    if(this.isFeatureQuantityColumn && this.isLengthCountAssemblies) {
+      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+    }
+    else {
+      const quantity = countedLength === 0 ? countedCount : countedLength;
 
-    this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
+      this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
+    }
   }
 
   onCanvasInputRequiredEvent(event: CanvasCallback) {
