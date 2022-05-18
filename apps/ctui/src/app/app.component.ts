@@ -1,10 +1,10 @@
-import { Component, OnDestroy, OnInit, HostListener } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import {  filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-root',
@@ -53,15 +53,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  unloadHandler(event: Event) {
-   // this.mepAuthenticateFacade.logout();
-
-    //return false;
-    }
-
   logout(){
-    //this.mepAuthenticateFacade.logout();
+    this.mepAuthenticateFacade.logoutStart();
   }
 
   ngOnDestroy(): void {

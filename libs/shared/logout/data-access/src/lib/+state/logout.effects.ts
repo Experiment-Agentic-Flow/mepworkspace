@@ -9,16 +9,6 @@ import { filter, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators
 @Injectable()
 export class LogoutEffects {
 
-  //   loadLicense$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
-  //     withLatestFrom(this.customerFacade.customer$),
-  //     map(([_, customer]) =>
-  //       LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
-  //     )
-  //   )
-  // );
-
   logout$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
