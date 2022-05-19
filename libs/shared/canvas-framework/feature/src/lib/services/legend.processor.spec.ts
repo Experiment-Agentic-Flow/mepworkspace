@@ -724,38 +724,37 @@ describe('LegendProcessor', () => {
         requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
       };
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
-
     });
-    it('should not sort if there is no active drawing given', () => {
+    it('should not sort if there is no active drawing given', async () => {
       activeDrawing = null;
-      legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
       const sortItemsSpy = spyOn<any>(legendProcessor, 'sortItems');
       expect(sortItemsSpy).not.toHaveBeenCalled();
     });
 
-    it('should not sort if there is no annotations', () => {
+    it('should not sort if there is no annotations', async () => {
       annotations = null;
-      legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
       const sortItemsSpy = spyOn<any>(legendProcessor, 'sortItems');
       expect(sortItemsSpy).not.toHaveBeenCalled();
     });
 
     [null, undefined, '', 'sortLegendQuantity'].forEach((columnHeaderId) => {
-      it('should not sort for invalid column id', () => {
-        legendProcessor.sortLegend(columnHeaderId, activeDrawing, annotations);
+      it('should not sort for invalid column id', async () => {
+        await legendProcessor.sortLegend(columnHeaderId, activeDrawing, annotations);
         const sortItemsSpy = spyOn<any>(legendProcessor, 'sortItems');
         expect(sortItemsSpy).not.toHaveBeenCalled();
       });
     });
 
-    it('should reverse sorting on multiple press on same column', () => {
+    it('should reverse sorting on multiple press on same column', async () => {
       const groups = [];
       (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
       const items: LegendItem[] = [];
       (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
 
       //call toggleLegend to have default position
-      legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
         position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -765,7 +764,7 @@ describe('LegendProcessor', () => {
       });
       (stateService.saveLegend as jasmine.Spy).calls.reset();
 
-      legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
         position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -775,7 +774,7 @@ describe('LegendProcessor', () => {
       });
       (stateService.saveLegend as jasmine.Spy).calls.reset();
 
-      legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
         position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -785,14 +784,14 @@ describe('LegendProcessor', () => {
       });
     });
 
-    it('should sort Ascending when change pressed column', () => {
+    it('should sort Ascending when change pressed column', async () => {
       const groups = [];
       (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
       const items: LegendItem[] = [];
       (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
 
       //call toggleLegend to have default position
-      legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
         position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -802,7 +801,7 @@ describe('LegendProcessor', () => {
       });
       (stateService.saveLegend as jasmine.Spy).calls.reset();
 
-      legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
         position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -812,18 +811,18 @@ describe('LegendProcessor', () => {
       });
     });
 
-    it('should sort by description', () => {
-      const groups = [];      
+    it('should sort by description', async () => {
+      const groups = [];
       items[1].description = [''];
       items[2].description = ['3'];
       (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
       (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
 
       //call toggleLegend to have default position
-      legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
       const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
 
-      legendProcessor.sortLegend('sortLegendDescription_3', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendDescription_3', activeDrawing, annotations);
       let legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
       const trimmedLegendSvgStringAscending = legendSvgStringAfterSort
         .split('\n')
@@ -832,18 +831,18 @@ describe('LegendProcessor', () => {
 
       expect(legendSvgString).not.toEqual(legendSvgStringAfterSort);
 
-      //'', 3, First item 
+      //'', 3, First item
       const svgStart = `<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='xMinYMin'><title>Legend</title>`;
-      const svgHeader = `<g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'><text  id='_1'  x='0' dy='1em'>en.canvas.legendHeader.style</text><text  id='sortLegendQuantity_2'  x='125' dy='1em'>en.canvas.legendHeader.quantity</text><text  id='sortLegendDescription_3'  x='250' dy='1em'>en.canvas.legendHeader.description</text><text  id='sortLegendType_4'  x='375' dy='1em'>en.canvas.legendHeader.type</text><text  id='sortLegendEstimator_5'  x='500' dy='1em'>en.canvas.legendHeader.estimator</text></g>`;      
+      const svgHeader = `<g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'><text  id='_1'  x='0' dy='1em'>en.canvas.legendHeader.style</text><text  id='sortLegendQuantity_2'  x='125' dy='1em'>en.canvas.legendHeader.quantity</text><text  id='sortLegendDescription_3'  x='250' dy='1em'>en.canvas.legendHeader.description</text><text  id='sortLegendType_4'  x='375' dy='1em'>en.canvas.legendHeader.type</text><text  id='sortLegendEstimator_5'  x='500' dy='1em'>en.canvas.legendHeader.estimator</text></g>`;
       let svgRow1 = `<g x="0" y="35" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 55)"><test>second item line</test></g><g transform="translate(15, 55)"><test>second item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>77.68m</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="35" text-anchor="start"></text></g><text id="typeItem_4" x="375" dy='1.5em'>Length</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
       let svgRow2 = `<g x="0" y="75" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(52.5, 95)"><test>third item line</test></g><g transform="translate(15, 95)"><test>third item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>5m</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="75" text-anchor="start">3</text></g><text id="typeItem_4" x="375" dy='1.5em'>test</text><text id="estimatorItem_5" x="500" dy='1.5em'>A.D.</text></g>`;
-      let svgRow3 = `<g x="0" y="115" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(15, 135)"><test>first item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>6</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="115" text-anchor="start">First item, first description row</text><text id="descriptionItem_3" x="250" y="155" text-anchor="start">first item, second description row</text></g><text id="typeItem_4" x="375" dy='1.5em'>Count</text><text id="estimatorItem_5" x="500" dy='1.5em'>Z.B.</text></g>`;      
+      let svgRow3 = `<g x="0" y="115" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'><g id="styleItem" x="0" ><g transform="translate(15, 135)"><test>first item circle</test></g></g><text id="quantityItem_2" x="125" dy='1.5em'>6</text><g x="250" dy="1.5em"><text id="descriptionItem_3" x="250" y="115" text-anchor="start">First item, first description row</text><text id="descriptionItem_3" x="250" y="155" text-anchor="start">first item, second description row</text></g><text id="typeItem_4" x="375" dy='1.5em'>Count</text><text id="estimatorItem_5" x="500" dy='1.5em'>Z.B.</text></g>`;
       const svgEnd = `<rect x='0' width='700' fill-opacity='0'  height='20' y='195'></rect></svg>`;
       let expectedSvgString = svgStart + svgHeader + svgRow1 + svgRow2 + svgRow3 + svgEnd;
 
       expectStringToEqual(trimmedLegendSvgStringAscending, expectedSvgString, 40);
 
-      legendProcessor.sortLegend('sortLegendDescription_3', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendDescription_3', activeDrawing, annotations);
       legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
       const trimmedLegendSvgStringDeascending = legendSvgStringAfterSort
         .split('\n')
@@ -859,19 +858,18 @@ describe('LegendProcessor', () => {
 
       expectedSvgString = svgStart + svgHeader + svgRow1 + svgRow2 + svgRow3 + svgEnd;
       expectStringToEqual(trimmedLegendSvgStringDeascending, expectedSvgString, 40);
-
     });
 
-    it('should sort by estimator column should put A.D estimator first and Z.B last', () => {
+    it('should sort by estimator column should put A.D estimator first and Z.B last', async () => {
       const groups = [];
       (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
       (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
 
       //call toggleLegend to have default position
-      legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
       const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
 
-      legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing, annotations);
       const legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
       const trimmedLegendSvgStringAscending = legendSvgStringAfterSort
         .split('\n')
@@ -892,12 +890,12 @@ describe('LegendProcessor', () => {
       expectStringToEqual(trimmedLegendSvgStringAscending, expectedSvgString, 40);
     });
 
-    it('should sort default by quantity Ascending', () => {
+    it('should sort default by quantity Ascending', async () => {
       const groups = [];
       (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
       (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
 
-      legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
 
       const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
       const trimmedLegendSvgString = legendSvgString
@@ -916,16 +914,16 @@ describe('LegendProcessor', () => {
       expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
     });
 
-    it('should sort by value/description of type', () => {
+    it('should sort by value/description of type', async () => {
       const groups = [];
       (legendAnnotationProcessor.groupAnnotations as jasmine.Spy).and.callFake(() => groups);
       (legendItemProcessor.generateLegendItems as jasmine.Spy).and.callFake(() => items);
 
       //call toggleLegend to have default position
-      legendProcessor.toggleLegend(true, activeDrawing, annotations);
+      await legendProcessor.toggleLegend(true, activeDrawing, annotations);
       const legendSvgString = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
 
-      legendProcessor.sortLegend('sortLegendType_4', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendType_4', activeDrawing, annotations);
       let legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
       const trimmedLegendSvgStringAscending = legendSvgStringAfterSort
         .split('\n')
@@ -945,7 +943,7 @@ describe('LegendProcessor', () => {
 
       expectStringToEqual(trimmedLegendSvgStringAscending, expectedSvgString, 40);
 
-      legendProcessor.sortLegend('sortLegendType_4', activeDrawing, annotations);
+      await legendProcessor.sortLegend('sortLegendType_4', activeDrawing, annotations);
       legendSvgStringAfterSort = (fabric.loadSVGFromString as jasmine.Spy).calls.mostRecent().args[0];
       const trimmedLegendSvgStringDescending = legendSvgStringAfterSort
         .split('\n')
