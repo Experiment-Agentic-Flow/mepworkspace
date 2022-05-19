@@ -219,8 +219,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       columnDefinitions.workBreakdownExtendedColumns = [{ dataField: testCase.dataField }];
-      columnDefinitions.length = {dataField: 'length'};
-      columnDefinitions.count = {dataField: 'count'};
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
 
 
       const stateService = TestBed.inject(StateService);
@@ -260,8 +260,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
     columnDefinitions.workBreakdownExtendedColumns = [{ dataField: dataField }];
-    columnDefinitions.length = {dataField: 'length'};
-    columnDefinitions.count = {dataField: 'count'};
+    columnDefinitions.length = { dataField: 'length' };
+    columnDefinitions.count = { dataField: 'count' };
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
@@ -290,7 +290,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
     fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.clearRowSelection();
 
@@ -316,7 +316,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       fixture.detectChanges();
 
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const refreshGridSpy = spyOn(component, 'refreshGrid');
       component.refreshGrid();
 
@@ -375,6 +375,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
+      expect(mepGrid.gridOptions.stateStoring.type).toEqual('sessionStorage');
     });
   });
 
@@ -607,7 +608,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -624,7 +625,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -641,7 +642,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'quantity',
         row: { data: { annotationGroupId: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -672,7 +673,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           name: testcase.name,
           dataField: 'quantity',
           row: { data: { measureType: testcase.measureType } },
-          component: { cancelEditData() {} },
+          component: { cancelEditData() { } },
         };
         spyOn(editingEvent.component, 'cancelEditData');
 
@@ -690,7 +691,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'quantity',
         row: { data: { annotationGroupId: null } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -708,7 +709,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
 
     const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => { } });
 
     fixture.detectChanges();
 
@@ -723,7 +724,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
 
     fixture.detectChanges();
 
@@ -1239,7 +1240,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fullName: 'filterValue',
         component: {
           getSelectedRowKeys: () => ['1'],
-          deselectRows: () => {},
+          deselectRows: () => { },
         },
       };
       spyOn(optionChangeArgs.component, 'deselectRows');
@@ -1483,7 +1484,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
 
       const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => { } });
 
       fixture.detectChanges();
 
@@ -1507,7 +1508,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
 
       const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => { } });
 
       fixture.detectChanges();
 
@@ -1526,7 +1527,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
 
       const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => { } });
 
       fixture.detectChanges();
 
