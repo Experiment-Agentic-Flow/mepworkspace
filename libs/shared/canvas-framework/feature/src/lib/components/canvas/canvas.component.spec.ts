@@ -625,6 +625,32 @@ describe('CanvasComponent', () => {
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
   });
 
+  it('should save legend position on drawingLoadedCallback', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.notify,
+      name: CANVAS_CALLBACK.saveLegendPositionCallBack,
+      data: {
+        top: -120,
+        left: -100,
+        angle: 0,
+        scaleX: 2,
+        scaleY: 1.5,
+      },
+    };
+    component.callbackDelegate(callback);
+    expect(component.notificationEvent.emit).toHaveBeenCalled();
+    expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
+      {
+        top: -120,
+        left: -100,
+        angle: 0,
+        scaleX: 2,
+        scaleY: 1.5,
+      },
+      { id: '1', name: 'MockSVGDrawing', imagePath: '../assets/testDrawings/testPlan.svg' }
+    );
+  });
+
   it('should log to console if callback is not handled', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.other,
