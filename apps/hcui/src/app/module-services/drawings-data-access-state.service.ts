@@ -4,8 +4,9 @@ import { StateService } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +18,7 @@ export class DrawingsDataAccessStateService extends StateService {
   authToken$: Observable<string>;
   isometricScale$: Observable<boolean>;
   useTrimbleConversionService$: Observable<boolean>;
+  applicationId$: Observable<string>;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -37,6 +39,8 @@ export class DrawingsDataAccessStateService extends StateService {
     this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_TrimbleConversionService)
     );
+    
+    this.applicationId$ = of(environment.applicationId);
 
   }
 
