@@ -10,7 +10,7 @@ import jsPDF from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
 
 export const libs = {
-  jsPDF: (orientation, unit, format) => new jsPDF(orientation, unit, format),
+  jsPDF,
   svg2pdf,
 };
 
@@ -74,7 +74,7 @@ export class ExportProcessor {
     const orientation = canvas.width > canvas.height ? 'l' : 'p';
     const { width: pxWidth, height: pxHeight } = canvas;
 
-    const doc = libs.jsPDF(orientation, 'px', [pxWidth, pxHeight]);
+    const doc = new libs.jsPDF(orientation, 'px', [pxWidth, pxHeight]);
 
     const svgContainer = document.createElement('div');
     svgContainer.innerHTML = canvas.toSVG();
@@ -95,7 +95,7 @@ export class ExportProcessor {
     const mmHeight = (canvas.height * INCH_TO_MM) / DPI;
     const canvasImage = this.canvasToDataURL(canvas, 'PNG');
 
-    const exportedDoc = libs.jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
+    const exportedDoc = new libs.jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
     exportedDoc.addImage(canvasImage, 'PNG', 0, 0, mmWidth, mmHeight);
     return exportedDoc;
   }
