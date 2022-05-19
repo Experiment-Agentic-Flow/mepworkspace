@@ -1,4 +1,3 @@
-
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Component, Input, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -6,7 +5,6 @@ import DataSource from 'devextreme/data/data_source';
 import { TakeoffItemToReplaceGridColumnDefinition } from './configuration/takeoff-item-to-replace-grid-column-definition';
 import { TakeoffItemToReplaceGridConfig } from './configuration/takeoff-item-to-replace-grid.config';
 import ArrayStore from 'devextreme/data/array_store';
-
 
 @Component({
   selector: 'mep-takeoff-item-to-replace-grid',

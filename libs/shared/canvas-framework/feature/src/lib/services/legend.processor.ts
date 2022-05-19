@@ -125,7 +125,7 @@ export class LegendProcessor {
     const legendSvg = this.buildSvgLegend(items);
 
     this.options.drawingId = activeDrawing.id;
-    this.updateLegendInDrawing(
+    this.updateDrawingLegendOptions(
       {
         position: this.options.legendPosition,
         sortItem: this.options.sortItem,
@@ -464,7 +464,7 @@ export class LegendProcessor {
       this.removeCanvasLegend();
     }
 
-    this.updateLegendInDrawing({ active }, activeDrawing);
+    this.updateDrawingLegendOptions({ active }, activeDrawing);
   }
 
   /**
@@ -536,19 +536,19 @@ export class LegendProcessor {
       .setCoords();
   }
 
-  // savePosition(legend, drawing: Drawing) {
-  //   if (!legend) return;
+  saveLegendPosition(position: LegendPosition, drawing: Drawing) {
+    if (!position) return;
 
-  //   this.options.legendPosition = {
-  //     top: legend.top,
-  //     left: legend.left,
-  //     angle: legend.angle,
-  //     scaleX: legend.scaleX,
-  //     scaleY: legend.scaleY,
-  //   };
+    this.options.legendPosition = {
+      top: position.top,
+      left: position.left,
+      angle: position.angle,
+      scaleX: position.scaleX,
+      scaleY: position.scaleY,
+    };
 
-  //   this.updateDrawingLegendOptions({ position: this.options.legendPosition }, drawing);
-  // }
+    this.updateDrawingLegendOptions({ position: this.options.legendPosition }, drawing);
+  }
 
   /**
    * Sorts legend on canvas and saves sorting on drawing.
@@ -606,7 +606,7 @@ export class LegendProcessor {
     return this.activeCanvasService.isInitializedCanvasManager;
   }
 
-  private updateLegendInDrawing(legendOptions: Partial<Legend>, drawing: Drawing) {
+  private updateDrawingLegendOptions(legendOptions: Partial<Legend>, drawing: Drawing) {
     const updatedLegend: Legend = {
       ...cloneDeep(drawing.legend),
       ...legendOptions,
