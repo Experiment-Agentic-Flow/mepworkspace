@@ -44,29 +44,6 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
-  // loggedOut$ = createEffect(
-  //   () =>
-  //     this.actions$.pipe(
-  //       ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-  //       withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
-  //       filter(([_, authenticated]) => !authenticated),
-  //       tap(([action, _]) => {
-  //         this.router.navigate([
-  //           'externalRedirect',
-  //           {
-  //             externalUrl:
-  //               this.mepCredentialService.logoutUrl +
-  //               '?id_token_hint=' +
-  //               (action as LogoutSuccess).payload.idToken +
-  //               '&post_logout_redirect_uri=' +
-  //               this.mepCredentialService.redirectUrl,
-  //           },
-  //         ]);
-  //       })
-  //     ),
-  //   { dispatch: false }
-  // );
-
   navigateEulaPage$ = createEffect(
     () =>
       this.actions$.pipe(

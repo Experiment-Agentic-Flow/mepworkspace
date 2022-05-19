@@ -5,11 +5,7 @@ import { Component, OnInit } from '@angular/core';
   templateUrl: './logout.component.html',
   styleUrls: ['./logout.component.scss']
 })
-export class LogoutComponent implements OnInit {
+export class LogoutComponent {
 
   constructor() { }
-
-  ngOnInit(): void {
-  }
-
 }
