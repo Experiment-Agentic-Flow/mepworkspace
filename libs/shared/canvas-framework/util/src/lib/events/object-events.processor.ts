@@ -485,7 +485,7 @@ export class ObjectEventsProcessor {
       const target = e.subTargets[0];
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.sortLegend,
+        name: Constants.CALLBACK.sortLegendCallBack,
         type: 'legend',
         data: { columnHeaderId: target.id },
       });

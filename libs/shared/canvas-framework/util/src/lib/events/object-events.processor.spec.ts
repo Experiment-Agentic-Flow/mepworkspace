@@ -567,7 +567,7 @@ describe('ObjectEventsProcessor', () => {
 
     it('should invoke sortLegend call back', () => {
       const invocation = {
-        name: Constants.CALLBACK.sortLegend,
+        name: Constants.CALLBACK.sortLegendCallBack,
         type: 'legend',
         data: { columnHeaderId: 'columnHeaderId' },
       };
