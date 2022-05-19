@@ -78,10 +78,12 @@
       },
       "orderItems": {
         "title": "Items in Order",
-        "itemDescription": "Item Description",
-        "size": "Size",
-        "price": "Price($)",
-        "quantity": "Qty"
+        "itemDescription": "Description de l'article",
+        "size": "Dimensions",
+        "price": "Prix($)",
+        "quantity": "Qté",
+        "totalCost": "Total Cost of Order",
+        "totalQty": "Total Quantity of Order"
       }
     }
   },

@@ -1,5 +1,18 @@
 <div id="order-items-container" *transloco="let t; read: translationBaseSelector">
   <h3 id="order-items-title">{{ t('title') }}</h3>
 
-  <mep-grid #orderItemGrid id="orderItemsGrid" [gridOptions]="gridOptions"></mep-grid>
+  <div id="order-items-grid">
+    <mep-grid #orderItemGrid id="orderItemsGrid" [gridOptions]="gridOptions"></mep-grid>
+  </div>
+
+  <div id="order-items-totals">
+    <div>
+      <div id="order-items-total-label">{{ t('totalCost') }}</div>
+      <span id="order-items-total-value">$40,320</span>
+    </div>
+    <div>
+      <div id="order-items-total-label">{{ t('totalQty') }}</div>
+      <span id="order-items-total-value">3,900</span>
+    </div>
+  </div>
 </div>
