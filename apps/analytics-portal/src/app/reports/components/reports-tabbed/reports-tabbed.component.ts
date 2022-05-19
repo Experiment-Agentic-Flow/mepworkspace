@@ -9,10 +9,9 @@ import {
   ViewChildren
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { id } from 'date-fns/locale';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { TabDirective } from 'ngx-bootstrap/tabs';
-import { models, Page } from 'powerbi-client';
+import { models } from 'powerbi-client';
 import { Subscription, forkJoin } from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
@@ -39,7 +38,6 @@ import { ChooseCompanyComponent } from '../choose-company/choose-company.compone
   styleUrls: [ './reports-tabbed.component.scss'],
 })
 export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit {
-
 
   @ViewChildren('reportViews', {read: ElementRef}) reportViews: QueryList<ElementRef>;
 
@@ -361,7 +359,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public displayReport(callback: any = null): void {
     this.reportLayoutType = this.getReportLayoutType(window.innerWidth);
-    if(!this.loading) {
+    if(!this.loading && !this.activeTab.report) {
       this.loading = true;
       this.stateService.showModalProgress('Loading data...');
     }
@@ -398,8 +396,11 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       .pipe(take(1))
       .subscribe(
         (embedReport: EmbedReportViewModel) => {
+          if(!this.activeTab.report){
+            this.embedBIReport(embedReport);
+          }
+          // indicates that tab has been loaded
           this.activeTab.report = embedReport;
-          this.embedBIReport(embedReport);
         },
         (error) => {
           this.showError = true;
@@ -413,14 +414,19 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.isChildCustomerSelected ?
         this.stateService.effectiveChildCustomerId :
         this.stateService.effectiveParentCustomerId;
-
+        console.log('getting new report');
     this.subscriptions.push(this.reportsService
       .getInternalEmbedReport(customerId, this.reportIdForTab, this.role)
       .pipe(take(1))
       .subscribe(
         (embedReport: EmbedReportViewModel) => {
+          if(!this.activeTab.report){
+            this.embedBIReport(embedReport);
+          }
+          // indicates that tab has been loaded
           this.activeTab.report = embedReport;
-          this.embedBIReport(embedReport);
+          this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report); //rekha come back here do this to the others
+          console.log('got new report');
         },
         (error) => {
           this.showError = true;
@@ -435,9 +441,11 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       .pipe(take(1))
       .subscribe(
         (embedReport: EmbedReportViewModel) => {
+          if(!this.activeTab.report){
+            this.embedBIReport(embedReport);
+          }
           // indicates that tab has been loaded
           this.activeTab.report = embedReport;
-          this.embedBIReport(embedReport);
         },
         (error) => {
           this.showError = true;
@@ -472,7 +480,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     });
   }
 
-  public setTokenExpirationListener(minutesToRefresh = 4): void {
+  public setTokenExpirationListener(minutesToRefresh = 3): void {
     const currentTime = Date.now();
     const expiration = Date.parse(this.embedToken.expiration);
     const safetyInterval = minutesToRefresh * 60 * 1000;
@@ -491,8 +499,12 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         // whichever timer runs out first will reset everything
         this.expirationTimers.forEach(e => clearInterval(e));
         this.reportTabs.forEach(t => {
-          t.report = null;
-          this.reportsService.resetHtmlElement(t.element.nativeElement);
+          if(t.name !== this.activeTab.name){
+            if(t.report){
+              this.reportsService.resetHtmlElement(t.element.nativeElement);
+            }
+              t.report = null;
+          }
         });
 
         this.displayReport(() => {
@@ -501,7 +513,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       }, timeout));
     }
   }
-
 
   public async routeChange(tabName: string): Promise<any> {
     this.activeTab = this.reportTabs.find(obj => obj.name === tabName);
