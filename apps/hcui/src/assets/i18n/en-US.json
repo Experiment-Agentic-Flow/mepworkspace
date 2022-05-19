@@ -275,7 +275,8 @@
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to "
+    "editDrawingRotation": "Failed to update the drawing rotation to ",
+    "drawingExportError": "The drawing could not be downloaded. Please try again."
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -848,7 +849,8 @@
       "uncount": "Uncounted Points",
       "undo": "Undo",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "addToRun": "Add to Run"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

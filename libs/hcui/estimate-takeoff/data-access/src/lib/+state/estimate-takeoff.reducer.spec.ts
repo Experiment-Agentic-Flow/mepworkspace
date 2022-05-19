@@ -1,4 +1,4 @@
-import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
@@ -649,14 +649,563 @@ describe('EstimateTakeoff Reducer', () => {
   });
 
   describe('updateSelectedAssemblyQuantities', () => {
-    it('should set the specified length and count quantities on the currently selected line item', () => {
-      const action = EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: 6, assemblyCount: 7 });
+    [
+      {
+        assemblyType: AssemblyType.Count,
+        expectedAssemblyLength: undefined,
+        expectedAssemblyCount: 7,
+      },
+      {
+        assemblyType: AssemblyType.Length,
+        expectedAssemblyLength: 6,
+        expectedAssemblyCount: undefined,
+      },
+      {
+        assemblyType: AssemblyType.LengthAndCount,
+        expectedAssemblyLength: 6,
+        expectedAssemblyCount: 7,
+      },
+      {
+        assemblyType: undefined,
+        expectedAssemblyLength: undefined,
+        expectedAssemblyCount: undefined,
+      },
+      {
+        assemblyType: null,
+        expectedAssemblyLength: undefined,
+        expectedAssemblyCount: undefined,
+      },
+    ].forEach((testCases) => {
+      it('should set the specified length and count quantities on the currently selected line item by assemblyType', () => {
+        initialState.selectedEstimateLineItem = <EstimateLineItem>{
+          id: '112',
+          assemblyType: testCases.assemblyType,
+        };
+        const action = EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: 6, assemblyCount: 7 });
+        const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+        expect(updatedState.selectedEstimateLineItem.assemblyCount).toEqual(testCases.expectedAssemblyCount);
+        expect(updatedState.selectedEstimateLineItem.assemblyLength).toEqual(testCases.expectedAssemblyLength);
+      });
+    });
+
+    [undefined, null].forEach((lineItem) => {
+      it('should set the length and count quantities to undefined when selectedEstimateLineItem in state is undefined', () => {
+        initialState.selectedEstimateLineItem = lineItem;
+        const action = EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: 6, assemblyCount: 7 });
+        const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+        expect(updatedState.selectedEstimateLineItem.assemblyCount).toEqual(undefined);
+        expect(updatedState.selectedEstimateLineItem.assemblyLength).toEqual(undefined);
+      });
+    });
+  });
+
+  describe('addAssemblyComponentItem', () => {
+    it('should add new assembly item to the top of children of the currently selected line item', () => {
+      const action = EstimateTakeoffActions.addAssemblyComponentItem({
+        updates: {
+          assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 1 },
+          assemblyType: null,
+        },
+      });
+
+      const selectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1 },
+          { id: '1234', quantity: 3 },
+        ],
+      };
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
-      expect(updatedState.selectedEstimateLineItem.assemblyCount).toBeDefined();
-      expect(updatedState.selectedEstimateLineItem.assemblyLength).toBeDefined();
-      expect(updatedState.selectedEstimateLineItem.assemblyCount).toEqual(7);
-      expect(updatedState.selectedEstimateLineItem.assemblyLength).toEqual(6);
+      expect(updatedState.selectedEstimateLineItem.children[0]).toEqual(<EstimateLineItem>{ id: '12345', quantity: 1 });
+    });
+
+    it('should set catalog as Custom', () => {
+      const action = EstimateTakeoffActions.addAssemblyComponentItem({
+        updates: {
+          assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 1 },
+          assemblyType: null,
+        },
+      });
+
+      const selectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1 },
+          { id: '1234', quantity: 3 },
+        ],
+      };
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.catalog).toEqual(Catalog.Custom);
+    });
+
+    it('should clear itemId', () => {
+      const action = EstimateTakeoffActions.addAssemblyComponentItem({
+        updates: {
+          assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 1 },
+          assemblyType: null,
+        },
+      });
+
+      const selectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1 },
+          { id: '1234', quantity: 3 },
+        ],
+      };
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.itemId).toBeUndefined();
+    });
+
+    [
+      {
+        currentAssemblyType: AssemblyType.Count,
+        newAssemblyType: AssemblyType.Length,
+        expectedAssemblyType: AssemblyType.Length,
+      },
+      {
+        currentAssemblyType: AssemblyType.Length,
+        newAssemblyType: null,
+        expectedAssemblyType: AssemblyType.Length,
+      },
+      {
+        currentAssemblyType: AssemblyType.LengthAndCount,
+        newAssemblyType: undefined,
+        expectedAssemblyType: AssemblyType.LengthAndCount,
+      },
+    ].forEach((testCases) => {
+      it('should set AssemblyType', () => {
+        const action = EstimateTakeoffActions.addAssemblyComponentItem({
+          updates: {
+            assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 1 },
+            assemblyType: testCases.newAssemblyType,
+          },
+        });
+
+        const selectedLineItem = <EstimateLineItem>{
+          assemblyType: testCases.currentAssemblyType,
+          children: [
+            { id: '123', quantity: 1 },
+            { id: '1234', quantity: 3 },
+          ],
+        };
+
+        initialState.selectedEstimateLineItem = selectedLineItem;
+
+        const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+        expect(updatedState.selectedEstimateLineItem.assemblyType).toEqual(testCases.expectedAssemblyType);
+      });
+    });
+
+    [
+      {
+        newAssemblyType: AssemblyType.Count,
+        currentMeasureType: ItemMeasureType.Length,
+        expectedMeasureType: ItemMeasureType.Count,
+      },
+      {
+        newAssemblyType: AssemblyType.Length,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+      {
+        newAssemblyType: AssemblyType.LengthAndCount,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+      {
+        newAssemblyType: null,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Count,
+      },
+      {
+        newAssemblyType: undefined,
+        currentMeasureType: ItemMeasureType.Length,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+    ].forEach((testCases) => {
+      it('should set measureType', () => {
+        const action = EstimateTakeoffActions.addAssemblyComponentItem({
+          updates: {
+            assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 1 },
+            assemblyType: testCases.newAssemblyType,
+          },
+        });
+
+        const selectedLineItem = <EstimateLineItem>{
+          measureType: testCases.currentMeasureType,
+          children: [
+            { id: '123', quantity: 1 },
+            { id: '1234', quantity: 3 },
+          ],
+        };
+
+        initialState.selectedEstimateLineItem = selectedLineItem;
+
+        const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+        expect(updatedState.selectedEstimateLineItem.measureType).toEqual(testCases.expectedMeasureType);
+      });
+    });
+  });
+
+  describe('deleteAssemblyComponentItem', () => {
+    it('should remove the deleted assembly item from children of the currently selected line item', () => {
+      const action = EstimateTakeoffActions.deleteAssemblyComponentItem({
+        updates: {
+          assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
+          assemblyType: null,
+        },
+      });
+
+      const selectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1 },
+          { id: '1234', quantity: 3 },
+        ],
+      };
+      const expectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        catalog: Catalog.Custom,
+        children: [{ id: '1234', quantity: 3 }],
+      };
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem.catalog).toEqual(Catalog.Custom);
+      expect(updatedState.selectedEstimateLineItem).toEqual(jasmine.objectContaining(expectedLineItem));
+    });
+
+    it('should clear item id while removing assembly children item', () => {
+      const action = EstimateTakeoffActions.deleteAssemblyComponentItem({
+        updates: {
+          assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
+          assemblyType: null,
+        },
+      });
+
+      const selectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1 },
+          { id: '1234', quantity: 3 },
+        ],
+      };
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.itemId).toBeUndefined();
+    });
+
+    [
+      {
+        currentAssemblyType: AssemblyType.Count,
+        newAssemblyType: AssemblyType.Length,
+        expectedAssemblyType: AssemblyType.Length,
+      },
+      {
+        currentAssemblyType: AssemblyType.Length,
+        newAssemblyType: null,
+        expectedAssemblyType: AssemblyType.Length,
+      },
+      {
+        currentAssemblyType: AssemblyType.LengthAndCount,
+        newAssemblyType: undefined,
+        expectedAssemblyType: AssemblyType.LengthAndCount,
+      },
+    ].forEach((testCases) => {
+      it('should set AssemblyType', () => {
+        const action = EstimateTakeoffActions.deleteAssemblyComponentItem({
+          updates: {
+            assemblyItem: <EstimateLineItem>{ id: '1234', quantity: 3 },
+            assemblyType: testCases.newAssemblyType,
+          },
+        });
+
+        const selectedLineItem = <EstimateLineItem>{
+          assemblyType: testCases.currentAssemblyType,
+          children: [
+            { id: '123', quantity: 1 },
+            { id: '1234', quantity: 3 },
+          ],
+        };
+
+        initialState.selectedEstimateLineItem = selectedLineItem;
+
+        const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+        expect(updatedState.selectedEstimateLineItem.assemblyType).toEqual(testCases.expectedAssemblyType);
+      });
+    });
+
+    [
+      {
+        newAssemblyType: AssemblyType.Count,
+        currentMeasureType: ItemMeasureType.Length,
+        expectedMeasureType: ItemMeasureType.Count,
+      },
+      {
+        newAssemblyType: AssemblyType.Length,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+      {
+        newAssemblyType: AssemblyType.LengthAndCount,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+      {
+        newAssemblyType: null,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Count,
+      },
+      {
+        newAssemblyType: undefined,
+        currentMeasureType: ItemMeasureType.Length,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+    ].forEach((testCases) => {
+      it('should set measureType', () => {
+        const action = EstimateTakeoffActions.deleteAssemblyComponentItem({
+          updates: {
+            assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
+            assemblyType: testCases.newAssemblyType,
+          },
+        });
+
+        const selectedLineItem = <EstimateLineItem>{
+          measureType: testCases.currentMeasureType,
+          children: [
+            { id: '123', quantity: 1 },
+            { id: '1234', quantity: 3 },
+          ],
+        };
+
+        initialState.selectedEstimateLineItem = selectedLineItem;
+
+        const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+        expect(updatedState.selectedEstimateLineItem.measureType).toEqual(testCases.expectedMeasureType);
+      });
+    });
+  });
+
+  describe('updateAssemblyComponentItem', () => {
+    it('should update children with assembly item change on the currently selected line item', () => {
+      const action = EstimateTakeoffActions.updateAssemblyComponentItem({
+        updates: {
+          assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1, measureType: ItemMeasureType.Count },
+          assemblyType: null,
+        },
+      });
+
+      const selectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1, measureType: ItemMeasureType.Length },
+          { id: '1234', quantity: 3, measureType: ItemMeasureType.Count },
+        ],
+      };
+      const expectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        catalog: Catalog.Custom,
+        children: [
+          { id: '123', quantity: 1, measureType: ItemMeasureType.Count },
+          { id: '1234', quantity: 3, measureType: ItemMeasureType.Count },
+        ],
+      };
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
+      expect(updatedState.selectedEstimateLineItem).toEqual(jasmine.objectContaining(expectedLineItem));
+    });
+
+    it('should clear item id while updating quantity on assembly children', () => {
+      const action = EstimateTakeoffActions.updateAssemblyComponentItem({
+        updates: {
+          assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1, measureType: ItemMeasureType.Count },
+          assemblyType: null,
+        },
+      });
+
+      const selectedLineItem = <EstimateLineItem>{
+        quantity: 1,
+        children: [
+          { id: '123', quantity: 1, measureType: ItemMeasureType.Length },
+          { id: '1234', quantity: 3, measureType: ItemMeasureType.Count },
+        ],
+      };
+
+      initialState.selectedEstimateLineItem = selectedLineItem;
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+      expect(updatedState.selectedEstimateLineItem.itemId).toBeUndefined();
+    });
+
+    [
+      {
+        currentAssemblyType: AssemblyType.Count,
+        newAssemblyType: AssemblyType.Length,
+        expectedAssemblyType: AssemblyType.Length,
+      },
+      {
+        currentAssemblyType: AssemblyType.Length,
+        newAssemblyType: null,
+        expectedAssemblyType: AssemblyType.Length,
+      },
+      {
+        currentAssemblyType: AssemblyType.LengthAndCount,
+        newAssemblyType: undefined,
+        expectedAssemblyType: AssemblyType.LengthAndCount,
+      },
+    ].forEach((testCases) => {
+      it('should set AssemblyType', () => {
+        const action = EstimateTakeoffActions.updateAssemblyComponentItem({
+          updates: {
+            assemblyItem: <EstimateLineItem>{ id: '1234', quantity: 1 },
+            assemblyType: testCases.newAssemblyType,
+          },
+        });
+
+        const selectedLineItem = <EstimateLineItem>{
+          assemblyType: testCases.currentAssemblyType,
+          children: [
+            { id: '123', quantity: 1 },
+            { id: '1234', quantity: 3 },
+          ],
+        };
+
+        initialState.selectedEstimateLineItem = selectedLineItem;
+
+        const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+        expect(updatedState.selectedEstimateLineItem.assemblyType).toEqual(testCases.expectedAssemblyType);
+      });
+    });
+
+    [
+      {
+        newAssemblyType: AssemblyType.Count,
+        currentMeasureType: ItemMeasureType.Length,
+        expectedMeasureType: ItemMeasureType.Count,
+      },
+      {
+        newAssemblyType: AssemblyType.Length,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+      {
+        newAssemblyType: AssemblyType.LengthAndCount,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+      {
+        newAssemblyType: null,
+        currentMeasureType: ItemMeasureType.Count,
+        expectedMeasureType: ItemMeasureType.Count,
+      },
+      {
+        newAssemblyType: undefined,
+        currentMeasureType: ItemMeasureType.Length,
+        expectedMeasureType: ItemMeasureType.Length,
+      },
+    ].forEach((testCases) => {
+      it('should set measureType', () => {
+        const action = EstimateTakeoffActions.updateAssemblyComponentItem({
+          updates: {
+            assemblyItem: <EstimateLineItem>{ id: '123', quantity: 5 },
+            assemblyType: testCases.newAssemblyType,
+          },
+        });
+
+        const selectedLineItem = <EstimateLineItem>{
+          measureType: testCases.currentMeasureType,
+          children: [
+            { id: '123', quantity: 1 },
+            { id: '1234', quantity: 3 },
+          ],
+        };
+
+        initialState.selectedEstimateLineItem = selectedLineItem;
+
+        const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
+
+        expect(updatedState.selectedEstimateLineItem.measureType).toEqual(testCases.expectedMeasureType);
+      });
+    });
+  });
+
+  describe('duplicateAssembly & duplicateAssemblySuccess', () => {
+    it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateAssembly()', () => {
+      const action = EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{} });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemDuplicated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+
+    it('should clear properties when duplicateAssemblySuccess()', () => {
+      const action = EstimateTakeoffActions.duplicateAssemblySuccess({ assembly: <EstimateLineItem>{} });
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(resultState).toBeDefined();
+
+      expect(resultState.isEstimateItemDuplicated).toBe(true);
+      expect(resultState.isEstimateItemError).toBe(false);
+      expect(resultState.selectedEstimateLineItem).toBeUndefined();
+    });
+  });
+
+  describe('updateLineItemQuantities', () => {
+    it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
+      const action = EstimateTakeoffActions.updateLineItemQuantities({ itemId: '4151', count: 2, length: 3.25 });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isLineItemQuantitiesUpdated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('updateLineItemQuantitiesSuccess', () => {
+    it('should set the isEstimateItemUpdated to true', () => {
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isLineItemQuantitiesUpdated).toBe(true);
+      expect(result.isEstimateItemError).toBe(false);
     });
   });
 });

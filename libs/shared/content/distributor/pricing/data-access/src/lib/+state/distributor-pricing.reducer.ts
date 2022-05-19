@@ -6,7 +6,7 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 export const DISTRIBUTOR_PRICING_FEATURE_KEY = 'distributorPricing';
 
 export interface DistributorPricingState {
-  correlationId: string;
+  pricingRequestId: string;
   selectedDistributors: Distributor[];
   isApplyingPrices: boolean;
 }
@@ -16,7 +16,7 @@ export interface DistributorPricingPartialState {
 }
 
 export const initialState: DistributorPricingState = {
-  correlationId: undefined,
+  pricingRequestId: undefined,
   selectedDistributors: [],
   isApplyingPrices: false
 };
@@ -25,11 +25,11 @@ const reducer = createReducer(
   initialState,
   on(DistributorPricingActions.publishPricingItems, (state, action) => ({
     ...state,
-    correlationId: undefined,
+    pricingRequestId: undefined,
   })),
   on(DistributorPricingActions.publishPricingItemsSuccess, (state, action) => ({
     ...state,
-    correlationId: action.payload,
+    pricingRequestId: action.payload,
   })),
   on(DistributorPricingActions.publishDistributors, (state, action) => ({
     ...state,

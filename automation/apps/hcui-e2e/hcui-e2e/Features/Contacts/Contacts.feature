@@ -52,3 +52,54 @@ Scenario: Edit Contact
 		| UKMech         |
 		| USElec         |
 		| USMech         |
+
+@contacts
+Scenario: Cancel Create Contact
+	Given the user for <regionIndustry> has logged in
+	When the user cancels creates contact
+	Then the create contact is cancelled
+
+	Examples:
+		| regionIndustry |
+		| CAElec         |
+		| CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
+
+@contacts
+Scenario: Cancel Edit Contact
+	Given the user for <regionIndustry> has logged in
+	When the user cancels edit contact
+	Then the edit contact is cancelled
+
+  Examples:
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |
+
+@contacts
+Scenario: Cancel Delete Contact
+	Given the user for <regionIndustry> has logged in
+	When the user cancels deletes contact
+	Then the delete contact is cancelled
+
+  Examples:
+		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
+		| USElec         |
+		| USMech         |

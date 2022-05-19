@@ -23,7 +23,7 @@ describe('DistributorPricingEffects', () => {
     });
 
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-      correlationId$: EMPTY,
+      pricingRequestId$: EMPTY,
     });
 
     actions$ = new ReplaySubject(1);
@@ -59,7 +59,7 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
 
       spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(
-        of(<PublishItemsForDistributorPricingResponse>{ correlationId: '1' })
+        of(<PublishItemsForDistributorPricingResponse>{ pricingRequestId : '1' })
       );
 
       const effects = TestBed.inject(DistributorPricingEffects);
@@ -112,7 +112,7 @@ describe('DistributorPricingEffects', () => {
         },
       ];
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
+      distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       spyOn(distributorPricingService, 'publishDistributors')
         .withArgs('1', dummyDistributors)
@@ -138,7 +138,7 @@ describe('DistributorPricingEffects', () => {
         },
       ];
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
+      distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       spyOn(distributorPricingService, 'publishDistributors')
         .withArgs('1', dummyDistributors)
@@ -160,7 +160,7 @@ describe('DistributorPricingEffects', () => {
   describe('applyPricingSelections$', () => {
     it('should emit a success action on apply pricing selections success', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
+      distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       spyOn(distributorPricingService, 'applyPricingSelections')
         .withArgs('1')
@@ -180,7 +180,7 @@ describe('DistributorPricingEffects', () => {
   describe('selectLowestPrice$', () => {
     it('should emit a success action on select lowest price success', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
+      distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       spyOn(distributorPricingService, 'selectLowestPrice')
         .withArgs('1')

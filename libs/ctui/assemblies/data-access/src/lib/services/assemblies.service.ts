@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Assembly, AssemblyFolder, AssemblyFolderResponse, AssemblyDetail } from '@hcworkspace/ctui/assemblies/model';
-import { resultMemoize } from '@ngrx/store';
+import { Assembly, AssemblyDetail, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/ctui/assemblies/model';
 import { map } from 'rxjs/operators';
 import { AssembliesConfig } from '../config/assemblies.config';
 
@@ -9,11 +8,11 @@ import { AssembliesConfig } from '../config/assemblies.config';
   providedIn: 'root',
 })
 export class AssembliesService {
-  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
   getAssembliesForFolderByParentId(parentId: string) {
     return this.httpClient
-      .get<AssemblyFolderResponse[]>(`${this.projectConfig.customAssemblyURI}/folder/folders/${parentId}`)
+      .get<AssemblyFolderResponse[]>(`${this.projectConfig.assetURI}/folder/folders/${parentId}`)
       .pipe(
         map((items) => {
           const newItems = items.map((assemblyFolder) =>
@@ -25,7 +24,7 @@ export class AssembliesService {
   }
 
   getAssembliesForFolderByParentPath() {
-    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.projectConfig.customAssemblyURI}/folder/folders`).pipe(
+    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.projectConfig.assetURI}/folder/folders`).pipe(
       map((items) => {
         const newItems = items.map((assemblyFolder) => this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder));
         return newItems;
@@ -44,7 +43,7 @@ export class AssembliesService {
   }
 
   getAssembliesGridDataSource(folderId: string) {
-    return this.httpClient.get<Assembly[]>(`${this.projectConfig.customAssemblyURI}/file/files/${folderId}`);
+    return this.httpClient.get<Assembly[]>(`${this.projectConfig.assetURI}/file/files/${folderId}`);
   }
 
   getAssemblyDetails() {
@@ -71,5 +70,9 @@ export class AssembliesService {
       { itemDescription: 'Item description 10', size: '2/4', base: 'Cnt', quantity: 8000 },
     ];
     return resut;
+  }
+
+  deleteAssembly(fileId: string) {
+    return this.httpClient.delete<any>(`${this.projectConfig.assetURI}/file/files/delete?fileId=${fileId}`);
   }
 }

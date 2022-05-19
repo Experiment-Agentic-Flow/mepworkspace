@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
+import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
@@ -12,35 +13,31 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule } from 'devextreme-angular';
 
-import { BomGridComponent } from './components/bom-grid/bom-grid.component';
-import { BomItemIdGroupingTemplateComponent } from './components/bom-grid/templates/bom-itemId-grouping-template.component';
+import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
+import { BomItemIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-itemId-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
-import {
-  ManageProcurementProjectAddressComponent,
-} from './components/manage-procurement-project-address/manage-procurement-project-address.component';
-import {
-  ManageProcurementProjectComponent,
-} from './components/manage-procurement-project/manage-procurement-project.component';
+import { ManageProcurementProjectAddressComponent } from './components/manage-procurement-project-address/manage-procurement-project-address.component';
+import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
-import {
-  ProjectDistributorsGridComponent,
-} from './components/project-distributors-grid/project-distributors-grid.component';
-import { BomListComponent } from './containers/projects/bom-list/bom-list.component';
-import { BomComponent } from './containers/projects/bom/bom.component';
+import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
+import { BomListComponent } from './containers/bom-list/bom-list.component';
+import { BomComponent } from './containers/bom/bom.component';
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { BomsResolverService } from './services/boms-resolver.service';
 import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { OrdersComponent } from './containers/orders/orders.component';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 export const projectRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
-    resolve: { ProjectsResolverService },
+    resolve: { data: ProjectsResolverService },
   },
   {
     path: 'bomlist',
@@ -50,7 +47,7 @@ export const projectRoutes: Route[] = [
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
-    resolve: { BomsResolverService },
+    resolve: { data: BomsResolverService },
   },
   {
     path: 'bom',
@@ -62,10 +59,19 @@ export const projectRoutes: Route[] = [
     },
   },
   {
+    path: 'orders',
+    pathMatch: 'full',
+    component: OrdersComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
-    resolve: { ProjectDetailsResolverService }
+    resolve: { data: ProjectDetailsResolverService },
   },
 ];
 @NgModule({
@@ -81,7 +87,9 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     UtilsCommonModule,
-    DxTooltipModule
+    DxTooltipModule,
+    SharedContentDistributorPricingStatusModule,
+    SharedUserInterfaceMepToolbarModule
   ],
   declarations: [
     ProjectsComponent,
@@ -89,13 +97,14 @@ export const projectRoutes: Route[] = [
     LandingPageComponent,
     ProjectDistributorsGridComponent,
     CardComponent,
-    BomListComponent,
     BomListGridComponent,
+    BomListComponent,
     BomComponent,
-    BomGridComponent,
+    BomItemGridComponent,
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
-    BomItemIdGroupingTemplateComponent
+    BomItemIdGroupingTemplateComponent,
+    OrdersComponent,
   ],
   exports: [],
   providers: [

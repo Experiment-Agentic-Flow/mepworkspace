@@ -19,7 +19,10 @@ export const environment: IEnvironment = {
     return 'https://dev-portal.mepdevelopment.com/autocount';
     // return "http://localhost:60088";
   },
-  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
+  get annotationsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/annotations';
+    //return 'http://localhost:49791/annotations';
+  },
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
@@ -72,6 +75,7 @@ export const environment: IEnvironment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
+    drawingLegend: false,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
@@ -97,7 +101,8 @@ export const environment: IEnvironment = {
     subJobs: true,
     selectionOutline: false,
     pinnedViews: false,
-    linkedViews: false
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
@@ -107,5 +112,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
-  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view'
+  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
 };

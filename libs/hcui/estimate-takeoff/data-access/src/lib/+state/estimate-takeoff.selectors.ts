@@ -14,9 +14,19 @@ export const getIsLineItemCreated = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemCreated
 );
 
+export const getIsLineItemDuplicated = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isEstimateItemDuplicated
+);
+
 export const getIsLineItemQuantityUpdated = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isEstimateItemQuantityUpdated
+);
+
+export const getIsLineItemQuantitiesUpdated = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isLineItemQuantitiesUpdated
 );
 
 export const getIsLineItemDeleted = createSelector(
@@ -55,9 +65,11 @@ export const getIsAutoFittingsToggled = createSelector(
 
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
+  getIsLineItemQuantitiesUpdated,
   getIsLineItemCreated,
   getIsLineItemQuantityUpdated,
   getIsLineItemDeleted,
+  getIsLineItemDuplicated,
   getIsLineItemError,
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,

@@ -1,6 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 ::ng-deep #assembliesTreeList {
+   height: 100%;
   .dx-row.dx-selection > .dx-treelist-cell-expandable {
     background-color: $col_gray_light;
     border-color: $col_gray_light;

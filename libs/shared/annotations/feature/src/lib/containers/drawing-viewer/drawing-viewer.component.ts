@@ -4,7 +4,6 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -25,7 +24,6 @@ export class DrawingViewerComponent implements OnInit {
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
 
   activeDrawing: Drawing = null;
-  activeDrawingId: string;
   activeAnnotations: { objects: any[] } = null;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
@@ -50,7 +48,6 @@ export class DrawingViewerComponent implements OnInit {
   constructor(
     private stateService: StateService,
     private annotationsFacade: AnnotationsFacade,
-    private estimateFacade: EstimatesFacade,
     private annotationSerializer: AnnotationSerializer,
     public drawingViewerStore: DrawingViewerStore,
     public activeRoute: ActivatedRoute
@@ -69,10 +66,10 @@ export class DrawingViewerComponent implements OnInit {
     });
     this.activeRoute.queryParams.subscribe(params => {
       if (params.drawingId) {
-        this.activeDrawingId = params.drawingId;
+        this.drawingViewerStore.updateSelectedDrawing(params.drawingId);
       }
     });
-    this.drawingViewerStore.getSelectedDrawing(this.activeDrawingId)
+    this.drawingViewerStore.selectedDrawing$
       .pipe((takeUntil(this.unsubscribe)),
         filter((drawing) => !!drawing)
       )
@@ -81,11 +78,13 @@ export class DrawingViewerComponent implements OnInit {
         this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
         this.activeAnnotations = null;
-        this.drawingViewerStore.loadAnnotationsForDrawing(this.activeDrawingId);
+        this.drawingViewerStore.selectedDrawingId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
+          this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
+        });
       });
     combineLatest([
       this.drawingViewerStore.annotations$,
-      this.estimateFacade.selectedSubJob$
+      this.stateService.selectedSubJob$
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
@@ -172,6 +171,11 @@ export class DrawingViewerComponent implements OnInit {
   onDrawingSearchChanged(searchText: string) {
     this.drawingSearchText.next(searchText);
   }
+
+  
+  onSelectedDrawingChanged = (selectedDrawing) => {
+    this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
