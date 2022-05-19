@@ -40,7 +40,7 @@ export class LegendProcessor {
   private options = {
     defaultColumnWidth: 125,
     legendActive: false,
-    defaultLegendPosition: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
+    defaultLegendPosition: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 } as LegendPosition,
     legendPosition: undefined as LegendPosition,
     legendItems: [],
     sortItem: undefined as SortItem,
@@ -121,21 +121,13 @@ export class LegendProcessor {
     const groups = this.legendAnnotationProcessor.groupAnnotations(annotations);
     let items = this.legendItemProcessor.generateLegendItems(groups);
 
-    // if (!this.options.sortItem) {
-    if (activeDrawing && activeDrawing.legend && activeDrawing.legend.sortItem) {
-      this.options.sortItem = activeDrawing.legend.sortItem;
-    } else {
-      this.options.sortItem = this.getDefaultSortingItem();
-    }
-    // }
-
     items = this.sortItems(items, this.options.sortItem);
     const legendSvg = this.buildSvgLegend(items);
 
     this.options.drawingId = activeDrawing.id;
     this.updateLegendInDrawing(
       {
-        //    position: this.options.legendPosition,
+        position: this.options.legendPosition,
         sortItem: this.options.sortItem,
       },
       activeDrawing
@@ -462,6 +454,10 @@ export class LegendProcessor {
    * Sets the legend as active or inactive.
    */
   async toggleLegend(active: boolean, activeDrawing: Drawing, annotations: Annotation[]) {
+    if (!activeDrawing?.id) {
+      return;
+    }
+
     if (active) {
       await this.displayLegend(activeDrawing, annotations);
     } else {
@@ -526,9 +522,6 @@ export class LegendProcessor {
     legendObj.hidden = false;
     legendObj.counted = true;
 
-    // if (!this.options.legendPosition) {
-    this.options.legendPosition = this.options.defaultLegendPosition;
-    // }
 
     legendObj
       .set({
@@ -565,6 +558,11 @@ export class LegendProcessor {
       return;
     }
 
+    const sortId = this.splitId(columnHeaderId);
+    if (!sortId) {
+      return;
+    }
+
     const sortableColumns = new Map<string, string>([
       [LEGEND_CONSTANTS.SORT_QUANTITY, LEGEND_CONSTANTS.QUANTITY_PROPERTY],
       [LEGEND_CONSTANTS.SORT_DESCRIPTION, LEGEND_CONSTANTS.DESCRIPTION_PROPERTY],
@@ -572,17 +570,10 @@ export class LegendProcessor {
       [LEGEND_CONSTANTS.SORT_ESTIMATOR, LEGEND_CONSTANTS.ESTIMATOR_PROPERTY],
     ]);
 
-    const sortId = this.splitId(columnHeaderId);
     const property = sortableColumns.get(sortId[0]);
     if (property) {
-      const groups = this.legendAnnotationProcessor.groupAnnotations(annotations);
-      const items = this.legendItemProcessor.generateLegendItems(groups); //TODO: check if items can be store between sorting
       this.options.sortItem = this.getSortingItem(property, this.options.sortItem);
-      const sortedItems = this.sortItems(items, this.options.sortItem);
-      const legendSvg = this.buildSvgLegend(sortedItems);
-
-      this.svgLegendToCanvasLegend(legendSvg, true);
-      this.updateLegendInDrawing({ sortItem: this.options.sortItem }, drawing);
+      this.generateLegend(drawing, annotations, true);
     }
   }
 
@@ -610,7 +601,6 @@ export class LegendProcessor {
 
     return orderItem;
   }
-
 
   private isInitializedCanvasManager() {
     return this.activeCanvasService.isInitializedCanvasManager;
@@ -688,10 +678,8 @@ export class LegendProcessor {
   private readLegendOptions(drawing: Drawing) {
     this.options.drawingId = drawing.id;
 
-    if (drawing.legend) {
-      //  this.options.legendPosition = drawing.legend.position;
-      this.options.sortItem = drawing.legend.sortItem;
-    }
+    this.options.legendPosition = drawing.legend?.position || this.options.defaultLegendPosition;
+    this.options.sortItem = drawing.legend?.sortItem || this.getDefaultSortingItem();
 
     if (drawing.scale && drawing.scale.drawingUoM) {
       this.options.quantityAbbreviation = drawing.scale.drawingUoM.abbreviation;
