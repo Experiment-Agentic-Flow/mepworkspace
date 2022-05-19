@@ -13,7 +13,7 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 })
 export class OrderItemsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  readonly translationBaseSelector = 'procurementProjects.projectDetails.orderItems';
+  readonly translationBaseSelector = 'procurementProjects.projectDetails.orders.orderItems';
   gridOptions: MEPGridOptions;
   private readonly mockDataSource = [
     {

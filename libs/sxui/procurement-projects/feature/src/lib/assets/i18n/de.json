@@ -56,8 +56,33 @@
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       }
     },
-    "orderItems": {
-      "title": "Items in Order"
+    "orders": {
+      "orderDetails": "Order Details",
+      "projectName": "Name des Projekts",
+      "bomName": "Stücklistenname",
+      "purchaseOrder": "Purchase Order #",
+      "supplier": "Lieferant",
+      "account": "Account #",
+      "emailOrderToSupplier": "Email order to supplier",
+      "contactEmail": "Contact Email",
+      "deliveryDetails": "Delivery Details",
+      "requiredDate": "Required By Date",
+      "datePlaceholder": "TT.MM.JJJJ",
+      "dateDisplayFormat": "dd.MM.yyyy",
+      "cancel": "Abbrechen",
+      "shippingAddress": "Shipping Address",
+      "billingAddress": "Billing Address",
+      "internalNotes": "Internal Notes",
+      "orderStatuses": {
+        "draft": "In Bearbeitung"
+      },
+      "orderItems": {
+        "title": "Items in Order",
+        "itemDescription": "Item Description",
+        "size": "Size",
+        "price": "Price($)",
+        "quantity": "Qty"
+      }
     }
   },
   "projects": "Projekte",

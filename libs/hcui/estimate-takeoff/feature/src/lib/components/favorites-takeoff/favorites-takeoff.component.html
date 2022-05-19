@@ -6,7 +6,7 @@
   ></mep-content-search>
 
   <mep-takeoff-item
-    *ngIf="showAddTakeoffPanel$ | async"
+    *ngIf="(showAddTakeoffPanel$ | async)  && (this.selectedLineItem$ | async) != null && !((this.isLengthCountAssembliesEnabled$ | async) && (this.selectedLineItem$ | async)?.isAssembly)"
     id="takeoffItem"
     [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
     [annotationGroupId]="annotationGroupId"
@@ -21,4 +21,18 @@
     (takeoffCommitted)="onTakeoffItemCommitted()"
     (takeoffCancelled)="onTakeoffItemCancelled()"
   ></mep-takeoff-item>
+
+  <mep-takeoff-add-assembly
+    *ngIf="(showAddTakeoffPanel$ | async) && (this.isLengthCountAssembliesEnabled$ | async) && (this.selectedLineItem$ | async)?.isAssembly"
+    id="takeoffAddAssembly"
+    [annotationGroupId]="annotationGroupId"
+    [isOpen]="showAddTakeoffPanel$ | async"
+    [panelHeight]="'calc(100% - 86px)'"
+    [panelTopPosition]="'39px'"
+    (componentReady)="onTakeoffItemComponentReady($event)"
+    (isOpenChange)="onTakeoffItemOpenChange($event)"
+    (measureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
+    (takeoffCommitted)="onTakeoffItemCommitted()"
+    (takeoffCancelled)="onTakeoffItemCancelled()"
+  ></mep-takeoff-add-assembly>
 </div>
