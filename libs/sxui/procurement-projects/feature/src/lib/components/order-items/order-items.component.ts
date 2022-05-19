@@ -8,7 +8,7 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 @Component({
   selector: 'mep-order-items',
   templateUrl: './order-items.component.html',
-  styleUrls: ['./order-items.component.css'],
+  styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit {
@@ -19,8 +19,8 @@ export class OrderItemsComponent implements OnInit {
     {
       itemDescription: 'item1',
       itemSize: 'size1',
-      itemprice: 'price1',
-      itemQty: 'qty1',
+      itemPrice: 'price1',
+      itemQty: '123',
     },
   ];
 
@@ -49,6 +49,7 @@ export class OrderItemsComponent implements OnInit {
 
   private setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
-    this.gridOptions.width = '100%';
+    this.gridOptions.height = '500px';
+    this.gridOptions.editing.mode = 'cell';
   }
 }

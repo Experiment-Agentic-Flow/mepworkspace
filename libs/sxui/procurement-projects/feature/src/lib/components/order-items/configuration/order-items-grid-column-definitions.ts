@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
-  private readonly translationBaseSelector = 'procurementProjects.projectDetails.orderItems';
+  private readonly translationBaseSelector = 'procurementProjects.projectDetails.orders.orderItems';
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -12,6 +12,7 @@ export class OrderItemsGridColumnDefinitions {
     caption: this.translocoService.translate(`${this.translationBaseSelector}.itemDescription`),
     dataField: 'itemDescription',
     name: 'itemDescription',
+    allowEditing: false,
   });
 
   itemSize = createColumnOptions({
@@ -32,5 +33,6 @@ export class OrderItemsGridColumnDefinitions {
     alignment: 'right',
     name: 'itemQty',
     dataType: 'number',
+    allowEditing: false,
   });
 }

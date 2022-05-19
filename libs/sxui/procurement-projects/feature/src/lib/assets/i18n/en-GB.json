@@ -81,7 +81,9 @@
         "itemDescription": "Item Description",
         "size": "Size",
         "price": "Price($)",
-        "quantity": "Qty"
+        "quantity": "Qty",
+        "totalCost": "Total Cost of Order",
+        "totalQty": "Total Quantity of Order"
       }
     }
   },
