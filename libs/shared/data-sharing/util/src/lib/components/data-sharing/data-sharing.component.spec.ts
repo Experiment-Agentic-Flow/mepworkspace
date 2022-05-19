@@ -1,14 +1,15 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { DataSharingComponent } from './data-sharing.component';
-import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
-import { BehaviorSubject, defer, of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import {  BehaviorSubject, defer, of } from 'rxjs';
 import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
-import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/get-user-relations-response-model';
-import { Relation } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/relation-model';
-import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/delete-user-relation-response-model';
-import { PostUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/data-sharing/models/post-user-relation-response-model';
+import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/models/get-user-relations-response-model';
+import { Relation } from 'libs/shared/data-sharing/util/src/lib/models/relation-model';
+import { DeleteUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/models/delete-user-relation-response-model';
+import { PostUserRelationResponseModel } from 'libs/shared/data-sharing/util/src/lib/models/post-user-relation-response-model';
+import { MockProfilesService } from 'libs/shared/data-sharing/util/src/lib/mocks/mock-profiles-service';
+import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 
 export function asyncError<T>(errorObject: any) {
   return defer(() => Promise.reject(errorObject));
@@ -22,7 +23,7 @@ describe('DataSharingComponent', () => {
 
   const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
   const relation = new Relation('test', 'test');
-  getUserRelationsResponseBody.relations[0] = relation
+  getUserRelationsResponseBody.data[0] = relation
 
   const deleteUserRelationResponseBody = new DeleteUserRelationResponseModel();
 
@@ -34,24 +35,16 @@ describe('DataSharingComponent', () => {
     statusText: 'Not Found'
   });
 
-  const mockHttpClient = {
-    post: () => of({}),
-    get: () => of({}),
-    put: () => of({}),
-    delete: () => of({})
-  };
-
   beforeEach(async () => {
-    config
     await TestBed.configureTestingModule({
-      imports: [ HttpClientTestingModule, FormsModule ],
+      imports: [ FormsModule ],
       declarations: [ DataSharingComponent ],
-      providers: [{ provide: DataSharingConfig, useFactoy: () => config }]
+      providers: [
+        { provide: DataSharingConfig, useFactory: () => config }, 
+        { provide: ProfilesService, useClass: MockProfilesService}
+      ]
     })
     .compileComponents();
-
-    TestBed.overrideProvider(HttpClient, { useValue: mockHttpClient });
-
   });
 
   beforeEach(() => {
@@ -64,11 +57,12 @@ describe('DataSharingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit an error event when the first get fails', fakeAsync(() => {
+  it('should emit an error event when getUserRelations is true and the get fails', fakeAsync(() => {
 
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
-    const getSpy = spyOn(component.http, 'get').and.returnValue(asyncError(errorResponse));
+    const getSpy = spyOn(component.profilesService, 'getUserRelations').and.returnValue(asyncError(errorResponse));
 
+    component.getUserRelations = true;
     component.ngOnInit();
     tick();
 
@@ -81,36 +75,29 @@ describe('DataSharingComponent', () => {
     component.dataSharingConfig.acceptedConsentTrn = 'test';
     component.accepted = true;
 
-     
-    const getSpy = spyOn(component.http, 'get').and.returnValue(new BehaviorSubject(getUserRelationsResponseBody));
-    const deleteSpy = spyOn(component.http, 'delete').and.returnValue(asyncError(errorResponse));
+    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(asyncError(errorResponse));
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
-    component.ngOnInit();
-    tick()
     component.submitNewUserRelation();
     tick()
 
-    expect(getSpy).toHaveBeenCalled();
     expect(deleteSpy).toHaveBeenCalled();
     expect(errorEventSpy).toHaveBeenCalled();
   }))
 
-  it('should emit an error event when the post fails', fakeAsync(() => {
+  it('should emit an error event when the post fails and accepted is not null', fakeAsync(() => {
     
     component.dataSharingConfig.acceptedConsentTrn = 'test'
 
-    const getSpy = spyOn(component.http, 'get').and.returnValue(new BehaviorSubject(getUserRelationsResponseBody));
-    const deleteSpy = spyOn(component.http, 'delete').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
-    const postSpy = spyOn(component.http, 'post').and.returnValue(asyncError(errorResponse));
+    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
+    const postSpy = spyOn(component.profilesService, 'postUserRelation').and.returnValue(asyncError(errorResponse));
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
-    component.ngOnInit();
+    component.accepted = true;
     tick();
     component.submitNewUserRelation();
     tick();
 
-    expect(getSpy).toHaveBeenCalled();
     expect(deleteSpy).toHaveBeenCalled();
     expect(postSpy).toHaveBeenCalled();
     expect(errorEventSpy).toHaveBeenCalled();
@@ -120,38 +107,36 @@ describe('DataSharingComponent', () => {
     
     component.dataSharingConfig.acceptedConsentTrn = 'test'
 
-    const getSpy = spyOn(component.http, 'get').and.returnValue(new BehaviorSubject(getUserRelationsResponseBody));
-    const deleteSpy = spyOn(component.http, 'delete').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
-    const postSpy = spyOn(component.http, 'post').and.returnValue(new BehaviorSubject(postUserRelatoinResponseBody));
-    const acceptedEventSpy = spyOn(component.acceptedResponse, 'emit');
+    const getSpy = spyOn(component.profilesService, 'getUserRelations').and.returnValue(new BehaviorSubject(getUserRelationsResponseBody));
+    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
+    const postSpy = spyOn(component.profilesService, 'postUserRelation').and.returnValue(new BehaviorSubject(postUserRelatoinResponseBody));
+    const acceptedEventSpy = spyOn(component.acceptSubmitted, 'emit');
 
+    component.accepted = true;
     component.ngOnInit();
     tick();
     component.submitNewUserRelation();
     tick()
 
-    expect(getSpy).toHaveBeenCalled();
     expect(deleteSpy).toHaveBeenCalled();
     expect(postSpy).toHaveBeenCalled();
     expect(acceptedEventSpy).toHaveBeenCalled();
   }))
 
-  it('should emit an rejected event when the post succeeds with', fakeAsync(() => {
+  it('should emit an rejected event when the post succeeds with accepted set to false', fakeAsync(() => {
 
     component.dataSharingConfig.rejectedConsentTrn = 'test'
 
     component.accepted = false;
-    const getSpy = spyOn(component.http, 'get').and.returnValue(new BehaviorSubject(getUserRelationsResponseBody));
-    const deleteSpy = spyOn(component.http, 'delete').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
-    const postSpy = spyOn(component.http, 'post').and.returnValue(new BehaviorSubject(postUserRelatoinResponseBody));
-    const rejectedEventSpy = spyOn(component.rejectedResponse, 'emit');
+    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
+    const postSpy = spyOn(component.profilesService, 'postUserRelation').and.returnValue(new BehaviorSubject(postUserRelatoinResponseBody));
+    const rejectedEventSpy = spyOn(component.rejectSubmitted, 'emit');
 
     component.ngOnInit();
     tick();
     component.submitNewUserRelation();
     tick()
 
-    expect(getSpy).toHaveBeenCalled();
     expect(deleteSpy).toHaveBeenCalled();
     expect(postSpy).toHaveBeenCalled();
     expect(rejectedEventSpy).toHaveBeenCalled();

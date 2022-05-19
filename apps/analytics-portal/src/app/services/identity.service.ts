@@ -1,8 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
+import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
+import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import * as moment from 'moment';
-import { Observable } from 'rxjs';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { Observable, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
@@ -17,13 +21,18 @@ import { UserService } from './user.service';
   providedIn: 'root'
 })
 export class IdentityService {
+  public subscriptions: Subscription[] = [];
+  public modalRef: BsModalRef;
+
   constructor(
     public stateService: StateService,
     public http: HttpClient,
     public storageService: StorageService,
     public userService: UserService,
     public router: Router,
-    public errorService: ErrorService
+    public errorService: ErrorService,
+    public profilesService: ProfilesService,
+    public modalService: ModalService
   ) { }
 
   public navigateToTIDLogin(finalRoute: string) {
@@ -72,15 +81,36 @@ export class IdentityService {
   }
 
   public async initializeUser(res: AuthExchangeResponseModel) {
+    // Check if User has set their Data Sharing Preference
+    const userRelationsList = await this.getUserRelationsList();
+    const dataSharingPreference = this.profilesService.accepted(userRelationsList);
+    this.stateService.setDataSharingAccepted(dataSharingPreference);
+    if( dataSharingPreference=== null) {
+      this.modalService.hideAll();
+      this.modalRef = this.modalService.show(DataSharingComponent, ModalSize.medium, true, {
+        imagePath: '../../../../assets/images/backgrounds/data-sharing-background.png',
+        logoPath: '../../../../assets/images/Logo-Construction-Analytics-RGB-Full-Horizontal@120.png',
+        title: 'Welcome to Trimble Analytics',
+        // eslint-disable-next-line max-len
+        text: 'Construction Analytics is your organization\'s performance engine, calibrated to your needs.\n\nBenefit from real-time insights on item use trends, track project status, and more across your organization.  For contractor users only, by using Construction Analytics, you may be sharing certain project level information including company name, project name, company state, item number and details, and quantity with other Construction Analytics users in your organization and your preferred parts manufacturers.',
+        buttonText: 'Get Started',
+        consentRelationUuid: null,
+        accepted: null,
+        userUuid: this.stateService.currentUser.userId
+      });
+      this.subscriptions.push(this.modalRef.content.errorResponse.subscribe(
+        () => this.errorService.navigateToErrorPage('The application encountered an error communicating with the Profile Service.')
+      ));
+      this.subscriptions.push(this.modalRef.content.acceptSubmitted.subscribe(() => this.dataSharingSubmitted(true)));
+      this.subscriptions.push(this.modalRef.content.rejectSubmitted.subscribe(() => this.dataSharingSubmitted(false)));
+    } else {
+      this.navigateToRedirectUrl();
+    }
     this.stateService.setIsAuthenticated(true);
     this.stateService.setHasValidToken(true);
     this.stateService.setIdToken(res.idToken);
     this.stateService.refreshNotifications();
     this.stateService.setTokenTimeout(moment(res.expires));
-
-    this.router.navigateByUrl(this.storageService.getRedirectUrl() === '/' ?
-      this.stateService.getDefaultRouterPath() :
-      this.storageService.getRedirectUrl(), {replaceUrl: true});
   }
 
   public handleUserNotFound(response: AuthExchangeResponseModel): void {
@@ -163,5 +193,21 @@ export class IdentityService {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       this.logout();
     }
+  }
+
+  public dataSharingSubmitted(preference: boolean) {
+    this.stateService.setDataSharingAccepted(preference);
+    this.modalRef.hide();
+    this.navigateToRedirectUrl();
+  }
+
+  public navigateToRedirectUrl() {
+    this.router.navigateByUrl(this.storageService.getRedirectUrl() === '/' ?
+    this.stateService.getDefaultRouterPath() :
+    this.storageService.getRedirectUrl(), {replaceUrl: true});
+  }
+
+  async getUserRelationsList() {
+    return (await this.profilesService.getUserRelations(this.stateService.currentUser.userId).toPromise()).data;
   }
 }
