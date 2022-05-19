@@ -74,7 +74,9 @@ describe('DataSharingComponent', () => {
 
     component.dataSharingConfig.acceptedConsentTrn = 'test';
     component.accepted = true;
+    component.consentRelationUuid = 'test';
 
+    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(asyncError(errorResponse));
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
     component.submitNewUserRelation();
