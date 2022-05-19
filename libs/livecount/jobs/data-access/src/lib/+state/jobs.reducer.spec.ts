@@ -6,7 +6,7 @@ import {
 } from './jobs.actions';
 import { jobsReducer, LivecountJobsState } from './jobs.reducer';
 
-describe('LicecountJobsReducer', () => {
+describe('LivecountJobsReducer', () => {
   describe('copyJobSuccess', () => {
     it('should set the copyJobResult', () => {
       const state = {
