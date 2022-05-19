@@ -1267,7 +1267,7 @@ describe('DrawingGridComponent', () => {
 
         let expected: boolean;
         setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
-        component.noRowsSelected$.next(true);
+        component.noDigitalDrawingsSelected$.next(true);
 
         expect(expected).toEqual(true);
       });
@@ -1282,7 +1282,7 @@ describe('DrawingGridComponent', () => {
 
         let expected: boolean;
         setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
-        component.noRowsSelected$.next(true);
+        component.noDigitalDrawingsSelected$.next(true);
 
         expect(expected).toEqual(true);
       });
