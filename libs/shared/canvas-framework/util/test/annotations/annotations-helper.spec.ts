@@ -324,8 +324,6 @@ export default class AnnotationsHelper {
         { x: 530, y: 490 },
         { x: 630, y: 505 },
       ],     
-      // detailScaleMultiplier: 'detailScaleMultiplierTest',
-      // workspaceId: 'workspaceIdTest',
       initialize: function () {},
       _calcDimensions: function () {},
     });
