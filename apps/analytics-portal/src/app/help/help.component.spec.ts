@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { ModalModule } from 'ngx-bootstrap/modal';
+import { BsModalRef, ModalModule } from 'ngx-bootstrap/modal';
 import { MockCustomerService } from '../../../src/testing/mocks/mock-customer.service';
 import { MockIdentityService } from '../../../src/testing/mocks/mock-identity-service';
 import { MockReleaseNoteService } from '../../../src/testing/mocks/mock-release-notes.service';
@@ -27,6 +27,7 @@ import { ContactInformationComponent } from './components/contact-information/co
 import { ReleaseNotesComponent } from './components/release-notes/release-notes.component';
 import { HelpComponent } from './help.component';
 import { HttpClientModule } from '@angular/common/http';
+import { EventEmitter } from '@angular/core';
 
 
 describe('HelpComponent', () => {
@@ -245,5 +246,44 @@ describe('HelpComponent', () => {
     component.openModalTerms();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should open the dataSharing Modal on openModalDataSharing', fakeAsync(() => {
+    const mockModalRef = new BsModalRef();
+    mockModalRef.content = {
+      acceptedResponse: new EventEmitter(),
+      rejectedResponse: new EventEmitter(),
+      acceptSubmitted: new EventEmitter(),
+      rejectSubmitted: new EventEmitter(),
+      errorResponse: new EventEmitter(),
+      closeEvent: new EventEmitter()
+    };
+
+    const showModalSpy = spyOn(component.modalService, 'show').and.returnValue(mockModalRef);
+
+    component.openModalDataSharing();
+    tick();
+
+    expect(showModalSpy).toHaveBeenCalled();
+  }));
+
+  it('should close the DataSharing modal when the close event emits', () => {
+    const mockModalRef = new BsModalRef();
+    mockModalRef.content = {
+      acceptedResponse: new EventEmitter(),
+      rejectedResponse: new EventEmitter(),
+      acceptSubmitted: new EventEmitter(),
+      rejectSubmitted: new EventEmitter(),
+      errorResponse: new EventEmitter(),
+      closeEvent: new EventEmitter()
+    };
+
+    spyOn(component.modalService, 'show').and.returnValue(mockModalRef);
+    const hideSpy = spyOn(component.modalService, 'hide');
+
+    component.openModalDataSharing();
+    component.bsModalRef.content.closeEvent.emit();
+
+    expect(hideSpy).toHaveBeenCalled();
   });
 });
