@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <i class="modus-icon material-icons">person</i>
+  <em class="modus-icon material-icons">person</em>
   <h5 class="modal-title">
     {{viewModel?.displayName}}<br /><span
       class="company-text"
@@ -18,7 +18,7 @@
   <div class="message-container" *ngIf="showInvitationMessage">
     {{ viewModel?.message }}
   </div>
-  <table *ngIf="showContactInfoTable">
+  <table role="presentation" *ngIf="showContactInfoTable">
     <tr>
       <td class="form-labels">First Name</td>
       <td>{{ viewModel?.firstName }}</td>

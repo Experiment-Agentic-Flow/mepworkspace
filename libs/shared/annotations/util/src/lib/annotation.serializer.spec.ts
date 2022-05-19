@@ -215,6 +215,35 @@ describe('AnnotationSerializer', () => {
 
       expect(result.annotations[0].highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
     });
+
+    it('should stringify the path property inside the annotation.objects collection', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          id: 1,
+          objects: [
+            {
+              path: [
+                ['M', 15.267, 45.785],
+                ['L', 742.359, 754.324, 985.759],
+              ],
+            },
+          ],
+        }),
+      ]);
+
+      expect(result.annotations[0].objects[0].path).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
+    });
+
+    it('should not set the path property inside the annotation.objects collection if it does not exist in rawshapes', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          id: 1,
+          objects: [{}],
+        }),
+      ]);
+
+      expect(result.annotations[0].objects[0].path).toBeUndefined();
+    });
   });
 
   describe('ungroup()', () => {
@@ -223,29 +252,35 @@ describe('AnnotationSerializer', () => {
         annotations: [{ id: '1' }, { id: '2' }],
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
+        user: { name: 'Zaphod' },
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
+        description: 'test-description',
       } as AnnotationGroup);
 
       expect(result[0]).toEqual({
         id: '1',
+        userName: 'Zaphod',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         selectable: true,
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
+        description: 'test-description',
       } as any);
 
       expect(result[1]).toEqual({
         id: '2',
+        userName: 'Zaphod',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         selectable: true,
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
+        description: 'test-description',
       } as any);
     });
 
@@ -273,6 +308,27 @@ describe('AnnotationSerializer', () => {
 
         expect((result[0] as any).selectable).toEqual(testCase.expected);
       });
+    });
+
+    it('should set userName', () => {
+      const result = annotationSerializer.ungroup({
+        user: {
+          id: 'test-user-id',
+          name: 'Zaphod Beeblebrox',
+        },
+        annotations: [{}],
+      } as AnnotationGroup);
+
+      expect(result[0].userName).toBe('Zaphod Beeblebrox');
+    });
+
+    it('should set description', () => {
+      const result = annotationSerializer.ungroup({
+        description: 'test-description',
+        annotations: [{}],
+      } as AnnotationGroup);
+
+      expect(result[0].description).toBe('test-description');
     });
   });
 });

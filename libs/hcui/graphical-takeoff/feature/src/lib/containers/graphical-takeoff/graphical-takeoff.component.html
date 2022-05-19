@@ -11,8 +11,10 @@
       (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
       (canvasCallback)="onCanvasCallback($event)"
       (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+      (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
       (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
+      (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
     >
     </mep-drawings-canvas-base>
 

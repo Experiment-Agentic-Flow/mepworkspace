@@ -40,6 +40,22 @@ export class ContactsComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public toastService: ToastService) { }
 
+    public get showExistingInvitation(): boolean {
+      return this.selectedExistingInvitation !== null;
+    }
+
+    public get showSuggestedInvitation(): boolean {
+      return this.selectedSuggestedInvitation !== null;
+    }
+
+    public get showIncomingInvitation(): boolean {
+      return this.selectedIncomingInvitation !== null;
+    }
+
+    public get showSelectedItem(): boolean {
+      return this.showExistingInvitation || this.showIncomingInvitation || this.showSuggestedInvitation;
+    }
+
   ngOnInit(): void {
     this.userRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
     this.isManufacturer = this.userRole === CustomerRole.manufacturer;
@@ -70,22 +86,6 @@ export class ContactsComponent implements OnInit, OnDestroy {
     this.selectedExistingInvitation = null;
     this.selectedSuggestedInvitation = null;
     this.selectedIncomingInvitation = null;
-  }
-
-  public get showExistingInvitation(): boolean {
-    return this.selectedExistingInvitation !== null;
-  }
-
-  public get showSuggestedInvitation(): boolean {
-    return this.selectedSuggestedInvitation !== null;
-  }
-
-  public get showIncomingInvitation(): boolean {
-    return this.selectedIncomingInvitation !== null;
-  }
-
-  public get showSelectedItem(): boolean {
-    return this.showExistingInvitation || this.showIncomingInvitation || this.showSuggestedInvitation;
   }
 
   public setActiveTab(tab: string) {

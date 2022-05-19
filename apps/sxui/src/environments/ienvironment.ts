@@ -5,6 +5,7 @@ import { Feature } from '@hcworkspace/shared/mep-license-v3/model';
 export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
+  readonly applicationName: string;
   readonly applicationSettingsURI: string;
   readonly aptrinsicKey: string;
   readonly authenticationURI: string;
@@ -40,6 +41,7 @@ export interface IEnvironment {
 export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   applicationId = null;
+  applicationName = null;
   applicationSettingsURI = null;
   aptrinsicKey = null;
   authenticationURI = null;

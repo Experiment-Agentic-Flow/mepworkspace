@@ -110,6 +110,17 @@ describe('DataSerializer', () => {
       expect(callbackArgs.data.options.recalcOrdinal).toBe(false);
       expect(callbackArgs.data.options.runEnded).toBe(false);
     });
+
+    it('should invole save legend position callback if object group type is legend', () => {
+      dataSerializer.saveObjects([{ top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5, groupType: 'legend' }], {
+        notify: true,
+      });
+
+      expect(CallbackHandler.invoke).toHaveBeenCalled();
+      const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(callbackArgs.name).toBe(Constants.CALLBACK.saveLegendPositionCallBack);
+      expect(callbackArgs.data).toEqual({ top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5 });
+    });
   });
 
   describe('getSaveAnnotationsCommandData', () => {
@@ -191,7 +202,7 @@ describe('DataSerializer', () => {
               length: 0,
               count: 0,
               segment: 0,
-              groupId: '1234'
+              groupId: '1234',
             },
           },
         },
@@ -211,7 +222,7 @@ describe('DataSerializer', () => {
             length: 10.1,
             count: 4,
             segment: 8,
-            groupId: '1234'
+            groupId: '1234',
           },
         },
       });
@@ -287,7 +298,7 @@ describe('DataSerializer', () => {
               length: 0,
               count: 0,
               segment: 0,
-              groupId: '1234'
+              groupId: '1234',
             },
           },
         },

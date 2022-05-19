@@ -2,6 +2,7 @@ import { createAction, union } from '@ngrx/store';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  DescriptionByTakeoffIds,
   MultiPageRunProperties,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
@@ -201,6 +202,34 @@ export const saveAnnotationGroupsError = createAction(
   '[Annotations] Save Annotation Groups Error'
 )
 
+export const saveLinkedViewAnnotations = createAction(
+  '[Annotations] Save Linked View Annotations',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const saveLinkedViewAnnotationsSuccess = createAction(
+  '[Annotations] Save Linked View Annotations Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const saveLinkedViewAnnotationsError = createAction(
+  '[Annotations] Save Linked View Annotations Error'
+)
+
+export const deleteLinkedViewAnnotations = createAction(
+  '[Annotations] Delete Linked View Annotations',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const deleteLinkedViewAnnotationsSuccess = createAction(
+  '[Annotations] Delete Linked View Annotations Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+)
+
+export const deleteLinkedViewAnnotationsError = createAction(
+  '[Annotations] Delete Linked View Annotations Error'
+)
+
 export const annotationLayerChanged = createAction(
   '[Annotations] Layers Changed',
   (selectedLayerId: string) => ({ selectedLayerId })
@@ -294,8 +323,19 @@ export const unlinkTakeoffsSuccess = createAction(
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
 );
 
-export const unlinkTakeoffsError = createAction(
-  '[Annotations] Unlink Takeoffs Error',
+export const unlinkTakeoffsError = createAction('[Annotations] Unlink Takeoffs Error');
+
+export const updateDescriptionsByTakeoffIds = createAction(
+  '[Annotations] Update Descriptions By TakeoffIds',
+  (payload: DescriptionByTakeoffIds[]) => ({ payload })
+);
+export const updateDescriptionsByTakeoffIdsSuccess = createAction(
+  '[Annotations] Update Descriptions By TakeoffIds Success',
+  (payload: DescriptionByTakeoffIds[]) => ({ payload })
+);
+
+export const updateDescriptionsByTakeoffIdsError = createAction(
+  '[Annotations] Update Descriptions By TakeoffIds Error'
 );
 
 const allAnnotationActions = union({
@@ -360,7 +400,16 @@ const allAnnotationActions = union({
   cloneAndUnlinkAnnotationsError,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
-  unlinkTakeoffsError
+  unlinkTakeoffsError,
+  saveLinkedViewAnnotations,
+  saveLinkedViewAnnotationsSuccess,
+  saveLinkedViewAnnotationsError,
+  deleteLinkedViewAnnotations,
+  deleteLinkedViewAnnotationsSuccess,
+  deleteLinkedViewAnnotationsError,
+  updateDescriptionsByTakeoffIds,
+  updateDescriptionsByTakeoffIdsSuccess,
+  updateDescriptionsByTakeoffIdsError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

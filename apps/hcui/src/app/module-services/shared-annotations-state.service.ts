@@ -6,7 +6,7 @@ import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocoun
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -50,8 +50,9 @@ export class SharedAnnotationStateService extends StateService {
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
-  linkedViewsForDrawing$: Observable<View[]>;
-  linkedViewsLoaded$: Observable<boolean>;
+  featureQuantityColumn$: Observable<boolean>;
+  featureLengthCountAssemblies$: Observable<boolean>;
+  selectedSubJob$: Observable<SubJob>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -157,19 +158,10 @@ export class SharedAnnotationStateService extends StateService {
         map(scale => scale?.scaleType === ScaleType.NoScale));
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
-    this.linkedViewsLoaded$ = this.viewsFacade.loaded$;
+    this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
 
-    this.linkedViewsForDrawing$ = combineLatest([this.viewsFacade.allViews$, this.drawingsFacade.selectedDrawing$]).pipe(
-      map(([views,selectedDrawing]) => {
-        const linkedViews = [];
-        views.forEach((view) => {
-          if (!!view.linkedViewId && view.drawingId === selectedDrawing.id){
-            linkedViews.push(view);
-          }
-        })
-        return linkedViews;
-      }));
-
+    this.featureQuantityColumn$ = this.licenseFacade.featureQuantityColumn$;
+    this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
     //end of constructor
   }
 
@@ -198,7 +190,7 @@ export class SharedAnnotationStateService extends StateService {
   public loadViewsForEstimate(estimateId: any) {
     this.viewsFacade.loadViewsForEstimate(estimateId);
   }
-  
+
   getDrawingsForEstimate(estimateId: string) {
     return this.drawingService.getDrawingsForEstimate(estimateId);
   }

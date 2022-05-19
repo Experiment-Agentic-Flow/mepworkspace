@@ -27,7 +27,7 @@ describe('GraphicalTakeoffComponent', () => {
     waitForAsync(() => {
       const navigationFacadeStub = MockService(NavigationFacade);
       const toastServiceStub = MockService(ToastService);
-      
+
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
         isAnnotationGroupUpdated$: EMPTY,
@@ -51,6 +51,7 @@ describe('GraphicalTakeoffComponent', () => {
         saveAnnotations: () => {},
         updateAnnotationGroup: () => {},
         updateScale: () => {},
+        updateLineItemAnnotationGroup: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -84,6 +85,25 @@ describe('GraphicalTakeoffComponent', () => {
     const mockEventData = { annotationGroup: {}, quantity: 3 };
     component.updateAnnotationGroup(mockEventData);
     expect(updateAnnotationGroupSpy).toHaveBeenCalledWith(mockEventData.annotationGroup, mockEventData.quantity);
+  });
+
+  it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
+    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const mockEventData = { annotationGroup: {}, countedCount: 3, countedLength: 5 };
+    const mepDrawingsCanvasBase = fixture.debugElement.query(By.directive(DrawingsCanvasBaseComponent)).injector.get(DrawingsCanvasBaseComponent);
+    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
+
+    expect(updateLineItemAnnotationGroupSpy).toHaveBeenCalledWith(
+      mockEventData.annotationGroup,
+      mockEventData.countedCount,
+      mockEventData.countedLength
+    );
   });
 
   it('should set activeDrawing', () => {
@@ -711,17 +731,15 @@ describe('GraphicalTakeoffComponent', () => {
       }));
 
       [
-        {
-          assemblyType: AssemblyType.Count,
-          countedLength: 6,
-          countedCount: 7,
+         {
+          countedLength: 0,
+          countedCount: 0,
           expected: {
-            countedLength: 6,
-            countedCount: 7,
+            countedLength: undefined,
+            countedCount: undefined,
           }
         },
         {
-          assemblyType: AssemblyType.Count,
           countedLength: 0,
           countedCount: 7,
           expected: {
@@ -730,7 +748,6 @@ describe('GraphicalTakeoffComponent', () => {
           }
         },
         {
-          assemblyType: AssemblyType.Count,
           countedLength: 6,
           countedCount: 0,
           expected: {
@@ -739,20 +756,19 @@ describe('GraphicalTakeoffComponent', () => {
           }
         },
         {
-          assemblyType: AssemblyType.Length,
           countedLength: 6,
           countedCount: 7,
           expected: {
             countedLength: 6,
-            countedCount: undefined,
+            countedCount: 7,
           }
         }
       ].forEach((testcase) => {
-        it('should update assembly canvas quantity on selected line item and make count and length quantities fields readonly', fakeAsync(() => {
+        it('should update assembly canvas quantity on selected line item when the item isAssembly and the featureLengthCountAssemblies is enabled', fakeAsync(() => {
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'updateSelectedAssemblyQuantities');
           takeoffAddItemComponentReadyEventArgs = {
-            estimateLineItem: <EstimateLineItem>{ id: '1', assemblyType: testcase.assemblyType },
+            estimateLineItem: <EstimateLineItem>{ id: '1', isAssembly: true },
             api: {
               commit: () => {},
               cancel: () => {},
@@ -1073,5 +1089,21 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isSpinnerVisible).toBe(false);
     });
   });
-  
+
+
+  describe('onCancelCurrentTakeoff', () => {
+    it('should cancel the current takeoff', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+
+      spyOn(stateService, 'clearSelectedLineItem');
+      spyOn(component, 'onTakeoffCancelled');
+
+      component.onCancelCurrentTakeoff()
+
+      expect(component.onTakeoffCancelled).toHaveBeenCalled();
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+    });
+  });
 });

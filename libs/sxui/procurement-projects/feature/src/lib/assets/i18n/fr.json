@@ -43,15 +43,23 @@
       "orderedQuantity": "Quantité commandée",
       "outstandingQuantity": "Quantité en souffrance",
       "Order#": "N° de bon de commande",
+      "orderButton": {
+        "tooltip": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
+        "text": "Commande"
+      },
       "pricing": {
         "getPrice": "Obtenir des prix",
         "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
-        "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification"
+        "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
+        "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
+        "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer"
       }
     }
   },
   "projects": "Projets",
   "bomList": "Liste BOM",
+  "ordering": "Commande",
+  "returnToBOM": "Retour à Nomenclature",
   "estimator": "Calculateur",
   "projectManager": "Chef de projet",
   "internalProjectId": "ID de projet interne",
