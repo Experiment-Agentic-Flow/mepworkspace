@@ -87,7 +87,7 @@ describe('IdentityService', () => {
   it('should pull up the data sharing modal when dataSharingAccepted is null', fakeAsync(() => {
     const showModalSpy = spyOn(service.modalService, 'show').and.returnValue(mockModalRef);
     const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
-    getUserRelationsResponseBody.data = [new Relation()];
+    getUserRelationsResponseBody.data = [new Relation('','')];
     spyOn(service.profilesService, 'getUserRelations').and
     .returnValue(of(getUserRelationsResponseBody));
     spyOn(service.profilesService, 'accepted').and.returnValue(null);

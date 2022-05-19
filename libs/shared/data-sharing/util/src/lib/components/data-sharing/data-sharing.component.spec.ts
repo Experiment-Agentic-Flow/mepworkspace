@@ -70,6 +70,27 @@ describe('DataSharingComponent', () => {
     expect(errorEventSpy).toHaveBeenCalled();
   }))
 
+  it('should set accepted and consentRelationUuid when getUserRelations is true and the get succeeds', fakeAsync(() => {
+    component.dataSharingConfig.acceptedConsentTrn = 'test';
+    
+    const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
+    const relation = new Relation('testUuid', 'test');
+    getUserRelationsResponseBody.data[0] = relation
+
+    const getSpy = spyOn(component.profilesService, 'getUserRelations').and.returnValue(of(getUserRelationsResponseBody));
+    spyOn(component.profilesService, 'getConsentRelationUuid').and.returnValue('testUuid')
+    const acceptedSpy = spyOn(component.profilesService, 'accepted').and.returnValue(true);
+
+    component.getUserRelations = true;
+    component.ngOnInit();
+    tick();
+
+    expect(getSpy).toHaveBeenCalled();
+    expect(acceptedSpy).toHaveBeenCalled();
+    expect(component.consentRelationUuid).toBe('testUuid');
+    expect(component.accepted).toBe(true);
+  }))
+
   it('should emit an error event when the delete fails', fakeAsync(() => {
 
     component.dataSharingConfig.acceptedConsentTrn = 'test';
