@@ -20,6 +20,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
   takeoffModes = ['Length', 'Count', 'Area'];
   takeoffMode = this.takeoffModes[0];
   accessToken = '';
+  description = '';
 
   constructor(private stateService: StateService) {
     stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
@@ -119,12 +120,26 @@ export class DebugToolsPanelComponent implements OnDestroy {
     });
   }
 
-  filterAnnotationsByTakeoffIds(){
+  filterAnnotationsByTakeoffIds() {
     this.stateService.handleDebugMessage({
       action: 'filterTakeoff',
       actionParams: {
         takeoffId: [this.takeoffId],
       },
     });
+  }
+
+  updateDescriptionByTakeoffIds() {
+    if (this.takeoffId) {
+      this.stateService.handleDebugMessage({
+        action: 'updateDescriptionsByTakeoffIds',
+        actionParams: [
+          {
+            description: this.description,
+            takeoffIds: [this.takeoffId],
+          },
+        ],
+      });
+    }
   }
 }

@@ -6,6 +6,7 @@ import { LayerNode } from "@hcworkspace/shared/layers/data-access";
 import { Observable } from "rxjs";
 import { Count, SearchResult, SelectedMatch } from "@hcworkspace/shared/autocount/model";
 import { View } from "@hcworkspace/shared/views/model";
+import { SubJob } from "@hcworkspace/shared/estimates/model";
 
 export abstract class StateService {
     abstract allDrawings$: Observable<Drawing[]>;
@@ -38,6 +39,7 @@ export abstract class StateService {
     abstract isDrawingsLoaded$: Observable<boolean>;
     abstract featureQuantityColumn$: Observable<boolean>;
     abstract featureLengthCountAssemblies$: Observable<boolean>;
+    abstract selectedSubJob$: Observable<SubJob>;
 
 
     abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
