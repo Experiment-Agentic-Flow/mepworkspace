@@ -154,6 +154,15 @@ export class EstimateLineItemService {
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
   }
 
+  updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
+    const formData = new FormData();
+
+    formData.append('key', estimateLineItemId);
+    formData.append('values', JSON.stringify({ count: count, length: length }));
+
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
+  }
+
   replaceEstimateLineItem(requestData) {
     //set the id of the selectedLineItem with null because because its not used for replacement on server
     requestData.selectedLineItem.id = null;

@@ -104,7 +104,8 @@ export default class Constants {
     filterAnnotationByTakeoffIds: 'filterAnnotationByTakeoffIds',
     cancelDrawingCompareCallBack: 'cancelDrawingCompareCallBack',
     drawingChangedCallBack: 'drawingChangedCallBack',
-    sortLegend: 'sortLegend'
+    sortLegendCallBack: 'sortLegendCallBack',
+    saveLegendPositionCallBack: 'saveLegendPositionCallBack'
   };
 
   static EVENTS = {
