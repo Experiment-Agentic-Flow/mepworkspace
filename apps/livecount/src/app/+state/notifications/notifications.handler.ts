@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -150,6 +150,17 @@ export class NotificationsHandler {
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
         this.canvasManager.filterAnnotationsByTakeoffIds(takeoffIds);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds: {
+        this.annotationsFacade.updateDescriptionsByTakeoffIds(message.actionParams);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.updateDescription: {
+        const descriptionByTakeoffIds: DescriptionByTakeoffIds[] = [
+          { description: message.actionParams.description, takeoffIds: [message.actionParams.takeoffId] },
+        ];
+        this.annotationsFacade.updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
         break;
       }
       default: {
