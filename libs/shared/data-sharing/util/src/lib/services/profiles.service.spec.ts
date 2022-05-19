@@ -30,10 +30,17 @@ describe('ProfilesService', () => {
     expect(postSpy).toHaveBeenCalled();
   })
 
-  it('should call post when postUserRelation is called', () => {
+  it('should call post when postUserRelation is called with accepted set to true', () => {
     const postSpy = spyOn(service.http, 'post');
     
     service.postUserRelation('test', true);
+    expect(postSpy).toHaveBeenCalled();
+  })
+
+  it('should call post when postUserRelation is called with accepted set to false', () => {
+    const postSpy = spyOn(service.http, 'post');
+    
+    service.postUserRelation('test', false);
     expect(postSpy).toHaveBeenCalled();
   })
 
@@ -44,15 +51,45 @@ describe('ProfilesService', () => {
     expect(deleteSpy).toHaveBeenCalled();
   })
 
-  it('should find the correct consentRelationUuid when getConsentRelationUuid is called', () => {
+  it('should find the correct accepted consentRelationUuid when getConsentRelationUuid is called', () => {
     const relations = [new Relation('testUuid', 'testTrn')]
     service.dataSharingConfig.acceptedConsentTrn = 'testTrn';
     expect(service.getConsentRelationUuid(relations)).toBe('testUuid');
+  })
+  
+    it('should find the correct rejected consentRelationUuid when getConsentRelationUuid is called', () => {
+      const relations = [new Relation('testUuid', 'testTrn')]
+      service.dataSharingConfig.rejectedConsentTrn = 'testTrn';
+      expect(service.getConsentRelationUuid(relations)).toBe('testUuid');
+    })
+
+  it('should find the correct accepted value when getConsentRelationUuid is called', () => {
+    const relations = [new Relation('testUuid', 'testTrn')]
+    service.dataSharingConfig.acceptedConsentTrn = 'testTrn';
+    expect(service.accepted(relations)).toBe(true);
   })
 
   it('should find the correct accepted value when getConsentRelationUuid is called', () => {
     const relations = [new Relation('testUuid', 'testTrn')]
     service.dataSharingConfig.acceptedConsentTrn = 'testTrn';
     expect(service.accepted(relations)).toBe(true);
+  })
+
+  it('should return true when accepted is called with the acceptedConsentTrn', () => {
+    const relations = [new Relation('testUuid', 'testTrn')]    
+    service.dataSharingConfig.acceptedConsentTrn = 'testTrn';
+
+    expect(service.accepted(relations)).toBe(true)
+  })
+
+  it('should return true when accepted is called with the acceptedConsentTrn', () => {
+    const relations = [new Relation('testUuid', 'testTrn')]    
+    service.dataSharingConfig.rejectedConsentTrn = 'testTrn';
+
+    expect(service.accepted(relations)).toBe(false)
+  })
+
+  it('should return null from getConsentRelationUuid if the acceptedConsentTrn and rejectedConsentTrn are not found in the relations', () => {
+    expect(service.getConsentRelationUuid([])).toBeNull();
   })
 });
