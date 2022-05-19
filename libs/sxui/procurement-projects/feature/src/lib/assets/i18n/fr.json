@@ -56,8 +56,33 @@
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
       }
     },
-    "orderItems": {
-      "title": "Items in Order"
+    "orders": {
+      "orderDetails": "Order Details",
+      "projectName": "Nom du projet",
+      "bomName": "Nom de la liste BOM",
+      "purchaseOrder": "Purchase Order #",
+      "supplier": "Fournisseur",
+      "account": "Account #",
+      "emailOrderToSupplier": "Email order to supplier",
+      "contactEmail": "Contact Email",
+      "deliveryDetails": "Delivery Details",
+      "requiredDate": "Required By Date",
+      "datePlaceholder": "jj/mm/aaaa",
+      "dateDisplayFormat": "dd/MM/yyyy",
+      "cancel": "Annuler",
+      "shippingAddress": "Shipping Address",
+      "billingAddress": "Billing Address",
+      "internalNotes": "Internal Notes",
+      "orderStatuses": {
+        "draft": "En traitement"
+      },
+      "orderItems": {
+        "title": "Items in Order",
+        "itemDescription": "Item Description",
+        "size": "Size",
+        "price": "Price($)",
+        "quantity": "Qty"
+      }
     }
   },
   "projects": "Projets",

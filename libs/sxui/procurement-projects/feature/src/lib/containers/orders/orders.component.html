@@ -1,19 +1,18 @@
-<div id="ordersContainer">
-    <div id="breadcrumbsContainer">
-        <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
-    </div>
-    <div id="toolbarContainer">
-        <mep-toolbar
-            id="ordersToolBar"
-            class="mep-toolbar"
-            [toolbarItems]="ordersToolbarItems"
-            [toolbarHeight]="32"
-        >
-        </mep-toolbar>
-    </div>
+<div class="orders-container">
+  <div class="orders-navigation-breadcrumbs">
+    <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
+  </div>
 
-    <div class="order-items--container">
-        <mep-order-items></mep-order-items>
-    </div>
+  <div class="orders-toolbar">
+    <mep-toolbar id="ordersToolBar" class="mep-toolbar" [toolbarItems]="ordersToolbarItems" [toolbarHeight]="32">
+    </mep-toolbar>
+  </div>
 
+  <div class="details-container">
+    <mep-sxui-order-details></mep-sxui-order-details>
+  </div>
+
+  <div class="order-items-container">
+    <mep-order-items></mep-order-items>
+  </div>
 </div>
