@@ -668,8 +668,8 @@ describe('CanvasComponent', () => {
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.legend,
-      name: CANVAS_CALLBACK.sortLegend,
-      data: {columnHeaderId:'columnHeaderId'},
+      name: CANVAS_CALLBACK.sortLegendCallBack,
+      data: { columnHeaderId: 'columnHeaderId' },
     };
     component.callbackDelegate(callback);
     expect(legendProcessor.sortLegend).toHaveBeenCalledWith(
@@ -678,9 +678,8 @@ describe('CanvasComponent', () => {
         id: 'test-drawing-id',
       },
       [{ id: 'test-annotation-id' }]
-    );    
+    );
   });
-
 
   it('should process a mode command', () => {
     const mockModeCommand: CanvasCommand = {
