@@ -5,6 +5,7 @@ import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ImageUtil } from '@hcworkspace/shared/util';
 import { fabric } from 'fabric';
+import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
 import { ExportProcessor, libs } from './export.processor';
 
@@ -15,6 +16,12 @@ describe('ExportProcessor', () => {
   let imageUtil: ImageUtil;
 
   let exportProcessor: ExportProcessor;
+
+  const mockPdf = {
+    output: jasmine.createSpy('jsPDF.output'),
+    save: jasmine.createSpy('jsPDF.save'),
+    addImage: jasmine.createSpy('jsPDF.addImage')
+  } as any as jsPDF;
 
   beforeEach(() => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
@@ -120,14 +127,17 @@ describe('ExportProcessor', () => {
 
   describe('exportCanvasToSvgPdf', () => {
     it('should return the exported canvas as svg in a document', async () => {
-      (libs.jsPDF as any as jasmine.Spy).and.callFake(() => {
-        return  { }
+      (libs.jsPDF as any as jasmine.Spy).and.callFake(function (orientation, px, format) {
+        Object.assign(mockPdf, orientation, px, format)
+        return mockPdf;
       });
+
       const canvas = {
         getHeight: jasmine.createSpy('canvas.getHeight'),
         getWidth: jasmine.createSpy('canvas.getWidth'),
         toSVG: jasmine.createSpy('canvas.toSVG'),
       } as any as fabric.Canvas;
+
       (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
@@ -141,8 +151,9 @@ describe('ExportProcessor', () => {
 
   describe('exportCanvasToPngPdf', () => {
     it('should return the exported canvas as svg in a document', async () => {
-      (libs.jsPDF as any as jasmine.Spy).and.callFake(() => {
-        return  { addImage: () => { }}
+      (libs.jsPDF as any as jasmine.Spy).and.callFake(function (orientation, px, format) {
+        Object.assign(mockPdf, orientation, px, format);
+        return mockPdf;
       });
       const canvas = {
         getHeight: jasmine.createSpy('canvas.getHeight'),
