@@ -6,10 +6,10 @@ import {
   Origin,
   WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
-import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import {
@@ -77,7 +77,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private estimateLineItemService: EstimateLineItemService,
     private takeoffWbsService: TakeoffWbsBuilderService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
