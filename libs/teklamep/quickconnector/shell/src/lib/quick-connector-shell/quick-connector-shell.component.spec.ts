@@ -33,7 +33,7 @@ describe('QuickConnectorShellComponent', () => {
     Solutions: {
       solutions: [],
       selectedSolution: undefined,
-      showSolutionsLoadingScreen: false
+      showRetrievingSolutionsLoading: false
     },
     ProductLines: {
       productLines: {}
@@ -96,7 +96,7 @@ describe('QuickConnectorShellComponent', () => {
   it('check if there is content or not', () => {
     store.setState({
       ...mockedState,
-      Solutions: { ...mockedState.Solutions, selectedSolution: null }
+      Solutions: { ...mockedState.Solutions, selectedSolution: null, showRetrievingSolutionsLoading:false }
     });
 
     component.ngOnInit();
