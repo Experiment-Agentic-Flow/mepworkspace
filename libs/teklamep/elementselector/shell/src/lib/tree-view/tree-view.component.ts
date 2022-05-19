@@ -38,6 +38,7 @@ export class TreeViewComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>,
     private readonly editCompStore: Store<fromESState.EditComponentState>,
+    private readonly commonPropertiesStore: Store<fromESState.CommonPropertiesState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService
@@ -126,25 +127,33 @@ export class TreeViewComponent implements OnInit {
    * Preselects the productline
    */
   preselectProductLine() {
-    this.editCompStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
-      if (editComponent) {
-        const selectedManufacturer = this.manufacturers.find(
-          (manufacturer) => manufacturer.id === editComponent.product.manufacturerName
-        );
-        if (
-          selectedManufacturer &&
-          selectedManufacturer.productLineList &&
-          selectedManufacturer.productLineList.length > 0
-        ) {
-          const selectedProductLine = selectedManufacturer.productLineList.find(
-            (productline) => productline.id === editComponent.product.line
-          );
-          if (selectedProductLine) {
-            this.selectItem({ itemData: selectedProductLine });
-          }
-        }
+    this.commonPropertiesStore.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
+      if (commonProperties && Object.keys(commonProperties).length) {
+        this.selectProductLine(commonProperties.manufacturerName, commonProperties.productLine);
       }
     });
+
+    this.editCompStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
+      if (editComponent) {
+        this.selectProductLine(editComponent.product.manufacturerName, editComponent.product.line);
+      }
+    });
+  }
+
+  selectProductLine(manufacturerName: string, productLine: string) {
+    const selectedManufacturer = this.manufacturers.find((manufacturer) => manufacturer.id === manufacturerName);
+    if (
+      selectedManufacturer &&
+      selectedManufacturer.productLineList &&
+      selectedManufacturer.productLineList.length > 0
+    ) {
+      const selectedProductLine = selectedManufacturer.productLineList.find(
+        (productline) => productline.id === productLine
+      );
+      if (selectedProductLine) {
+        this.selectItem({ itemData: selectedProductLine });
+      }
+    }
   }
 
   /**

@@ -849,7 +849,8 @@
       "uncount": "Ungezählte Punkte",
       "undo": "Rückgängig machen",
       "copy": "Kopieren",
-      "paste": "Einfügen"
+      "paste": "Einfügen",
+      "addToRun": "Zum Ausführen hinzufügen"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
