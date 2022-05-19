@@ -69,7 +69,7 @@ export class EstimateLineItemService {
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    if(estimateLineItem.catalog.toLowerCase() === "custom") {
+    if(this.isNewCustomItem(estimateLineItem)) {
       return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/customlineitem`, estimateLineItem);
     }
     const formData = new FormData();
@@ -150,6 +150,15 @@ export class EstimateLineItemService {
 
     formData.append('key', estimateLineItemId);
     formData.append('values', JSON.stringify({ quantity: quantityNum }));
+
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
+  }
+
+  updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
+    const formData = new FormData();
+
+    formData.append('key', estimateLineItemId);
+    formData.append('values', JSON.stringify({ count: count, length: length }));
 
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
   }
@@ -320,6 +329,13 @@ export class EstimateLineItemService {
         );
         return estimateLineItem;
       })
+    );
+  }
+
+  private isNewCustomItem(estimateLineItem: EstimateLineItem) {
+    return (
+      estimateLineItem.catalog.toLowerCase() === 'custom' && !estimateLineItem.isAssembly &&
+      (estimateLineItem.itemId == null || estimateLineItem.itemId === '')
     );
   }
 
