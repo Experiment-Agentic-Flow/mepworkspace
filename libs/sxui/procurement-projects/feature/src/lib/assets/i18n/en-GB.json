@@ -52,12 +52,15 @@
         "selectToGetPrice": "To get prices, select an item(s) first",
         "getPriceRequestFailedMessage": "Failed to send items for pricing",
         "priceUpdateSuccessMessage": "Prices have been updated",
-        "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again"
+        "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
+        "userDefinedPriceTooltip": "Supplier Price set by user"
       }
     }
   },
   "projects": "Projects",
   "bomList": "BOM List",
+  "ordering": "Ordering",
+  "returnToBOM": "Return to BOM",
   "estimator": "Estimator",
   "projectManager": "Project Manager",
   "internalProjectId": "Internal Project ID",
