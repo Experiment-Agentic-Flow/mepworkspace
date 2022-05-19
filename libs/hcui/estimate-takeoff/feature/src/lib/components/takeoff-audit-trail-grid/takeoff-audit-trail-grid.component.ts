@@ -115,6 +115,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.allowColumnReordering = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.filterRow.showOperationChooser = true;
+    this.gridOptions.stateStoring.type = 'sessionStorage';
 
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
@@ -417,7 +418,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     let quantityToDisplay = null;
     let isReadOnlyCell = false;
     let showAnnotation = false;
-
 
     switch (cell.column.dataField) {
       case wbsColumn?.dataField:
