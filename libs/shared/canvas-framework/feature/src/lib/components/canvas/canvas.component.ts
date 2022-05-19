@@ -19,7 +19,7 @@ import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
 import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
@@ -250,6 +250,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               const clearSelection = !selectedId;
 
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
+              this.refreshLegend();
               if (
                 changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length &&
                 clearSelection
@@ -348,7 +349,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
       case COMMAND.toggleLegend:
-        this.toggleLegend(true);
+        this.toggleLegend();
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -364,16 +365,26 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  private toggleLegend(enable: boolean) {
-    this.legendProcessor.toggleLegend(enable, this.activeDrawing, this.activeAnnotations?.objects);
+  private toggleLegend() {
+    const isLegendActive = this.legendProcessor.isLegendActive(this.activeDrawing);
+    this.legendProcessor.toggleLegend(!isLegendActive, this.activeDrawing, this.activeAnnotations?.objects);
+  }
+
+  private refreshLegend() {
+    this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations?.objects);
+  }
+
+  private saveLegendPosition(legendPosition: LegendPosition) {
+    this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
   }
 
   clearAnnotations() {
     this.canvasManager.clearAnnotations();
   }
 
-  loadAnnotations(annotations) {
-    this.canvasManager.loadAnnotations(annotations, null, null);
+  loadAnnotations() {
+    this.canvasManager.loadAnnotations(this.activeAnnotations, null, null);
+    this.refreshLegend();
   }
 
   processAnnotationsChange() {
@@ -407,8 +418,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
+
           if (callbackEvent.name === CANVAS_CALLBACK.unloadAnnotationsCallback) {
-            this.loadAnnotations(this.activeAnnotations);
+            this.loadAnnotations();
           }
           if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
             const activeDrawingClone = { ...this.activeDrawing };
@@ -416,6 +428,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
             this.setCanvasViewPort();
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK.saveLegendPositionCallBack) {
+            this.saveLegendPosition(callbackEvent.data);
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:

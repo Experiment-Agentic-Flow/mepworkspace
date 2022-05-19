@@ -41,6 +41,9 @@ describe('EstimateTakeoffEffects', () => {
       getDataSourceConfiguration() {
         return undefined;
       },
+      updateLineItemQuantities() {
+        return EMPTY;
+      },
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -871,6 +874,52 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('updateLineItemQuantities$', () => {
+    it('should call updateLineItemQuantities() method and dispatch updateLineItemQuantitiesSuccess() action when service result is valid', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'updateLineItemQuantities').and.returnValue(of(true));
+
+      actions$.next(EstimateTakeoffActions.updateLineItemQuantities({ itemId: '12345', count: 7, length: 3 }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.updateLineItemQuantities$.subscribe(
+        (action) => emits.push(action),
+        () => {}
+      );
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.updateLineItemQuantitiesSuccess());
+      expect(serviceSpy).toHaveBeenCalledWith('12345', 7, 3);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateLineItemQuantities()', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.updateLineItemQuantities = jasmine
+        .createSpy('updateLineItemQuantity')
+        .and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      actions$.next(EstimateTakeoffActions.updateLineItemQuantities({ itemId: '12345', count: 7, length: 3 }));
+
+      const emits = [];
+      effect.updateLineItemQuantities$.subscribe(
+        (action) => emits.push(action),
+        () => {}
+      );
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(createToastSpy).toHaveBeenCalled();
     });
   });
 });

@@ -76,6 +76,7 @@
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
       "@hcworkspace/luckinsmodule": ["libs/luckinsmodule/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
+      "@hcworkspace/shared/data-sharing/util": ["libs/shared/data-sharing/util/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
@@ -154,6 +155,8 @@
       "@hcworkspace/shared/login-orchestration/data-access": [
         "libs/shared/login-orchestration/data-access/src/index.ts"
       ],
+      "@hcworkspace/shared/logout/data-access": ["libs/shared/logout/data-access/src/index.ts"],
+      "@hcworkspace/shared/logout/feature": ["libs/shared/logout/feature/src/index.ts"],
       "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/data-access": ["libs/shared/mep-license-v3/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/feature": ["libs/shared/mep-license-v3/feature/src/index.ts"],

@@ -1,1 +1,14 @@
-<p>orders works!</p>
+<div id="ordersContainer">
+    <div id="breadcrumbsContainer">
+        <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
+    </div>
+    <div id="toolbarContainer">
+        <mep-toolbar
+            id="ordersToolBar"
+            class="mep-toolbar"
+            [toolbarItems]="ordersToolbarItems"
+            [toolbarHeight]="32"
+        >
+        </mep-toolbar>
+    </div>
+</div>
