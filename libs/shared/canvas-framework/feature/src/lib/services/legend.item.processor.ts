@@ -34,9 +34,7 @@ export class LegendItemProcessor {
   private readonly maxStrokeWidth = 12;
   private readonly styleLineLength = 75;
 
-  constructor(
-    private translocoService: TranslocoService
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   /**
    * Creates an array of legend items based on an array of grouped annotations.
@@ -64,7 +62,7 @@ export class LegendItemProcessor {
     const legendItem: LegendItem = {
       estimator: '',
       quantity: 0,
-      type : {key:'', value:''},
+      type: { key: '', value: '' },
       description: [''],
       showQuantity: annotations[0].groupType === GROUP_TYPE.connectedLine,
       svgShapes: [],
@@ -234,11 +232,12 @@ export class LegendItemProcessor {
       return false;
     }
 
-    if (!legendItem.type.key) {     
+    if (!legendItem.type.key) {
       legendItem.type.key = this.convertToLegendType(currentAnnotation.groupType);
       switch (legendItem.type.key) {
         case GROUP_TYPE.pointGroup:
-        case GROUP_TYPE.searchResults: {
+        case GROUP_TYPE.searchResults:
+        default: {
           legendItem.type.value = this.translocoService.translate(`${featureScopeName}.legendItemCount`);
           break;
         }
@@ -246,12 +245,7 @@ export class LegendItemProcessor {
           legendItem.type.value = this.translocoService.translate(`${featureScopeName}.legendItemLenght`);
           break;
         }
-        default: {
-          legendItem.type.value = legendItem.type.key;
-          break;
-        }
       }
-
     }
 
     if (!legendItem.estimator) {
