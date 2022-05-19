@@ -55,6 +55,9 @@
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       }
+    },
+    "orderItems": {
+      "title": "Items in Order"
     }
   },
   "projects": "Projekte",

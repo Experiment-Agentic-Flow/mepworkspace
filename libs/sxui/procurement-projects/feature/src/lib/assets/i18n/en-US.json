@@ -55,6 +55,13 @@
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
       }
+    },
+    "orderItems": {
+      "title": "Items in Order",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "price": "Price($)",
+      "quantity": "Qty"
     }
   },
   "projects": "Projects",
