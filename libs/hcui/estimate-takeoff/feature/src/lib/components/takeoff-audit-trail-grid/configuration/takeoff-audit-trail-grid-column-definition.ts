@@ -420,20 +420,17 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     return query;
   }
 
-  countFilterExpression() {
-    const value = arguments[0];
-    let operator = arguments[1];
-
-    if (operator == null) {
-      operator = '=';
+  countFilterExpression(filterValue, selectedFilterOperation) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
     }
 
-    if (operator === 'between') {
+    if (selectedFilterOperation === 'between') {
       return [
         [
-          ['quantity', '>=', value[0]],
+          ['quantity', '>=', filterValue[0]],
           'and',
-          ['quantity', '<=', value[1]],
+          ['quantity', '<=', filterValue[1]],
           'and',
           ['measureType', '=', 'count'],
           'and',
@@ -445,9 +442,9 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         ],
         'or',
         [
-          ['assemblyCount', '>=', value[0]],
+          ['assemblyCount', '>=', filterValue[0]],
           'and',
-          ['assemblyCount', '<=', value[1]],
+          ['assemblyCount', '<=', filterValue[1]],
           'and',
           [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
         ],
@@ -456,7 +453,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
     return [
       [
-        ['quantity', operator, value],
+        ['quantity', selectedFilterOperation, filterValue],
         'and',
         ['measureType', '=', 'count'],
         'and',
@@ -467,24 +464,25 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         ['assemblyType', '<>', 'LnC'],
       ],
       'or',
-      [['assemblyCount', operator, value], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
+      [
+        ['assemblyCount', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
     ];
   }
 
-  lengthFilterExpression() {
-    const value = arguments[0];
-    let operator = arguments[1];
-
-    if (operator == null) {
-      operator = '=';
+  lengthFilterExpression(filterValue, selectedFilterOperation) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
     }
 
-    if (operator === 'between') {
+    if (selectedFilterOperation === 'between') {
       return [
         [
-          ['quantity', '>=', value[0]],
+          ['quantity', '>=', filterValue[0]],
           'and',
-          ['quantity', '<=', value[1]],
+          ['quantity', '<=', filterValue[1]],
           'and',
           ['measureType', '=', 'length'],
           'and',
@@ -496,9 +494,9 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         ],
         'or',
         [
-          ['assemblyLength', '>=', value[0]],
+          ['assemblyLength', '>=', filterValue[0]],
           'and',
-          ['assemblyLength', '<=', value[1]],
+          ['assemblyLength', '<=', filterValue[1]],
           'and',
           [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
         ],
@@ -507,7 +505,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
     return [
       [
-        ['quantity', operator, value],
+        ['quantity', selectedFilterOperation, filterValue],
         'and',
         ['measureType', '=', 'length'],
         'and',
@@ -518,7 +516,11 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         ['assemblyType', '<>', 'LnC'],
       ],
       'or',
-      [['assemblyLength', operator, value], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
+      [
+        ['assemblyLength', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
     ];
   }
 }
