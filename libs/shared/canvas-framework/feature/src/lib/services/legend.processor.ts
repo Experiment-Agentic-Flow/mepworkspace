@@ -553,7 +553,7 @@ export class LegendProcessor {
   /**
    * Sorts legend on canvas and saves sorting on drawing.
    */
-  public sortLegend(columnHeaderId: string, drawing: Drawing, annotations: Annotation[]) {
+   public async sortLegend(columnHeaderId: string, drawing: Drawing, annotations: Annotation[]) {
     if (!drawing || !annotations) {
       return;
     }

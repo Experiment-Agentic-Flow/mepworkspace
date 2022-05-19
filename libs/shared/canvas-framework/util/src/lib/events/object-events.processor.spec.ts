@@ -560,8 +560,6 @@ describe('ObjectEventsProcessor', () => {
   describe('onMouseDown events to check legend sort', () => {
     let legend;
     beforeEach(() => {
-      // ActiveTool.setTool({ name: '' } as CanvasTool);
-
       legend = AnnotationsHelper.generateAnnotationObjects.legend();
     });
 
