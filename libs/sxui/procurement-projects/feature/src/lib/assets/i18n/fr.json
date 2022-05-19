@@ -55,6 +55,9 @@
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
       }
+    },
+    "orderItems": {
+      "title": "Items in Order"
     }
   },
   "projects": "Projets",

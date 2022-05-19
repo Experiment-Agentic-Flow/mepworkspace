@@ -32,6 +32,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { OrdersComponent } from './containers/orders/orders.component';
 import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrderItemsComponent } from './components/order-items/order-items.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -107,6 +108,7 @@ export const projectRoutes: Route[] = [
     BomItemIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
     OrdersComponent,
+    OrderItemsComponent,
   ],
   exports: [],
   providers: [
