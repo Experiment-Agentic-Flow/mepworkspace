@@ -1,30 +1,33 @@
 import { Injectable } from '@angular/core';
-import { of, throwError } from 'rxjs';
-import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen } from 'rxjs/operators';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { Router } from '@angular/router';
+import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { MepAuthenticateFacade } from './mep-authenticate.facade';
-import { MepAuthenticateState } from './mep-authenticate.reducer';
+import { of, throwError } from 'rxjs';
+import { catchError, delay, filter, map, mergeMap, retryWhen, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { MepCredentialService } from '../services/mep-credential.service';
 import { TokenParserService } from '../services/token-parser.service';
-
 import {
-  MepAuthenticateActionTypes,
-  Logout,
+  AuthenticatedLogin,
+  Authorize,
   ClearToken,
-  LogoutSuccess,
   GetSession,
   GetSessionError,
-  SessionAcquired,
   Login,
-  Authorize,
-  UpdateAccessToken,
   LoginIsValid,
+  Logout,
+  LogoutStart,
+  LogoutSuccess,
+  MepAuthenticateActionTypes,
+  SessionAcquired,
   SetToken,
-  TokenRefreshSuccess,
   TokenRefreshFailed,
-  AuthenticatedLogin,
+  TokenRefreshSuccess,
+  UpdateAccessToken
 } from './mep-authenticate.actions';
+import { MepAuthenticateFacade } from './mep-authenticate.facade';
+import { MepAuthenticateState } from './mep-authenticate.reducer';
+
 
 @Injectable({
   providedIn: 'root',
@@ -32,11 +35,32 @@ import {
 export class MepAuthenticateEffects {
   constructor(
     private actions$: Actions,
+    private router: Router,
     private dataPersistence: DataPersistence<MepAuthenticateState>,
     private mepCredentialService: MepCredentialService,
     private tokenParser: TokenParserService,
     private mepAuthenticateFacade: MepAuthenticateFacade
-  ) {}
+  ) { }
+
+  logout$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        LicenseActionTypes.renewLicenseFailureCausedByInactivity,
+        LicenseActionTypes.renewLicenseFailure
+      ),
+      switchMap(() => of(new LogoutStart())))
+  );
+
+  navigateToLogout$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.LogoutStart),
+      tap(() => {
+        this.router.navigate(['logout']);
+      }),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      mergeMap(([_, sessionToken]) => of(new Logout(sessionToken.uuid)))
+    )
+  );
 
   authLogout$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT),
@@ -45,6 +69,29 @@ export class MepAuthenticateEffects {
     withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
     mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])
   ));
+
+  loggedOut$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
+        withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
+        filter(([_, authenticated]) => !authenticated),
+        tap(([action, _]) => {
+          this.router.navigate([
+            'externalRedirect',
+            {
+              externalUrl:
+                this.mepCredentialService.logoutUrl +
+                '?id_token_hint=' +
+                (action as LogoutSuccess).payload.idToken +
+                '&post_logout_redirect_uri=' +
+                this.mepCredentialService.redirectUrl,
+            },
+          ]);
+        })
+      ),
+    { dispatch: false }
+  );
 
   getSession$ = createEffect(() => this.dataPersistence.pessimisticUpdate(MepAuthenticateActionTypes.GetSession, {
     run: (action: GetSession, state: any) => {
