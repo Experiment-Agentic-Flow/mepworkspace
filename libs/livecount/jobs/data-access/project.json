@@ -2,7 +2,7 @@
   "projectType": "library",
   "root": "libs/livecount/jobs/data-access",
   "sourceRoot": "libs/livecount/jobs/data-access/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
