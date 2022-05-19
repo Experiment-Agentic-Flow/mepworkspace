@@ -35,7 +35,7 @@ export class OrderDetailsComponent implements OnInit {
 
   onSelectedContactsChange(event) {
     const contactEmail = event.map((contact) => contact.email);
-    this.orderDetailsModel = contactEmail;
+    this.orderDetailsModel.contactEmail = contactEmail;
     this.orderForm.get('contactEmail').setValue(contactEmail);
   }
 
