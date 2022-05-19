@@ -52,7 +52,8 @@
         "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
         "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
-        "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut"
+        "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
+        "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       }
     }
   },
