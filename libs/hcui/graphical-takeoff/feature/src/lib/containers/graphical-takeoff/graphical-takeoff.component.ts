@@ -7,7 +7,6 @@ import {
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { StateService as CanvasFrameWorkStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -57,15 +56,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private navigationFacade: NavigationFacade,
-    private toastService: ToastService,
-    private canvasStateService: CanvasFrameWorkStateService
+    private toastService: ToastService
   ) {
     this.stateService.selectedDrawing$
       .pipe(
         takeWhile(() => this.alive),
         distinctUntilChanged()
       )
-      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));   
   }
 
   ngOnInit() {
@@ -94,8 +92,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
 
-    this.showAssemblies$ = this.canvasStateService.enableCraftTableAssembly$
-      .pipe(takeWhile(() => this.alive));
+    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
 
     this.setupSaveAnnotations();
   }

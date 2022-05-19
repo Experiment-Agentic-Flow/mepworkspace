@@ -57,7 +57,6 @@ export abstract class StateService {
   abstract enableManualLinkedCountTool$: Observable<boolean>;
   abstract enableManualLinkedLengthTool$: Observable<boolean>;
   abstract enableLinkedViewTool$: Observable<boolean>;
-  abstract enableCraftTableAssembly$: Observable<boolean>;
 
   abstract saveLegend(drawingId: string, legend: Legend): void;
 }
