@@ -1,5 +1,5 @@
 using MEP.automation.core;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.Jobs;
 using System.Threading;
 using System;
 
