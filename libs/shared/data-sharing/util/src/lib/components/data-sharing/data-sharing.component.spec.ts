@@ -75,13 +75,11 @@ describe('DataSharingComponent', () => {
     component.dataSharingConfig.acceptedConsentTrn = 'test';
     component.accepted = true;
 
-    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(asyncError(errorResponse));
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
     component.submitNewUserRelation();
     tick()
 
-    expect(deleteSpy).toHaveBeenCalled();
     expect(errorEventSpy).toHaveBeenCalled();
   }))
 
@@ -89,7 +87,6 @@ describe('DataSharingComponent', () => {
     
     component.dataSharingConfig.acceptedConsentTrn = 'test'
 
-    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
     const postSpy = spyOn(component.profilesService, 'postUserRelation').and.returnValue(asyncError(errorResponse));
     const errorEventSpy = spyOn(component.errorResponse, 'emit');
 
@@ -98,7 +95,6 @@ describe('DataSharingComponent', () => {
     component.submitNewUserRelation();
     tick();
 
-    expect(deleteSpy).toHaveBeenCalled();
     expect(postSpy).toHaveBeenCalled();
     expect(errorEventSpy).toHaveBeenCalled();
   }))
@@ -106,6 +102,7 @@ describe('DataSharingComponent', () => {
   it('should emit an accepted event when the post succeeds with accepted set to true', fakeAsync(() => {
     
     component.dataSharingConfig.acceptedConsentTrn = 'test'
+    component.consentRelationUuid = 'test';
 
     const getSpy = spyOn(component.profilesService, 'getUserRelations').and.returnValue(new BehaviorSubject(getUserRelationsResponseBody));
     const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
@@ -126,6 +123,7 @@ describe('DataSharingComponent', () => {
   it('should emit an rejected event when the post succeeds with accepted set to false', fakeAsync(() => {
 
     component.dataSharingConfig.rejectedConsentTrn = 'test'
+    component.consentRelationUuid = 'test';
 
     component.accepted = false;
     const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));

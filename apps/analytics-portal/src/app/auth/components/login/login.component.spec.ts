@@ -30,7 +30,7 @@ describe('LoginComponent', () => {
         { provide: ProfilesService, useClass: MockProfilesService}
       ],
       imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule,
-      RouterModule.forRoot([]), RouterTestingModule.withRoutes([])
+      RouterTestingModule.withRoutes([])
       ]
     })
       .compileComponents();
