@@ -24,7 +24,7 @@ describe('ContentBrowserShellComponent', () => {
   let store: MockStore<{
     TreeView: TreeViewState;
     Error: ErrorState;
-    UserInfo: UserInfoState;
+    userInfo: UserInfoState;
     Entity: EntityState;
   }>;
   let contentBrowserFacade: ContentBrowserFacade;
@@ -123,7 +123,7 @@ describe('ContentBrowserShellComponent', () => {
       filterCategories: filtersMock,
       selectedFilterKeys: [],
     },
-    UserInfo: {
+    userInfo: {
       user: undefined,
     },
     Entity: {
@@ -151,11 +151,11 @@ describe('ContentBrowserShellComponent', () => {
       ],
     }).compileComponents();
     store = TestBed.inject<
-      Store<{ TreeView: TreeViewState; Error: ErrorState; UserInfo: UserInfoState; Entity: EntityState }>
+      Store<{ TreeView: TreeViewState; Error: ErrorState; userInfo: UserInfoState; Entity: EntityState }>
     >(Store) as MockStore<{
       TreeView: TreeViewState;
       Error: ErrorState;
-      UserInfo: UserInfoState;
+      userInfo: UserInfoState;
       Entity: EntityState;
     }>;
     errorService = TestBed.inject(ErrorHandlerService);
@@ -217,7 +217,7 @@ describe('ContentBrowserShellComponent', () => {
 
     store.setState({
       ...mockedState,
-      UserInfo: { ...mockedState.UserInfo, user: testUserDetials },
+      userInfo: { ...mockedState.userInfo, user: testUserDetials },
     });
 
     (component as any).setupGainsight();

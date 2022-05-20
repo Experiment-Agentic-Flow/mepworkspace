@@ -22,18 +22,20 @@ import {
   SelectablePropertiesState,
   FiltersState,
   TrimbleIdState,
-  EditComponentState
+  EditComponentState,
+  CommonPropertiesState,
 } from '../+state/elementselector-shell.reducer';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('FiltersComponent', () => {
   let store: MockStore<{
-    Error: ErrorState;
-    TreeView: TreeViewState;
-    SelectableProperties: SelectablePropertiesState;
-    Filters: FiltersState;
-    TrimbleId: TrimbleIdState;
-    EditComponent: EditComponentState;
+    error: ErrorState;
+    treeView: TreeViewState;
+    selectableProperties: SelectablePropertiesState;
+    filters: FiltersState;
+    trimbleId: TrimbleIdState;
+    editComponent: EditComponentState;
+    commonProperties: CommonPropertiesState;
   }>;
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
@@ -47,8 +49,8 @@ describe('FiltersComponent', () => {
       name: 'test_name',
       productLineList: [],
       categories: undefined,
-      disabled: false
-    }
+      disabled: false,
+    },
   ];
   const testSelectablePropContent: SelectableProperties = {
     type: [
@@ -58,8 +60,8 @@ describe('FiltersComponent', () => {
         measureUnit: MeasureUnit.none,
         sortingValue: 'sortingValue_Type',
         disabled: false,
-        softSelected: false
-      }
+        softSelected: false,
+      },
     ],
     d1: [
       {
@@ -68,57 +70,60 @@ describe('FiltersComponent', () => {
         measureUnit: MeasureUnit.DN,
         sortingValue: 'sortingValue_D1',
         disabled: false,
-        softSelected: false
-      }
-    ]
+        softSelected: false,
+      },
+    ],
   };
   const testSelectablePropHeader: Property[] = [
     {
       propertyName: 'propertyName_1',
       sortingPropertyName: 'sortingPropertyName_1',
-      translationKey: 'translationKey_1'
+      translationKey: 'translationKey_1',
     },
     {
       propertyName: 'propertyName_2',
       sortingPropertyName: 'sortingPropertyName_2',
-      translationKey: 'translationKey_2'
-    }
+      translationKey: 'translationKey_2',
+    },
   ];
 
   const mockedState = {
-    Error: {
-      error: newValue
+    error: {
+      error: newValue,
     },
-    TreeView: {
+    treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
-      showTreeViewLoading: false
+      showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
-      noContent: false
+      noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
       fittingsList: ['test-fitting'],
-      areFiltersDisabled: false
+      areFiltersDisabled: false,
     },
-    TrimbleId: {
-      trimbleId: 'test_trimbleId'
+    trimbleId: {
+      trimbleId: 'test_trimbleId',
     },
-    EditComponent: {
-      editComponent: undefined
-    }
+    editComponent: {
+      editComponent: undefined,
+    },
+    commonProperties: {
+      commonProperties: {},
+    },
   };
 
   const testCategories: FilterItem[] = [
     { id: 'id_coupling', name: 'test_coupling' },
-    { id: 'id_bend', name: 'test_bend' }
+    { id: 'id_bend', name: 'test_bend' },
   ];
 
   const testShapes: FilterItem[] = [
@@ -150,20 +155,22 @@ describe('FiltersComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        Error: ErrorState;
-        TreeView: TreeViewState;
-        SelectableProperties: SelectablePropertiesState;
-        Filters: FiltersState;
-        TrimbleId: TrimbleIdState;
-        EditComponent: EditComponentState;
+        error: ErrorState;
+        treeView: TreeViewState;
+        selectableProperties: SelectablePropertiesState;
+        filters: FiltersState;
+        trimbleId: TrimbleIdState;
+        editComponent: EditComponentState;
+        commonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
-      Error: ErrorState;
-      TreeView: TreeViewState;
-      SelectableProperties: SelectablePropertiesState;
-      Filters: FiltersState;
-      TrimbleId: TrimbleIdState;
-      EditComponent: EditComponentState;
+      error: ErrorState;
+      treeView: TreeViewState;
+      selectableProperties: SelectablePropertiesState;
+      filters: FiltersState;
+      trimbleId: TrimbleIdState;
+      editComponent: EditComponentState;
+      commonProperties: CommonPropertiesState;
     }>;
     fixture = TestBed.createComponent(FiltersComponent);
 
@@ -234,27 +241,27 @@ describe('FiltersComponent', () => {
   });
 
   using
-  .cases(
-    [
-      'ventilation',
-      actions.changeDiscipline({
-        newDiscipline: 'Ventilation',
-      }),
-    ],
-    [
-      undefined,
-      actions.changeDiscipline({
-        newDiscipline: 'Piping',
-      }),
-    ]
-  )
-  .it('ngOnInit - initialize discipline', (discipline, parameterToHaveBeenCalledWith) => {
-    spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
+    .cases(
+      [
+        'ventilation',
+        actions.changeDiscipline({
+          newDiscipline: 'Ventilation',
+        }),
+      ],
+      [
+        undefined,
+        actions.changeDiscipline({
+          newDiscipline: 'Piping',
+        }),
+      ]
+    )
+    .it('ngOnInit - initialize discipline', (discipline, parameterToHaveBeenCalledWith) => {
+      spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
 
-    spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {});
-    component.ngOnInit();
-    expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
-  });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {});
+      component.ngOnInit();
+      expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+    });
 
   using
     .cases(
@@ -274,9 +281,7 @@ describe('FiltersComponent', () => {
         // We need to reset the state for disciplines.
         (component as any).currentDiscipline = initialDiscipline;
 
-        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-          return of(false);
-        });
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(false));
 
         const event = {
           element: {
@@ -323,16 +328,22 @@ describe('FiltersComponent', () => {
         ['coupling', 'bend'],
         1,
         ['en.coupling', 'en.bend'],
-        [{ id: 'bend', name: 'en.bend' }, { id: 'coupling', name: 'en.coupling' }],
-        false
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' },
+        ],
+        false,
       ],
       [
         'flowpathrect',
         ['coupling', 'bend'],
         1,
         ['en.coupling', 'en.bend'],
-        [{ id: 'bend', name: 'en.bend' }, { id: 'coupling', name: 'en.coupling' }],
-        false
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' },
+        ],
+        false,
       ]
     )
     .it(
@@ -373,9 +384,7 @@ describe('FiltersComponent', () => {
       // We need to reset the state for current shape.
       (component as any).currentShape = initialShape;
 
-      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-        return of(true);
-      });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(true));
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
       const event = {
@@ -406,9 +415,7 @@ describe('FiltersComponent', () => {
       // We need to reset the state for current fitting.
       (component as any).currentFitting = initialFitting;
 
-      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-        return of(true);
-      });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(true));
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
       const event = {
@@ -452,9 +459,7 @@ describe('FiltersComponent', () => {
         },
       };
 
-      spyOn(document, 'querySelector').and.callFake(() => {
-        return inputElement;
-      });
+      spyOn(document, 'querySelector').and.callFake(() => inputElement);
 
       component.inputValueChange(event, component.disciplines);
 
@@ -495,9 +500,7 @@ describe('FiltersComponent', () => {
         },
       };
 
-      spyOn(document, 'querySelector').and.callFake(() => {
-        return inputElement;
-      });
+      spyOn(document, 'querySelector').and.callFake(() => inputElement);
 
       component.inputValueChange(event, component.categories);
 
@@ -574,33 +577,33 @@ describe('FiltersComponent', () => {
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_1',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } },
         },
-        0
+        0,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_1',
-          dropdownElement: undefined
+          dropdownElement: undefined,
         },
-        1
+        1,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_2',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } },
         },
-        0
+        0,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_2',
-          dropdownElement: undefined
+          dropdownElement: undefined,
         },
-        1
+        1,
       ]
     )
     .it('resetSearchTextOnCloseDropdownFitting', (input, expectedCallTimes) => {
@@ -608,7 +611,7 @@ describe('FiltersComponent', () => {
       component.isFitting = true;
       component.currentFitting = {
         id: input.fittingName,
-        name: input.fittingName
+        name: input.fittingName,
       };
       (component as any).dropdownContent = document.querySelector(util.dropdownContent);
       fixture.detectChanges();
@@ -635,23 +638,23 @@ describe('FiltersComponent', () => {
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: false, field: () => fieldMock }
+          component: { opened: false, field: () => fieldMock },
         },
-        1
+        1,
       ],
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: true, field: () => fieldMock }
+          component: { opened: true, field: () => fieldMock },
         },
-        0
+        0,
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, field: () => fieldMock }
+          component: { opened: false, field: () => fieldMock },
         },
-        0
+        0,
       ]
     )
     .it('test if dropdown opens on key up', (event, expectedNumberOfCalls) => {
@@ -669,30 +672,26 @@ describe('FiltersComponent', () => {
           event: {
             opened: true,
             instance: {
-              element: () => {
-                return 1;
-              }
-            }
+              element: () => 1,
+            },
           },
           element: 1,
-          contains: false
+          contains: false,
         },
-        true
+        true,
       ],
       [
         {
           event: {
             opened: true,
             instance: {
-              element: () => {
-                return 1;
-              }
-            }
+              element: () => 1,
+            },
           },
           element: 0,
-          contains: false
+          contains: false,
         },
-        false
+        false,
       ]
     )
     .it('testDisplayRedBorder', (input, expectedResult) => {

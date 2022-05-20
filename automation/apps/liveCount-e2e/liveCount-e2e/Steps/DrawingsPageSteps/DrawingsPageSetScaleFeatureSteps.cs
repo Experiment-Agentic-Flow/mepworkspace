@@ -1,9 +1,8 @@
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using TechTalk.SpecFlow;
 using Shouldly;
-using System.Threading;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {
@@ -29,7 +28,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"I expand the Scale dropdown")]
     public void WhenIExpandTheScaleDropdown()
     {
-      _drawingsPage.ClickDrawingScaleByIndex(1);
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(1);
     }
 
     [Then(@"The default list of (.*) scales is present")]
@@ -51,16 +50,10 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       }
     }
 
-    [When(@"I assign a drawing (.*) for (.*) by the scale dropdown")]
-    public void WhenIAssignADrawingForByTheScaleDropdown(int pages, string scale)
-    {
-      _drawingsPage.SelectScale(pages, scale);
-    }
-
     [When(@"I assign a drawing (.*) by the scale dropdown")]
     public void WhenIAssignADrawingByTheScaleDropdown(string scale)
     {
-      _drawingsPage.SelectScale(1, scale);
+      _drawingsHelper.ClickScaleDropdownSelectScale(1, scale);
     }
 
     [When(@"I leave and then return to the Drawings page")]
@@ -74,8 +67,8 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     public void ThenAssignedIsRetainedForDrawing(string scale)
     {
       _drawingsPage.IsScaleComboBoxPresent();
-      _drawingsPage.ClickDrawingScaleByIndex(1);
-      _drawingsPage.ReturnTextAssignedDrawingScale().ShouldBe(scale);
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(1);
+      _drawingsPage.ReturnTextAssignedDrawingScale(0).ShouldBe(scale);
     }
 
     [When(@"I set (.*) for all drawings")]
@@ -87,16 +80,15 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"Assigned (.*) is retained for all drawings")]
     public void ThenAssignedIsRetainedForAllDrawings(string scale)
     {
-      string[] AssignedImperialScale = { "1/32\" = 1'", };
+      string[] AssignedScale = { scale, scale, scale, scale };
 
-      _drawingsHelper.ReturnScaleTextAllDrawings().ShouldBe(AssignedImperialScale);
+      _drawingsHelper.ReturnScaleTextAllDrawings().ShouldBe(AssignedScale);
     }
 
     [Then(@"The set scale button is disabled")]
     public void ThenTheSetScaleButtonIsDisabled()
     {
-  
+      _drawingsPage.IsSetScaleButtonDisabledVisible().ShouldBe(true);
     }
-
   }
 }

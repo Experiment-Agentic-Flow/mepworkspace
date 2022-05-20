@@ -24,6 +24,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FiltersService } from '../filters/filters.service';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import {
+  CommonPropertiesState,
   EditComponentState,
   FiltersState,
   SelectablePropertiesState,
@@ -36,35 +37,36 @@ import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
-    Error: ErrorState;
-    TreeView: TreeViewState;
-    SelectableProperties: SelectablePropertiesState;
-    Filters: FiltersState;
-    TrimbleId: TrimbleIdState;
-    EditComponent: EditComponentState;
+    error: ErrorState;
+    treeView: TreeViewState;
+    selectableProperties: SelectablePropertiesState;
+    filters: FiltersState;
+    trimbleId: TrimbleIdState;
+    editComponent: EditComponentState;
+    commonProperties: CommonPropertiesState;
   }>;
 
   let esEffects: ElementSelectorEffects;
   let actions$: Observable<any>;
 
   const initialState = {
-    Error: {
+    error: {
       error: undefined,
       warning: undefined,
     },
-    TreeView: {
+    treeView: {
       manufacturers: [],
       noContent: false,
       showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: {},
       selectablePropertiesHeader: [],
       components: [],
       showSelectablePropertiesLoading: false,
       noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
       shape: {
         id: 'test_shape',
@@ -75,12 +77,15 @@ describe('ElementSelectorEffects', () => {
       fittingsList: ['test-fitting'],
       areFiltersDisabled: false,
     },
-    TrimbleId: {
+    trimbleId: {
       trimbleId: 'test_trimbleId',
     },
-    EditComponent: {
+    editComponent: {
       editComponent: undefined,
       isComponentLoading: false,
+    },
+    commonProperties: {
+      commonProperties: {},
     },
   };
 
@@ -172,20 +177,22 @@ describe('ElementSelectorEffects', () => {
     });
     store = TestBed.inject<
       Store<{
-        Error: ErrorState;
-        TreeView: TreeViewState;
-        SelectableProperties: SelectablePropertiesState;
-        Filters: FiltersState;
-        TrimbleId: TrimbleIdState;
-        EditComponent: EditComponentState;
+        error: ErrorState;
+        treeView: TreeViewState;
+        selectableProperties: SelectablePropertiesState;
+        filters: FiltersState;
+        trimbleId: TrimbleIdState;
+        editComponent: EditComponentState;
+        commonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
-      Error: ErrorState;
-      TreeView: TreeViewState;
-      SelectableProperties: SelectablePropertiesState;
-      Filters: FiltersState;
-      TrimbleId: TrimbleIdState;
-      EditComponent: EditComponentState;
+      error: ErrorState;
+      treeView: TreeViewState;
+      selectableProperties: SelectablePropertiesState;
+      filters: FiltersState;
+      trimbleId: TrimbleIdState;
+      editComponent: EditComponentState;
+      commonProperties: CommonPropertiesState;
     }>;
     esEffects = TestBed.inject(ElementSelectorEffects);
   });
@@ -249,9 +256,9 @@ describe('ElementSelectorEffects', () => {
       (action, getManufacturersAndProductLinesResult, expectedAction, isComponentLoading, trimbleId) => {
         store.setState({
           ...initialState,
-          EditComponent: {
-            ...initialState.EditComponent,
-            isComponentLoading: isComponentLoading,
+          editComponent: {
+            ...initialState.editComponent,
+            isComponentLoading,
           },
         });
         spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleId);
@@ -404,10 +411,14 @@ describe('ElementSelectorEffects', () => {
   });
 
   using
-    .cases([null, 'Tee'], [{ product: { class: 'Elbow', type: '-' } }, 'bend'])
-    .it('loadFittings$', (editComponent, expectedNewFitting) => {
+    .cases(
+      [null, null, 'Tee'],
+      [{ product: { class: 'Elbow', type: '-' } }, null, 'bend'],
+      [null, { category: 'SADDLEROUNDROUND' }, 'saddleroundround']
+    )
+    .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting) => {
       actions$ = hot('-a', {
-        a: actions.initializeFilters({ editComponent }),
+        a: actions.initializeFilters({ editComponent, commonProperties }),
       });
 
       const service = TestBed.inject(FiltersService);
@@ -430,7 +441,7 @@ describe('ElementSelectorEffects', () => {
 
   it('loadFittings - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.initializeFilters({ editComponent: null }),
+      a: actions.initializeFilters({ editComponent: null, commonProperties: undefined }),
     });
 
     const service = TestBed.inject(FiltersService);
@@ -449,9 +460,9 @@ describe('ElementSelectorEffects', () => {
     .it('loadSelectablePropertiesHeader$', (discipline, newFitting, expectedCategory) => {
       store.setState({
         ...initialState,
-        Filters: {
-          ...initialState.Filters,
-          discipline: discipline,
+        filters: {
+          ...initialState.filters,
+          discipline,
         },
       });
 
@@ -576,6 +587,11 @@ describe('ElementSelectorEffects', () => {
           errorObject: {},
           errorType: errorUtil.errorType,
         }),
+      ],
+      [
+        actions.loadCommonProperties({
+          commonProperties: {},
+        }),
       ]
     )
     .it('initializeFilters$', (action) => {
@@ -587,6 +603,7 @@ describe('ElementSelectorEffects', () => {
         hot('-a', {
           a: actions.initializeFilters({
             editComponent: undefined,
+            commonProperties: {},
           }),
         })
       );

@@ -25,10 +25,6 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 export class PropertiesTableComponent implements OnInit, AfterViewInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
 
-  get DxListComponents() {
-    return this.dxListComponents;
-  }
-
   showLoadingScreenOnSelectableProperties = false;
   url: string;
   selectableProperties: util.SelectableProperties = {};
@@ -46,6 +42,9 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   searchValuesMap: { [property: string]: string } = {};
   trySelectTimeout: any;
 
+  // common properties
+  private commonProperties: any;
+
   // edit mode
   private initialPreselection = false;
   private countPreselect = 0;
@@ -62,6 +61,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     private readonly filterStore: Store<fromESState.FiltersState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly editComponentStore: Store<fromESState.EditComponentState>,
+    private readonly commonPropertiesStore: Store<fromESState.CommonPropertiesState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly contentService: ContentService,
@@ -81,11 +81,14 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       this.dataLists = data.components;
       this.resetDataAndTrimbleId();
       if (this.selectedProductLineId) {
-        data.noContent
-          ? // show warning
-            this.handlerService.toggleWarning(errorUtil.noDataWarning)
-          : // close warning
-            this.handlerService.toggleWarning(errorUtil.noDataWarning, true);
+        if (data.noContent) {
+          // show warning
+          this.handlerService.toggleWarning(errorUtil.noDataWarning);
+        }
+        else {
+          // close warning
+          this.handlerService.toggleWarning(errorUtil.noDataWarning, true);
+        }
       }
       this.dataExist = !data.noContent;
       if (Object.keys(this.selectableProperties).length > 0) {
@@ -117,10 +120,20 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       this.editElement = editComponent;
       this.editcomponentId = editComponent.componentId;
     });
+
+    this.commonPropertiesStore.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
+      if (!commonProperties || !Object.keys(commonProperties).length) {
+        this.initialPreselection = false;
+        return;
+      }
+      this.commonProperties = commonProperties;
+      this.initialPreselection = true;
+    });
   }
 
   /**
    * Preselects element in Edit mode
+   *
    * @param event event
    * @param property selectableProperty
    * @param propertyIndex index of selectableProperty
@@ -148,7 +161,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     const selectableProps: util.SelectableProperties = {};
     selectableProps[property.propertyName] = new Array<util.SelectableItem>();
     selectableProps[property.propertyName].addSelectableItem(
-      this.utilService.populatePropertySet(property, this.editElement)
+      this.utilService.populatePropertySet(property, this.editElement, this.commonProperties)
     );
 
     if (!selectableProps[property.propertyName]) {
@@ -176,7 +189,11 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
     // set preselection boolean to false
     // if all the selectable properties lists finished preselection
-    if (this.countPreselect === Object.keys(this.selectableProperties).length) {
+    if (
+      this.countPreselect === Object.keys(this.selectableProperties).length ||
+      (this.commonProperties &&
+        this.countPreselect === this.utilService.getNoOfSelectableProperties(this.commonProperties))
+    ) {
       this.initialPreselection = false;
     }
   }
@@ -219,6 +236,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Select/Deselect event
+   *
    * @param event any
    * @param property Property
    */
@@ -233,6 +251,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   /**
    * Pass focus to TextBox after selection
    * TODO: try to remove the setTimeout call
+   *
    * @param index number
    */
   passFocus(index: number) {
@@ -245,6 +264,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Checks if a ProductLine was selected
+   *
    * @param propertyName string
    * @returns boolean
    */
@@ -256,8 +276,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   }
   /**
    * Event that handles TextBox value change
+   *
    * @param event any
-   * @param prop string
    */
   onTxtBoxChange(event: any) {
     if (event.event.keyCode !== util.keyCodes.BackSpace && event.event.keyCode !== util.keyCodes.Delete) {
@@ -267,6 +287,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Event that handles Enter key press on TextBox
+   *
    * @param index number
    * TODO: try to remove the setTimeout call
    */
@@ -287,6 +308,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Event that handles the visual deselect of an option
+   *
    * @param index number
    */
   visualDeselect(index: number) {
@@ -309,6 +331,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Gets catalog article data template based on contributors list
+   *
    * @param contributors contributors list
    * @returns catalog article data template
    */
@@ -318,6 +341,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Determines if there is only one item left in the list specified by the index;
+   *
    * @param index number
    * @returns boolean
    */
@@ -330,30 +354,31 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Return all elements from the list that are not disabled;
+   *
    * @param componentList DxListComponent
    * @returns Array<any>
    */
   private getAvailableItems(componentList: DxListComponent) {
     return componentList && componentList.items
-      ? componentList.items.filter((item) => {
-          return !item.disabled;
-        })
+      ? componentList.items.filter((item) => !item.disabled)
       : [];
   }
 
   /**
    * Returns specified DxListComponent
+   *
    * @param index number
    * @returns DxListComponent
    */
   private getListComponent(index: number): DxListComponent {
-    return this.DxListComponents && this.DxListComponents.length >= index
-      ? this.DxListComponents.toArray()[index]
+    return this.dxListComponents && this.dxListComponents.length >= index
+      ? this.dxListComponents.toArray()[index]
       : undefined;
   }
 
   /**
    * Select or deselect specified element
+   *
    * @param selectedItem SelectableItem
    * @param propertyName string
    * @param propertyIndex number
@@ -397,6 +422,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Updates selection
+   *
    * @param propertyIndex property index
    */
   private updateSelection(propertyIndex: number) {
@@ -453,6 +479,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Checks if the dataList is valid for filtering the unselected columns
+   *
    * @param catalogArticle a catalog article containing the properties
    * @returns boolean
    */
@@ -493,6 +520,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * disabled the selectable properties that match the given argument
+   *
    * @param selectedProperty the selected property that should be disabled
    */
   private disableSelectedProperties(selectedProperty: string) {
@@ -510,6 +538,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Enables the given selectable property
+   *
    * @param catalogArticle a catalog article containing the properties
    * @param property the proberty that should be enabled
    */
@@ -525,6 +554,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Checks if the dataList is valid for filtering the selected columns
+   *
    * @param catalogArticle a catalog article containing the properties
    * @param selectedProperty the selected property after which we should validate the catalog
    * @returns boolean
@@ -584,6 +614,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Finds trimble id based on properties
+   *
    * @param softSelectedItems soft selected items
    * @returns trimble id based on properties
    */
@@ -604,6 +635,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Check if the dataList is valid for finding the trimble id based on properties
+   *
    * @param catalogArticle a catalog article containing the properties
    * @param softSelectedItems a list of soft selected items
    * @return boolean
@@ -633,6 +665,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Handle Enter key press
+   *
    * @param index number
    */
   onEnterPress(index: number) {
@@ -645,6 +678,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Handle clear event for TextBox
+   *
    * @param event:any
    * @param propertyName:string
    * @param index:number
@@ -666,6 +700,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Handles key up and donwn press for PropertyLists
+   *
    * @param event:any
    */
   keyDownEvent(event: any) {
@@ -689,6 +724,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Should search appear
+   *
    * @param propertyName propertyName
    * @returns true if search appear
    */
@@ -708,6 +744,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Gets selected value
+   *
    * @param propertyName propertyName
    * @returns selected value
    */
