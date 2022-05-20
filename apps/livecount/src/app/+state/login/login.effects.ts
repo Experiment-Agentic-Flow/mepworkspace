@@ -34,7 +34,7 @@ import { ROUTE_PATHS } from './../../app.constants';
 
 @Injectable()
 export class LoginEffects {
-  environmentFeatures = environment.features;
+  private environmentFeatures = environment.features;
 
   constructor(
     private actions$: Actions,
