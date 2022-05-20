@@ -80,7 +80,7 @@
         "title": "Items in Order",
         "itemDescription": "Artikel Bezeichnung",
         "size": "Abmessung",
-        "price": "Preis($)",
+        "price": "Preis",
         "quantity": "Menge",
         "totalCost": "Total Cost of Order",
         "totalQty": "Total Quantity of Order"

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCompareRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
@@ -8,30 +8,37 @@ export class OrderItemsGridColumnDefinitions {
 
   constructor(private translocoService: TranslocoService) {}
 
-  itemDescription = createColumnOptions({
+  orderItemId = createColumnOptions({
+    dataField: 'orderItemId',
+    name: 'orderItemId',
+    visible: false,
+    showInColumnChooser: false,
+  });
+
+  orderItemDescription = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.itemDescription`),
-    dataField: 'itemDescription',
-    name: 'itemDescription',
+    dataField: 'orderItemDescription',
+    name: 'orderItemDescription',
     allowEditing: false,
   });
 
-  itemSize = createColumnOptions({
+  orderItemSize = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.size`),
-    dataField: 'itemSize',
-    name: 'itemSize',
+    dataField: 'orderItemSize',
+    name: 'orderItemSize',
   });
 
-  itemPrice = createColumnOptions({
+  orderItemPrice = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
-    dataField: 'itemPrice',
-    name: 'itemPrice',
+    dataField: 'orderItemPrice',
+    name: 'orderItemPrice',
   });
 
-  itemQty = createColumnOptions({
+  orderItemQty = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.quantity`),
-    dataField: 'itemQty',
+    dataField: 'orderItemQty',
     alignment: 'right',
-    name: 'itemQty',
+    name: 'orderItemQty',
     dataType: 'number',
     allowEditing: false,
   });

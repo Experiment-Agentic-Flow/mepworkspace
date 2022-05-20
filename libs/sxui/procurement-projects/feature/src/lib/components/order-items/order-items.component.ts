@@ -3,7 +3,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { TranslocoService } from '@ngneat/transloco';
 import { OrderItemGridConfig } from './configuration/order-item-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
-import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrderItemModel } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-order-items',
@@ -15,12 +15,13 @@ export class OrderItemsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   readonly translationBaseSelector = 'procurementProjects.projectDetails.orders.orderItems';
   gridOptions: MEPGridOptions;
-  private readonly mockDataSource = [
+  private readonly mockDataSource: OrderItemModel[] = [
     {
-      itemDescription: 'item1',
-      itemSize: 'size1',
-      itemPrice: 'price1',
-      itemQty: '123',
+      orderItemId: 'asdsad',
+      orderItemDescription: 'item1',
+      orderItemSize: 'size1',
+      orderItemPrice: 123213,
+      orderItemQty: 123,
     },
   ];
 
@@ -32,19 +33,7 @@ export class OrderItemsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupGridOptions();
-    this.setupGridToolbar();
-
     this.gridOptions.dataSource = this.mockDataSource;
-  }
-
-  private setupGridToolbar() {
-    this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultCustomButtonToolbarItem,
-        text: 'delete icon only',
-      },
-    ];
   }
 
   private setupGridOptions(): void {
