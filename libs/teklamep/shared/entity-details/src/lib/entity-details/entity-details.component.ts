@@ -62,7 +62,7 @@ export class EntityDetailsComponent implements OnInit {
   selectedIndex = this.index3D;
   defaultIndex = this.index3D;
   showImage = true;
-  
+
   // Variable to determine which product properties are displayed. Order in array determines appearance order.
   properties: DetailProperty[][];
 
@@ -115,7 +115,10 @@ export class EntityDetailsComponent implements OnInit {
       this.view3D();
     }
   }
-
+  
+/**
+ * Emits the event on tab panel change
+ */
   emitTabSelectionChangeEvent() {
     if (this.selectedIndex === this.indexImage) {
       this.switchToImageAdditionalAction.emit();
