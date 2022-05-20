@@ -19,6 +19,7 @@
       <label> groupId: <input [(ngModel)]="groupId" /> </label>
       <label> drawingId: <input [(ngModel)]="drawingId" /> </label>
       <label> layerName: <input [(ngModel)]="layerName" /> </label>
+      <label> description: <input [(ngModel)]="description" /> </label>
       <label>
         takeoffMode:
         <ng-select [(ngModel)]="takeoffMode" [clearable]="false">
@@ -35,6 +36,7 @@
       <button (click)="enableTakeoffEditing()">enableTakeoffEditing</button>
       <button (click)="disableTakeoffEditing()">disableTakeoffEditing</button>
       <button (click)="filterAnnotationsByTakeoffIds()">filterAnnotationsByTakeoffIds</button>
+      <button (click)="updateDescriptionByTakeoffIds()">updateDescriptionByTakeoffIds</button>
       <hr />
       <label> accessToken: <input [(ngModel)]="accessToken" /> </label>
       <button (click)="updateAccessToken()">updateAccessToken</button>

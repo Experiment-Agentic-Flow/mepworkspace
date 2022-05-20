@@ -1717,7 +1717,7 @@ export class CanvasManager {
 
   setPolarMode(active: boolean) {
     this.activeCanvasService.setPolarMode(active);
-    ActiveCanvas.polarMode = active;
+    PolarUtils.polarMode = active;
   }
 
   togglePointText(showPointText: boolean) {
@@ -2172,6 +2172,10 @@ export class CanvasManager {
 
   public undo() {
     this.undoInRun();
+  }
+
+  togglePolarModeOverride() {
+    PolarUtils.override = true;
   }
 
   toggleDisconnect() {
