@@ -6,7 +6,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +17,7 @@ export class DrawingsDataAccessStateService extends StateService {
   authToken$: Observable<string>;
   isometricScale$: Observable<boolean>;
   useTrimbleConversionService$: Observable<boolean>;
-  applicationId$: Observable<string>;
+  isNoDrawingRequired$: Observable<boolean>;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -40,8 +39,7 @@ export class DrawingsDataAccessStateService extends StateService {
       map((data) => data.TruEst_LC_TrimbleConversionService)
     );
     
-    this.applicationId$ = of(environment.applicationId);
-
+    this.isNoDrawingRequired$ = of(true);
   }
 
   loadAnnotationsForDrawing(drawingId: string): Observable<Object> {

@@ -104,7 +104,7 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
-    stateService.applicationId$ = of(ApplicationType.LiveCount);
+    stateService.isNoDrawingRequired$ = of(true);
 
     drawingsService = MockService(DrawingsService);
     exportService = MockService(ExportService);
@@ -228,7 +228,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.applicationId = ApplicationType.LiveCount;
+      stateService.isNoDrawingRequired$ = of(false);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -249,7 +249,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.applicationId = ApplicationType.Mep;
+      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -263,7 +263,7 @@ describe('DrawingsEffects', () => {
       ]);
     });
 
-    it('should append the no drawing placeholder if application is not LiveCount', () => {
+    it('should append the no drawing placeholder', () => {
       actions$ = of(new LoadDrawings('estimate-id'));
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
       const spy = spyOn(translocoService, 'translate');
@@ -272,7 +272,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.applicationId = ApplicationType.Mep;
+      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
