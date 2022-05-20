@@ -37,36 +37,36 @@ import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
-    Error: ErrorState;
-    TreeView: TreeViewState;
-    SelectableProperties: SelectablePropertiesState;
-    Filters: FiltersState;
-    TrimbleId: TrimbleIdState;
-    EditComponent: EditComponentState;
-    CommonProperties: CommonPropertiesState;
+    error: ErrorState;
+    treeView: TreeViewState;
+    selectableProperties: SelectablePropertiesState;
+    filters: FiltersState;
+    trimbleId: TrimbleIdState;
+    editComponent: EditComponentState;
+    commonProperties: CommonPropertiesState;
   }>;
 
   let esEffects: ElementSelectorEffects;
   let actions$: Observable<any>;
 
   const initialState = {
-    Error: {
+    error: {
       error: undefined,
       warning: undefined,
     },
-    TreeView: {
+    treeView: {
       manufacturers: [],
       noContent: false,
       showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: {},
       selectablePropertiesHeader: [],
       components: [],
       showSelectablePropertiesLoading: false,
       noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
       shape: {
         id: 'test_shape',
@@ -77,14 +77,14 @@ describe('ElementSelectorEffects', () => {
       fittingsList: ['test-fitting'],
       areFiltersDisabled: false,
     },
-    TrimbleId: {
+    trimbleId: {
       trimbleId: 'test_trimbleId',
     },
-    EditComponent: {
+    editComponent: {
       editComponent: undefined,
       isComponentLoading: false,
     },
-    CommonProperties: {
+    commonProperties: {
       commonProperties: {},
     },
   };
@@ -177,22 +177,22 @@ describe('ElementSelectorEffects', () => {
     });
     store = TestBed.inject<
       Store<{
-        Error: ErrorState;
-        TreeView: TreeViewState;
-        SelectableProperties: SelectablePropertiesState;
-        Filters: FiltersState;
-        TrimbleId: TrimbleIdState;
-        EditComponent: EditComponentState;
-        CommonProperties: CommonPropertiesState;
+        error: ErrorState;
+        treeView: TreeViewState;
+        selectableProperties: SelectablePropertiesState;
+        filters: FiltersState;
+        trimbleId: TrimbleIdState;
+        editComponent: EditComponentState;
+        commonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
-      Error: ErrorState;
-      TreeView: TreeViewState;
-      SelectableProperties: SelectablePropertiesState;
-      Filters: FiltersState;
-      TrimbleId: TrimbleIdState;
-      EditComponent: EditComponentState;
-      CommonProperties: CommonPropertiesState;
+      error: ErrorState;
+      treeView: TreeViewState;
+      selectableProperties: SelectablePropertiesState;
+      filters: FiltersState;
+      trimbleId: TrimbleIdState;
+      editComponent: EditComponentState;
+      commonProperties: CommonPropertiesState;
     }>;
     esEffects = TestBed.inject(ElementSelectorEffects);
   });
@@ -256,9 +256,9 @@ describe('ElementSelectorEffects', () => {
       (action, getManufacturersAndProductLinesResult, expectedAction, isComponentLoading, trimbleId) => {
         store.setState({
           ...initialState,
-          EditComponent: {
-            ...initialState.EditComponent,
-            isComponentLoading: isComponentLoading,
+          editComponent: {
+            ...initialState.editComponent,
+            isComponentLoading,
           },
         });
         spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleId);
@@ -460,9 +460,9 @@ describe('ElementSelectorEffects', () => {
     .it('loadSelectablePropertiesHeader$', (discipline, newFitting, expectedCategory) => {
       store.setState({
         ...initialState,
-        Filters: {
-          ...initialState.Filters,
-          discipline: discipline,
+        filters: {
+          ...initialState.filters,
+          discipline,
         },
       });
 

@@ -3,14 +3,15 @@
     [height]="'auto'"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
-    [(visible)]="isPopupVisible"
+    [(visible)]="isVisible"
     title="Copy Job"
     [tabIndex]="-1"
     id="copyJobPopup"
     [showCloseButton]="true"
-    (onHidden)="closePopup()"
     (onShowing)="onShowing()"
-    >
+    [mepSpinner]="copyJobInProgress"
+    mepSpinnerSize="medium">
+    
     <form [formGroup]="copyJobForm" id="copyJobForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
       <div class="form-group">
         <div class="theme-checkbox-input">
@@ -29,7 +30,7 @@
       </div>
 
       <div id="buttons-section">
-        <button class="theme-button-secondary" id="btnCancelCopyJob" (click)="closePopup()" type="button">
+        <button class="theme-button-secondary" id="btnCancelCopyJob" (click)="onCancel()" type="button">
             Cancel
         </button>
         <button class="theme-button-primary" id="btnCopyJob" type="submit">
