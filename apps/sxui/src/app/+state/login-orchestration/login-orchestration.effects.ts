@@ -6,7 +6,7 @@ import { map, mergeMap, tap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade, Logout } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
@@ -92,16 +92,6 @@ export class LoginOrchestrationEffects {
         return LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
       })
     )
-  );
-
-  logout$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        LicenseActionTypes.renewLicenseFailureCausedByInactivity,
-        LicenseActionTypes.renewLicenseFailure
-      ),
-      withLatestFrom(this.authenticateFacade.sessionToken$),
-      switchMap(([_, sessionToken]) => of(new Logout(sessionToken.uuid))))
   );
 
   getAcceptanceTermsStatus$ = createEffect(() =>

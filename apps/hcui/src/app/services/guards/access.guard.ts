@@ -12,9 +12,9 @@ import { switchMap } from 'rxjs/operators';
 })
 export class AccessGuard implements CanActivate {
   constructor(
-    private customerFacade: CustomerFacade, 
-    private licenseFacade: LicenseFacade, 
-    private termsOfServiceFacade: TermsOfServiceFacade, 
+    private customerFacade: CustomerFacade,
+    private licenseFacade: LicenseFacade,
+    private termsOfServiceFacade: TermsOfServiceFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private router: Router) {}
@@ -39,7 +39,7 @@ export class AccessGuard implements CanActivate {
             return this.buildTree('region');
           }
           if (!isTermsAccepted) {
-            this.mepAuthenticationFacade.logout();
+            this.mepAuthenticationFacade.logoutStart();
             return of(false);
           }
           return this.buildTree('apiError');

@@ -10,6 +10,6 @@ export class MepFeatureAuthService extends MepFeatureAuthApi {
     super();
   }
   logout() {
-    this.mepAuthenticationFacade.logout();
+    this.mepAuthenticationFacade.logoutStart();
   }
 }
