@@ -282,6 +282,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       keyboardShortcuts$: of(),
+      featureQuantityColumn$: of(),
+      featureLengthCountAssemblies$: of(),
     };
 
     scalesService = <any>{
@@ -2356,6 +2358,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     beforeEach(() => {
       spyOn(component.canvasAnnotationsUpdated, 'emit');
       spyOn(component.canvasCallback, 'emit');
+      spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
     });
 
     it('should do nothing if invalid event action', () => {
@@ -2365,6 +2368,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
       expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+      expect(component.canvasLineItemAnnotationsUpdated.emit).not.toHaveBeenCalled();
       expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
     });
 
@@ -2388,6 +2392,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
         expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+        expect(component.canvasLineItemAnnotationsUpdated.emit).not.toHaveBeenCalled();
         expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
       });
 
@@ -2578,6 +2583,86 @@ describe('DrawingsCanvasBaseComponent', () => {
             data: expectedGroup,
           });
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+        });
+
+        it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
+            ],
+          });
+
+          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
+
+          const fakeEvent = {
+            action: 'save',
+            data: {
+              objects: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+              groupCount: { countedCount: 123.45, countedLength: 456.25 },
+              options: { runEnded: true, isNew: false },
+            },
+          };
+
+          component.isFeatureQuantityColumn = true;
+          component.isLengthCountAssemblies = true;
+          component.onDataChanged(fakeEvent);
+
+          expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
+            annotationGroup: {
+              estimateLineItemId: takeoffId,
+              annotations: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+            },
+            countedCount: 123.45,
+            countedLength: 456.25
+          });
+        });
+
+        it('should emit endRun (instead of canvasLineItemAnnotationsUpdated) if run ended, is new and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
+            ],
+          });
+          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
+          const fakeEvent = {
+            action: 'save',
+            data: {
+              objects: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+              groupCount: { countedCount: 123.45, countedLength: 456.25 },
+              options: { runEnded: true, isNew: true },
+            },
+          };
+
+          component.isFeatureQuantityColumn = true;
+          component.isLengthCountAssemblies = true;
+          component.onDataChanged(fakeEvent);
+
+          const expectedGroup = {
+            estimateLineItemId: 'test-takeoff-id',
+            annotations: fakeEvent.data.objects,
+          };
+
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith({
+            name: CANVAS_CALLBACK.endRunCallBack,
+            data: expectedGroup,
+          });
+          expect(component.canvasLineItemAnnotationsUpdated.emit).not.toHaveBeenCalled();
         });
 
         it('should retain estimateLineItemId for a new linked group', () => {
@@ -5283,7 +5368,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('onNavigateToLinkedView', () => {
     it('should navigate to the linked view', () => {
 
-      const link = {drawingId: 'dummy-id', viewport: {a: 321}}; 
+      const link = {drawingId: 'dummy-id', viewport: {a: 321}};
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
 
@@ -5294,4 +5379,25 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
+  it('ngOnInit() should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureQuantityColumn$ = of(true);
+
+    fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isFeatureQuantityColumn).toEqual(true);
+  });
+
+  it('ngOnInit() should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureLengthCountAssemblies$ = of(true);
+
+    fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isLengthCountAssemblies).toEqual(true);
+  });
 });

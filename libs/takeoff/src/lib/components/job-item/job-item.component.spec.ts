@@ -1,3 +1,4 @@
+import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobItemComponent } from './job-item.component';
 import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
@@ -18,25 +19,28 @@ describe('JobItemComponent', () => {
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
     unloadPricing() {},
-    loadedFlatSystems$: of([])
+    loadedFlatSystems$: of([]),
   };
 
   const takeoffStateServiceStub = <any>{
     isCHLicense$: of(),
-    hideSystems$: of()
+    hideSystems$: of(),
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule],
-      declarations: [JobItemComponent],
-      providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
-        { provide: StateService, useFactory: () => takeoffStateServiceStub }
-      ]
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule],
+        declarations: [JobItemComponent],
+        providers: [
+          { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+          { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
+          { provide: StateService, useFactory: () => takeoffStateServiceStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(JobItemComponent);
@@ -66,8 +70,8 @@ describe('JobItemComponent', () => {
         resetValues() {},
         validate() {
           return { isValid: true };
-        }
-      }
+        },
+      },
     };
     spyOn(component.cancelItem, 'emit');
     component.onCancel();
@@ -83,8 +87,8 @@ describe('JobItemComponent', () => {
         resetValues() {},
         validate() {
           return { isValid: true };
-        }
-      }
+        },
+      },
     };
     const spy = spyOn(component.createItem, 'emit');
 
@@ -108,22 +112,22 @@ describe('JobItemComponent', () => {
 
     const fieldSizeOne = fixture.debugElement
       .queryAll(By.directive(DxiItemTestDoubleComponent))
-      .map(c => c.injector.get(DxiItemTestDoubleComponent))
-      .find(c => c.dataField === 'sizeOne');
+      .map((c) => c.injector.get(DxiItemTestDoubleComponent))
+      .find((c) => c.dataField === 'sizeOne');
 
     expect(fieldSizeOne.visible).toBeFalsy();
 
     const fieldSizeTwo = fixture.debugElement
       .queryAll(By.directive(DxiItemTestDoubleComponent))
-      .map(c => c.injector.get(DxiItemTestDoubleComponent))
-      .find(c => c.dataField === 'sizeTwo');
+      .map((c) => c.injector.get(DxiItemTestDoubleComponent))
+      .find((c) => c.dataField === 'sizeTwo');
 
     expect(fieldSizeTwo.visible).toBeFalsy();
 
     const fieldSizeThree = fixture.debugElement
       .queryAll(By.directive(DxiItemTestDoubleComponent))
-      .map(c => c.injector.get(DxiItemTestDoubleComponent))
-      .find(c => c.dataField === 'sizeThree');
+      .map((c) => c.injector.get(DxiItemTestDoubleComponent))
+      .find((c) => c.dataField === 'sizeThree');
 
     expect(fieldSizeThree.visible).toBeFalsy();
   });
@@ -138,8 +142,8 @@ describe('JobItemComponent', () => {
 
     const fieldPicklistId = fixture.debugElement
       .queryAll(By.directive(DxiItemTestDoubleComponent))
-      .map(c => c.injector.get(DxiItemTestDoubleComponent))
-      .find(c => c.dataField === 'picklistId');
+      .map((c) => c.injector.get(DxiItemTestDoubleComponent))
+      .find((c) => c.dataField === 'picklistId');
 
     expect(fieldPicklistId.visible).toBeFalsy();
   });

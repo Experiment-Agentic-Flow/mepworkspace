@@ -3,8 +3,7 @@ import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, mapTo, switchMap, takeUntil, tap } from 'rxjs/operators';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -51,7 +50,6 @@ export class DrawingViewerComponent implements OnInit {
   constructor(
     private stateService: StateService,
     private annotationsFacade: AnnotationsFacade,
-    private estimateFacade: EstimatesFacade,
     private annotationSerializer: AnnotationSerializer,
     public drawingViewerStore: DrawingViewerStore,
     public activeRoute: ActivatedRoute,
@@ -74,7 +72,7 @@ export class DrawingViewerComponent implements OnInit {
         this.drawingViewerStore.updateSelectedDrawing(params.drawingId);
       }
     });
-    this.drawingViewerStore.getSelectedDrawing()
+    this.drawingViewerStore.selectedDrawing$
       .pipe((takeUntil(this.unsubscribe)),
         filter((drawing) => !!drawing),    
       )
@@ -87,7 +85,7 @@ export class DrawingViewerComponent implements OnInit {
       });
     combineLatest([
       this.drawingViewerStore.annotations$,
-      this.estimateFacade.selectedSubJob$
+      this.stateService.selectedSubJob$
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
