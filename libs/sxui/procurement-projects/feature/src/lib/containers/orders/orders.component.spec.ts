@@ -7,6 +7,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
+import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { of } from 'rxjs';
 import { OrdersComponent } from './orders.component';
 
@@ -20,7 +21,11 @@ describe('OrdersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
-      declarations: [OrdersComponent, MockComponent(NavigationBreadcrumbsComponent)],
+      declarations: [
+        OrdersComponent,
+        MockComponent(OrderDetailsComponent),
+        MockComponent(NavigationBreadcrumbsComponent),
+      ],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
