@@ -100,7 +100,8 @@ export enum DrawingsActionTypes {
 
   DownloadDrawings = '[Drawings] Download Drawings',
   DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
-  DownloadDrawingsError = '[Drawings] Download Drawings Error'
+  DownloadDrawingsError = '[Drawings] Download Drawings Error',
+  SortDrawings = '[Drawings] Sort Drawings'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -482,6 +483,11 @@ export class DownloadDrawingsError implements Action {
   readonly type = DrawingsActionTypes.DownloadDrawingsError
 }
 
+export class SortDrawings implements Action {
+  readonly type = DrawingsActionTypes.SortDrawings;
+  constructor(public columnName: string, public sortOrder: string){
+  }
+}
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | BeginConversion | BeginConversionError | SaveDocumentToConvert | SaveDocumentToConvertError
@@ -505,7 +511,7 @@ export type DrawingsAction =
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
   | SaveLegend | SaveLegendSuccess | SaveLegendError
   | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess
-  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError;
+  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError | SortDrawings;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -578,5 +584,6 @@ export const fromDrawingsActions = {
   RefreshDrawingsSuccess,
   DownloadDrawings,
   DownloadDrawingsSuccess,
-  DownloadDrawingsError
+  DownloadDrawingsError,
+  SortDrawings
 };

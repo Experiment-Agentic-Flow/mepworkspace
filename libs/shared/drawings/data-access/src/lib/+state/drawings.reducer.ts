@@ -1,9 +1,7 @@
-import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import {Scale, UnitOfMeasure} from '@hcworkspace/data-models/estimate-models';
+import {ConversionResult, Drawing, Page, UploadRequestResponse} from '@hcworkspace/shared/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
-import { ConversionResult, Page } from '@hcworkspace/shared/drawings/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
-import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
+import {DrawingsAction, DrawingsActionTypes} from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -29,6 +27,7 @@ export interface DrawingsState {
   isDrawingSwapComplete: boolean;
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
+  activeSort: { sortBy: string, sortOrder: string };
 }
 
 export const initialState: DrawingsState = {
@@ -48,7 +47,8 @@ export const initialState: DrawingsState = {
   drawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
-  isLoadDrawingsWithAnnotationsSuccess: false
+  isLoadDrawingsWithAnnotationsSuccess: false,
+  activeSort: undefined,
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -512,10 +512,27 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+
+    case DrawingsActionTypes.SortDrawings: {
+      state = {
+        ...state,
+        activeSort: {
+          sortBy: action.columnName,
+          sortOrder: action.sortOrder
+        }
+      }
+    }
   }
   return state;
 }
 
+function sortBy(drawings, col, sortOrder){
+  const d = [...drawings];
+  if(sortOrder === 'desc') {
+    return d.sort((a,b) => a[col].localCompare(b[col])).reverse();
+  }
+  return d.sort((a,b) => a[col].localCompare(b[col]))
+}
 function getConversionFinishedTime(pages: Page[]) {
   return pages.map(x => x.modified).sort((m1, m2) => m1 < m2 ? 1 : -1)[0];
 }

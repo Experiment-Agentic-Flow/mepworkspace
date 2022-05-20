@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
-import { map, take, takeWhile, tap } from 'rxjs/operators';
+import {Observable, combineLatest, BehaviorSubject, Subject, fromEvent} from 'rxjs';
+import {distinctUntilChanged, map, take, takeWhile, tap} from 'rxjs/operators';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -45,6 +45,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   drawingExportDisabled$: Observable<boolean>;
+  currentOrDefaultSortOrder: { sortBy: string, sortOrder: string } = {
+    sortBy: 'name',
+    sortOrder: 'asc'
+  };
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -66,6 +70,28 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.isBusy$ = this.drawingsFacade.busy$;
     this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
+
+    this.drawingsFacade.activeSort$.pipe(takeWhile(() => this.alive), distinctUntilChanged()).subscribe(
+        (activeSort) =>{
+          if(!activeSort || this.currentOrDefaultSortOrder === activeSort){
+            return;
+          }
+          this.currentOrDefaultSortOrder = activeSort;
+
+          const { columns } = this.gridOptions;
+          columns.forEach(c => {
+            delete c.sortOrder;
+          });
+          const newCol = columns.find(c => c.dataField === activeSort.sortBy);
+          newCol.sortOrder = activeSort.sortOrder as any;
+
+          this.gridOptions = {
+            ...this.gridOptions,
+            columns: [...columns, newCol]
+          };
+          this.configureGridOptions();
+        }
+    )
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -187,6 +213,20 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+
+    this.gridOptions.onContentReady = ({component}) => this.setSortingOrderInState(component);
+  }
+  setSortingOrderInState(component){
+    const state = component.state();
+    const col = state.columns.find(c => c.sortOrder);
+    if(this.currentOrDefaultSortOrder?.sortBy !== col.name || this.currentOrDefaultSortOrder.sortOrder !== col.sortOrder){
+      this.currentOrDefaultSortOrder = {
+        sortBy: col.name,
+        sortOrder: col.sortOrder
+      };
+      this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
+      console.log('Sorted By', col.name, col.sortOrder);
+    }
   }
 
   onToolbarPreparing(e) {
@@ -343,8 +383,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({ selectedRowKeys, component, selectedRowsData }: any) {
-    if (selectedRowsData.some(x => x.isConverting))
+    if (selectedRowsData.some(x => x.isConverting)) {
       return;
+    }
+
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
       this.noRowsSelected$.next(false);
@@ -361,6 +403,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.noRowsSelected$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
 
+    if(selectedRowsData.some(x => !x.isDigitalDrawing)){
+      this.noRowsSelected$.next(true);
+    }
     // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
       ...this.gridOptions,
