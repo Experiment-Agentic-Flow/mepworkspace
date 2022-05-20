@@ -6,11 +6,9 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
-import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
@@ -22,6 +20,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import PendingSelectionManager from '../core/pending-selection.manager';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { UncountUtils } from '../core/utilities.uncount';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
@@ -29,6 +28,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 export class ObjectEventsProcessor {
   private notifyToEstimating = false;
   private readonly objectsToRemove = [];
+  private readonly MIN_LEGEND_SCALE = 0.5;
 
   constructor(
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -39,7 +39,7 @@ export class ObjectEventsProcessor {
     private workspaceUtil: WorkspaceUtil,
     private pendingSelectionManager: PendingSelectionManager,
     private annotationOutlineManager: AnnotationOutlineManager
-  ) { }
+  ) {}
 
   onNewObjectAdded(object: any) {
     this.dataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
@@ -64,6 +64,8 @@ export class ObjectEventsProcessor {
 
     objects.forEach((obj) => this.onObjectModified(obj, modifiedObjects));
 
+    this.checkForLegendScale(args);
+
     if (!args.skipSave && modifiedObjects.size > 0) {
       const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
 
@@ -74,28 +76,23 @@ export class ObjectEventsProcessor {
   }
 
   private onObjectModified(object, objectsToSave: Set<any>) {
-    if (
-      !object ||
-      object.id === undefined ||
-      !object.canvas ||
-      object.groupType === AnnotationsConstants.GROUP_TYPE.calibrationLine
-    ) {
+    if (!object || object.id === undefined || !object.canvas || object.groupType === GROUP_TYPE.calibrationLine) {
       return;
     }
 
     this.setObjectDimensions(object);
 
-    this.notifyToEstimating ||= object.groupType === 'connectedLine';
+    this.notifyToEstimating ||= object.groupType === GROUP_TYPE.connectedLine;
 
     if (
-      object.groupType === 'connectedPolygon' ||
-      object.groupType === 'connectedLine' ||
-      object.groupType === 'dimensionLine' ||
-      object.groupType === 'pointGroup' ||
-      object.groupType === 'searchResults' ||
-      object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine ||
-      object.groupType === AnnotationsConstants.GROUP_TYPE.highlighter ||
-      object.groupType === 'arrow'
+      object.groupType === GROUP_TYPE.connectedPolygon ||
+      object.groupType === GROUP_TYPE.connectedLine ||
+      object.groupType === GROUP_TYPE.dimensionLine ||
+      object.groupType === GROUP_TYPE.pointGroup ||
+      object.groupType === GROUP_TYPE.searchResults ||
+      object.groupType === GROUP_TYPE.highlighterLine ||
+      object.groupType === GROUP_TYPE.highlighter ||
+      object.groupType === GROUP_TYPE.arrow
     ) {
       Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
         objectsToSave.add(objToSave);
@@ -105,7 +102,7 @@ export class ObjectEventsProcessor {
         if (object.polygon) {
           objectsToSave.add(object.polygon);
 
-          if (object.polygon.groupType === 'areaAnnotation') {
+          if (object.polygon.groupType === GROUP_TYPE.areaAnnotation) {
             this.notifyToEstimating = true;
           }
         }
@@ -169,8 +166,7 @@ export class ObjectEventsProcessor {
       if (!this.pendingSelectionManager.verifySelection(selObject)) {
         // discard unwanted selection to prevent unexpected move or delete
         selObject.canvas.discardActiveObject();
-      }
-      else {
+      } else {
         this.pendingSelectionManager.completeSelection(selObject);
       }
       return;
@@ -204,8 +200,7 @@ export class ObjectEventsProcessor {
 
     let toggleCount = false;
     if (e.e !== undefined) {
-      if (UncountUtils.isUncountActive()) 
-      {
+      if (UncountUtils.isUncountActive()) {
         toggleCount = true;
       }
     }
@@ -218,12 +213,12 @@ export class ObjectEventsProcessor {
 
     if (
       selObject.type === 'polygonWorkspace' ||
-      selObject.groupType === 'areaAnnotation' ||
-      selObject.groupType === 'connectedPolygon'
+      selObject.groupType === GROUP_TYPE.areaAnnotation ||
+      selObject.groupType === GROUP_TYPE.connectedPolygon
     ) {
       this.buildPolygonCircles(selObject);
 
-      if (selObject.groupType === 'areaAnnotation' || selObject.groupType === 'connectedPolygon') {
+      if (selObject.groupType === GROUP_TYPE.areaAnnotation || selObject.groupType === GROUP_TYPE.connectedPolygon) {
         Calculate.setAndRenderPolygonArea(selObject);
         Calculate.setAndRenderPolygonPerimeter(selObject);
       }
@@ -249,7 +244,7 @@ export class ObjectEventsProcessor {
     let group = null;
     if (
       ActiveCanvas.groupMode === true &&
-      !(selObject.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine && selObject.type === 'circle')
+      !(selObject.groupType === GROUP_TYPE.highlighterLine && selObject.type === 'circle')
     ) {
       let groupId = '';
       if (selObject.groupId === undefined) {
@@ -338,7 +333,7 @@ export class ObjectEventsProcessor {
           p.showDecorations(true);
         }
         if (p.connections) {
-          p.updateConnections(p.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine);
+          p.updateConnections(p.groupType === GROUP_TYPE.highlighterLine);
         }
         if (p.arrow !== undefined && p.line2 !== undefined) {
           const angle = Calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
@@ -423,7 +418,7 @@ export class ObjectEventsProcessor {
         break;
       }
       case 'polygon': {
-        if (p.groupType === 'areaAnnotation' || p.groupType === 'connectedPolygon') {
+        if (p.groupType === GROUP_TYPE.areaAnnotation || p.groupType === GROUP_TYPE.connectedPolygon) {
           this.clearObjectsToRemove();
 
           const calcDim = p._calcDimensions();
@@ -461,7 +456,7 @@ export class ObjectEventsProcessor {
         }
 
         if (
-          (object.groupType === 'connectedPolygon' || object.groupType === 'areaAnnotation') &&
+          (object.groupType === GROUP_TYPE.connectedPolygon || object.groupType === GROUP_TYPE.areaAnnotation) &&
           object.type === 'polygon'
         ) {
           this.buildPolygonCircles(object);
@@ -539,8 +534,8 @@ export class ObjectEventsProcessor {
 
   private isCircleOfPolygon(obj) {
     return (
-      (obj.groupType === 'polygonWorkspaceCircle' && obj.type === 'polygonWorkspaceCircle') ||
-      (obj.groupType === 'polygonCircle' && obj.type === 'polygonCircle')
+      (obj.groupType === GROUP_TYPE.polygonWorkspaceCircle && obj.type === 'polygonWorkspaceCircle') ||
+      (obj.groupType === GROUP_TYPE.polygonCircle && obj.type === 'polygonCircle')
     );
   }
 
@@ -574,7 +569,7 @@ export class ObjectEventsProcessor {
       Calculate.setAndRenderPolygonPerimeter(object);
     }
 
-    if (object.type === 'polygonCircle' && object.groupType === 'polygonCircle') {
+    if (object.type === 'polygonCircle' && object.groupType === GROUP_TYPE.polygonCircle) {
       Calculate.setAndRenderPolygonArea(object.polygon);
       Calculate.setAndRenderPolygonPerimeter(object.polygon);
     }
@@ -608,5 +603,22 @@ export class ObjectEventsProcessor {
     ActiveCanvas.canvas.setActiveObject(activeSelection, e);
 
     ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  private checkForLegendScale(e) {
+    let scaledObject = e.target;
+
+    if (
+      scaledObject &&
+      scaledObject.groupType === GROUP_TYPE.legend &&
+      (scaledObject.scaleX < this.MIN_LEGEND_SCALE || scaledObject.scaleY < this.MIN_LEGEND_SCALE)
+    ) {
+      scaledObject
+        .set({
+          scaleY: this.MIN_LEGEND_SCALE,
+          scaleX: this.MIN_LEGEND_SCALE,
+        })
+        .setCoords();
+    }
   }
 }
