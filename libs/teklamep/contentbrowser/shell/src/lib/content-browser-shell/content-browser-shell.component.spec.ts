@@ -414,6 +414,16 @@ describe('ContentBrowserShellComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(component.alreadyClosed).toBeTruthy();
   });
+
+  it('close window by place button', () => {
+    const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+    component.alreadyClosed = false;
+
+    component.closeWindowByPlacing();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(component.alreadyClosed).toBeTruthy();
+  });
   [
     { alreadyClosedState: false, expectedCallTimes: 1 },
     { alreadyClosedState: true, expectedCallTimes: 0 },
