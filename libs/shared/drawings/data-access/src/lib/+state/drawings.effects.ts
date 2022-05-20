@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -101,7 +100,6 @@ import { DrawingsState } from './drawings.reducer';
   providedIn: 'root',
 })
 export class DrawingsEffects implements OnInitEffects {
-  applicationId: string;
   constructor(
     private dataPersistence: DataPersistence<DrawingsState>,
     private drawingService: DrawingsService,
@@ -115,11 +113,7 @@ export class DrawingsEffects implements OnInitEffects {
     private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
-  ) {
-    this.stateService.applicationId$.pipe(take(1)).subscribe((applicationId) => {
-      this.applicationId = applicationId;
-    });
-  }
+  ) { }
 
   ngrxOnInitEffects() {
     // The following subscription is added after effects are initialized, because it depends on state
@@ -144,15 +138,16 @@ export class DrawingsEffects implements OnInitEffects {
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
-      switchMap((action: any) =>
+      ofType<LoadDrawings | RefreshDrawings>(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
+      withLatestFrom(this.stateService.isNoDrawingRequired$),
+      switchMap(([action, isNoDrawingRequired]) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((data) => {
             data = data.map((d) => {
               d.isDigitalDrawing = Boolean(d.imagePath || d.pngPath);
               return d;
             });
-            if (this.applicationId !== ApplicationType.LiveCount) {
+            if (isNoDrawingRequired) {
               data.push(<any>{
                 id: action.estimateId,
                 estimateId: action.estimateId,
