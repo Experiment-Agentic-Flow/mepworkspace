@@ -25,11 +25,7 @@ export class OrderItemsComponent implements OnInit {
     },
   ];
 
-  constructor(
-    private gridConfig: OrderItemGridConfig,
-    private gridColumnsDefinition: OrderItemsGridColumnDefinitions,
-    private translocoService: TranslocoService
-  ) {}
+  constructor(private gridConfig: OrderItemGridConfig, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.setupGridOptions();

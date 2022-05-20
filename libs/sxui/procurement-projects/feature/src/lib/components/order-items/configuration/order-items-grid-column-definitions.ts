@@ -19,7 +19,6 @@ export class OrderItemsGridColumnDefinitions {
     caption: this.translocoService.translate(`${this.translationBaseSelector}.itemDescription`),
     dataField: 'orderItemDescription',
     name: 'orderItemDescription',
-    allowEditing: false,
   });
 
   orderItemSize = createColumnOptions({
@@ -40,6 +39,5 @@ export class OrderItemsGridColumnDefinitions {
     alignment: 'right',
     name: 'orderItemQty',
     dataType: 'number',
-    allowEditing: false,
   });
 }
