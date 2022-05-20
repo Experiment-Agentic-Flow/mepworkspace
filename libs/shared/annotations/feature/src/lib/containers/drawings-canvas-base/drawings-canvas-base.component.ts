@@ -1061,7 +1061,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
-    this.notityDetachedWindow.next(true);
     if (annotationObject.takeoffId) {
       if (this.stateService.canDeleteLinkedAnnotations()) {
         this.takeoffIdToDelete = annotationObject.takeoffId;
@@ -1071,6 +1070,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
     } else {
       this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);
+      this.notityDetachedWindow.next(true);
     } 
   }
 

@@ -861,11 +861,13 @@ describe('GraphicalTakeoffEffects', () => {
     it('should call estimate-line-item service and annotations facade and call reloadItems on the estimate-line-item service when finished', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const stateService = TestBed.inject(StateService);
 
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      spyOn(stateService,'notifyDetachedWindows' );
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -889,6 +891,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
+      expect(stateService.notifyDetachedWindows).toHaveBeenCalled();
     });
 
     it('should toast a success message when the line item has been deleted and the Item description is not null', () => {
