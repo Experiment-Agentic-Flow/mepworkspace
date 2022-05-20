@@ -6,7 +6,7 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 describe('TermsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
-    logout() {},
+    logoutStart() {},
     validAuthentication$: EMPTY,
   };
   const customerFacadeStub = <any>{
@@ -44,7 +44,7 @@ describe('TermsStateService', () => {
   it('should log out on logout', () => {
     const subject: TermsStateService = TestBed.inject(TermsStateService);
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(mepAuthenticateFacade, 'logout');
+    const spy = spyOn(mepAuthenticateFacade, 'logoutStart');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

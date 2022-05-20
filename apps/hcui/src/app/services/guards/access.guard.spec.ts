@@ -37,14 +37,12 @@ describe('AccessGuard', () => {
       get sessionAcquired$() {
         return EMPTY;
       },
-      logout() {},
+      logoutStart: () => { },
     };
 
-    const routerStub: Router = <any>{
-      parseUrl() {
-        return of();
-      },
-    };
+    const routerStub: Router = {
+      parseUrl: () => of(),
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [
@@ -245,7 +243,7 @@ describe('AccessGuard', () => {
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
-    const spylogout = spyOn(authfacade, 'logout');
+    const spylogout = spyOn(authfacade, 'logoutStart');
 
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));

@@ -19,7 +19,7 @@ describe('NavigationStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
-            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout() { } }),
+            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logoutStart() { } }),
         },
         { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { selectedCustomer$: EMPTY }) },
         {
@@ -96,9 +96,9 @@ describe('NavigationStateService', () => {
     })
   });
 
-  it('should call authentication facade logout on logout', () => {
+  it('should call authentication facade logoutStart on logout', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout');
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logoutStart');
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
     subject.logout();

@@ -3,9 +3,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { FeatureFlagsAuthService } from './feature-flags-auth.service';
 
 describe('FeatureFlagsAuthService', () => {
-  const mepAuthenticateFacadeStub = <any>{
-    logout() {},
-  };
+  const mepAuthenticateFacadeStub = {
+    logoutStart:() => {},
+  } as any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -19,7 +19,7 @@ describe('FeatureFlagsAuthService', () => {
   it('should log out on logout', () => {
     const subject: FeatureFlagsAuthService = TestBed.inject(FeatureFlagsAuthService);
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(mepAuthenticateFacade, 'logout');
+    const spy = spyOn(mepAuthenticateFacade, 'logoutStart');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

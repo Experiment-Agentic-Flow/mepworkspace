@@ -7,7 +7,7 @@ import {
   GetSession,
   LogoutSuccess,
   MepAuthenticateActionTypes,
-  MepCredentialService,
+  MepCredentialService
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import {
   ClearCustomerState,
@@ -20,7 +20,7 @@ import {
   loadLicenseSuccess,
   newCustomerSelection,
   NoCustomerAvailable,
-  sameCustomerSelection,
+  sameCustomerSelection
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
@@ -45,16 +45,6 @@ export class LoginEffects {
     private customerFacade: CustomerFacade,
     private estimatesFacade: EstimatesFacade,
   ) { }
-
-  loggedOut$ = createEffect(() => this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-    tap((action: LogoutSuccess) => {
-      this.window$.location.href = this.mepCredentialService.logoutUrl +
-        '?id_token_hint=' + action.payload.idToken +
-        '&post_logout_redirect_uri=' + this.mepCredentialService.redirectUrl
-    })
-  ), { dispatch: false });
-
 
   setToken$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SetToken),

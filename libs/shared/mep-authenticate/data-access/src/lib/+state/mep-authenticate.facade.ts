@@ -31,17 +31,7 @@ export class MepAuthenticateFacade {
   logoutStart() {
     this.store.dispatch(new LogoutStart());
   }
-
-  logout(){
-    this.store
-      .select(mepAuthenticateQuery.getSessionToken)
-      .pipe(
-        take(1),
-        tap((sessionToken: SessionToken) => this.store.dispatch(new Logout(sessionToken.uuid)))
-      )
-      .subscribe();
-  }
-
+  
   getSession() {
     this.store.dispatch(new GetSession());
   }

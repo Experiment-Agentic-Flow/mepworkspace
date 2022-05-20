@@ -1,14 +1,13 @@
-import { Router } from '@angular/router';
 import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
-import { map, mergeMap, tap, switchMap, withLatestFrom } from 'rxjs/operators';
-
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Router } from '@angular/router';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -88,9 +87,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => {
-        return LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
-      })
+      map(([_, customer]) => LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }))
     )
   );
 
@@ -98,9 +95,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(LicenseActionTypes.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => {
-        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
-      })
+      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 }

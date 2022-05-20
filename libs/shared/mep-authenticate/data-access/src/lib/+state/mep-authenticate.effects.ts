@@ -63,7 +63,7 @@ export class MepAuthenticateEffects {
   );
 
   authLogout$ = createEffect(() => this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LOG_OUT),
+    ofType(MepAuthenticateActionTypes.Logout),
     switchMap((action: Logout) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
     withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
@@ -73,7 +73,7 @@ export class MepAuthenticateEffects {
   loggedOut$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
+        ofType(MepAuthenticateActionTypes.LogoutSuccess),
         withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
         filter(([_, authenticated]) => !authenticated),
         tap(([action, _]) => {
@@ -94,30 +94,24 @@ export class MepAuthenticateEffects {
   );
 
   getSession$ = createEffect(() => this.dataPersistence.pessimisticUpdate(MepAuthenticateActionTypes.GetSession, {
-    run: (action: GetSession, state: any) => {
-      return this.mepCredentialService.isSessionValid().pipe(
-        map((data) => {
-          return new SessionAcquired();
-        })
-      );
-    },
-    onError: (action: GetSession, error) => {
-      return new GetSessionError(error);
-    },
+    run: (action: GetSession, state: any) => this.mepCredentialService.isSessionValid().pipe(
+      map((data) => new SessionAcquired())
+    ),
+    onError: (action: GetSession, error) =>
+      new GetSessionError(error),
   }));
 
   authorize$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.Authorize),
     map((action: Authorize) => action.accessToken),
-    switchMap((accessToken) => {
-      return this.mepCredentialService.getSession(accessToken).pipe(
-        filter((sessionResponse) => Boolean(sessionResponse)),
-        map((sessionResponse) => {
-          const sessionToken = this.tokenParser.buildSessionToken(sessionResponse);
-          return new SetToken(sessionToken);
-        })
-      );
-    })
+    switchMap((accessToken) => this.mepCredentialService.getSession(accessToken).pipe(
+      filter((sessionResponse) => Boolean(sessionResponse)),
+      map((sessionResponse) => {
+        const sessionToken = this.tokenParser.buildSessionToken(sessionResponse);
+        return new SetToken(sessionToken);
+      })
+    )
+    )
   ));
 
   updateAccessToken$ = createEffect(() =>
@@ -147,9 +141,7 @@ export class MepAuthenticateEffects {
         return of(new LoginIsValid());
       }
       return this.mepCredentialService.loginAuthViaTpaas(code, productId).pipe(
-        map((sessionToken) => {
-          return new SetToken(sessionToken);
-        })
+        map((sessionToken) => new SetToken(sessionToken))
       );
     })
   ));
@@ -160,9 +152,8 @@ export class MepAuthenticateEffects {
       MepAuthenticateActionTypes.AuthenticatedLogin,
       MepAuthenticateActionTypes.TokenRefreshSuccess
     ),
-    map((action: SetToken | AuthenticatedLogin | TokenRefreshSuccess) => {
-      return action instanceof TokenRefreshSuccess ? action.payload.refreshedToken : action.payload;
-    }),
+    map((action: SetToken | AuthenticatedLogin | TokenRefreshSuccess) =>
+      action instanceof TokenRefreshSuccess ? action.payload.refreshedToken : action.payload),
     filter((sessionToken) => sessionToken && !!sessionToken.idToken),
     switchMap((sessionToken) => {
       // Schedule a token refresh to occur 5 minutes before the token would expire
@@ -173,22 +164,18 @@ export class MepAuthenticateEffects {
       const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
       return of(sessionToken).pipe(delay(refreshTokenDelayMs));
     }),
-    switchMap((expiringToken) => {
-      return this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
-        map(
-          (newSessionToken) => new TokenRefreshSuccess({ refreshedToken: newSessionToken, expiredToken: expiringToken })
-        ),
-        retryWhen((errors) => {
-          // Retry for a maximum of 5 times with a minute delay between each attempt.
-          return errors.pipe(
-            mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
-            delay(60 * 1000)
-          );
-        }),
-        catchError(() => {
-          return of(new TokenRefreshFailed(expiringToken));
-        })
-      );
-    })
+    switchMap((expiringToken) => this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
+      map(
+        (newSessionToken) => new TokenRefreshSuccess({ refreshedToken: newSessionToken, expiredToken: expiringToken })
+      ),
+      retryWhen((errors) =>
+        // Retry for a maximum of 5 times with a minute delay between each attempt.
+        errors.pipe(
+          mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
+          delay(60 * 1000)
+        )),
+      catchError(() => of(new TokenRefreshFailed(expiringToken)))
+    )
+    )
   ));
 }
