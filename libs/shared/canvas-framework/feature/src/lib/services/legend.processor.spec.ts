@@ -127,7 +127,7 @@ describe('LegendProcessor', () => {
           activeDrawing.legend = {
             active: true,
             position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
-            sortItem: { property:'quantity', direction:SORT_DIRECTION.Ascending },
+            sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
           };
 
           const groups = [
@@ -1114,25 +1114,34 @@ describe('LegendProcessor', () => {
       };
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(canvas);
     });
+
     it('should not sort if there is no active drawing given', async () => {
       activeDrawing = null;
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
-      const sortItemsSpy = spyOn<any>(legendProcessor, 'sortItems');
-      expect(sortItemsSpy).not.toHaveBeenCalled();
+
+      expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
     });
 
     it('should not sort if there is no annotations', async () => {
       annotations = null;
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
-      const sortItemsSpy = spyOn<any>(legendProcessor, 'sortItems');
-      expect(sortItemsSpy).not.toHaveBeenCalled();
+
+      expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
     });
 
-    [null, undefined, '', 'sortLegendQuantity'].forEach((columnHeaderId) => {
-      it('should not sort for invalid column id', async () => {
+    it('should not sort if canvas manager is not initialized', async () => {
+      isInitializedCanvasManagerSpy.and.returnValue(false);
+
+      await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
+
+      expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
+    });
+
+    [null, undefined, '', 'sortLegendQuantity', 'sortUnknown_1'].forEach((columnHeaderId) => {
+      it(`should not sort for invalid column id (${JSON.stringify(columnHeaderId)})`, async () => {
         await legendProcessor.sortLegend(columnHeaderId, activeDrawing, annotations);
-        const sortItemsSpy = spyOn<any>(legendProcessor, 'sortItems');
-        expect(sortItemsSpy).not.toHaveBeenCalled();
+
+        expect(legendAnnotationProcessor.groupAnnotations).not.toHaveBeenCalled();
       });
     });
 
@@ -1351,24 +1360,26 @@ describe('LegendProcessor', () => {
   });
 
   function expectStringToEqual(actual: string, expected: string, errorContextPadding = 10) {
-    const actualChars = [...actual];
-    const expectedChars = [...expected];
-    expectedChars.forEach((expectedChar, i) => {
-      const actualContext = buildContextOfChars(actualChars, i, errorContextPadding);
-      const expectedContext = buildContextOfChars(expectedChars, i, errorContextPadding);
-      if (actualChars[i] !== expectedChar) {
-        throw `Char at ${i} is not equal.
+    expect(() => {
+      const actualChars = [...actual];
+      const expectedChars = [...expected];
+      expectedChars.forEach((expectedChar, i) => {
+        const actualContext = buildContextOfChars(actualChars, i, errorContextPadding);
+        const expectedContext = buildContextOfChars(expectedChars, i, errorContextPadding);
+        if (actualChars[i] !== expectedChar) {
+          throw `Char at ${i} is not equal.
         expected "${expectedContext}",
          but was "${actualContext}"\n`;
-      }
-    });
-    if (actualChars.length > expectedChars.length) {
-      const actualContext = buildContextOfChars(actualChars, expectedChars.length, errorContextPadding);
-      const expectedContext = buildContextOfChars(expectedChars, expectedChars.length, errorContextPadding);
-      throw `Actual string is longer (${actualChars.length} > ${expectedChars.length}).
+        }
+      });
+      if (actualChars.length > expectedChars.length) {
+        const actualContext = buildContextOfChars(actualChars, expectedChars.length, errorContextPadding);
+        const expectedContext = buildContextOfChars(expectedChars, expectedChars.length, errorContextPadding);
+        throw `Actual string is longer (${actualChars.length} > ${expectedChars.length}).
       expected "${expectedContext}",
        but was "${actualContext}"\n`;
-    }
+      }
+    }).not.toThrow();
   }
 
   function buildContextOfChars(chars: string[], position: number, padding: number) {
