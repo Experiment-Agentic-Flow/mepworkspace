@@ -141,6 +141,34 @@ describe('NewStyleComponent', () => {
     expect(component.style).toEqual(style);
   });
 
+  it('should be equal with layer-name', () => {
+    let layerName: string;
+    stylesFacadeStub.layerNameForNewStyle$.subscribe((layer) => {
+      layerName = layer;
+    });
+
+    const style = {
+      id: '',
+      name: layerName,
+      pointStyle: CIRCLE_STYLES.circle,
+      strokeWidth: 2,
+      highlighterWidth: 20,
+      linePattern: LinePatternType.Solid,
+      pointSize: 3,
+      pointText: 'test',
+      transparency: 0,
+      highlighterColor: '',
+      lineColor: '',
+      pointColor: '',
+      fillColor: '',
+      symbolPointId: null,
+    };
+
+    initComponent();
+    component.style = style;
+    expect(component.style.name).toEqual(style.name);
+  });
+
   describe('onClose', () => {
     it('should call toggleCreateStyleDialog() on style facade when user clicks on cancel', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
