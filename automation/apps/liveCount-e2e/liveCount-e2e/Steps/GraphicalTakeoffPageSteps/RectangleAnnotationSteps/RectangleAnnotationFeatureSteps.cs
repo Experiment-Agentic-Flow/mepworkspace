@@ -1,5 +1,6 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.Jobs;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -39,8 +40,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Given(@"the user uploads a (.*) with (.*) and assign a drawing (.*)")]
     public void GivenTheUserUploadsAWithAndAssignADrawing(int pages, string scale)
     {
-      _drawingsPage.SelectScale(pages, scale);
-      _drawingsPage.SelectScale(1, scale);
+      _drawingsHelper.ClickScaleDropdownSelectScale(1, scale);
     }
 
     [When(@"the user launch canvas and draw a rectangle annotation")]
@@ -74,3 +74,4 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
   }
 }
+

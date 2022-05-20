@@ -4,7 +4,7 @@ Feature: Lcc Rectangle annotation
 Scenario: Draw Rectangle annotation with default style 
   Given the user for <regionIndustry> has logged in
   And the user creates a new <unitOfMeasure> job
-  And the user uploads a <drawing> with <pages> and assign a drawing <scale>
+  And the user uploads a <drawing> with <pages> and assign a drawing <scale> by the scale dropdown
   When the user launch canvas and draw a rectangle annotation
   #Then the user validate rectangle annotation properties
   
