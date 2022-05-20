@@ -261,7 +261,8 @@ describe('TakeoffToolbarComponent', () => {
 
     it('should emit craftAssemblyTableClicked when craft-table-assembly tab click', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      // fixture.componentInstance.showFavoritesTakeoff = true;
+      fixture.componentInstance.showAssemblies = true;
+      
       fixture.detectChanges();
       spyOn(fixture.componentInstance.craftAssemblyTableClicked, 'emit');
       spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
