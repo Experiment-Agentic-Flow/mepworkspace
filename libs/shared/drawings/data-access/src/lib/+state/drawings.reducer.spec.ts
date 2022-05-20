@@ -740,6 +740,8 @@ describe('Drawings Reducer', () => {
     });
 
     describe('QueryUploadedDrawingsSuccess', () => {
+      const now = Date.now();
+
       const page1: Page = {
         conversionId: 'dummy-conversionId',
         converted: true,
@@ -747,8 +749,8 @@ describe('Drawings Reducer', () => {
         estimateId: 'dummy-estimateId',
         expectedPages: 2,
         id: '',
-        uploaded: new Date(Date.now()),
-        modified: new Date(Date.now() + 5 * 1000),
+        uploaded: new Date(now),
+        modified: new Date(now + 5 * 1000),
         pageNumber: 1,
         storageName: '',
         userId: '',
@@ -762,8 +764,8 @@ describe('Drawings Reducer', () => {
         estimateId: 'dummy-estimateId',
         expectedPages: 2,
         id: '',
-        uploaded: new Date(Date.now()),
-        modified: new Date(Date.now() + 5 * 1000),
+        uploaded: new Date(now),
+        modified: new Date(now + 5 * 1000),
         pageNumber: 2,
         storageName: '',
         userId: '',
