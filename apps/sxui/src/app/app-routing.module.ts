@@ -9,12 +9,25 @@ import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { menuType } from './menu/menu-type';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
+  {
+    path: 'logout',
+    component: LogoutComponent,
+    data: {
+      topBarElements: {
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
   {
     path: 'eula',
     loadChildren: () =>
