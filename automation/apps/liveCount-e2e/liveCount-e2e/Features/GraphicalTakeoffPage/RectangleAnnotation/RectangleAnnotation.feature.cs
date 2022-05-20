@@ -116,7 +116,7 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 7
-  testRunner.And(string.Format("the user uploads a {0} with {1} and assign a drawing {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And(string.Format("the user uploads a {0} with {1} and assign a drawing {2} by the scale dropdown", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 8
   testRunner.When("the user launch canvas and draw a rectangle annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
