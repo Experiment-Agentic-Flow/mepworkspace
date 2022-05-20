@@ -466,6 +466,27 @@ export class ObjectEventsProcessor {
         ActiveCanvas.canvas.requestRenderAll();
       }
     }
+
+    this.checkForLegendSort(e);
+  }
+
+  private checkForLegendSort(e) {
+    let isLegendClicked =
+      e.target && e.target.selectable && e.target.groupType === AnnotationsConstants.GROUP_TYPE.legend;
+
+    if (!isLegendClicked) {
+      return;
+    }
+
+    if (e.subTargets && e.subTargets.length > 0) {
+      const target = e.subTargets[0];
+
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.sortLegendCallBack,
+        type: 'legend',
+        data: { columnHeaderId: target.id },
+      });
+    }
   }
 
   onMouseDoubleClick(e) {

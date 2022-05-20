@@ -662,6 +662,25 @@ describe('CanvasComponent', () => {
     expect(window.console.log).toHaveBeenCalled();
   });
 
+  it('should call legend sort', () => {
+    component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
+    component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as Annotation] };
+
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.legend,
+      name: CANVAS_CALLBACK.sortLegendCallBack,
+      data: { columnHeaderId: 'columnHeaderId' },
+    };
+    component.callbackDelegate(callback);
+    expect(legendProcessor.sortLegend).toHaveBeenCalledWith(
+      'columnHeaderId',
+      {
+        id: 'test-drawing-id',
+      },
+      [{ id: 'test-annotation-id' }]
+    );
+  });
+
   it('should process a mode command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.mode,
