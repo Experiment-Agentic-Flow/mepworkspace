@@ -42,7 +42,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   selectedEstimateName: string;
   uploadButtonId = 'new-drawing-list-upload-button';
   useTrimbleConversionService: boolean;
-  noRowsSelected$ = new BehaviorSubject(true);
+  noDigitalDrawingsSelected$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   drawingExportDisabled$: Observable<boolean>;
@@ -161,13 +161,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.toolbarOptions.items = [
       { ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
-        disableItem$: this.noRowsSelected$,
+        disableItem$: this.noDigitalDrawingsSelected$,
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
         templateCssClass: 'ticons-scale'
       },
       { ...defaultCustomButtonToolbarItem,
         id: 'downloadDrawingsMenuButton',
-        disableItem$: this.noRowsSelected$,
+        disableItem$: this.noDigitalDrawingsSelected$,
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.download'),
         templateCssClass: 'ticons ticons-file_download',
         iconOnly: true,
@@ -354,22 +354,22 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
-      this.noRowsSelected$.next(false);
+      this.noDigitalDrawingsSelected$.next(false);
       this.disableDeleteDrawing$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
-      this.noRowsSelected$.next(true);
+      this.noDigitalDrawingsSelected$.next(true);
       this.disableDeleteDrawing$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
-      this.noRowsSelected$.next(false);
+      this.noDigitalDrawingsSelected$.next(false);
       this.disableDeleteDrawing$.next(false);
     }
-    this.noRowsSelected$.next(this.selectAll === false)
+    this.noDigitalDrawingsSelected$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
 
     if(selectedRowsData.some(x => !x.isDigitalDrawing)){
-      this.noRowsSelected$.next(true);
+      this.noDigitalDrawingsSelected$.next(true);
     }
     // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {

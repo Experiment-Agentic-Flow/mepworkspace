@@ -132,7 +132,7 @@ describe('DrawingGridComponent', () => {
 
     const stateServiceStub = {
       userId$: of(),
-      selectedEstimateId$: of(),
+      selectedEstimate$: of(),
       accessToken$: of(),
       useTrimbleConversionService$: of(false),
       updateAnnotationsScale() { },
@@ -349,7 +349,7 @@ describe('DrawingGridComponent', () => {
       const component = fixture.componentInstance;
 
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimate$ = of(<any>{id: 'estimate-id', name: 'estimate-name'});
       component.selectedEstimateId = null;
 
       component.ngOnInit();
@@ -1092,7 +1092,7 @@ describe('DrawingGridComponent', () => {
     });
 
     it('onUploaded should have the uploaded file and call convertDrawing to convert the file', () => {
-      const estimateId = 'estimate-1';
+      const estimate = <any> {id: 'estimate-1', name:'estimate-name'};
       const userId = 'user-1';
       const file = { name: 'filename.pdf' };
       const request = { response: { convertId: 'convert Id' } };
@@ -1103,7 +1103,7 @@ describe('DrawingGridComponent', () => {
       };
 
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of(estimateId);
+      stateService.selectedEstimate$ = of(estimate);
       stateService.userId$ = of(userId);
 
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
@@ -1267,7 +1267,7 @@ describe('DrawingGridComponent', () => {
 
         let expected: boolean;
         setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
-        component.noRowsSelected$.next(true);
+        component.noDigitalDrawingsSelected$.next(true);
 
         expect(expected).toEqual(true);
       });
@@ -1282,7 +1282,7 @@ describe('DrawingGridComponent', () => {
 
         let expected: boolean;
         setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
-        component.noRowsSelected$.next(true);
+        component.noDigitalDrawingsSelected$.next(true);
 
         expect(expected).toEqual(true);
       });
@@ -1308,7 +1308,7 @@ describe('DrawingGridComponent', () => {
 
       component.download();
       fixture.detectChanges();
-      expect(drawingFacade.downloadDrawings).toHaveBeenCalledWith(['drawing-1']);
+      expect(drawingFacade.downloadDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
     })
   });
 

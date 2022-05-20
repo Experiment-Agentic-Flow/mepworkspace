@@ -200,7 +200,7 @@ export class DrawingsFacade {
     this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
   }
 
-  downloadDrawings(drawingIds: string[], estimateName: string){
+  downloadDrawings(drawingIds: string[], estimateName: string = undefined){
     this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
   }
 }
