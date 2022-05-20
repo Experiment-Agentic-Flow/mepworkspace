@@ -70,6 +70,10 @@ export enum DrawingsActionTypes {
   SaveLegendSuccess = '[Drawings] Save Legend Success',
   SaveLegendError = '[Drawings] Save Legend Error',
 
+  RestoreDrawing = '[Drawings] Restore Drawing',
+  RestoreDrawingSuccess = '[Drawings] Restore Drawing Success',
+  RestoreDrawingError = '[Drawings] Restore Drawing Error',
+
   // Drawing Scales TODO verify this goes here and not somewhere else
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
@@ -395,6 +399,21 @@ export class SaveLegendError implements Action {
   constructor(public error: any, public drawingId: string, public legend: Legend) { }
 }
 
+export class RestoreDrawing implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawing;
+  constructor(public drawingId: string) { }
+}
+
+export class RestoreDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawingSuccess;
+  constructor(public drawingId: string) { }
+}
+
+export class RestoreDrawingError implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawingError;
+  constructor(public error: any, public drawingId: string) { }
+}
+
 export class UnitsOfMeasurementLoaded implements Action {
   readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
   constructor(public payload: UnitOfMeasure[]) { }
@@ -505,6 +524,7 @@ export type DrawingsAction =
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
   | SaveLegend | SaveLegendSuccess | SaveLegendError
   | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess
+  | RestoreDrawing | RestoreDrawingSuccess | RestoreDrawingError
   | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError;
 
 export const fromDrawingsActions = {

@@ -78,6 +78,9 @@ import {
   RefreshDrawingsSuccess,
   RequestUploadDrawingBatch,
   RequestUploadDrawingBatchError,
+  RestoreDrawing,
+  RestoreDrawingError,
+  RestoreDrawingSuccess,
   SaveCalibratedDrawingScale,
   SaveCalibratedDrawingScaleError,
   SaveDocumentToConvertError,
@@ -475,6 +478,32 @@ export class DrawingsEffects implements OnInitEffects {
             return of(new SaveLegendError(error, action.drawingId, action.legend));
           })
         );
+      })
+    )
+  );
+
+  restoreDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<RestoreDrawing>(DrawingsActionTypes.RestoreDrawing),
+      switchMap((action) => {
+        return this.drawingService.restoreDrawing(action.drawingId).pipe(
+          map(() => {
+            return new RestoreDrawingSuccess(action.drawingId);
+          }),
+          catchError((error) => {
+            return of(new RestoreDrawingError(error, action.drawingId));
+          })
+        );
+      })
+    )
+  );
+
+  restoreDrawingSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<RestoreDrawingSuccess>(DrawingsActionTypes.RestoreDrawingSuccess),
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      map(([_action, selectedEstimateId]) => {
+        return new RefreshDrawings(selectedEstimateId);
       })
     )
   );
