@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/formulas/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/formulas/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-formulas-feature"]
+      "outputs": ["testreports/ecui-shared-formulas-feature"]
     }
   },
   "schematics": {
