@@ -115,10 +115,10 @@ export class EntityDetailsComponent implements OnInit {
       this.view3D();
     }
   }
-  
-/**
- * Emits the event on tab panel change
- */
+
+  /**
+   * Emits the event on tab panel change
+   */
   emitTabSelectionChangeEvent() {
     if (this.selectedIndex === this.indexImage) {
       this.switchToImageAdditionalAction.emit();
