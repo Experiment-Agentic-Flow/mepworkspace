@@ -62,7 +62,7 @@ export class EntityDetailsComponent implements OnInit {
   selectedIndex = this.index3D;
   defaultIndex = this.index3D;
   showImage = true;
-
+  
   // Variable to determine which product properties are displayed. Order in array determines appearance order.
   properties: DetailProperty[][];
 
@@ -102,6 +102,7 @@ export class EntityDetailsComponent implements OnInit {
     }
     this.hideWebGlViewer = this.selectedIndex === this.indexImage;
     this.toggleView();
+    this.emitTabSelectionChangeEvent();
   }
 
   /**
@@ -109,11 +110,17 @@ export class EntityDetailsComponent implements OnInit {
    */
   toggleView() {
     if (this.selectedIndex === this.indexImage) {
-      this.switchToImageAdditionalAction.emit();
       this.viewImage();
     } else {
-      this.switchTo3dAdditionalAction.emit();
       this.view3D();
+    }
+  }
+
+  emitTabSelectionChangeEvent() {
+    if (this.selectedIndex === this.indexImage) {
+      this.switchToImageAdditionalAction.emit();
+    } else {
+      this.switchTo3dAdditionalAction.emit();
     }
   }
 
