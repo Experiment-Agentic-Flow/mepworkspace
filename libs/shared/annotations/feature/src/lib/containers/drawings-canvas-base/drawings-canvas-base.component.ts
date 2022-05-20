@@ -302,7 +302,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
               drawing.name.toLowerCase().includes(searchText.toLowerCase())
             );
           }
-          sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
           // Now manually reorder "No Drawing" to the head/top of the list
           const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
           if (ndIndex > -1) {
@@ -958,8 +957,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         let groupType = '';
 
         if (event.data?.targetObject?.groupId) {
-          groupId = event.data.targetObject.groupId; 
-          groupType = event.data.targetObject.groupType;         
+          groupId = event.data.targetObject.groupId;
+          groupType = event.data.targetObject.groupType;
         } else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
           groupType = event.data.group[0].groupType;

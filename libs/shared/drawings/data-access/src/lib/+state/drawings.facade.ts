@@ -29,7 +29,7 @@ import {
   SelectDrawing,
   SelectDrawingIds,
   SelectDrawingScale,
-  SetCalibratedDrawingScale,
+  SetCalibratedDrawingScale, SortDrawings,
   SwapDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
@@ -93,6 +93,8 @@ export class DrawingsFacade {
   isDrawingSwapError$ = this.store.select(drawingsQuery.getIsDrawingSwapError);
 
   isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
+
+  activeSort$ = this.store.select(drawingsQuery.getActiveSort);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
@@ -202,5 +204,9 @@ export class DrawingsFacade {
 
   downloadDrawings(drawingIds: string[]){
     this.store.dispatch(new DownloadDrawings(drawingIds));
+  }
+
+  sortDrawings(col, order) {
+    this.store.dispatch(new SortDrawings(col, order));
   }
 }
