@@ -165,7 +165,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.alreadyClosed = true;
   }
 
-  closeWindowByPlace(): void {
+  closeWindowByPlacing(): void {
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }

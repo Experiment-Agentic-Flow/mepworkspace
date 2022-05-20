@@ -419,7 +419,7 @@ describe('ContentBrowserShellComponent', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     component.alreadyClosed = false;
 
-    component.closeWindowByPlace();
+    component.closeWindowByPlacing();
 
     expect(spy).toHaveBeenCalledTimes(1);
     expect(component.alreadyClosed).toBeTruthy();
