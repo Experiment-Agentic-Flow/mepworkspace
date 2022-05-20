@@ -15,18 +15,10 @@ export class GraphicalTakeoffDataAccessStateService {
   userName$: Observable<string>;
   enableDetachedWindows$: Observable<boolean>;
 
-  constructor(private mepAuthenticationFacade: MepAuthenticateFacade, private notifyDetachedWindowService: NotifyDetachedWindowService,  private licenseFacade: LicenseFacade,) {
+  constructor(private mepAuthenticationFacade: MepAuthenticateFacade, private licenseFacade: LicenseFacade,) {
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
-  }
-
-  notifyDetachedWindows() {
-    this.enableDetachedWindows$.pipe(distinctUntilChanged()).subscribe(enableDetachedWindow => {
-      if (enableDetachedWindow) {
-        this.notifyDetachedWindowService.notifyDetachedWindows();
-      }
-    });
   }
 }
