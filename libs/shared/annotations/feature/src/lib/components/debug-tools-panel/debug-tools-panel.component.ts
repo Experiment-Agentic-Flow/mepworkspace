@@ -142,4 +142,15 @@ export class DebugToolsPanelComponent implements OnDestroy {
       });
     }
   }
+
+  restoreDrawing() {
+    this.stateService.handleDebugMessage({
+      action: 'rejectDrawingDelete',
+      actionParams: {
+        drawingId: this.drawingId,
+        deleted: true,
+        message: '',
+      },
+    });
+  }
 }
