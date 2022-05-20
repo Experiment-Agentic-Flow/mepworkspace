@@ -452,6 +452,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
           }
           break;
+        case CANVAS_CALLBACK_TYPE.legend:
+          if (callbackEvent.name === CANVAS_CALLBACK.sortLegendCallBack) {
+            this.legendProcessor.sortLegend(
+              callbackEvent.data.columnHeaderId,
+              this.activeDrawing,
+              this.activeAnnotations?.objects
+            );
+          }
+          break;
         default:
           console.log('Invalid callback event type');
       }
