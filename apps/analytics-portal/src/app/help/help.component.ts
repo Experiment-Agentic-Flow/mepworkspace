@@ -17,6 +17,7 @@
 */
 
 import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
 import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -62,7 +63,7 @@ export class HelpComponent implements OnInit, OnDestroy{
   public showDataSharing = true;
 
   constructor(public stateService: StateService, public modalService: ModalService, public customerService: CustomerService,
-    public releaseNotesService: ReleaseNotesService, public errorService: ErrorService) { }
+    public releaseNotesService: ReleaseNotesService, public errorService: ErrorService, public dataSharingService: DataSharingService) { }
 
   ngOnInit(): void {
     const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
@@ -164,29 +165,7 @@ export class HelpComponent implements OnInit, OnDestroy{
   }
 
   public openModalDataSharing(): void {
-    this.bsModalRef = this.modalService.show(DataSharingComponent, ModalSize.medium, false, {
-      imagePath: '../../../../assets/images/backgrounds/data-sharing-background.png',
-      logoPath: '../../../assets/images/Logo-Construction-Analytics-RGB-Full-Horizontal@120.png',
-      title: 'Welcome to Trimble Analytics',
-      // eslint-disable-next-line max-len
-      text: 'Construction Analytics is your organization\'s performance engine, calibrated to your needs.\n\nBenefit from real-time insights on item use trends, track project status, and more across your organization.  For contractor users only, by using Construction Analytics, you may be sharing certain project level information including company name, project name, company state, item number and details, and quantity with other Construction Analytics users in your organization and your preferred parts manufacturers. See our FAQ for more details and manage data sharing in the Help tab',
-      buttonText: 'Get Started',
-      userUuid: this.stateService.currentUser.userId,
-      closeButton: true,
-      getUserRelations: true
-    });
-
-    this.subscriptions.push(this.bsModalRef.content.errorResponse.subscribe(
-      () => this.errorService.navigateToErrorPage('The application encountered an error communicating with the Profile Service.')
-    ));
-    this.subscriptions.push(this.bsModalRef.content.acceptSubmitted.subscribe(() => {
-      this.dataSharingSubmitted(true);
-    }));
-    this.subscriptions.push(this.bsModalRef.content.rejectSubmitted.subscribe(() => this.dataSharingSubmitted(false)));
-
-    this.bsModalRef.content.closeEvent.subscribe(() => {
-      this.closeModal();
-    });
+    this.dataSharingService.setUpDataSharingModal(true, true);
   }
 
   public dataSharingSubmitted(preference: boolean) {

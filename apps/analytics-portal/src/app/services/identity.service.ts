@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
 import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
 import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
 import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
@@ -32,7 +33,8 @@ export class IdentityService {
     public router: Router,
     public errorService: ErrorService,
     public profilesService: ProfilesService,
-    public modalService: ModalService
+    public modalService: ModalService,
+    public dataSharingService: DataSharingService
   ) { }
 
   public navigateToTIDLogin(finalRoute: string) {
@@ -86,23 +88,7 @@ export class IdentityService {
     const dataSharingPreference = this.profilesService.accepted(userRelationsList);
     this.stateService.setDataSharingAccepted(dataSharingPreference);
     if( dataSharingPreference=== null) {
-      this.modalService.hideAll();
-      this.modalRef = this.modalService.show(DataSharingComponent, ModalSize.medium, true, {
-        imagePath: '../../../../assets/images/backgrounds/data-sharing-background.png',
-        logoPath: '../../../../assets/images/Logo-Construction-Analytics-RGB-Full-Horizontal@120.png',
-        title: 'Welcome to Trimble Analytics',
-        // eslint-disable-next-line max-len
-        text: 'Construction Analytics is your organization\'s performance engine, calibrated to your needs.\n\nBenefit from real-time insights on item use trends, track project status, and more across your organization.  For contractor users only, by using Construction Analytics, you may be sharing certain project level information including company name, project name, company state, item number and details, and quantity with other Construction Analytics users in your organization and your preferred parts manufacturers.',
-        buttonText: 'Get Started',
-        consentRelationUuid: null,
-        accepted: null,
-        userUuid: this.stateService.currentUser.userId
-      });
-      this.subscriptions.push(this.modalRef.content.errorResponse.subscribe(
-        () => this.errorService.navigateToErrorPage('The application encountered an error communicating with the Profile Service.')
-      ));
-      this.subscriptions.push(this.modalRef.content.acceptSubmitted.subscribe(() => this.dataSharingSubmitted(true)));
-      this.subscriptions.push(this.modalRef.content.rejectSubmitted.subscribe(() => this.dataSharingSubmitted(false)));
+      this.dataSharingService.setUpDataSharingModal(false, false, this.navigateToRedirectUrl);
     } else {
       this.navigateToRedirectUrl();
     }
@@ -193,12 +179,6 @@ export class IdentityService {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       this.logout();
     }
-  }
-
-  public dataSharingSubmitted(preference: boolean) {
-    this.stateService.setDataSharingAccepted(preference);
-    this.modalRef.hide();
-    this.navigateToRedirectUrl();
   }
 
   public navigateToRedirectUrl() {

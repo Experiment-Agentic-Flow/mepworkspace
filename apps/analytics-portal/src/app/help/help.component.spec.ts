@@ -266,24 +266,4 @@ describe('HelpComponent', () => {
 
     expect(showModalSpy).toHaveBeenCalled();
   }));
-
-  it('should close the DataSharing modal when the close event emits', () => {
-    const mockModalRef = new BsModalRef();
-    mockModalRef.content = {
-      acceptedResponse: new EventEmitter(),
-      rejectedResponse: new EventEmitter(),
-      acceptSubmitted: new EventEmitter(),
-      rejectSubmitted: new EventEmitter(),
-      errorResponse: new EventEmitter(),
-      closeEvent: new EventEmitter()
-    };
-
-    spyOn(component.modalService, 'show').and.returnValue(mockModalRef);
-    const hideSpy = spyOn(component.modalService, 'hide');
-
-    component.openModalDataSharing();
-    component.bsModalRef.content.closeEvent.emit();
-
-    expect(hideSpy).toHaveBeenCalled();
-  });
 });
