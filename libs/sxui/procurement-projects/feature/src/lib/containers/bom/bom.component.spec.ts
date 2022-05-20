@@ -126,7 +126,7 @@ describe('BomComponent', () => {
       );
     });
 
-    it('should contain a link for the the selected BOM that displays the BOM name with no route', () => {
+    it('should contain a link for the selected BOM that displays the BOM name with no route', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
       projectsFacade.selectedBom$ = of({ name: 'selected-bom' } as BomModel);

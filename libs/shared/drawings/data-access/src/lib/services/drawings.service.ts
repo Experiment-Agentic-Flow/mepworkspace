@@ -8,6 +8,7 @@ import {
   TransformMatrix,
   UploadRequestResponse,
   UploadRequest,
+  Legend,
   StatusType,
 } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
@@ -147,6 +148,12 @@ export class DrawingsService {
   updateDrawingRotation(drawingId: string, rotation: any) {
     return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
       { op: 'replace', path: '/rotation', value: rotation },
+    ]);
+  }
+
+  saveLegend(drawingId: string, legend: Legend) {
+    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
+      { op: 'replace', path: '/legend', value: legend },
     ]);
   }
 

@@ -9,7 +9,7 @@ import { ManageAnnotationLayerComponent } from './components/manage-annotation-l
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -24,6 +24,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     ReactiveFormsModule,
     NgSelectModule,
     DxPopupModule,
+    DxSelectBoxModule,
     SharedUiModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepGridModule,

@@ -221,6 +221,46 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
+        [Xunit.SkippableTheoryAttribute(DisplayName="Set Scale button diabled when no drawings selected")]
+        [Xunit.TraitAttribute("FeatureTitle", "Lcc Drawings Page Set Scale")]
+        [Xunit.TraitAttribute("Description", "Set Scale button diabled when no drawings selected")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", new string[0])]
+        public void SetScaleButtonDiabledWhenNoDrawingsSelected(string regionIndustry, string unitOfMeasure, string drawing, string pages, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            argumentsOfScenario.Add("drawing", drawing);
+            argumentsOfScenario.Add("pages", pages);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Set Scale button diabled when no drawings selected", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 42
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 43
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 44
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 45
+  testRunner.When(string.Format("the user uploads a {0} with {1}", drawing, pages), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 46
+  testRunner.Then("The set scale button is disabled", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
         [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
         [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
         public class FixtureData : System.IDisposable

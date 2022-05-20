@@ -5,7 +5,7 @@ using TechTalk.SpecFlow;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 
-namespace liveCount_e2e.Pages
+namespace liveCount_e2e.Pages.Jobs
 {
   [Binding]
   public class CreateJobPopUpPage : BasePageModel

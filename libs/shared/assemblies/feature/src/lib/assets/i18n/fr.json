@@ -1,0 +1,30 @@
+﻿{
+  "assembliesGrid": {
+      "description": "Description de l'assemblage",
+      "creationDate": "Date de création",
+      "createdBy":"Créé par",
+      "modificationDate": "Date de modification",
+      "modifiedBy":"Modifié par",
+      "selectFolder": "Sélectionner un dossier",
+      "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
+      "noAssemblies": "Le dossier sélectionné ne contient pas d'assemblages",
+      "noAssembliesDescription": "Passez à un autre dossier pour voir vos assemblages",
+      "deleteButtonTooltip": "Supprimer un assemblage",
+      "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
+      "successDelete": "L'assemblage a été supprimé",
+      "failureDelete": "L'assemblage n'a pas été supprimé"
+    },
+    "assemblyDetailsGrid": {
+      "itemDescription": "Description de l'élément",
+      "size": "Taille",
+      "base":"Base",
+      "qty": "Qté"
+    },
+    "assembliesContentSearch": {
+      "library": "Bibliothèque"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Nom de l'assemblage",
+      "namePlaceholder": "Entrer un nom"
+    }
+}

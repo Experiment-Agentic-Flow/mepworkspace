@@ -6,7 +6,7 @@ using System.Collections;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
-using OpenQA.Selenium;
+using liveCount_e2e.Pages.Jobs;
 using MEP.automation.core.Helper;
 using MEP.automation.core.Values;
 
@@ -40,6 +40,7 @@ namespace liveCount_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
+        var _jobsPage = new JobsPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
@@ -50,22 +51,24 @@ namespace liveCount_e2e.Hooks
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
-
+          _jobsPage.IsCreateJobButtonDisplayed();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
-          waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
         }
         else
         {
           ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
-          actionsHelper.Click(webDriverManager.WebDriver.FindElement(By.CssSelector("#goToHomeLink")));
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+          _jobsPage.IsCreateJobButtonDisplayed();
         }
       }
 
       if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs")
       {
+        var _jobsPage = new JobsPage(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
         waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
+        _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }

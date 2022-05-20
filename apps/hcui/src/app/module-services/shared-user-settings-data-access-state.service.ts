@@ -22,5 +22,6 @@ export class SharedUserSettingsDataAccessStateService extends StateService {
     [KEY_BINDING_ACTION.paste]: 'ctrl+v',
     [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
     [KEY_BINDING_ACTION.crosshairs]: 'h',
+    [KEY_BINDING_ACTION.addToRun]: 'ctrl+a',
   });
 }

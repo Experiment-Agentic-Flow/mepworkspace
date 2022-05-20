@@ -58,6 +58,7 @@
     }
   },
   "newDrawingList": {
+    "download": "Herunterladen",
     "name": "Name",
     "status": "Status",
     "scale": "Massstab",
