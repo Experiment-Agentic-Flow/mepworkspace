@@ -21,7 +21,6 @@ export class MockProfilesService {
   }
 
   public accepted() {
-    console.log('pls')
     return null
   }
 
