@@ -5,13 +5,13 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('TermsStateService', () => {
-  const mepAuthenticateFacadeStub = <any>{
-    logout() {},
+  const mepAuthenticateFacadeStub = {
+    logoutStart: () => { },
     validAuthentication$: EMPTY
-  };
-  const customerFacadeStub = <any>{
+  } as any;
+  const customerFacadeStub = {
     sku$: EMPTY
-  };
+  } as any;
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -31,20 +31,20 @@ describe('TermsStateService', () => {
 
   it('should return sku$ from CustomerFacade', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.sku$ = of(<string>'sku');
+    customerFacade.sku$ = of('sku');
 
     const subject: TermsStateService = TestBed.inject(TermsStateService);
 
     const emit = [];
     subject.sku$.subscribe(result => emit.push(result));
 
-    expect(emit[0]).toEqual(<string>'sku');
+    expect(emit[0]).toEqual('sku');
   });
 
   it('should log out on logout', () => {
     const subject: TermsStateService = TestBed.inject(TermsStateService);
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(mepAuthenticateFacade, 'logout');
+    const spy = spyOn(mepAuthenticateFacade, 'logoutStart');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

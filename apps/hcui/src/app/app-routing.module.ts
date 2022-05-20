@@ -44,7 +44,7 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';

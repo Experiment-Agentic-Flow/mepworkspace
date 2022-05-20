@@ -3,8 +3,8 @@ import { SessionToken } from '../models/session-token.model';
 
 export enum MepAuthenticateActionTypes {
   LogoutStart = '[MepAuthenticate] Logout Start',
-  LOG_OUT = '[MepAuthenticate] Logout',
-  LOG_OUT_SUCCESS = '[MepAuthenticate] Logout Success',
+  Logout = '[MepAuthenticate] Logout',
+  LogoutSuccess = '[MepAuthenticate] Logout Success',
   SetToken = '[MepAuthenticate] SetToken',
   TokenRefreshSuccess = '[MepAuthenticate] Token Refresh Success',
   TokenRefreshFailed = '[MepAuthenticate] Token Refresh Failed',
@@ -43,12 +43,12 @@ export class LogoutStart implements Action {
 }
 
 export class Logout implements Action {
-  readonly type = MepAuthenticateActionTypes.LOG_OUT;
+  readonly type = MepAuthenticateActionTypes.Logout;
   constructor(public payload: string) { }
 }
 
 export class LogoutSuccess implements Action {
-  readonly type = MepAuthenticateActionTypes.LOG_OUT_SUCCESS;
+  readonly type = MepAuthenticateActionTypes.LogoutSuccess;
   constructor(public payload: SessionToken) { }
 }
 

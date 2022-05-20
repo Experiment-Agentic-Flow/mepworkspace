@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({ template: '' })
-class FakeComponent {}
+class FakeComponent { }
 
 describe('ApierrorComponent', () => {
   let subject: ApiErrorComponent;
@@ -22,8 +22,8 @@ describe('ApierrorComponent', () => {
         imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule],
         declarations: [ApiErrorComponent, FakeComponent],
         providers: [
-          { provide: Store, useFactory: () => ({ select() {} }) },
-          { provide: MepAuthenticateFacade, useFactory: () => ({ logout() {} }) },
+          { provide: Store, useFactory: () => ({ select: () => { } }) },
+          { provide: MepAuthenticateFacade, useFactory: () => ({ logoutStart: () => { } }) },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         ],
       }).compileComponents();
@@ -42,7 +42,7 @@ describe('ApierrorComponent', () => {
 
   it('should log out on logout', () => {
     const auth = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(auth, 'logout');
+    const spy = spyOn(auth, 'logoutStart');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

@@ -23,7 +23,7 @@ describe('ApierrorComponent', () => {
       declarations: [ApierrorComponent, FakeComponent],
       providers: [
         { provide: Store, useFactory: () => ({ select() {} }) },
-        { provide: MepAuthenticateFacade, useFactory: () => ({ logout() {} }) },
+        { provide: MepAuthenticateFacade, useFactory: () => ({ logoutStart() {} }) },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -41,7 +41,7 @@ describe('ApierrorComponent', () => {
 
   it('should log out on logout', () => {
     const auth = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(auth, 'logout');
+    const spy = spyOn(auth, 'logoutStart');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();
