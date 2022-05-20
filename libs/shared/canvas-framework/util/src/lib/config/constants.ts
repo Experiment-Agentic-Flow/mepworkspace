@@ -104,6 +104,7 @@ export default class Constants {
     filterAnnotationByTakeoffIds: 'filterAnnotationByTakeoffIds',
     cancelDrawingCompareCallBack: 'cancelDrawingCompareCallBack',
     drawingChangedCallBack: 'drawingChangedCallBack',
+    sortLegendCallBack: 'sortLegendCallBack',
     saveLegendPositionCallBack: 'saveLegendPositionCallBack'
   };
 
