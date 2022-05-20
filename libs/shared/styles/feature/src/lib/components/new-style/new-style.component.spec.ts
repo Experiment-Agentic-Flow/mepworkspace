@@ -6,6 +6,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { stylesQuery } from 'libs/shared/styles/data-access/src/lib/+state/styles.selectors';
 import { MockModule } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
@@ -141,32 +142,13 @@ describe('NewStyleComponent', () => {
     expect(component.style).toEqual(style);
   });
 
-  it('should be equal with layer-name', () => {
-    let layerName: string;
-    stylesFacadeStub.layerNameForNewStyle$.subscribe((layer) => {
-      layerName = layer;
-    });
-
-    const style = {
-      id: '',
-      name: layerName,
-      pointStyle: CIRCLE_STYLES.circle,
-      strokeWidth: 2,
-      highlighterWidth: 20,
-      linePattern: LinePatternType.Solid,
-      pointSize: 3,
-      pointText: 'test',
-      transparency: 0,
-      highlighterColor: '',
-      lineColor: '',
-      pointColor: '',
-      fillColor: '',
-      symbolPointId: null,
-    };
+  it('style-name should be equal with layer-name-for-new-style', () => {
+    stylesFacadeStub.layerNameForNewStyle$ = of('test');
 
     initComponent();
-    component.style = style;
-    expect(component.style.name).toEqual(style.name);
+
+    component.ngOnInit();
+    expect(component.createStyleForm.value.name).toEqual('test');
   });
 
   describe('onClose', () => {
