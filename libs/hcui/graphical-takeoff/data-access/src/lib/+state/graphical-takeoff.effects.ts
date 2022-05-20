@@ -187,6 +187,57 @@ export class GraphicalTakeoffEffects {
     )
   );
 
+  updateLineItemAnnotationGroup$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(GraphicalTakeoffActions.updateLineItemAnnotationGroup),
+    switchMap((action) => {
+      const { isLineItemQuantitiesUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
+      const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
+
+      this.estimateTakeoffFacade.updateLineItemQuantities(action.annotationGroup.estimateLineItemId, action.count, action.length);
+
+      const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemQuantitiesUpdated$]).pipe(
+        filter(([error, success]) => error || success),
+        take(1),
+        map(([error, success]) => {
+          if (error) {
+            throw new Error('Estimate line item update failed');
+          } else {
+            // not adding user info here because unlike saveAnnotations$, this goes through annotations facade and effects (user info added there)
+            this.annotationsFacade.updateAnnotationGroup(action.annotationGroup);
+            return true;
+          }
+        })
+      );
+
+      const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupUpdated$]).pipe(
+        filter(([error, success]) => error || success),
+        take(1),
+        tap(([error, success]) => {
+          if (error) {
+            throw new Error('Annotation update failed');
+          } else {
+            return true;
+          }
+        })
+      );
+
+      //wait for isEstimateItemQuantityUpdated to complete, then isAnnotationGroupUpdated to complete and then emit the final value from the last observable i.e 'true'.
+      return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
+        take(1),
+        switchMap((val, index) => {
+          this.toastService.success(this.translocoService.translate('graphicalTakeoff.takeoff.updateTakeoffSuccess'));
+          return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
+        }),
+        catchError((err) => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+          return of(GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: err }));
+        })
+      );
+    })
+  )
+);
+
   deleteTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.deleteTakeoff),

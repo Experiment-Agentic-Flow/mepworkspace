@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCommandRequest,
-  linePatternMap,
-  Style
-} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommandRequest, linePatternMap, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
@@ -638,4 +634,24 @@ export class AnnotationsEffects {
         );
     })
   ));
+
+  updateDescriptionsByTakeoffIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateDescriptionsByTakeoffIds),
+      concatMap((action) => {
+        return this.annotationsService.updateDescriptionByTakeoffIds(action.payload).pipe(
+          map((success: Boolean) => {
+            if (success) {
+              return AnnotationActions.updateDescriptionsByTakeoffIdsSuccess(action.payload);
+            } else {
+              return AnnotationActions.updateDescriptionsByTakeoffIdsError();
+            }
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateDescriptionsByTakeoffIdsError());
+          })
+        );
+      })
+    )
+  );
 }
