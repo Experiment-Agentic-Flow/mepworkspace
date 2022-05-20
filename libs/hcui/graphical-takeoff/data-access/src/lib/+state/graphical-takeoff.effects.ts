@@ -55,8 +55,8 @@ export class GraphicalTakeoffEffects {
 
         const saveAnnotation$ = this.annotationsFacade.currentAnnotation$.pipe(
           take(1),
-          withLatestFrom(this.stateService.userId$, this.stateService.userName$,  this.stateService.enableDetachedWindows$),
-          switchMap(([item, userId, userName, enabled]) => {
+          withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+          switchMap(([item, userId, userName]) => {
          
             if (item?.annotations.length > 0) {
               // adding user info here because unlike updateAnnotationGroup$, this does not go through annotations facade and effects
