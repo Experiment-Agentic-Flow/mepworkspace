@@ -38,7 +38,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
-    this.enableCraftTableAssembly$ = this.licenseFacade.enableCraftTableAssembly$;
+    this.enableCraftTableAssembly$ = this.licenseFacade.featureCraftTableAssembly$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
