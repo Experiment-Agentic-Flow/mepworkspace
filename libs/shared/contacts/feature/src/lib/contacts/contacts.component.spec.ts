@@ -457,6 +457,24 @@ describe('ContactsComponent', () => {
     }));
   });
 
+  describe('onChangeEditingContact', () => {
+    it('should select the row of curentSelectedContactIndex', () => {
+      component.currentSelectedContactIndex = 1;
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            selectRowsByIndexes() {},
+          },
+        },
+      };
+
+      const changeEditingSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRowsByIndexes');
+      component.onChangeEditingContact();
+
+      expect(changeEditingSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('canDeactivate', () => {
     using.cases([true], [false]).it('should return true if the component was just created', (isEdit) => {
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
