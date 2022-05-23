@@ -40,6 +40,57 @@ describe('styles Reducer', () => {
       expect(result).toBeDefined();
       expect(result.styles).toEqual(allStyles);
     });
+
+    it('should not load default style on loadstylesSuccess has style in default style name and stylesLoaded to true', () => {
+      const mockPayload: Style[] = <any>[
+        {
+          id: '132556',
+          name: 'CUSTOM RANK',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: 'some-id',
+          name: 'Default',
+          pointStyle: CIRCLE_STYLES.circle,
+          linePattern: LinePatternType.Solid,
+          pointSize: 3,
+          strokeWidth: 3,
+          highlighterWidth: 20,
+          pointColor: '#084a91',
+          fillColor: '#084a91',
+          lineColor: '#084a91',
+          highlighterColor: '#ffff00',
+          transparency: 0,
+        },
+      ];
+      const defaultStyle: Style = {
+        id: 'default',
+        name: 'Default',
+        pointStyle: CIRCLE_STYLES.circle,
+        linePattern: LinePatternType.Solid,
+        pointSize: 3,
+        strokeWidth: 3,
+        highlighterWidth: 20,
+        pointColor: '#084a91',
+        fillColor: '#084a91',
+        lineColor: '#084a91',
+        highlighterColor: '#ffff00',
+        transparency: 0,
+      };
+      const allStyles = [defaultStyle, ...mockPayload];
+      const withoutDefaultStyle = [...mockPayload];
+      const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.styles).not.toEqual(allStyles);
+      expect(result.styles).toEqual(withoutDefaultStyle);
+    });
   });
 
   describe('loadstylesError', () => {
