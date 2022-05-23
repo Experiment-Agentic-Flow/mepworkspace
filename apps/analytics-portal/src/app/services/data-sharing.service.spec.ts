@@ -1,5 +1,6 @@
 import { EventEmitter } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
 import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
@@ -19,7 +20,10 @@ describe('DataSharingService', () => {
       providers: [
         { provide: ModalService, useClass: MockModalService},
         { provide: StateService, useClass: MockStateService},
-        { provide: ErrorService, useClass: MockErrorService}
+        { provide: ErrorService, useClass: MockErrorService},
+      ],
+      imports: [
+        RouterTestingModule
       ]
     });
     service = TestBed.inject(DataSharingService);
