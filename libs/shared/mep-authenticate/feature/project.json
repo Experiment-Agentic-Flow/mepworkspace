@@ -1,24 +1,24 @@
 {
   "projectType": "library",
-  "root": "libs/shared/logout/feature",
-  "sourceRoot": "libs/shared/logout/feature/src",
+  "root": "libs/shared/mep-authenticate/feature",
+  "sourceRoot": "libs/shared/mep-authenticate/feature/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/shared/logout/feature/**/*.ts",
-          "libs/shared/logout/feature/**/*.html"
+          "libs/shared/mep-authenticate/feature/**/*.ts",
+          "libs/shared/mep-authenticate/feature/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "libs/shared/logout/feature/src/test.ts",
-        "tsConfig": "libs/shared/logout/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/logout/feature/karma.conf.js"
+        "main": "libs/shared/mep-authenticate/feature/src/test.ts",
+        "tsConfig": "libs/shared/mep-authenticate/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/mep-authenticate/feature/karma.conf.js"
       },
       "codeCoverageExclude": [],
       "stylePreprocessorOptions": {
@@ -27,7 +27,7 @@
         ]
       },
       "outputs": [
-        "testreports/shared-logout-feature"
+        "testreports/shared-mep-authenticate-feature"
       ]
     }
   },
