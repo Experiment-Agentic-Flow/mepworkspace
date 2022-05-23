@@ -55,11 +55,13 @@ export class ExportProcessor {
     objects.forEach((obj) => {
       obj.top = obj.top - this.OFFSET_TOP + heightOffset;
       obj.left = obj.left - this.OFFSET_LEFT + widthOffset;
+      canvas.add(obj);
 
       if (Array.isArray(obj.decorations)) {
         obj.decorations.forEach((decoration) => {
           decoration.top = decoration.top - this.OFFSET_TOP + heightOffset;
           decoration.left = decoration.left - this.OFFSET_LEFT + widthOffset;
+          canvas.add(decoration);
         });
       }
     });
