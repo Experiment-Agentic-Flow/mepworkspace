@@ -6,7 +6,6 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
-import { stylesQuery } from 'libs/shared/styles/data-access/src/lib/+state/styles.selectors';
 import { MockModule } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
@@ -143,12 +142,10 @@ describe('NewStyleComponent', () => {
   });
 
   it('style-name should be equal with layer-name-for-new-style', () => {
-    stylesFacadeStub.layerNameForNewStyle$ = of('test');
+    stylesFacadeStub.layerNameForNewStyle$ = of('layer-name-for-new-style');
 
     initComponent();
-
-    component.ngOnInit();
-    expect(component.createStyleForm.value.name).toEqual('test');
+    expect(component.createStyleForm.value.name).toEqual('layer-name-for-new-style');
   });
 
   describe('onClose', () => {
