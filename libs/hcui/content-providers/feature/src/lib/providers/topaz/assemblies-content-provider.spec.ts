@@ -389,7 +389,7 @@ describe('AssembliesContentProvider', () => {
             pricing: undefined,
             labor: undefined,
             unitPrice: 0,
-            laborHours: 0
+            laborHours: 0,
           },
         ],
       };
@@ -541,18 +541,18 @@ describe('AssembliesContentProvider', () => {
       [
         {
           isLengthCountAssembliesEnabled: false,
-          component: { traser: { column3Price: 50, uom: 'C' }, accubid: { labor: 3.2, uom: 'E' } },
-          expected: { priceLaborUnit: 100, laborHours: 320 },
+          component: { traser: { column3Price: 50, uom: 'C' }, accubid: { labor: 3.2, uom: 'E', uomQuantity: 1 } },
+          expected: { priceLaborUnit: 100, laborHours: 320, priceQuantity: 100, laborQuantity: 1 },
         },
         {
           isLengthCountAssembliesEnabled: false,
-          component: { traser: { column3Price: 5, uom: 'C' }, accubid: { labor: 14, uom: 'M' } },
-          expected: { priceLaborUnit: 1000, unitPrice: 50 },
+          component: { traser: { column3Price: 5, uom: 'C' }, accubid: { labor: 14, uom: 'M', uomQuantity: 1000 } },
+          expected: { priceLaborUnit: 1000, unitPrice: 50, priceQuantity: 100, laborQuantity: 1000 },
         },
         {
           isLengthCountAssembliesEnabled: false,
-          component: { traser: { column3Price: 50, uom: 'C' }, accubid: { labor: 3.2, uom: 'C' } },
-          expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50 },
+          component: { traser: { column3Price: 50, uom: 'C' }, accubid: { labor: 3.2, uom: 'C', uomQuantity: 100 } },
+          expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50, priceQuantity: 100, laborQuantity: 100 },
         },
       ].forEach((testCase: any) => {
         it(`should maintain a single priceLaborUnit value of the selected assembly child component when the price & labor uom values differ and LengthCountAssembliesEnabled is false`, () => {
