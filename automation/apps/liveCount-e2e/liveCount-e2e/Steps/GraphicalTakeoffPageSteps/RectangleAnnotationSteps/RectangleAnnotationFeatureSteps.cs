@@ -38,8 +38,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     }
 
     [Given(@"the user uploads a (.*) with (.*) and assign a drawing (.*)")]
-    public void GivenTheUserUploadsAWithAndAssignADrawing(int pages, string scale)
+    public void GivenTheUserUploadsAWithAndAssignADrawing(string drawing, int pages, string scale)
     {
+      _drawingsHelper.UploadAnyPdfDrawing(drawing);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded(pages);
       _drawingsHelper.ClickScaleDropdownSelectScale(1, scale);
     }
 
