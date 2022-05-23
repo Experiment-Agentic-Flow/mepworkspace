@@ -10,7 +10,7 @@ export interface CalculateAssemblyPriceLaborRequest {
       assemblyLength: number,
       assemblyCount: number,
       priceQuantity: number,
-      laborQunatity: number,
+      laborQuantity: number,
     }
   ]
 }

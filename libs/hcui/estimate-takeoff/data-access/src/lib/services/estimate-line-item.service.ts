@@ -99,7 +99,7 @@ export class EstimateLineItemService {
         priceLaborUnit: child.priceLaborUnit,
         labor: child.labor,
         priceQuantity: child.priceQuantity,
-        laborQunatity: child.laborQuantity,
+        laborQuantity: child.laborQuantity,
       })),
     };
 
@@ -127,7 +127,7 @@ export class EstimateLineItemService {
           child.measureType.toLowerCase() === ItemMeasureType.Length && assemblyLength ? assemblyLength : 0,
         assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count && assemblyCount ? assemblyCount : 0,
         priceQuantity: child.priceQuantity,
-        laborQunatity: child.laborQuantity,
+        laborQuantity: child.laborQuantity,
       })),
     };
 
