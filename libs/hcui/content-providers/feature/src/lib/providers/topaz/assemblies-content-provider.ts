@@ -139,8 +139,8 @@ export class AssembliesContentProvider implements ContentProvider {
           quantity: component.quantity,
           materialName: component.material,
           measureType: component.measureType ?? component.calculationType,
-          priceQuantity: 1,
-          laborQuantity: 1,
+          priceQuantity: this.mapPriceQuantity(component),
+          laborQuantity: this.mapLaborQuantity(component),
           priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
           priceLaborUnitMeasure: '',
           unitPrice: this.setUnitPrice(component),
@@ -150,6 +150,24 @@ export class AssembliesContentProvider implements ContentProvider {
         }
     );
     return mappedItems;
+  }
+
+  private mapPriceQuantity(component): number {
+    if (this.isLengthCountAssembliesEnabled) {
+      return component.pricing?.uomQuantity;
+    }
+    else {
+      return this.mapPriceLaborUnit(component.traser?.uom?.trim());
+    }
+  }
+
+  private mapLaborQuantity(component): number {
+    if (this.isLengthCountAssembliesEnabled) {
+      return component.labor?.uomQuantity;
+    }
+    else {
+      return component.accubid?.uomQuantity;
+    }
   }
 
   private mapPriceLaborUnit(uom: string) {
