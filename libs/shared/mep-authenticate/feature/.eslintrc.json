@@ -10,7 +10,7 @@
       ],
       "parserOptions": {
         "project": [
-          "libs/shared/logout/data-access/tsconfig.*?.json"
+          "libs/shared/mep-authenticate/feature/tsconfig.*?.json"
         ]
       },
       "extends": [
