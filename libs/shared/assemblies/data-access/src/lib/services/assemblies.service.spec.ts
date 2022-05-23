@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Assembly, AssemblyDetail, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyItem, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 
@@ -128,11 +128,11 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('getAssemblyDetails', () => {
+  describe('getAssemblyItems', () => {
     it('should get assembly details', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
-      const result: AssemblyDetail[] = assembliesService.getAssemblyDetails();
+      const result: AssemblyItem[] = assembliesService.getAssemblyItems();
       expect(result.length).toEqual(10);
     });
   });
