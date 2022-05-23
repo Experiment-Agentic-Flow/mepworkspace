@@ -122,8 +122,6 @@
     "shared-layers-data-access": "libs/shared/layers/data-access",
     "shared-layers-feature": "libs/shared/layers/feature",
     "shared-login-orchestration-data-access": "libs/shared/login-orchestration/data-access",
-    "shared-logout-data-access": "libs/shared/logout/data-access",
-    "shared-logout-feature": "libs/shared/logout/feature",
     "shared-mep-authenticate-data-access": "libs/shared/mep-authenticate/data-access",
     "shared-mep-authenticate-feature": "libs/shared/mep-authenticate/feature",
     "shared-mep-license-data-access": "libs/shared/mep-license/data-access",
