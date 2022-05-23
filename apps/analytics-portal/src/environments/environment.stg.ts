@@ -59,6 +59,7 @@ export const environment = {
   notificationServiceUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/',
   userServiceUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
+  profilesBaseUrl: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
   // Reports
   workspaceId: 'c4a3c242-21bf-40bc-a4a4-8b84f1fae70b',
 
@@ -67,6 +68,10 @@ export const environment = {
   notificationVersionUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/Service/Health',
   reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/Service/Health',
+
+  //Profile Service Trns
+  acceptedConsentTrn: 'trn:profiles:consents:062ccbaf-28de-49ef-9f94-a5c0b5f29e96',
+  rejectedConsentTrn: 'trn:profiles:consents:afc35286-9053-4edf-9eb5-678bfd9ec52e',
 
   // Email Settings
   emailApiUrl: 'https://stg-analyticscoreservice.mepdevelopment.net/Email',

@@ -1,17 +1,18 @@
 @import 'trimbleThemes/hcui/core/colors.scss';
 
-#ordersContainer {
-  height: 100%;
+.details-container {
+  margin-left: 16px;
+}
+
+.orders-navigation-breadcrumbs {
+  padding: 16px 16px 0 16px;
   background-color: $col_white;
 }
 
-#breadcrumbsContainer {
-  padding: 16px 16px 0 16px;
-}
-
-#toolbarContainer {
-  border: 20px solid $col_gray_neutral_light;
+.orders-toolbar {
+  margin: 16px;
   padding: 8px 12px 12px 12px;
+  background-color: $col_white;
 }
 
 :host ::ng-deep .breadcrumb-inactive {
