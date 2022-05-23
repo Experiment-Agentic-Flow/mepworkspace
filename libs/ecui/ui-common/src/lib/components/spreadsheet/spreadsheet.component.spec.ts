@@ -588,7 +588,7 @@ describe(SpreadsheetComponent.name, () => {
       expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.ArrowDown, false, false))).toBeUndefined();
     });
 
-    it('Print, export, and selected row color w/ real rows', () => {
+    xit('Print, export, and selected row color w/ real rows', () => {
       setupViewColumns();
       const numRows = 3;
       setupRows(numRows);
