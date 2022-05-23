@@ -550,8 +550,8 @@ describe('DrawingsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(DrawingsFacade);
-      subject.downloadDrawings(['drawing-id']);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id']));
+      subject.downloadDrawings(['drawing-id'], 'test-estimate');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id'], 'test-estimate'));
     });
   });
 });
