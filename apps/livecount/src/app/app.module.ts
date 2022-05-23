@@ -30,6 +30,7 @@ import {
   SharedLayersDataAccessModule
 } from '@hcworkspace/shared/layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
@@ -38,6 +39,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedNavigationFeatureModule
 } from '@hcworkspace/shared/navigation/feature';
+import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application-guard/data-access';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
@@ -133,6 +135,7 @@ import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-
         strictActionSerializability: false,
       },
     }),
+    SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
     SharedDrawingsFeatureModule,
@@ -162,6 +165,7 @@ import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedLoginOrchestrationDataAccessModule,
     SharedUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedNavigationDataAccessModule.forRoot(navigationConfig),

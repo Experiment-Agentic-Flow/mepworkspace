@@ -184,7 +184,8 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  declarations: [],
+  providers: [RedirectGuard],
+  declarations: [RedirectGuard],
   imports: [
     BrowserModule,
     RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy', paramsInheritanceStrategy: 'always' }),
