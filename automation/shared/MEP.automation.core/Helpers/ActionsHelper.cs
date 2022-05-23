@@ -71,6 +71,19 @@ namespace MEP.automation.core.Helper
       }
     }
 
+    public int ReturnCount(IList<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      try
+      {
+        _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        return elementNames.Count;
+      }
+      catch (System.Exception)
+      {
+        return 0;
+      }
+    }
+
     public bool IsElementInvisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       try
@@ -109,11 +122,11 @@ namespace MEP.automation.core.Helper
       elementNames.First(x => x.Text == recordName).Click();
     }
 
-    public bool IsElementTextPresent(IWebElement element, string text)
+    public bool IsElementTextPresent(IWebElement element, string text, double maxWaitMs = Times.MINUTE)
     {
       try
       {
-        _waitHelper.WaitUntilTextToBePresentInElement(element, text);
+        _waitHelper.WaitUntilTextToBePresentInElement(element, text, maxWaitMs);
         return true;
       }
       catch (System.Exception)

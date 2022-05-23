@@ -63,23 +63,22 @@ export default class DimensionLineTool extends AnnotationTool {
     this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
     const lengthText = Decoration.drawLengthText('');
     this.decoration.attach(this.line, lengthText, true);
+    this.canvas.add(this.line);
 
     this.options.lineEnding = 'doubleLine';
     this.options.ordinal = 0;
     this.startVertex = ObjectFactory.buildAmorphousVertex(this.options, this.line.x2, this.line.y2);
+    this.canvas.add(this.startVertex);
 
     this.options.ordinal = 2;
     this.endVertex = ObjectFactory.buildAmorphousVertex(this.options, this.line.x1, this.line.y1);
+    this.canvas.add(this.endVertex);
 
     const connectionStart: ObjectConnection[] = [{ attach: 'start', line: this.line, mirrorObj: this.endVertex }];
     const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: this.line, mirrorObj: this.startVertex }];
 
     this.connection.connect(this.startVertex, connectionStart);
     this.connection.connect(this.endVertex, connectionEnd);
-
-    this.canvas.add(this.startVertex);
-    this.canvas.add(this.line);
-    this.canvas.add(this.endVertex);
 
     this.objectsToSave.push(this.startVertex);
     this.objectsToSave.push(this.line);

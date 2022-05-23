@@ -1,5 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
+import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { AuthExchangeResponseModel } from '../../../../../src/app/models/auth-exchange-response-model.model';
 import { UserViewModel } from '../../../../../src/app/models/user-view-model';
@@ -15,6 +18,7 @@ import { StateService } from '../../../../../src/app/services/state.service';
 export class LoginComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription[] = [];
   public statusMessage = 'Initializing...';
+  public modalRef: BsModalRef;
   private authExchangeResponseModel: AuthExchangeResponseModel;
 
   constructor(
@@ -22,7 +26,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public router: Router,
     public identityService: IdentityService,
-    public errorService: ErrorService
+    public errorService: ErrorService,
+    public profilesService: ProfilesService,
+    public modalService: ModalService
   ) {
     this.stateService.setHideHeaderFooterAndNav(true);
   }
@@ -45,7 +51,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.stateService.setHideHeaderFooterAndNav(false);
   }
 
-  public initSubscriptions(authCode: string): void {
+  public async initSubscriptions(authCode: string): Promise<void> {
     // Exchange auth code and call setUser
     this.statusMessage = 'Validating Authentication...';
     this.subscriptions.push(
@@ -74,5 +80,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         }
       })
     );
+
+
   }
 }
