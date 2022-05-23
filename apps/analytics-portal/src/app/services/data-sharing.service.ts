@@ -1,5 +1,4 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
 import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
@@ -17,8 +16,7 @@ export class DataSharingService implements OnDestroy{
   constructor(
     public modalService: ModalService,
     public stateService: StateService,
-    public errorService: ErrorService,
-    public router: Router) { }
+    public errorService: ErrorService) { }
 
   ngOnDestroy(): void {
     this.subscriptions.forEach(s => s.unsubscribe());
