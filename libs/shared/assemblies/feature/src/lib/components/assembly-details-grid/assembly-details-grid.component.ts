@@ -10,7 +10,7 @@ import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
 })
-export class AssemblyDetailsGridComponent implements OnInit {
+export class AssemblyDetailsGridComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
@@ -31,7 +31,6 @@ export class AssemblyDetailsGridComponent implements OnInit {
       rowRenderingMode: 'virtual',
     });
 
-    this.gridOptions.dataSource = this.service.getAssemblyDetails();
+    this.gridOptions.dataSource = this.service.getAssemblyItems();
   }
-  ngOnInit() {}
 }

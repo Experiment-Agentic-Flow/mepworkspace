@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Assembly, AssemblyDetail, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyItem, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
 import { map } from 'rxjs/operators';
 import { AssembliesConfig } from '../config/assemblies.config';
 
@@ -46,28 +46,39 @@ export class AssembliesService {
     return this.httpClient.get<Assembly[]>(`${this.projectConfig.assetURI}/file/files/${folderId}`);
   }
 
-  getAssemblyDetails() {
-    const resut: AssemblyDetail[] = [
+  getAssemblyItems() {
+    const resut: AssemblyItem[] = [
       {
         itemDescription: 'Item description 1',
         size: '1/2',
         base: 'Cnt',
-        quantity: 10,
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
       },
-      { itemDescription: 'Item description 2', size: '3/4', base: 'Cnt', quantity: 100 },
-      { itemDescription: 'Item description 3', size: '1/4', base: 'Cnt', quantity: 400 },
-      { itemDescription: 'Item description 4', size: '2/4', base: 'Cnt', quantity: 300 },
-      { itemDescription: 'Item description 5', size: '1/4', base: 'Cnt', quantity: 200 },
       {
-        itemDescription: 'Item description 6',
-        size: '1/2',
+        itemDescription: 'Item description 2',
+        size: '3/4',
         base: 'Cnt',
-        quantity: 10,
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
       },
-      { itemDescription: 'Item description 7', size: '3/4', base: 'Cnt', quantity: 7000 },
-      { itemDescription: 'Item description 8', size: '1/4', base: 'Cnt', quantity: 6000 },
-      { itemDescription: 'Item description 9', size: '3/4', base: 'Cnt', quantity: 9000 },
-      { itemDescription: 'Item description 10', size: '2/4', base: 'Cnt', quantity: 8000 },
+      // { itemDescription: 'Item description 3', size: '1/4', base: 'Cnt', quantity: 400 },
+      // { itemDescription: 'Item description 4', size: '2/4', base: 'Cnt', quantity: 300 },
+      // { itemDescription: 'Item description 5', size: '1/4', base: 'Cnt', quantity: 200 },
+      // {
+      //   itemDescription: 'Item description 6',
+      //   size: '1/2',
+      //   base: 'Cnt',
+      //   quantity: 10,
+      // },
+      // { itemDescription: 'Item description 7', size: '3/4', base: 'Cnt', quantity: 7000 },
+      // { itemDescription: 'Item description 8', size: '1/4', base: 'Cnt', quantity: 6000 },
+      // { itemDescription: 'Item description 9', size: '3/4', base: 'Cnt', quantity: 9000 },
+      // { itemDescription: 'Item description 10', size: '2/4', base: 'Cnt', quantity: 8000 },
     ];
     return resut;
   }
