@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-logout-feature',
-      outputFile: 'shared-logout-feature.xml'
+      outputDir: '../../../../testreports/shared-mep-authenticate-feature',
+      outputFile: 'shared-mep-authenticate-feature.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/shared-logout-feature'),
+      dir: join(__dirname, '../../../../testreports/shared-mep-authenticate-feature'),
       thresholds: {
         global: {
           statements: 100,
