@@ -1,19 +1,17 @@
-import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { Router } from '@angular/router';
+import {
+  SetToken
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-
-import {
-  MepAuthenticateFacade,
-  MepCredentialService,
-  SetToken,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
-
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jasmine-marbles';
+import { Observable } from 'rxjs';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
+
+
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -23,22 +21,10 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => { },
     } as any;
 
-    const mepCredentialService = {
-      get logoutUrl() {
-        return '';
-      },
-      get redirectUrl() {
-        return '';
-      },
-      loginAuthViaTpaas: () => { },
-    };
-
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
-        { provide: MepCredentialService, useFactory: () => mepCredentialService },
-        { provide: MepAuthenticateFacade, useValue: {} as any },
         provideMockActions(() => actions$),
       ],
     });

@@ -1,23 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  MepAuthenticateActionTypes,
-  MepAuthenticateFacade,
-  MepCredentialService,
+  MepAuthenticateActionTypes
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as LoginOrchestrationActions from './login-orchestration.actions';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map, mergeMap, tap } from 'rxjs/operators';
+import * as LoginOrchestrationActions from './login-orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
-    private router: Router,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private mepCredentialService: MepCredentialService
+    private router: Router
   ) {}
 
   setToken$ = createEffect(() =>
