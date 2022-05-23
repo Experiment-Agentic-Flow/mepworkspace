@@ -6,15 +6,10 @@ import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import {
   GetSession,
-  LogoutSuccess,
   MepAuthenticateActionTypes,
-  MepCredentialService,
   SessionAcquired,
-  SetToken,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import {
-  ClearCustomerState,
-  clearLicenseState,
   CustomerFacade,
   CustomerSelected,
   loadFeatureFlagsFailure,
@@ -29,8 +24,7 @@ import { acceptedTermsSuccess, userHasAcceptedTerms } from '@hcworkspace/shared/
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
-import { routerStub, windowStub } from 'apps/livecount/stubs/angularStubs';
-import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
+import { routerStub } from 'apps/livecount/stubs/angularStubs';
 import { hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -62,37 +56,13 @@ describe('LoginEffects', () => {
     TestBed.configureTestingModule({
       providers: [
         LoginEffects,
-        { provide: Window, useFactory: () => windowStub },
         { provide: Router, useFactory: () => routerStub },
-        { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
-  });
-
-  it('should redirect to the log out url on the "MepAuthenticateActionTypes.LOG_OUT_SUCCESS" action', () => {
-    windowStub.location.href = 'current_location';
-
-    actions$ = hot('a', { a: new LogoutSuccess(<any>{}) });
-    const credentialsServiceStub = TestBed.inject(MepCredentialService);
-    spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
-
-    const effects = TestBed.inject(LoginEffects);
-    effects.loggedOut$.subscribe(() => {
-      expect(windowStub.location.href).toBe(
-        mepCredentialServiceStub.logoutUrl + '?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri'
-      );
-    });
-  });
-
-  it('should dispatch a clearCustomerState and clearLicenseState actions after the token has been set', () => {
-    actions$ = hot('a', { a: new SetToken(<any>{}) });
-
-    const effects = TestBed.inject(LoginEffects);
-    expect(effects.setToken$).toBeObservable(hot('(ab)', { a: ClearCustomerState(), b: clearLicenseState() }));
   });
 
   it('should dispatch CustomerSelected on NewCustomerSelection', () => {
@@ -175,15 +145,6 @@ describe('LoginEffects', () => {
         c: loadScales(),
       })
     );
-  });
-
-  it(`should navigate to "${ROUTE_PATHS.CUSTOMERS}" route on clearCustomerState`, () => {
-    actions$ = hot('a', { a: ClearCustomerState() });
-
-    const subject = TestBed.inject(LoginEffects);
-    subject.clearCustomerState$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.CUSTOMERS);
-    });
   });
 
   it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${
