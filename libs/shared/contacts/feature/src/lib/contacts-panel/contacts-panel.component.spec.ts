@@ -205,6 +205,16 @@ describe('ContactsPanelComponent', () => {
         expect(component.reset).toHaveBeenCalledTimes(1);
       });
 
+    it('should not to anything if the awaitingEditing is true', () => {
+      component.awaitingEditing = true;
+
+      const dialogSpy = spyOn(component, 'reset');
+
+      component.onOpenPanel();
+
+      expect(dialogSpy).toHaveBeenCalledTimes(0);
+    });
+
     it('should set the selectedCountry when the form is changed and the dialog result is true', fakeAsync(() => {
       component.contactForm.markAsDirty();
       component.contactForm.markAsTouched();
@@ -299,8 +309,9 @@ describe('ContactsPanelComponent', () => {
         postalCode: '2058',
         country: 'DE',
       };
-      component.selectedContact = testContact;
       component.awaitingEditing = false;
+      component.isPanelOpen = true;
+      component.selectedContact = testContact;
 
       component.onOpenPanel();
       fixture.detectChanges();
