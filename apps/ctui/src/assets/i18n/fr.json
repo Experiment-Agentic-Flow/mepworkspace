@@ -20,5 +20,8 @@
       "profile": "Profil"
     },
     "companySettings": "Paramètres de l'enterprise"
-  }
+  },
+  "permanentlyDeleteItem": "Confirmer que vous voulez supprimer cette assemblage",
+  "yesDelete": "Supprimer",
+  "cancelButton": "Annuler"
 }

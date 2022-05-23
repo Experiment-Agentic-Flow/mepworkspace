@@ -3,6 +3,7 @@ import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworks
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
+import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
 
 @Injectable()
 export class BomGridColumnDefinition {
@@ -83,6 +84,10 @@ export class BomGridColumnDefinition {
         min: 0.0,
       }),
     ],
+    customCellTemplate: {
+      templateName: 'supplierPriceCellTemplate',
+      component: SupplierPriceCellTemplateComponent,
+    },
   });
 
   lastUpdated = createColumnOptions({
