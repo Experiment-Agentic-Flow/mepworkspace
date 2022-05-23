@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../../testreports/ecui-twineui-work-breakdown-structures-feature',
-      outputFile: 'ecui-twineui-work-breakdown-structures-feature.xml'
+      outputDir: '../../../../../testreports/ecui-work-breakdown-structures-feature',
+      outputFile: 'ecui-work-breakdown-structures-feature.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../../testreports/ecui-twineui-work-breakdown-structures-feature/coverage'),
+      dir: join(__dirname, '../../../../../testreports/ecui-work-breakdown-structures-feature/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
