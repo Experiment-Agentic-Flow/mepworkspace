@@ -1,5 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.Jobs;
 using Shouldly;
 using TechTalk.SpecFlow;
 using System;

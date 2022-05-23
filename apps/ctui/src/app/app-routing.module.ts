@@ -2,7 +2,7 @@ import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { AssembliesComponent, AssemblyBuilderComponent } from '@hcworkspace/ctui/assemblies/feature';
+import { AssembliesComponent, AssemblyBuilderComponent } from '@hcworkspace/shared/assemblies/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';

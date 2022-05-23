@@ -4,8 +4,8 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { AssembliesConfigService, CtuiAssembliesDataAccessModule } from '@hcworkspace/ctui/assemblies/data-access';
-import { CtuiAssembliesFeatureModule } from '@hcworkspace/ctui/assemblies/feature';
+import { AssembliesConfigService, SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
+import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
@@ -57,7 +57,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
 import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
-import { StateService as CtuiAssembliesStateServiceInterface } from '@hcworkspace/ctui/assemblies/feature';
+import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
@@ -100,8 +100,8 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
     SharedNavigationFeatureModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
-    CtuiAssembliesFeatureModule,
-    CtuiAssembliesDataAccessModule.forRoot(assembliesConfig),
+    SharedAssembliesFeatureModule,
+    SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
 
@@ -128,7 +128,7 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
       provide: AssembliesConfigService,
       useValue: assembliesConfig,
     },
-    { provide: CtuiAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
+    { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
   ],
   bootstrap: [AppComponent],
