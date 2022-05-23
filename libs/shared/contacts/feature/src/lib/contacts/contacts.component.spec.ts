@@ -175,7 +175,7 @@ describe('ContactsComponent', () => {
 
   it('grid should have the spinner disabled by default', () => {
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    
+
     expect(mepGrid.isLoadPanelDisabled).toEqual(true);
   });
 
@@ -463,10 +463,23 @@ describe('ContactsComponent', () => {
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
       fixture = TestBed.createComponent(ContactsComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const formChanged = {
         isChangedForm: false,
         isEdit: isEdit,
       };
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getRowIndexByKey() {},
+            getSelectedRowKeys() {
+              return of([]);
+            },
+          },
+        },
+      };
+
       component.onFormContactChanged(formChanged);
       fixture.detectChanges();
 
@@ -487,6 +500,18 @@ describe('ContactsComponent', () => {
           isChangedForm: true,
           isEdit: isEdit,
         };
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              getRowIndexByKey() {},
+              getSelectedRowKeys() {
+                return of([]);
+              },
+            },
+          },
+        };
+
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
 
@@ -520,6 +545,18 @@ describe('ContactsComponent', () => {
           isChangedForm: true,
           isEdit: isEdit,
         };
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              getRowIndexByKey() {},
+              getSelectedRowKeys() {
+                return of([]);
+              },
+            },
+          },
+        };
+
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
 
