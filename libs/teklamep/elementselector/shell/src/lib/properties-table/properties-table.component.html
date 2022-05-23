@@ -2,10 +2,10 @@
   <div
     class="property-container padding-left-8 no-padding-right"
     [ngClass]="{
-      ' col-4 ': properties.length > this.totalColumnsNumberRef && i == 0,
-      ' col-6 ': properties.length === this.totalColumnsNumberRef && i == 0,
-      ' col-8 ': properties.length < this.totalColumnsNumberRef && i == 0,
-      ' minw-260 ': i == 0,
+      ' col-4 ': properties.length > this.totalColumnsNumberRef && i === 0,
+      ' col-6 ': properties.length === this.totalColumnsNumberRef && i === 0,
+      ' col-8 ': properties.length < this.totalColumnsNumberRef && i === 0,
+      ' minw-260 ': i === 0,
       ' property-flex minw-130 ': i > 0
     }"
     *ngFor="let prop of properties; let i = index"
@@ -24,7 +24,7 @@
       id="text-box{{ i }}"
       *ngIf="shouldSearchAppear(prop.propertyName)"
       valueChangeEvent="keyup"
-      (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
+      (onValueChanged)="onTxtBoxChange($event)"
       [showClearButton]="true"
       (onEnterKey)="onEnterPress(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
