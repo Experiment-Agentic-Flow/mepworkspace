@@ -48,8 +48,12 @@ const defaultStyle: Style = {
 
 const stylesReducer = createReducer(
   initialState,
-  on(stylesActions.loadStylesSuccess, (state, action) => {
-    const allStyles = [defaultStyle, ...action.payload];
+  on(stylesActions.loadStylesSuccess, (state, action) => {   
+    const allStyles = (action.payload.findIndex((style) => style.name.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()) === -1) ? [defaultStyle, ...action.payload] : [...action.payload];
+    if (allStyles.findIndex((x) => x.id === state.activeStyleId) === -1) {
+      state.activeStyleId = allStyles[0].id
+    }
+
     return {
       ...state,
       styles: allStyles,
