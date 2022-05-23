@@ -6,7 +6,7 @@ import { AssembliesService } from './assemblies.service';
 
 describe('AssembliesService', () => {
   beforeEach(() => {
-    const config: AssembliesConfig = <any>{};
+    const config: AssembliesConfig = {} as any;
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -21,12 +21,12 @@ describe('AssembliesService', () => {
 
   describe('mapAssemblyFolderResponseToAssemblyFolder', () => {
     it('should map object and set ParentId to null ', () => {
-      let assemblyFolderR = <AssemblyFolderResponse>{
+      const assemblyFolderR = {
         id: '122sd-rr-4f-wwsf-6',
         path: 'ctuiRoot/Electrical/123W',
-      };
+      } as AssemblyFolderResponse;
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
-      let result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR);
+      const result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR);
 
       expect(result.id).toEqual(assemblyFolderR.id);
       expect(result.path).toEqual(assemblyFolderR.path);
@@ -36,12 +36,15 @@ describe('AssembliesService', () => {
     });
 
     it('should map object and set ParentId to received parameter ', () => {
-      let assemblyFolderR = <AssemblyFolderResponse>{
+      const assemblyFolderR = {
         id: '122sd-rr-4f-wwsf-6',
         path: 'ctuiRoot/Electrical/123W',
-      };
+      } as AssemblyFolderResponse;
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
-      let result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR, '123-tt894-sjjf-3756');
+      const result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(
+        assemblyFolderR,
+        '123-tt894-sjjf-3756'
+      );
 
       expect(result.id).toEqual(assemblyFolderR.id);
       expect(result.path).toEqual(assemblyFolderR.path);
@@ -53,10 +56,10 @@ describe('AssembliesService', () => {
 
   describe('getAssembliesForFolderByParentId', () => {
     it('should get assemblies folders by parent id', () => {
-      const assembliesFolders: AssemblyFolderResponse[] = <any>[
+      const assembliesFolders: AssemblyFolderResponse[] = [
         { id: '123', path: 'Folder1' },
         { id: '1234', path: 'Folder1/Folder2' },
-      ];
+      ] as any;
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
       config.assetURI = 'http://asset.service';
@@ -67,9 +70,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.getAssembliesForFolderByParentId('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne(
-        'http://asset.service/folder/folders/123-tt894-sjjf-3756'
-      );
+      const request = httpTestingController.expectOne('http://asset.service/folder/folders/123-tt894-sjjf-3756');
       request.flush(assembliesFolders);
 
       expect(request.request.method).toEqual('GET');
@@ -133,7 +134,7 @@ describe('AssembliesService', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result: AssemblyItem[] = assembliesService.getAssemblyItems();
-      expect(result.length).toEqual(10);
+      expect(result.length).toEqual(2);
     });
   });
 

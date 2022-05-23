@@ -1,5 +1,5 @@
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';

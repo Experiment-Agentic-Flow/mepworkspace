@@ -1,7 +1,8 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
-import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createScrollOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 
 @Component({
@@ -10,7 +11,6 @@ import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-lab
   styleUrls: ['./assembly-price-labor-grid.component.scss'],
 })
 export class AssemblyPriceLaborGridComponent {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
   constructor(private gridConfig: AssemblyPriceLaborGridConfig, private service: AssembliesService) {
