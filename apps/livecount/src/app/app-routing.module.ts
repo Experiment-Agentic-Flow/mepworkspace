@@ -13,10 +13,12 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
+import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 
 const routes: Routes = [
+  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
   { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
   {

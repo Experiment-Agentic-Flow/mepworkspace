@@ -1,7 +1,7 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { LogoutComponent } from './logout/logout.component';
+import { NgModule } from '@angular/core';
 
 @NgModule({
   imports: [CommonModule,
@@ -13,4 +13,4 @@ import { LogoutComponent } from './logout/logout.component';
       LogoutComponent
     ]
 })
-export class SharedMepAuthenticateFeatureModule {}
+export class SharedMepAuthenticateFeatureModule { }
