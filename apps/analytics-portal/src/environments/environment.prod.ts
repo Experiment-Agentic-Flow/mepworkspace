@@ -54,6 +54,7 @@ export const environment = {
   notificationServiceUrl: 'https://analyticsnotificationservice.trimbleplatform.net/',
   userServiceUrl: 'https://analyticsuserservice.trimbleplatform.net/',
   customerListUrl: 'https://services.trimbleplatform.com/licenses/Customer/list',
+  profilesBaseUrl: 'https://cloud.api.trimble.com/access-management/1.0',
 
   // Reports
   workspaceId: '1d614fce-ed75-44c5-b8cc-bb37bece8575',
@@ -63,6 +64,10 @@ export const environment = {
   notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
   reportsVersionUrl: 'https://analyticsreportservice.mepdevelopment.net/Service/Health',
+
+  //Profile Service Trns
+  acceptedConsentTrn: 'test',
+  rejectedConsentTrn: '',
 
   // Email Settings
   emailApiUrl: 'https://analyticscoreservice.mepdevelopment.net/Email',
