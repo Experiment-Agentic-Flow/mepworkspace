@@ -76,7 +76,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
     });
   });
 
-  it(`should not display only item details when showJustItemDescription is true`, () => {
+  it(`should not display item details when showJustItemDescription is true`, () => {
     fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
     fixture.componentInstance.showJustItemDescription=true;
     fixture.detectChanges();
