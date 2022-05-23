@@ -21,6 +21,8 @@ import {
   GetDrawingsWithAnnotations,
   LoadDrawings,
   LoadDrawingScales,
+  NextDrawing,
+  PreviousDrawing,
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   SaveCalibratedDrawingScale,
@@ -133,6 +135,14 @@ export class DrawingsFacade {
 
   deleteDrawings(drawingIds: string[]) {
     this.store.dispatch(new DeleteDrawings(drawingIds));
+  }
+
+  nextDrawing() {
+    this.store.dispatch(new NextDrawing());
+  }
+
+  previousDrawing() {
+    this.store.dispatch(new PreviousDrawing());
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {
