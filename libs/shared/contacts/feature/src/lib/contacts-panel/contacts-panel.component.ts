@@ -21,7 +21,7 @@ export class ContactsPanelComponent implements OnInit {
   @Output() public contactChanged = new EventEmitter<any>();
   @Output() public keepEditing = new EventEmitter<boolean>();
 
-  selectedCountry: { code: string; name: any };
+  selectedCountry: { code: string; name: any } = null;
   awaitingDeleteResult = false;
   awaitingEditing = false;
 
