@@ -850,7 +850,9 @@
       "undo": "Annuler",
       "copy": "Copier",
       "paste": "Coller",
-      "addToRun": "Ajouter à l'exécution"
+      "addToRun": "Ajouter à l'exécution",
+      "previousDrawing": "Dessin précédent",
+      "nextDrawing": "Dessin suivant"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
