@@ -136,6 +136,7 @@ export class ElementSelectorShellComponent implements OnInit {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId;
       this.parsedValue = JSON.stringify({
+        // eslint-disable-next-line 
         trimble_id: this.foundTrimbleId,
       });
     });
@@ -265,6 +266,7 @@ export class ElementSelectorShellComponent implements OnInit {
 
   /**
    * Sends error handling info
+   *
    * @param info - information about error/warning
    * @param type - error or warning
    */

@@ -52,7 +52,29 @@
         "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
         "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
-        "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer"
+        "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
+        "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
+      }
+    },
+    "orders":{
+      "orderDetails": "Order Details",
+      "projectName": "Nom du projet",
+      "bomName": "Nom de la liste BOM",
+      "purchaseOrder": "Purchase Order #",
+      "supplier": "Fournisseur",
+      "account": "Account #",
+      "emailOrderToSupplier": "Email order to supplier",
+      "contactEmail": "Contact Email",
+      "deliveryDetails": "Delivery Details",
+      "requiredDate": "Required By Date",
+      "datePlaceholder": "jj/mm/aaaa",
+      "dateDisplayFormat": "dd/MM/yyyy",
+      "cancel": "Annuler",
+      "shippingAddress": "Shipping Address",
+      "billingAddress": "Billing Address",
+      "internalNotes": "Internal Notes",
+      "orderStatuses":{
+        "draft": "En traitement"
       }
     }
   },
