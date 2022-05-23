@@ -88,7 +88,8 @@ export class IdentityService {
     const dataSharingPreference = this.profilesService.accepted(userRelationsList);
     this.stateService.setDataSharingAccepted(dataSharingPreference);
     if( dataSharingPreference=== null) {
-      this.dataSharingService.setUpDataSharingModal(false, false, this.navigateToRedirectUrl.bind(this));
+      const navigateToRedirectUrl = this.navigateToRedirectUrl.bind(this);
+      this.dataSharingService.setUpDataSharingModal(false, false, navigateToRedirectUrl);
     } else {
       this.navigateToRedirectUrl();
     }
