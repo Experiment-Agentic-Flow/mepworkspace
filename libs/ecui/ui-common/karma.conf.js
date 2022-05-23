@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/ecui-ui-common',
+      outputDir: '../../../testreports/ecui-ui-common',
       outputFile: 'ecui-ui-common.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/ecui-ui-common/coverage'),
+      dir: join(__dirname, '../../../testreports/ecui-ui-common/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

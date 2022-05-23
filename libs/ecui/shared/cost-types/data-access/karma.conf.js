@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../../testreports/ecui-shared-cost-types-data-access',
+      outputDir: '../../../../../testreports/ecui-shared-cost-types-data-access',
       outputFile: 'ecui-shared-cost-types-data-access.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../../testreports/ecui-shared-cost-types-data-access/coverage'),
+      dir: join(__dirname, '../../../../../testreports/ecui-shared-cost-types-data-access/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
