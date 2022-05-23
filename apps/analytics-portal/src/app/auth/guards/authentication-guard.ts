@@ -17,19 +17,26 @@
 */
 
 import { CanActivate, Router } from '@angular/router';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { StateService } from '../../../../src/app/services/state.service';
 import { IdentityService } from '../../../../src/app/services/identity.service';
+import { Subscription } from 'rxjs';
+import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 
 @Injectable()
-export class AuthenticationGuard implements CanActivate {
+export class AuthenticationGuard implements CanActivate, OnDestroy{
+  public subscriptions: Subscription[] = [];
 
   constructor(
-      public stateService: StateService,
-      private identityService: IdentityService,
-      private router: Router,
-  ) { }
+    public stateService: StateService,
+    private identityService: IdentityService,
+    public profilesService: ProfilesService,
+    private router: Router,
+    ) { }
 
+  ngOnDestroy() {
+    this.subscriptions.forEach(s => s.unsubscribe());
+  }
   async canActivate(): Promise<boolean>  {
     if (!this.stateService.hasValidToken) {
       this.identityService.navigateToTIDLogin(location.pathname);
@@ -39,7 +46,14 @@ export class AuthenticationGuard implements CanActivate {
       this.router.navigateByUrl('/terms');
       return false;
     }
+    const userRelationsList = await this.getUserRelationsList();
+    const dataSharingPreference = this.profilesService.accepted(userRelationsList);
+    this.stateService.setDataSharingAccepted(dataSharingPreference);
 
     return true;
+  }
+
+  async getUserRelationsList() {
+    return (await this.profilesService.getUserRelations(this.stateService.currentUser.userId).toPromise()).data;
   }
 }
