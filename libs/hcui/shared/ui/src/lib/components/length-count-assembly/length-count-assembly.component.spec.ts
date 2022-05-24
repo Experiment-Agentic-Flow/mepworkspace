@@ -558,6 +558,20 @@ describe('LengthCountAssemblyComponent', () => {
     expect(component.countNumericRepresentation).toBe(1);
   });
 
+  it('should display the clear icon', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.ngOnInit();
+
+    const lengthInput = fixture.debugElement.nativeElement.querySelector('#lengthInput');
+    const countInput = fixture.debugElement.nativeElement.querySelector('#countInput');
+    fixture.detectChanges();
+
+    expect(countInput.attributes.getNamedItem("mepclearbutton")).toBeTruthy();
+    expect(lengthInput.attributes.getNamedItem("mepclearbutton")).toBeTruthy();
+  });
+
   it('should set lengthNumericRepresentation upon setting value even if length is falsy', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
