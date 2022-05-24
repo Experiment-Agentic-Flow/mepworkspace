@@ -272,7 +272,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.currentAnnotationQuantities$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
-          skipWhile((quantity) => !quantity)
+          filter((quantity) => quantity !== undefined)
         )
         .subscribe((quantity) => {
           if (quantity.countedLength > 0 || quantity.countedCount > 0) {
