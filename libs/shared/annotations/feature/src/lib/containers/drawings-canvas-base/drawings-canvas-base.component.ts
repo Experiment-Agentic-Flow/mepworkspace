@@ -263,8 +263,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
     this.defineObservables();
-    this.notityDetachedWindow$.pipe(takeUntil(this.unsubscribe)).subscribe(notifyWindow => {
-      if (notifyWindow) {
+
+    combineLatest([
+      this.notityDetachedWindow$,
+      this.stateService.enableDetachedWindows$]).pipe(takeUntil(this.unsubscribe),
+    ).subscribe(([notifywindow, enableDetachedwindow]) => {
+      if (notifywindow && enableDetachedwindow) {
         this.notifyDetachedWindowService.notifyDetachedWindows();
       }
     })
@@ -1069,8 +1073,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       }
     } else {
-      this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);
-      this.notityDetachedWindow.next(true);
+      this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);   
     } 
   }
 

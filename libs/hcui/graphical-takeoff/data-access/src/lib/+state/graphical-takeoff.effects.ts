@@ -15,7 +15,6 @@ import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
@@ -32,7 +31,6 @@ export class GraphicalTakeoffEffects {
     private toolsService: ToolsService,
     private stateService: StateService,
     private automaticFittingsSolverService: AutomaticFittingsSolverService,
-    private notifyDetachedWindowService: NotifyDetachedWindowService
   ) {  
     this.stateService.enableDetachedWindows$.pipe(distinctUntilChanged()).subscribe(enableDetachedWindow => {
       this.enableDetachedWindow = enableDetachedWindow;
@@ -76,7 +74,7 @@ export class GraphicalTakeoffEffects {
           }),
           tap(() => {
             if (this.enableDetachedWindow) {
-              this.notifyDetachedWindowService.notifyDetachedWindows();
+              this.stateService.notifyDetachedWindows();
             }
           }),
           catchError((error) => {
@@ -307,7 +305,7 @@ export class GraphicalTakeoffEffects {
           }),
           tap(() => {
             if (this.enableDetachedWindow) {
-              this.notifyDetachedWindowService.notifyDetachedWindows();
+              this.stateService.notifyDetachedWindows();
             }
           }),
           catchError((error) => {

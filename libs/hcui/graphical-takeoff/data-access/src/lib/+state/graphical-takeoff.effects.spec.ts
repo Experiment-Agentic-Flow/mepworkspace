@@ -20,7 +20,6 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -30,12 +29,9 @@ describe('GraphicalTakeoffEffects', () => {
     const stateServiceStub = {
       userId$: of(''),
       userName$: of(''),
-      enableDetachedWindows$: of(true)
-    };
-   
-    const notifyService = {
+      enableDetachedWindows$: of(true),
       notifyDetachedWindows() {}
-    }
+    };
 
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
@@ -93,7 +89,6 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: NotifyDetachedWindowService, useFactory:() => notifyService },
         { provide: AutomaticFittingsSolverService, useFactory: () => afSolverServiceStub },
         provideMockActions(() => actions$),
       ],
@@ -113,14 +108,13 @@ describe('GraphicalTakeoffEffects', () => {
       const stateService = TestBed.inject(StateService);
       stateService.enableDetachedWindows$ = of(true);
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-      const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
 
       estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
       estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
       annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1' }] });
 
       spyOn(annotationsFacade, 'persistAnnotation');
-      spyOn(notifyDetachedWindowService,'notifyDetachedWindows' );
+      spyOn(stateService,'notifyDetachedWindows' );
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
         of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
       );
@@ -144,7 +138,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
       expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
-      expect(notifyDetachedWindowService.notifyDetachedWindows).toHaveBeenCalled();
+      expect(stateService.notifyDetachedWindows).toHaveBeenCalled();
     });
 
     it('should  not call notifyDetachedWindows service when enableDetachedWindows$ is false', () => {
@@ -154,14 +148,13 @@ describe('GraphicalTakeoffEffects', () => {
       const stateService = TestBed.inject(StateService);
       stateService.enableDetachedWindows$ = of(false);
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-      const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
 
       estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
       estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
       annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1' }] });
 
       spyOn(annotationsFacade, 'persistAnnotation');
-      spyOn(notifyDetachedWindowService,'notifyDetachedWindows' );
+      spyOn(stateService,'notifyDetachedWindows' );
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
         of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
       );
@@ -185,7 +178,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
       expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
-      expect(notifyDetachedWindowService.notifyDetachedWindows).not.toHaveBeenCalled();
+      expect(stateService.notifyDetachedWindows).not.toHaveBeenCalled();
     })
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -912,12 +905,11 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const stateService = TestBed.inject(StateService);
       stateService.enableDetachedWindows$ = of(true);
-      const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      spyOn(notifyDetachedWindowService,'notifyDetachedWindows' );
+      spyOn(stateService,'notifyDetachedWindows' );
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -941,7 +933,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
-      expect(notifyDetachedWindowService.notifyDetachedWindows).toHaveBeenCalled();
+      expect(stateService.notifyDetachedWindows).toHaveBeenCalled();
     });
 
     it('should not call notifyDetachedWindows when enableDetachedWindows$ is false ', () => {
@@ -949,12 +941,11 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const stateService = TestBed.inject(StateService);
       stateService.enableDetachedWindows$ = of(false);
-      const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
       annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      spyOn(notifyDetachedWindowService,'notifyDetachedWindows' );
+      spyOn(stateService,'notifyDetachedWindows' );
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -978,7 +969,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
-      expect(notifyDetachedWindowService.notifyDetachedWindows).not.toHaveBeenCalled();
+      expect(stateService.notifyDetachedWindows).not.toHaveBeenCalled();
     });
 
     it('should toast a success message when the line item has been deleted and the Item description is not null', () => {
