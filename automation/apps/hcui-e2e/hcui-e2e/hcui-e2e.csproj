@@ -86,7 +86,6 @@
     <Folder Include="Features\Closeout\GeneralExpenses\" />
     <Folder Include="Features\Closeout\FinalPricing\" />
     <Folder Include="Features\Closeout\Labor\BreakdownFactoring\" />
-    <Folder Include="Features\Closeout\Labor\DirectLabor\CalculatedCrewRate\" />
     <Folder Include="Features\Closeout\Labor\IndirectLabor\" />
     <Folder Include="Features\Closeout\SubContractors\" />
     <Folder Include="Features\Closeout\RentalEquipment\" />
