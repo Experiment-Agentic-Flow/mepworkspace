@@ -16,9 +16,10 @@ export * from './lib/models/price-update-status.enum';
 export * from './lib/config/summary.config';
 export * from './lib/services/estimate-line-item-summary.service';
 export * from './lib/models/summary-notification-model';
-export * from './lib/models/quote-create-request.model'
+export * from './lib/models/quote-create-request.model';
 export * from './lib/services/summary.service';
 export * from './lib/services/procurement.service';
 export * from './lib/models/estimate-line-item-price-update.model';
 export * from './lib/models/summary-request-options';
 export * from './lib/application-services/state.service';
+export * from './lib/models/price-origin.enum';
