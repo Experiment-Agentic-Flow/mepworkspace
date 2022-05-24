@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/units/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/units/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-units-data-access"]
+      "outputs": ["testreports/ecui-shared-units-data-access"]
     }
   },
   "schematics": {
