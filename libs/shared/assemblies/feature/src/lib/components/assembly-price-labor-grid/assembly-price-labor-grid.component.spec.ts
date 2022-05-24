@@ -87,4 +87,20 @@ describe('AssemblyPriceLaborGridComponent', () => {
     expect(result[0].price).toEqual(455);
     expect(result[0].labor).toEqual(55.5);
   });
+
+  it('should should call deselectAll when selection is changed', () => {
+    const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const event = {
+      component: {
+        deselectAll: jasmine.createSpy(),
+      },
+    };
+
+    component.onSelectionChanged(event);
+
+    expect(event.component.deselectAll).toHaveBeenCalled();
+  });
 });
