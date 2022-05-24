@@ -47,7 +47,7 @@ describe('HomeManufacturerComponent', () => {
     component.initReportsExternal();
     expect(spy).toHaveBeenCalledTimes(7);
   });
-  it('should call embedReport() 7 times when calling initReportsEInternal()', () => {
+  it('should call embedReport() 7 times when calling initReportsInternal()', () => {
     const spy = spyOn(component, 'embedReport');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());

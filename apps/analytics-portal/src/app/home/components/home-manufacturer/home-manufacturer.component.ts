@@ -6,6 +6,8 @@ import { environment } from '../../../../environments/environment';
 import { Subscription } from 'rxjs';
 import { CustomerRole } from '../../../models/customer-role';
 import { CustomerService } from '../../../services/customer.service';
+import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
+import { LogService } from '../../../services/log.service';
 
 @Component({
   selector: 'app-home-manufacturer',
@@ -25,7 +27,13 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
   public subscriptions: Subscription[] = [];
   public lockPremium = true;
 
-  constructor(public reportService: ReportsService, public stateService: StateService, public customerService: CustomerService) { }
+  private expirationTimers: any[] = [];
+
+  constructor(
+    public reportService: ReportsService,
+    public logService: LogService,
+    public stateService: StateService,
+    public customerService: CustomerService) { }
 
   public get isInternalRoleSelected(): boolean {
     return this.stateService.effectiveRole === CustomerRole.internal;
@@ -43,11 +51,12 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
     this.lockPremium = !this.stateService.currentUser.customerIsPremium;
   }
 
-  public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {
+  public embedReport(embedReport: EmbedReportViewModel, nativeElement: any, id: string): void {
     const config = this.reportService.getIEmbedConfigurationBase(embedReport);
     const report = this.reportService.embedPowerBiReport(nativeElement, config);
     report.on('loaded', event => {
       nativeElement.classList.add('loaded');
+      this.setTokenExpirationListener(embedReport.embedToken, id, nativeElement);
     } );
   }
 
@@ -57,43 +66,43 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.score).subscribe((x: EmbedReportViewModel) => {
-        this.embedReport(x, this.report1.nativeElement);
+        this.embedReport(x, this.report1.nativeElement, ids.score);
       }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.ads)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report2.nativeElement);
+          this.embedReport(x, this.report2.nativeElement, ids.ads);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.search)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report3.nativeElement);
+          this.embedReport(x, this.report3.nativeElement, ids.search);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.marketShare)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report4.nativeElement);
+          this.embedReport(x, this.report4.nativeElement, ids.marketShare);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.quoteWins)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report5.nativeElement);
+          this.embedReport(x, this.report5.nativeElement, ids.quoteWins);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.quoteLosses)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report6.nativeElement);
+          this.embedReport(x, this.report6.nativeElement, ids.quoteLosses);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.downloads)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report7.nativeElement);
+          this.embedReport(x, this.report7.nativeElement, ids.downloads);
         }));
   }
 
@@ -108,47 +117,92 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.score, role)
       .subscribe((x: EmbedReportViewModel) => {
-        this.embedReport(x, this.report1.nativeElement);
+        this.embedReport(x, this.report1.nativeElement, ids.score);
       }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.ads, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report2.nativeElement);
+          this.embedReport(x, this.report2.nativeElement, ids.ads);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.search, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report3.nativeElement);
+          this.embedReport(x, this.report3.nativeElement, ids.search);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.marketShare, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report4.nativeElement);
+          this.embedReport(x, this.report4.nativeElement, ids.marketShare);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.quoteWins, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report5.nativeElement);
+          this.embedReport(x, this.report5.nativeElement, ids.quoteWins);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.quoteLosses, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report6.nativeElement);
+          this.embedReport(x, this.report6.nativeElement, ids.quoteLosses);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.downloads, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report7.nativeElement);
+          this.embedReport(x, this.report7.nativeElement, ids.downloads);
         }));
   }
 
   public isChildCustomerSelected(): boolean {
     return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
+  }
+
+  public setTokenExpirationListener(token: EmbedTokenViewModel, reportId: string, element: any, minutesToRefresh = -1){
+    const currentTime = Date.now();
+    const expiration = Date.parse(token.expiration);
+    const safetyInterval = minutesToRefresh * 60 * 1000;
+    const timeout = expiration - currentTime - safetyInterval;
+
+    if(timeout <= 0){
+      if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+        this.initReportsInternal();
+      }
+      else {
+        this.initReportsExternal();
+      }
+    }
+    else {
+      this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
+      this.expirationTimers.push(
+        setTimeout(() => {
+          if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+            const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
+            const customerId = this.isInternalRoleSelected ? '' :
+            this.isChildCustomerSelected() ?
+              this.stateService.effectiveChildCustomerId.toString() :
+              this.stateService.effectiveParentCustomerId.toString();
+            this.subscriptions.push(
+              this.reportService.getInternalEmbedReport(customerId, reportId, role)
+              .subscribe((x: EmbedReportViewModel) => {
+                this.reportService.resetEmbedToken(element, x);
+                this.setTokenExpirationListener(x.embedToken, reportId, element);
+              }));
+          }
+          else {
+            const customerId = this.stateService.currentUser.customerCTidv1;
+            this.subscriptions.push(
+              this.reportService.getEmbedReport(customerId, reportId).subscribe((x: EmbedReportViewModel) => {
+                this.reportService.resetEmbedToken(element, x);
+                this.setTokenExpirationListener(x.embedToken, reportId, element);
+              }));
+          }
+          this.logService.writeLine('Token reset');
+        }, timeout)
+      );
+    }
   }
 }
