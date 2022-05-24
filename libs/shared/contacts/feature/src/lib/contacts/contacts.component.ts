@@ -44,7 +44,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   isNewContact: boolean;
   contactViewModel: Contact;
   isCreateContactPopUpVisible: boolean;
-  keepEditing: boolean;
 
   private selectedRows = new BehaviorSubject<Contact[]>([]);
 
@@ -171,9 +170,8 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   }
 
   editContact() {
-    const gridInstace = this.mepGrid.dxGrid.instance;
     this.isNewContact = false;
-    this.selectedRows.next(gridInstace.getSelectedRowsData());
+    this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
     this.selectedRows
       .asObservable()
       .pipe(filter((row) => row?.length > 0))
@@ -244,9 +242,8 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     );
   }
 
-  onChangeEditingContact() {
-    const gridInstace = this.mepGrid.dxGrid.instance;
-    gridInstace.selectRowsByIndexes([this.currentSelectedContactIndex]);
+  onKeepEditing() {
+    this.mepGrid.dxGrid.instance.selectRowsByIndexes([this.currentSelectedContactIndex]);
   }
 
   private configureGridOptions() {
