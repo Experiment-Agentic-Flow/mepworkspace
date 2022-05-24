@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { OrderItemGridConfig } from './order-item-grid.config';
+import { OrderItemsGridConfig } from './order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definitions';
 
-describe('OrderItemGridConfig', () => {
+describe('OrderItemsGridConfig', () => {
   beforeEach(() => {
     const orderGridColumnDefinitions = MockService(OrderItemsGridColumnDefinitions, {
       orderItemId: {
@@ -25,7 +25,7 @@ describe('OrderItemGridConfig', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        OrderItemGridConfig,
+        OrderItemsGridConfig,
         { provide: OrderItemsGridColumnDefinitions, useFactory: () => orderGridColumnDefinitions },
       ],
     });
@@ -33,7 +33,7 @@ describe('OrderItemGridConfig', () => {
 
   it('should provide right columns to the bom grid', () => {
     const dataFields = ['orderItemId', 'orderItemDescription', 'orderItemSize', 'orderItemPrice', 'orderItemQty'];
-    const config = TestBed.inject(OrderItemGridConfig);
+    const config = TestBed.inject(OrderItemsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {

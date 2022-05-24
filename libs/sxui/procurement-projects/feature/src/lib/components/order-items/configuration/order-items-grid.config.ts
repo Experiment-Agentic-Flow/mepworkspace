@@ -3,7 +3,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definitions';
 
 @Injectable()
-export class OrderItemGridConfig {
+export class OrderItemsGridConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: OrderItemsGridColumnDefinitions) {

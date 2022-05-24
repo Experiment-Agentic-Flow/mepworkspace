@@ -77,13 +77,13 @@
         "draft": "En traitement"
       },
       "orderItems": {
-        "title": "Items in Order",
+        "title": "Articles de la commande",
         "itemDescription": "Description de l'article",
         "size": "Dimensions",
         "price": "Prix",
         "quantity": "Qté",
-        "totalCost": "Total Cost of Order",
-        "totalQty": "Total Quantity of Order"
+        "totalCost": "Coût total de la commande",
+        "totalQty": "Quantité totale de la commande"
       }
     }
   },

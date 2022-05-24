@@ -4,7 +4,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { OrderItemGridConfig } from './configuration/order-item-grid.config';
+import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
 
 import { OrderItemsComponent } from './order-items.component';
@@ -23,7 +23,7 @@ describe('OrderItemsComponent', () => {
         };
       };
 
-      const gridConfigFactoryStub = MockService(OrderItemGridConfig, {
+      const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
         getGridOptions: () => mockGridOptions(),
       });
 
@@ -51,7 +51,7 @@ describe('OrderItemsComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: OrderItemsGridColumnDefinitions, useFactory: () => gridColumndefinitionsStub },
-          { provide: OrderItemGridConfig, useFactory: () => gridConfigFactoryStub },
+          { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
         ],
       }).compileComponents();
     })
@@ -68,7 +68,7 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('Grid Configuration', () => {
-    it('shoould set the height to 500px', () => {
+    it('should set the height to 500px', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.height).toEqual('500px');
     });
