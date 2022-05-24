@@ -84,7 +84,7 @@
         "quantity": "Qté",
         "totalCost": "Total Cost of Order",
         "totalQty": "Total Quantity of Order",
-        "qtyTooltip": "Quantity needs to be greater than 0 or the item removed"
+        "qtyTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé"
       }
     }
   },

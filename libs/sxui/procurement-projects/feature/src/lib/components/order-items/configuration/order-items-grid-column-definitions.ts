@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createCompareRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
@@ -39,5 +40,9 @@ export class OrderItemsGridColumnDefinitions {
     alignment: 'right',
     name: 'orderItemQty',
     dataType: 'number',
+    customCellTemplate: {
+      templateName: 'orderItemsNotificationCellTemplate',
+      component: OrderItemsCellTemplateComponent,
+    },
   });
 }

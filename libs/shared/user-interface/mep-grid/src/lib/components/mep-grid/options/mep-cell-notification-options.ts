@@ -27,7 +27,7 @@ export const createMEPCellNotification = (
 
 export const amberCellNotificationOption = createMEPCellNotification({
   iconMode: 'image',
-  iconImageUrl: './assets/images/priority-amber.svg',
+  iconImageUrl: 'assets/shared/images/priority-amber.svg',
   notificationCssClass: 'notification amber-notification',
 });
 
