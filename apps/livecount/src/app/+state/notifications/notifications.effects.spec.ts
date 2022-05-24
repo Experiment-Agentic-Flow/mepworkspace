@@ -278,7 +278,7 @@ describe('NotificationEffects', () => {
   });
 
   describe('sendDrawingDeleted$', () => {
-    fit('should send multiple setDrawingDeleted messages', () => {
+    it('should send multiple setDrawingDeleted messages', () => {
       const drawingIds = ['drawing-Id-1', 'drawing-Id-2', 'drawing-Id-3'];
 
       actions$ = hot('-a-----|', { a: new DeleteDrawingsSuccess(drawingIds) });
