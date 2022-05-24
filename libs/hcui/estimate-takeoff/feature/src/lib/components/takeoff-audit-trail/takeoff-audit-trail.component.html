@@ -24,6 +24,7 @@
   <mep-takeoff-duplicate-assembly-item
     *ngIf="isDuplicateTakeoffPanelOpen && !showDuplicateItemPanel()"
     [duplicateItem]="duplicateItem"
+    [alwaysShowClearButton]="alwaysShowClearButton"
     [(isOpen)]="isDuplicateTakeoffPanelOpen"
     [topPosition]="duplicatePanelTopPosition"
     (isOpenChange)="onDuplicateItemPanelOpenChange($event)"

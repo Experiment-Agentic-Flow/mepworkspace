@@ -30,7 +30,8 @@ export class AnnotationsFacade {
   currentAnnotationQuantities$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
     map((group) => {
       if (!group?.estimateLineItemId || !group.annotations) {
-        return undefined;
+        let nullLength = 0, nullCount = 0;
+        return { nullLength, nullCount };
       }
 
       const { countedLength, countedCount } = this.annotationQuantityProcessor.getGroupQuantities(group);

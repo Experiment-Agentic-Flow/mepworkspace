@@ -15,6 +15,7 @@ import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/h
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
@@ -32,6 +33,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
+  @Input() alwaysShowClearButton = false;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
@@ -41,6 +43,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Output() takeoffCancelled = new EventEmitter();
   @Output() takeoffCommitted = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffQuantitiesCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
 
   addAssemblyForm: FormGroup;
   countQuantity = 0;
@@ -278,6 +281,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.estimateLineItem.assemblyCount);
   }
 
+  onQuantitiesCleared(){
+    this.takeoffQuantitiesCleared.emit({estimateLineItem: this.estimateLineItem})
+  }
   onPanelClosed() {
     this.togglePanel();
     this.estimateTakeoffFacade.clearSelectedLineItem();

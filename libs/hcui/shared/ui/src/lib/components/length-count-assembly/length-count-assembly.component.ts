@@ -10,6 +10,7 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 export class LengthCountAssemblyComponent implements OnInit {
   @Input() isImperialMeasurement: boolean;
   @Input() forceReadonly = false;
+  @Input() alwaysShowClearButton = false;
   @Input() assemblyType: AssemblyType;
   @Input() set lengthValue(value: number) {
     this.lengthNumericRepresentation = value !== 0 ? value : null;
@@ -35,6 +36,7 @@ export class LengthCountAssemblyComponent implements OnInit {
 
   @Output() countEdited = new EventEmitter();
   @Output() lengthEdited = new EventEmitter();
+  @Output() quantitiesCleared = new EventEmitter();
 
   public get length() {
     return this.lengthCountForm?.get('length') || undefined;
@@ -97,6 +99,10 @@ export class LengthCountAssemblyComponent implements OnInit {
     this.lengthEdited.emit(this.lengthNumericRepresentation);
   }
 
+  onClearButtonClicked(){
+    this.resetForm();
+    this.quantitiesCleared.emit();
+  }
   private updateVisibilityForLengthAndCount(assemblyType) {
     this.isWithCountItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Count;
     this.isWithLengthItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Length;
