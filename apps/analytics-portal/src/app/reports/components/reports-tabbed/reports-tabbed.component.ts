@@ -66,7 +66,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public loading = false;
   public storedTab: TabDirective;
 
-  private embedToken: EmbedTokenViewModel;
+  public embedToken: EmbedTokenViewModel;
   private report: any;
   private resizeTimer: any;
   private subscriptions: Subscription[] = [];
