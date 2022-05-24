@@ -308,10 +308,25 @@ describe('styles Reducer', () => {
   });
 
   it('resetActiveStyle should set the activeStyleId', () => {
+    const initialState: StylesState = <any>{
+      styles: [{ name: 'Default', id: 'default' }, { name: 'Style2', id: '2222' }],
+    };
     const action = stylesActions.resetActiveStyle();
     const result: StylesState = reducer(initialState, action);
 
     expect(result).toBeDefined();
     expect(result.activeStyleId).toEqual('default');
+  });
+
+  it('resetActiveStyle should set the first style as activestyle', () => {
+
+    const initialState: StylesState = <any>{
+      styles: [{ name: 'Style 1', id: '1111' }, { name: 'Style 2', id: '2222' }],
+    };
+    const action = stylesActions.resetActiveStyle();
+    const result: StylesState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeStyleId).toEqual('1111');
   });
 });
