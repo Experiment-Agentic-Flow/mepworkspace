@@ -648,6 +648,46 @@ describe('ObjectEventsProcessor', () => {
     });
   });
 
+  describe('onMouseDown events to check legend sort', () => {
+    let legend;
+    beforeEach(() => {
+      legend = AnnotationsHelper.generateAnnotationObjects.legend();
+    });
+
+    it('should invoke sortLegend call back', () => {
+      const invocation = {
+        name: Constants.CALLBACK.sortLegendCallBack,
+        type: 'legend',
+        data: { columnHeaderId: 'columnHeaderId' },
+      };
+      const subTargets = [{ id: 'columnHeaderId' }];
+      objectEventsProcessor.onMouseDown({ target: legend, subTargets: subTargets });
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+    });
+
+    [null, undefined].forEach((item) => {
+      it('should not invoke sortLegend without target', () => {
+        objectEventsProcessor.onMouseDown({ target: item });
+        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should not invoke sortLegend with not selectable target', () => {
+      legend.selectable = false;
+      objectEventsProcessor.onMouseDown({ target: legend });
+
+      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+    });
+
+    it('should not invoke sortLegend if target is not legend', () => {
+      legend.groupType = AnnotationsConstants.GROUP_TYPE.areaAnnotation;
+      objectEventsProcessor.onMouseDown({ target: legend });
+
+      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+    });
+  });
+
   describe('onMouseDoubleClick', () => {
     const GROUP_ID = 'test-group-id';
 
