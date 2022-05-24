@@ -209,7 +209,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       expect(basicDetailsComponent.itemDetails.description).toEqual('description');
       expect(basicDetailsComponent.itemDetails.catalogNumber).toEqual('catalog-number');
       expect(basicDetailsComponent.itemDetails.size).toEqual('size');
-      expect(basicDetailsComponent.showJustItemDescription).toEqual(true);
+      expect(basicDetailsComponent.showOnlyItemDescription).toEqual(true);
     });
   });
 

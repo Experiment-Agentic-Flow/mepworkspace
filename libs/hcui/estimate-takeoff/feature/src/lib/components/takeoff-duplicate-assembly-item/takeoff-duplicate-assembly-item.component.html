@@ -26,7 +26,7 @@
         [formGroup]="duplicateAuditTrailForm"
         [ngClass]="{ 'form-disabled': isFormDisabled }"
       >
-        <mep-takeoff-item-basic-detail [showJustItemDescription]='true' [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
+        <mep-takeoff-item-basic-detail [showOnlyItemDescription]='true' [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
         <div class="form-group" id="duplicateAssemblyCountLength">
           <mep-length-count-assembly
           [countValue]="duplicateItem?.assemblyCount"

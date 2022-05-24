@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { HtmlElementPositioner } from 'webgl-viewer/dist/esnext/HtmlElementPositioner';
 import { TakeoffItemBasicDetailComponent } from './takeoff-item-basic-detail.component';
 
 describe('TakeoffItemDetailsViewComponent', () => {
@@ -78,7 +77,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
 
   it(`should not display item details when showJustItemDescription is true`, () => {
     fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
-    fixture.componentInstance.showJustItemDescription=true;
+    fixture.componentInstance.showOnlyItemDescription = true;
     fixture.detectChanges();
 
     const itemDetails = fixture.debugElement.query(By.css(`#itemDetails`));
@@ -88,7 +87,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
 
   it(`should display item description when showJustItemDescription is true`, () => {
     fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
-    fixture.componentInstance.showJustItemDescription=true;
+    fixture.componentInstance.showOnlyItemDescription = true;
     fixture.detectChanges();
 
     const itemDescription = fixture.debugElement.query(By.css(`#itemDescription`));
@@ -103,7 +102,6 @@ describe('TakeoffItemDetailsViewComponent', () => {
     const itemDetails = fixture.debugElement.query(By.css(`#itemDetails`));
     
     expect(itemDetails).toBeDefined();
-
   });
 
   it(`should display item description when showJustItemDescription is false`, () => {
@@ -113,6 +111,5 @@ describe('TakeoffItemDetailsViewComponent', () => {
     const itemDescription = fixture.debugElement.query(By.css(`#itemDescription`));
     
     expect(itemDescription).toBeDefined();
-
   });
 });
