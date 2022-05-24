@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/twineui/formula-engine/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/formula-engine/feature/karma.conf.js"
       },
-      "outputs": ["testreports/twineui-formula-engine-feature"]
+      "outputs": ["testreports/ecui-twineui-formula-engine-feature"]
     }
   },
   "schematics": {}
