@@ -486,15 +486,15 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  it('Should call notifyDetachedWindows from  notifyDetachedWindowService ', () => {
+  it('should call notifyDetachedWindows() from  notifyDetachedWindowService', () => {
     const stateService = TestBed.inject(StateService);
     stateService.enableDetachedWindows$ = of(true);
     const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
     component.notityDetachedWindow$ = of(true);
-   
-    spyOn(notifyDetachedWindowService,"notifyDetachedWindows").and.returnValue();
+
+    spyOn(notifyDetachedWindowService, "notifyDetachedWindows").and.returnValue();
     component.ngOnInit();
-   
+
     expect(notifyDetachedWindowService.notifyDetachedWindows).toHaveBeenCalled();
   })
 

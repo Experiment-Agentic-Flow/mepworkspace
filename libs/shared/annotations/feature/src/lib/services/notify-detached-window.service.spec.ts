@@ -49,7 +49,7 @@ describe('NotifyDetachedWindowService', () => {
     service.notifyDetachedWindows();
     expect(multiWindowService.getKnownWindows).toHaveBeenCalled();
   })
-  
+
   describe('ngOnDestroy', () => {
     it('should unsubscribe from any observables', () => {
       const service = TestBed.inject(NotifyDetachedWindowService);

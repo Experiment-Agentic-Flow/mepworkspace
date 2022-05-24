@@ -6,7 +6,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, take, tap, distinctUntilChanged } from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, take, tap } from 'rxjs/operators';
 import { combineLatest, EMPTY, of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import {
@@ -38,7 +38,7 @@ export class AnnotationsEffects {
     private drawingsFacade: DrawingsFacade
   
   ) { 
-    this.stateService.enableDetachedWindows$.pipe(distinctUntilChanged()).subscribe(enableDetachedWindow => {
+    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
       this.enableDetachedWindow = enableDetachedWindow;
     });
   }
@@ -189,7 +189,7 @@ export class AnnotationsEffects {
     }),
     tap(() => {
       if (this.enableDetachedWindow) {
-       this.stateService.notifyDetachedWindows();
+        this.stateService.notifyDetachedWindows();
       }
     }),
     

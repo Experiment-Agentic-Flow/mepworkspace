@@ -20,7 +20,6 @@ export class SharedAnnotationsDataAccessStateService  {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
- 
   }
   
   notifyDetachedWindows() {

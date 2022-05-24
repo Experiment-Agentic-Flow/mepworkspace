@@ -12,7 +12,7 @@ import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 import { ActivatedRoute } from '@angular/router';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { Message, MultiWindowService } from 'ngx-multi-window';
+import { MultiWindowService } from 'ngx-multi-window';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -45,7 +45,7 @@ export class DrawingViewerComponent implements OnInit {
     },
   ];
   readonly unsubscribe = new Subject();
-  detachewindow$:Observable<any>;
+
 
   constructor(
     private stateService: StateService,
@@ -95,12 +95,12 @@ export class DrawingViewerComponent implements OnInit {
       });
 
     combineLatest([
-      this.multiWindowService.onMessage(), 
+      this.multiWindowService.onMessage(),
       this.drawingViewerStore.selectedDrawingId$]).pipe(distinctUntilChanged(),
-      map(([_,id]) => id )
-    ).subscribe((drawingId) => {
-      this.drawingViewerStore.loadAnnotationsForDrawing(drawingId)
-    })
+        map(([_, id]) => id)
+      ).subscribe((drawingId) => {
+        this.drawingViewerStore.loadAnnotationsForDrawing(drawingId)
+      })
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeUntil(this.unsubscribe))
