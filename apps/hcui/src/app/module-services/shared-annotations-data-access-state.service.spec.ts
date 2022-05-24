@@ -54,10 +54,10 @@ describe('SharedAnnotationsDataAccessStateService', () => {
     expect(result).toEqual('b2');
   });
 
-  it('should call notifyDetachedWindows() to notify detached window ', () => {
+  it('should call notifyDetachedWindows() to notify detached window', () => {
     service = TestBed.inject(SharedAnnotationsDataAccessStateService);
     const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
-    
+
     const notifyServiceSpy = spyOn(notifyDetachedWindowService, 'notifyDetachedWindows');
     service.notifyDetachedWindows();
 

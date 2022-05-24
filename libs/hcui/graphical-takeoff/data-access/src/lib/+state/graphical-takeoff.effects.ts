@@ -7,7 +7,7 @@ import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 
-import { concatMap, distinctUntilChanged, map, mapTo, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { concatMap, map, mapTo, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -32,7 +32,7 @@ export class GraphicalTakeoffEffects {
     private stateService: StateService,
     private automaticFittingsSolverService: AutomaticFittingsSolverService,
   ) {  
-    this.stateService.enableDetachedWindows$.pipe(distinctUntilChanged()).subscribe(enableDetachedWindow => {
+    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
       this.enableDetachedWindow = enableDetachedWindow;
     });
   }

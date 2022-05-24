@@ -712,7 +712,7 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        this.changeMode({ name: MODES.pan });
+        this.disableAll();
         //lock all takeoff if user is running in detached mode (no signaLR)
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);

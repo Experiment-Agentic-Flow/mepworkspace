@@ -155,29 +155,29 @@ describe('DrawingViewerComponent', () => {
       expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
 
-    it('should call loadAnnotationsForDrawing on retrieveNotification ', () => { 
+    it('should call loadAnnotationsForDrawing on retrieveNotification ', () => {
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       drawingViewerStore.selectedDrawingId$ = of('drawing1');
       drawingViewerStore.loadAnnotationsForDrawing('drawing1')
-     const  multiWindowService = TestBed.inject(MultiWindowService);   
-      spyOn(multiWindowService,"onMessage").and.returnValue(of(<any>{data:{drawingId:'drawing1'}} ));
-     
-      spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
-    
-     component.startSubscriptions();
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      spyOn(multiWindowService, "onMessage").and.returnValue(of(<any>{ data: { drawingId: 'drawing1' } }));
+
+      spyOn(drawingViewerStore, "loadAnnotationsForDrawing");
+
+      component.startSubscriptions();
       fixture.detectChanges();
       expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
 
-    it('should not call loadAnnotationsForDrawing on retrieveNotification when drawingid is different ', () => { 
+    it('should not call loadAnnotationsForDrawing on retrieveNotification when drawingid is different ', () => {
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       drawingViewerStore.selectedDrawingId$ = of('drawing-8');
       drawingViewerStore.loadAnnotationsForDrawing('drawing-8')
-     const  multiWindowService = TestBed.inject(MultiWindowService);   
-      spyOn(multiWindowService,"onMessage").and.returnValue(of(<any>{data:{drawingId:'drawing2'}} ));
-     
-      spyOn(drawingViewerStore,"loadAnnotationsForDrawing");
-    
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      spyOn(multiWindowService, "onMessage").and.returnValue(of(<any>{ data: { drawingId: 'drawing2' } }));
+
+      spyOn(drawingViewerStore, "loadAnnotationsForDrawing");
+
       fixture.detectChanges();
       expect(drawingViewerStore.loadAnnotationsForDrawing).not.toHaveBeenCalled()
     });
