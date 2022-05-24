@@ -336,6 +336,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);
         break;
+      case COMMAND.togglePolarOverride:
+        this.canvasManager.togglePolarModeOverride();
+        break;
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
         break;
@@ -447,6 +450,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.switchCanvas:
           if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
             this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
+          }
+          break;
+        case CANVAS_CALLBACK_TYPE.legend:
+          if (callbackEvent.name === CANVAS_CALLBACK.sortLegendCallBack) {
+            this.legendProcessor.sortLegend(
+              callbackEvent.data.columnHeaderId,
+              this.activeDrawing,
+              this.activeAnnotations?.objects
+            );
           }
           break;
         default:

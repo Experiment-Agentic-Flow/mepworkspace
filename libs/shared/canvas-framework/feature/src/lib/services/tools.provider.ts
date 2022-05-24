@@ -458,7 +458,6 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
-      hotkey: KEY_BINDING_ACTION.polar,
     };
   }
 
@@ -608,6 +607,22 @@ export class ToolsProvider {
       state: false,
       invisible: true,
       hotkey: KEY_BINDING_ACTION.undo,
+    };
+  }
+
+  get togglePolarOverride(): CanvasCommand {
+    return {
+      id: 'togglePolarOverride',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.togglePolarOverride,
+      hotkey: KEY_BINDING_ACTION.polar,
     };
   }
 
