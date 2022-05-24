@@ -8,7 +8,7 @@ import { AssembliesConfig } from '../config/assemblies.config';
   providedIn: 'root',
 })
 export class AssembliesService {
-  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) { }
+  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) {}
 
   getAssembliesForFolderByParentId(parentId: string) {
     return this.httpClient
@@ -66,19 +66,6 @@ export class AssembliesService {
         labor: 225,
         priceLaborUnit: 100,
       },
-      // { itemDescription: 'Item description 3', size: '1/4', base: 'Cnt', quantity: 400 },
-      // { itemDescription: 'Item description 4', size: '2/4', base: 'Cnt', quantity: 300 },
-      // { itemDescription: 'Item description 5', size: '1/4', base: 'Cnt', quantity: 200 },
-      // {
-      //   itemDescription: 'Item description 6',
-      //   size: '1/2',
-      //   base: 'Cnt',
-      //   quantity: 10,
-      // },
-      // { itemDescription: 'Item description 7', size: '3/4', base: 'Cnt', quantity: 7000 },
-      // { itemDescription: 'Item description 8', size: '1/4', base: 'Cnt', quantity: 6000 },
-      // { itemDescription: 'Item description 9', size: '3/4', base: 'Cnt', quantity: 9000 },
-      // { itemDescription: 'Item description 10', size: '2/4', base: 'Cnt', quantity: 8000 },
     ];
     return resut;
   }
