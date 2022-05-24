@@ -5,7 +5,7 @@ import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 export default class CallbackHandler {
   static invoke = function (args: {
-    type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data';
+    type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data' | 'legend';
     name: string;
     action?: 'save' | 'saveGroups';
     data?: any;
