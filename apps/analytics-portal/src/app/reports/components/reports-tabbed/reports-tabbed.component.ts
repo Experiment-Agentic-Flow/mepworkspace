@@ -401,6 +401,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           }
           // indicates that tab has been loaded
           this.activeTab.report = embedReport;
+          this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
         },
         (error) => {
           this.showError = true;
@@ -414,7 +415,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.isChildCustomerSelected ?
         this.stateService.effectiveChildCustomerId :
         this.stateService.effectiveParentCustomerId;
-        console.log('getting new report');
     this.subscriptions.push(this.reportsService
       .getInternalEmbedReport(customerId, this.reportIdForTab, this.role)
       .pipe(take(1))
@@ -425,8 +425,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           }
           // indicates that tab has been loaded
           this.activeTab.report = embedReport;
-          this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report); //rekha come back here do this to the others
-          console.log('got new report');
+          this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
         },
         (error) => {
           this.showError = true;
@@ -446,6 +445,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           }
           // indicates that tab has been loaded
           this.activeTab.report = embedReport;
+          this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
         },
         (error) => {
           this.showError = true;
@@ -510,6 +510,8 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         this.displayReport(() => {
           this.logService.writeLine(['displayReport() called at the requested interval', timeout]);
         });
+
+        this.setTokenExpirationListener(-1);
       }, timeout));
     }
   }

@@ -25,6 +25,8 @@ import * as models from 'powerbi-models';
 import { ReportsTabbedComponent } from './reports-tabbed.component';
 import { throwError } from 'rxjs';
 import { ReportViewModel } from '../../../models/report-view-model';
+import { ErrorComponent } from '../../../shared/error/error.component';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('ReportsTabbedComponent', () => {
   let component: ReportsTabbedComponent;
@@ -43,7 +45,9 @@ describe('ReportsTabbedComponent', () => {
         { provide: StorageService, useClass: MockStorageService },
         { provide: UserService, useClass: MockUserService }
       ],
-      imports: [HttpClientModule, RouterModule.forRoot([
+      imports: [HttpClientModule, RouterTestingModule.withRoutes([
+        {path: 'error', component: ErrorComponent},
+        {path: 'dummy', component: ReportsTabbedComponent},
         {path: 'quotes', component: ReportsTabbedComponent}
       ])]
     })
