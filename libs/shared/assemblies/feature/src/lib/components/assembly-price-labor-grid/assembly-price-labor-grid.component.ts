@@ -23,6 +23,7 @@ export class AssemblyPriceLaborGridComponent {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
       mode: 'virtual',
@@ -51,4 +52,8 @@ export class AssemblyPriceLaborGridComponent {
       },
     ];
   }
+
+  onSelectionChanged = (e) => {
+    e.component.deselectAll();
+  };
 }

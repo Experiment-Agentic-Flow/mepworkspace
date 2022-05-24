@@ -12,6 +12,7 @@ export class AssemblyPriceLaborGridColumnDefinition {
     cssClass: 'read-only-cell',
     allowResizing: false,
     allowSorting: false,
+    allowReordering: false,
     cellTemplate: 'precisionTwoCell',
     width: '50%',
   });
@@ -23,6 +24,7 @@ export class AssemblyPriceLaborGridColumnDefinition {
     cssClass: 'read-only-cell',
     allowResizing: false,
     allowSorting: false,
+    allowReordering: false,
     cellTemplate: 'precisionTwoCell',
     width: '50%',
   });
