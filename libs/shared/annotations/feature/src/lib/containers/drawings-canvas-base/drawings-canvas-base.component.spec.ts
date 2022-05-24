@@ -201,6 +201,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       enableAddersElevation$: of(true),
       userId$: of(),
       allViews$: of(),
+      enableDetachedWindows$: of(true),
       allDrawings$: of([
         {
           id: 'mockDrawingId1',
@@ -486,6 +487,8 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('Should call notifyDetachedWindows from  notifyDetachedWindowService ', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.enableDetachedWindows$ = of(true);
     const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
     component.notityDetachedWindow$ = of(true);
    

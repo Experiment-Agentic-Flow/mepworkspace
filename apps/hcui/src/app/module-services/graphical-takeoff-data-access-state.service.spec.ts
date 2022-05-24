@@ -3,6 +3,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { of } from 'rxjs';
 import { GraphicalTakeoffDataAccessStateService } from './graphical-takeoff-data-access-state.service';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 describe('GraphicalTakeoffDataAccessStateService', () => {
   let service: GraphicalTakeoffDataAccessStateService;
@@ -16,11 +17,16 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     featureFlagData$: of({ TruEst_LC_DetachedWindows: true })
   }
 
+  const notifyService = {
+    notifyDetachedWindows() {}
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: NotifyDetachedWindowService, useFactory:() => notifyService },
       ]
     });
     service = TestBed.inject(GraphicalTakeoffDataAccessStateService);
@@ -53,5 +59,15 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
           expect(data).toBeTruthy();
         })
       })   
+  });
+
+  it('should call notifyDetachedWindows() to notify detached window', () => {
+    const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+    const subject = TestBed.inject(GraphicalTakeoffDataAccessStateService);
+
+    const notifyServiceSpy = spyOn(notifyDetachedWindowService, 'notifyDetachedWindows');
+    subject.notifyDetachedWindows();
+
+    expect(notifyServiceSpy).toHaveBeenCalled();
   });
 });
