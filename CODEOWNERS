@@ -28,6 +28,7 @@ apps/elementselector-e2e/	   @@DaVinci
 apps/systemmanager/			   @@DaVinci
 apps/systemmanager-e2e/		   @@DaVinci
 libs/teklamep/				   @@DaVinci
+apps/contentbrowser-e2e-playwright/	   @@DaVinci
 
 apps/hcui-e2e/                 @@QAGroup
 apps/livecount-e2e/            @@QAPanthersGroup

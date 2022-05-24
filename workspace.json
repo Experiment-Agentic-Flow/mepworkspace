@@ -8,6 +8,7 @@
     "content-data": "libs/content-data",
     "contentbrowser": "apps/contentbrowser",
     "contentbrowser-e2e": "apps/contentbrowser-e2e",
+    "contentbrowser-e2e-playwright": "apps/contentbrowser-e2e-playwright",
     "ctui": "apps/ctui",
 
     "ctui-e2e": "apps/ctui-e2e",
