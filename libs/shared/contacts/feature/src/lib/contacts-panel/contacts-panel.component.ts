@@ -89,10 +89,6 @@ export class ContactsPanelComponent implements OnInit {
     this.contactChanged.emit(changedObject);
   }
 
-  private updateKeepEditing(isEditing: boolean) {
-    this.keepEditing.emit(isEditing);
-  }
-
   private dialogResult(callback: () => any, isEdit: boolean): void {
     if (this.isContactFormChanged) {
       this.quitDialog().afterClosed$.subscribe((dialogResult: any) => {
@@ -102,7 +98,7 @@ export class ContactsPanelComponent implements OnInit {
           callback();
         } else {
           this.currentSelectedContact = this.getContactFromForm();
-          this.updateKeepEditing(true);
+          this.keepEditing.emit(true);
           this.awaitingEditing = true;
         }
       });
@@ -114,7 +110,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onOpenPanel() {
-    if (this.awaitingEditing === true) {
+    if (this.awaitingEditing) {
       this.awaitingEditing = false;
       return;
     }
@@ -126,17 +122,15 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   private resetAndPatch() {
-    if (this.isEdit) {
-      this.reset();
-      this.contactForm.patchValue(this.currentSelectedContact);
-      if (Object.keys(this.transloco.translateObject('countries')).includes(this.currentSelectedContact.country)) {
-        this.selectedCountry = {
-          code: this.selectedContact.country,
-          name: this.transloco.translate('countries.' + this.selectedContact.country),
-        };
-      } else {
-        this.selectedCountry = null;
-      }
+    this.reset();
+    this.contactForm.patchValue(this.currentSelectedContact);
+    if (Object.keys(this.transloco.translateObject('countries')).includes(this.currentSelectedContact.country)) {
+      this.selectedCountry = {
+        code: this.selectedContact.country,
+        name: this.transloco.translate('countries.' + this.selectedContact.country),
+      };
+    } else {
+      this.selectedCountry = null;
     }
   }
 

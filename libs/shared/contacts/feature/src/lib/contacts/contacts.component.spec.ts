@@ -469,7 +469,7 @@ describe('ContactsComponent', () => {
       };
 
       const changeEditingSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRowsByIndexes');
-      component.onChangeEditingContact();
+      component.onKeepEditing();
 
       expect(changeEditingSpy).toHaveBeenCalled();
     });
