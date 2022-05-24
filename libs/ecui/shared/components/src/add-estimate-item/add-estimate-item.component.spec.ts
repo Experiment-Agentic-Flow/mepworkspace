@@ -1013,7 +1013,7 @@ describe('AddEstimateItemComponent', () => {
     item.key = '1@1';
     component.singleSelectFromItemsOnly = true;
     component.onFieldSelection(item);
-    expect(component.flatWbses[0].isSelected).toBeTrue();
+    expect(component.flatWbses[0].isSelected).toBeTruthy();
 
     item = new HierarchicalItem('code-test');
     item.key = '1@2';

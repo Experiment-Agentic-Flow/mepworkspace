@@ -18,7 +18,7 @@
         "tsConfig": "libs/ecui/mepauthenticate/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/mepauthenticate/karma.conf.js"
       },
-      "outputs": ["testreports/mepauthenticate"]
+      "outputs": ["testreports/ecui-mepauthenticate"]
     },
     "lint": {
       "builder": "@angular-eslint/builder:lint",
