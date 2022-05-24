@@ -5,7 +5,6 @@
 import {
   numericalSortingFunction,
   sortAlphabeticallyWithNumbersFunction,
-  displayMilimetersDiameters,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -14,6 +13,7 @@ import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
 import { DetailProperties } from './properties/detail-properties';
+import { createLengthFilter, createHeightFilter } from './mapper-helper';
 
 export class RadiatorMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
@@ -23,8 +23,8 @@ export class RadiatorMapper extends DefaultMapper {
   createCategoryFilters(): void {
     this.createDefaultFilters();
     this.createTypeFilter();
-    this.createLengthFilter();
-    this.createHeightFilter();
+    createLengthFilter(this.filterManager);
+    createHeightFilter(this.filterManager);
     this.createHeatingPowerAt20C7565Slider();
     this.getAllComponents(); //must be called last
   }
@@ -40,38 +40,6 @@ export class RadiatorMapper extends DefaultMapper {
       true,
       this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.typePath),
       sortAlphabeticallyWithNumbersFunction
-    );
-  }
-
-  private createLengthFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.LengthLabel,
-      PropertyConstants.productLength,
-      PropertyConstants.stabiFilterLength,
-      ComponentPropertyPathConstants.productLengthPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productLengthPath),
-      numericalSortingFunction,
-      undefined,
-      displayMilimetersDiameters
-    );
-  }
-
-  private createHeightFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.HeightLabel,
-      PropertyConstants.productHeight,
-      PropertyConstants.stabiFilterHeight,
-      ComponentPropertyPathConstants.productHeightPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
-      numericalSortingFunction,
-      undefined,
-      displayMilimetersDiameters
     );
   }
 
