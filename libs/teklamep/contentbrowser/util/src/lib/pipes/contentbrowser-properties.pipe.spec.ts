@@ -28,6 +28,7 @@ describe('ContentbrowserPropertiesPipe', () => {
   };
 
   const mockedProduct = {
+    controlType: '2',
     componentProperty: '2',
     minimumMediumTemperature: '0',
     maximumMediumTemperature: '100',

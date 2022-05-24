@@ -31,7 +31,10 @@ describe('RadiatorMapper', () => {
     mapper = new RadiatorMapper(manager);
   });
 
-  [{ manufacturers: ['manufacturer'], createManufacturersFilterCallTimes: 0 }].forEach((args) => {
+  [
+    { manufacturers: [], createManufacturersFilterCallTimes: 1 },
+    { manufacturers: ['manufacturer'], createManufacturersFilterCallTimes: 0 },
+  ].forEach((args) => {
     it('createCategoryFilters', () => {
       const testFilterProperties: FilterProperties = {
         productType: '',
@@ -41,20 +44,20 @@ describe('RadiatorMapper', () => {
         additionalFilters: [],
       };
       (manager as any).filterProperties = testFilterProperties;
-      spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
-      spyOn(mapper as any, 'createTypeFilter').and.callFake(() => {});
-      spyOn(mapper as any, 'createLengthFilter').and.callFake(() => {});
-      spyOn(mapper as any, 'createHeightFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createManufacturersFilter').and.callThrough();
+      spyOn(mapper as any, 'createProductSeriesFilter').and.callThrough();
+      spyOn(mapper as any, 'createTypeFilter').and.callThrough();
       spyOn(mapper as any, 'createHeatingPowerAt20C7565Slider').and.callFake(() => {});
+      spyOn(manager, 'createDropdownFilter').and.callFake(() => {});
       spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
+      expect((mapper as any).createManufacturersFilter).toHaveBeenCalledTimes(args.createManufacturersFilterCallTimes);
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createTypeFilter).toHaveBeenCalledTimes(1);
-      expect((mapper as any).createLengthFilter).toHaveBeenCalledTimes(1);
-      expect((mapper as any).createHeightFilter).toHaveBeenCalledTimes(1);
       expect((mapper as any).createHeatingPowerAt20C7565Slider).toHaveBeenCalledTimes(1);
+      expect(manager.createDropdownFilter).toHaveBeenCalledTimes(4 + args.createManufacturersFilterCallTimes);
     });
   });
   it('createTypeFilter', () => {
@@ -73,52 +76,6 @@ describe('RadiatorMapper', () => {
     spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
 
     (mapper as any).createTypeFilter();
-
-    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
-    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
-    expect(testFilterProperties.additionalFilters.length).toEqual(1);
-    expect(testFilterData.dataSource.length).toEqual(1);
-  });
-
-  it('createLengthFilter', () => {
-    const testFilterProperties: FilterProperties = {
-      productType: '',
-      componentGroup: '',
-      discipline: '',
-      manufacturers: [],
-      additionalFilters: [],
-    };
-    const testFilterData = new FilterData();
-    (manager as any).filterData = testFilterData;
-    (manager as any).filterProperties = testFilterProperties;
-    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
-    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
-    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
-
-    (mapper as any).createLengthFilter();
-
-    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
-    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
-    expect(testFilterProperties.additionalFilters.length).toEqual(1);
-    expect(testFilterData.dataSource.length).toEqual(1);
-  });
-
-  it('createHeightFilter', () => {
-    const testFilterProperties: FilterProperties = {
-      productType: '',
-      componentGroup: '',
-      discipline: '',
-      manufacturers: [],
-      additionalFilters: [],
-    };
-    const testFilterData = new FilterData();
-    (manager as any).filterData = testFilterData;
-    (manager as any).filterProperties = testFilterProperties;
-    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
-    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
-    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
-
-    (mapper as any).createHeightFilter();
 
     expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
     expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);

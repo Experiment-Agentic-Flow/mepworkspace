@@ -12,7 +12,7 @@ import { SharedEffects } from './shared-state.effects';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature('UserInfo', reducerUserInfo),
+    StoreModule.forFeature('userInfo', reducerUserInfo),
     StoreModule.forFeature('Error', reducerErrors),
     EffectsModule.forFeature([SharedEffects]),
   ],

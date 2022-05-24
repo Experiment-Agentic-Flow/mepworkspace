@@ -27,7 +27,7 @@
         "tsConfig": "libs/ecui/meplicense/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/meplicense/karma.conf.js"
       },
-      "outputs": ["testreports/meplicense"]
+      "outputs": ["testreports/ecui-meplicense"]
     }
   },
   "schematics": {
