@@ -31,7 +31,10 @@ describe('RadiatorMapper', () => {
     mapper = new AccessoriesMapper(manager);
   });
 
-  [{ manufacturers: ['manufacturer'], createManufacturersFilterCallTimes: 0 }].forEach((args) => {
+  [
+    { manufacturers: [], createManufacturersFilterCallTimes: 1 },
+    { manufacturers: ['manufacturer'], createManufacturersFilterCallTimes: 0 },
+  ].forEach((args) => {
     it('createCategoryFilters', () => {
       const testFilterProperties: FilterProperties = {
         productType: '',
@@ -41,38 +44,17 @@ describe('RadiatorMapper', () => {
         additionalFilters: [],
       };
       (manager as any).filterProperties = testFilterProperties;
-      spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
-      spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
+      spyOn(mapper as any, 'createManufacturersFilter').and.callThrough();
+      spyOn(mapper as any, 'createProductSeriesFilter').and.callThrough();
+      spyOn(manager, 'createDropdownFilter').and.callFake(() => {});
       spyOn(manager, 'getAllComponents');
 
       mapper.createCategoryFilters();
 
+      expect((mapper as any).createManufacturersFilter).toHaveBeenCalledTimes(args.createManufacturersFilterCallTimes);
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
-      expect((mapper as any).createDiametersFilter).toHaveBeenCalledTimes(1);
+      expect(manager.createDropdownFilter).toHaveBeenCalledTimes(2 + args.createManufacturersFilterCallTimes);
     });
-  });
-
-  it('createDiametersFilter', () => {
-    const testFilterProperties: FilterProperties = {
-      productType: '',
-      componentGroup: '',
-      discipline: '',
-      manufacturers: [],
-      additionalFilters: [],
-    };
-    const testFilterData = new FilterData();
-    (manager as any).filterData = testFilterData;
-    (manager as any).filterProperties = testFilterProperties;
-    spyOn(manager as any, 'createDropdownFilter').and.callThrough();
-    spyOn(manager as any, 'subscribeDropdownFilter').and.callFake(() => {});
-    spyOn((manager as any).dataService, 'getAllPropertyValues').and.callFake(() => {});
-
-    (mapper as any).createDiametersFilter();
-
-    expect((manager as any).createDropdownFilter).toHaveBeenCalledTimes(1);
-    expect((manager as any).subscribeDropdownFilter).toHaveBeenCalledTimes(1);
-    expect(testFilterProperties.additionalFilters.length).toEqual(1);
-    expect(testFilterData.dataSource.length).toEqual(1);
   });
 
   it('getListMap', () => {

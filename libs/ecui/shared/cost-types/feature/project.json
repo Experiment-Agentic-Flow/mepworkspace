@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/cost-types/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/cost-types/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-cost-types-feature"]
+      "outputs": ["testreports/ecui-shared-cost-types-feature"]
     }
   },
   "schematics": {

@@ -96,7 +96,7 @@ describe('RepriceCostLibraryItem', () => {
     });
   });
 
-  it('repriceCostLibraryItem with CL Item Cost', () => {
+  xit('repriceCostLibraryItem with CL Item Cost', () => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Labor';
     ctMat.code = 'Labor';
