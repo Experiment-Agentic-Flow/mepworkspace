@@ -27,6 +27,7 @@ import { throwError } from 'rxjs';
 import { ReportViewModel } from '../../../models/report-view-model';
 import { ErrorComponent } from '../../../shared/error/error.component';
 import { RouterTestingModule } from '@angular/router/testing';
+import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 
 describe('ReportsTabbedComponent', () => {
   let component: ReportsTabbedComponent;
@@ -368,6 +369,18 @@ describe('ReportsTabbedComponent', () => {
   it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
     const spy = spyOn(component.logService, 'writeLine');
     component.setTokenExpirationListener();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call displayReport when calling setTokenExpirationListener after expiration', async () => {
+    const spy = spyOn(component, 'displayReport');
+    const state = TestBed.inject(StateService);
+    state.setCurrentUser(MockFactory.getMockUserInternal());
+    component.embedToken = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
+    component.setTokenExpirationListener(10);
     expect(spy).toHaveBeenCalled();
   });
 

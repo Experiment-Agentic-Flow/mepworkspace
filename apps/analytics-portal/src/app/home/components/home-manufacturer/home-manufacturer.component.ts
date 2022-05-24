@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostBinding, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
 import { EmbedReportViewModel } from '../../../models/embed-report-view-model';
@@ -14,7 +14,7 @@ import { LogService } from '../../../services/log.service';
   templateUrl: './home-manufacturer.component.html',
   styleUrls: ['./home-manufacturer.component.scss']
 })
-export class HomeManufacturerComponent implements OnInit, AfterViewInit {
+export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostBinding('class') class = 'modus-content-rows';
   @ViewChild('report1', { read: ElementRef }) report1: ElementRef;
   @ViewChild('report2', { read: ElementRef }) report2: ElementRef;
@@ -49,6 +49,11 @@ export class HomeManufacturerComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.lockPremium = !this.stateService.currentUser.customerIsPremium;
+  }
+
+  ngOnDestroy(): void {
+    this.expirationTimers.forEach(e => clearInterval(e));
+    this.subscriptions.forEach(s => s.unsubscribe());
   }
 
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any, id: string): void {
