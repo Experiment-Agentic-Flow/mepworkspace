@@ -92,14 +92,6 @@ describe('ServiceHelper', () => {
     expect(result).toEqual(expectedResult);
   });
 
-  it('getViewSummaryUrl', async () => {
-    const viewId = 'viewId';
-    const expectedResult = `${(helper as any).viewServiceBaseUrl}ComponentViews/${viewId}`;
-    const result = (helper as any).getViewSummaryUrl(viewId);
-
-    expect(result).toEqual(expectedResult);
-  });
-
   it('getComponentsUrlWithDefaultParameters', async () => {
     const viewId = 'viewId';
     const pageSize = 100;
