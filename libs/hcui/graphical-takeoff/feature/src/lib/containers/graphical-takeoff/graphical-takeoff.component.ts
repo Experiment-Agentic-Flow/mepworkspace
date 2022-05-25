@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
-  CANVAS_CALLBACK,
   EstimateLineItem,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
@@ -20,6 +19,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -161,12 +161,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME }) {
     switch (e.name) {
-      case CANVAS_CALLBACK.endRunCallBack:
+      case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.takeoffAddItemPanelApi.commit();
         break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
         this.cancelRun();
         break;
     }

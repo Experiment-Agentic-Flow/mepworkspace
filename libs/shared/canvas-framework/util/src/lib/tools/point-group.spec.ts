@@ -1,4 +1,5 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -222,7 +223,7 @@ describe('PointGroupTool', () => {
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: [{ id: 'serialized_object_Id' }] },
         });
@@ -559,7 +560,7 @@ describe('PointGroupTool', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.cancelRunCallBack,
+          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
           type: 'notify',
           data: { isExternal: external, groupId: 'newTestGuid' },
         });
@@ -597,7 +598,7 @@ describe('PointGroupTool', () => {
       expect(ActiveRun.run).toEqual([addedObjects[0]]);
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.getCurrentRunCallBack,
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: [{ id: 'serialized_object_Id' }] },
       });
