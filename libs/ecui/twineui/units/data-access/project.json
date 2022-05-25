@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/twineui/units/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/units/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/twineui-units-data-access"]
+      "outputs": ["testreports/ecui-twineui-units-data-access"]
     }
   },
   "schematics": {
