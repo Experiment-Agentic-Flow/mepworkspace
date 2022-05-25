@@ -166,7 +166,6 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
-    SharedLoginOrchestrationDataAccessModule,
     SharedUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
