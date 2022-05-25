@@ -19,7 +19,7 @@ import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
 import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
@@ -336,6 +336,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);
         break;
+      case COMMAND.togglePolarOverride:
+        this.canvasManager.togglePolarModeOverride();
+        break;
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
         break;
@@ -372,6 +375,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   private refreshLegend() {
     this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations?.objects);
+  }
+
+  private saveLegendPosition(legendPosition: LegendPosition) {
+    this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
   }
 
   clearAnnotations() {
@@ -414,6 +421,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
+
           if (callbackEvent.name === CANVAS_CALLBACK.unloadAnnotationsCallback) {
             this.loadAnnotations();
           }
@@ -423,6 +431,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
             this.setCanvasViewPort();
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK.saveLegendPositionCallBack) {
+            this.saveLegendPosition(callbackEvent.data);
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:
@@ -439,6 +450,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.switchCanvas:
           if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
             this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
+          }
+          break;
+        case CANVAS_CALLBACK_TYPE.legend:
+          if (callbackEvent.name === CANVAS_CALLBACK.sortLegendCallBack) {
+            this.legendProcessor.sortLegend(
+              callbackEvent.data.columnHeaderId,
+              this.activeDrawing,
+              this.activeAnnotations?.objects
+            );
           }
           break;
         default:

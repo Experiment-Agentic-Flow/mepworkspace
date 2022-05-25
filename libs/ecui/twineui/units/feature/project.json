@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/twineui/units/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/units/feature/karma.conf.js"
       },
-      "outputs": ["testreports/twineui-units-feature"]
+      "outputs": ["testreports/ecui-twineui-units-feature"]
     }
   },
   "schematics": {

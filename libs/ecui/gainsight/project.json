@@ -27,7 +27,7 @@
         "tsConfig": "libs/ecui/gainsight/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/gainsight/karma.conf.js"
       },
-      "outputs": ["testreports/gainsight"]
+      "outputs": ["testreports/ecui-gainsight"]
     }
   },
   "schematics": {
