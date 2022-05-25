@@ -141,6 +141,13 @@ describe('NewStyleComponent', () => {
     expect(component.style).toEqual(style);
   });
 
+  it('style-name should be equal with layer-name-for-new-style', () => {
+    stylesFacadeStub.layerNameForNewStyle$ = of('layer-name-for-new-style');
+
+    initComponent();
+    expect(component.createStyleForm.value.name).toEqual('layer-name-for-new-style');
+  });
+
   describe('onClose', () => {
     it('should call toggleCreateStyleDialog() on style facade when user clicks on cancel', () => {
       const stylesFacade = TestBed.inject(StylesFacade);

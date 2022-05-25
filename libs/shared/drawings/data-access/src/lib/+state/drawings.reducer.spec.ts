@@ -3,7 +3,7 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Page, Drawing } from '@hcworkspace/shared/drawings/model';
+import { Page, Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import {
   CalibratedScaleSaved,
   ClearSelectedDrawing,
@@ -48,7 +48,7 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   SwapDrawings,
-  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError,
+  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError, SaveLegend,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -543,6 +543,28 @@ describe('Drawings Reducer', () => {
       expect(result.scales.some((scale) => scale.drawingId === expected2)).toEqual(false);
     });
 
+    it('SaveLegend - should set legend on drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-2', order: 2, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-3', order: 3, rotation: 0, scaleId: 'a' },
+      ] as Drawing[];
+      const state = { drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new SaveLegend('drawing-1', { active: true } as Legend));
+
+      expect(result.drawingsList[0]).toEqual({
+        id: 'drawing-1',
+        order: 1,
+        rotation: 0,
+        scaleId: 'a',
+        legend: { active: true },
+      } as Drawing);
+      expect(result.drawingsList[0]).not.toBe(drawingsList[0]);
+      expect(result.drawingsList[1]).toBe(drawingsList[1]);
+      expect(result.drawingsList[2]).toBe(drawingsList[2]);
+    });
+
     it('UnitsOfMeasurementLoaded - should set the UOMS and update scales loaded', () => {
       const uoms: any = [{ id: 'abc' }, { id: 'abc' }];
       const action = new UnitsOfMeasurementLoaded(uoms);
@@ -718,6 +740,8 @@ describe('Drawings Reducer', () => {
     });
 
     describe('QueryUploadedDrawingsSuccess', () => {
+      const now = Date.now();
+
       const page1: Page = {
         conversionId: 'dummy-conversionId',
         converted: true,
@@ -725,8 +749,8 @@ describe('Drawings Reducer', () => {
         estimateId: 'dummy-estimateId',
         expectedPages: 2,
         id: '',
-        uploaded: new Date(Date.now()),
-        modified: new Date(Date.now() + 5 * 1000),
+        uploaded: new Date(now),
+        modified: new Date(now + 5 * 1000),
         pageNumber: 1,
         storageName: '',
         userId: '',
@@ -740,8 +764,8 @@ describe('Drawings Reducer', () => {
         estimateId: 'dummy-estimateId',
         expectedPages: 2,
         id: '',
-        uploaded: new Date(Date.now()),
-        modified: new Date(Date.now() + 5 * 1000),
+        uploaded: new Date(now),
+        modified: new Date(now + 5 * 1000),
         pageNumber: 2,
         storageName: '',
         userId: '',

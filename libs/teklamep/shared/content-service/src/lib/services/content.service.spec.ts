@@ -169,9 +169,6 @@ describe('ContentService', () => {
   it('getAllComponents', async () => {
     const viewData = {
       viewId: 'viewId',
-    };
-    const viewSummaryData = {
-      viewId: 'viewId',
       itemCount: 1,
     };
     const resultData = {
@@ -186,8 +183,6 @@ describe('ContentService', () => {
     ];
 
     spyOn(service as any, 'getView').and.returnValue(of(viewData));
-    spyOn((service as any).helpers, 'getViewSummaryUrl').and.callFake(() => {});
-    spyOn((service as any).helpers, 'httpGet').and.returnValue(of(viewSummaryData));
     spyOn((service as any).helpers, 'getComponentsUrl').and.callFake(() => {});
     spyOn((service as any).helpers, 'getBatchData').and.returnValue(of(resultData));
     spyOn((service as any).helpers, 'batchGetJoinedRequests').and.callFake(() => {});
@@ -195,10 +190,8 @@ describe('ContentService', () => {
     const result = await service.getAllComponents(viewBodyFilters).toPromise();
 
     expect((service as any).getView).toHaveBeenCalledTimes(1);
-    expect((service as any).helpers.getViewSummaryUrl).toHaveBeenCalledTimes(1);
     expect((service as any).helpers.getComponentsUrl).toHaveBeenCalledTimes(1);
     expect((service as any).helpers.getBatchData).toHaveBeenCalledTimes(1);
-    expect((service as any).helpers.httpGet).toHaveBeenCalledTimes(2);
     expect((service as any).helpers.batchGetJoinedRequests).toHaveBeenCalledTimes(1);
     expect(result).toBe(resultData);
   });

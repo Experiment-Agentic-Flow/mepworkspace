@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import AnnotationsHelper from '../../../../util/test/annotations/annotations-helper.spec';
 import { LegendItemProcessor } from './legend.item.processor';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('LegendItemProcessor', () => {
   let legendItemProcessor: LegendItemProcessor;
@@ -14,6 +15,11 @@ describe('LegendItemProcessor', () => {
     spyOn(fabric, 'Line').and.callFake(function () {
       this.toSVG = () => '';
     } as any);
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    });
 
     legendItemProcessor = TestBed.inject(LegendItemProcessor);
   });
@@ -89,7 +95,7 @@ describe('LegendItemProcessor', () => {
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems.length).toEqual(1);
-        expect(legendItems[0].type).toEqual(LEGEND_ITEM_TYPES.length);
+        expect(legendItems[0].type.key).toEqual(LEGEND_ITEM_TYPES.length);
       });
 
       describe('adders and elevation for generated items tests', () => {
@@ -148,7 +154,7 @@ describe('LegendItemProcessor', () => {
          * @param {Array} legendItems
          */
         function assertLegendItems(legendItems) {
-          expect(legendItems[0].type).toEqual(LEGEND_ITEM_TYPES.length);
+          expect(legendItems[0].type).toEqual({ key: LEGEND_ITEM_TYPES.length, value: 'en.canvas.legendItemLenght' });
           expect(legendItems.length).toEqual(1);
           expect(legendItems[0].svgShapes.length).toEqual(2);
           expect(legendItems[0].style).toBeDefined();
@@ -184,7 +190,7 @@ describe('LegendItemProcessor', () => {
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems.length).toEqual(1);
-        expect(legendItems[0].type).toEqual(LEGEND_ITEM_TYPES.count);
+        expect(legendItems[0].type.key).toEqual(LEGEND_ITEM_TYPES.count);
       });
 
       it('should ignore uncounted circles', () => {
@@ -214,7 +220,7 @@ describe('LegendItemProcessor', () => {
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems.length).toEqual(1);
-        expect(legendItems[0].type).toEqual(LEGEND_ITEM_TYPES.count);
+        expect(legendItems[0].type.key).toEqual(LEGEND_ITEM_TYPES.count);
       });
 
       it('should ignore uncounted circles', () => {
