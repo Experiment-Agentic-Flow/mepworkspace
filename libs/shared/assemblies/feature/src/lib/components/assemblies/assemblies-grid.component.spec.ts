@@ -19,8 +19,8 @@ describe('AssembliesGridComponent', () => {
   beforeEach(async () => {
     const mockGridOptions = {
       columns: [{ dataField: 'name' }, { dataField: 'distributorId' }],
-      editing:{
-        mode:'cell'
+      editing: {
+        mode: 'cell'
       },
       toolbarOptions: {
         visible: false,
@@ -272,7 +272,11 @@ describe('AssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.mepGrid = { dxGrid: { instance: { getRowIndexByKey: () => { }, deleteRow: () => { } } } } as any;
+      component.mepGrid = { dxGrid: { instance: { getRowIndexByKey: () => { }, deleteRow: () => { }, getDataSource: () => { } } } } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
       const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
       const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
 
@@ -280,6 +284,74 @@ describe('AssembliesGridComponent', () => {
 
       expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
       expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+    });
+
+    it(`should set 'hasAssemblies' to true when mepGrid has more then 1 item`, () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance:
+            {
+              getRowIndexByKey: () => { }, deleteRow: () => { },
+              getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+                items: () => {
+                  length: jasmine.createSpy('length')
+                },
+              }),
+            } as any
+        } as any
+      } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
+      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.hasAssemblies = false;
+      component.deleteRowFromGridDataSource("");
+
+      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
+      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+      expect(component.mepGrid.dxGrid.instance.getDataSource().items().length).toEqual(3);
+      expect(component.hasAssemblies).toBeTruthy();
+    });
+
+    it(`should set 'hasAssemblies' to false when mepGrid has 1 item or less`, () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance:
+            {
+              getRowIndexByKey: () => { }, deleteRow: () => { },
+              getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+                items: () => {
+                  length: jasmine.createSpy('length')
+                },
+              }),
+            } as any
+        } as any
+      } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 1 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
+      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.hasAssemblies = true;
+      component.deleteRowFromGridDataSource("");
+
+      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
+      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+      expect(component.mepGrid.dxGrid.instance.getDataSource().items().length).toEqual(1);
+      expect(component.hasAssemblies).toBeFalsy();
     });
   });
 
