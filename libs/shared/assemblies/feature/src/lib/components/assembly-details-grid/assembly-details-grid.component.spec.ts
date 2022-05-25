@@ -10,20 +10,18 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
-  const mockGridOptions = <MEPGridOptions>{
+
+  const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
-    toolbarOptions: <any>{},
-  };
+    toolbarOptions: {} as any,
+  } as MEPGridOptions;
   const gridConfigStub = MockService(AssemblyDetailsGridConfig, {
-    getGridOptions: () => {
-      return mockGridOptions;
-    },
+    getGridOptions: () => mockGridOptions,
   });
   const assembliesServiceStub = MockService(AssembliesService, {
-    getAssemblyDetails: () => {
-      return [];
-    },
+    getAssemblyItems: () => [],
   });
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -64,6 +62,12 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+    });
+
+    it('should show row selector to select the row', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
     });
   });
 });

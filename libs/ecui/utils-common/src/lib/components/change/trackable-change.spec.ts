@@ -24,15 +24,15 @@ describe('TrackableChange', () => {
     subject.combine(subject1);
     let keys = Object.keys(subject.toValues);
     expect(keys.length).toBe(2);
-    expect(keys.indexOf('code1') != -1).toBeTrue();
-    expect(keys.indexOf('code') != -1).toBeTrue();
+    expect(keys.indexOf('code1') != -1).toBeTruthy();
+    expect(keys.indexOf('code') != -1).toBeTruthy();
     expect(subject.toValues['code']).toBe('b');
     expect(subject.toValues.code1).toBe('d');
 
     keys = Object.keys(subject.fromValues);
     expect(keys.length).toBe(2);
-    expect(keys.indexOf('code1') != -1).toBeTrue();
-    expect(keys.indexOf('code') != -1).toBeTrue();
+    expect(keys.indexOf('code1') != -1).toBeTruthy();
+    expect(keys.indexOf('code') != -1).toBeTruthy();
     expect(subject.fromValues.code).toBe('a');
     expect(subject.fromValues['code1']).toBe('c');
   });

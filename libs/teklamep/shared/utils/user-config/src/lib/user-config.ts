@@ -158,6 +158,10 @@ export class UserConfig {
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
 
+    this.commonProperties = {};
+
+    this.featureFlags = {};
+    
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
     }
