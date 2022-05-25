@@ -212,7 +212,8 @@
       "showAllRows": "Show All Rows",
       "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
       "itemsFilteredOn": "Items filtered on",
-      "clear": "Clear"
+      "clear": "Clear",
+      "supplierPriceTooltip": "Net Price set by Supplier Pricing"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -275,7 +276,8 @@
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to "
+    "editDrawingRotation": "Failed to update the drawing rotation to ",
+    "drawingExportError": "The drawing could not be downloaded. Please try again."
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -529,6 +531,7 @@
     },
     "auditTrail": "Audit Trail",
     "favoritesTakeoff": "Favorites",
+    "craftTableAssemblyTakeoff": "Assemblies",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -848,7 +851,8 @@
       "uncount": "Uncounted Points",
       "undo": "Undo",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "addToRun": "Add to Run"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

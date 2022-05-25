@@ -477,7 +477,7 @@ describe('AddDistributorComponent', () => {
       );
 
       component.loadDistributors({
-        skip: 40,
+        skip: 50,
         take: 20,
       } as any);
       fixture.detectChanges();

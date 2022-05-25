@@ -30,6 +30,7 @@ import {
   SharedLayersDataAccessModule
 } from '@hcworkspace/shared/layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
+import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application-guard/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -73,6 +74,7 @@ import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { autocountConfig } from './module-configs/autocount.config';
+import { jobsConfig} from './module-configs/jobs.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -117,6 +119,8 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
+import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
+
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -132,6 +136,7 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
         strictActionSerializability: false,
       },
     }),
+    SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
     SharedDrawingsFeatureModule,
@@ -141,6 +146,7 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
+    LivecountJobsDataAccessModule.forRoot(jobsConfig),
     HotkeyModule.forRoot(),
     HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     // LivecountGraphicalTakeoffFeatureModule,
@@ -169,7 +175,6 @@ import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateS
     NgxResizeObserverModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
-    
   ],
   providers: [
     JobsGuard,

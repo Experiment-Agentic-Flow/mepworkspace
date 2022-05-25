@@ -89,15 +89,11 @@ export class FiltersComponent implements OnInit {
         .selectTranslate(fittingsList)
         .pipe(take(1))
         .subscribe((translatedValues) => {
-          this.categories = translatedValues.map((translatedValue: string, index: number) => {
-            return { id: fittingsList[index], name: translatedValue };
-          });
+          this.categories = translatedValues.map((translatedValue: string, index: number) => ({ id: fittingsList[index], name: translatedValue }));
           this.categories = sortObjectsArrayByProperties(this.categories, nameof<FilterItem>('name'));
           if (this.categories && fitting) {
             this.currentFitting =
-              this.categories.find((f) => {
-                return f.id === fitting;
-              }) || this.categories[0];
+              this.categories.find((f) => f.id === fitting) || this.categories[0];
 
             if (pipeCategories.has(fitting) || ductCategories.has(fitting)) {
               this.isFitting = false;
@@ -136,6 +132,7 @@ export class FiltersComponent implements OnInit {
     this.filtersStore.dispatch(
       fromESShellAction.initializeFilters({
         editComponent: null,
+        commonProperties: null,
       })
     );
   }
@@ -159,6 +156,7 @@ export class FiltersComponent implements OnInit {
     this.filtersStore.dispatch(
       fromESShellAction.initializeFilters({
         editComponent: null,
+        commonProperties: null
       })
     );
   }

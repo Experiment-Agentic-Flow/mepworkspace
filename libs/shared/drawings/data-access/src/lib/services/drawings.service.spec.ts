@@ -3,7 +3,7 @@ import { DrawingsService } from './drawings.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingService', () => {
@@ -263,6 +263,40 @@ describe('DrawingService', () => {
         const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([{ op: 'replace', path: '/rotation', value: 5 }]);
+
+        req.flush([]);
+      });
+    });
+
+    describe('saveLegend', () => {
+      it('should send a patch request to replace drawing rotation', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject
+          .saveLegend('drawing-1', {
+            active: true,
+            position: { angle: 1, left: 2, scaleX: 3, scaleY: 4, top: 5 },
+            sortItem: { direction: SORT_DIRECTION.Descending, property: 'quantity' },
+          })
+          .subscribe(() => {});
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([
+          {
+            op: 'replace',
+            path: '/legend',
+            value: {
+              active: true,
+              position: { angle: 1, left: 2, scaleX: 3, scaleY: 4, top: 5 },
+              sortItem: { direction: SORT_DIRECTION.Descending, property: 'quantity' },
+            },
+          },
+        ]);
 
         req.flush([]);
       });
