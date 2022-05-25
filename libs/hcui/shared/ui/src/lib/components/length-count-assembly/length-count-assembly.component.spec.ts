@@ -346,6 +346,21 @@ describe('LengthCountAssemblyComponent', () => {
     expect(result).toEqual({ equalsZero: true });
   });
 
+  it('should reset the form and emit when onClearButtonClicked() is called', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    component.ngOnInit();
+    component.lengthNumericRepresentation = 2;
+    component.countNumericRepresentation = 5;
+
+    const spyClearEvent = spyOn(component.quantitiesCleared, 'emit');
+    const spyResetForm = spyOn(component, 'resetForm');
+    component.onClearButtonClicked();
+
+    expect(spyResetForm).toHaveBeenCalled();
+    expect(spyClearEvent).toHaveBeenCalled();
+  })
+
   describe('ngOnChanges', () => {
     [
       { expected: false, assemblyType: AssemblyType.Length },
