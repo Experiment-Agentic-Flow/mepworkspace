@@ -21,7 +21,7 @@
         "karmaConfig": "libs/ecui/twineui/cost-library/data-access/karma.conf.js",
         "codeCoverageExclude": ["libs/ecui/twineui/cost-library/data-access/src/lib/models/viewmodel/**/*.ts"]
       },
-      "outputs": ["testreports/twineui-cost-library-data-access"]
+      "outputs": ["testreports/ecui-twineui-cost-library-data-access"]
     }
   },
   "schematics": {

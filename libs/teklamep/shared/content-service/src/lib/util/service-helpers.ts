@@ -52,14 +52,6 @@ export class ServiceHelper {
   }
 
   /**
-   * Get the view summary url
-   * @param viewId
-   */
-  getViewSummaryUrl(viewId: string) {
-    return `${this.viewServiceBaseUrl}ComponentViews/${viewId}`;
-  }
-
-  /**
    * Get the view deletion url
    * @param viewId
    */

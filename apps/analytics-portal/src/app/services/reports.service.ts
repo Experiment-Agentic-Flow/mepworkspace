@@ -141,4 +141,10 @@ export class ReportsService {
 
     return result;
   }
+
+  public resetEmbedToken(embedContainer: HTMLElement, newReport: EmbedReportViewModel){
+    const newAccessToken = newReport.embedToken;
+    const report = this.powerBiService.get(embedContainer);
+    report.setAccessToken(newAccessToken.token);
+  }
 }
