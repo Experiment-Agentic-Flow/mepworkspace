@@ -12,26 +12,15 @@ import { OrderItemsCellTemplateComponent } from './order-items-cell-template.com
 
 let notificationOptions: MEPCellNotificationOptions;
 
-@Directive({
-  selector: '[mepCellNotification]',
-  exportAs: 'mepCellNotification',
-})
-export class MEPCellNotificationDirective {
-  @Input() set notificationOption(value: MEPCellNotificationOptions) {
-    notificationOptions = value;
-  }
-}
-
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="orderItemQty"
-      caption="Qunatity"
+      caption="Quantity"
       cellTemplate="orderItemsNotificationCellTemplate"
     ></dxi-column>
     <mep-sxui-order-items-notification-cell-template
-      [mepCellNotification]
-      [extesionMethods]="extensionMethods"
+      [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-sxui-order-items-notification-cell-template>
   </dx-data-grid> `,
@@ -42,8 +31,18 @@ class WrapperComponent {
       orderItemQty: 0,
     },
   ];
-  extesionMethods: MEPExtensionMethods;
+  extensionMethods: MEPExtensionMethods;
   isGroupingApplied = false;
+}
+
+@Directive({
+  selector: '[mepCellNotification]',
+  exportAs: 'mepCellNotification',
+})
+export class MEPCellNotificationDirective {
+  @Input() set notificationOption(value: MEPCellNotificationOptions) {
+    notificationOptions = value;
+  }
 }
 
 describe('OrderItemsCellTemplateComponent', () => {
@@ -72,13 +71,11 @@ describe('OrderItemsCellTemplateComponent', () => {
 
   it('should set the appropiate notification options', fakeAsync(() => {
     const fixtureWrapper = TestBed.createComponent(WrapperComponent);
-    fixtureWrapper.componentInstance.extesionMethods = {
+    fixtureWrapper.componentInstance.extensionMethods = {
       showCellNotification: () => redCellNotificationOptions,
     };
     fixtureWrapper.detectChanges();
     tick(100);
-
-    console.log(fixtureWrapper.componentInstance.extesionMethods.showCellNotification);
 
     expect(notificationOptions).toEqual(redCellNotificationOptions);
   }));
