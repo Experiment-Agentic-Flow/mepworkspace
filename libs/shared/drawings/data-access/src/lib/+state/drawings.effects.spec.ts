@@ -1409,7 +1409,7 @@ describe('DrawingsEffects', () => {
      spyOn(exportServiceStub, 'exportDrawings').and.returnValue(throwError(''));
      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsError() }));
-   });
+    });
   });
 
   describe('restoreDrawing$', () => {
@@ -1437,6 +1437,20 @@ describe('DrawingsEffects', () => {
       expect(drawingsEffects.restoreDrawing$).toBeObservable(
         hot('-a-|', {
           a: new RestoreDrawingError('😢', 'drawing-id'),
+        })
+      );
+    });
+  });
+
+  describe('restoreDrawingSuccess$', () => {
+    it('should dispatch RefreshDrawings', () => {
+      actions$ = hot('-a-|', { a: new RestoreDrawingSuccess('drawing-id') });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.restoreDrawingSuccess$).toBeObservable(
+        hot('-a-|', {
+          a: new RefreshDrawings('estimate-id'),
         })
       );
     });
