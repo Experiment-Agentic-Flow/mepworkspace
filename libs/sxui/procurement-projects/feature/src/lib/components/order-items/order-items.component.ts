@@ -1,45 +1,57 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   createExtensionMethods,
-  MEPGridComponent,
   MEPGridOptions,
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
-import { OrderItemGridConfig } from './configuration/order-item-grid.config';
+import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
 import { OrderItemModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Column } from 'devextreme/ui/data_grid';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-sxui-order-items',
   templateUrl: './order-items.component.html',
   styleUrls: ['./order-items.component.scss'],
-  providers: [OrderItemGridConfig, OrderItemsGridColumnDefinitions],
+  providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   readonly translationBaseSelector = 'procurementProjects.projectDetails.orders.orderItems';
   gridOptions: MEPGridOptions;
   private mockDataSource: OrderItemModel[] = [
     {
-      id: 'asdsad',
-      itemDescription: 'item1',
-      size: 'size1',
-      price: 123213,
-      quantity: 123,
+      id: '1',
+      itemDescription: 'Copper Cable KNX Switches',
+      size: 'M',
+      price: 12000,
+      quantity: 100,
     },
     {
-      id: 'asdsad',
-      itemDescription: 'item2',
-      size: 'size2',
-      price: 123213,
+      id: '2',
+      itemDescription: 'Sanitary pipe installer hub',
+      size: 'XL',
+      price: 18000,
+      quantity: 10,
+    },
+    {
+      id: '3',
+      itemDescription: 'Heating pump for home built-in floor',
+      size: 'S',
+      price: 2400,
+      quantity: 1,
+    },
+    {
+      id: '4',
+      itemDescription: 'Smart ventilation system hub connectors',
+      size: 'L',
+      price: 9500,
       quantity: 0,
     },
   ];
 
   constructor(
-    private gridConfig: OrderItemGridConfig,
+    private gridConfig: OrderItemsGridConfig,
     private ordersColumnsDefinitions: OrderItemsGridColumnDefinitions,
     private translocoService: TranslocoService
   ) {}
