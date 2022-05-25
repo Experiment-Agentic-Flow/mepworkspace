@@ -2,12 +2,6 @@
   height: 100%;
 }
 
-::ng-deep #projectPopupContent {
-  ::ng-deep #manageProjectSecondColumnAdditionalFieldsContainer {
-    display: none;
-  }
-}
-
 ::ng-deep .manage-project-dialog {
   ::ng-deep .dx-overlay-content{
     width: 330px !important;
