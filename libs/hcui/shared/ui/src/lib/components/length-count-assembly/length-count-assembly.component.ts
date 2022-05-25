@@ -64,7 +64,7 @@ export class LengthCountAssemblyComponent implements OnInit {
       return;
     }
 
-    if (changes.assemblyType) {
+    if (changes.assemblyType?.currentValue) {
       this.updateVisibilityForLengthAndCount(changes.assemblyType.currentValue);
     }
   }

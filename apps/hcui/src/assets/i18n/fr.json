@@ -212,7 +212,8 @@
       "showAllRows": "Afficher toutes les lignes",
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
-      "clear": "Supprimer"
+      "clear": "Supprimer",
+      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -530,6 +531,7 @@
     },
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
+    "craftTableAssemblyTakeoff": "Assemblages",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
@@ -849,7 +851,8 @@
       "uncount": "Points non comptés",
       "undo": "Annuler",
       "copy": "Copier",
-      "paste": "Coller"
+      "paste": "Coller",
+      "addToRun": "Ajouter à l'exécution"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",

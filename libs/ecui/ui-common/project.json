@@ -11,7 +11,7 @@
         "tsConfig": "libs/ecui/ui-common/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/ui-common/karma.conf.js"
       },
-      "outputs": ["testreports/ui-common"]
+      "outputs": ["testreports/ecui-ui-common"]
     },
     "lint": {
       "builder": "@angular-eslint/builder:lint",
