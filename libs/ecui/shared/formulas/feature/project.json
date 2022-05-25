@@ -3,9 +3,9 @@
   "root": "libs/ecui/shared/formulas/feature",
   "sourceRoot": "libs/ecui/shared/formulas/feature/src",
   "prefix": "twineworkspace",
-  "architect": {
+  "targets": {
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/shared/formulas/feature/**/*.ts",
@@ -14,7 +14,7 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/shared/formulas/feature/src/test.ts",
         "tsConfig": "libs/ecui/shared/formulas/feature/tsconfig.spec.json",
