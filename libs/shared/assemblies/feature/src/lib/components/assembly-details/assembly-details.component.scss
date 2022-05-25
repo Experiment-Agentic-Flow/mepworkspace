@@ -1,0 +1,22 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.assembly-details-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .assembly-title-container {
+    margin-bottom: 13px;
+    padding: 0 16px;
+  }
+
+  .assembly-grid-container {
+    padding: 0 16px;
+    max-height: 700px;
+  }
+
+  #assemblyPriceLaborComponent {
+    margin-top: auto;
+  }
+}

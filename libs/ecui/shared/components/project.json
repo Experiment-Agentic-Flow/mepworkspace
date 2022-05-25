@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/components/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/components/karma.conf.js"
       },
-      "outputs": ["testreports/shared-components"]
+      "outputs": ["testreports/ecui-shared-components"]
     }
   },
   "schematics": {

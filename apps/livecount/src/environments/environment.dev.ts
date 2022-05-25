@@ -18,6 +18,7 @@ export const environment: IEnvironment = {
   autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
+  copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
 
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
