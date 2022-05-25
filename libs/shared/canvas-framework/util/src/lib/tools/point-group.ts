@@ -1,6 +1,7 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import sortBy from 'lodash/sortBy';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
+import sortBy from 'lodash/sortBy';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -116,7 +117,7 @@ export default class PointGroupTool extends AnnotationTool {
       ActiveRun.run = this.objectsToSave;
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.getCurrentRunCallBack,
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
       });
@@ -173,7 +174,7 @@ export default class PointGroupTool extends AnnotationTool {
     this.canvas.requestRenderAll();
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
+      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
       type: 'notify',
       data: { isExternal: args.isExternal, groupId: this.options.groupId },
     });
@@ -200,7 +201,7 @@ export default class PointGroupTool extends AnnotationTool {
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.getCurrentRunCallBack,
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
