@@ -23,7 +23,6 @@ export class AppPage {
     url += '?';
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
     url += productType ? 'producttype=' + productType + '&' : this.stringEmpty;
-    url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
 
     return url;
