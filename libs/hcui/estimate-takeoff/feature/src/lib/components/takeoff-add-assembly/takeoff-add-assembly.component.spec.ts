@@ -1013,6 +1013,20 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
   });
 
+  describe('onQuantitiesCleared event', () => {
+    it('should call the emit method with the estimateLine property', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+
+      component.estimateLineItem = undefined;
+      const spyEvent = spyOn(component.takeoffQuantitiesCleared, 'emit');
+      component.onQuantitiesCleared();
+
+      expect(spyEvent).toHaveBeenCalledWith({estimateLineItem: undefined});
+    })
+  })
+
   describe('onAssemblyItemAdded', () => {
     [
       {
