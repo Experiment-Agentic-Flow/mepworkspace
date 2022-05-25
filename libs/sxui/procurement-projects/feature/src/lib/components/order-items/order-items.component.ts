@@ -4,6 +4,7 @@ import {
   createMEPCellNotification,
   MEPGridComponent,
   MEPGridOptions,
+  redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrderItemGridConfig } from './configuration/order-item-grid.config';
@@ -65,13 +66,10 @@ export class OrderItemsComponent implements OnInit {
     }
   };
 
-  private showQtyCellNotification = (cell) => {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: 'assets/shared/images/priority-amber.svg',
-      tooltip: this.translocoService.translate(`${this.translationBaseSelector}.qtyTooltip`),
-      visible: !(cell.data[cell.column.dataField] > 0),
-      notificationCssClass: 'notification amber-notification',
-    });
+  showQtyCellNotification = (cell) => {
+    const notification = redCellNotificationOptions;
+    notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.qtyTooltip`);
+    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    return notification;
   };
 }
