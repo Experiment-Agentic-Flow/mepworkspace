@@ -18,6 +18,7 @@ describe('OrdersComponent', () => {
   let fixture: ComponentFixture<OrdersComponent>;
   const projectsFacadeStub = {
     selectedProject$: of({}),
+    selectedBom$: of({}),
   };
 
   beforeEach(async () => {

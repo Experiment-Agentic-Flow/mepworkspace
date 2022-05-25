@@ -77,14 +77,14 @@
         "draft": "In Bearbeitung"
       },
       "orderItems": {
-        "title": "Items in Order",
+        "title": "Artikel in Bestellung",
         "itemDescription": "Artikel Bezeichnung",
         "size": "Abmessung",
         "price": "Preis",
         "quantity": "Menge",
-        "totalCost": "Total Cost of Order",
-        "totalQty": "Total Quantity of Order",
-        "qtyTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden "
+        "totalCost": "Gesamtkosten der Bestellung",
+        "totalQty": "Gesamtmenge der Bestellung",
+        "qtyTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden"
       }
     }
   },

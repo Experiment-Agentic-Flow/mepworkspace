@@ -19,7 +19,7 @@ describe('DataSharingService', () => {
       providers: [
         { provide: ModalService, useClass: MockModalService},
         { provide: StateService, useClass: MockStateService},
-        { provide: ErrorService, useClass: MockErrorService}
+        { provide: ErrorService, useClass: MockErrorService},
       ]
     });
     service = TestBed.inject(DataSharingService);
