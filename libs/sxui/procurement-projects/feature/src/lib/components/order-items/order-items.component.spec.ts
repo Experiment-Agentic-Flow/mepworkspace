@@ -77,5 +77,30 @@ describe('OrderItemsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     });
+
+  //   it('should show warning notification', () => {
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+  //     component.gridOptions.dataSource = [
+  //       {
+  //         orderItemId: 'asdsad',
+  //         orderItemDescription: 'item2',
+  //         orderItemSize: 'size2',
+  //         orderItemPrice: 123213,
+  //         orderItemQty: 0,
+  //       },
+  //     ];
+
+  //     const spy = jasmine.createSpy('showNotificationTemplate').withArgs({
+  //       data: {
+  //         orderItemQty: 0,
+  //       },
+  //       column: {
+  //         dataField: 'orderItemsQty',
+  //       },
+  //     });
+
+  //     expect(spy()).toContain({ visible: true });
+  //   });
   });
 });

@@ -36,3 +36,9 @@ export const greenCellNotificationOption = createMEPCellNotification({
   iconImageUrl: './assets/images/priority-green.svg',
   notificationCssClass: 'notification green-notification',
 });
+
+export const redCellNotificationOptions = createMEPCellNotification({
+  iconMode: 'image',
+  iconImageUrl: 'assets/shared/images/priority-red.svg',
+  notificationCssClass: 'notification',
+});
