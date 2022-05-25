@@ -28,20 +28,20 @@ describe('OrderItemsComponent', () => {
       });
 
       const gridColumndefinitionsStub = MockService(OrderItemsGridColumnDefinitions, {
-        orderItemId: {
-          dataField: 'orderItemId',
+        id: {
+          dataField: 'id',
         },
-        orderItemDescription: {
-          dataField: 'orderItemDescription',
+        itemDescription: {
+          dataField: 'itemDescription',
         },
-        orderItemPrice: {
-          dataField: 'orderItemPrice',
+        price: {
+          dataField: 'price',
         },
-        orderItemQty: {
-          dataField: 'orderItemQty',
+        quantity: {
+          dataField: 'quantity',
         },
-        orderItemSize: {
-          dataField: 'orderItemSize',
+        size: {
+          dataField: 'size',
         },
       });
 
@@ -78,29 +78,36 @@ describe('OrderItemsComponent', () => {
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     });
 
-  //   it('should show warning notification', () => {
-  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    it('should show warning notification if order item quantity value is zero', () => {
+      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+      columnDefinition.quantity.dataField = 'quantity';
 
-  //     component.gridOptions.dataSource = [
-  //       {
-  //         orderItemId: 'asdsad',
-  //         orderItemDescription: 'item2',
-  //         orderItemSize: 'size2',
-  //         orderItemPrice: 123213,
-  //         orderItemQty: 0,
-  //       },
-  //     ];
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
 
-  //     const spy = jasmine.createSpy('showNotificationTemplate').withArgs({
-  //       data: {
-  //         orderItemQty: 0,
-  //       },
-  //       column: {
-  //         dataField: 'orderItemsQty',
-  //       },
-  //     });
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.quantity.dataField}`]: 0 },
+        column: { dataField: columnDefinition.quantity.dataField },
+      });
 
-  //     expect(spy()).toContain({ visible: true });
-  //   });
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should hide warning notification if order item quantity value is greater than zero', () => {
+      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+      columnDefinition.quantity.dataField = 'quantity';
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.quantity.dataField}`]: 1 },
+        column: { dataField: columnDefinition.quantity.dataField },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
   });
 });

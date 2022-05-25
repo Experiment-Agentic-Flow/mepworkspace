@@ -1,7 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import {
   createExtensionMethods,
-  createMEPCellNotification,
   MEPGridComponent,
   MEPGridOptions,
   redCellNotificationOptions,
@@ -13,7 +12,7 @@ import { OrderItemModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Column } from 'devextreme/ui/data_grid';
 
 @Component({
-  selector: 'mep-order-items',
+  selector: 'mep-sxui-order-items',
   templateUrl: './order-items.component.html',
   styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemGridConfig, OrderItemsGridColumnDefinitions],
@@ -24,18 +23,18 @@ export class OrderItemsComponent implements OnInit {
   gridOptions: MEPGridOptions;
   private mockDataSource: OrderItemModel[] = [
     {
-      orderItemId: 'asdsad',
-      orderItemDescription: 'item1',
-      orderItemSize: 'size1',
-      orderItemPrice: 123213,
-      orderItemQty: 123,
+      id: 'asdsad',
+      itemDescription: 'item1',
+      size: 'size1',
+      price: 123213,
+      quantity: 123,
     },
     {
-      orderItemId: 'asdsad',
-      orderItemDescription: 'item2',
-      orderItemSize: 'size2',
-      orderItemPrice: 123213,
-      orderItemQty: 0,
+      id: 'asdsad',
+      itemDescription: 'item2',
+      size: 'size2',
+      price: 123213,
+      quantity: 0,
     },
   ];
 
@@ -61,7 +60,7 @@ export class OrderItemsComponent implements OnInit {
 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
     switch (cell.column.dataField) {
-      case this.ordersColumnsDefinitions.orderItemQty.dataField:
+      case this.ordersColumnsDefinitions.quantity.dataField:
         return this.showQtyCellNotification(cell);
     }
   };
