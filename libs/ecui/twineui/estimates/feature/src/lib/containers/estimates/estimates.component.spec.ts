@@ -4,8 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { Observable } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
@@ -36,6 +35,7 @@ import { UiCommonModule, MoreKeys, SnackbarEntryActionType, TextInputErrorCodes,
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UtilsCommonModule } from 'libs/utils-common/src/lib/utils-common.module';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { NonDeletedPipe } from 'libs/ecui/utils-common/src/lib/components/pipes/pipe';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -118,7 +118,7 @@ describe('EstimatesComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
       ],
-      declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
+      declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe, NonDeletedPipe],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
@@ -681,7 +681,7 @@ describe('EstimatesComponent', () => {
 
   it('should handle projectconfig error', () => {    
     const projectSvc = TestBed.inject(ProjectService);
-    const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(Observable.throwError({status: 500})
+    const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({status: 500})
     );
 
     component.ngOnInit();

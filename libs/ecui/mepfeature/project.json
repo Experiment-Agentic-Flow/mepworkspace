@@ -27,7 +27,7 @@
         "tsConfig": "libs/ecui/mepfeature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/mepfeature/karma.conf.js"
       },
-      "outputs": ["testreports/mepfeature"]
+      "outputs": ["testreports/ecui-mepfeature"]
     }
   },
   "schematics": {
