@@ -6,7 +6,7 @@ import { TermsStateService } from './terms-state.service';
 
 describe('TermsStateService', () => {
   const mepAuthenticateFacadeStub = {
-    logoutStart: () => { },
+    logout: () => { },
     validAuthentication$: EMPTY,
   } as any;
   const customerFacadeStub = {
@@ -44,7 +44,7 @@ describe('TermsStateService', () => {
   it('should log out on logout', () => {
     const subject: TermsStateService = TestBed.inject(TermsStateService);
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(mepAuthenticateFacade, 'logoutStart');
+    const spy = spyOn(mepAuthenticateFacade, 'logout');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

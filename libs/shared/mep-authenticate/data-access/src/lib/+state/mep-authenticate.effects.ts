@@ -16,7 +16,7 @@ import {
   Login,
   LoginIsValid,
   Logout,
-  LogoutStart,
+  LogoutProcessing,
   LogoutSuccess,
   MepAuthenticateActionTypes,
   SessionAcquired,
@@ -48,23 +48,23 @@ export class MepAuthenticateEffects {
         LicenseActionTypes.renewLicenseFailureCausedByInactivity,
         LicenseActionTypes.renewLicenseFailure
       ),
-      switchMap(() => of(new LogoutStart())))
+      switchMap(() => of(new Logout())))
   );
 
   navigateToLogout$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.LogoutStart),
+      ofType(MepAuthenticateActionTypes.Logout),
       tap(() => {
         this.router.navigate(['logout']);
       }),
       withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
-      mergeMap(([_, sessionToken]) => of(new Logout(sessionToken.uuid)))
+      mergeMap(([_, sessionToken]) => of(new LogoutProcessing(sessionToken.uuid)))
     )
   );
 
   authLogout$ = createEffect(() => this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.Logout),
-    switchMap((action: Logout) => this.mepCredentialService.logout(action.payload)),
+    ofType(MepAuthenticateActionTypes.LogoutProcessing),
+    switchMap((action: LogoutProcessing) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
     withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
     mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])

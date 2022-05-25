@@ -30,7 +30,7 @@ describe('LoginOrchestrationEffects', () => {
     } as any;
 
     const authenticateFacadeStub = {
-      logoutStart: () => { },
+      logout: () => { },
     } as any;
 
     TestBed.configureTestingModule({

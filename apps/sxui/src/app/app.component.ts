@@ -56,7 +56,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   logout() {
-    this.mepAuthenticateFacade.logoutStart();
+    this.mepAuthenticateFacade.logout();
   }
 
   ngOnDestroy(): void {

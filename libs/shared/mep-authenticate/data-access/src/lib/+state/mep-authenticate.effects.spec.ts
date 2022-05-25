@@ -1,37 +1,26 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { DataPersistence } from '@nrwl/angular';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { MepAuthenticateEffects } from './mep-authenticate.effects';
-import { EffectsModule } from '@ngrx/effects';
-import { provideMockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { NxModule } from '@nrwl/angular';
-import { provideMockActions } from '@ngrx/effects/testing';
-import {
-  Logout,
-  GetSession,
-  Login,
-  SetToken,
-  LoginIsValid,
-  GetSessionError,
-  Authorize,
-  UpdateAccessToken,
-  TokenRefreshFailed,
-  TokenRefreshSuccess,
-  LogoutStart,
-  LogoutSuccess,
-} from './mep-authenticate.actions';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { cold, getTestScheduler, hot } from 'jasmine-marbles';
-import { MepAuthenticateFacade } from './mep-authenticate.facade';
-import { MepCredentialService } from '../services/mep-credential.service';
-import { SessionToken } from '../models/session-token.model';
-import { SessionResponse } from '../models/session-response.model';
-import { TokenParserService } from '../services/token-parser.service';
-import { catchError } from 'rxjs/operators';
-import { MockService } from 'ng-mocks';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { EffectsModule } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { DataPersistence, NxModule } from '@nrwl/angular';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { SessionResponse } from '../models/session-response.model';
+import { SessionToken } from '../models/session-token.model';
+import { MepCredentialService } from '../services/mep-credential.service';
+import { TokenParserService } from '../services/token-parser.service';
+import {
+    Authorize, GetSession, GetSessionError, Login, LoginIsValid, Logout, LogoutProcessing,
+    LogoutSuccess, SetToken, TokenRefreshFailed,
+    TokenRefreshSuccess, UpdateAccessToken
+} from './mep-authenticate.actions';
+import { MepAuthenticateEffects } from './mep-authenticate.effects';
+import { MepAuthenticateFacade } from './mep-authenticate.facade';
 
 describe('MepAuthenticateEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -123,7 +112,7 @@ describe('MepAuthenticateEffects', () => {
 
       actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailureCausedByInactivity() });
 
-      expect(subject.logout$).toBeObservable(hot('a', { a: new LogoutStart() }));
+      expect(subject.logout$).toBeObservable(hot('a', { a: new Logout() }));
     });
 
     it('should logout the user when the renewal of pooled license failed', () => {
@@ -134,28 +123,30 @@ describe('MepAuthenticateEffects', () => {
 
       actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailure({ error }) });
 
-      expect(subject.logout$).toBeObservable(hot('a', { a: new LogoutStart() }));
+      expect(subject.logout$).toBeObservable(hot('a', { a: new Logout() }));
     });
   });
 
   describe('navigateToLogout$', () => {
     it(`should navigate to 'logout' page`, () => {
-      actions$ = of(new LogoutStart());
+      actions$ = of(new Logout());
 
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const authEffects = TestBed.inject(MepAuthenticateEffects);
+
+      const emits = [];
       authEffects.navigateToLogout$.subscribe((x) => {
-        expect(routerSpy).toHaveBeenCalled();
+        emits.push(x);
       });
 
-      //expect(logoutSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalled();
     });
   });
 
   describe('authLogout$', () => {
     it('should log out', () => {
-      actions$ = of(new Logout('payload'));
+      actions$ = of(new LogoutProcessing('payload'));
       const credServiceStub = TestBed.inject(MepCredentialService);
       const logoutSpy = spyOn(credServiceStub, 'logout').and.callFake(() => of(true));
       const emissions = [];

@@ -21,6 +21,6 @@ export class TermsStateService extends StateService {
   }
 
   logout() {
-    this.mepAuthenticateFacade.logoutStart();
+    this.mepAuthenticateFacade.logout();
   }
 }
