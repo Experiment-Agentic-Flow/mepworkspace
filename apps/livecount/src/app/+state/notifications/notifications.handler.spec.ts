@@ -9,6 +9,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -22,6 +23,7 @@ describe('NotificationsHandler', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
+  let customerFacade: CustomerFacade;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
   let layersFacade: LayersFacade;
@@ -40,6 +42,10 @@ describe('NotificationsHandler', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
+
+    customerFacade = MockService(CustomerFacade);
+    spyOnAllFunctions(customerFacade);
+    customerFacade.customerSelected$ = of(false);
 
     drawingsFacade = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacade);
@@ -78,6 +84,10 @@ describe('NotificationsHandler', () => {
         {
           provide: CanvasManager,
           useValue: canvasManager,
+        },
+        {
+          provide: CustomerFacade,
+          useValue: customerFacade,
         },
         {
           provide: DrawingsFacade,
@@ -592,34 +602,68 @@ describe('NotificationsHandler', () => {
         expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], { replaceUrl: true });
       });
 
-      it('should not navigate to job page when job is already selected', () => {
-        const setJobId = 'test-jobId';
-        estimatesFacade.selectedEstimateId$ = of(setJobId);
-        estimatesFacade.nextEstimate$ = of(null);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.setJobActive,
-          actionParams: {
-            id: setJobId,
-          },
+      describe('if customer is selected', () => {
+        beforeEach(() => {
+          customerFacade.customerSelected$ = of(true);
         });
 
-        expect(router.navigate).not.toHaveBeenCalled();
+        it('should not navigate to job page when job is already selected', () => {
+          const setJobId = 'test-jobId';
+          estimatesFacade.selectedEstimateId$ = of(setJobId);
+          estimatesFacade.nextEstimate$ = of(null);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.setJobActive,
+            actionParams: {
+              id: setJobId,
+            },
+          });
+
+          expect(router.navigate).not.toHaveBeenCalled();
+        });
+
+        it('should not navigate to job page when job was already set as next selected job', () => {
+          const setJobId = 'test-jobId';
+          estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
+          estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.setJobActive,
+            actionParams: {
+              id: setJobId,
+            },
+          });
+
+          expect(router.navigate).not.toHaveBeenCalled();
+        });
       });
 
-      it('should not navigate to job page when job was already set as next selected job', () => {
-        const setJobId = 'test-jobId';
-        estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-        estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.setJobActive,
-          actionParams: {
-            id: setJobId,
-          },
+      describe('if customer is not selected', () => {
+        beforeEach(() => {
+          customerFacade.customerSelected$ = of(false);
         });
 
-        expect(router.navigate).not.toHaveBeenCalled();
+        it('should navigate to job page even if job is already selected', () => {
+          // scenario of HON-15691: after closing a job in Accubid Anywhere and
+          // then reopening that same job, Accubid navigates to login before it sends
+          // setJobActive again. At this moment the estimate is still selected
+          // because it was read from storage, but the customer is not selected -
+          // the login effects had cleared that (the user is probably on the customer
+          // selection page).
+
+          const setJobId = 'test-jobId';
+          estimatesFacade.selectedEstimateId$ = of(setJobId);
+          estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.setJobActive,
+            actionParams: {
+              id: setJobId,
+            },
+          });
+
+          expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], { replaceUrl: true });
+        });
       });
 
       it('should set next subJob, if given filterJobId', () => {
@@ -875,6 +919,45 @@ describe('NotificationsHandler', () => {
         });
 
         expect(canvasManager.filterAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoffId1']);
+      });
+    });
+
+    describe('updateDescriptionsByTakeoffIds', () => {
+      it('should update descriptions on annotations groups', () => {
+        const actionParams = [
+          {
+            takeoffIds: ['takeoffId_1', 'takeoffId_2'],
+            description: 'description-1',
+          },
+          {
+            takeoffIds: ['takeoffId_3', 'takeoffId_4'],
+            description: 'description-2',
+          },
+        ];
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds,
+          actionParams,
+        });
+
+        expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith(actionParams);
+      });
+    });
+
+    describe('updateDescription', () => {
+      it('should update description on annotations group', () => {
+        const actionParams = {
+          takeoffId: 'takeoffId_1',
+          description: 'test-description',
+        };
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateDescription,
+          actionParams,
+        });
+
+        expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith([
+          { description: actionParams.description, takeoffIds: [actionParams.takeoffId] },
+        ]);
       });
     });
   });
