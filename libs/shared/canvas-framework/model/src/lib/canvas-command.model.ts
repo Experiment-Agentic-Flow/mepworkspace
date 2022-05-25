@@ -41,6 +41,7 @@ export enum TOOL_TYPE {
   simple = 'simple',
   state = 'state',
   debug = 'debug',
+  custom = 'custom',
 }
 
 export enum TOOL_CATEGORY {
@@ -67,6 +68,7 @@ export enum COMMAND {
   toggleCrosshair = 'toggleCrosshair',
   toggleLegend = 'toggleLegend',
   togglePolar = 'togglePolar',
+  togglePolarOverride = 'togglePolarOverride',
   togglePointText = 'togglePointText',
   toolActivationRequested = 'toolActivationRequested',
   startRun = 'startRun',
@@ -111,4 +113,5 @@ export enum COMMAND {
   copy = 'copy',
   paste = 'paste',
   undo = 'undo',
+  addToRun = 'addToRun',
 }

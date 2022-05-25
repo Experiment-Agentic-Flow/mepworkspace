@@ -52,12 +52,36 @@
         "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
         "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
-        "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut"
+        "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
+        "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
+      }
+    },
+    "orders":{
+      "orderDetails": "Order Details",
+      "projectName": "Name des Projekts",
+      "bomName": "Stücklistenname",
+      "purchaseOrder": "Purchase Order #",
+      "supplier": "Lieferant",
+      "account": "Account #",
+      "emailOrderToSupplier": "Email order to supplier",
+      "contactEmail": "Contact Email",
+      "deliveryDetails": "Delivery Details",
+      "requiredDate": "Required By Date",
+      "datePlaceholder": "TT.MM.JJJJ",
+      "dateDisplayFormat": "dd.MM.yyyy",
+      "cancel": "Abbrechen",
+      "shippingAddress": "Shipping Address",
+      "billingAddress": "Billing Address",
+      "internalNotes": "Internal Notes",
+      "orderStatuses":{
+        "draft": "In Bearbeitung"
       }
     }
   },
   "projects": "Projekte",
   "bomList": "Stückliste",
+  "ordering": "Bestellung",
+  "returnToBOM": "Zurück zur Stückliste",
   "estimator": "Kalkulator",
   "projectManager": "Projektleiter",
   "internalProjectId": "Interne Projekt-ID",

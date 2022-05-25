@@ -41,9 +41,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   selectedEstimateId: string;
   uploadButtonId = 'new-drawing-list-upload-button';
   useTrimbleConversionService: boolean;
-  disableScaleMenu$ = new BehaviorSubject(true);
+  noRowsSelected$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
+  drawingExportDisabled$: Observable<boolean>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -52,15 +53,17 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private translocoService: TranslocoService,
     private stateService: StateService,
     private confirmationDialog: ConfirmationDialog,
-    private router: Router) {
+    private router: Router,
+    ) {
+    this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
     this.configureGridOptions();
     this.stateService.userId$
-      .pipe(
-        take(1),
-        tap((userId) => this.userId = userId),
-        map((userId) => `new-drawing-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+    .pipe(
+      take(1),
+      tap((userId) => this.userId = userId),
+      map((userId) => `new-drawing-grid-user-state-${userId}`)
+    )
+    .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.isBusy$ = this.drawingsFacade.busy$;
   }
@@ -69,7 +72,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing || !(d.imagePath || d.pngPath)), ...converting as Drawing[],])
+      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)), ...converting as Drawing[],])
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$]).pipe(takeWhile(() => this.alive))
@@ -78,7 +81,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
           const oldScale = oldScales.find(x => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find(x => x.id === oldScale?.id);
           const scale = allScales.find(x => x.id === drawing?.scaleId);
-          if (!(drawing.imagePath || drawing.pngPath)) {
+          if (!drawing.imagePath && !drawing.pngPath) {
             drawing.createdDate = null;
           }
           if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
@@ -153,9 +156,18 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.toolbarOptions.items = [
       { ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
-        disableItem$: this.disableScaleMenu$,
+        disableItem$: this.noRowsSelected$,
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
         templateCssClass: 'ticons-scale'
+      },
+      { ...defaultCustomButtonToolbarItem,
+        id: 'downloadDrawingsMenuButton',
+        disableItem$: this.noRowsSelected$,
+        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.download'),
+        templateCssClass: 'ticons ticons-file_download',
+        iconOnly: true,
+        hideItem$: this.drawingExportDisabled$,
+        itemClicked: () => this.download()
       },
       {
         ...defaultDeleteToolbarItem,
@@ -175,7 +187,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
-
   }
 
   onToolbarPreparing(e) {
@@ -259,7 +270,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       if (row.data?.scale?.scaleType === ScaleType.Calibrated) {
         editorOptions.dataSource = [...scalesData, row.data?.scale]
       }
-      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations || !(row.data?.imagePath || row.data?.pngPath)) {
+      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations || (!row.data?.imagePath && !row.data?.pngPath)) {
         editorOptions.disabled = true
       }
       else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
@@ -336,21 +347,21 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
-      this.disableScaleMenu$.next(false);
+      this.noRowsSelected$.next(false);
       this.disableDeleteDrawing$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
-      this.disableScaleMenu$.next(true);
+      this.noRowsSelected$.next(true);
       this.disableDeleteDrawing$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
-      this.disableScaleMenu$.next(false);
+      this.noRowsSelected$.next(false);
       this.disableDeleteDrawing$.next(false);
     }
-    this.disableScaleMenu$.next(this.selectAll === false)
+    this.noRowsSelected$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
-    // I personally don't like this but Angular change detection does not kick in
-    // when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
+
+    // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
       ...this.gridOptions,
       selection: {
@@ -384,7 +395,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []) {
-    const selectedDrawings = this.drawings.filter(x => selectedDrawingIds.includes(x.id) && x.imagePath && x.pngPath);
+    const selectedDrawings = this.drawings.filter(x => selectedDrawingIds.includes(x.id) && (x.imagePath || x.pngPath));
     const filteredDrawingIds = selectedDrawings.map(f => f.id);
 
     if (!filteredDrawingIds.length || !scale) {
@@ -464,5 +475,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (event.httpStatus === 401) {
       this.stateService.clearSession();
     }
+  }
+
+  download() {
+    const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
+    this.drawingsFacade.downloadDrawings(selectedDrawingIds);
   }
 }
