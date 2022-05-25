@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/twineui/work-breakdown-structures/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/work-breakdown-structures/feature/karma.conf.js"
       },
-      "outputs": ["testreports/twineui-work-breakdown-structures-feature"]
+      "outputs": ["testreports/ecui-twineui-work-breakdown-structures-feature"]
     }
   },
   "schematics": {}

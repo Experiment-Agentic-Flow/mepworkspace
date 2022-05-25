@@ -8,7 +8,7 @@ import { setUsers } from './SearchPersonLogic.spec';
 import { SearchPersonComponent } from './SearchPersonComponent';
 import { MockComponent } from 'ng-mocks';
 import { InputLabelComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(SearchPersonComponent.name, () => {
   let comp: SearchPersonComponent;

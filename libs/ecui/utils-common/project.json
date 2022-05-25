@@ -16,7 +16,7 @@
           "libs/ecui/utils-common/src/lib/components/errormessages/**/*.ts"
         ]
       },
-      "outputs": ["testreports/utils-common"]
+      "outputs": ["testreports/ecui-utils-common"]
     },
     "lint": {
       "builder": "@angular-eslint/builder:lint",

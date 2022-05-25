@@ -5,7 +5,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ChangeHistoryRowComponent } from './change-history-row.component';
-import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { ChangeType, UtilsCommonModule } from '@hcworkspace/ecui/utils-common'; 
 import { ChangeHistoryRow, ChangeHistoryRowEntry } from './change-history-row'; 
  

@@ -1,0 +1,55 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+
+import { LoginComponent, MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
+
+import { RedirectGuard } from './services/redirect.guard';
+import { librariesRoutes } from '@hcworkspace/ecui/cost-library/feature';
+import { estimatingRoutes } from '@hcworkspace/ecui/estimates/feature';
+import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+
+// For development experimentation.
+import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
+import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
+import { LicenseGuard, CustomerGuard, LicenseErrorsComponent } from '@hcworkspace/ecui/meplicense';
+import { UnitComponent } from '@hcworkspace/ecui/units/feature';
+import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
+import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
+import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
+import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
+import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature'
+
+const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+
+const appRoutes: Routes = [
+
+  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
+  { path: 'AccessForbidden', component: AccessForbiddenComponent },
+  { path: '',  redirectTo: "libraries", pathMatch: "full" },
+  { path: 'login', component: LoginComponent },
+  { path: 'login/:code', component: LoginComponent },
+  { path: 'libraries', children: [...librariesRoutes], canActivate: [...authGuards] },
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
+  { path: 'estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [...authGuards] },
+  { path: 'formulas/formulastable', component: FormulasComponent, canActivate: [...authGuards] },
+  { path: 'formulas/formulastable/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
+  { path: 'error', component: LicenseErrorsComponent },
+  { path: 'projects', children: [...projectsRoutes], canActivate: [...authGuards] },
+  { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
+  { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate:  [...authGuards] },
+  // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
+  // { path: '**', redirectTo: 'libraries' },
+];
+
+@NgModule({
+  providers: [RedirectGuard],
+  declarations: [RedirectGuard],
+  imports: [
+    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }),
+    SandBoxModule
+  ],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }

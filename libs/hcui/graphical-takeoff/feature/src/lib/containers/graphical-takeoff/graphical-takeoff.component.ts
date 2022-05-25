@@ -4,7 +4,7 @@ import {
   EstimateLineItem,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -50,6 +50,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
+  showAssemblies$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -62,7 +63,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         distinctUntilChanged()
       )
-      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));   
   }
 
   ngOnInit() {
@@ -72,7 +73,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
             (updateScaleSuccess || isAnnotationGroupUpdated) &&
             this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
-        ),
+      ),
         takeWhile(() => this.alive)
       )
       .subscribe(() => {
@@ -90,6 +91,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.featureLengthCountAssemblies$
       .pipe(take(1))
       .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
+
+    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
 
     this.setupSaveAnnotations();
   }
@@ -127,6 +130,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onTakeOffToolbarAuditTrail() {
     this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
+  }
+
+  onTakeOffToolbarCraftTableAssembly() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.CraftTableAssembly);
   }
 
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
