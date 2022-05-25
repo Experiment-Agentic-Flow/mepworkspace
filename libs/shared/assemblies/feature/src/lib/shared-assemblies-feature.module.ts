@@ -20,6 +20,8 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/assemblies/model';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
+import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -34,9 +36,19 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
     SharedContentSearchFeatureModule,
     DxToolbarModule,
     AngularSvgIconModule,
-    HcuiContentProvidersFeatureModule
+    HcuiContentProvidersFeatureModule,
   ],
-  declarations: [FolderTreeComponent, AssembliesComponent, AssembliesGridComponent, AssemblyBuilderComponent, AssemblyDetailsComponent, AssemblyContentSearchComponent, AssemblyDetailsGridComponent],
+  declarations: [
+    FolderTreeComponent,
+    AssembliesComponent,
+    AssembliesGridComponent,
+    AssemblyBuilderComponent,
+    AssemblyDetailsComponent,
+    AssemblyContentSearchComponent,
+    AssemblyDetailsGridComponent,
+    AssemblyPriceLaborComponent,
+    AssemblyPriceLaborGridComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -44,6 +56,6 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
       multi: true,
     },
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SharedAssembliesFeatureModule {}
