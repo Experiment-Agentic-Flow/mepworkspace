@@ -1084,6 +1084,19 @@
         "cannotPasteOnDrawingWithIsometricScale": "Impossible de coller cette annotation sur un dessin dont l'échelle est isométrique / pas à l'échelle",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Impossible de coller cette annotation sur un dessin à l'échelle"
       }
+    },
+    "legend": {
+      "show": "Activer la légende du dessin",
+      "hide": "Désactiver la légende du dessin",  
+      "header": {
+        "style": "Style",
+        "quantity":"Quantité",
+        "description":"Description",
+        "type":"Type",
+        "estimator":"Calculateur"
+      },
+      "itemCount" :"Nombre",  
+      "itemLength":"Longueur" 
     }
   },
   "contacts": {
