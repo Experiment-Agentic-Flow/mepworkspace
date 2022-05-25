@@ -12,8 +12,8 @@ import {
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ui-common/src/lib/components/snackbar/snackbar-entry';
-import { SnackbarService } from 'libs/ui-common/src/lib/components/snackbar/snackbar.service';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
+import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
 import { of, throwError } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 
