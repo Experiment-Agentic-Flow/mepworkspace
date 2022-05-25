@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, of } from 'rxjs';
-import { AuthenticatedLogin, Authorize, ClearSession, ClearToken, GetSession, Login, Logout, LogoutStart, SetToken, UpdateAccessToken } from './mep-authenticate.actions';
+import { AuthenticatedLogin, Authorize, ClearSession, ClearToken, GetSession, Login, Logout, SetToken, UpdateAccessToken } from './mep-authenticate.actions';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { mepAuthenticateQuery } from './mep-authenticate.selectors';
 
@@ -18,16 +18,16 @@ describe('MepAuthenticateFacade', () => {
     });
   });
 
-  describe('logoutStart', () => {
-    it(`should dispatch 'LogoutStart' action`, () => {
+  describe('logou', () => {
+    it(`should dispatch 'Logout' action`, () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
 
       const component = TestBed.inject(MepAuthenticateFacade);
-      component.logoutStart();
+      component.logout();
       getTestScheduler().flush();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(new LogoutStart());
+      expect(dispatchSpy).toHaveBeenCalledWith(new Logout());
     });
   });
 

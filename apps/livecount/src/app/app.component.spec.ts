@@ -72,7 +72,7 @@ describe('AppComponent', () => {
               isLogRocketEnabled$: EMPTY,
               sessionToken$: EMPTY,
               isTrimbleAdmin$: NEVER,
-              logoutStart() {
+              logout() {
                 return true;
               },
             }),

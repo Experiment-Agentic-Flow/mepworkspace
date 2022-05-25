@@ -5,7 +5,7 @@ import {
 import { of } from 'rxjs';
 
 export const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
-  logout: jasmine.createSpy('MepAuthenticateFacade.logoutStart'),
+  logout: jasmine.createSpy('MepAuthenticateFacade.logout'),
   userName$: of<string>('user name'),
   isAuthenticated$: of<boolean>(true),
   token$: of('some-auth-token'),

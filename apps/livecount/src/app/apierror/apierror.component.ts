@@ -12,6 +12,6 @@ export class ApierrorComponent {
   }
 
   logout() {
-    this.mepAuthenticateFacade.logoutStart();
+    this.mepAuthenticateFacade.logout();
   }
 }

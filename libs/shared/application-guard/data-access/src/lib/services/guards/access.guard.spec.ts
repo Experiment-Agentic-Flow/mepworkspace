@@ -33,7 +33,7 @@ describe('AccessGuard', () => {
       },
     };
     const mepAuthenticationFacade = {
-      logoutStart: () => { },
+      logout: () => { },
       get sessionAcquired$() {
         return EMPTY;
       },
@@ -178,7 +178,7 @@ describe('AccessGuard', () => {
     spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
-    const spylogout = spyOn(authfacade, 'logoutStart');
+    const spylogout = spyOn(authfacade, 'logout');
 
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));

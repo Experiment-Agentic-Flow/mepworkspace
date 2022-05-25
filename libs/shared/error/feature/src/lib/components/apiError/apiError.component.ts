@@ -1,4 +1,4 @@
-import { Component} from '@angular/core';
+import { Component } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
@@ -10,6 +10,6 @@ export class ApiErrorComponent {
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
   logout() {
-    this.mepAuthenticateFacade.logoutStart();
+    this.mepAuthenticateFacade.logout();
   }
 }

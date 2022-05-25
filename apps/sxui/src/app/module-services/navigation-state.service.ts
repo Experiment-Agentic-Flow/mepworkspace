@@ -34,7 +34,7 @@ export class NavigationStateService implements StateService {
   }
 
   logout() {
-    this.mepAuthenticationFacade.logoutStart();
+    this.mepAuthenticationFacade.logout();
   }
 
   getHeaderIcon() {

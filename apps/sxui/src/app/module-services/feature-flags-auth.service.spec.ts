@@ -4,7 +4,7 @@ import { FeatureFlagsAuthService } from './feature-flags-auth.service';
 
 describe('FeatureFlagsAuthService', () => {
   const mepAuthenticateFacadeStub = {
-    logoutStart: () => { },
+    logout: () => { },
   } as any;
 
   beforeEach(() => {
@@ -19,7 +19,7 @@ describe('FeatureFlagsAuthService', () => {
   it('should log out on logout', () => {
     const subject: FeatureFlagsAuthService = TestBed.inject(FeatureFlagsAuthService);
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(mepAuthenticateFacade, 'logoutStart');
+    const spy = spyOn(mepAuthenticateFacade, 'logout');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

@@ -79,7 +79,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logoutStart').and.callFake(() => { });
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => { });
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });

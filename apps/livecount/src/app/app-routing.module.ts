@@ -3,7 +3,6 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
-import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
@@ -18,7 +17,6 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 
 const routes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
   { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
   {
