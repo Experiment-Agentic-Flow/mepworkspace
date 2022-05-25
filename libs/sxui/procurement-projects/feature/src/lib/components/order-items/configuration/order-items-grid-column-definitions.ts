@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, createCompareRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
 
@@ -9,36 +9,36 @@ export class OrderItemsGridColumnDefinitions {
 
   constructor(private translocoService: TranslocoService) {}
 
-  orderItemId = createColumnOptions({
-    dataField: 'orderItemId',
-    name: 'orderItemId',
+  id = createColumnOptions({
+    dataField: 'id',
+    name: 'id',
     visible: false,
     showInColumnChooser: false,
   });
 
-  orderItemDescription = createColumnOptions({
+  itemDescription = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.itemDescription`),
-    dataField: 'orderItemDescription',
-    name: 'orderItemDescription',
+    dataField: 'itemDescription',
+    name: 'itemDescription',
   });
 
-  orderItemSize = createColumnOptions({
+  size = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.size`),
-    dataField: 'orderItemSize',
-    name: 'orderItemSize',
+    dataField: 'size',
+    name: 'size',
   });
 
-  orderItemPrice = createColumnOptions({
+  price = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
-    dataField: 'orderItemPrice',
-    name: 'orderItemPrice',
+    dataField: 'price',
+    name: 'price',
   });
 
-  orderItemQty = createColumnOptions({
+  quantity = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.quantity`),
-    dataField: 'orderItemQty',
+    dataField: 'quantity',
     alignment: 'right',
-    name: 'orderItemQty',
+    name: 'quantity',
     dataType: 'number',
     customCellTemplate: {
       templateName: 'orderItemsNotificationCellTemplate',
