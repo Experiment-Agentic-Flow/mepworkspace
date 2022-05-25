@@ -3,7 +3,7 @@
 }
 
 ::ng-deep #projectPopupContent {
-  ::ng-deep .col:nth-child(2) {
+  ::ng-deep #manageProjectSecondColumnAdditionalFieldsContainer {
     display: none;
   }
 }
