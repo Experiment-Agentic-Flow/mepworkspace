@@ -26,7 +26,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       selection: {
         showRowSelector: undefined,
       },
-      filterRow: {},
+      filterRow: {
+        showOperationChooser: undefined
+      },
       paging: {
         pageSize: undefined,
       },
@@ -369,6 +371,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
+      expect(mepGrid.gridOptions.filterRow.showOperationChooser).toEqual(true);
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);

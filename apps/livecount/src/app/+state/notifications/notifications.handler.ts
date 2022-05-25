@@ -10,6 +10,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
@@ -25,6 +26,7 @@ export class NotificationsHandler {
     private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
+    private customerFacade: CustomerFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
@@ -178,11 +180,15 @@ export class NotificationsHandler {
       this.estimatesFacade.clearSelectedSubJob();
     }
 
-    combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
+    combineLatest([
+      this.estimatesFacade.nextEstimate$,
+      this.estimatesFacade.selectedEstimateId$,
+      this.customerFacade.customerSelected$,
+    ])
       .pipe(take(1))
-      .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
+      .subscribe(([nextSelectedEstimate, selectedEstimateId, customerSelected]) => {
         const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
-        if (!alreadySetJob) {
+        if (!alreadySetJob || !customerSelected) {
           this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
         }
       });
