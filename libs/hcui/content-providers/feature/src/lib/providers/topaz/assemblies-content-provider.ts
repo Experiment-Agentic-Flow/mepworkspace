@@ -65,7 +65,11 @@ export class AssembliesContentProvider implements ContentProvider {
         } else if (assembly[1]) {
           return of(cloneDeep(assembly[1]));
         }
-        return this.assemblySearchService.searchAssembly(assemblyId);
+        if(!this.isLengthCountAssembliesEnabled) {
+          return this.assemblySearchService.searchAssembly(assemblyId);
+        } else {
+          return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
+        }
       }),
       map((assembly) => {
         const item: ContentItem = {

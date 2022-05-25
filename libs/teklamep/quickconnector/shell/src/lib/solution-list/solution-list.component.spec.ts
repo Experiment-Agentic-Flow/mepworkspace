@@ -40,10 +40,6 @@ describe('SolutionListComponent', () => {
       ],
       providers: [
         {
-          provide: 'msdsApiUrl',
-          useValue: ''
-        },
-        {
           provide: 'discoveryApiUrl',
           useValue: ''
         },

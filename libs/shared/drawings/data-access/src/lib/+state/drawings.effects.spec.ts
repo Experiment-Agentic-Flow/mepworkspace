@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -12,7 +12,7 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Page } from '@hcworkspace/shared/drawings/model';
+import { Legend, Page } from '@hcworkspace/shared/drawings/model';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
@@ -67,6 +67,9 @@ import {
   SaveCalibratedDrawingScaleError,
   SaveDocumentToConvert,
   SaveDocumentToConvertError,
+  SaveLegend,
+  SaveLegendError,
+  SaveLegendSuccess,
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
@@ -101,6 +104,7 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
+    stateService.isNoDrawingRequired$ = of(true);
 
     drawingsService = MockService(DrawingsService);
     exportService = MockService(ExportService);
@@ -224,6 +228,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(false);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -244,6 +249,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -266,6 +272,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -1028,7 +1035,6 @@ describe('DrawingsEffects', () => {
   });
 
   describe('saveCalibratedDrawingScales$', () => {
-
     it('should call updateDrawingFullScale()', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const scaleStub: Scale = <Scale>{ id: 'abc123', drawingId: 'drawing-id' };
@@ -1053,6 +1059,36 @@ describe('DrawingsEffects', () => {
 
       expect(subject.saveCalibratedDrawingScale$).toBeObservable(
         hot('a', { a: new SaveCalibratedDrawingScaleError(expected) })
+      );
+    });
+  });
+
+  describe('saveLegend$', () => {
+    it('should dispatch SaveLegendSuccess on success', () => {
+      spyOn(drawingsService, 'saveLegend').and.callFake(() => {
+        return of({});
+      });
+      actions$ = hot('-a-|', { a: new SaveLegend('drawing-id', { active: true } as Legend) });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.saveLegend$).toBeObservable(
+        hot('-a-|', {
+          a: new SaveLegendSuccess('drawing-id', { active: true } as Legend),
+        })
+      );
+    });
+
+    it('should dispatch SaveDocumentToConvertError on error', () => {
+      spyOn(drawingsService, 'saveLegend').and.returnValue(cold('#', {}, '😢'));
+      actions$ = hot('-a-|', { a: new SaveLegend('drawing-id', { active: true } as Legend) });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.saveLegend$).toBeObservable(
+        hot('-a-|', {
+          a: new SaveLegendError('😢', 'drawing-id', { active: true } as Legend),
+        })
       );
     });
   });

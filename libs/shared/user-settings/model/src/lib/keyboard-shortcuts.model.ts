@@ -13,6 +13,7 @@ export enum KEY_BINDING_ACTION {
   paste = 'paste',
   fitToWindow = 'fitToWindow',
   crosshairs = 'crosshairs',
+  addToRun = 'addToRun',
 }
 
 export type KeyboardShortcuts = {

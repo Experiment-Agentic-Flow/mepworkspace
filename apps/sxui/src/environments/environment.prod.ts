@@ -7,7 +7,7 @@ export const environment: IEnvironment = {
   applicationId: 'supplier-xchange',
   applicationName: 'SupplierXchange',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
-  aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
+  aptrinsicKey: 'AP-HULTHRGJRD8X-2',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',

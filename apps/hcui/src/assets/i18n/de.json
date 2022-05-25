@@ -212,7 +212,8 @@
       "showAllRows": "Alle Zeilen anzeigen",
       "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen",
       "itemsFilteredOn": "Artikel gefiltert nach",
-      "clear": "Löschen"
+      "clear": "Löschen",
+      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -530,6 +531,7 @@
     },
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
+    "craftTableAssemblyTakeoff": "Baugruppe",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
@@ -849,7 +851,8 @@
       "uncount": "Ungezählte Punkte",
       "undo": "Rückgängig machen",
       "copy": "Kopieren",
-      "paste": "Einfügen"
+      "paste": "Einfügen",
+      "addToRun": "Zum Ausführen hinzufügen"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",

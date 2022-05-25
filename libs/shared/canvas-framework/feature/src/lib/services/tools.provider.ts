@@ -458,7 +458,6 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
-      hotkey: KEY_BINDING_ACTION.polar,
     };
   }
 
@@ -611,6 +610,22 @@ export class ToolsProvider {
     };
   }
 
+  get togglePolarOverride(): CanvasCommand {
+    return {
+      id: 'togglePolarOverride',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.togglePolarOverride,
+      hotkey: KEY_BINDING_ACTION.polar,
+    };
+  }
+
   get disconnect(): CanvasCommand {
     return {
       id: 'disconnect',
@@ -640,6 +655,22 @@ export class ToolsProvider {
       invisible: true,
       command: COMMAND.toggleUncounted,
       hotkey: KEY_BINDING_ACTION.uncount,
+    };
+  }
+
+  get addToRun(): CanvasCommand {
+    return {
+      id: 'addToRun',
+      type: TOOL_TYPE.custom,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.addToRun,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.addToRun'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.addToRun,
     };
   }
 
