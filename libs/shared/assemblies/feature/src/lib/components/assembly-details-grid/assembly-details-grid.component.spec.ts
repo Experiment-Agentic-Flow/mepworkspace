@@ -10,20 +10,18 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
-  const mockGridOptions = <MEPGridOptions>{
+
+  const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
-    toolbarOptions: <any>{},
-  };
+    toolbarOptions: {} as any,
+  } as MEPGridOptions;
   const gridConfigStub = MockService(AssemblyDetailsGridConfig, {
-    getGridOptions: () => {
-      return mockGridOptions;
-    },
+    getGridOptions: () => mockGridOptions,
   });
   const assembliesServiceStub = MockService(AssembliesService, {
-    getAssemblyDetails: () => {
-      return [];
-    },
+    getAssemblyItems: () => [],
   });
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],

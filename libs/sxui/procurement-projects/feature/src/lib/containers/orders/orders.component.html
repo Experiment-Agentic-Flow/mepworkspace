@@ -1,6 +1,6 @@
 <div class="orders-container">
   <div class="orders-navigation-breadcrumbs">
-    <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
+    <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async" maxItemsShown="5"></mep-navigation-breadcrumbs>
   </div>
 
   <div class="orders-toolbar">
@@ -8,11 +8,13 @@
     </mep-toolbar>
   </div>
 
-  <div class="details-container">
-    <mep-sxui-order-details></mep-sxui-order-details>
-  </div>
+  <div fxLayout="row" >
+    <div class="details-container">
+      <mep-sxui-order-details></mep-sxui-order-details>
+    </div>
 
-  <div class="order-items-container">
-    <!-- Order items grid here -->
+    <div class="order-items-container">
+      <mep-order-items></mep-order-items>
+    </div>
   </div>
 </div>

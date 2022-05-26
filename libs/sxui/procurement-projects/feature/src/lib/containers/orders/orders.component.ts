@@ -3,7 +3,7 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -19,15 +19,15 @@ export class OrdersComponent implements OnInit {
   constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade) {}
 
   ngOnInit() {
-    this.breadCrumbs$ = this.projectsFacade.selectedProject$.pipe(
-      map((project) => this.setupBreadcrumb(project)),
+    this.breadCrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.selectedBom$]).pipe(
+      map(([project, bom]) => this.setupBreadcrumb(project, bom)),
       takeUntil(this.unsubscribe$)
     );
 
     this.setupToolbar();
   }
 
-  private setupBreadcrumb(project) {
+  private setupBreadcrumb(project, bom) {
     return [
       {
         name: this.translocoService.translateObject('procurementProjects.projects'),
@@ -40,6 +40,10 @@ export class OrdersComponent implements OnInit {
       {
         name: this.translocoService.translateObject('procurementProjects.bomList'),
         path: '/bomlist',
+      },
+      {
+        name: bom?.name,
+        path: '/bom',
       },
       {
         name: this.translocoService.translateObject('procurementProjects.ordering'),
