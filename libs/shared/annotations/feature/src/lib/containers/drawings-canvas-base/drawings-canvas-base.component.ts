@@ -701,10 +701,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!command) {
       return;
     }
-    this.canvasComponent.processCommand(command);
+
+    //It is possible to not have canvasComponent when a physical drawing is selected, or there is no drawing
+    this.canvasComponent?.processCommand(command);
   }
 
   onToolSelected(command: CanvasCommand) {
+    if (command.callback)
+    {
+      command.callback();
+      return;
+    }
+    
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
       this.cancelMerge();

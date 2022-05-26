@@ -209,6 +209,24 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.NextDrawing: {
+      const drawingList = state.drawingsList;
+      const currentDrawingId = state.selectedId;
+      state = {
+        ...state,
+        selectedId: getNextDrawingId(drawingList, currentDrawingId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.PreviousDrawing: {
+      const drawingList = state.drawingsList;
+      const currentDrawingId = state.selectedId;
+      state = {
+        ...state,
+        selectedId: getPreviousDrawingId(drawingList, currentDrawingId)
+      };
+      break;
+    }
     case DrawingsActionTypes.SwapDrawings: {
       state = {
         ...state,
@@ -531,6 +549,16 @@ function sortPagesByPageNumber(pages: Page[]) {
 
 function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
+}
+
+function getNextDrawingId(drawingList: Drawing[], currentDrawingId: string) {
+  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
+  return (drawingIndex == drawingList.length - 1) ? drawingList[0].id : drawingList[drawingIndex + 1].id;
+}
+
+function getPreviousDrawingId(drawingList: Drawing[], currentDrawingId: string) {
+  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
+  return (drawingIndex == 0) ? drawingList[drawingList.length - 1].id : drawingList[drawingIndex - 1].id;
 }
 
 export function getDigitalDrawingIdOrDefault(drawingList: Drawing[]): string {
