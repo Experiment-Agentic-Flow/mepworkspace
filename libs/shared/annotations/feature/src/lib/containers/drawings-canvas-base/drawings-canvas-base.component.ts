@@ -153,6 +153,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK; data: any }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasLineItemAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
@@ -202,6 +203,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
+
+  isFeatureQuantityColumn: boolean;
+  isLengthCountAssemblies: boolean;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -255,6 +259,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
     this.defineObservables();
+
+    this.stateService.featureQuantityColumn$.pipe(take(1)).subscribe((featureQuantityColumn) => {
+      this.isFeatureQuantityColumn = featureQuantityColumn;
+    });
+
+    this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
+      this.isLengthCountAssemblies = featureLengthCountAssemblies;
+    });
   }
 
   getScalesData() {
@@ -689,10 +701,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!command) {
       return;
     }
-    this.canvasComponent.processCommand(command);
+
+    //It is possible to not have canvasComponent when a physical drawing is selected, or there is no drawing
+    this.canvasComponent?.processCommand(command);
   }
 
   onToolSelected(command: CanvasCommand) {
+    if (command.callback)
+    {
+      command.callback();
+      return;
+    }
+    
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
       this.cancelMerge();
@@ -1241,9 +1261,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
+    const countedCount = groupCount.countedCount;
+    const countedLength = groupCount.countedLength;
+    if(this.isFeatureQuantityColumn && this.isLengthCountAssemblies) {
+      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+    }
+    else {
+      const quantity = countedLength === 0 ? countedCount : countedLength;
 
-    this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
+      this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
+    }
   }
 
   onCanvasInputRequiredEvent(event: CanvasCallback) {

@@ -170,4 +170,12 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   saveLegend(drawingId: string, legend: Legend) {
     this.drawingsFacade.saveLegend(drawingId, legend);
   }
+
+  selectNextDrawing() {
+    this.drawingsFacade.nextDrawing();
+  }
+
+  selectPreviousDrawing() {
+    this.drawingsFacade.previousDrawing();
+  }
 }
