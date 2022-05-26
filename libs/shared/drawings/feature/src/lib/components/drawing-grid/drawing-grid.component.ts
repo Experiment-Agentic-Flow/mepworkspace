@@ -56,17 +56,17 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private confirmationDialog: ConfirmationDialog,
     private router: Router,
     ) {
+    this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
     this.configureGridOptions();
-     this.stateService.userId$
-      .pipe(
-        take(1),
-        tap((userId) => this.userId = userId),
-        map((userId) => `new-drawing-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+    this.stateService.userId$
+    .pipe(
+      take(1),
+      tap((userId) => this.userId = userId),
+      map((userId) => `new-drawing-grid-user-state-${userId}`)
+    )
+    .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.isBusy$ = this.drawingsFacade.busy$;
-    this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
   }
 
   dialogFns: DialogFnsType = { alert, custom };

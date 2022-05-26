@@ -73,7 +73,7 @@ describe('ExportService', () => {
       const exportProcessor = TestBed.inject(ExportProcessor);
       spyOn(exportProcessor,'exportCanvasToSvgPdf').and.returnValue(Promise.resolve(mockPDFDoc));
       const service: ExportService = TestBed.inject(ExportService);
-      service.exportDrawings(['drawing-1', 'drawing-2']).subscribe((_) => {
+      service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate').subscribe((_) => {
         expect(mockPDFDoc.output).toHaveBeenCalled();
         expect(libs.saveAs).toHaveBeenCalled();
         done();
@@ -85,7 +85,7 @@ describe('ExportService', () => {
       spyOn(exportProcessor, 'exportCanvasToSvgPdf').and.returnValue(Promise.reject());
       spyOn(exportProcessor, 'exportCanvasToPngPdf').and.returnValue(mockPDFDoc);
       const service: ExportService = TestBed.inject(ExportService);
-      service.exportDrawings(['drawing-1', 'drawing-2']).subscribe((_) => {
+      service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate').subscribe((_) => {
         expect(mockPDFDoc.output).toHaveBeenCalled();
         expect(libs.saveAs).toHaveBeenCalled();
         done();
@@ -96,7 +96,7 @@ describe('ExportService', () => {
       const exportProcessor = TestBed.inject(ExportProcessor);
       spyOn(exportProcessor,'exportCanvasToSvgPdf').and.returnValue(Promise.resolve(mockPDFDoc));
       const service: ExportService = TestBed.inject(ExportService);
-      service.exportDrawings(['drawing-1']).subscribe((_) => {
+      service.exportDrawings(['drawing-1'], 'test-estimate').subscribe((_) => {
         expect(mockPDFDoc.save).toHaveBeenCalled();
         done();
       });
@@ -107,7 +107,7 @@ describe('ExportService', () => {
       spyOn(exportProcessor,'exportCanvasToSvgPdf').and.returnValue(Promise.reject());
       spyOn(exportProcessor,'exportCanvasToPngPdf').and.returnValue(mockPDFDoc);
       const service: ExportService = TestBed.inject(ExportService);
-      service.exportDrawings(['drawing-1']).subscribe((_) => {
+      service.exportDrawings(['drawing-1'], 'test-estimate').subscribe((_) => {
         expect(mockPDFDoc.save).toHaveBeenCalled();
         done();
       });

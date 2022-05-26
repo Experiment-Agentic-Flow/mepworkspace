@@ -113,7 +113,7 @@ export class DrawingsEffects implements OnInitEffects {
     private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
-  ) {}
+  ) { }
 
   ngrxOnInitEffects() {
     // The following subscription is added after effects are initialized, because it depends on state
@@ -138,23 +138,25 @@ export class DrawingsEffects implements OnInitEffects {
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
-      switchMap((action: any) =>
+      ofType<LoadDrawings | RefreshDrawings>(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
+      withLatestFrom(this.stateService.isNoDrawingRequired$),
+      switchMap(([action, isNoDrawingRequired]) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((data) => {
             data = data.map((d) => {
               d.isDigitalDrawing = Boolean(d.imagePath || d.pngPath);
               return d;
             });
-
-            data.push(<any>{
-              id: action.estimateId,
-              estimateId: action.estimateId,
-              name: this.translocoService.translate('ticksheet.noDrawing'),
-              imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-              isDigitalDrawing: false,
-              order: 1000000,
-            });
+            if (isNoDrawingRequired) {
+              data.push(<any>{
+                id: action.estimateId,
+                estimateId: action.estimateId,
+                name: this.translocoService.translate('ticksheet.noDrawing'),
+                imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+                isDigitalDrawing: false,
+                order: 1000000,
+              });
+            }
             if (action.type === DrawingsActionTypes.LoadDrawings) {
               return new DrawingsLoaded(data);
             } else {
