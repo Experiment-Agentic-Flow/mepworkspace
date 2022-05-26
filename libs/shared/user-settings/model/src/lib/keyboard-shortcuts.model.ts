@@ -14,6 +14,8 @@ export enum KEY_BINDING_ACTION {
   fitToWindow = 'fitToWindow',
   crosshairs = 'crosshairs',
   addToRun = 'addToRun',
+  nextDrawing = 'nextDrawing',
+  previousDrawing = 'previousDrawing',
 }
 
 export type KeyboardShortcuts = {
