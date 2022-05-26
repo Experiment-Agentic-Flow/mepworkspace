@@ -18,3 +18,11 @@
 :host ::ng-deep .breadcrumb-inactive {
   color: $col_blue;
 }
+
+.flex-container {
+  display: flex;
+}
+
+.order-items-container {
+  margin: 0 16px;
+}
