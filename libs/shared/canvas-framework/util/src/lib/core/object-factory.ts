@@ -238,6 +238,15 @@ export class ObjectFactory {
     return sticky;
   }
 
+  static buildLinkedView(options) {
+    const properties = this.buildProperties(options);
+    // properties.left = pCoords.x;
+    // properties.top = pCoords.y;
+
+    const result = new fabric.LinkedView(options);
+    return result;
+  }
+
   // path group for SVGs
   static buildPathGroup(options: any, objects: FabricObject[], points: any) {
     const properties = this.buildProperties(options);
