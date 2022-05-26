@@ -63,7 +63,7 @@ describe('TotalsPageEngine', () => {
         item.recalcGrandTotalAndUnitCost(false);
 
         engine.items = [item];
-        engine.costtypecodes = ['Labor'];
+        engine.costTypeCodes = ['Labor'];
 
     });
 

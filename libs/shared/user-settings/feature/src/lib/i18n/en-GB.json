@@ -77,6 +77,8 @@
     "fitToWindow": "Fit to Window",
     "crosshairs": "Crosshairs",
     "addToRun": "Add to Run",
+    "previousDrawing": "Previous Drawing",
+    "nextDrawing": "Next Drawing",
     "previous": "Previous",
     "save": "Save",
     "cancel": "Cancel",

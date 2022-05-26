@@ -63,6 +63,7 @@ describe('ExportProcessor', () => {
     it('should return a canvas with given annotations and background drawing', async () => {
       // ARRANGE
       const canvas = {
+        add: jasmine.createSpy('canvas.add'),
         setWidth: jasmine.createSpy('canvas.setWidth'),
         setHeight: jasmine.createSpy('canvas.setHeight'),
         setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),

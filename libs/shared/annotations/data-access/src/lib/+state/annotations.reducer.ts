@@ -531,7 +531,11 @@ export function annotationsReducer(
             return;
           }
 
-          if (unlink.groupId && annotationGroup.id !== unlink.groupId) {
+          if (
+            unlink.groupId &&
+            annotationGroup.id !== unlink.groupId &&
+            annotationGroup.multiPageId !== unlink.groupId
+          ) {
             return;
           }
 

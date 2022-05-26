@@ -30,6 +30,7 @@ import {
   SharedLayersDataAccessModule
 } from '@hcworkspace/shared/layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
+import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application-guard/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -119,6 +120,7 @@ import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
+
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -134,6 +136,7 @@ import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-
         strictActionSerializability: false,
       },
     }),
+    SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
     SharedDrawingsFeatureModule,
@@ -172,7 +175,6 @@ import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-
     NgxResizeObserverModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
-    
   ],
   providers: [
     JobsGuard,

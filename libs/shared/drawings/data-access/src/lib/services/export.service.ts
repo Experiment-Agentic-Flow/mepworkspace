@@ -28,7 +28,7 @@ export class ExportService {
     private exportProcessor: ExportProcessor
   ) {}
 
-  exportDrawings(drawingIds: string[], estimateName: string = undefined): Observable<any> {
+  exportDrawings(drawingIds: string[], estimateName: string): Observable<any> {
     if (drawingIds.length > 1) {
       const zip = new libs.JSZip();
       const exportedDrawings$: Observable<any>[] = [];
