@@ -10,12 +10,9 @@ export class FabricExtensionsLinkedView {
   constructor(private svgRenderer: SvgRenderer) {}
 
   initialize() {
-    if (fabric.StickyNote) {
-      return;
-    }
-
     const LINKED_VIEW_SVG = 'play2.svg';
     const ASSET_PATH = '/assets/estimation/images';
+    const FILL_COLOUR = "#009ad9"
 
     const svgRenderer = this.svgRenderer;
 
@@ -24,15 +21,10 @@ export class FabricExtensionsLinkedView {
 
       groupType: 'linkedView',
 
-      toObject() {
-        return fabric.util.object.extend(this.callSuper('toObject'), undefined);
-      },
-
-
       _render(this: LinkedView, ctx: CanvasRenderingContext2D) {
         try {
           svgRenderer.setCanvasContext(ctx);
-          svgRenderer.renderFromCacheByUrl(`${ASSET_PATH}/${LINKED_VIEW_SVG}`, 25, '#009ad9', '#009ad9', () =>
+          svgRenderer.renderFromCacheByUrl(`${ASSET_PATH}/${LINKED_VIEW_SVG}`, 25, FILL_COLOUR , FILL_COLOUR, () =>
             this._requestRerender()
           );
         } catch (e) {
