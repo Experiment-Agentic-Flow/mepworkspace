@@ -689,7 +689,7 @@ export class CanvasManager {
 
     linkedViews.forEach(linkedView => {
       if(this.linkedPartnerIds.indexOf(linkedView.linkedViewId) === -1) {
-        linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false, linkedView.linkedViewId);
+        linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false);
         this.linkedPartnerIds.push(linkedView.linkedViewId);
       }
     });
