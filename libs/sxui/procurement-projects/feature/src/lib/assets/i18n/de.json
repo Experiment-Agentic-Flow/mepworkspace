@@ -56,7 +56,7 @@
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       }
     },
-    "orders":{
+    "orders": {
       "orderDetails": "Order Details",
       "projectName": "Name des Projekts",
       "bomName": "Stücklistenname",
@@ -73,8 +73,17 @@
       "shippingAddress": "Shipping Address",
       "billingAddress": "Billing Address",
       "internalNotes": "Internal Notes",
-      "orderStatuses":{
+      "orderStatuses": {
         "draft": "In Bearbeitung"
+      },
+      "orderItems": {
+        "title": "Artikel in Bestellung",
+        "itemDescription": "Artikel Bezeichnung",
+        "size": "Abmessung",
+        "price": "Preis",
+        "quantity": "Menge",
+        "totalCost": "Gesamtkosten der Bestellung",
+        "totalQty": "Gesamtmenge der Bestellung"
       }
     }
   },

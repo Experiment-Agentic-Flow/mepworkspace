@@ -82,6 +82,8 @@ describe('Shared settings feature transloco scope', () => {
       'fitToWindow',
       'crosshairs',
       'addToRun',
+      'previousDrawing',
+      'nextDrawing',
       'previous',
       'save',
       'cancel',
