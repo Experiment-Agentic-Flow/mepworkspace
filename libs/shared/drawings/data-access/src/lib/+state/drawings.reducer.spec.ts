@@ -50,7 +50,7 @@ import {
   SwapDrawings,
   GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError, SaveLegend, NextDrawing, PreviousDrawing,
 } from './drawings.actions';
-import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
+import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
 describe('Drawings Reducer', () => {
   let createDrawings;
@@ -959,21 +959,26 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('getFirstOrPreferedDrawingId()', () => {
+  describe('getFirstOrPreferredDrawingId()', () => {
     it('should return the drawing Id of the first digital drawing', () => {
       const mockDrawingList = [
-        { id: 'No-drawingId', order: 1000000 },
-        { id: 'drawing-1', order: 1 },
-        { id: 'drawing-2', order: 2 },
+        { id: 'No-drawingId', isDigitalDrawing: false, order: 1000000 },
+        { id: 'drawing-1', isDigitalDrawing: true, order: 1 },
+        { id: 'drawing-2', isDigitalDrawing: true, order: 2 },
       ] as Drawing[];
-      const result = getFirstOrPreferedDrawingId(mockDrawingList);
+      const result = getDigitalDrawingIdOrDefault(mockDrawingList);
       expect(result).toEqual('drawing-1');
     });
 
     it("should return the drawing Id of 'No Drawing' if no digital drawing is present", () => {
-      const mockDrawingList = [{ id: 'No-drawingId', order: 1000000 }] as Drawing[];
-      const result = getFirstOrPreferedDrawingId(mockDrawingList);
+      const mockDrawingList = [{ id: 'No-drawingId',  isDigitalDrawing: false, order: 1000000 }] as Drawing[];
+      const result = getDigitalDrawingIdOrDefault(mockDrawingList);
       expect(result).toEqual('No-drawingId');
+    });
+
+    it('should return undefined if there are no drawings', () => {
+      const result = getDigitalDrawingIdOrDefault([]);
+      expect(result).toBe(undefined);
     });
   });
 
