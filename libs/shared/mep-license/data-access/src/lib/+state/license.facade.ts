@@ -50,7 +50,8 @@ export class LicenseFacade {
   featureDevPriceLabourUnit$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
   featureLengthCountAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LengthCountAssemblies));
   featureQuantityColumn$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_QuantityColumn));
-  featureCraftTableAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CraftTableAssemblyTakeoff))
+  featureCraftTableAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CraftTableAssemblyTakeoff));
+  featureDevAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_AutomaticFittings));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
