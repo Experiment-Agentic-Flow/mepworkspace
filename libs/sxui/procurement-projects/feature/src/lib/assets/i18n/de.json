@@ -83,8 +83,8 @@
         "price": "Preis",
         "quantity": "Menge",
         "totalCost": "Gesamtkosten der Bestellung",
-        "totalQty": "Gesamtmenge der Bestellung",
-        "qtyTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden"
+        "totalQuantity": "Gesamtmenge der Bestellung",
+        "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden"
       }
     }
   },
