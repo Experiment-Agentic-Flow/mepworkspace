@@ -3,7 +3,7 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import { MODES } from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
