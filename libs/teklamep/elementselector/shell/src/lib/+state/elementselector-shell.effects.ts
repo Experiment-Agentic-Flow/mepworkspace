@@ -7,19 +7,13 @@ import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from './elementselector-shell.actions';
-import {
-  pipeCategories,
-  pipeFittingsCategories,
-  ductCategories,
-  ductFittingsCategories,
-  UtilsService,
-} from '@hcworkspace/teklamep/elementselector/util';
+import { UtilsService, emptyString } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { switchMap, map, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
-import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
@@ -46,7 +40,12 @@ export class ElementSelectorEffects {
               actions.initializeDisciplines({
                 editComponent: action.editComponent,
                 commonProperties: action.commonProperties,
-                disciplines: [{ id: UserConfig.Discipline, name: UserConfig.Discipline }],
+                disciplines: [
+                  {
+                    id: this.formatDisciplineName(UserConfig.Discipline),
+                    name: this.formatDisciplineName(UserConfig.Discipline),
+                  },
+                ],
               })
             )
           : this.filtersService.getAvailableDisciplines().pipe(
@@ -324,4 +323,13 @@ export class ElementSelectorEffects {
       )
     )
   );
+
+  private formatDisciplineName = (discipline: string) => {
+    const splittedItems = discipline.split(' ');
+    let result: string = emptyString;
+    splittedItems.forEach((item) => {
+      result += ' ' + item[0].toUpperCase() + item.slice(1).toLowerCase();
+    });
+    return result.trim();
+  };
 }
