@@ -3,7 +3,7 @@ import { SessionToken } from '../models/session-token.model';
 
 export enum MepAuthenticateActionTypes {
   Logout = '[MepAuthenticate] Logout',
-  LogoutProcessing = '[MepAuthenticate] Logout Start',
+  LogoutProcessing = '[MepAuthenticate] Logout Processing',
   LogoutSuccess = '[MepAuthenticate] Logout Success',
   SetToken = '[MepAuthenticate] SetToken',
   TokenRefreshSuccess = '[MepAuthenticate] Token Refresh Success',
