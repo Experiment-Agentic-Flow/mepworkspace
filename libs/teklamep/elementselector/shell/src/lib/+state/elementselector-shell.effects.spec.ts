@@ -240,7 +240,7 @@ describe('ElementSelectorEffects', () => {
     const mockDiscipline = 'testDiscipline';
     spyOnProperty(UserConfig, 'IsDisciplineGiven').and.returnValue(true);
     spyOnProperty(UserConfig, 'Discipline').and.returnValue(mockDiscipline);
-    const testDisciplines = [{ id: mockDiscipline, name: mockDiscipline }];
+    const testDisciplines = [{ id: 'Testdiscipline', name: 'Testdiscipline' }];
     actions$ = hot('-a', {
       a: actions.initializeFilters({
         commonProperties: null,
@@ -752,4 +752,15 @@ describe('ElementSelectorEffects', () => {
         })
       );
     });
+
+  [
+    { testInput: 'piping', expectedResult: 'Piping' },
+    { testInput: 'heating and cooling', expectedResult: 'Heating And Cooling' },
+  ].forEach((args) => {
+    it('formatDisciplineName$', () => {
+      const result = (esEffects as any).formatDisciplineName(args.testInput);
+
+      expect(result).toEqual(args.expectedResult);
+    });
+  });
 });
