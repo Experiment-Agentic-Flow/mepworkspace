@@ -107,13 +107,25 @@ describe('ESShell Reducer', () => {
     },
     filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
     trimbleId: {
@@ -238,7 +250,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -250,7 +262,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -262,7 +274,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -274,7 +286,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -286,7 +298,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -298,7 +310,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -310,7 +322,7 @@ describe('ESShell Reducer', () => {
           newShapeValue,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -322,7 +334,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -334,7 +346,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -346,7 +358,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           newValue,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -358,7 +370,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -370,7 +382,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -382,20 +394,20 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           newValue,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
           // initialize filter fitting
           ESActions.loadFittingsSuccess({
-            fittingsList: ['Pipe'],
+            fittingsMap: new Map<string, Property[]>([['Pipe', []]]),
             newFitting: 'Pipe',
           }),
           initialFiltersState.discipline,
           initialFiltersState.shape,
           'Pipe',
           initialFiltersState.selectedProductLine,
-          ['Pipe'],
+          new Map<string, Property[]>([['Pipe', []]]),
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -407,7 +419,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           true,
         ]
       )
@@ -428,7 +440,7 @@ describe('ESShell Reducer', () => {
           expect(result.shape).toEqual(expectedShape);
           expect(result.fitting).toEqual(expectedFitting);
           expect(result.selectedProductLine).toEqual(expectedProductLine);
-          expect(result.fittingsList).toEqual(expectedFittingList);
+          expect(result.fittingsMap).toEqual(expectedFittingList);
           expect(result.areFiltersDisabled).toEqual(expectedFiltersDisabledStatus);
         }
       );
@@ -653,7 +665,7 @@ describe('ESShell Reducer', () => {
       const results = getFittings(storeState);
 
       expect(results.fitting).toBe(storeState.filters.fitting);
-      expect(results.fittingsList).toBe(storeState.filters.fittingsList);
+      expect(results.fittingsMap).toBe(storeState.filters.fittingsMap);
     });
 
     it('getFiltersDisabledStatus', () => {

@@ -113,13 +113,20 @@ describe('TreeViewComponent', () => {
     },
     filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [{ id: 'test_discipline', name: 'test_discipline' }],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
     trimbleId: {
@@ -732,7 +739,6 @@ describe('TreeViewComponent', () => {
         TreeViewComponentMocks.deselectionWithEventAndParent
       )
       .it('test deselect element with parent and selected item', (input) => {
-
         const eventSpy = spyOn(input.event.itemElement.classList, 'remove');
         (document.createElement(TreeViewComponentMocks.divElement) as Element).appendChild(input.event.itemElement);
         const eventParentSpy = spyOn(input.event.itemElement.parentElement.classList, 'remove');
@@ -815,7 +821,7 @@ describe('TreeViewComponent', () => {
         component.selectedProductLine = selectedProductLine;
         const event = {
           component: {
-            expandItem: (param: string) => param
+            expandItem: (param: string) => param,
           },
         };
 
@@ -842,22 +848,25 @@ describe('TreeViewComponent', () => {
         ],
         [undefined, false, { manufacturerName: 'manufacturer_2', productLine: 'test' }, 2]
       )
-      .it('preselectProductLine', (editComponentMock, isComponentLoading, commonPropertiesMock, selectItemCalledTimes) => {
-        spyOn(component, 'selectProductLine');
-        store.setState({
-          ...mockedState,
-          editComponent: {
-            ...mockedState.editComponent,
-            editComponent: editComponentMock,
-            isComponentLoading,
-          },
-          commonProperties: { ...mockedState.commonProperties, commonProperties: commonPropertiesMock },
-        });
+      .it(
+        'preselectProductLine',
+        (editComponentMock, isComponentLoading, commonPropertiesMock, selectItemCalledTimes) => {
+          spyOn(component, 'selectProductLine');
+          store.setState({
+            ...mockedState,
+            editComponent: {
+              ...mockedState.editComponent,
+              editComponent: editComponentMock,
+              isComponentLoading,
+            },
+            commonProperties: { ...mockedState.commonProperties, commonProperties: commonPropertiesMock },
+          });
 
-        component.preselectProductLine();
+          component.preselectProductLine();
 
-        expect(component.selectProductLine).toHaveBeenCalledTimes(selectItemCalledTimes);
-      });
+          expect(component.selectProductLine).toHaveBeenCalledTimes(selectItemCalledTimes);
+        }
+      );
   });
 
   [

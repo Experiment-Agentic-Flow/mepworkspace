@@ -57,7 +57,7 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
         {},
         {},
         'inputObject',
@@ -131,6 +131,7 @@ describe('UserConfig', () => {
         expect(UserConfig.StringEmpty).toEqual('');
       }
     );
+
   using
     .cases(
       ['', OpenMode.ForFlowpaths],
@@ -148,7 +149,7 @@ describe('UserConfig', () => {
 
   using
     .cases(
-      ['', Discipline.Piping.toLocaleLowerCase()],
+      ['', undefined],
       ['Piping', Discipline.Piping.toLowerCase()],
       ['Ventilation', Discipline.Ventilation.toLowerCase()]
     )
