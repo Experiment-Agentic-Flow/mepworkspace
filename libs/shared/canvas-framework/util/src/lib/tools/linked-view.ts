@@ -63,32 +63,23 @@ export default class LinkedViewTool extends AnnotationTool {
   }
 
   addLink(svgPath, pCoords: { x: number; y: number }, invokeCallBack) {
-    // fabric.loadSVGFromURL(svgPath, (objects) => {
-    //   objects.forEach((obj) => (obj.fill = '#009ad9'));
-      // this.options.width = 384;
-      // this.options.height = 384;
-      // this.options.linkedViewPartnerId = linkedViewPartnerId;
+      const linkedView = ObjectFactory.buildLinkedView(this.options);
 
-      const linkView = ObjectFactory.buildLinkedView(this.options);
-      // linkView.scaleToWidth(50);
-      // linkView.scaleToHeight(50);
-
-      ActiveCanvas.canvas.add(linkView);
-      this.currentLinkAnnotations.push(linkView);
+      ActiveCanvas.canvas.add(linkedView);
+      this.currentLinkAnnotations.push(linkedView);
 
       if (invokeCallBack) {
         CallbackHandler.invoke({
           name: CANVAS_CALLBACK.linkedViewPointPlaced,
           type: 'notify',
           data: {
-            linkData: [this.dataSerializer.serializeObject(linkView)],
+            linkData: [this.dataSerializer.serializeObject(linkedView)],
             viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
           },
         });
       }
 
       ActiveCanvas.canvas.requestRenderAll();
-    // });
   }
 
   resetOptions() {

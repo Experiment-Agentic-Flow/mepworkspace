@@ -24,22 +24,12 @@ export class FabricExtensionsLinkedView {
 
       groupType: 'linkedView',
 
+      toObject() {
+        return fabric.util.object.extend(this.callSuper('toObject'), undefined);
+      },
+
+
       _render(this: LinkedView, ctx: CanvasRenderingContext2D) {
-        // const renderCanvas = {
-        //   ctx,
-        //   options: {
-        //     renderFill: () => this._renderFill(ctx),
-        //     renderStroke: () => this._renderStroke(ctx)
-        //   }
-        // };
-        // const renderStyle = {
-        //   circleStyle: this.circleStyle,
-        //   symbolPointId: this.symbolPointId,
-        //   size: this.radius * 2,
-        //   fill: this.fill,
-        //   stroke: {width: this.strokeWidth, color: this.stroke},
-        //   cacheMissCallback: () => this._requestRerender(),
-        // };
         try {
           svgRenderer.setCanvasContext(ctx);
           svgRenderer.renderFromCacheByUrl(`${ASSET_PATH}/${LINKED_VIEW_SVG}`, 25, '#009ad9', '#009ad9', () =>
