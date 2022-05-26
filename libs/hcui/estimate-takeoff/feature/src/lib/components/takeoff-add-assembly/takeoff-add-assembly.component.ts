@@ -245,8 +245,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.showBusy = true;
       this.estimateLineItem.origin = Origin.Manual;
       this.estimateLineItem.annotationGroupId = this.annotationGroupId;
-      this.estimateLineItem.assemblyCount = this.countQuantity;
-      this.estimateLineItem.assemblyLength = this.lengthQuantity;
 
       let wbsNodes: WbsNodeExtended[] = [];
       if (this.addAssemblyForm.value.workBreakdowns != null) {
