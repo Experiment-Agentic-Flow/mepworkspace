@@ -10,9 +10,12 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
-
+  let drawingFacade: Partial<DrawingsFacade>;
+  
   beforeEach(() => {
-    licenseFacade = {};
+    licenseFacade = {
+      featureFlagData$: of(),
+    };
     const sharedSettingsFacadeStub = <any>{
       canvasSettings$: of(''),
       polarSettings$: of(''),
@@ -22,8 +25,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     const layersFacadeStub = {
       activeLayerId$: of()
     };
-    const drawingsFacadeStub = {
-      selectedDrawing$: of()
+    drawingFacade = {
+      selectedDrawing$: of(),
+      previousDrawing() { },
+      nextDrawing() { },
     }
 
     TestBed.configureTestingModule({
@@ -33,7 +38,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub},
         { provide: LayersFacade, useFactory: () => layersFacadeStub},
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub}
+        { provide: DrawingsFacade, useFactory: () => drawingFacade}
       ],
     });
   });
@@ -219,5 +224,23 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         expect(subject.enableLinkedViewTool$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should call the nextDrawing on the DrawingsFacade when selectNextDrawing is called', () => {
+    const facadeSpy = spyOn(drawingFacade, 'nextDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectNextDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the previousDrawing on the DrawingsFacade when selectPreviousDrawing is called', () => {
+    const facadeSpy = spyOn(drawingFacade, 'previousDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectPreviousDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
   });
 });
