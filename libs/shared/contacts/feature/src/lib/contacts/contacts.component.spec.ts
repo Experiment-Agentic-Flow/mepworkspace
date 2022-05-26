@@ -175,7 +175,7 @@ describe('ContactsComponent', () => {
 
   it('grid should have the spinner disabled by default', () => {
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    
+
     expect(mepGrid.isLoadPanelDisabled).toEqual(true);
   });
 
@@ -457,16 +457,47 @@ describe('ContactsComponent', () => {
     }));
   });
 
+  describe('onChangeEditingContact', () => {
+    it('should select the row of curentSelectedContactIndex', () => {
+      component.currentSelectedContactIndex = 1;
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            selectRowsByIndexes() {},
+          },
+        },
+      };
+
+      const changeEditingSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRowsByIndexes');
+      component.onKeepEditing();
+
+      expect(changeEditingSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('canDeactivate', () => {
     using.cases([true], [false]).it('should return true if the component was just created', (isEdit) => {
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
       fixture = TestBed.createComponent(ContactsComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const formChanged = {
         isChangedForm: false,
         isEdit: isEdit,
       };
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getRowIndexByKey() {},
+            getSelectedRowKeys() {
+              return of([]);
+            },
+          },
+        },
+      };
+
       component.onFormContactChanged(formChanged);
       fixture.detectChanges();
 
@@ -487,6 +518,18 @@ describe('ContactsComponent', () => {
           isChangedForm: true,
           isEdit: isEdit,
         };
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              getRowIndexByKey() {},
+              getSelectedRowKeys() {
+                return of([]);
+              },
+            },
+          },
+        };
+
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
 
@@ -520,6 +563,18 @@ describe('ContactsComponent', () => {
           isChangedForm: true,
           isEdit: isEdit,
         };
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              getRowIndexByKey() {},
+              getSelectedRowKeys() {
+                return of([]);
+              },
+            },
+          },
+        };
+
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
 
