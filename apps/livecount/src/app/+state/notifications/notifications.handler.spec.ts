@@ -967,5 +967,21 @@ describe('NotificationsHandler', () => {
         ]);
       });
     });
+
+    describe('rejectDrawingDelete', () => {
+      it('should restore deleted drawing', () => {
+        const actionParams = {
+          drawingId: 'drawingId',
+          message: 'test-message',
+        };
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.rejectDrawingDelete,
+          actionParams,
+        });
+
+        expect(drawingsFacade.restoreDrawing).toHaveBeenCalledWith(actionParams.drawingId);
+      });
+    });
   });
 });
