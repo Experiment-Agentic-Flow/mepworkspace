@@ -111,7 +111,7 @@
     "shared-drawings-feature": "libs/shared/drawings/feature",
     "shared-drawings-model": "libs/shared/drawings/model",
     "shared-drawings-ui": "libs/shared/drawings/ui",
-    "shared-error-feature": "libs/shared/error/feature",
+    "shared-application-error-feature": "libs/shared/application-error/feature",
     "shared-estimates-data-access": "libs/shared/estimates/data-access",
     "shared-estimates-feature": "libs/shared/estimates/feature",
     "shared-estimates-model": "libs/shared/estimates/model",
