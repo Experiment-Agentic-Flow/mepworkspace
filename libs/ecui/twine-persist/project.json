@@ -11,7 +11,7 @@
         "tsConfig": "libs/ecui/twine-persist/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twine-persist/karma.conf.js"
       },
-      "outputs": ["testreports/twine-persist"]
+      "outputs": ["testreports/ecui-twine-persist"]
     },
     "lint": {
       "builder": "@angular-eslint/builder:lint",

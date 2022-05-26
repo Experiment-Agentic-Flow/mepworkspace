@@ -20,7 +20,7 @@ import { ViewStateRows } from './view-state-rows';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { FilterChangeTypes } from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod } from '../../../../../../utils-common/src/lib/components/change/change-method';
-import { DefaultViewRecManager } from 'libs/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager';
+import { DefaultViewRecManager } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager';
 import { TestBed } from '@angular/core/testing';
 
 class SimpleGroupRec implements ViewGroupRec {
