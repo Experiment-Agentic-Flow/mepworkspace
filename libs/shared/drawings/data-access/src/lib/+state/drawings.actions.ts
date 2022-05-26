@@ -31,6 +31,10 @@ export enum DrawingsActionTypes {
   DeleteDrawingsError = '[Drawings] Delete Drawings Error',
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
 
+  NextDrawing = '[Drawings] Display Next Drawing',
+
+  PreviousDrawing = '[Drawings] Display Previous Drawing',
+
   UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
   UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
   UpdateCustomerForDrawingsOfEstimateError = '[Drawings] Update Customer for Drawings of Estimate Error',
@@ -218,6 +222,16 @@ export class DeleteDrawingsError implements Action {
 export class DeleteDrawingsSuccess implements Action {
   readonly type= DrawingsActionTypes.DeleteDrawingsSuccess;
   constructor(public drawingIds: string[]) {}
+}
+
+export class NextDrawing implements Action {
+  readonly type = DrawingsActionTypes.NextDrawing;
+  constructor() { }
+}
+
+export class PreviousDrawing implements Action {
+  readonly type = DrawingsActionTypes.PreviousDrawing;
+  constructor() { }
 }
 
 export class UpdateCustomerForDrawingsOfEstimate implements Action {
@@ -471,7 +485,7 @@ export class RefreshDrawingsSuccess implements Action {
 
 export class DownloadDrawings implements Action {
   readonly  type = DrawingsActionTypes.DownloadDrawings;
-  constructor(public drawingIds: string[]){}
+  constructor(public drawingIds: string[], public estimateName: string = undefined){}
 }
 
 export class DownloadDrawingsSuccess implements Action {
@@ -489,6 +503,8 @@ export type DrawingsAction =
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
+  | NextDrawing
+  | PreviousDrawing
   | SwapDrawings | SwapDrawingsSuccess | SwapDrawingsError
   | EditDrawingName | EditDrawingNameSuccess | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusSuccess | EditDrawingStatusError
@@ -524,6 +540,10 @@ export const fromDrawingsActions = {
 
   DeleteDrawing,
   DeleteDrawingSuccess,
+
+  NextDrawing,
+  
+  PreviousDrawing,
 
   EditDrawingName,
   EditDrawingNameSuccess,

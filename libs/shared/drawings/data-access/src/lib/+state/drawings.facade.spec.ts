@@ -23,6 +23,8 @@ import {
   GetDrawingsWithAnnotations,
   LoadDrawings,
   LoadDrawingScales,
+  NextDrawing,
+  PreviousDrawing,
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   SaveCalibratedDrawingScale,
@@ -291,6 +293,30 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('NextDrawing', () => {
+    it('should dispatch NextDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.nextDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new NextDrawing());
+    });
+  });
+
+  describe('PreviousDrawing', () => {
+    it('should dispatch PreviousDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.previousDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new PreviousDrawing());
+    });
+  });
+
   describe('editDrawingName', () => {
     it('should dispatch an EditDrawingName action', () => {
       const mockStore = TestBed.inject(Store);
@@ -550,8 +576,8 @@ describe('DrawingsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(DrawingsFacade);
-      subject.downloadDrawings(['drawing-id']);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id']));
+      subject.downloadDrawings(['drawing-id'], 'test-estimate');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id'], 'test-estimate'));
     });
   });
 });

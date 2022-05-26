@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, ToolsProvider, StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -28,6 +29,8 @@ describe('DrawingViewerComponent', () => {
   let toolsProvider: ToolsProvider;
   let annotationsFacade: AnnotationsFacade;
   let stateServiceStub: StateService;
+  let canvasStateService: CanvasStateService;
+  let estimatesFacade: EstimatesFacade;
   let mockActivatedRoute: ActivatedRoute;
   let mockDrawingViewerStore: DrawingViewerStore;
   let toastService;
@@ -45,6 +48,8 @@ describe('DrawingViewerComponent', () => {
       allScales$: of(),
       selectedSubJob$: of()
     };
+
+    canvasStateService = <any>{};
 
     annotationsFacade = <any>{
       isCanvasRefreshEnabled$: of(false),
@@ -93,6 +98,7 @@ describe('DrawingViewerComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateServiceStub },
+        { provide: CanvasStateService, useFactory: () => canvasStateService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: DrawingViewerStore, useValue: mockDrawingViewerStore },
