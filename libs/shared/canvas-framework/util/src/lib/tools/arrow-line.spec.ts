@@ -238,6 +238,22 @@ describe('ArrowLineTool', () => {
     });
   });
 
+  describe('onKeyDown', () => {
+    beforeEach(() => {
+      spyOn(arrowLineTool, 'cancelRun');
+    });
+
+    it('should cancel run if key is escape', () => {
+      arrowLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
+      expect(arrowLineTool.cancelRun).toHaveBeenCalledWith({ isExternal: true });
+    });
+
+    it('should do nothing for other keys than escape', () => {
+      arrowLineTool.onKeyDown({});
+      expect(arrowLineTool.cancelRun).not.toHaveBeenCalled();
+    });
+  });
+
   describe('cancelRun', () => {
     it('should cancel run', () => {
       const spyResetToolState = spyOn<any>(arrowLineTool, 'resetToolState');

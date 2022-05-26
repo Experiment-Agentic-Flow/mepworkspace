@@ -101,6 +101,14 @@ export default class ArrowLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
+  onKeyDown(e) {
+    if (e.which === Constants.KEY_CODES.Escape) {
+      //set isExternal = true don't send message to desktop application
+      //arrow is not a link annotation
+      this.cancelRun({ isExternal: true });
+    }
+  }
+
   cancelRun(args: { isExternal?: boolean }): void {
     this.objectsToSave.forEach((objectToSave) => {
       this.canvas.remove(objectToSave);

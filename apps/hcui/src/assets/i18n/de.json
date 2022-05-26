@@ -531,6 +531,7 @@
     },
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
+    "craftTableAssemblyTakeoff": "Baugruppe",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
@@ -851,7 +852,9 @@
       "undo": "Rückgängig machen",
       "copy": "Kopieren",
       "paste": "Einfügen",
-      "addToRun": "Zum Ausführen hinzufügen"
+      "addToRun": "Zum Ausführen hinzufügen",
+      "previousDrawing": "Vorherige Zeichnung",
+      "nextDrawing": "Nächste Zeichnung"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
