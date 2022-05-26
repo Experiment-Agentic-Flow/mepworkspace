@@ -26,7 +26,8 @@ import {
   CanvasComponent,
   HoverPanelComponent,
   ToolsProvider,
-  ToolsService
+  ToolsService,
+  StateService as CanvasStateService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import {
@@ -76,6 +77,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
   let stateService: StateService;
+  let canvasStateService: CanvasStateService;
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
@@ -278,6 +280,11 @@ describe('DrawingsCanvasBaseComponent', () => {
       featureLengthCountAssemblies$: of(),
     };
 
+    canvasStateService = <any>{
+      selectNextDrawing() {},
+      selectPreviousDrawing() {},
+    };
+
     scalesService = <any>{
       scales$: of([]),
       selectedScale$: of({
@@ -311,7 +318,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.currentMultiPageRunInfo$ = of();
 
     linkedViewService = MockService(LinkedViewService);
-    spyOn(linkedViewService,"getTemporaryLinksForDrawing").and.returnValue([]);
+    spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
     linkedViewService.linkingInProgress$ = of(false);
 
     canvasManager = MockService(CanvasManager);
@@ -385,6 +392,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateService },
+        { provide: CanvasStateService, useFactory: () => canvasStateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: ScalesService, useFactory: () => scalesService },
@@ -435,7 +443,10 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should reset annotations if drawing scale changed', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scale: { id: 'scale-1' } } as Drawing);
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({
+        id: 'drawingId-1',
+        scale: { id: 'scale-1' },
+      } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
       component.ngOnInit();
@@ -1162,6 +1173,19 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.onAnnotationFilterChange).not.toHaveBeenCalled();
         expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
+      });
+
+      it(`should not call process command when the command has callback function`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          callback: ()=>{},
+        };
+        spyOn(dummyCanvasCommand, 'callback');
+
+        component.onToolSelected(dummyCanvasCommand);
+        
+        expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
+        expect(component.processCommand).not.toHaveBeenCalled();
       });
     });
 
@@ -2208,15 +2232,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('drawingLoadedCallback', () => {
       it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set', () => {
-
-        component.activeDrawing = <any>{ id: 'drawing-id-2', scale: { id: '1222',}, scaleId: '1222' };
+        component.activeDrawing = <any>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
         spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id-1' });
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
+          revisionId: 'drawing-id-1',
+        });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback
+          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         });
 
         expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
@@ -2226,11 +2251,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.activeDrawing = <any>{ id: 'drawing-id' };
 
         spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
+          revisionId: 'drawing-id',
+        });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback
+          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         });
 
         expect(component.processCommand).not.toHaveBeenCalled();
@@ -3093,19 +3120,18 @@ describe('DrawingsCanvasBaseComponent', () => {
           action: 'saveGroups',
           data: {
             objects: [
-              { annotationGroup: {id: "123"} , crudOperation: 'delete' },
-              { annotationGroup: {id: "456"} , crudOperation: 'delete' },
+              { annotationGroup: { id: '123' }, crudOperation: 'delete' },
+              { annotationGroup: { id: '456' }, crudOperation: 'delete' },
             ],
             options: { actionType: ActionType.linkedViewDelete },
           },
         };
 
-
         component.onDataChanged(fakeEvent);
 
         expect(annotationsFacade.deleteLinkedViewAnnotations).toHaveBeenCalledWith([
-          { annotationGroup: {id: "123"} , crudOperation: 'delete' },
-        { annotationGroup: {id: "456"} , crudOperation: 'delete' },
+          { annotationGroup: { id: '123' }, crudOperation: 'delete' },
+          { annotationGroup: { id: '456' }, crudOperation: 'delete' },
         ]);
       });
 
@@ -3118,7 +3144,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             options: { actionType: 'split' },
           },
         };
-
 
         component.selectedEstimateId = 'b2';
         component.activeDrawing = <any>{ id: 'c3' };
@@ -3241,8 +3266,12 @@ describe('DrawingsCanvasBaseComponent', () => {
     it(`should set value for annotationGroups and filter by drawing id is the same as the selected drawing,
     update the annotation filter categories, and run filtering on the annotation groups and set isMergeToastShown to false`, () => {
       const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{id: "123"})
-      const groups = <any>[{ id: 'gid0', drawingId: "123"}, { id: 'gid1', drawingId: "123" }, { id: 'gid2', drawingId: "567"}];
+      stateService.selectedDrawing$ = of(<any>{ id: '123' });
+      const groups = <any>[
+        { id: 'gid0', drawingId: '123' },
+        { id: 'gid1', drawingId: '123' },
+        { id: 'gid2', drawingId: '567' },
+      ];
       annotationsFacade.annotationGroups$ = of(groups);
 
       const linkedViewService = TestBed.inject(LinkedViewService);
@@ -3258,13 +3287,15 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.annotationGroups).toEqual(<any>[{ id: 'gid0', drawingId: "123"}, { id: 'gid1', drawingId: "123" }]);
+      expect(component.annotationGroups).toEqual(<any>[
+        { id: 'gid0', drawingId: '123' },
+        { id: 'gid1', drawingId: '123' },
+      ]);
       expect(updateSpy).toHaveBeenCalled();
       expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
       expect(component.isMergeToastShown).toEqual(false);
       expect(component.isSplitToastShown).toEqual(false);
     });
-
 
     it('should set default annotation filter state if a drawing change occurred', () => {
       spyOn(component, 'updateAnnotationFilterCategories');
@@ -3302,7 +3333,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.drawingChanged = false;
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
-      const groups = <any>[{ id: 'gid0', subJobId: '1', drawingId: "mockDrawingId1" }, { id: 'gid1', drawingId: "'mockDrawingId1" }];
+      const groups = <any>[
+        { id: 'gid0', subJobId: '1', drawingId: 'mockDrawingId1' },
+        { id: 'gid1', drawingId: "'mockDrawingId1" },
+      ];
       annotationsFacade.annotationGroups$ = of(groups);
 
       component.startSubscriptions();
@@ -3525,7 +3559,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should not dispatch cancelRun when drawing is changed and MultiPageRunInProgress is active', () => {
       const selectedDrawing = <any>{ id: 'drawing-id', scale: { id: 'test-1' } };
 
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
+        revisionId: 'some-id',
+      });
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
       spyOn(component, 'processCommand');
@@ -3539,7 +3575,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should dispatch cancelRun when drawing is changed and MultiPageRunInProgress is not active', () => {
       const selectedDrawing = <any>{ id: 'drawing-id', scale: { id: 'test-1' } };
 
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
+        revisionId: 'some-id',
+      });
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
       spyOn(component, 'processCommand');
@@ -3864,7 +3902,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should NOT populate the filter state layers if there are undefined annotation layers', () => {
-        component.annotationLayers = [ undefined ];
+        component.annotationLayers = [undefined];
 
         component.setDefaultAnnotationFilterState();
 
@@ -3909,7 +3947,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.cancelMerge).toHaveBeenCalled();
         expect(component.cancelSplit).toHaveBeenCalled();
       });
-
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
         const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
@@ -5154,8 +5191,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.isMultiPageRunInProgress$ = of(false);
 
-      spyOn(activeCanvasService, "setMultiPageRunInfo");
-      spyOn(activeCanvasService, "clearMultiPageRunInfo");
+      spyOn(activeCanvasService, 'setMultiPageRunInfo');
+      spyOn(activeCanvasService, 'clearMultiPageRunInfo');
     });
 
     it(`should set isMultiPageRunInProgress as true when activateMultiPageRunTool() is invoked`, (done) => {
@@ -5163,13 +5200,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeCanvasService.multiPageRunInprogress$ = of(true);
       component.isMultiPageRunInProgress$ = of(true);
 
-      component.activateMultiPageRun(<any>{ revisionId: "drawing-id-1" });
+      component.activateMultiPageRun(<any>{ revisionId: 'drawing-id-1' });
 
       component.isMultiPageRunInProgress$.subscribe((runInProgress) => {
         expect(runInProgress).toBeTruthy();
         done();
       });
-      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({ revisionId: "drawing-id-1" });
+      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({ revisionId: 'drawing-id-1' });
       expect(operationSpy).toHaveBeenCalled();
     });
 
@@ -5213,7 +5250,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.displayHoverPanel).toBeTruthy();
     }));
 
-
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
@@ -5224,13 +5260,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       const data = {
         tooltipInfo: {
           display: true,
-          object: { groupType: 'linkedView', linkedView: { linkedViewPartnerDrawingId: 'drawingId' }},
+          object: { groupType: 'linkedView', linkedView: { linkedViewPartnerDrawingId: 'drawingId' } },
           coords: { x: 1, y: 1 },
         },
       };
       const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data };
       component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual(jasmine.objectContaining({linkedView: { linkedViewPartnerDrawingId: 'drawingId', linkDrawingName: 'drawing name' }}));
+      expect(component.hoverInfo).toEqual(
+        jasmine.objectContaining({
+          linkedView: { linkedViewPartnerDrawingId: 'drawingId', linkDrawingName: 'drawing name' },
+        })
+      );
       expect(component.displayHoverPanel).toBeTruthy();
     }));
 
@@ -5257,7 +5297,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onHoverPanelEvent', () => {
     it('should call changeDrawing with the drawingId', () => {
-      const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' }
+      const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' };
       const changeSpy = spyOn(component, 'changeDrawing');
       component.onHoverPanelEvent(data);
       expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
@@ -5342,13 +5382,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(component.cancelCurrentTakeoff, 'emit');
       component.onCancelCurrentTakeoff();
       expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
-    })
+    });
   });
 
   describe('onNavigateToLinkedView', () => {
     it('should navigate to the linked view', () => {
-
-      const link = {drawingId: 'dummy-id', viewport: {a: 321}};
+      const link = { drawingId: 'dummy-id', viewport: { a: 321 } };
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
 

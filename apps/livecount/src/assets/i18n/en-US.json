@@ -112,7 +112,9 @@
       "undo": "Undo",
       "copy": "Copy",
       "paste": "Paste",
-      "addToRun": "Add to Run"
+      "addToRun": "Add to Run",
+      "previousDrawing": "Previous Drawing",
+      "nextDrawing": "Next Drawing"
     },
     "drawingScale": {
       "noScale": "No Scale",

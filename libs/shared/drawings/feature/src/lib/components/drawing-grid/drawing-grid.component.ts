@@ -39,9 +39,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   selectAll = false;
   userId: string = undefined;
   selectedEstimateId: string;
+  selectedEstimateName: string;
   uploadButtonId = 'new-drawing-list-upload-button';
   useTrimbleConversionService: boolean;
-  noRowsSelected$ = new BehaviorSubject(true);
+  noDigitalDrawingsSelected$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   drawingExportDisabled$: Observable<boolean>;
@@ -55,17 +56,17 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private confirmationDialog: ConfirmationDialog,
     private router: Router,
     ) {
+    this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
     this.configureGridOptions();
-     this.stateService.userId$
-      .pipe(
-        take(1),
-        tap((userId) => this.userId = userId),
-        map((userId) => `new-drawing-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+    this.stateService.userId$
+    .pipe(
+      take(1),
+      tap((userId) => this.userId = userId),
+      map((userId) => `new-drawing-grid-user-state-${userId}`)
+    )
+    .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.isBusy$ = this.drawingsFacade.busy$;
-    this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -107,9 +108,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       })
     });
 
-    this.stateService.selectedEstimateId$
+
+    this.stateService.selectedEstimate$
       .pipe(take(1))
-      .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
+      .subscribe((selectedEstimate) => {
+        this.selectedEstimateId = selectedEstimate.id;
+        this.selectedEstimateName = selectedEstimate.name;
+      });
   }
 
   ngAfterViewInit() {
@@ -156,13 +161,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.toolbarOptions.items = [
       { ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
-        disableItem$: this.noRowsSelected$,
+        disableItem$: this.noDigitalDrawingsSelected$,
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
         templateCssClass: 'ticons-scale'
       },
       { ...defaultCustomButtonToolbarItem,
         id: 'downloadDrawingsMenuButton',
-        disableItem$: this.noRowsSelected$,
+        disableItem$: this.noDigitalDrawingsSelected$,
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.download'),
         templateCssClass: 'ticons ticons-file_download',
         iconOnly: true,
@@ -343,24 +348,29 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({ selectedRowKeys, component, selectedRowsData }: any) {
-    if (selectedRowsData.some(x => x.isConverting))
+    if (selectedRowsData.some(x => x.isConverting)) {
       return;
+    }
+
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
-      this.noRowsSelected$.next(false);
+      this.noDigitalDrawingsSelected$.next(false);
       this.disableDeleteDrawing$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
-      this.noRowsSelected$.next(true);
+      this.noDigitalDrawingsSelected$.next(true);
       this.disableDeleteDrawing$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
-      this.noRowsSelected$.next(false);
+      this.noDigitalDrawingsSelected$.next(false);
       this.disableDeleteDrawing$.next(false);
     }
-    this.noRowsSelected$.next(this.selectAll === false)
+    this.noDigitalDrawingsSelected$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
 
+    if(selectedRowsData.some(x => !x.isDigitalDrawing)){
+      this.noDigitalDrawingsSelected$.next(true);
+    }
     // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
       ...this.gridOptions,
@@ -479,6 +489,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   download() {
     const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
-    this.drawingsFacade.downloadDrawings(selectedDrawingIds);
+    this.drawingsFacade.downloadDrawings(selectedDrawingIds, this.selectedEstimateName);
   }
 }

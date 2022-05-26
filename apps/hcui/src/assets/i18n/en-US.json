@@ -531,6 +531,7 @@
     },
     "auditTrail": "Audit Trail",
     "favoritesTakeoff": "Favorites",
+    "craftTableAssemblyTakeoff": "Assemblies",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -851,7 +852,9 @@
       "undo": "Undo",
       "copy": "Copy",
       "paste": "Paste",
-      "addToRun": "Add to Run"
+      "addToRun": "Add to Run",
+      "previousDrawing": "Previous Drawing",
+      "nextDrawing": "Next Drawing"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
