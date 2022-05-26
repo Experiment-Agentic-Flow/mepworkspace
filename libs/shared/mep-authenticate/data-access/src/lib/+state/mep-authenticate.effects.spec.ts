@@ -14,11 +14,7 @@ import { SessionResponse } from '../models/session-response.model';
 import { SessionToken } from '../models/session-token.model';
 import { MepCredentialService } from '../services/mep-credential.service';
 import { TokenParserService } from '../services/token-parser.service';
-import {
-    Authorize, GetSession, GetSessionError, Login, LoginIsValid, Logout, LogoutProcessing,
-    LogoutSuccess, SetToken, TokenRefreshFailed,
-    TokenRefreshSuccess, UpdateAccessToken
-} from './mep-authenticate.actions';
+import * as MepAuthenticateActionTypes from './mep-authenticate.actions';
 import { MepAuthenticateEffects } from './mep-authenticate.effects';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 
@@ -103,7 +99,7 @@ describe('MepAuthenticateEffects', () => {
     });
   });
 
-  describe('logout$', () => {
+  describe('logoutWhenLicenseRenewFailed$', () => {
     it('should logout the user when maximun number of allowed renewal of pooled license occurs', () => {
       const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       authenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
@@ -112,7 +108,7 @@ describe('MepAuthenticateEffects', () => {
 
       actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailureCausedByInactivity() });
 
-      expect(subject.logout$).toBeObservable(hot('a', { a: new Logout() }));
+      expect(subject.logoutWhenLicenseRenewFailed$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.Logout() }));
     });
 
     it('should logout the user when the renewal of pooled license failed', () => {
@@ -123,13 +119,16 @@ describe('MepAuthenticateEffects', () => {
 
       actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailure({ error }) });
 
-      expect(subject.logout$).toBeObservable(hot('a', { a: new Logout() }));
+      expect(subject.logoutWhenLicenseRenewFailed$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.Logout() }));
     });
   });
 
   describe('navigateToLogout$', () => {
     it(`should navigate to 'logout' page`, () => {
-      actions$ = of(new Logout());
+      actions$ = of(new MepAuthenticateActionTypes.Logout());
+
+      const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      authenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
 
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
@@ -140,13 +139,14 @@ describe('MepAuthenticateEffects', () => {
         emits.push(x);
       });
 
+      expect(emits[0]).toEqual(new MepAuthenticateActionTypes.LogoutProcessing('uuid'));
       expect(routerSpy).toHaveBeenCalled();
     });
   });
 
   describe('authLogout$', () => {
     it('should log out', () => {
-      actions$ = of(new LogoutProcessing('payload'));
+      actions$ = of(new MepAuthenticateActionTypes.LogoutProcessing('payload'));
       const credServiceStub = TestBed.inject(MepCredentialService);
       const logoutSpy = spyOn(credServiceStub, 'logout').and.callFake(() => of(true));
       const emissions = [];
@@ -156,6 +156,7 @@ describe('MepAuthenticateEffects', () => {
         emissions.push(x);
       });
 
+      expect(emissions[0]).toEqual(new MepAuthenticateActionTypes.ClearToken());
       expect(logoutSpy).toHaveBeenCalled();
     });
   });
@@ -164,6 +165,7 @@ describe('MepAuthenticateEffects', () => {
     it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.isAuthenticated$ = of(false);
+      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
 
       const credentialsServiceStub = TestBed.inject(MepCredentialService);
       spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url');
@@ -173,22 +175,26 @@ describe('MepAuthenticateEffects', () => {
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.inject(MepAuthenticateEffects);
 
-      actions$ = hot('a', { a: new LogoutSuccess({} as any) });
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.LogoutSuccess({} as any) });
 
-      subject.loggedOut$.subscribe(() => {
-        expect(routerSpy).toHaveBeenCalledWith([
-          'externalRedirect',
-          { externalUrl: 'logout-url?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri' },
-        ]);
+      const emissions = [];
+      subject.loggedOut$.subscribe((result) => {
+        emissions.push(result);
         done();
       });
       getTestScheduler().flush();
+
+      expect(routerSpy).toHaveBeenCalledWith([
+        'externalRedirect',
+        { externalUrl: 'logout-url?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri' },
+      ]);
+      expect(emissions[0]).toEqual([new MepAuthenticateActionTypes.LogoutSuccess({} as any), false]);
     });
   });
 
   describe('getSession$', () => {
     it('should get a sessions', () => {
-      actions$ = of(new GetSession());
+      actions$ = of(new MepAuthenticateActionTypes.GetSession());
       const credServiceStub = TestBed.inject(MepCredentialService);
       const isSessionValidSpy = spyOn(credServiceStub, 'isSessionValid').and.callFake(() => of({} as SessionToken));
       const emissions = [];
@@ -198,6 +204,7 @@ describe('MepAuthenticateEffects', () => {
         emissions.push(x);
       });
 
+      expect(emissions[0]).toEqual(new MepAuthenticateActionTypes.SessionAcquired());
       expect(isSessionValidSpy).toHaveBeenCalled();
     });
 
@@ -206,9 +213,9 @@ describe('MepAuthenticateEffects', () => {
       spyOn(mepCredentialService, 'isSessionValid').and.throwError({} as any);
       const mepAuthenticateEffects = TestBed.inject(MepAuthenticateEffects);
 
-      actions$ = hot('a', { a: new GetSession() });
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.GetSession() });
 
-      expect(mepAuthenticateEffects.getSession$).toBeObservable(hot('a', { a: new GetSessionError({} as any) }));
+      expect(mepAuthenticateEffects.getSession$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.GetSessionError({} as any) }));
     });
   });
 
@@ -223,11 +230,11 @@ describe('MepAuthenticateEffects', () => {
       const sessionToken = { accessToken, name: 'Jane Doe' } as SessionToken;
       (tokenParserService.buildSessionToken as jasmine.Spy).and.callFake(() => sessionToken);
 
-      actions$ = hot('a', { a: new Authorize(accessToken) });
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.Authorize(accessToken) });
 
       const subject = TestBed.inject(MepAuthenticateEffects);
 
-      expect(subject.authorize$).toBeObservable(hot('a', { a: new SetToken(sessionToken) }));
+      expect(subject.authorize$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.SetToken(sessionToken) }));
       expect(credServiceStub.getSession).toHaveBeenCalledWith(accessToken);
       expect(tokenParserService.buildSessionToken).toHaveBeenCalledWith(sessionResponse);
     });
@@ -238,7 +245,7 @@ describe('MepAuthenticateEffects', () => {
       const credServiceStub = TestBed.inject(MepCredentialService);
       spyOn(credServiceStub, 'getSession').and.returnValue(of(null));
 
-      actions$ = hot('a', { a: new Authorize(accessToken) });
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.Authorize(accessToken) });
 
       const subject = TestBed.inject(MepAuthenticateEffects);
 
@@ -265,11 +272,11 @@ describe('MepAuthenticateEffects', () => {
       const refreshedToken = { accessToken, name: 'Jane Doe' } as SessionToken;
       (tokenParserService.buildSessionToken as jasmine.Spy).and.callFake(() => refreshedToken);
 
-      actions$ = hot('a', { a: new UpdateAccessToken(accessToken) });
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.UpdateAccessToken(accessToken) });
 
       const subject = TestBed.inject(MepAuthenticateEffects);
 
-      expect(subject.updateAccessToken$).toBeObservable(hot('a', { a: new TokenRefreshSuccess({ refreshedToken, expiredToken }) }));
+      expect(subject.updateAccessToken$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.TokenRefreshSuccess({ refreshedToken, expiredToken }) }));
       expect(credServiceStub.refreshAuthorizationSession).toHaveBeenCalledWith(accessToken, expiredToken.accessToken);
       expect(tokenParserService.buildSessionToken).toHaveBeenCalledWith(sessionResponse);
     });
@@ -286,7 +293,7 @@ describe('MepAuthenticateEffects', () => {
       const credServiceStub = TestBed.inject(MepCredentialService);
       spyOn(credServiceStub, 'refreshAuthorizationSession').and.returnValue(of(null));
 
-      actions$ = hot('a', { a: new UpdateAccessToken(accessToken) });
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.UpdateAccessToken(accessToken) });
 
       const subject = TestBed.inject(MepAuthenticateEffects);
 
@@ -304,22 +311,22 @@ describe('MepAuthenticateEffects', () => {
       const credServiceStub = TestBed.inject(MepCredentialService);
       spyOn(credServiceStub, 'loginAuthViaTpaas').and.returnValue(of({} as SessionToken));
 
-      actions$ = hot('a', { a: new Login({} as any, {} as any) });
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.Login({} as any, {} as any) });
 
       const subject = TestBed.inject(MepAuthenticateEffects);
 
-      expect(subject.login$).toBeObservable(hot('a', { a: new SetToken({} as SessionToken) }));
+      expect(subject.login$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.SetToken({} as SessionToken) }));
     });
 
     it('should dispatch LoginIsValid action when validAuthentication is true', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.validAuthentication$ = of(true);
 
-      actions$ = hot('a', { a: new Login({} as any, {} as any) });
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.Login({} as any, {} as any) });
 
       const subject = TestBed.inject(MepAuthenticateEffects);
 
-      expect(subject.login$).toBeObservable(hot('a', { a: new LoginIsValid() }));
+      expect(subject.login$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.LoginIsValid() }));
     });
   });
 
@@ -332,7 +339,7 @@ describe('MepAuthenticateEffects', () => {
 
       const expiryAboveThreshold = new Date();
       expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
-      actions$ = of(new SetToken({ idToken: 'token', expires: expiryAboveThreshold.toISOString() } as any));
+      actions$ = of(new MepAuthenticateActionTypes.SetToken({ idToken: 'token', expires: expiryAboveThreshold.toISOString() } as any));
 
       const subject = TestBed.inject(MepAuthenticateEffects);
       const results = [];
@@ -345,7 +352,7 @@ describe('MepAuthenticateEffects', () => {
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(
-        new TokenRefreshSuccess({
+        new MepAuthenticateActionTypes.TokenRefreshSuccess({
           refreshedToken: { idToken: 'refreshed-token' },
           expiredToken: { idToken: 'token', expires: expiryAboveThreshold.toISOString() },
         } as any)
@@ -366,10 +373,10 @@ describe('MepAuthenticateEffects', () => {
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4); // 4 minutes from current time will fall below the 5 minute threshold
-      actionsSubject.next(new SetToken({ idToken: 'inital-token', expires: expiryBelowThreshold.toISOString() } as any)); // inital token at bootstrap
+      actionsSubject.next(new MepAuthenticateActionTypes.SetToken({ idToken: 'inital-token', expires: expiryBelowThreshold.toISOString() } as any)); // inital token at bootstrap
       tick(1);
       actionsSubject.next(
-        new TokenRefreshSuccess({
+        new MepAuthenticateActionTypes.TokenRefreshSuccess({
           refreshedToken: { idToken: 'refreshed-token', expires: expiryBelowThreshold.toISOString() },
         } as any)
       );
@@ -398,7 +405,7 @@ describe('MepAuthenticateEffects', () => {
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      actionsSubject.next(new SetToken({ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() } as any));
+      actionsSubject.next(new MepAuthenticateActionTypes.SetToken({ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() } as any));
       const oneMin = 1 * 60 * 1000;
       tick(oneMin);
       expect(refreshAttempts).toEqual(2);
@@ -426,11 +433,11 @@ describe('MepAuthenticateEffects', () => {
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      actionsSubject.next(new SetToken({ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() } as any));
+      actionsSubject.next(new MepAuthenticateActionTypes.SetToken({ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() } as any));
       tick(6 * 60 * 1000);
 
       expect(results[0]).toEqual(
-        new TokenRefreshFailed({ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() } as any)
+        new MepAuthenticateActionTypes.TokenRefreshFailed({ idToken: 'token-a', expires: expiryBelowThreshold.toISOString() } as any)
       );
     }));
 
@@ -450,12 +457,12 @@ describe('MepAuthenticateEffects', () => {
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
       actionsSubject.next(
-        new SetToken({ idToken: 'expiring-token', expires: expiryBelowThreshold.toISOString() } as any)
+        new MepAuthenticateActionTypes.SetToken({ idToken: 'expiring-token', expires: expiryBelowThreshold.toISOString() } as any)
       );
       tick(6 * 60 * 1000);
 
       expect(results[0]).toEqual(
-        new TokenRefreshSuccess({
+        new MepAuthenticateActionTypes.TokenRefreshSuccess({
           refreshedToken: { idToken: 'refreshed-token', expires: 'expiry-date' },
           expiredToken: { idToken: 'expiring-token', expires: expiryBelowThreshold.toISOString() },
         } as any)
@@ -475,7 +482,7 @@ describe('MepAuthenticateEffects', () => {
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
       const externalToken = { expires: expiryBelowThreshold.toISOString() } as any; // token without idToken property indicates external.
-      actionsSubject.next(new SetToken(externalToken));
+      actionsSubject.next(new MepAuthenticateActionTypes.SetToken(externalToken));
       tick(1);
 
       expect(credentialsService.refreshToken).not.toHaveBeenCalled();

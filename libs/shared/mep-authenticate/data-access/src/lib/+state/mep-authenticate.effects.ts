@@ -42,7 +42,7 @@ export class MepAuthenticateEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) { }
 
-  logout$ = createEffect(() =>
+  logoutWhenLicenseRenewFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
         LicenseActionTypes.renewLicenseFailureCausedByInactivity,
