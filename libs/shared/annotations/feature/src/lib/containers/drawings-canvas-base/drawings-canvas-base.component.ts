@@ -1012,7 +1012,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK.linkedViewPointPlaced:
-        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData), {
+          this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData),{
           a: event.data.viewData.zoomValue,
           b: 0,
           c: 0,

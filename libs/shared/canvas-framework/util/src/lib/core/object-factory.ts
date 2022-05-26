@@ -240,10 +240,8 @@ export class ObjectFactory {
 
   static buildLinkedView(options) {
     const properties = this.buildProperties(options);
-    // properties.left = pCoords.x;
-    // properties.top = pCoords.y;
 
-    const result = new fabric.LinkedView(options);
+    const result = new fabric.LinkedView(properties);
     return result;
   }
 
