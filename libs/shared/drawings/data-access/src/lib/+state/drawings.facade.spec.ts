@@ -23,6 +23,8 @@ import {
   GetDrawingsWithAnnotations,
   LoadDrawings,
   LoadDrawingScales,
+  NextDrawing,
+  PreviousDrawing,
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   SaveCalibratedDrawingScale,
@@ -288,6 +290,30 @@ describe('DrawingsFacade', () => {
       subject.deleteDrawings(['drawing-id']);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawings(['drawing-id']));
+    });
+  });
+
+  describe('NextDrawing', () => {
+    it('should dispatch NextDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.nextDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new NextDrawing());
+    });
+  });
+
+  describe('PreviousDrawing', () => {
+    it('should dispatch PreviousDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.previousDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new PreviousDrawing());
     });
   });
 
