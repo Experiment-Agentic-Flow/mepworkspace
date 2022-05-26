@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -107,6 +107,7 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
+    stateService.isNoDrawingRequired$ = of(true);
 
     drawingsService = MockService(DrawingsService);
     exportService = MockService(ExportService);
@@ -230,6 +231,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(false);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -250,6 +252,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -272,6 +275,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));

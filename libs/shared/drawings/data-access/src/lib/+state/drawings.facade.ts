@@ -21,6 +21,8 @@ import {
   GetDrawingsWithAnnotations,
   LoadDrawings,
   LoadDrawingScales,
+  NextDrawing,
+  PreviousDrawing,
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   RestoreDrawing,
@@ -136,6 +138,14 @@ export class DrawingsFacade {
     this.store.dispatch(new DeleteDrawings(drawingIds));
   }
 
+  nextDrawing() {
+    this.store.dispatch(new NextDrawing());
+  }
+
+  previousDrawing() {
+    this.store.dispatch(new PreviousDrawing());
+  }
+
   editDrawingName(drawingId: string, newName: string, oldName: string) {
     this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
   }
@@ -201,8 +211,8 @@ export class DrawingsFacade {
     this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
   }
 
-  downloadDrawings(drawingIds: string[]){
-    this.store.dispatch(new DownloadDrawings(drawingIds));
+  downloadDrawings(drawingIds: string[], estimateName: string){
+    this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
   }
 
   restoreDrawing(drawingId: string) {

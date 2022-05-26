@@ -1,5 +1,5 @@
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
@@ -10,7 +10,7 @@ import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
 })
-export class AssemblyDetailsGridComponent implements OnInit {
+export class AssemblyDetailsGridComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
@@ -20,6 +20,7 @@ export class AssemblyDetailsGridComponent implements OnInit {
 
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
@@ -30,7 +31,6 @@ export class AssemblyDetailsGridComponent implements OnInit {
       rowRenderingMode: 'virtual',
     });
 
-    this.gridOptions.dataSource = this.service.getAssemblyDetails();
+    this.gridOptions.dataSource = this.service.getAssemblyItems();
   }
-  ngOnInit() {}
 }

@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/application-settings/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/application-settings/karma.conf.js"
       },
-      "outputs": ["testreports/application-settings"]
+      "outputs": ["testreports/ecui-application-settings"]
     }
   },
   "schematics": {

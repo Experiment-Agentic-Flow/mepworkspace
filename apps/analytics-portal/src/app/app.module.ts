@@ -43,6 +43,7 @@ import { ProfileComponent } from './home/components/profile/profile.component';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { RatingModule } from 'ngx-bootstrap/rating';
 import { ReportsComponent } from './reports/reports.component';
+import { SharedDataSharingUtilModule } from '@hcworkspace/shared/data-sharing/util';
 import { SortableModule } from 'ngx-bootstrap/sortable';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
 import { SubscriptionsComponent } from './home/components/subscriptions/subscriptions.component';
@@ -82,6 +83,8 @@ import { HomeDefaultComponent } from './home/components/home-default/home-defaul
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
 import { ReportsDefaultComponent } from './reports/components/reports-default/reports-default.component';
 import { ReportsTabbedComponent } from './reports/components/reports-tabbed/reports-tabbed.component';
+import { dataSharingConfig } from 'apps/analytics-portal/src/app/module-configs/data-sharing.config';
+import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 
 @NgModule({
   declarations: [
@@ -134,6 +137,7 @@ import { ReportsTabbedComponent } from './reports/components/reports-tabbed/repo
     CarouselModule.forRoot(),
     CollapseModule.forRoot(),
     CommonModule,
+    SharedDataSharingUtilModule.forRoot(dataSharingConfig),
     DatepickerModule.forRoot(),
     FormsModule,
     HttpClientModule,
@@ -164,6 +168,7 @@ import { ReportsTabbedComponent } from './reports/components/reports-tabbed/repo
       useClass: AuthInterceptorService,
       multi: true
     },
+    ProfilesService
   ],
   bootstrap: [AppComponent]
 })
