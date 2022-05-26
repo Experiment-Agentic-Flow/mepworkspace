@@ -751,8 +751,6 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(component.isFormSubmitted).toBe(false);
       expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
-      expect(component.estimateLineItem.assemblyCount).toEqual(component.countQuantity);
-      expect(component.estimateLineItem.assemblyLength).toEqual(component.countQuantity);
       expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
 
       expect(ceateAssemblySpy).toHaveBeenCalledTimes(1);
