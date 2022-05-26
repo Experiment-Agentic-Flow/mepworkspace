@@ -73,13 +73,13 @@ export class OrderItemsComponent implements OnInit {
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
     switch (cell.column.dataField) {
       case this.ordersColumnsDefinitions.quantity.dataField:
-        return this.showQtyCellNotification(cell);
+        return this.showQuantityCellNotification(cell);
     }
   };
 
-  showQtyCellNotification = (cell) => {
+  private showQuantityCellNotification = (cell) => {
     const notification = redCellNotificationOptions;
-    notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.qtyTooltip`);
+    notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
   };
