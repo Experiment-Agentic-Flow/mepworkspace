@@ -1,146 +1,117 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { fabric } from 'fabric';
-import { Guid } from 'guid-typescript';
-import { jsPDF } from 'jspdf';
-import { AnnotationObjectLoader } from 'libs/shared/annotations/util/src/lib/annotation-object.loader';
-import Connection from 'libs/shared/canvas-framework/util/src/lib/core/connection';
-import { from, Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
-import { svg2pdf } from 'svg2pdf.js';
+import { combineLatest, forkJoin, from, Observable, throwError } from 'rxjs';
+import { catchError, map, switchMap, take } from 'rxjs/operators';
 import { DrawingsFacade } from '../+state/drawings.facade';
+import { ExportProcessor } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
+import { saveAs } from 'file-saver';
+import JSZip from 'jszip';
+import jsPDF from 'jspdf';
+
+export const libs = {
+  JSZip,
+  jsPDF,
+  saveAs,
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class ExportService {
-  private readonly OFFSET_TOP = 75;
-  private readonly OFFSET_LEFT = 150;
+  readonly WINDOW_ALERT = window.alert;
 
   constructor(
-    private canvasManager: CanvasManager,
-    private connection: Connection,
-    private annotationObjectLoader: AnnotationObjectLoader,
     private drawingsFacade: DrawingsFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private exportProcessor: ExportProcessor
   ) {}
 
-  exportDrawings(drawingIds: string[]): Observable<jsPDF> {
-    return from(
-      new Promise<jsPDF>((resolve, reject) => {
-        let drawings: Drawing[];
-        this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((_drawings) => (drawings = _drawings));
+  exportDrawings(drawingIds: string[], estimateName: string): Observable<any> {
+    if (drawingIds.length > 1) {
+      const zip = new libs.JSZip();
+      const exportedDrawings$: Observable<any>[] = [];
+      drawingIds.forEach((drawingId) => {
+        exportedDrawings$.push(this.exportDrawing(drawingId, zip));
+      });
 
-        drawingIds.forEach((drawingId) => {
-          this.stateService
-            .loadAnnotationsForDrawing(drawingId)
-            .pipe(take(1))
-            .subscribe((annotationGroups: AnnotationGroup[]) => {
-              const drawingInfo = drawings.find((x) => x.id === drawingId);
-              const imagePath = drawingInfo.imagePath;
-              const canvasId = `canvas-${Guid.create()}`;
+      return forkJoin(exportedDrawings$).pipe(
+          catchError((e) => {
+            return throwError(e);
+          }),
+          switchMap((_) => {
+            return from(zip.generateAsync({ type: 'blob' })).pipe(
+              map((content) => {
+                libs.saveAs(content, `${estimateName}.zip`);
+                window.alert = this.WINDOW_ALERT;
+              })
+            );
+          })
+      );
+    }
+    return this.exportDrawing(drawingIds[0]);
+  }
 
-              let img = new Image();
-              img.crossOrigin = 'anonymous';
-
-              img.onload = async () => {
-                let exportCanvas = new fabric.Canvas(canvasId, {
-                  renderOnAddRemove: false,
-                  enableRetinaScaling: false,
-                });
-
-                exportCanvas.setWidth(img.width);
-                exportCanvas.setHeight(img.height);
-
-                const f_img = new fabric.Image(img);
-
-                await this.annotationObjectLoader.load(annotationGroups, { canvas: exportCanvas }).then((objects) => {
-                  this.connection.bindConnectedObjects(objects);
-                  this.canvasManager.bindObjectDecorations(objects);
-
-                  const heightOffset = img.height / 2;
-                  const widthOffset = img.width / 2;
-
-                  objects.forEach((obj) => {
-                    obj.top = obj.top - this.OFFSET_TOP + heightOffset;
-                    obj.left = obj.left - this.OFFSET_LEFT + widthOffset;
-                    exportCanvas.add(obj);
-
-                    if (Array.isArray(obj.decorations)) {
-                      obj.decorations.forEach((decoration) => {
-                        decoration.top = decoration.top - this.OFFSET_TOP + heightOffset;
-                        decoration.left = decoration.left - this.OFFSET_LEFT + widthOffset;
-                        exportCanvas.add(decoration);
-                      });
-                    }
-                  });
-                });
-
-                exportCanvas.setBackgroundImage(f_img, null, { originX: 'left', originY: 'top' });
-                exportCanvas.requestRenderAll();
-
-                const orientation: 'p' | 'l' | 'portrait' | 'landscape' =
-                  exportCanvas.width > exportCanvas.height ? 'l' : 'p';
-                const { width: pxWidth, height: pxHeight } = exportCanvas;
-
-                let doc = new jsPDF(orientation, 'px', [pxWidth, pxHeight]);
-
-                const svgContainer = document.createElement('div');
-
+  private exportDrawing(drawingId: string, zipFile: JSZip = undefined): Observable<any> {
+    return this.getDrawingWithAnnotations(drawingId).pipe(
+        switchMap(({ drawing, annotations }) => {
+          return from(
+              (async () => {
+                const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
                 try {
-                  svgContainer.innerHTML = exportCanvas.toSVG();
+                  const doc = await this.exportProcessor.exportCanvasToSvgPdf(canvas);
+                  this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
                 } catch (error) {
-                  reject();
+                  console.error('Conversion from SVG to PDF failed.', error);
+                  console.info('Trying again with PNG instead.');
+                  const doc = this.exportProcessor.exportCanvasToPngPdf(canvas);
+                  this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
                 }
-
-                const element = svgContainer.querySelector('svg');
-
-                svg2pdf(element, doc)
-                  .then(() => {
-                    const result = doc.save(`${drawingInfo.name}.pdf`);
-                    resolve(result);
-                  })
-                  .catch((error) => {
-                    console.error('Conversion from SVG to PDF failed.');
-                    console.error(error);
-                    console.info('Trying again with PNG instead.');
-
-                    /* TRY EXPORTING AS PNG and download the PDF*/
-                    const orientation: any = exportCanvas.width > exportCanvas.height ? 'l' : 'p';
-                    const mmWidth = (exportCanvas.width * 25.4) / 96;
-                    const mmHeight = (exportCanvas.height * 25.4) / 96;
-                    const canvasImage = this._exportCanvasImage(exportCanvas, 'PNG');
-
-                    const exportedDoc = new jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
-                    exportedDoc.addImage(canvasImage, 'JPEG', 0, 0, mmWidth, mmHeight);
-                    const saved = exportedDoc.save(`${drawingInfo.name}.pdf`);
-                    if (saved) {
-                      resolve(saved);
-                    } else {
-                      reject();
-                    }
-                  });
-              };
-
-              img.src = imagePath + '?_';
-            });
-        });
-      })
+              })()
+          );
+        })
     );
   }
 
-  private _exportCanvasImage(canvas, format: 'JPEG' | 'PNG') {
-    return canvas.toDataURL({
-      format,
-      quality: 1,
-      multiplier: 1,
-      left: 0,
-      top: 0,
-      width: canvas.getWidth(),
-      height: canvas.getHeight(),
-    });
+  private saveOrZipDoc(doc: jsPDF, fileName: string, zipFile: JSZip) {
+    if (zipFile) {
+      /* This is required because if window.alert is available, then if the call output() method results in an error,
+         the error is displayed in an window.alert() which blocks the UI
+       */
+      window.alert = undefined;
+      try {
+        const fileOutput = doc.output('blob');
+        if (fileOutput) {
+          zipFile.file(fileName, fileOutput);
+        } else {
+          throw 'missing blob output';
+        }
+      } catch {
+        doc.save(fileName);
+      }
+    } else {
+      doc.save(fileName);
+    }
+  }
+
+  private getDrawingWithAnnotations(
+      drawingId: string
+  ): Observable<{ drawing: Drawing; annotations: AnnotationGroup[] }> {
+    const selectedDrawing$ = this.drawingsFacade.allDrawings$.pipe(
+      take(1),
+      map((drawings) => drawings.find((d) => d.id === drawingId) || null)
+    );
+
+    const selectedDrawingAnnotations$ = this.stateService.loadAnnotationsForDrawing(drawingId).pipe(
+      take(1),
+      catchError((error) => {
+        return throwError(error);
+      })
+    ) as Observable<AnnotationGroup[]>;
+
+    return combineLatest([selectedDrawing$, selectedDrawingAnnotations$]).pipe(
+      map(([drawing, annotations]) => ({ drawing, annotations }))
+    );
   }
 }

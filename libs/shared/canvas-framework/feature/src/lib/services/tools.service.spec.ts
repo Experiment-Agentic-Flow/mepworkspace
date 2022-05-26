@@ -506,6 +506,8 @@ describe('ToolsService', () => {
         toolsProvider.addToRun,
         toolsProvider.polar,
         toolsProvider.togglePolarOverride,
+        toolsProvider.nextDrawing,
+        toolsProvider.previousDrawing,
       ]);
     });
 
