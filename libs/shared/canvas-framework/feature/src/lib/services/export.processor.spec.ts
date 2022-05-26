@@ -134,6 +134,7 @@ describe('ExportProcessor', () => {
     it('should include legend if generated', async () => {
       // ARRANGE
       const canvas = {
+        add: () => {},
         setWidth: jasmine.createSpy('canvas.setWidth'),
         setHeight: jasmine.createSpy('canvas.setWidth'),
         setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),
