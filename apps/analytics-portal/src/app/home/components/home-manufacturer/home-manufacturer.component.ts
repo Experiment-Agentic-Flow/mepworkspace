@@ -78,43 +78,43 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.engagementTrends)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report2.nativeElement, ids.ads);
+          this.embedReport(x, this.report2.nativeElement, ids.engagementTrends);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.ads)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report3.nativeElement, ids.search);
+          this.embedReport(x, this.report3.nativeElement, ids.ads);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.search)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report4.nativeElement, ids.marketShare);
+          this.embedReport(x, this.report4.nativeElement, ids.search);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.marketShare)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report5.nativeElement, ids.quoteWins);
+          this.embedReport(x, this.report5.nativeElement, ids.marketShare);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.quoteWins)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report6.nativeElement, ids.quoteLosses);
+          this.embedReport(x, this.report6.nativeElement, ids.quoteWins);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.quoteLosses)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report7.nativeElement, ids.downloads);
+          this.embedReport(x, this.report7.nativeElement, ids.quoteLosses);
         }));
 
     this.subscriptions.push(
       this.reportService.getEmbedReport(customerGuid, ids.downloads)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report8.nativeElement);
+          this.embedReport(x, this.report8.nativeElement, ids.downloads);
         }));
   }
 
@@ -135,43 +135,43 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.engagementTrends, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report2.nativeElement, ids.ads);
+          this.embedReport(x, this.report2.nativeElement, ids.engagementTrends);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.ads, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report3.nativeElement, ids.search);
+          this.embedReport(x, this.report3.nativeElement, ids.ads);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.search, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report4.nativeElement, ids.marketShare);
+          this.embedReport(x, this.report4.nativeElement, ids.search);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.marketShare, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report5.nativeElement, ids.quoteWins);
+          this.embedReport(x, this.report5.nativeElement, ids.marketShare);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.quoteWins, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report6.nativeElement, ids.quoteLosses);
+          this.embedReport(x, this.report6.nativeElement, ids.quoteWins);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.quoteLosses, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report7.nativeElement, ids.downloads);
+          this.embedReport(x, this.report7.nativeElement, ids.quoteLosses);
         }));
 
     this.subscriptions.push(
       this.reportService.getInternalEmbedReport(customerId, ids.downloads, role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report8.nativeElement);
+          this.embedReport(x, this.report8.nativeElement, ids.downloads);
         }));
   }
 
