@@ -30,9 +30,11 @@ export interface TreeViewState {
  * Filters state interface
  */
 export interface FiltersState {
-  fittingsList: Array<string>;
+  fittingsMap: Map<string, Property[]>;
   discipline: string;
+  availableDisciplines: FilterItem[];
   shape: FilterItem;
+  availableShapes: FilterItem[];
   fitting: string;
   selectedProductLine: string;
   areFiltersDisabled: boolean;
@@ -102,12 +104,14 @@ export const initialTreeViewState: TreeViewState = {
  * Initial Filters State
  */
 export const initialFiltersState: FiltersState = {
-  fittingsList: [],
+  fittingsMap: undefined,
   discipline: 'Piping',
+  availableDisciplines: [],
   shape: {
     id: 'Round',
     name: 'Round',
   },
+  availableShapes: [],
   fitting: '',
   selectedProductLine: undefined,
   areFiltersDisabled: false,
@@ -168,12 +172,20 @@ export const getDiscipline = createSelector(getFiltersState, (state: FiltersStat
   discipline: state.discipline,
 }));
 
+export const getAvailableDisciplines = createSelector(getFiltersState, (state: FiltersState) => ({
+  disciplines: state.availableDisciplines,
+}));
+
+export const getAvailableShapes = createSelector(getFiltersState, (state: FiltersState) => ({
+  shapes: state.availableShapes,
+}));
+
 export const getShape = createSelector(getFiltersState, (state: FiltersState) => ({
   shape: state.shape,
 }));
 
 export const getFittings = createSelector(getFiltersState, (state: FiltersState) => ({
-  fittingsList: state.fittingsList,
+  fittingsMap: state.fittingsMap,
   fitting: state.fitting,
 }));
 
@@ -360,9 +372,9 @@ const filtersReducer = createReducer(
   initialFiltersState,
   on(
     ESActions.loadFittingsSuccess,
-    (state, { fittingsList, newFitting }): FiltersState => ({
+    (state, { fittingsMap, newFitting }): FiltersState => ({
       ...state,
-      fittingsList,
+      fittingsMap,
       fitting: newFitting,
     })
   ),
@@ -374,10 +386,26 @@ const filtersReducer = createReducer(
     })
   ),
   on(
+    ESActions.initializeDisciplines,
+    (state, { disciplines }): FiltersState => ({
+      ...state,
+      availableDisciplines: disciplines,
+      discipline: disciplines[0].id,
+    })
+  ),
+  on(
     ESActions.changeShape,
     (state, { newShape }): FiltersState => ({
       ...state,
       shape: newShape ? newShape : state.shape,
+    })
+  ),
+  on(
+    ESActions.loadShapesSuccess,
+    (state, { shapes }): FiltersState => ({
+      ...state,
+      availableShapes: shapes,
+      shape: shapes[0],
     })
   ),
   on(
@@ -519,22 +547,27 @@ const selectedItemReducer = createReducer(
 // reducers
 export const reducerError = (state: ErrorState | undefined, action: Action): ErrorState => errorReducer(state, action);
 
-export const reducerFilters = (state: FiltersState | undefined, action: Action): FiltersState => filtersReducer(state, action);
+export const reducerFilters = (state: FiltersState | undefined, action: Action): FiltersState =>
+  filtersReducer(state, action);
 
-export const reducerTreeView = (state: TreeViewState | undefined, action: Action): TreeViewState => treeViewReducer(state, action);
+export const reducerTreeView = (state: TreeViewState | undefined, action: Action): TreeViewState =>
+  treeViewReducer(state, action);
 
-export const reducerSelectableProperties =(
+export const reducerSelectableProperties = (
   state: SelectablePropertiesState | undefined,
   action: Action
 ): SelectablePropertiesState => selectablePropertiesReducer(state, action);
 
-export const reducerTrimbleId = (state: TrimbleIdState | undefined, action: Action): TrimbleIdState => trimbleIdReducer(state, action);
+export const reducerTrimbleId = (state: TrimbleIdState | undefined, action: Action): TrimbleIdState =>
+  trimbleIdReducer(state, action);
 
-export const reducerEditComponent = (state: EditComponentState | undefined, action: Action): EditComponentState => editComponentReducer(state, action);
+export const reducerEditComponent = (state: EditComponentState | undefined, action: Action): EditComponentState =>
+  editComponentReducer(state, action);
 
 export const reducerCommonProperties = (
   state: CommonPropertiesState | undefined,
   action: Action
 ): CommonPropertiesState => commonPropertiesReducer(state, action);
 
-export const reducerSelectedItem = (state: SelectedItemState | undefined, action: Action): SelectedItemState => selectedItemReducer(state, action);
+export const reducerSelectedItem = (state: SelectedItemState | undefined, action: Action): SelectedItemState =>
+  selectedItemReducer(state, action);

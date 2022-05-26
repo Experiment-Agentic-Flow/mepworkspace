@@ -131,13 +131,25 @@ describe('ElementSelectorShellComponent', () => {
     },
     filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
     trimbleId: {
@@ -284,8 +296,7 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
     spyOn(component as any, 'setError').and.callFake(() => {});
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
-    spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
-    spyOn(component as any, 'loadCommonProperties').and.callFake(() => {});
+    spyOn(component as any, 'initialize').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
     spyOn((component as any).userInfoStore, 'dispatch');
@@ -298,8 +309,7 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setNumberOfPropertyColumns).toHaveBeenCalledTimes(1);
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
-    expect((component as any).loadEditComponent).toHaveBeenCalledTimes(1);
-    expect((component as any).loadCommonProperties).toHaveBeenCalledTimes(1);
+    expect((component as any).initialize).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(fromSharedState.getUserInfo());
   });
@@ -319,7 +329,7 @@ describe('ElementSelectorShellComponent', () => {
       spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
 
       spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
-      (component as any).loadEditComponent();
+      (component as any).initialize();
       expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
@@ -338,7 +348,7 @@ describe('ElementSelectorShellComponent', () => {
       spyOnProperty(UserConfig, 'CommonProperties').and.returnValue(commonProperties);
 
       spyOn((component as any).storeCommonProperties, 'dispatch').and.callFake(() => {});
-      (component as any).loadCommonProperties();
+      (component as any).initialize();
       expect((component as any).storeCommonProperties.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
@@ -355,7 +365,7 @@ describe('ElementSelectorShellComponent', () => {
 
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
       expect(component.enablePrimaryButton).toEqual(buttonEnableState);
-      // eslint-disable-next-line 
+      // eslint-disable-next-line
       expect(component.parsedValue).toEqual(JSON.stringify({ trimble_id: returnedTrimbleId }));
     });
 

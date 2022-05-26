@@ -70,8 +70,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setNumberOfPropertyColumns();
     this.setError();
     this.setSelectedItem();
-    this.loadEditComponent();
-    this.loadCommonProperties();
+    this.initialize();
 
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
@@ -79,23 +78,14 @@ export class ElementSelectorShellComponent implements OnInit {
   /**
    * Loads edit component
    */
-  private loadEditComponent() {
+  private initialize() {
     if (UserConfig.TrimbleIdForEdit) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({
           id: UserConfig.TrimbleIdForEdit,
         })
       );
-    } else {
-      this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
-    }
-  }
-
-  /**
-   * Loads common properties
-   */
-  private loadCommonProperties() {
-    if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
+    } else if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
       this.storeCommonProperties.dispatch(
         fromESShellAction.loadCommonProperties({ commonProperties: UserConfig.CommonProperties })
       );
@@ -136,7 +126,7 @@ export class ElementSelectorShellComponent implements OnInit {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId;
       this.parsedValue = JSON.stringify({
-        // eslint-disable-next-line 
+        // eslint-disable-next-line
         trimble_id: this.foundTrimbleId,
       });
     });

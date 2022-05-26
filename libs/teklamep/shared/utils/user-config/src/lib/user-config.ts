@@ -156,7 +156,7 @@ export class UserConfig {
 
     this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
-      : Discipline.Piping.toLowerCase();
+      : undefined;
 
     this.commonProperties = {};
 

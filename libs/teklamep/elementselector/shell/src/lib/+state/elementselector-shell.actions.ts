@@ -15,6 +15,22 @@ export const initializeFilters = createAction(
   props<{ editComponent: any; commonProperties: any }>()
 );
 
+/**
+ * Initialize Filters action
+ */
+export const initializeDisciplines = createAction(
+  '[Filters] Init disciplines',
+  props<{ editComponent: any; commonProperties: any; disciplines: FilterItem[] }>()
+);
+
+/**
+ * Load Filters action
+ */
+export const loadShapesSuccess = createAction(
+  '[Filters] Load shapes',
+  props<{ editComponent: any; commonProperties: any; shapes: FilterItem[] }>()
+);
+
 /** Load Fail Action */
 export const displayError = createAction('[General] Error', props<{ newError: any }>());
 
@@ -29,7 +45,7 @@ export const displayWarning = createAction(
  */
 export const loadFittingsSuccess = createAction(
   '[Filters] Load fittings Success',
-  props<{ fittingsList: Array<string>; newFitting: string }>()
+  props<{ fittingsMap: Map<string, Property[]>; newFitting: string }>()
 );
 
 /** Change Discipline Action */

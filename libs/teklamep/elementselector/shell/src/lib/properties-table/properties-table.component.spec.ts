@@ -137,13 +137,25 @@ describe('PropertiesTableComponent', () => {
     },
     filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
     trimbleId: {
@@ -301,7 +313,7 @@ describe('PropertiesTableComponent', () => {
         showSelectablePropertiesLoading: false,
         noContent: true,
       },
-      editComponent: testEditComponent
+      editComponent: testEditComponent,
     });
 
     expect(errorService.toggleWarning).toHaveBeenCalledTimes(1);
@@ -604,10 +616,10 @@ describe('PropertiesTableComponent', () => {
         { selectedItems: [{ test: 'test' }] },
         1,
         {
-         item: () => 1,
+          item: () => 1,
         },
         {
-          getElementsByClassName: (name: string) => name
+          getElementsByClassName: (name: string) => name,
         },
         0,
         undefined,
@@ -620,7 +632,7 @@ describe('PropertiesTableComponent', () => {
           item: () => 1,
         },
         {
-          getElementsByClassName: (name: string) => name
+          getElementsByClassName: (name: string) => name,
         },
         1,
         document.createElement('div'),
@@ -839,7 +851,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedDiameterItem,
         PropertiesTableComponentMocks.componentsQueryResultWithoutTrimbleId,
         '',
-      ],
+      ]
     )
     .it('test findTrimbleIdBasedOnProperties', (softSelectedItems, selectedItems, dataList, expectedFoundTrimbleId) => {
       component.dataLists = dataList;
@@ -854,12 +866,12 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-     [PropertiesTableComponentMocks.softSelectedItem, false],
-     [PropertiesTableComponentMocks.softSelectedDiameterItem, true],
-     [PropertiesTableComponentMocks.selectedItemWithInvalidSelectedValue, true],
-     [PropertiesTableComponentMocks.selectedItemWithInvalidDisplayValue, true],
-     [[], true],
-     [null, true]
+      [PropertiesTableComponentMocks.softSelectedItem, false],
+      [PropertiesTableComponentMocks.softSelectedDiameterItem, true],
+      [PropertiesTableComponentMocks.selectedItemWithInvalidSelectedValue, true],
+      [PropertiesTableComponentMocks.selectedItemWithInvalidDisplayValue, true],
+      [[], true],
+      [null, true]
     )
     .it('testShouldSearchAppear', (selectedItems, expectedShouldSearchAppearResult) => {
       component.selectedItems = selectedItems;

@@ -25,7 +25,6 @@ import {
   EditComponentState,
   CommonPropertiesState,
 } from '../+state/elementselector-shell.reducer';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('FiltersComponent', () => {
   let store: MockStore<{
@@ -105,9 +104,25 @@ describe('FiltersComponent', () => {
     },
     filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
+      shape: {
+        id: 'test_shape',
+        name: 'test_shape',
+      },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
     trimbleId: {
@@ -191,7 +206,7 @@ describe('FiltersComponent', () => {
     (component as any).categories = undefined;
     (component as any).currentFitting = undefined;
     const state = {
-      fittingsList: [],
+      fittingsMap: [],
       discipline: 'Piping',
       fitting: null,
     };
@@ -215,7 +230,10 @@ describe('FiltersComponent', () => {
     const expectedCurrentFitting = { id: 'bend', name: 'en.bend' };
     const expectedDisabledFilters = true;
     const state = {
-      fittingsList: ['bend', 'endpiece'],
+      fittingsMap: new Map<string, Property[]>([
+        ['bend', []],
+        ['endpiece', []],
+      ]),
       discipline: 'Piping',
       fitting: 'bend',
       areFiltersDisabled: true,
@@ -230,141 +248,114 @@ describe('FiltersComponent', () => {
     expect(component.disabledFilters).toEqual(expectedDisabledFilters);
   });
 
-  it('ngOnInit - disciplines', () => {
-    // Because the component is created ngOnInit is called first by beforeEach.
-    // We need to reset the state for disciplines.
-    (component as any).disciplines = undefined;
+  // fit('ngOnInit - initialize discipline', () => {
+  //   const disciplines = [{ id: 'ventilation', name: 'ventilation' }];
+  //   spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(disciplines));
 
-    component.ngOnInit();
+  //   component.ngOnInit();
 
-    expect(component.disciplines).toBe(util.disciplines);
-  });
-
-  using
-    .cases(
-      [
-        'ventilation',
-        actions.changeDiscipline({
-          newDiscipline: 'Ventilation',
-        }),
-      ],
-      [
-        undefined,
-        actions.changeDiscipline({
-          newDiscipline: 'Piping',
-        }),
-      ]
-    )
-    .it('ngOnInit - initialize discipline', (discipline, parameterToHaveBeenCalledWith) => {
-      spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
-
-      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {});
-      component.ngOnInit();
-      expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
-    });
+  //   expect(component.disciplines).toEqual(disciplines);
+  //   expect(component.currentDiscipline).toEqual(disciplines[0]);
+  // });
 
   using
     .cases(
       // undefined disciplines
-      [undefined, undefined, undefined, 0],
+      [undefined, undefined, 0],
       // undefined initial discipline
-      [undefined, testDisciplines[0], testShapes[0], 3],
+      [undefined, testDisciplines[0], 1],
       // the previous discipline is the same with the event discipline
-      [testDisciplines[0], testDisciplines[0], undefined, 1],
+      [testDisciplines[0], testDisciplines[0], 0],
       // the previous discipline is different than the event discipline
-      [testDisciplines[1], testDisciplines[0], testShapes[0], 3]
+      [testDisciplines[1], testDisciplines[0], 1]
     )
-    .it(
-      'selectDiscipline',
-      (initialDiscipline, expectedCurrentDiscipline, expectedCurrentShape, expectedDispatchCalls) => {
-        // Because the component is created ngOnInit is called first by beforeEach.
-        // We need to reset the state for disciplines.
-        (component as any).currentDiscipline = initialDiscipline;
+    .it('selectDiscipline', (initialDiscipline, expectedCurrentDiscipline, expectedDispatchCalls) => {
+      // Because the component is created ngOnInit is called first by beforeEach.
+      // We need to reset the state for disciplines.
+      (component as any).currentDiscipline = initialDiscipline;
 
-        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(false));
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(false));
 
-        const event = {
-          element: {
-            classList: inputElement.classList,
-          },
-          itemData: expectedCurrentDiscipline,
-        };
-        component.selectDiscipline(event);
+      const event = {
+        element: {
+          classList: inputElement.classList,
+        },
+        itemData: expectedCurrentDiscipline,
+      };
+      component.selectDiscipline(event);
 
-        expect(component.currentShape).toEqual(expectedCurrentShape);
-        expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
-        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(expectedDispatchCalls);
-      }
-    );
+      expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
+      expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(expectedDispatchCalls);
+    });
 
   using
     .cases(
-      [undefined, undefined, 0, undefined, undefined, true],
-      [undefined, [], 0, undefined, undefined, true],
+      [undefined, undefined, 0, undefined, undefined],
+      [undefined, [], 0, undefined, undefined],
       [
         undefined,
-        ['coupling', 'bend'],
+        new Map<string, Property[]>([
+          ['coupling', []],
+          ['bend', []],
+        ]),
         1,
         ['en.coupling', 'en.bend'],
         [
           { id: 'bend', name: 'en.bend' },
           { id: 'coupling', name: 'en.coupling' },
         ],
-        true,
       ],
       [
         'bend',
-        ['coupling', 'bend'],
+        new Map<string, Property[]>([
+          ['coupling', []],
+          ['bend', []],
+        ]),
         1,
         ['en.coupling', 'en.bend'],
         [
           { id: 'bend', name: 'en.bend' },
           { id: 'coupling', name: 'en.coupling' },
         ],
-        true,
       ],
       [
         'flowpath',
-        ['coupling', 'bend'],
+        new Map<string, Property[]>([
+          ['coupling', []],
+          ['bend', []],
+        ]),
         1,
         ['en.coupling', 'en.bend'],
         [
           { id: 'bend', name: 'en.bend' },
           { id: 'coupling', name: 'en.coupling' },
         ],
-        false,
       ],
       [
         'flowpathrect',
-        ['coupling', 'bend'],
+        new Map<string, Property[]>([
+          ['coupling', []],
+          ['bend', []],
+        ]),
         1,
         ['en.coupling', 'en.bend'],
         [
           { id: 'bend', name: 'en.bend' },
           { id: 'coupling', name: 'en.coupling' },
         ],
-        false,
       ]
     )
     .it(
-      'populateAndTranslateCategories',
-      (
-        fitting,
-        untranslatedCategories,
-        selectTranslateCalledTimes,
-        translatedCategories,
-        expectedCategories,
-        expectedIsFitting
-      ) => {
+      'populateAndTranslateFittingsCategories',
+      (fitting, untranslatedCategories, selectTranslateCalledTimes, translatedCategories, expectedCategories) => {
         spyOn((component as any).translocoService, 'selectTranslate').and.returnValue(of(translatedCategories));
         component.categories = undefined;
         component.isFitting = true;
 
-        (component as any).populateAndTranslateCategories(untranslatedCategories, fitting);
+        (component as any).populateAndTranslateFittingsCategories(untranslatedCategories, fitting);
 
         expect((component as any).translocoService.selectTranslate).toHaveBeenCalledTimes(selectTranslateCalledTimes);
         expect(component.categories).toEqual(expectedCategories);
-        expect(component.isFitting).toEqual(expectedIsFitting);
       }
     );
 
@@ -373,11 +364,11 @@ describe('FiltersComponent', () => {
       // undefined shape
       [undefined, undefined, 0],
       // undefined initial shape
-      [undefined, testShapes[0], 2],
+      [undefined, testShapes[0], 1],
       // the previous shape is the same with the event shape
-      [testShapes[0], testShapes[0], 1],
+      [testShapes[0], testShapes[0], 0],
       // the previous shape is different than the event shape
-      [testShapes[1], testShapes[0], 2]
+      [testShapes[1], testShapes[0], 1]
     )
     .it('selectShape', (initialShape, expectedCurrentShape, expectedDispatchCalls) => {
       // Because the component is created ngOnInit is called first by beforeEach.
