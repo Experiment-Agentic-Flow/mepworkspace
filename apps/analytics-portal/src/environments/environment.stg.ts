@@ -95,6 +95,7 @@ export const environment = {
       quoteWins: 'efeb88bd-222a-41ba-82b1-aec7bfe85577',
       score: '0fa4accc-ad35-48dc-9d27-5712a1a2ff60',
       search: '003e47c4-8ba3-423a-9a7e-6de28d25f799',
+      engagementTrends: '28897cc4-ff49-4c8f-aee0-23d6205e5d33'
     }
   },
 
