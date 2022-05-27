@@ -5,7 +5,7 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import {
   GetSession,
-  MepAuthenticateActionTypes,
+  MepAuthenticateActionTypes
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import {
   CustomerFacade,
@@ -16,7 +16,7 @@ import {
   loadLicenseSuccess,
   newCustomerSelection,
   NoCustomerAvailable,
-  sameCustomerSelection,
+  sameCustomerSelection
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
