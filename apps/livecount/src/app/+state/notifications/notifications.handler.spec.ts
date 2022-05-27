@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { ToolsProvider, StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
@@ -31,6 +31,7 @@ describe('NotificationsHandler', () => {
   let notificationsHandler: NotificationsHandler;
   let router: Router;
   let stylesFacade: StylesFacade;
+  let stateService: StateService;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -69,6 +70,8 @@ describe('NotificationsHandler', () => {
 
     router = MockService(Router);
     spyOnAllFunctions(router);
+
+    stateService = MockService(StateService);
 
     notificationsHandler = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -112,6 +115,10 @@ describe('NotificationsHandler', () => {
         {
           provide: Router,
           useValue: router,
+        },
+        {
+          provide: StateService,
+          useValue: stateService,
         },
       ],
     }).inject(NotificationsHandler);
@@ -958,6 +965,22 @@ describe('NotificationsHandler', () => {
         expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith([
           { description: actionParams.description, takeoffIds: [actionParams.takeoffId] },
         ]);
+      });
+    });
+
+    describe('rejectDrawingDelete', () => {
+      it('should restore deleted drawing', () => {
+        const actionParams = {
+          drawingId: 'drawingId',
+          message: 'test-message',
+        };
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.rejectDrawingDelete,
+          actionParams,
+        });
+
+        expect(drawingsFacade.restoreDrawing).toHaveBeenCalledWith(actionParams.drawingId);
       });
     });
   });

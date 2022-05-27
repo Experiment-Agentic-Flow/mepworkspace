@@ -9,7 +9,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 
@@ -135,6 +134,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   deleteRowFromGridDataSource(key: any) {
+    this.hasAssemblies = this.mepGrid.dxGrid.instance.getDataSource().items().length > 1;
+
     const rowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(key);
     this.mepGrid.dxGrid.instance.deleteRow(rowIndex);
   }
