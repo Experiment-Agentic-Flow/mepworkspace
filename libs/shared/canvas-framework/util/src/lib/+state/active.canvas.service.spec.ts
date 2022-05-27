@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
@@ -137,19 +138,19 @@ describe('ActiveCanvasService', () => {
     });
 
     it('setMultiPageRunInfo() should set multi page run information', (done) => {
-      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' });
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
       combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
         .pipe(take(1))
         .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
           expect(multiPageRunInProgress).toBe(true);
-          expect(multiPageRunInfo).toEqual({ revisionId: 'drawing-id-1' });
+          expect(multiPageRunInfo).toEqual({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
           done();
         });
     });
 
     it('clearMultiPageRunInfo() should remove multi page run information', (done) => {
-      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' });
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
       activeCanvasService.clearMultiPageRunInfo();
 

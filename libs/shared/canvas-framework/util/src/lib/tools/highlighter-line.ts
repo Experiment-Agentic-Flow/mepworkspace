@@ -110,10 +110,8 @@ export default class HighlighterLineTool extends AnnotationTool {
 
     this.resetToolState();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
+    CallbackHandler.invokeCancelRunCallback({
+      isExternal: args.isExternal,
     });
   }
 

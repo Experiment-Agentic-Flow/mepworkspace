@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FailedToNegotiateWithServerError } from '@microsoft/signalr/dist/esm/Errors';
+import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MODES } from '../config/constants';
@@ -36,7 +36,7 @@ export class ActiveCanvasService {
     return this.multiPageRunInProgressSubject.getValue();
   }
 
-  private currentMultiPageRunInfoSubject = new BehaviorSubject< { revisionId: string }>(null);
+  private currentMultiPageRunInfoSubject = new BehaviorSubject<MultiPageRunInfo>(null);
   currentMultiPageRunInfo$ = this.currentMultiPageRunInfoSubject.asObservable();
   public get currentMultiPageRunInfo() {
     return this.currentMultiPageRunInfoSubject.getValue();
@@ -93,7 +93,7 @@ export class ActiveCanvasService {
     this.nextTakeoffSubject.next(null);
   }
 
-  setMultiPageRunInfo(multiPageRunInfo: { revisionId: string }) {
+  setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {
     this.multiPageRunInProgressSubject.next(true);
     this.currentMultiPageRunInfoSubject.next(multiPageRunInfo);
   }

@@ -53,7 +53,8 @@ describe('PointGroupTool', () => {
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
     CallbackHandler.invoke = () => {};
-    spyOnAllFunctions(CallbackHandler);
+    spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
 
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
@@ -389,7 +390,7 @@ describe('PointGroupTool', () => {
             width: 25,
             height: 25,
             pointText: null,
-            description: 'description'
+            description: 'description',
           })
         );
 
@@ -423,7 +424,7 @@ describe('PointGroupTool', () => {
             height: 25,
             selectable: false,
             pointText: null,
-            description: 'description'
+            description: 'description',
           })
         );
       });
@@ -560,13 +561,14 @@ describe('PointGroupTool', () => {
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.cancelRunCallBack,
-          type: 'notify',
-          data: { isExternal: external, groupId: 'newTestGuid' },
+        expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+          isExternal: external,
+          groupId: 'newTestGuid',
         });
 
-        expect(CallbackHandler.invoke).toHaveBeenCalledBefore(Utilities.resetActiveTool as jasmine.Spy);
+        expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledBefore(
+          Utilities.resetActiveTool as jasmine.Spy
+        );
       });
     });
 

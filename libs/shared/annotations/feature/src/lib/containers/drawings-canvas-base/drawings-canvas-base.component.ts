@@ -45,7 +45,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND, LinkType, MultiPageRunInfo, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 
 @Component({
@@ -1353,7 +1353,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.processCommand(autoCountTool);
   }
 
-  activateMultiPageRun(runInfo: any): void {
+  activateMultiPageRun(runInfo: MultiPageRunInfo): void {
     this.setMultiPageRun(true, runInfo);
   }
 

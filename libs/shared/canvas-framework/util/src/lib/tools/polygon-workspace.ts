@@ -160,10 +160,9 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     this.canvas.remove(...this.objectsToRemove);
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal, groupId: this.options.groupId },
+    CallbackHandler.invokeCancelRunCallback({
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
     });
 
     this.resetToolState();

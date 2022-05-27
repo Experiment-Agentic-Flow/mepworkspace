@@ -73,6 +73,7 @@ describe('ArrowLineTool', () => {
     spyOn(Calculate, 'lineAngle');
 
     spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
 
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
@@ -268,11 +269,7 @@ describe('ArrowLineTool', () => {
       expect(canvas.remove).toHaveBeenCalledWith(circle);
       expect(canvas.remove).toHaveBeenCalledWith(triangle);
       expect(canvas.requestRenderAll).toHaveBeenCalled();
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: true },
-      });
+      expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({ isExternal: true });
     });
   });
 });

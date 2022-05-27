@@ -98,10 +98,8 @@ export default class HighlighterTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
+    CallbackHandler.invokeCancelRunCallback({
+      isExternal: args.isExternal,
     });
   }
 

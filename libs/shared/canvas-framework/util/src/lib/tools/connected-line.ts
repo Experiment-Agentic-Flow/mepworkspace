@@ -21,6 +21,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { AnnotationTool } from './tool.annotation';
+import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 
 /** ConnectedLine Tool
  *  Tool to draw a 'run' a set of circles with this.lines connecting them
@@ -40,11 +41,9 @@ import { AnnotationTool } from './tool.annotation';
 export default class ConnectedLineTool extends AnnotationTool {
   private additionStarts = 0;
   private checkedDetailScale = false;
-  private currentElevation = 0;
   private readonly isoLengthEntries: any[] = [];
   private readonly lines: any = [];
   private lineInProgress: any = null;
-  private lineWithoutLength = false;
   private readonly objectsToSave: any[] = [];
   private runStarted = false;
 
@@ -83,7 +82,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
 
     if (ActiveTool.tool.continuedRun && !this.runStarted) {
-      this.options = this.setContinuedRunValues(ActiveTool.tool.runInfo) as any;
+      this.options = this.setContinuedRunValues(ActiveTool.tool.runInfo);
     }
 
     if (ActiveTool.tool.groupId) {
@@ -145,11 +144,9 @@ export default class ConnectedLineTool extends AnnotationTool {
           linkGroupId: ActiveTool.tool.runInfo.groupId,
           linkDrawingName: ActiveTool.tool.runInfo.drawingName,
           linkPointId: ActiveTool.tool.runInfo.linkPointId,
-          linkLength: ActiveTool.tool.runInfo.length,
-          linkCount: ActiveTool.tool.runInfo.count,
           thisRevisionId: ActiveCanvas.drawingId,
           thisDrawingName: ActiveCanvas.drawingName,
-          allCounts: ActiveTool.tool.runInfo?.drawingCount,
+          allCounts: ActiveTool.tool.runInfo?.drawingCounts,
         };
 
         const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink });
@@ -264,7 +261,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   setElevation(args: { elevation: number }) {
-    this.currentElevation = this.options.elevation = ActiveTool.properties.elevation = args.elevation;
+    this.options.elevation = ActiveTool.properties.elevation = args.elevation;
 
     // show elevation indicator if the run has at least one point
     if (
@@ -300,7 +297,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     });
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean; }) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
     if (!args) {
       args = {};
     }
@@ -329,10 +326,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
       //count the final group of objects for saving
       const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
-      let drawingCounts = [];
-      if (ActiveTool.tool.runInfo?.drawingCount) {
-        drawingCounts = ActiveTool.tool.runInfo.drawingCount;
-      }
+      const drawingCounts = ActiveTool.tool.runInfo?.drawingCounts || [];
 
       //if continued run from previous page add a drawingCount to the first point
       if (ActiveTool.tool.continuedRun) {
@@ -349,9 +343,8 @@ export default class ConnectedLineTool extends AnnotationTool {
       }
 
       //if continuing run to another page add drawing count to last point
-      let drawingCount2 = {};
       if (args.continueRun) {
-        drawingCount2 = {
+        const drawingCount2 = {
           revisionId: ActiveCanvas.drawingId,
           drawingName: ActiveCanvas.drawingName,
           linkPointId: this.objectsToSave[this.objectsToSave.length - 1].id,
@@ -375,12 +368,12 @@ export default class ConnectedLineTool extends AnnotationTool {
       }
 
       if (args.continueRun) {
-        let multiPageGroupId =
+        const multiPageId =
           this.objectsToSave[this.objectsToSave.length - 1].multiPageId ??
           this.objectsToSave[this.objectsToSave.length - 1].groupId;
 
         this.objectsToSave.forEach((obj) => {
-          obj.multiPageId = multiPageGroupId;
+          obj.multiPageId = multiPageId;
         });
 
         //add multiDrawingLink to last circle in the run
@@ -389,8 +382,6 @@ export default class ConnectedLineTool extends AnnotationTool {
           linkDrawingName: 'PENDING',
           linkPointId: 'PENDING',
           linkGroupId: 'PENDING',
-          linkLength: 0,
-          linkCount: 0,
           thisRevisionId: ActiveCanvas.drawingId,
           thisDrawingName: ActiveCanvas.drawingName,
           allCounts: drawingCounts,
@@ -398,43 +389,35 @@ export default class ConnectedLineTool extends AnnotationTool {
 
         this.objectsToSave[this.objectsToSave.length - 1].supportHover = true;
 
-        const runInfo = {
+        const runInfo: MultiPageRunInfo = {
           revisionId: ActiveCanvas.drawingId,
           drawingName: ActiveCanvas.drawingName,
           groupId: this.objectsToSave[this.objectsToSave.length - 1].groupId,
-          drawingCount: drawingCounts,
-          count: groupCount.countedCount,
-          length: groupCount.countedLength,
+          drawingCounts,
           linkPointId: this.objectsToSave[this.objectsToSave.length - 1].id,
-          layer: this.objectsToSave[this.objectsToSave.length - 1].layer,
           layerId: this.objectsToSave[this.objectsToSave.length - 1].layerId,
           styleId: this.objectsToSave[this.objectsToSave.length - 1].styleId,
-          fill: this.objectsToSave[this.objectsToSave.length - 1].fill,
           baseFill: this.objectsToSave[this.objectsToSave.length - 1].baseFill,
-          stroke: this.objectsToSave[this.objectsToSave.length - 1].stroke,
           baseStroke: this.objectsToSave[this.objectsToSave.length - 1].baseStroke,
-          vertexStroke: this.objectsToSave[this.objectsToSave.length - 1].vertexStroke,
           baseVertexStroke: this.objectsToSave[this.objectsToSave.length - 1].baseVertexStroke,
           strokeWidth: this.objectsToSave[this.objectsToSave.length - 2].strokeWidth, //get stroke width from line to account for max line width, circle gets reduced automatically.
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
-          takeoffItem: this.objectsToSave[this.objectsToSave.length - 1].takeoffItem,
           opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
-          multiPageId: multiPageGroupId,
           description: this.objectsToSave[this.objectsToSave.length - 1].description,
+          takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
+          multiPageId,
         };
 
         CallbackHandler.invoke({
           name: Constants.CALLBACK.continueRunCallBack,
           type: 'notify',
-          data: { runInfo: runInfo },
+          data: { runInfo },
         });
       }
 
       Utilities.setObjectsSelectionBehavior(this.objectsToSave);
 
       this.dataSerializer.saveObjects([...this.objectsToSave], {
-        isNew: !Boolean(ActiveTool.tool.isAddition),
+        isNew: !ActiveTool.tool.isAddition,
         unCount: false,
         notify: args.notify,
         context: null,
@@ -473,10 +456,9 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal, groupId: this.options.groupId },
+    CallbackHandler.invokeCancelRunCallback({
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
     });
 
     this.resetToolState();
@@ -514,11 +496,9 @@ export default class ConnectedLineTool extends AnnotationTool {
   resetToolState() {
     this.additionStarts = 0;
     this.checkedDetailScale = false;
-    this.currentElevation = 0;
     this.isoLengthEntries.length = 0;
     this.lines.length = 0;
     this.lineInProgress = null;
-    this.lineWithoutLength = false;
     this.objectsToSave.length = 0;
     this.runStarted = false;
 
@@ -677,10 +657,10 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  private setContinuedRunValues(runInfo: any) {
+  private setContinuedRunValues(runInfo: MultiPageRunInfo) {
     const continuedRunOptions = {
       groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-      layer: runInfo.layer,
+      layer: runInfo.layerId,
       layerId: runInfo.layerId,
       styleId: runInfo.styleId,
       baseFill: runInfo.baseFill,

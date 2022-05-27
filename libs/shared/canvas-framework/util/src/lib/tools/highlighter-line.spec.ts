@@ -35,6 +35,7 @@ describe('HighlighterLineTool', () => {
 
     CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj) => {
       obj.removeConnection = jasmine.createSpy('obj.removeConnection');
@@ -346,14 +347,7 @@ describe('HighlighterLineTool', () => {
     it(`should invoke cancel run callback`, () => {
       subject.cancelRun({});
 
-      expect(CallbackHandler.invoke).toHaveBeenCalled();
-      const args = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
-
-      expect(args).toEqual({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: undefined },
-      });
+      expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({ isExternal: undefined });
     });
   });
 

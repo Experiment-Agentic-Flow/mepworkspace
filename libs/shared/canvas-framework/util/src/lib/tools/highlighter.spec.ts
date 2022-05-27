@@ -29,9 +29,11 @@ describe('HighlighterTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.highlighter;
-    
+
     CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
+
     spyOn(ObjectFactory, 'buildHighlighterPath').and.callFake((path, options) => Object.assign(path, options));
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
   });
@@ -104,11 +106,7 @@ describe('HighlighterTool', () => {
         ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy
       );
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: undefined },
-      });
+      expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({ isExternal: undefined });
     });
   });
 
