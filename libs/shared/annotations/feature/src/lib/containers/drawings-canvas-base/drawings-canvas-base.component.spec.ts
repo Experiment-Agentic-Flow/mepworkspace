@@ -1934,18 +1934,20 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should set isAnnotationPropertiesOpen to false for Legend group', () => {
-        const event = {
-          name: CANVAS_CALLBACK.objectsSelectedCallBack,
-          data: {
-            targetObject: { groupId: 'legendGroupId', groupType: AnnotationsConstants.GROUP_TYPE.legend },
-          },
-        };
-
-        component.onNotifyUser(event);
-
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(false);
+      ['legend', 'linkedView'].forEach((groupType) => {
+        it(`should set isAnnotationPropertiesOpen to false for ${groupType} group`, () => {
+          const event = {
+            name: CANVAS_CALLBACK.objectsSelectedCallBack,
+            data: {
+              targetObject: { groupId: groupType+'Id', groupType: AnnotationsConstants.GROUP_TYPE[groupType] },
+            },
+          };
+  
+          component.onNotifyUser(event);
+  
+          component.isAnnotationPropertiesOpen$.subscribe((value) => {
+            expect(value).toEqual(false);
+          });
         });
       });
 
