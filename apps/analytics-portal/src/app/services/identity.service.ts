@@ -87,7 +87,7 @@ export class IdentityService {
     const userRelationsList = await this.getUserRelationsList();
     const dataSharingPreference = this.profilesService.accepted(userRelationsList);
     this.stateService.setDataSharingAccepted(dataSharingPreference);
-    if( dataSharingPreference=== null) {
+    if( dataSharingPreference === null  && !this.storageService.getRedirectUrl().includes('data-sharing')) {
       const navigateToRedirectUrl = this.navigateToRedirectUrl.bind(this);
       this.dataSharingService.setUpDataSharingModal(false, false, navigateToRedirectUrl);
     } else {
