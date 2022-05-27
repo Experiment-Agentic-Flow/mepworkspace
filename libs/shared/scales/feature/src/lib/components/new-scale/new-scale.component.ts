@@ -22,7 +22,6 @@ export class NewScaleComponent implements OnInit {
 
   allDrawingLengths$ = of([
     { label: this.transLoco.translate('scalesFeature.newScales.feet'), name: 'Imperial_Feet' },
-    { label: this.transLoco.translate('scalesFeature.newScales.centimeters'), name: 'Metric_Centimeters' },
     { label: this.transLoco.translate('scalesFeature.newScales.meters'), name: 'Metric_Meter' }
   ]);
 

@@ -10,12 +10,15 @@ import { MockComponent } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { of } from 'rxjs';
 import { OrdersComponent } from './orders.component';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
   const projectsFacadeStub = {
     selectedProject$: of({}),
+    selectedBom$: of({}),
   };
 
   beforeEach(async () => {
@@ -24,7 +27,9 @@ describe('OrdersComponent', () => {
       declarations: [
         OrdersComponent,
         MockComponent(OrderDetailsComponent),
+        MockComponent(OrderItemsComponent),
         MockComponent(NavigationBreadcrumbsComponent),
+        MockComponent(MepToolbarComponent),
       ],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
