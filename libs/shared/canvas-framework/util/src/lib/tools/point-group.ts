@@ -173,10 +173,9 @@ export default class PointGroupTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal, groupId: this.options.groupId },
+    CallbackHandler.invokeCancelRunCallback({
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
     });
 
     this.resetToolState();

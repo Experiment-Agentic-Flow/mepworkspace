@@ -1795,6 +1795,15 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
+  cancelMultiPageRun() {
+    const isExternal = false;
+    if (ActiveTool.tool?.name) {
+      this.cancelRun(isExternal);
+    } else {
+      this.activeCanvasService.cancelRun(isExternal);
+    }
+  }
+
   cancelGroup(groupId: string, isExternal: boolean) {
     this.removeAnnotationGroupById(groupId);
     CallbackHandler.invoke({

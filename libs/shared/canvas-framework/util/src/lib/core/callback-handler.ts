@@ -29,6 +29,10 @@ export default class CallbackHandler {
     });
   }
 
+  static invokeCancelRunCallback(data: CancelRunCallBackData) {
+    this.invokeNotify(Constants.CALLBACK.cancelRunCallBack, data);
+  }
+
   static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
     this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
   }
@@ -70,8 +74,13 @@ export default class CallbackHandler {
   static invokePatternSearchArea(data: PatternSearchArea) {
     this.invokeNotify(Constants.CALLBACK.patternSearchAreaCallBack, data);
   }
- 
+
   static deleteRemoteAnnotationById: any;
+}
+
+export interface CancelRunCallBackData {
+  isExternal?: boolean;
+  groupId?: string;
 }
 
 export interface DeletePreventedCallbackData {

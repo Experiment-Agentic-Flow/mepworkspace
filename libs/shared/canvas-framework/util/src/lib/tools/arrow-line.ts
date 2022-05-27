@@ -116,10 +116,8 @@ export default class ArrowLineTool extends AnnotationTool {
     this.resetToolState();
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
+    CallbackHandler.invokeCancelRunCallback({
+      isExternal: args.isExternal,
     });
   }
 
