@@ -2175,4 +2175,5 @@ describe('AutomaticFittingsSolverService', () => {
       });
     });
   });
+
 });
