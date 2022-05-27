@@ -1,0 +1,19 @@
+<!-- <div *ngIf="!isNotAuthorised" class="disableSelection">
+  <h1>403</h1>
+  <h3>Not this time, access forbidden!</h3>
+</div> -->
+
+<div class="flex-container">
+  <div id="errorPageContainer" *transloco="let t; read: 'error'">
+    <div id="errorPageCard" class="card card-small">
+      <div id="errorPageCardBody" class="card-body">
+        <div id="errorPageCardTitle" class="card-title card-text">
+          {{ t('errorPageTitle') }}
+        </div>
+        <div id="errorPageCardText" class="card-body-text card-text">
+          {{ t('errorPageCardMessage') }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

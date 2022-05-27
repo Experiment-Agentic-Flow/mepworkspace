@@ -28,8 +28,8 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';
@@ -46,6 +46,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
 import { AssemblyLengthCountDetailsComponent } from './components/assembly-length-count-details/assembly-length-count-details.component';
 import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
+import { CraftTableAssemblyComponent } from './components/craft-table-assembly/craft-table-assembly.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -86,6 +87,20 @@ export const estimateTakeoffRoutes = (menuType) => [
           {
             path: '',
             component: TakeoffAuditTrailComponent,
+          },
+        ],
+        data: {
+          estimatesGuard: { redirectTo: 'estimates' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
+        },
+      },
+      {
+        path: 'craft-table-assembly',
+        children: [
+          {
+            path: '',
+            component: CraftTableAssemblyComponent,
           },
         ],
         data: {
@@ -164,6 +179,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthCellTemplateComponent,
     AssemblyLengthCountDetailsComponent,
     CountLengthEditCellTemplateComponent,
+    CraftTableAssemblyComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory, {
     provide: TRANSLOCO_SCOPE,
@@ -181,6 +197,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
+    CraftTableAssemblyComponent
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {

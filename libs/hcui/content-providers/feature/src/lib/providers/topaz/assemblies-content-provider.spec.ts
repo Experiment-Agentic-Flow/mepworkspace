@@ -160,54 +160,89 @@ describe('AssembliesContentProvider', () => {
     });
 
     [
-      { assemblyType: null, expectedMeasureType: ItemMeasureType.Count },
-      { assemblyType: undefined, expectedMeasureType: ItemMeasureType.Count },
-      { assemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count },
-      { assemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length },
-      { assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length },
-      { assemblyType: 'default', expectedMeasureType: undefined },
+      {
+        assemblyType: null,
+        expectedAssemblyMeasureType: ItemMeasureType.Count,
+        calculationType: null,
+        expectedChildrenMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: undefined,
+        expectedAssemblyMeasureType: ItemMeasureType.Count,
+        calculationType: undefined,
+        expectedChildrenMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: AssemblyType.Count,
+        expectedAssemblyMeasureType: ItemMeasureType.Count,
+        calculationType: 'CounT',
+        expectedChildrenMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: AssemblyType.Length,
+        expectedAssemblyMeasureType: ItemMeasureType.Length,
+        calculationType: 'LENGTH',
+        expectedChildrenMeasureType: ItemMeasureType.Length,
+      },
+      {
+        assemblyType: AssemblyType.LengthAndCount,
+        expectedAssemblyMeasureType: ItemMeasureType.Length,
+        calculationType: 'count',
+        expectedChildrenMeasureType: ItemMeasureType.Count,
+      },
+      {
+        assemblyType: 'default',
+        expectedAssemblyMeasureType: undefined,
+        calculationType: 'default',
+        expectedChildrenMeasureType: 'default',
+      },
     ].forEach((testCase: any) => {
-      it('should lookup the details of the selected assembly from cachedLengthCountSearchResults if available and not available into cachedSearchResults', () => {
-        const searchAdapter = TestBed.inject(AssemblySearchAdapter);
-        const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
-          assemblyType: testCase.assemblyType,
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          components: [
-            <any>{
-              productName: 'Test1',
-              componentId: '99',
-              calculationType: testCase.expectedMeasureType,
-              frequency: '1',
-            },
-          ],
-        };
-
-        searchAdapter.cachedSearchResults = [];
-        searchAdapter.cachedLengthCountSearchResults = [lenghtCountAssemblyDetails];
-        const subject = TestBed.inject(AssembliesContentProvider);
-
-        const emits = [];
-        subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-        expect(emits[0]).toEqual(
-          jasmine.objectContaining({
+      it(
+        'should lookup the details of the selected assembly(' +
+          testCase.assemblyType +
+          ') from cachedLengthCountSearchResults if available and not available into cachedSearchResults',
+        () => {
+          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
             assemblyType: testCase.assemblyType,
-            itemId: lenghtCountAssemblyDetails.assemblyId,
-            catalog: Catalog.Assemblies,
-            itemDescription: lenghtCountAssemblyDetails.name,
-            measureType: testCase.expectedMeasureType,
-            children: [
-              jasmine.objectContaining({
-                itemDescription: 'Test1',
-                itemId: '99',
-                measureType: testCase.expectedMeasureType,
-                assemblyItemFrequency: '1',
-              }),
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            components: [
+              <any>{
+                productName: 'Test1',
+                componentId: '99',
+                calculationType: testCase.calculationType,
+                frequency: '1',
+              },
             ],
-          })
-        );
-      });
+          };
+
+          searchAdapter.cachedSearchResults = [];
+          searchAdapter.cachedLengthCountSearchResults = [lenghtCountAssemblyDetails];
+          const subject = TestBed.inject(AssembliesContentProvider);
+
+          const emits = [];
+          subject.getContentDetails('42336', false).subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+          expect(emits[0]).toEqual(
+            jasmine.objectContaining({
+              assemblyType: testCase.assemblyType,
+              itemId: lenghtCountAssemblyDetails.assemblyId,
+              catalog: Catalog.Assemblies,
+              itemDescription: lenghtCountAssemblyDetails.name,
+              measureType: testCase.expectedAssemblyMeasureType,
+              children: [
+                jasmine.objectContaining({
+                  itemDescription: 'Test1',
+                  itemId: '99',
+                  measureType: testCase.expectedChildrenMeasureType,
+                  assemblyItemFrequency: '1',
+                }),
+              ],
+            })
+          );
+        }
+      );
     });
 
     it('should NOT modify the cached search result', () => {
@@ -609,7 +644,7 @@ describe('AssembliesContentProvider', () => {
             assemblyType: testCase.assemblyType
           };
           spyOn(assemblySearchService, 'searchLengthCountAssembly').and.returnValue(of(assemblyDetail));
-          
+
           const subject = TestBed.inject(AssembliesContentProvider);
           const emits: ContentItem[] = [];
           subject

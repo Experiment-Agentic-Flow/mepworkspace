@@ -7,7 +7,6 @@ import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-e
 import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { Subscription } from 'rxjs';
 
 import { DataSharingService } from './data-sharing.service';
 
@@ -19,7 +18,7 @@ describe('DataSharingService', () => {
       providers: [
         { provide: ModalService, useClass: MockModalService},
         { provide: StateService, useClass: MockStateService},
-        { provide: ErrorService, useClass: MockErrorService}
+        { provide: ErrorService, useClass: MockErrorService},
       ]
     });
     service = TestBed.inject(DataSharingService);

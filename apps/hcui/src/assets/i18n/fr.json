@@ -212,7 +212,8 @@
       "showAllRows": "Afficher toutes les lignes",
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
-      "clear": "Supprimer"
+      "clear": "Supprimer",
+      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -530,6 +531,7 @@
     },
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
+    "craftTableAssemblyTakeoff": "Assemblages",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
@@ -850,7 +852,9 @@
       "undo": "Annuler",
       "copy": "Copier",
       "paste": "Coller",
-      "addToRun": "Ajouter à l'exécution"
+      "addToRun": "Ajouter à l'exécution",
+      "previousDrawing": "Dessin précédent",
+      "nextDrawing": "Dessin suivant"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1084,6 +1088,19 @@
         "cannotPasteOnDrawingWithIsometricScale": "Impossible de coller cette annotation sur un dessin dont l'échelle est isométrique / pas à l'échelle",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Impossible de coller cette annotation sur un dessin à l'échelle"
       }
+    },
+    "legend": {
+      "show": "Activer la légende du dessin",
+      "hide": "Désactiver la légende du dessin",  
+      "header": {
+        "style": "Style",
+        "quantity":"Quantité",
+        "description":"Description",
+        "type":"Type",
+        "estimator":"Calculateur"
+      },
+      "itemCount" :"Nombre",  
+      "itemLength":"Longueur" 
     }
   },
   "contacts": {
