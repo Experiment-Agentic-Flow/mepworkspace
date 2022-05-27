@@ -123,7 +123,7 @@ export const environment = {
       sysqueActivity: '681e1ec8-6bee-4204-9c84-a85cded3c2c3',
       rawContribution: 'cf3bf054-ad7b-4100-9ba5-241fda4a90bc',
       manufacturersGap: 'c96d3c0a-6d9e-4c25-a13e-1b85c4c6ac0d',
-      qbr: ''
+      qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131'
     }
   }
 };
