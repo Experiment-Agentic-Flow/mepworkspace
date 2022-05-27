@@ -83,7 +83,8 @@
         "price": "Price",
         "quantity": "Qty",
         "totalCost": "Total Cost of Order",
-        "totalQty": "Total Quantity of Order"
+        "totalQuantity": "Total Quantity of Order",
+        "quantityTooltip": "Quantity needs to be greater than 0 or the item removed"
       }
     }
   },
