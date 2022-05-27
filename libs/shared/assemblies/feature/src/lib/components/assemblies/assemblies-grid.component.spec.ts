@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
@@ -13,14 +13,12 @@ import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 describe('AssembliesGridComponent', () => {
-  let component: AssembliesGridComponent;
-  let fixture: ComponentFixture<AssembliesGridComponent>;
 
   beforeEach(async () => {
     const mockGridOptions = {
       columns: [{ dataField: 'name' }, { dataField: 'distributorId' }],
-      editing:{
-        mode:'cell'
+      editing: {
+        mode: 'cell'
       },
       toolbarOptions: {
         visible: false,
@@ -66,14 +64,12 @@ describe('AssembliesGridComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(AssembliesGridComponent);
-    component = fixture.componentInstance;
-
-    fixture.detectChanges();
-  });
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
@@ -96,6 +92,8 @@ describe('AssembliesGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.selectedFolder = { id: 'testFolder' } as any;
       fixture.detectChanges();
 
@@ -107,6 +105,10 @@ describe('AssembliesGridComponent', () => {
     });
 
     it('should configure the grid toolBar', () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
         jasmine.objectContaining({
@@ -208,6 +210,7 @@ describe('AssembliesGridComponent', () => {
 
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
     component.selectedFolder = { id: 'testFolder' } as any;
 
     fixture.detectChanges();
@@ -221,6 +224,8 @@ describe('AssembliesGridComponent', () => {
 
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.selectedFolder = { id: 'testFolder' } as any;
 
     fixture.detectChanges();
@@ -255,6 +260,8 @@ describe('AssembliesGridComponent', () => {
     it('should navigate to assembly builder page on onRowDblClick', () => {
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const routerStub = TestBed.inject(Router);
       const routeSpy = spyOn(routerStub, 'navigateByUrl');
 
@@ -272,7 +279,11 @@ describe('AssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.mepGrid = { dxGrid: { instance: { getRowIndexByKey: () => { }, deleteRow: () => { } } } } as any;
+      component.mepGrid = { dxGrid: { instance: { getRowIndexByKey: () => { }, deleteRow: () => { }, getDataSource: () => { } } } } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
       const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
       const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
 
@@ -280,6 +291,74 @@ describe('AssembliesGridComponent', () => {
 
       expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
       expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+    });
+
+    it(`should set 'hasAssemblies' to true when mepGrid has more then 1 item`, () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance:
+            {
+              getRowIndexByKey: () => { }, deleteRow: () => { },
+              getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+                items: () => {
+                  length: jasmine.createSpy('length')
+                },
+              }),
+            } as any
+        } as any
+      } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
+      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.hasAssemblies = false;
+      component.deleteRowFromGridDataSource("");
+
+      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
+      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+      expect(component.mepGrid.dxGrid.instance.getDataSource().items().length).toEqual(3);
+      expect(component.hasAssemblies).toBeTruthy();
+    });
+
+    it(`should set 'hasAssemblies' to false when mepGrid has 1 item or less`, () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance:
+            {
+              getRowIndexByKey: () => { }, deleteRow: () => { },
+              getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+                items: () => {
+                  length: jasmine.createSpy('length')
+                },
+              }),
+            } as any
+        } as any
+      } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 1 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
+      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.hasAssemblies = true;
+      component.deleteRowFromGridDataSource("");
+
+      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
+      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+      expect(component.mepGrid.dxGrid.instance.getDataSource().items().length).toEqual(1);
+      expect(component.hasAssemblies).toBeFalsy();
     });
   });
 
@@ -331,6 +410,8 @@ describe('AssembliesGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.selectedFolderValue = { path: "" } as any;
       spyOn(component, 'deleteRowFromGridDataSource');
       fixture.detectChanges();
@@ -353,6 +434,8 @@ describe('AssembliesGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.selectedFolderValue = { path: "" } as any;
       const deleteRowFromGridDataSourceSpy = spyOn(component, 'deleteRowFromGridDataSource');
       fixture.detectChanges();
@@ -379,6 +462,8 @@ describe('AssembliesGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.selectedFolderValue = { path: "" } as any;
       fixture.detectChanges();
 

@@ -145,13 +145,10 @@ export class ContentService implements IContentService {
     return this.getView(viewBodyFilters).pipe(
       concatMap((result) => {
         ContentService.viewId = result.viewId;
-        return this.helpers.httpGet<any>(this.helpers.getViewSummaryUrl(result.viewId));
-      }),
-      mergeMap((viewSummary) => {
         const requests: Observable<any>[] = [];
-        const numberOfRequests = Math.ceil(viewSummary.itemCount / 100);
+        const numberOfRequests = Math.ceil(result.itemCount / 100);
         for (let i = 1; i <= numberOfRequests; i++) {
-          requests.push(this.helpers.httpGet(this.helpers.getComponentsUrl(viewSummary.viewId, i)));
+          requests.push(this.helpers.httpGet(this.helpers.getComponentsUrl(result.viewId, i)));
         }
         const numberOfConcurrentRequests = 10;
         return this.helpers.getBatchData(this.helpers.batchGetJoinedRequests(requests, numberOfConcurrentRequests));
