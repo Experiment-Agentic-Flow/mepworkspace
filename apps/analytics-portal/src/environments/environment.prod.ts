@@ -119,7 +119,7 @@ export const environment = {
       sysqueActivity: 'f87eb65c-adb2-441b-ac2b-b81c4263a100',
       rawContribution: 'fafc0d8d-ec5e-42e1-a9d3-a80619cdacbc',
       manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9',
-      qbr: ''
+      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60'
     }
   }
 };
