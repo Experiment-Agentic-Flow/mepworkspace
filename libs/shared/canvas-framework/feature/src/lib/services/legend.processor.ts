@@ -354,22 +354,22 @@ export class LegendProcessor {
      */
     const buildLegendHeader = () => {
       const headerItems = [
-        { id: '', text: this.translocoService.translate(`${featureScopeName}.legendHeader.style`) },
+        { id: '', text: this.translocoService.translate(`canvas.legend.header.style`) },//this.translocoService.translate(`${featureScopeName}.legendHeader.style`) },
         {
           id: LEGEND_CONSTANTS.SORT_QUANTITY,
-          text: this.translocoService.translate(`${featureScopeName}.legendHeader.quantity`),
+          text: this.translocoService.translate(`canvas.legend.header.quantity`),
         },
         {
           id: LEGEND_CONSTANTS.SORT_DESCRIPTION,
-          text: this.translocoService.translate(`${featureScopeName}.legendHeader.description`),
+          text: this.translocoService.translate(`canvas.legend.header.description`),
         },
         {
           id: LEGEND_CONSTANTS.SORT_TYPE,
-          text: this.translocoService.translate(`${featureScopeName}.legendHeader.type`),
+          text: this.translocoService.translate(`canvas.legend.header.type`),
         },
         {
           id: LEGEND_CONSTANTS.SORT_ESTIMATOR,
-          text: this.translocoService.translate(`${featureScopeName}.legendHeader.estimator`),
+          text: this.translocoService.translate(`canvas.legend.header.estimator`),
         },
       ];
 
