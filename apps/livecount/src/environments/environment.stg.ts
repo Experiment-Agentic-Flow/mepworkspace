@@ -33,7 +33,6 @@ export const environment: IEnvironment = {
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
-  drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
