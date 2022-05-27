@@ -45,41 +45,36 @@ export default class LinkedViewTool extends AnnotationTool {
     }
 
     if (!ActiveTool.tool.paused) {
-      this.options.ordinal = this.options.ordinal + 1;
-
-      //Always create a new group id
-      this.options.groupId = ObjectUtils.generateGuid();
-
-      let pCoords = ActiveCanvas.canvas.getPointer(event.e);
-      this.options.left = pCoords.x;
-      this.options.top = pCoords.y;
-
-      const svgPath = ActiveTool.tool.pointStyleSVG;
-
-      this.addLink(svgPath, pCoords, true);
+      this.addLink(event);
     } else {
       this.options = this.resetOptions();
     }
   }
 
-  addLink(svgPath, pCoords: { x: number; y: number }, invokeCallBack) {
-      const linkedView = ObjectFactory.buildLinkedView(this.options);
+  addLink(event) {
+    this.options.ordinal = this.options.ordinal + 1;
 
-      ActiveCanvas.canvas.add(linkedView);
-      this.currentLinkAnnotations.push(linkedView);
+    //Always create a new group id
+    this.options.groupId = ObjectUtils.generateGuid();
 
-      if (invokeCallBack) {
-        CallbackHandler.invoke({
-          name: CANVAS_CALLBACK.linkedViewPointPlaced,
-          type: 'notify',
-          data: {
-            linkData: [this.dataSerializer.serializeObject(linkedView)],
-            viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
-          },
-        });
-      }
+    let pCoords = ActiveCanvas.canvas.getPointer(event.e);
+    this.options.left = pCoords.x;
+    this.options.top = pCoords.y;
+    const linkedView = ObjectFactory.buildLinkedView(this.options);
 
-      ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.canvas.add(linkedView);
+    this.currentLinkAnnotations.push(linkedView);
+    
+    CallbackHandler.invoke({
+      name: CANVAS_CALLBACK.linkedViewPointPlaced,
+      type: 'notify',
+      data: {
+        linkData: [this.dataSerializer.serializeObject(linkedView)],
+        viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
+      },
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   resetOptions() {
