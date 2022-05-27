@@ -17,7 +17,6 @@ export class AssetManagerService {
     if(env !== 'prod') {
       env = 'stg';
     }
-debugger;
     return from(this.assetManager.configureAuth(env, accessToken, idToken));
   }
 

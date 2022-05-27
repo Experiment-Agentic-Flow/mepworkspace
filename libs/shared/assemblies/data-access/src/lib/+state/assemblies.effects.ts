@@ -1,23 +1,31 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import {  map, tap } from 'rxjs/operators';
+import { map, switchMap, tap } from 'rxjs/operators';
+import { AssetManagerService } from '../services/assetmanager.service';
 
 import * as AssembliesActions from './assemblies.actions';
-import * as AssembliesFeature from './assemblies.reducer';
 
 @Injectable()
 export class AssembliesEffects {
   init$ = createEffect(
-      () =>
-        this.actions$.pipe(
-          ofType(AssembliesActions.setAssetManager),
-          tap((action) => {
-            debugger;
-            console.log(action);
-          })
-        ),
-        { dispatch: false }
-    );
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.setAssetManager),
+        switchMap((action) => {
+          debugger;
+          return this.assetManagerService.configAuth(action.environment, action.accessToken, action.idToken)
+            .pipe(
+              map(isConfigured => {
+                debugger
+                return AssembliesActions.setAssetManagerSuccess({isConfigured});
+              })
+            );
+        })
+      )
+  );
 
-  constructor(private readonly actions$: Actions) {}
+  constructor(
+    private readonly actions$: Actions,
+    private assetManagerService: AssetManagerService
+  ) { }
 }
