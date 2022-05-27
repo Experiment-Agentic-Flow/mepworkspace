@@ -1,12 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import {  filter, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { environment } from '../environments/environment';
 
 @Component({
   selector: 'mep-root',
@@ -21,9 +19,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService,
-    private navigationFacade: NavigationFacade,
-    private assetManagerService: AssetManagerService,
-    private assembliesFacade: AssembliesFacade
+    private navigationFacade: NavigationFacade
   ) {}
 
   ngOnInit(): void {
@@ -33,16 +29,10 @@ export class AppComponent implements OnInit, OnDestroy {
         withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([sessionToken, islogRocketEnabled]) => {
-        if (islogRocketEnabled) {
+      .subscribe(([_, lr]) => {
+        if (lr) {
           this.aptrinsicService.initializeGainsight();
         }
-
-        //configure the asset manager wrapper service
-        this.assetManagerService.configAuth(environment.type, sessionToken.accessToken, sessionToken.idToken)
-          .subscribe((configured) => {
-            this.assembliesFacade.setAssetManagerIsConfigured(configured);
-          });
       });
 
       this.translocoService.events$

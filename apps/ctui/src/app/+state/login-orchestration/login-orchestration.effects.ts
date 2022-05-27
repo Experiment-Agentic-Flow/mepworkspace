@@ -1,19 +1,25 @@
 import { Router } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { of } from 'rxjs';
-import { map, mergeMap, tap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, tap, switchMap, withLatestFrom, filter } from 'rxjs/operators';
 
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade, Logout, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade, Logout, SetToken, AuthenticatedLogin, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
+import { environment } from 'apps/ctui/src/environments/environment';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade, private authenticateFacade: MepAuthenticateFacade) { }
+  constructor(
+    private actions$: Actions,
+    private router: Router,
+    private customerFacade: CustomerFacade,
+    private authenticateFacade: MepAuthenticateFacade
+  ) { }
 
   sameCustomerSelection$ = createEffect(
     () =>
@@ -111,6 +117,23 @@ export class LoginOrchestrationEffects {
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
         return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
+      })
+    )
+  );
+
+  configureAssetManager$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        MepAuthenticateActionTypes.SetToken,
+        MepAuthenticateActionTypes.AuthenticatedLogin,
+        MepAuthenticateActionTypes.TokenRefreshSuccess
+      ),
+      map((action: SetToken | AuthenticatedLogin | TokenRefreshSuccess) => {
+        return action instanceof TokenRefreshSuccess ? action.payload.refreshedToken : action.payload;
+      }),
+      filter((sessionToken) => sessionToken && !!sessionToken.idToken),
+      map(sessionToken => {
+        return AssembliesActions.setAssetManager({ environment: environment.type, accessToken: sessionToken.accessToken, idToken: sessionToken.idToken })
       })
     )
   );
