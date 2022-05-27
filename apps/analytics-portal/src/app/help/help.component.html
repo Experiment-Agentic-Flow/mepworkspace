@@ -28,7 +28,6 @@
           >
         </div>
       </div>
-
       <div
         class="card border-dark shadow"
         *ngIf="showContUserGuide"
@@ -349,6 +348,49 @@
         <div class="card-footer text-right">
           <a class="card-link btn btn-primary" (click)="openModalTerms()"
             >Show Terms</a
+          >
+        </div>
+      </div>
+      <div class="card border-dark shadow">
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardProfile.svg"
+          alt="Terms of Service"
+        />
+        <div class="card-body">
+          <h3 class="card-title">Licensing</h3>
+          <p class="card-text">Manage your product licensing</p>
+        </div>
+        <div class="card-footer text-right">
+          <a class="card-link btn btn-primary" href="https://meplicensing.trimble.com" target="_blank"
+            >Go to Portal</a
+          >
+        </div>
+      </div>
+      <div
+        class="card border-dark shadow"
+        *ngIf="showDataSharing"
+        id="contGuideCard"
+      >
+        <img
+          class="card-img-top"
+          src="../../assets/images/CardDataSharing.svg"
+          alt="Card image cap"
+        />
+        <div class="card-body">
+          <h3 class="card-title" id="contractorGuideTitle">
+            Data Sharing
+          </h3>
+          <p class="card-text">Review and modify data sharing preferences.</p>
+        </div>
+        <div class="card-footer text-right">
+          <a
+            (click)="openModalDataSharing()"
+            id="userGuideLinkContractor"
+            rel="noopener noreferrer"
+            target="_blank"
+            class="card-link btn btn-primary"
+            >Review</a
           >
         </div>
       </div>

@@ -1,16 +1,16 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
 import {
   AnnotationGroup,
-  Annotation,
   AnnotationGroupSaveObject,
   MultiPageRunProperties,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
   TakeOffIdsByDrawingIdAndMultiPageId,
+  DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
@@ -104,5 +104,16 @@ export class AnnotationsService {
     const body = { unlinkTakeoffs };
 
     return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/unlink-takeoffs`, body);
+  }
+
+  updateDescriptionByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]) {
+    const body = {
+      descriptionByTakeoffIdsList: descriptionsByTakeoffIds,
+    };
+
+    return this.httpClient.post(
+      `${this.annotationsConfig.annotationsURI}/annotations/updatedescriptionsbytakeoffids`,
+      body
+    );
   }
 }

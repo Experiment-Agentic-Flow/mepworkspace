@@ -19,7 +19,6 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DataProviderMock } from '../mocks/data.provider.mock';
 import { DiscoveryService } from '../discovery-service/discovery.service';
-import { MsdsService } from '../msds-service/msds.service';
 import { UserConfig } from '../user-config/user-config';
 
 describe('QCEffects', () => {
@@ -51,10 +50,6 @@ describe('QCEffects', () => {
         ErrorHandlerService,
         provideMockStore({ initialState: state }),
         provideMockActions(() => actions$),
-        {
-          provide: 'msdsApiUrl',
-          useValue: ''
-        },
         {
           provide: 'discoveryApiUrl',
           useValue: ''
@@ -103,12 +98,12 @@ describe('QCEffects', () => {
     );
   });
 
-  xit('loadEntities', () => {
+  it('loadEntities', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
 
-    const service = UserConfig.UseTopazV3 ? TestBed.inject(DiscoveryService) : TestBed.inject(MsdsService);
+    const service = TestBed.inject(DiscoveryService);
 
     spyOn(service, 'getComponents').and.returnValue(
       cold('b|', { b: DataProviderMock.entities })
@@ -123,12 +118,12 @@ describe('QCEffects', () => {
     );
   });
 
-  xit('loadEntitites throw error', () => {
+  it('loadEntitites throw error', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
     
-    const service = UserConfig.UseTopazV3 ? TestBed.inject(DiscoveryService) : TestBed.inject(MsdsService);
+    const service = TestBed.inject(DiscoveryService);
 
     spyOn(service, 'getComponents').and.returnValue(
       cold('#', {}, { message: 'Error', stack: {} })

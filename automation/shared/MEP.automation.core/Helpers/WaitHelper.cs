@@ -42,8 +42,9 @@ namespace MEP.automation.core.Helper
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.StalenessOf(element));
     }
 
-    public void WaitUntilTextToBePresentInElement(IWebElement element, string text)
+    public void WaitUntilTextToBePresentInElement(IWebElement element, string text, double maxWaitMs = Times.MINUTE)
     {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.TextToBePresentInElement(element, text));
     }
   }
