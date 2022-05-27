@@ -3,7 +3,7 @@
   "root": "libs/ecui/meplicense",
   "sourceRoot": "libs/ecui/meplicense/src",
   "prefix": "twineworkspace",
-  "architect": {
+  "targets": {
     "build": {
       "builder": "@angular-devkit/build-angular:ng-packagr",
       "options": {
@@ -12,7 +12,7 @@
       }
     },
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/meplicense/**/*.ts",
@@ -21,13 +21,13 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/meplicense/src/test.ts",
         "tsConfig": "libs/ecui/meplicense/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/meplicense/karma.conf.js"
       },
-      "outputs": ["testreports/meplicense"]
+      "outputs": ["testreports/ecui-meplicense"]
     }
   },
   "schematics": {

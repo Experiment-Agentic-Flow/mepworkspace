@@ -54,6 +54,7 @@ export const environment = {
   notificationServiceUrl: 'https://analyticsnotificationservice.trimbleplatform.net/',
   userServiceUrl: 'https://analyticsuserservice.trimbleplatform.net/',
   customerListUrl: 'https://services.trimbleplatform.com/licenses/Customer/list',
+  profilesBaseUrl: 'https://cloud.api.trimble.com/access-management/1.0',
 
   // Reports
   workspaceId: '1d614fce-ed75-44c5-b8cc-bb37bece8575',
@@ -63,6 +64,10 @@ export const environment = {
   notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
   reportsVersionUrl: 'https://analyticsreportservice.mepdevelopment.net/Service/Health',
+
+  //Profile Service Trns
+  acceptedConsentTrn: 'test',
+  rejectedConsentTrn: '',
 
   // Email Settings
   emailApiUrl: 'https://analyticscoreservice.mepdevelopment.net/Email',
@@ -86,6 +91,7 @@ export const environment = {
       quoteWins: 'aeb0956e-1361-4652-a013-c74f297c556f',
       score: '98d9378e-2d10-4725-8e89-743ead57de1e',
       search: 'f626ca68-c4ba-4cf6-b535-c07e816246e6',
+      engagementTrends: '57e17f22-102c-480b-a0d9-3fa61798f474'
     }
   },
 
