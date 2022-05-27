@@ -29,8 +29,9 @@
     "dep-graph": "./node_modules/.bin/nx dep-graph",
     "help": "./node_modules/.bin/nx help",
     "web-driver-update": "webdriver-manager update",
-    "postinstall": "ngcc --properties es2015 es5 browser module main --first-only --create-ivy-entry-points && node ./decorate-angular-cli.js",
-    "workspace-generator": "nx workspace-generator"
+    "postinstall": "ngcc --properties es2015 es5 browser module main --first-only --create-ivy-entry-points && node ./decorate-angular-cli.js && npm run copyCreatorFiles",
+    "workspace-generator": "nx workspace-generator",
+    "copyCreatorFiles": "cpy \"node_modules/@trimble-creator/creator-craft-table/dist/**\" \"node_modules/@trimble-creator\""
   },
   "private": true,
   "dependencies": {
@@ -177,6 +178,7 @@
     "@typescript-eslint/eslint-plugin": "5.15.0",
     "@typescript-eslint/parser": "5.15.0",
     "angular-in-memory-web-api": "0.11.0",
+    "cpy-cli": "^4.1.0",
     "dotenv": "10.0.0",
     "eslint": "7.31.0",
     "eslint-config-prettier": "8.5.0",

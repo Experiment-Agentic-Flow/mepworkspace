@@ -63,7 +63,10 @@ import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
-import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { AssetManager } from '@trimble-creator/creator-craft-table';
+import { AssetManagerAbstract } from 'libs/shared/assemblies/data-access/src/lib/services/assetmanager-abstract.service';
+
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -126,6 +129,10 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
     {
       provide: AssembliesConfigService,
       useValue: assembliesConfig,
+    },
+    {
+      provide: AssetManagerAbstract,
+      useValue: AssetManager.getInstance(),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
