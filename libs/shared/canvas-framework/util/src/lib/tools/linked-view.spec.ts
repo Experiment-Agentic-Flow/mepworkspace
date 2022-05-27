@@ -55,18 +55,27 @@ describe('LinkedViewTool', () => {
   });
 
   describe('onMouseUp', () => {
-
     describe('if anything but left mouse clicked', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
 
-        spyOn(fabric, 'loadSVGFromURL');
+        spyOn(linkedViewTool,"addLink");
         linkedViewTool.onMouseUp({ e: event });
-        expect(fabric.loadSVGFromURL).not.toHaveBeenCalled();
+        expect(linkedViewTool.addLink).not.toHaveBeenCalled();
       });
     });
 
     describe('if main button (left click) was pressed', () => {
+      it('should do nothing if in pan mode', () => {
+        ActiveMode.mode.name = MODES.pan;
+        const event = { e: {button: 0 }};
+        spyOn(linkedViewTool,"addLink");
+
+        linkedViewTool.onMouseUp({ e: event });
+
+        expect(linkedViewTool.addLink).not.toHaveBeenCalled();
+      });
+
       it('should reset options if active tool is paused', () => {
         ActiveTool.tool.paused = true;
         spyOn(linkedViewTool, 'resetOptions');
@@ -76,74 +85,20 @@ describe('LinkedViewTool', () => {
 
         expect(linkedViewTool.resetOptions).toHaveBeenCalled();
       });
+     
+      it('should call addLink if active is not paused ', () => {
+        const event = { e: {button: 0 }};
 
-      describe('if active tool is not paused', () => {
-        it('should set groupId to a new guid', (done) => {
-          ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";
-          const event = new MouseEvent('test', { button: 0 });
-          spyOn(ObjectUtils,"generateGuid");
-          spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
-
-          spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
-            callback([new fabric.Object(), new fabric.Object()],null);
-            done();
-          });
-
-          linkedViewTool.onMouseUp({ e: event });
-
-          expect(ObjectUtils.generateGuid).toHaveBeenCalled();
-        });
-
-        it('should get the pointer from the mouse event', (done) => {
-          const event = new MouseEvent('test', { button: 0 });
-          spyOn(ObjectUtils,"generateGuid");
-          spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
-
-          spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
-            callback([new fabric.Object(), new fabric.Object()],null);
-            done();
-          });
-
-          linkedViewTool.onMouseUp({ e: event });
-
-          expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
-        });
-
-
-        it('should load play2 SVG Icon and invoke linkedViewPointPlaced callback and render the canvas', (done) => {
-          ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";
-          const event = new MouseEvent('test', { button: 0 });
-          spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
-
-          spyOn(fabric,"loadSVGFromURL").and.callFake((_svgPath, callback) => {
-            expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-
-            callback([new fabric.Object(), new fabric.Object()],null);
-
-            expect(dataSerializer.serializeObject).toHaveBeenCalledWith(jasmine.objectContaining({id: "1234"}));
-
-            expect(CallbackHandler.invoke).toHaveBeenCalledWith(
-              {
-                name: CANVAS_CALLBACK.linkedViewPointPlaced,
-                type: 'notify',
-                data: {
-                  linkData: [{ id: '12345' }],
-                  viewData: {zoomValue: 123, absolutePanX: 456, absolutePanY: 789}
-                },
-              }
-            );
-
-            done();
-          });
-
-          linkedViewTool.onMouseUp({ e: event });
-
-          expect(fabric.loadSVGFromURL).toHaveBeenCalled();
-          expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-        });
+        spyOn(linkedViewTool,"addLink").and.returnValue();
+        
+        linkedViewTool.onMouseUp(event);
+        
+        expect(linkedViewTool.addLink).toHaveBeenCalledWith(event);
+        
       });
     });
   });
+
 
   describe('isActive', () => {
     it('should return true if active tool name is linkedView', () => {
@@ -165,40 +120,55 @@ describe('LinkedViewTool', () => {
 
   describe('addLink', () => {
     it('should load play2 SVG Icon and render the canvas', () => {
-      ActiveTool.tool.pointStyleSVG = "/assets/estimation/images/play2.svg";
-      const event = new MouseEvent('test', { button: 0 });
+      const event = {e: {id: "call_test"}};
+      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({x: 120, y: 450});
+      (dataSerializer.serializeObject as jasmine.Spy).and.returnValue({id: "12345"});
+      spyOn(ObjectUtils,"generateGuid").and.returnValue("group_test_id");
       spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
-      spyOn(ObjectFactory,"buildLinkedView");       
+      spyOn(ObjectFactory,"buildLinkedView").and.returnValue(<any>{id: "test"});       
 
-      linkedViewTool.addLink();
+      linkedViewTool.addLink(event);
 
-      expect(dataSerializer.serializeObject).toHaveBeenCalled();
-      expect(ObjectFactory.buildLinkedView).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledWith();
+      expect(dataSerializer.serializeObject).toHaveBeenCalledWith(<any>{id: "test"});
+      expect(ObjectFactory.buildLinkedView).toHaveBeenCalledWith(jasmine.objectContaining({
+        ordinal: 1,
+        groupId: "group_test_id",
+        left: 120,
+        top: 450
+      }));
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ObjectUtils.generateGuid).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event.e);
+      expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: CANVAS_CALLBACK.linkedViewPointPlaced,
+        type: 'notify',
+        data: {
+          linkData: [{id: "12345"}],
+          viewData: {zoomValue: 123, absolutePanX: 456, absolutePanY: 789},
+        }});
     });
   });
 
   describe('cancelRun', () => {
-    it('should remove the unsaved linked view annotations from the canvas', fakeAsync(() => {
-      ActiveTool.tool.pointStyleSVG = '/fake/path/file.svg';
-      const event = new MouseEvent('test', { button: 0 });
-      // spyOn(ObjectUtils, 'generateGuid');
-      // spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
-      // spyOn(fabric,'loadSVGFromURL').and.callFake((_svgPath, callback) => {
-      //   callback([new fabric.Object(), new fabric.Object()], null);
-      // });
+    it('should remove the unsaved linked view annotations from the canvas and reset the tool state ', () => {
+      const event = {e: {button: 0}};
+      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({x: 120, y: 450});
+      spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
       spyOn(linkedViewTool, 'resetLinkAnnotations');
+      spyOn(ObjectFactory,"buildLinkedView").and.returnValue(<any>{id: "test"});       
       spyOn(ObjectUtils, 'destroy');
-
-      linkedViewTool.onMouseUp({ e: event });
-      flush();
+      linkedViewTool.addLink(event);
 
       linkedViewTool.cancelRun({ isExternal: null });
 
       expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
-    }));
+      expect(toolPrototype.resetToolState).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(linkedViewTool.resetLinkAnnotations).toHaveBeenCalled();
+    });
 
-    it('should request the canvas to render, reset the tool state, and clear the stored values for linked view annotations', () => {
+    it('should not call destroy if there are no linked annotations to destroy ', () => {
       spyOn(linkedViewTool, 'resetLinkAnnotations');
       spyOn(ObjectUtils, 'destroy');
 
@@ -207,7 +177,7 @@ describe('LinkedViewTool', () => {
       expect(toolPrototype.resetToolState).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(linkedViewTool.resetLinkAnnotations).toHaveBeenCalled();
-
+      expect(ObjectUtils.destroy).not.toHaveBeenCalled();
     });
   });
 
