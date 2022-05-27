@@ -40,7 +40,7 @@ export class ElementSelectorEffects {
   loadFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.initializeFilters),
-      withLatestFrom(this.store$.select((store) => store.Filters)),
+      withLatestFrom(this.store$.select((store) => store.filters)),
       switchMap(([action, store]) =>
         this.filtersService.loadCategories(store.discipline, store.shape).pipe(
           map((categoriesQueryResult) => {
@@ -72,8 +72,8 @@ export class ElementSelectorEffects {
     this.actions$.pipe(
       ofType(actions.loadFittingsSuccess, actions.changeFitting, actions.changeDiscipline),
       withLatestFrom(
-        this.store$.select((store) => store.Filters),
-        this.store$.select((store) => store.EditComponent)
+        this.store$.select((store) => store.filters),
+        this.store$.select((store) => store.editComponent)
       ),
       switchMap(([_, storeFilters, storeEdit]) => {
         const noContentAction = actions.loadManufacturersSuccess({
@@ -108,14 +108,12 @@ export class ElementSelectorEffects {
   treeViewShowLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadFittingsSuccess, actions.changeFitting, actions.changeDiscipline),
-      withLatestFrom(this.store$.select((store) => store.TreeView)),
-      map(([action, store]) => {
-        return actions.showTreeViewLoadingScreen({
+      withLatestFrom(this.store$.select((store) => store.treeView)),
+      map(([action, store]) => actions.showTreeViewLoadingScreen({
           showTreeViewLoading: true,
           manufacturers: [],
           noContent: false,
-        });
-      })
+        }))
     )
   );
 
@@ -125,14 +123,12 @@ export class ElementSelectorEffects {
   treeViewHideLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadManufacturersSuccess),
-      withLatestFrom(this.store$.select((store) => store.TreeView)),
-      map(([action, store]) => {
-        return actions.showTreeViewLoadingScreen({
+      withLatestFrom(this.store$.select((store) => store.treeView)),
+      map(([action, store]) => actions.showTreeViewLoadingScreen({
           showTreeViewLoading: false,
           manufacturers: store.manufacturers,
           noContent: store.noContent,
-        });
-      })
+        }))
     )
   );
 
@@ -142,12 +138,10 @@ export class ElementSelectorEffects {
   selectablePropertiesShowLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
-      withLatestFrom(this.store$.select((store) => store.Filters)),
-      map(([action, store]) => {
-        return actions.showSelectablePropertiesLoadingScreen({
+      withLatestFrom(this.store$.select((store) => store.filters)),
+      map(([action, store]) => actions.showSelectablePropertiesLoadingScreen({
           showSelectablePropertiesLoading: true,
-        });
-      })
+        }))
     )
   );
 
@@ -157,12 +151,10 @@ export class ElementSelectorEffects {
   selectablePropertiesHideLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadSelectablePropertiesContentSuccess),
-      withLatestFrom(this.store$.select((store) => store.Filters)),
-      map(([action, store]) => {
-        return actions.showSelectablePropertiesLoadingScreen({
+      withLatestFrom(this.store$.select((store) => store.filters)),
+      map(([action, store]) => actions.showSelectablePropertiesLoadingScreen({
           showSelectablePropertiesLoading: false,
-        });
-      })
+        }))
     )
   );
 
@@ -172,7 +164,7 @@ export class ElementSelectorEffects {
   loadSelectablePropertiesContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
-      withLatestFrom(this.store$.select((store) => store.Filters)),
+      withLatestFrom(this.store$.select((store) => store.filters)),
       switchMap(([action, store]) =>
         this.utilService
           .getSelectableProperties(store.discipline, store.shape.name, store.fitting, store.selectedProductLine)
@@ -224,9 +216,8 @@ export class ElementSelectorEffects {
   loadEditComponent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadToBeEditedComponent),
-      withLatestFrom(this.store$.select((store) => store.EditComponent)),
-      switchMap(([action]) => {
-        return this.contentService.getProductById(action.id).pipe(
+      withLatestFrom(this.store$.select((store) => store.editComponent)),
+      switchMap(([action]) => this.contentService.getProductById(action.id).pipe(
           // based on edited component properties, we make additional request to validate this component
           mergeMap((result) => this.utilService.getValidEditComponent(result)),
           map((editComponentQueryResult) =>
@@ -240,8 +231,7 @@ export class ElementSelectorEffects {
                   errorType: errorUtil.warningType,
                 })
           )
-        );
-      }),
+        )),
       catchError((err) =>
         of(
           actions.loadToBeEditedComponentFail({
@@ -260,11 +250,9 @@ export class ElementSelectorEffects {
     // load edit component fail is caused by a http error or an invalidation
     this.actions$.pipe(
       ofType(actions.loadToBeEditedComponentFail),
-      map((action) => {
-        return action.errorType === errorUtil.warningType
+      map((action) => action.errorType === errorUtil.warningType
           ? actions.displayWarning({ newWarning: action.errorObject })
-          : actions.displayError({ newError: action.errorObject });
-      })
+          : actions.displayError({ newError: action.errorObject }))
     )
   );
 
@@ -272,15 +260,13 @@ export class ElementSelectorEffects {
     this.actions$.pipe(
       ofType(actions.loadToBeEditedComponentSuccess, actions.loadToBeEditedComponentFail, actions.loadCommonProperties),
       withLatestFrom(
-        this.store$.select((store) => store.EditComponent),
-        this.store$.select((store) => store.CommonProperties)
+        this.store$.select((store) => store.editComponent),
+        this.store$.select((store) => store.commonProperties)
       ),
-      map(([action, storeEditComponent, storeCommonProperties]) => {
-        return actions.initializeFilters({
+      map(([action, storeEditComponent, storeCommonProperties]) => actions.initializeFilters({
           editComponent: storeEditComponent.editComponent,
           commonProperties: storeCommonProperties.commonProperties,
-        });
-      })
+        }))
     )
   );
 }

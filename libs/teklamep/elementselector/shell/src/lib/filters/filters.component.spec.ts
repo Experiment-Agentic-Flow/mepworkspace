@@ -29,13 +29,13 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('FiltersComponent', () => {
   let store: MockStore<{
-    Error: ErrorState;
-    TreeView: TreeViewState;
-    SelectableProperties: SelectablePropertiesState;
-    Filters: FiltersState;
-    TrimbleId: TrimbleIdState;
-    EditComponent: EditComponentState;
-    CommonProperties: CommonPropertiesState;
+    error: ErrorState;
+    treeView: TreeViewState;
+    selectableProperties: SelectablePropertiesState;
+    filters: FiltersState;
+    trimbleId: TrimbleIdState;
+    editComponent: EditComponentState;
+    commonProperties: CommonPropertiesState;
   }>;
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
@@ -88,35 +88,35 @@ describe('FiltersComponent', () => {
   ];
 
   const mockedState = {
-    Error: {
+    error: {
       error: newValue,
     },
-    TreeView: {
+    treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
       showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
       noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
       fittingsList: ['test-fitting'],
       areFiltersDisabled: false,
     },
-    TrimbleId: {
+    trimbleId: {
       trimbleId: 'test_trimbleId',
     },
-    EditComponent: {
+    editComponent: {
       editComponent: undefined,
     },
-    CommonProperties: {
+    commonProperties: {
       commonProperties: {},
     },
   };
@@ -155,22 +155,22 @@ describe('FiltersComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        Error: ErrorState;
-        TreeView: TreeViewState;
-        SelectableProperties: SelectablePropertiesState;
-        Filters: FiltersState;
-        TrimbleId: TrimbleIdState;
-        EditComponent: EditComponentState;
-        CommonProperties: CommonPropertiesState;
+        error: ErrorState;
+        treeView: TreeViewState;
+        selectableProperties: SelectablePropertiesState;
+        filters: FiltersState;
+        trimbleId: TrimbleIdState;
+        editComponent: EditComponentState;
+        commonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
-      Error: ErrorState;
-      TreeView: TreeViewState;
-      SelectableProperties: SelectablePropertiesState;
-      Filters: FiltersState;
-      TrimbleId: TrimbleIdState;
-      EditComponent: EditComponentState;
-      CommonProperties: CommonPropertiesState;
+      error: ErrorState;
+      treeView: TreeViewState;
+      selectableProperties: SelectablePropertiesState;
+      filters: FiltersState;
+      trimbleId: TrimbleIdState;
+      editComponent: EditComponentState;
+      commonProperties: CommonPropertiesState;
     }>;
     fixture = TestBed.createComponent(FiltersComponent);
 
@@ -281,9 +281,7 @@ describe('FiltersComponent', () => {
         // We need to reset the state for disciplines.
         (component as any).currentDiscipline = initialDiscipline;
 
-        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-          return of(false);
-        });
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(false));
 
         const event = {
           element: {
@@ -386,9 +384,7 @@ describe('FiltersComponent', () => {
       // We need to reset the state for current shape.
       (component as any).currentShape = initialShape;
 
-      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-        return of(true);
-      });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(true));
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
       const event = {
@@ -419,9 +415,7 @@ describe('FiltersComponent', () => {
       // We need to reset the state for current fitting.
       (component as any).currentFitting = initialFitting;
 
-      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-        return of(true);
-      });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(true));
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
       const event = {
@@ -465,9 +459,7 @@ describe('FiltersComponent', () => {
         },
       };
 
-      spyOn(document, 'querySelector').and.callFake(() => {
-        return inputElement;
-      });
+      spyOn(document, 'querySelector').and.callFake(() => inputElement);
 
       component.inputValueChange(event, component.disciplines);
 
@@ -508,9 +500,7 @@ describe('FiltersComponent', () => {
         },
       };
 
-      spyOn(document, 'querySelector').and.callFake(() => {
-        return inputElement;
-      });
+      spyOn(document, 'querySelector').and.callFake(() => inputElement);
 
       component.inputValueChange(event, component.categories);
 
@@ -682,9 +672,7 @@ describe('FiltersComponent', () => {
           event: {
             opened: true,
             instance: {
-              element: () => {
-                return 1;
-              },
+              element: () => 1,
             },
           },
           element: 1,
@@ -697,9 +685,7 @@ describe('FiltersComponent', () => {
           event: {
             opened: true,
             instance: {
-              element: () => {
-                return 1;
-              },
+              element: () => 1,
             },
           },
           element: 0,

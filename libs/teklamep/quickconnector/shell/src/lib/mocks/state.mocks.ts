@@ -75,7 +75,7 @@ export class StateMocks {
       Solutions: {
         selectedSolution: StateMocks.solutions[0],
         solutions: StateMocks.solutionsWithArticleData,
-        showSolutionsLoadingScreen: false
+        showRetrievingSolutionsLoading: false
       }
     };
   }

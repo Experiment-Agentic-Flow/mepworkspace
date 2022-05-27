@@ -625,6 +625,32 @@ describe('CanvasComponent', () => {
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
   });
 
+  it('should save legend position on drawingLoadedCallback', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.notify,
+      name: CANVAS_CALLBACK.saveLegendPositionCallBack,
+      data: {
+        top: -120,
+        left: -100,
+        angle: 0,
+        scaleX: 2,
+        scaleY: 1.5,
+      },
+    };
+    component.callbackDelegate(callback);
+    expect(component.notificationEvent.emit).toHaveBeenCalled();
+    expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
+      {
+        top: -120,
+        left: -100,
+        angle: 0,
+        scaleX: 2,
+        scaleY: 1.5,
+      },
+      { id: '1', name: 'MockSVGDrawing', imagePath: '../assets/testDrawings/testPlan.svg' }
+    );
+  });
+
   it('should log to console if callback is not handled', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.other,
@@ -634,6 +660,25 @@ describe('CanvasComponent', () => {
     component.callbackDelegate(callback);
 
     expect(window.console.log).toHaveBeenCalled();
+  });
+
+  it('should call legend sort', () => {
+    component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
+    component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as Annotation] };
+
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.legend,
+      name: CANVAS_CALLBACK.sortLegendCallBack,
+      data: { columnHeaderId: 'columnHeaderId' },
+    };
+    component.callbackDelegate(callback);
+    expect(legendProcessor.sortLegend).toHaveBeenCalledWith(
+      'columnHeaderId',
+      {
+        id: 'test-drawing-id',
+      },
+      [{ id: 'test-annotation-id' }]
+    );
   });
 
   it('should process a mode command', () => {
@@ -734,6 +779,15 @@ describe('CanvasComponent', () => {
 
       expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
     });
+
+    it('should process polar override command', () => {
+      component.processCommand({
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolarOverride,
+      } as CanvasCommand);
+
+      expect(canvasManager.togglePolarModeOverride).toHaveBeenCalled();
+    })
   });
 
   [true, false].forEach((value) => {
