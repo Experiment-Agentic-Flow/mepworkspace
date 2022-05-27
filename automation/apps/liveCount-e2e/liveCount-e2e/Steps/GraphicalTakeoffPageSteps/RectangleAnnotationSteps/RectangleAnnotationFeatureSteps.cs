@@ -4,6 +4,7 @@ using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
+using System.Collections.Generic;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
@@ -41,15 +42,16 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     public void GivenTheUserUploadsAWithAndAssignADrawing(string drawing, int pages, string scale)
     {
       _drawingsHelper.UploadAnyPdfDrawing(drawing);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(pages);
       _drawingsHelper.ClickScaleDropdownSelectScale(1, scale);
     }
 
     [When(@"the user launch canvas and draw a rectangle annotation")]
     public void WhenTheUserLaunchCanvasAndDrawARectangleAnnotation()
     {
-      int[] xArray = {100};
-      int[] yArray = {250};
+      int[] xArray = { 85, 500 };
+      int[] yArray = { 85, 500 };
+
+ //   List<int> dani = new List<int>(2) { 500, 700 };
 
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("rectangle", "clickAndDrag", xArray, yArray);
