@@ -57,7 +57,7 @@ export default class LinkedViewTool extends AnnotationTool {
     //Always create a new group id
     this.options.groupId = ObjectUtils.generateGuid();
 
-    let pCoords = ActiveCanvas.canvas.getPointer(event.e);
+    const pCoords = ActiveCanvas.canvas.getPointer(event.e);
     this.options.left = pCoords.x;
     this.options.top = pCoords.y;
     const linkedView = ObjectFactory.buildLinkedView(this.options);

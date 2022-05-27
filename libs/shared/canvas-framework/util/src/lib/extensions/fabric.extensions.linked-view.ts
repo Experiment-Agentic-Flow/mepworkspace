@@ -17,11 +17,10 @@ export class FabricExtensionsLinkedView {
     const svgRenderer = this.svgRenderer;
 
     const extension: Partial<LinkedView> = {
-      type: 'linkedView',
+    type: 'linkedView',
+    groupType: 'linkedView',
 
-      groupType: 'linkedView',
-
-      _render(this: LinkedView, ctx: CanvasRenderingContext2D) {
+    _render(this: LinkedView, ctx: CanvasRenderingContext2D) {
         try {
           svgRenderer.setCanvasContext(ctx);
           svgRenderer.renderFromCacheByUrl(`${ASSET_PATH}/${LINKED_VIEW_SVG}`, 25, FILL_COLOUR , FILL_COLOUR, () =>
