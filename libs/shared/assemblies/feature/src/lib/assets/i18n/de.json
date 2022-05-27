@@ -12,7 +12,8 @@
       "deleteButtonTooltip": "Eine Baugruppe löschen",
       "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus",
       "successDelete": "Baugruppe wurde gelöscht",
-      "failureDelete": "Baugruppe wurde nicht gelöscht"
+      "failureDelete": "Baugruppe wurde nicht gelöscht",
+      "createAssemblyButton": "de-Create Assembly"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Artikelbeschreibung",
