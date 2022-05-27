@@ -978,7 +978,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
-        this.isAnnotationPropertiesOpen.next(groupType !== AnnotationsConstants.GROUP_TYPE.legend);
+        const shouldOpen = groupType !== AnnotationsConstants.GROUP_TYPE.legend && groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
+        this.isAnnotationPropertiesOpen.next(shouldOpen);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
