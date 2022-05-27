@@ -225,17 +225,11 @@ export class ElementSelectorEffects {
           .getSelectableProperties(store.discipline, store.shape.name, store.fitting, store.selectedProductLine)
           .pipe(
             map((selectablePropertiesResult) =>
-              selectablePropertiesResult.components.length !== 0
-                ? actions.loadSelectablePropertiesContentSuccess({
-                    selectablePropertiesContent: selectablePropertiesResult.selectableItems,
-                    components: selectablePropertiesResult.components,
-                    noContent: false,
-                  })
-                : actions.loadSelectablePropertiesContentSuccess({
-                    selectablePropertiesContent: selectablePropertiesResult.selectableItems,
-                    components: selectablePropertiesResult.components,
-                    noContent: true,
-                  })
+              actions.loadSelectablePropertiesContentSuccess({
+                selectablePropertiesContent: selectablePropertiesResult.selectableItems,
+                components: selectablePropertiesResult.components,
+                noContent: selectablePropertiesResult.components.length === 0,
+              })
             )
           )
       ),
