@@ -65,7 +65,7 @@ export class AssembliesContentProvider implements ContentProvider {
         } else if (assembly[1]) {
           return of(cloneDeep(assembly[1]));
         }
-        if(!this.isLengthCountAssembliesEnabled) {
+        if (!this.isLengthCountAssembliesEnabled) {
           return this.assemblySearchService.searchAssembly(assemblyId);
         } else {
           return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
@@ -138,7 +138,7 @@ export class AssembliesContentProvider implements ContentProvider {
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: component.measureType ?? component.calculationType,
+          measureType: this.setMeasureType(component),
           priceQuantity: this.mapPriceQuantity(component),
           laborQuantity: this.mapLaborQuantity(component),
           priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
@@ -259,5 +259,10 @@ export class AssembliesContentProvider implements ContentProvider {
       laborHours = component.labor.value;
     }
     return laborHours;
+  }
+
+  private setMeasureType(component): string {
+    const measureType = component.measureType ?? component.calculationType;
+    return measureType ? measureType.toLowerCase() : 'count';
   }
 }
