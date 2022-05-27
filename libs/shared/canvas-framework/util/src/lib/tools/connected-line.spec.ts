@@ -174,7 +174,7 @@ describe('ConnectedLineTool', () => {
     spyOn(DisconnectUtils, 'isDisconnectActive').and.callFake(() => spyResults.DisconnectUtils.isDisconnectActive);
 
     spyOn(ObjectFactory, 'buildCircle').and.callFake((options) => Object.assign({}, spyResults.ObjectFactory.buildCircle, options));
-    spyOn(ObjectFactory, 'buildLine').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
+    spyOn(ObjectFactory, 'buildLine').and.callFake((options) => Object.assign({}, spyResults.ObjectFactory.buildLine, options));
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
     spyOn(ObjectUtils, 'destroy');
@@ -782,7 +782,7 @@ describe('ConnectedLineTool', () => {
         );
         expect(addedAnnotations[1].elevation).toEqual(55);
         expect(addedAnnotations[2].elevation).toEqual(55);
-        expect(addedAnnotations[3].elevation).toEqual(0);
+        expect(addedAnnotations[3].elevation).toEqual(55);
         expect(addedAnnotations[4].elevation).toEqual(85);
         expect(decoration.attach).toHaveBeenCalledWith(
           addedAnnotations[4],
@@ -1036,7 +1036,7 @@ describe('ConnectedLineTool', () => {
             linkPointId: 'circle-id-0',
             revisionId: undefined,
             stroke: undefined,
-            strokeWidth: undefined,
+            strokeWidth: 'strokeWidth',
             styleId: 'styleId',
             takeoffId: undefined,
             takeoffItem: undefined,
