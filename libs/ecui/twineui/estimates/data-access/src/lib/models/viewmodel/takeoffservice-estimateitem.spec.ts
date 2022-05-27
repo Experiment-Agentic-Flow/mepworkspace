@@ -6,7 +6,7 @@ import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate } from "@hcworkspace/ecui/estimates/feature"
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { waitForAsync, TestBed } from "@angular/core/testing";
-import { TranslocoHelper } from 'libs/twineui/estimates/feature/src/lib/data/WbsItem.spec'
+import { TranslocoHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem.spec'
 
 describe('TakeoffServiceEstimateItem', () => {
     let estimate: Estimate;
