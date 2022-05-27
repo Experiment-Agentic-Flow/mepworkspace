@@ -154,7 +154,7 @@ describe('LegendItemProcessor', () => {
          * @param {Array} legendItems
          */
         function assertLegendItems(legendItems) {
-          expect(legendItems[0].type).toEqual({ key: LEGEND_ITEM_TYPES.length, value: 'en.canvas.legendItemLenght' });
+          expect(legendItems[0].type).toEqual({ key: LEGEND_ITEM_TYPES.length, value: 'en.canvas.legend.itemLength' });
           expect(legendItems.length).toEqual(1);
           expect(legendItems[0].svgShapes.length).toEqual(2);
           expect(legendItems[0].style).toBeDefined();

@@ -424,6 +424,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           takeoffItem: this.objectsToSave[this.objectsToSave.length - 1].takeoffItem,
           opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
           multiPageId: multiPageGroupId,
+          description: this.objectsToSave[this.objectsToSave.length - 1].description,
         };
 
         CallbackHandler.invoke({
@@ -571,6 +572,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.checkedDetailScale = true;
         this.options.counted = true;
         this.options.multiPageId = lastCircle.multiPageId;
+        this.options.description = lastCircle.description;
 
         this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
         const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
@@ -693,6 +695,8 @@ export default class ConnectedLineTool extends AnnotationTool {
       elevation: 0,
       opacity: runInfo.opacity,
       multiPageId: runInfo.multiPageId,
+      takeoffId: runInfo.takeoffId,
+      description: runInfo.description
     };
     return continuedRunOptions;
   }

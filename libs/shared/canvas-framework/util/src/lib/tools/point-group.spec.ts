@@ -404,6 +404,7 @@ describe('PointGroupTool', () => {
             width: 25,
             height: 25,
             pointText: null,
+            description: 'description'
           })
         );
 
@@ -437,6 +438,7 @@ describe('PointGroupTool', () => {
             height: 25,
             selectable: false,
             pointText: null,
+            description: 'description'
           })
         );
       });
