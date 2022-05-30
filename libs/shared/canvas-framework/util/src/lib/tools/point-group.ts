@@ -14,6 +14,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 /**
  *  Creates a collection of points used to count items on the canvas.
@@ -182,8 +183,12 @@ export default class PointGroupTool extends AnnotationTool {
     this.resetToolState();
   }
 
-  isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup;
+  isActive(methodName?: keyof AnnotationTool): boolean {
+    return (
+      ActiveTool.tool &&
+      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup &&
+      (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale || methodName === 'cancelRun')
+    );
   }
 
   undoInRun() {
