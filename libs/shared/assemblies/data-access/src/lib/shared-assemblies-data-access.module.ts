@@ -1,14 +1,19 @@
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+
 import { AssembliesService } from './services/assemblies.service';
 import { AssembliesConfig } from './config/assemblies.config';
 import { AssembliesFacade } from './+state/assemblies.facade';
-import { EffectsModule } from '@ngrx/effects';
 import { AssembliesEffects } from './+state/assemblies.effects';
+import * as fromAssemblies from './+state/assemblies.reducer';
+
 
 @NgModule({
   imports: [
     CommonModule,
+    StoreModule.forFeature(fromAssemblies.ASSEMBLIES_FEATURE_KEY, fromAssemblies.reducer),
     EffectsModule.forFeature([AssembliesEffects]),
   ],
   providers: [AssembliesService, AssembliesFacade],
