@@ -118,7 +118,8 @@ export const environment = {
       loginData: '159e5f7a-89ef-45c5-b72c-fb3806f91aa1',
       sysqueActivity: 'f87eb65c-adb2-441b-ac2b-b81c4263a100',
       rawContribution: 'fafc0d8d-ec5e-42e1-a9d3-a80619cdacbc',
-      manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9'
+      manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9',
+      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60'
     }
   }
 };
