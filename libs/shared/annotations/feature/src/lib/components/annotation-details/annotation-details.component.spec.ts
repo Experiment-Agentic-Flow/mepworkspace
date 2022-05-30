@@ -503,4 +503,20 @@ describe('AnnotationDetailsComponent', () => {
       });
     });
   });
+
+  describe('canShowAnnotationBadge', () => {
+    [
+      AnnotationsConstants.GROUP_TYPE.connectedLine,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+    ].forEach((groupType) => {
+      it(`should return true if groupType is '${groupType}'`, () => {
+        component.annotationType = groupType;
+        const canShowAnnotationBadge = component.canShowAnnotationBadge;
+
+        expect(canShowAnnotationBadge).toBeTruthy();
+      });
+    });
+  });
 });
