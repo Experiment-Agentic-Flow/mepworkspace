@@ -1,3 +1,4 @@
+import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
@@ -8,21 +9,34 @@ import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 
 const routes: Routes = [
+  { path: '', redirectTo: 'assemblies', pathMatch: 'full' },
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', redirectTo: 'assemblies', pathMatch: 'full' },
+  {
+    path: 'logout',
+    component: LogoutComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
   {
     path: 'assemblies',
     canActivate: [MepAuthenticateGuard],
     component: AssembliesComponent,
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -45,12 +59,12 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     component: AssemblyBuilderComponent,
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
         isApplicationIconInteractive: true
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -59,12 +73,12 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: true,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
     resolve: { CustomerResolverService },
@@ -75,12 +89,12 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -90,12 +104,12 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: false,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -104,12 +118,12 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: true,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -118,12 +132,12 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/error/feature').then((m) => m.SharedErrorFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: true,
+        isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },

@@ -98,7 +98,7 @@ export enum COMMAND {
   linkedView = 'linkedView',
   /**
    * Command to export svg markup of all annotations on canvas.
-   * @fires CANVAS_CALLBACK.svgExported
+   * @fires CANVAS_CALLBACK_NAME.svgExported
    */
   svgExport = 'svgExport',
   resetActiveTool = 'resetActiveTool',
