@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationObjectStyler, AnnotationSerializer, ObjectUtils, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { LegendPosition } from '@hcworkspace/shared/drawings/model';
 import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
-import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Selector from './selector';
 import Utilities from './utilities';
+
 
 /**
  * data persistence functions
@@ -90,7 +91,7 @@ export default class DataSerializer {
     });
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.saveAnnotationsCallBack,
+      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
       type: 'data',
       action: 'saveGroups',
       data: { objects: commandObjects, options: {actionType: options.actionType}},
@@ -116,7 +117,7 @@ export default class DataSerializer {
 
       // save legend position
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.saveLegendPositionCallBack,
+        name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
         type: 'notify',
         data: legendPosition,
       });
@@ -144,7 +145,7 @@ export default class DataSerializer {
         // prevent null saves
         if (commandData?.objects.length > 0) {
           CallbackHandler.invoke({
-            name: Constants.CALLBACK.saveAnnotationsCallBack,
+            name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
             type: 'data',
             action: 'save',
             data: commandData,

@@ -1,4 +1,5 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -12,6 +13,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import ArrowLineTool from './arrow-line';
+
 
 describe('ArrowLineTool', () => {
   let arrowLineTool: ArrowLineTool;
@@ -269,7 +271,7 @@ describe('ArrowLineTool', () => {
       expect(canvas.remove).toHaveBeenCalledWith(triangle);
       expect(canvas.requestRenderAll).toHaveBeenCalled();
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.cancelRunCallBack,
+        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
         type: 'notify',
         data: { isExternal: true },
       });
