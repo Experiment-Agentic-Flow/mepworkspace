@@ -21,6 +21,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { AnnotationTool } from './tool.annotation';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 /** ConnectedLine Tool
  *  Tool to draw a 'run' a set of circles with this.lines connecting them
@@ -40,11 +41,9 @@ import { AnnotationTool } from './tool.annotation';
 export default class ConnectedLineTool extends AnnotationTool {
   private additionStarts = 0;
   private checkedDetailScale = false;
-  private currentElevation = 0;
   private readonly isoLengthEntries: any[] = [];
   private readonly lines: any = [];
   private lineInProgress: any = null;
-  private lineWithoutLength = false;
   private readonly objectsToSave: any[] = [];
   private runStarted = false;
 
@@ -60,8 +59,12 @@ export default class ConnectedLineTool extends AnnotationTool {
     super();
   }
 
-  isActive() {
-    return ActiveTool.tool && AnnotationsConstants.GROUP_TYPE.connectedLine === ActiveTool.tool.name;
+  isActive(methodName?: keyof AnnotationTool) {
+    return (
+      ActiveTool.tool &&
+      AnnotationsConstants.GROUP_TYPE.connectedLine === ActiveTool.tool.name &&
+      (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale || methodName === 'cancelRun')
+    );
   }
 
   getDefaultOptions() {
@@ -264,7 +267,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   setElevation(args: { elevation: number }) {
-    this.currentElevation = this.options.elevation = ActiveTool.properties.elevation = args.elevation;
+    this.options.elevation = ActiveTool.properties.elevation = args.elevation;
 
     // show elevation indicator if the run has at least one point
     if (
@@ -300,7 +303,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     });
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean; }) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
     if (!args) {
       args = {};
     }
@@ -514,11 +517,9 @@ export default class ConnectedLineTool extends AnnotationTool {
   resetToolState() {
     this.additionStarts = 0;
     this.checkedDetailScale = false;
-    this.currentElevation = 0;
     this.isoLengthEntries.length = 0;
     this.lines.length = 0;
     this.lineInProgress = null;
-    this.lineWithoutLength = false;
     this.objectsToSave.length = 0;
     this.runStarted = false;
 
