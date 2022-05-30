@@ -71,6 +71,7 @@ export default class PointGroupTool extends AnnotationTool {
         this.options.takeoffItem = lastPoint.takeoffItem;
         this.options.jobId = lastPoint.jobId;
         this.options.jobName = lastPoint.jobName;
+        this.options.description = lastPoint.description;
         ActiveTool.tool.activeSymbolPath = lastPoint.svgPath;
         ActiveTool.tool.svgWidth = lastPoint.width;
         ActiveTool.tool.svgHeight = lastPoint.height;
