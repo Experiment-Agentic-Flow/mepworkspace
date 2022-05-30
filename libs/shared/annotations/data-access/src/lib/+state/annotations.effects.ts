@@ -551,6 +551,31 @@ export class AnnotationsEffects {
     })
   ));
 
+  setAnnotationsVisibilityByGroupIds$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.setAnnotationsVisibilityByGroupIds),
+    concatMap((action) => {
+      const isVisible = action.isVisible;
+      return this.annotationsService
+        .setAnnotationsVisibilityByGroupIds(action.groupIds, action.isVisible)
+        .pipe(
+          map((groupIds: string[]) => {
+            return AnnotationActions.setAnnotationsVisibilityByGroupIdsSuccess({
+              groupIds,
+              isVisible,
+            });
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              //todo: change translation
+              this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings')
+            );
+            return of(AnnotationActions.setAnnotationsVisibilityByGroupIdsError());
+          })
+        );
+    })
+  ));
+
   manualAlignDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.manuallyAlignDrawings),
     concatMap(action => {
