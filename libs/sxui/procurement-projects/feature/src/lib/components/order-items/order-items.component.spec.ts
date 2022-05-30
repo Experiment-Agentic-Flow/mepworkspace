@@ -110,4 +110,18 @@ describe('OrderItemsComponent', () => {
       expect(result.visible).toEqual(false);
     });
   });
+
+  describe('MEPGridComponent', () => {
+    it('width should not be bigger than 1590px', () => {
+      const gridComponent = fixture.debugElement.query(By.directive(MEPGridComponent))
+        .componentInstance as MEPGridComponent;
+
+      gridComponent.gridOptions.width = '2000px';
+      fixture.detectChanges();
+
+      const gridElement = fixture.debugElement.query(By.css('mep-grid')).nativeElement as HTMLDivElement;
+
+      expect(gridElement.offsetWidth).toBeLessThan(1141);
+    });
+  });
 });
