@@ -1,9 +1,11 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
@@ -21,6 +23,11 @@ describe('AssemblyDetailsGridComponent', () => {
   const assembliesServiceStub = MockService(AssembliesService, {
     getAssemblyItems: () => [],
   });
+  const activatedRouteMock = {
+    paramMap: of({
+      get: () => { },
+    }),
+  } as any;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -29,35 +36,46 @@ describe('AssemblyDetailsGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesService, useFactory: () => assembliesServiceStub },
       ],
     }).compileComponents();
   }));
 
-  beforeEach(() => {
+  it('should create', () => {
     fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   describe('Grid Configuration', () => {
     it('should set the editing mode to cell', () => {
+      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     });
 
     it('should set wordWrapEnabled on true', () => {
+      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       expect(mepGrid.gridOptions.wordWrapEnabled).toEqual(true);
     });
 
     it('should set scrolling options', () => {
+      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
@@ -65,9 +83,45 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should show row selector to select the row', () => {
+      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+    });
+
+    it(`should call 'service.getAssemblyItems' when selectedAssemblyId is not null`, () => {
+      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      component = fixture.componentInstance;
+      const serviceSpy = TestBed.inject(AssembliesService);
+      const calculatePriceAndLaborSpy = spyOn(serviceSpy, 'getAssemblyItems');
+      const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
+      activatedRouteSub.paramMap = of({
+        get: () => '2',
+      } as any);
+
+      fixture.detectChanges();
+
+      expect(component.selectedAssemblyId).toEqual('2');
+      expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should not call 'service.getAssemblyItems' when selectedAssemblyId is null`, () => {
+      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      component = fixture.componentInstance;
+      const serviceSpy = TestBed.inject(AssembliesService);
+      const calculatePriceAndLaborSpy = spyOn(serviceSpy, 'getAssemblyItems');
+      const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
+      activatedRouteSub.paramMap = of({
+        get: () => null,
+      } as any);
+
+      fixture.detectChanges();
+
+      expect(component.selectedAssemblyId).toBeNull();
+      expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(0);
     });
   });
 });
