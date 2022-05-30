@@ -48,7 +48,7 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   SwapDrawings,
-  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError, SaveLegend,
+  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError, SaveLegend, NextDrawing, PreviousDrawing,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
@@ -223,6 +223,58 @@ describe('Drawings Reducer', () => {
       const action = new DeleteDrawingsSuccess(['drawing-2']);
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.drawingsList.filter((d) => d.id === 'drawing-2')).toEqual([]);
+    });
+
+    it('NextDrawing - should set the next drawing from the drawing list as current drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = {selectedId:"drawing-1", drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new NextDrawing());
+
+      expect(result.selectedId).toEqual("drawing-2");
+    });
+    
+    it('NextDrawing - should set the first drawing from the drawing list as current drawing when it reaches the final drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = {selectedId:"drawing-3", drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new NextDrawing());
+
+      expect(result.selectedId).toEqual("drawing-1");
+  });
+
+    it('PreviousDrawing - should set the previous drawing from the drawing list as current drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = {selectedId:"drawing-2", drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new PreviousDrawing());
+
+      expect(result.selectedId).toEqual("drawing-1");
+    });
+
+    it('PreviousDrawing - should set the last drawing from the drawing list as current drawing when it reaches the first drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = {selectedId:"drawing-1", drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new PreviousDrawing());
+
+      expect(result.selectedId).toEqual("drawing-3");
     });
 
     it('EditDrawingName - should set correct drawing name', () => {
