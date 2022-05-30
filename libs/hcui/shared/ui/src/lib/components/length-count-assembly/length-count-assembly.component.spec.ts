@@ -354,10 +354,12 @@ describe('LengthCountAssemblyComponent', () => {
     component.countNumericRepresentation = 5;
 
     const spyClearEvent = spyOn(component.quantitiesCleared, 'emit');
+    const spyResetEvent = spyOn(component, 'resetForm').and.callThrough();
     component.onClearButtonClicked();
 
     expect(component.countNumericRepresentation).toBeUndefined();
     expect(component.lengthNumericRepresentation).toBeUndefined();
+    expect(spyResetEvent).toHaveBeenCalled();
     expect(spyClearEvent).toHaveBeenCalled();
   })
 
