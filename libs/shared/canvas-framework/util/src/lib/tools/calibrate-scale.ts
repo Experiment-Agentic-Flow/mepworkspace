@@ -1,4 +1,5 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Constants from '../config/constants';
@@ -98,7 +99,7 @@ export default class CalibrateScaleTool {
         };
         ActiveCanvas.calibratingScale = false;
         ActiveCanvas.canvas.requestRenderAll();
-        CallbackHandler.invokeNotify(Constants.CALLBACK.calibrationCompleteCallBack);
+        CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
       }
     });
 
