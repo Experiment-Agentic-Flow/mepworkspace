@@ -28,7 +28,6 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
-  ErrorState,
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
@@ -46,10 +45,11 @@ import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { emptyString } from '@hcworkspace/teklamep/elementselector/util';
 import { By } from '@angular/platform-browser';
+import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
-    error: ErrorState;
+    Error: ErrorState;
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
@@ -113,7 +113,7 @@ describe('ElementSelectorShellComponent', () => {
   ];
 
   const mockedState = {
-    error: {
+    Error: {
       error: null,
       warning: null,
     },
@@ -208,7 +208,7 @@ describe('ElementSelectorShellComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        error: ErrorState;
+        Error: ErrorState;
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
@@ -219,7 +219,7 @@ describe('ElementSelectorShellComponent', () => {
         userInfo: fromSharedState.UserInfoState;
       }>
     >(Store) as MockStore<{
-      error: ErrorState;
+      Error: ErrorState;
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
@@ -465,7 +465,7 @@ describe('ElementSelectorShellComponent', () => {
         // when error is changed in state, the subscribe from setError will be triggered
         store.setState({
           ...mockedState,
-          error: { ...mockedState.error, error: mockedError },
+          Error: { error: mockedError, warning: mockedState.Error.warning },
         });
 
         expect(component.currentError).toEqual(expectedCurrentError);
@@ -491,7 +491,7 @@ describe('ElementSelectorShellComponent', () => {
       // when warning is changed in state, the subscribe from setError will be triggerd
       store.setState({
         ...mockedState,
-        error: { ...mockedState.error, warning: mockedWarning },
+        Error: { error: mockedState.Error.error, warning: mockedWarning },
       });
 
       // Should see why is called multiple times

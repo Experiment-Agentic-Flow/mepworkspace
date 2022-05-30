@@ -31,6 +31,7 @@ import {
   TreeViewState,
   TrimbleIdState,
 } from './elementselector-shell.reducer';
+import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
 import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
@@ -272,7 +273,7 @@ describe('ElementSelectorEffects', () => {
 
     expect(esEffects.initializeDisciplines$).toBeObservable(
       hot('-(a|)', {
-        a: actions.displayError({ newError: error }),
+        a: fromSharedState.displayError({ newError: error }),
       })
     );
   });
@@ -314,7 +315,7 @@ describe('ElementSelectorEffects', () => {
 
     expect(esEffects.loadShapes$).toBeObservable(
       hot('-(a|)', {
-        a: actions.displayError({ newError: error }),
+        a: fromSharedState.displayError({ newError: error }),
       })
     );
   });
@@ -403,7 +404,7 @@ describe('ElementSelectorEffects', () => {
 
     expect(esEffects.loadManufacturers$).toBeObservable(
       hot('-(a|)', {
-        a: actions.displayError({ newError: error }),
+        a: fromSharedState.displayError({ newError: error }),
       })
     );
   });
@@ -523,7 +524,7 @@ describe('ElementSelectorEffects', () => {
     spyOn(service, 'getSelectableProperties').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
-      hot('-(a|)', { a: actions.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
     );
   });
 
@@ -570,7 +571,9 @@ describe('ElementSelectorEffects', () => {
     const service = TestBed.inject(FiltersService);
     spyOn(service, 'loadCategories').and.returnValue(cold('#', {}, error));
 
-    expect(esEffects.loadCategories$).toBeObservable(hot('-(a|)', { a: actions.displayError({ newError: error }) }));
+    expect(esEffects.loadCategories$).toBeObservable(
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+    );
   });
 
   using
@@ -697,7 +700,7 @@ describe('ElementSelectorEffects', () => {
           errorObject: error,
           errorType: errorUtil.errorType,
         }),
-        actions.displayError({
+        fromSharedState.displayError({
           newError: error,
         }),
       ],
@@ -706,7 +709,7 @@ describe('ElementSelectorEffects', () => {
           errorObject: { name: warning, type: errorUtil.warningType },
           errorType: errorUtil.warningType,
         }),
-        actions.displayWarning({
+        fromSharedState.displayWarning({
           newWarning: { name: warning, type: errorUtil.warningType },
         }),
       ]

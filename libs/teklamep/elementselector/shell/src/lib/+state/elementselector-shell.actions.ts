@@ -31,15 +31,6 @@ export const loadShapesSuccess = createAction(
   props<{ editComponent: any; commonProperties: any; shapes: FilterItem[] }>()
 );
 
-/** Load Fail Action */
-export const displayError = createAction('[General] Error', props<{ newError: any }>());
-
-/** Display warning Action */
-export const displayWarning = createAction(
-  '[General] Warning',
-  props<{ newWarning: { name: string; type: string } }>()
-);
-
 /**
  * Load Categories Success action
  */
