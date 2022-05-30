@@ -349,15 +349,15 @@ describe('LengthCountAssemblyComponent', () => {
   it('should reset the form and emit when onClearButtonClicked() is called', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
-    component.ngOnInit();
+    fixture.detectChanges();
     component.lengthNumericRepresentation = 2;
     component.countNumericRepresentation = 5;
 
     const spyClearEvent = spyOn(component.quantitiesCleared, 'emit');
-    const spyResetForm = spyOn(component, 'resetForm');
     component.onClearButtonClicked();
 
-    expect(spyResetForm).toHaveBeenCalled();
+    expect(component.countNumericRepresentation).toBeUndefined();
+    expect(component.lengthNumericRepresentation).toBeUndefined();
     expect(spyClearEvent).toHaveBeenCalled();
   })
 
@@ -573,11 +573,9 @@ describe('LengthCountAssemblyComponent', () => {
     expect(component.countNumericRepresentation).toBe(1);
   });
 
-  it('should display the clear icon', () => {
+  fit('should set the mepclearbutton directive', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.ngOnInit();
 
     const lengthInput = fixture.debugElement.nativeElement.querySelector('#lengthInput');
     const countInput = fixture.debugElement.nativeElement.querySelector('#countInput');

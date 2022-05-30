@@ -38,7 +38,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
   @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
-  @Input() alwaysShowClearButton = false;
 
   @Output() removeRow = new EventEmitter<any>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
