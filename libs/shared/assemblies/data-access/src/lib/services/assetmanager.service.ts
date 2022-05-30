@@ -1,21 +1,26 @@
-import { Inject, Injectable, INJECTOR } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssetManager } from '@trimble-creator/creator-craft-table';
 
 import { from, Observable } from 'rxjs';
-import { AssetManagerAbstract } from './assetmanager-abstract.service';
+import { AssembliesConfig } from '../config/assemblies.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssetManagerService {
 
-  constructor(private assetManager: AssetManagerAbstract) {}
+  private assetManager: AssetManager;
+  private environment;
 
-  configAuth(environment: string, accessToken: string, idToken: string): Observable<boolean> {
+  constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig ) {
+    this.assetManager = AssetManager.getInstance();
+    this.environment = this.assembliesConfig.assetManagerEnvironment as "prod" | "stg";
+  }
+
+  configAuth(accessToken: string, idToken: string): Observable<boolean> {
     
-    const env = environment === 'prod'? 'prod' : 'stage';
-
-    const assetManagerConfigured = this.assetManager.configureAuth(env, accessToken, idToken);
+    const assetManagerConfigured = this.assetManager.configureAuth(this.environment, accessToken, idToken);
     console.log(assetManagerConfigured);
     return from(assetManagerConfigured);
   }

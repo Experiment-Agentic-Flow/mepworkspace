@@ -63,9 +63,6 @@ import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
-import { AssetManager } from '@trimble-creator/creator-craft-table';
-import { AssetManagerAbstract } from 'libs/shared/assemblies/data-access/src/lib/services/assetmanager-abstract.service';
-
 
 @NgModule({
   declarations: [AppComponent],
@@ -78,10 +75,10 @@ import { AssetManagerAbstract } from 'libs/shared/assemblies/data-access/src/lib
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
+        strictStateSerializability: true,
+        strictActionSerializability: true,
       },
     }),
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
@@ -129,10 +126,6 @@ import { AssetManagerAbstract } from 'libs/shared/assemblies/data-access/src/lib
     {
       provide: AssembliesConfigService,
       useValue: assembliesConfig,
-    },
-    {
-      provide: AssetManagerAbstract,
-      useValue: AssetManager.getInstance(),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
