@@ -23,6 +23,7 @@ CODEOWNERS               @@OwnersGroup
 apps/contentbrowser/		   @@DaVinci
 apps/analytics-portal      @@Analytics
 apps/contentbrowser-e2e/	   @@DaVinci
+apps/contentbrowser-e2e-playwright/	   @@DaVinci
 apps/elementselector/		   @@DaVinci
 apps/elementselector-e2e/	   @@DaVinci
 apps/systemmanager/			   @@DaVinci
