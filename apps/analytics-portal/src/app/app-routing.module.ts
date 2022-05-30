@@ -45,7 +45,6 @@ const routes: Routes = [
     canActivate: [AuthenticationGuard],
     children:[{path: ':tab', component: ReportsComponent}]
   },
-  { path: 'data-sharing', component: DataSharingWrapperComponent, canActivate: [AuthenticationGuard]},
   { path: 'help', component: HelpComponent, canActivate: [AuthenticationGuard] },
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },
   { path: 'unsubscribe', component: SubscriptionShellComponent, canActivate: [AuthenticationGuard]},
