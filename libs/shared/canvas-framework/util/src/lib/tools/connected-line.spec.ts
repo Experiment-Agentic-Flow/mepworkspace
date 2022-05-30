@@ -1,3 +1,4 @@
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -201,7 +202,7 @@ describe('ConnectedLineTool', () => {
     ActiveCanvas.adderValue = 0;
     ActiveTool.properties.elevation = 0;
     ActiveRun.valid = false;
-    Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+    Config.DRAWINGSCALE = Config.getDefaultScale();
     Config.showPointText = true;
   });
 
@@ -267,14 +268,27 @@ describe('ConnectedLineTool', () => {
   });
 
   describe('isActive', () => {
-    it('should return true if active tool is connected line', () => {
+    it('should return true if active tool is connected line and drawing has set a scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      Config.DRAWINGSCALE = { scaleType: ScaleType.Imperial} as Scale;
       const result = connectedLineTool.isActive();
+      expect(result).toBe(true);
+    });
+
+    it('should return true if active tool is connected line and AnnotationTool active method is `cancelRun`', () => {
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      const result = connectedLineTool.isActive('cancelRun');
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT connected line', () => {
       ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.connectedLine;
+      const result = connectedLineTool.isActive();
+      expect(result).toBe(false);
+    });
+
+    it('should return false if active tool is connected line and drawing has not set a scale', () => {
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
       const result = connectedLineTool.isActive();
       expect(result).toBe(false);
     });
