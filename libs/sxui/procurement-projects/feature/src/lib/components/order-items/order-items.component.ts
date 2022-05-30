@@ -66,7 +66,8 @@ export class OrderItemsComponent implements OnInit {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.height = '500px';
-    // this.gridOptions.width = '100%';
+    this.gridOptions.width = 'max-content';
+    this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
     });
