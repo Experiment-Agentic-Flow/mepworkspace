@@ -61,7 +61,16 @@
       margin-left: 13px;
       font-weight: bold;
       font-size: 10px;
-    }
+    
+      &.linked-item {
+        background-color: $col_trimble_green;
+      }
+      
+      &.unlinked-item {
+        background-color: $col_trimble_red;
+      }
+      }
+   
   }
   #updatNoteForm {
     min-width: 264px;

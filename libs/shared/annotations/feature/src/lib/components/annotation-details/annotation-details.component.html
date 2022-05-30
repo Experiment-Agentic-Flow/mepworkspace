@@ -9,9 +9,9 @@
           <div class="row">
               <div class="annotation-type" [ngClass]="annotationCount ? 'col-5' : 'col'" *ngIf="!!annotationType">
                 <span>{{ t(annotationType) }}</span>
-                <span class="annotation-badge"
-                  [ngStyle]="{'background-color' : annotationGroupDetails.estimateLineItemId ? '#349C44' : '#BC0911'}" [id]="id"
-                  *ngIf="annotationType === 'connectedLine' || annotationType === 'searchResults' || annotationType === 'pointGroup' || annotationType === 'areaAnnotation'">{{annotationGroupDetails.estimateLineItemId ? t('linked'): t('unlinked')}}
+                <span class="annotation-badge" [ngClass]="annotationGroupDetails.estimateLineItemId ? 'linked-item' : 'unlinked-item'"
+                  *ngIf="canShowAnnotationBadge">{{annotationGroupDetails.estimateLineItemId ? t('linked'):
+                  t('unlinked')}}
                 </span>
               </div>
               <div class="annotation-details col" *ngIf="annotationCount && !selectedAnnotationSegment">
