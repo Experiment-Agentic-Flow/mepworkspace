@@ -25,6 +25,7 @@ import {
   PreviousDrawing,
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
+  RestoreDrawing,
   SaveCalibratedDrawingScale,
   SaveDocumentToConvert,
   SaveLegend,
@@ -212,5 +213,9 @@ export class DrawingsFacade {
 
   downloadDrawings(drawingIds: string[], estimateName: string){
     this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
+  }
+
+  restoreDrawing(drawingId: string) {
+    this.store.dispatch(new RestoreDrawing(drawingId));
   }
 }
