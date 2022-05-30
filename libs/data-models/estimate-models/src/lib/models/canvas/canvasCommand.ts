@@ -10,12 +10,6 @@ export interface CanvasCallback {
   data: any;
 }
 
-export enum CANVAS_INPUT {
-  edit = 'edit',
-  search = 'search',
-  notSelectable = 'notSelectable',
-}
-
 export enum CANVAS_CALLBACK {
   closeContextMenuCallBack = 'closeContextMenuCallBack',
   toolChangedCallBack = 'toolChangedCallBack',
