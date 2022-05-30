@@ -4,8 +4,6 @@ import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { from, Observable } from 'rxjs';
 import { AssetManagerAbstract } from './assetmanager-abstract.service';
 
-type IdentityEnv = "stg" | "prod";
-
 @Injectable({
   providedIn: 'root',
 })
@@ -13,11 +11,13 @@ export class AssetManagerService {
 
   constructor(private assetManager: AssetManagerAbstract) {}
 
-  configAuth(env: string, accessToken: string, idToken: string): Observable<boolean> {
-    if(env !== 'prod') {
-      env = 'stg';
-    }
-    return from(this.assetManager.configureAuth(env, accessToken, idToken));
+  configAuth(environment: string, accessToken: string, idToken: string): Observable<boolean> {
+    
+    const env = environment === 'prod'? 'prod' : 'stage';
+
+    const assetManagerConfigured = this.assetManager.configureAuth(env, accessToken, idToken);
+    console.log(assetManagerConfigured);
+    return from(assetManagerConfigured);
   }
 
   create(name: string) {
