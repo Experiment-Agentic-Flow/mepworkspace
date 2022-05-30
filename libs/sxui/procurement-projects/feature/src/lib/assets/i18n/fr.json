@@ -73,6 +73,7 @@
       "shippingAddress": "Shipping Address",
       "billingAddress": "Billing Address",
       "internalNotes": "Internal Notes",
+      "save": "Enregistrer",
       "orderStatuses": {
         "draft": "En traitement"
       },
