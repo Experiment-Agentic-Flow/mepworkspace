@@ -5,7 +5,6 @@ import {
   CanvasComponent,
   HoverPanelComponent,
   NotificationPanelComponent,
-  SelectedObjectBarComponent,
   ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
@@ -313,7 +312,6 @@ describe('TakeoffComponent', () => {
           MockComponent(NotificationPanelComponent),
           MockComponent(TakeoffTicksheetComponent),
           MockComponent(TicksheetTotalsComponent),
-          MockComponent(SelectedObjectBarComponent),
           MockComponent(HoverPanelComponent),
         ],
         imports: [
@@ -419,20 +417,6 @@ describe('TakeoffComponent', () => {
   });
 
   describe('onNotifyUser event handler', () => {
-    it('should set selected object when objectsSelectedCallBack event is received', () => {
-      const data = { clickPoint: { x: 1, y: 1 }, object: 'myobject' };
-      const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: data };
-      component.onNotifyUser(event);
-      expect(component.selectedObject).toBe(data);
-      //  expect(component.displaySelectedObjectBar).toBeTruthy(); HON-1793
-    });
-
-    it('should hide selectedObjectBar and clear selectedObject when selectionClearedCallBack event is received', () => {
-      const event = { name: CANVAS_CALLBACK.selectionClearedCallBack, data: {} };
-      component.onNotifyUser(event);
-      expect(component.selectedObject).toBe(null);
-      expect(component.displaySelectedObjectBar).toBeFalsy();
-    });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', () => {
       const data = {
