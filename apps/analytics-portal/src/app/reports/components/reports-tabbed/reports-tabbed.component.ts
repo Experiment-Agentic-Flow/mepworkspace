@@ -286,6 +286,10 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       {
         title: 'Manufacturer Gap Analysis', name: 'manufacturersGap', disabled: false, report: null, element: null,
 	    tooltip: 'Click to go to Manufacturer Gap Analysis'
+      },
+      {
+        title: 'QBR', name: 'qbr', disabled: false, report: null, element: null,
+	      tooltip: 'Click to go to QBR'
       }
 	  ];
   }

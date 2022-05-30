@@ -124,6 +124,7 @@ describe('ConnectedLineTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+    ActiveTool.properties.elevation = 0;
 
     (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.callFake(
       () => spyResults.ActiveCanvas.foregroundCanvas.getPointer
@@ -172,7 +173,7 @@ describe('ConnectedLineTool', () => {
 
     spyOn(DisconnectUtils, 'isDisconnectActive').and.callFake(() => spyResults.DisconnectUtils.isDisconnectActive);
 
-    spyOn(ObjectFactory, 'buildCircle').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildCircle));
+    spyOn(ObjectFactory, 'buildCircle').and.callFake((options) => Object.assign({}, spyResults.ObjectFactory.buildCircle, options));
     spyOn(ObjectFactory, 'buildLine').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
@@ -681,6 +682,8 @@ describe('ConnectedLineTool', () => {
           groupId: 'mockGroupId',
           isIsometric: false,
           drawingCount: mockDrawingCounts,
+          description: 'description',
+          takeoffId: 'takeoffId'
         };
 
         ActiveTool.tool.continuedRun = true;
@@ -710,6 +713,8 @@ describe('ConnectedLineTool', () => {
           opacity: mockRunInfo.opacity,
           multiPageId: mockRunInfo.multiPageId,
           isIsometric: false,
+          description: mockRunInfo.description,
+          takeoffId: mockRunInfo.takeoffId
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
@@ -776,7 +781,7 @@ describe('ConnectedLineTool', () => {
           true
         );
         expect(addedAnnotations[1].elevation).toEqual(55);
-        expect(addedAnnotations[2].elevation).toEqual(0);
+        expect(addedAnnotations[2].elevation).toEqual(55);
         expect(addedAnnotations[3].elevation).toEqual(0);
         expect(addedAnnotations[4].elevation).toEqual(85);
         expect(decoration.attach).toHaveBeenCalledWith(
@@ -970,6 +975,7 @@ describe('ConnectedLineTool', () => {
         baseVertexStroke: 'baseVertexStroke',
         strokeWidth: 'strokeWidth',
         opacity: 1,
+        description: 'description'
       };
 
       ActiveTool.tool.runInfo = mockRunInfo;
@@ -1015,28 +1021,29 @@ describe('ConnectedLineTool', () => {
         type: 'notify',
         data: {
           runInfo: {
-            baseFill: undefined,
-            baseStroke: undefined,
-            baseVertexStroke: undefined,
+            baseFill: 'baseFill',
+            baseStroke: 'baseStroke',
+            baseVertexStroke: 'baseVertexStroke',
             count: 2,
             drawingCount: allCounts,
             drawingName: undefined,
             fill: undefined,
-            groupId: undefined,
+            groupId: 'newTestGuid',
             groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-            layer: undefined,
-            layerId: undefined,
+            layer: { id: 'layerId' },
+            layerId: 'layerId',
             length: 1,
             linkPointId: 'circle-id-0',
             revisionId: undefined,
             stroke: undefined,
             strokeWidth: undefined,
-            styleId: undefined,
+            styleId: 'styleId',
             takeoffId: undefined,
             takeoffItem: undefined,
             vertexStroke: undefined,
-            opacity: undefined,
-            multiPageId: undefined,
+            opacity: 1,
+            multiPageId: 'newTestGuid',
+            description: 'description'
           },
         },
       });
@@ -1112,6 +1119,7 @@ describe('ConnectedLineTool', () => {
         strokeWidth: 'strokeWidth',
         opacity: 1,
         drawingCount: previousDrawingCounts,
+        description: 'description'
       };
 
       ActiveTool.tool.runInfo = mockRunInfo;
