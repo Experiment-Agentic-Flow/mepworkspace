@@ -120,7 +120,7 @@ const routes: Routes = [
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
+        isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
