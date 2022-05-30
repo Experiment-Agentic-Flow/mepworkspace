@@ -40,8 +40,8 @@ export class IdentityService {
   public navigateToTIDLogin(finalRoute: string) {
     this.storageService.setRedirectUrl(finalRoute);
     const url = new URL(window.location.href);
-    const isAutomation = url.searchParams.get('test_automation');
-    if(isAutomation) {
+    const isAutomation = url.searchParams.get('automation');
+    if(isAutomation && isAutomation === 'true') {
       // eslint-disable-next-line max-len
       this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}&identity_provider=trimble_automation`);
     }
@@ -87,7 +87,7 @@ export class IdentityService {
     const userRelationsList = await this.getUserRelationsList();
     const dataSharingPreference = this.profilesService.accepted(userRelationsList);
     this.stateService.setDataSharingAccepted(dataSharingPreference);
-    if( dataSharingPreference=== null) {
+    if( dataSharingPreference === null  && !this.storageService.getRedirectUrl().includes('data-sharing')) {
       const navigateToRedirectUrl = this.navigateToRedirectUrl.bind(this);
       this.dataSharingService.setUpDataSharingModal(false, false, navigateToRedirectUrl);
     } else {

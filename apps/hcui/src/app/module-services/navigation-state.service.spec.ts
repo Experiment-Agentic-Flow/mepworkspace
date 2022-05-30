@@ -20,7 +20,7 @@ describe('NavigationStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
-            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout() { } }),
+            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout: () => { } }),
         },
         { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { selectedCustomer$: EMPTY }) },
         {
@@ -40,9 +40,7 @@ describe('NavigationStateService', () => {
           provide: MenuConfigFactory,
           useFactory: () =>
             MockService(MenuConfigFactory, {
-              getMenuOptions() {
-                return EMPTY;
-              },
+              getMenuOptions: () => EMPTY
             }),
         },
         {
@@ -86,7 +84,7 @@ describe('NavigationStateService', () => {
       licenseFacade.featureLMP$ = cold('a', { a: featureLMP });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.companySettings$ = cold('a', {
-        a: <any>{ region: region },
+        a: { region } as any,
       });
 
       const subject = TestBed.inject(NavigationStateService);
@@ -121,7 +119,7 @@ describe('NavigationStateService', () => {
 
   it('should get the menuOptions when menu type is loaded', () => {
     const menuConfigFactory = TestBed.inject(MenuConfigFactory);
-    const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of(<any>{}));
+    const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of({} as any));
 
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.menuType$ = of(menuType.home);
