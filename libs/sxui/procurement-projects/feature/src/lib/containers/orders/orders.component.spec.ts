@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
@@ -6,37 +6,44 @@ import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { of } from 'rxjs';
 import { OrdersComponent } from './orders.component';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultSecondaryButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
-  const projectsFacadeStub = {
-    selectedProject$: of({}),
-    selectedBom$: of({}),
-  };
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
-      declarations: [
-        OrdersComponent,
-        MockComponent(OrderDetailsComponent),
-        MockComponent(OrderItemsComponent),
-        MockComponent(NavigationBreadcrumbsComponent),
-        MockComponent(MepToolbarComponent),
-      ],
-      providers: [
-        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-    }).compileComponents();
-  });
+ 
+  beforeEach(
+    waitForAsync(() => {
+      const projectsFacadeStub = MockService(SxuiProjectsFacade, {
+        selectedProject$: of(<any>{}),
+        selectedBom$: of(<any>{}),
+      });
+      
+      TestBed.configureTestingModule({
+        imports: [
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+          RouterTestingModule
+        ],
+        declarations: [
+          OrdersComponent,
+          MockComponent(OrderDetailsComponent),
+          MockComponent(OrderItemsComponent),
+          MockComponent(NavigationBreadcrumbsComponent),
+          MockComponent(MepToolbarComponent)
+        ],
+        providers: [
+          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(OrdersComponent);
@@ -149,6 +156,56 @@ describe('OrdersComponent', () => {
           },
         ])
       );
+    });
+  });
+
+  describe('Toolbar', () => {
+    let ordersToolbarItems: MEPToolbarItem[];
+    beforeEach(() => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'procurementProjects.returnToBOM') {
+          return <any>'returnToBOM';
+        }
+        if (key === 'procurementProjects.projectDetails.orders.save') {
+          return <any>'save';
+        }
+
+        return <any>'';
+      });
+      fixture = TestBed.createComponent(OrdersComponent);
+      fixture.detectChanges();
+      ordersToolbarItems = fixture.componentInstance.ordersToolbarItems;
+    });
+
+    describe('Return to BOM', () => {
+      it('should be first item in the toolbar', () => {
+        const returnToBOM = ordersToolbarItems[0];
+
+        expect(returnToBOM.location).toEqual('before');
+      });
+
+      it('should be anchor button and have a translated text', () => {
+        const returnToBOM = ordersToolbarItems[0];
+
+        expect(returnToBOM.html).toEqual(
+          `<a id="returnToBOM" href="/bomlist" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;returnToBOM</a>`
+        );
+      });
+    });
+
+    describe('Save Button', () => {
+      it('should use default secondary toolbar button', () => {
+        const saveButton = ordersToolbarItems[1];
+
+        expect(saveButton).toEqual(jasmine.objectContaining({ ...defaultSecondaryButtonToolbarItem }));
+      });
+
+      it('should have translated text', () => {
+        const saveButton = ordersToolbarItems[1];
+
+        expect(saveButton.text).toEqual('save');
+      });
     });
   });
 });

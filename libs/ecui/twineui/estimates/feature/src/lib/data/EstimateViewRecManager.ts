@@ -32,7 +32,7 @@ import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageItem } from './totalspageitem';
 import { WbsItem } from './WbsItem';
 import { TranslocoService } from '@ngneat/transloco';
-import { environment } from 'apps/ecui/src/environments/environment';
+//import { environment } from 'apps/ecui/src/environments/environment';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 
@@ -278,13 +278,13 @@ export class EstimateViewRecManager implements ViewRecManager {
     }
 
     this.totalsPageEngine.stop();
-    if (environment.env === "dev") {
-      this.estimate.total = NaN;
-      this.estimate.initNetCosts(true);
-    } else {
+    // if (environment.env === "dev") {
+    //   this.estimate.total = NaN;
+    //   this.estimate.initNetCosts(true);
+    // } else {
       this.estimate.total = 0;
       this.estimate.initNetCosts();
-    }
+   // }
 
     this.totalsPageEngine.markups = this.estimate.totalsPageItems
       .getAll()
