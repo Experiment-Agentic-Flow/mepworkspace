@@ -1012,16 +1012,18 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   describe('onQuantitiesCleared event', () => {
-    it('should call the emit method with the estimateLine property', () => {
+    it('should call the emit method when the child component emits', () => {
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
-      component.ngOnInit();
-
-      component.estimateLineItem = undefined;
+      fixture.detectChanges();
       const spyEvent = spyOn(component.takeoffQuantitiesCleared, 'emit');
-      component.onQuantitiesCleared();
+      const assemblyLengthCountComponent = fixture.debugElement
+        .query(By.directive(LengthCountAssemblyComponent))
+        .injector.get(LengthCountAssemblyComponent);
 
-      expect(spyEvent).toHaveBeenCalledWith({estimateLineItem: undefined});
+      assemblyLengthCountComponent.quantitiesCleared.emit();
+
+      expect(spyEvent).toHaveBeenCalled();
     })
   })
 
