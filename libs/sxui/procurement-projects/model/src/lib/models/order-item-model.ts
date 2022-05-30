@@ -1,7 +1,7 @@
 export interface OrderItemModel {
-  orderItemId: string;
-  orderItemDescription: string;
-  orderItemSize: string;
-  orderItemPrice: number;
-  orderItemQty: number;
+  id: string;
+  itemDescription: string;
+  size: string;
+  price: number;
+  quantity: number;
 }
