@@ -1,8 +1,9 @@
-import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { Component, ViewChild } from '@angular/core';
+import { ActivatedRoute, ParamMap } from '@angular/router';
+import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -13,8 +14,13 @@ import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 export class AssemblyDetailsGridComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
+  selectedAssemblyId: string;
 
-  constructor(private gridConfig: AssemblyDetailsGridConfig, private service: AssembliesService) {
+  constructor(private gridConfig: AssemblyDetailsGridConfig, private service: AssembliesService, private route: ActivatedRoute) {
+    this.route.paramMap.subscribe((params: ParamMap) => {
+      this.selectedAssemblyId = params.get('assemblyId');
+    });
+
     this.setupGridOptions();
   }
 
@@ -31,6 +37,8 @@ export class AssemblyDetailsGridComponent {
       rowRenderingMode: 'virtual',
     });
 
-    this.gridOptions.dataSource = this.service.getAssemblyItems();
+    if (this.selectedAssemblyId) {
+      this.gridOptions.dataSource = this.service.getAssemblyItems();
+    }
   }
 }

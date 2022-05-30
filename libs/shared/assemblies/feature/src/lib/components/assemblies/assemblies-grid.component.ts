@@ -120,7 +120,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         ...defaultCreateToolbarItem,
         disableItem$: of(false),
         id: 'createAssembly',
-        text: this.translocoService.translate('assembliesGrid.createAssemblyButton'),
+        text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createAssembly();
         },
@@ -130,7 +130,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   onRowDblClick = (e) => {
-    this.router.navigateByUrl(`/assembly-builder/${e.data.id}`);
+    this.router.navigate(['/assembly-builder',e.data.id]);
   };
 
   onSelectionChanged(e) {
@@ -148,5 +148,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.mepGrid.dxGrid.instance.deleteRow(rowIndex);
   }
 
-  createAssembly(){}
+  createAssembly() {
+    this.router.navigate(['/assembly-builder']);
+  }
 }
