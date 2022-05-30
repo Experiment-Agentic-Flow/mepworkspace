@@ -44,7 +44,7 @@ export class ElementSelectorShellComponent implements OnInit {
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
-    private readonly storeError: Store<fromESState.ErrorState>,
+    private readonly storeError: Store<fromSharedState.ErrorState>,
     private readonly storeFilters: Store<fromESState.FiltersState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
@@ -145,7 +145,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Sets error
    */
   private setError() {
-    this.storeError.pipe(select(fromESState.getError)).subscribe((error) => {
+    this.storeError.pipe(select(fromSharedState.getError)).subscribe((error) => {
       if (!error) {
         return;
       }
@@ -175,7 +175,7 @@ export class ElementSelectorShellComponent implements OnInit {
       }
     });
 
-    this.storeError.pipe(select(fromESState.getWarning)).subscribe((warning) => {
+    this.storeError.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);

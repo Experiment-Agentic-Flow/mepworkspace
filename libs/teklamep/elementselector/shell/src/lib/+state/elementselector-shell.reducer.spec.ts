@@ -5,8 +5,6 @@
 import * as ESActions from './elementselector-shell.actions';
 import { using } from 'jasmine-test-cases';
 import {
-  reducerError,
-  initialErrorState,
   reducerFilters,
   initialFiltersState,
   reducerTreeView,
@@ -15,7 +13,6 @@ import {
   initialSelectablePropertiesState,
   reducerTrimbleId,
   initialTrimbleIdState,
-  getError,
   getSelectablePropertiesList,
   getTreeViewManufacturers,
   getCurrentFitting,
@@ -34,6 +31,7 @@ import {
   getSelectedProperties,
   initialCommonPropertiesState,
 } from './elementselector-shell.reducer';
+import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 
@@ -194,44 +192,6 @@ describe('ESShell Reducer', () => {
       .it('actions', (action, expectedCommonProperties) => {
         const result = reducerCommonProperties(initialCommonPropertiesState, action);
         expect(result.commonProperties).toEqual(expectedCommonProperties);
-      });
-  });
-
-  describe('Error', () => {
-    it('undefined error state', () => {
-      const result = reducerError(undefined, {} as any);
-      expect(result).toEqual(initialErrorState);
-    });
-
-    using
-      .cases(
-        [
-          // unknown
-          {} as any,
-          initialErrorState.error,
-          initialErrorState.warning,
-        ],
-        [
-          // display error
-          ESActions.displayError({
-            newError: newValue,
-          }),
-          newValue,
-          initialErrorState.warning,
-        ],
-        [
-          // display warning
-          ESActions.displayWarning({
-            newWarning: { name: newValue, type: newValue },
-          }),
-          initialErrorState.error,
-          { name: newValue, type: newValue },
-        ]
-      )
-      .it('actions', (action, expectedError, expectedWarning) => {
-        const result = reducerError(initialErrorState, action);
-        expect(result.error).toEqual(expectedError);
-        expect(result.warning).toEqual(expectedWarning);
       });
   });
 
@@ -477,7 +437,7 @@ describe('ESShell Reducer', () => {
         ],
         [
           // load fail
-          ESActions.displayError({
+          sharedActions.displayError({
             newError: newValue,
           }),
           initialTreeViewState.manufacturers,
@@ -635,11 +595,6 @@ describe('ESShell Reducer', () => {
   });
 
   describe('Selectors', () => {
-    it('getError()', () => {
-      const results = getError(storeState);
-      expect(results).toBe(storeState.error.error);
-    });
-
     it('getSelectablePropertiesList()', () => {
       const results = getSelectablePropertiesList(storeState);
 

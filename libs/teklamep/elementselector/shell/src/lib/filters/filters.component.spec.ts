@@ -9,7 +9,6 @@ import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import * as actions from '../+state/elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
@@ -17,7 +16,6 @@ import { keyCodes, UtilsService, SelectableProperties, MeasureUnit } from '@hcwo
 import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
-  ErrorState,
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
@@ -28,7 +26,6 @@ import {
 
 describe('FiltersComponent', () => {
   let store: MockStore<{
-    error: ErrorState;
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
@@ -87,9 +84,6 @@ describe('FiltersComponent', () => {
   ];
 
   const mockedState = {
-    error: {
-      error: newValue,
-    },
     treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
@@ -170,7 +164,6 @@ describe('FiltersComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        error: ErrorState;
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
@@ -179,7 +172,6 @@ describe('FiltersComponent', () => {
         commonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
-      error: ErrorState;
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;

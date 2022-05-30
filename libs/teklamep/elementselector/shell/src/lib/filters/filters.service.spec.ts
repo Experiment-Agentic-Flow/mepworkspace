@@ -5,7 +5,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { using } from 'jasmine-test-cases';
 
 import {
   ductCategories,

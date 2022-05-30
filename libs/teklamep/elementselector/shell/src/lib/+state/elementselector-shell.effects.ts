@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from './elementselector-shell.actions';
+import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { UtilsService, emptyString } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { switchMap, map, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
@@ -58,7 +59,7 @@ export class ElementSelectorEffects {
               })
             )
       ),
-      catchError((err) => of(actions.displayError({ newError: err })))
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );
 
@@ -80,7 +81,7 @@ export class ElementSelectorEffects {
           })
         )
       ),
-      catchError((err) => of(actions.displayError({ newError: err })))
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );
 
@@ -111,7 +112,7 @@ export class ElementSelectorEffects {
           })
         )
       ),
-      catchError((err) => of(actions.displayError({ newError: err })))
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );
 
@@ -148,7 +149,7 @@ export class ElementSelectorEffects {
             )
           );
       }),
-      catchError((err) => of(actions.displayError({ newError: err })))
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );
 
@@ -233,7 +234,7 @@ export class ElementSelectorEffects {
             )
           )
       ),
-      catchError((err) => of(actions.displayError({ newError: err })))
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );
 
@@ -296,8 +297,8 @@ export class ElementSelectorEffects {
       ofType(actions.loadToBeEditedComponentFail),
       map((action) =>
         action.errorType === errorUtil.warningType
-          ? actions.displayWarning({ newWarning: action.errorObject })
-          : actions.displayError({ newError: action.errorObject })
+          ? sharedActions.displayWarning({ newWarning: action.errorObject })
+          : sharedActions.displayError({ newError: action.errorObject })
       )
     )
   );

@@ -18,7 +18,6 @@ import * as fromESActions from '../+state/elementselector-shell.actions';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
-  ErrorState,
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
@@ -32,7 +31,6 @@ import { By } from '@angular/platform-browser';
 
 describe('TreeViewComponent', () => {
   let store: MockStore<{
-    error: ErrorState;
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
@@ -44,9 +42,7 @@ describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
   let service: ErrorHandlerService;
-  let translate: TranslocoService;
 
-  const newValue = 'test_value';
   const noDataWarning = false;
   const testManufacturers = [
     {
@@ -95,10 +91,6 @@ describe('TreeViewComponent', () => {
   ];
 
   const mockedState = {
-    error: {
-      error: newValue,
-      warning: { name: newValue, type: newValue },
-    },
     treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
@@ -169,7 +161,6 @@ describe('TreeViewComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        error: ErrorState;
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
@@ -179,7 +170,6 @@ describe('TreeViewComponent', () => {
         selectedItem: SelectedItemState;
       }>
     >(Store) as MockStore<{
-      error: ErrorState;
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
@@ -193,7 +183,7 @@ describe('TreeViewComponent', () => {
 
     service = TestBed.inject(ErrorHandlerService);
     fixture.detectChanges();
-    translate = TestBed.inject(TranslocoService);
+    TestBed.inject(TranslocoService);
   });
 
   afterEach(() => {

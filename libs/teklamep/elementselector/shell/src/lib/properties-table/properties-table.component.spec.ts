@@ -30,7 +30,6 @@ import { PropertiesTableComponentMocks } from './properties-table.component.mock
 import { QueryList } from '@angular/core';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
-  ErrorState,
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
@@ -41,7 +40,6 @@ import {
 
 describe('PropertiesTableComponent', () => {
   let store: MockStore<{
-    error: ErrorState;
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
@@ -119,10 +117,6 @@ describe('PropertiesTableComponent', () => {
   };
 
   const mockedState = {
-    error: {
-      error: newValue,
-      warning: { name: newValue, type: newValue },
-    },
     treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
@@ -198,7 +192,6 @@ describe('PropertiesTableComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        error: ErrorState;
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
@@ -207,7 +200,6 @@ describe('PropertiesTableComponent', () => {
         commonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
-      error: ErrorState;
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;

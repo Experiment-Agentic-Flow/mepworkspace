@@ -9,13 +9,6 @@ import { Property, Manufacturer, FilterItem, PropertyMapping } from '@hcworkspac
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
-/**
- * Error state interface
- */
-export interface ErrorState {
-  error: any;
-  warning: { name: string; type: string };
-}
 
 /**
  * Tree view state interface
@@ -83,13 +76,6 @@ export interface SelectedItemState {
 }
 
 // ------------------------------------------- Initial States  -------------------------------------------
-/**
- * Initial Error State
- */
-export const initialErrorState: ErrorState = {
-  error: undefined,
-  warning: undefined,
-};
 
 /**
  * Initial TreeView State
@@ -277,12 +263,6 @@ export const getTreeViewLoadingScreen = createSelector(
   getTreeViewState,
   (state: TreeViewState) => state.showTreeViewLoading
 );
-// ERROR SECTION
-export const getErrorState = createFeatureSelector<ErrorState>('error');
-
-export const getError = createSelector(getErrorState, (state: ErrorState) => state.error);
-
-export const getWarning = createSelector(getErrorState, (state: ErrorState) => state.warning);
 
 // TRIMBLEID SECTION
 export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>('trimbleId');
@@ -334,18 +314,6 @@ export const getSelectedProperties = createSelector(
 );
 
 // REDUCERS
-
-const errorReducer = createReducer(
-  initialErrorState,
-  on(ESActions.displayError, (state, { newError }) => ({
-    ...state,
-    error: newError,
-  })),
-  on(ESActions.displayWarning, (state, { newWarning }) => ({
-    ...state,
-    warning: newWarning,
-  }))
-);
 
 const treeViewReducer = createReducer(
   initialTreeViewState,
@@ -545,8 +513,6 @@ const selectedItemReducer = createReducer(
 );
 
 // reducers
-export const reducerError = (state: ErrorState | undefined, action: Action): ErrorState => errorReducer(state, action);
-
 export const reducerFilters = (state: FiltersState | undefined, action: Action): FiltersState =>
   filtersReducer(state, action);
 
