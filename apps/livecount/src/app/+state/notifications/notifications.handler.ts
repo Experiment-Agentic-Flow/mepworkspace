@@ -179,7 +179,7 @@ export class NotificationsHandler {
           return;
         }
 
-        this.setAnnotationsVisibilityByGroupIds(groupIds, true);
+        this.setAnnotationsVisibilityByGroupIds(message.actionParams.measurementIds, true);
 
         break;
       }
