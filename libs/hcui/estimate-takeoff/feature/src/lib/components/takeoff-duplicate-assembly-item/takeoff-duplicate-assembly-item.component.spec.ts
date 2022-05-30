@@ -335,6 +335,20 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         isAssembly: true,
         estimateId: 'estimateId',
         id: 'id',
+        children: [
+          {
+            estimateId: 'estimateId',
+            id: 'id1',
+            quantity: 3,
+            measureType: ItemMeasureType.Length,
+          },
+          {
+            estimateId: 'estimateId',
+            id: 'id2',
+            quantity: 6,
+            measureType: ItemMeasureType.Count,
+          },
+        ],
         quantity: 5,
       };
       component.isOpen = true;
@@ -345,6 +359,9 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       });
       fixture.detectChanges();
 
+      component.duplicateItem.children.forEach((item) => {
+        expect(item.measureType).toEqual(ItemMeasureType.Count);
+      });
       expect(component.duplicateItem.assemblyType).toEqual(AssemblyType.Count);
       expect(component.duplicateItem.assemblyCount).toEqual(component.duplicateItem.quantity);
     });
