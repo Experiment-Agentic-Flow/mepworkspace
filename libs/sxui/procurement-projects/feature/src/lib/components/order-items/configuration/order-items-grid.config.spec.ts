@@ -6,20 +6,20 @@ import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-defin
 describe('OrderItemsGridConfig', () => {
   beforeEach(() => {
     const orderGridColumnDefinitions = MockService(OrderItemsGridColumnDefinitions, {
-      orderItemId: {
-        dataField: 'orderItemId',
+      id: {
+        dataField: 'id',
       },
-      orderItemDescription: {
-        dataField: 'orderItemDescription',
+      itemDescription: {
+        dataField: 'itemDescription',
       },
-      orderItemPrice: {
-        dataField: 'orderItemPrice',
+      price: {
+        dataField: 'price',
       },
-      orderItemSize: {
-        dataField: 'orderItemSize',
+      size: {
+        dataField: 'size',
       },
-      orderItemQty: {
-        dataField: 'orderItemQty',
+      quantity: {
+        dataField: 'quantity',
       },
     });
 
@@ -32,7 +32,7 @@ describe('OrderItemsGridConfig', () => {
   });
 
   it('should provide right columns to the bom grid', () => {
-    const dataFields = ['orderItemId', 'orderItemDescription', 'orderItemSize', 'orderItemPrice', 'orderItemQty'];
+    const dataFields = ['id', 'itemDescription', 'size', 'price', 'quantity'];
     const config = TestBed.inject(OrderItemsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
