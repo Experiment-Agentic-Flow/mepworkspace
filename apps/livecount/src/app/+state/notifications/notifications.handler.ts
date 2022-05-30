@@ -165,6 +165,10 @@ export class NotificationsHandler {
         this.annotationsFacade.updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
         break;
       }
+      case NOTIFICATION_COMMANDS.rejectDrawingDelete: {
+        this.drawingsFacade.restoreDrawing(message.actionParams.drawingId);
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
