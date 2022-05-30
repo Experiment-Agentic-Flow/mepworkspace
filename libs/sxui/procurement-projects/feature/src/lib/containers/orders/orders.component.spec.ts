@@ -6,24 +6,24 @@ import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { of } from 'rxjs';
 import { OrdersComponent } from './orders.component';
 import { defaultSecondaryButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DxToolbarModule } from 'devextreme-angular';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
-  const projectsFacadeStub = MockService(SxuiProjectsFacade, {
-    selectedProject$: of(<any>{}),
-    selectedBom$: of(<any>{}),
-  });
-
+ 
   beforeEach(
     waitForAsync(() => {
+      const projectsFacadeStub = MockService(SxuiProjectsFacade, {
+        selectedProject$: of(<any>{}),
+        selectedBom$: of(<any>{}),
+      });
+      
       TestBed.configureTestingModule({
         imports: [
           TranslocoTestingModule,

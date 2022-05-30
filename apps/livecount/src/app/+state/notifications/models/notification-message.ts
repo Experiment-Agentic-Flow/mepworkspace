@@ -35,6 +35,14 @@ export type SentNotificationMessage =
   | {
       action: NOTIFICATION_COMMANDS.selectTakeoff;
       actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.setDrawingDeleted;
+      actionParams: {
+        drawingId: string;
+        deleted: boolean;
+        message: string;
+      };
     };
 
 export type ReceivedNotificationMessage =
@@ -122,5 +130,12 @@ export type ReceivedNotificationMessage =
       actionParams: {
         takeoffId: string;
         description: string;
+      };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.rejectDrawingDelete;
+      actionParams: {
+        drawingId: string;
+        message: string;
       };
     };

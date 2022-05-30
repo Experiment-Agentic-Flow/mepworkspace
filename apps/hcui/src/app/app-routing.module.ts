@@ -8,51 +8,51 @@ import {
   estimateCloseoutRoutes,
   GeneralExpenseResolverService,
   LaborResolverService,
-  SubResolverService,
+  SubResolverService
 } from '@hcworkspace/hcui/closeout/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import {
   estimateTakeoffRoutes,
   EstimateV2Guard,
-  WbsNodesResolverService,
+  WbsNodesResolverService
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import {
-  MepCustomerComponent,
-  CustomerResolverService,
-  LicenseExpiredComponent,
-} from '@hcworkspace/shared/mep-license/feature';
-import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
 import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
   EstimatesResolverService,
   EstimateV1Guard,
-  UserResolverService,
+  UserResolverService
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import {
   picklistRoutes,
   PicklistSetupEstimateResolver,
-  SystemSetupEstimateResolver,
+  SystemSetupEstimateResolver
 } from '@hcworkspace/hcui/picklist/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
+import {
+  CustomerResolverService,
+  LicenseExpiredComponent, MepCustomerComponent
+} from '@hcworkspace/shared/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
+import { TakeoffGuard, TakeoffResolverService, takeoffRoutes, ticksheetRoutes } from '@hcworkspace/takeoff';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { ApierrorComponent } from './apierror/apierror.component';
+import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
+import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
-import { RedirectGuard } from './services/guards/redirect.guard';
-import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
-import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
-import { menuType } from './menu/menu-type';
 
 const estimatesRoutes: Route[] = [
   {
@@ -80,17 +80,30 @@ const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
+    path: 'logout',
+    component: LogoutComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
     path: 'customers',
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: true,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -100,12 +113,12 @@ const appRoutes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: true,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -114,12 +127,12 @@ const appRoutes: Routes = [
     component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -128,12 +141,12 @@ const appRoutes: Routes = [
     component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: false,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -150,12 +163,12 @@ const appRoutes: Routes = [
     path: 'apiError',
     component: ApierrorComponent,
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -164,12 +177,12 @@ const appRoutes: Routes = [
     loadChildren: () =>
     import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: true,
-      },
+      } as TopBarElements,
     isSidebarShown: false,
     }
   },
@@ -362,7 +375,7 @@ const appRoutes: Routes = [
     path: 'licenseExpired',
     component: LicenseExpiredComponent,
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
@@ -370,7 +383,7 @@ const appRoutes: Routes = [
         isSettingsCogHidden: true,
         isMenuIconAndEstimateNameHidden: true,
         isEstimateIconLinkActive: false,
-      },
+      }  as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -405,12 +418,12 @@ const appRoutes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: false,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
     canActivate: [MepAuthenticateGuard, AccessGuard],
