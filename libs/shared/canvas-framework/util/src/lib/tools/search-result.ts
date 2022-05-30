@@ -53,6 +53,7 @@ export default class SearchResultsTool {
       vertexStroke: '',
       jobId: '',
       jobName: '',
+      description: '',
       radius: 0,
       width: 0,
       height: 0,
@@ -79,6 +80,7 @@ export default class SearchResultsTool {
           options.vertexStroke = lastPoint.stroke;
           options.jobId = lastPoint.jobId;
           options.jobName = lastPoint.jobName;
+          options.description = lastPoint.description;
           type = lastPoint.type;
           if (type === 'circle') {
             options.radius = lastPoint.radius;
@@ -191,6 +193,7 @@ export default class SearchResultsTool {
       options.baseVertexStroke = '';
       options.stroke = '';
       options.vertexStroke = '';
+      options.description = '',
       additionStarts = 0;
       additionStarted = false;
       Utilities.resetActiveTool();

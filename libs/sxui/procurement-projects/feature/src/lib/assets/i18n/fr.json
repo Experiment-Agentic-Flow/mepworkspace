@@ -83,7 +83,8 @@
         "price": "Prix",
         "quantity": "Qté",
         "totalCost": "Coût total de la commande",
-        "totalQty": "Quantité totale de la commande"
+        "totalQuantity": "Quantité totale de la commande",
+        "quantityTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé"
       }
     }
   },
