@@ -12,7 +12,7 @@ export class AssembliesEffects {
       this.actions$.pipe(
         ofType(AssembliesActions.setAssetManager),
         switchMap((action) => {
-          return this.assetManagerService.configAuth(action.environment, action.accessToken, action.idToken)
+          return this.assetManagerService.configAuth(action.accessToken, action.idToken)
             .pipe(
               map(isConfigured => {
                 return AssembliesActions.setAssetManagerSuccess({ isConfigured });

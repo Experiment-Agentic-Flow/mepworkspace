@@ -7,11 +7,12 @@ export interface IEnvironment {
   readonly applicationSettingsURI: string;
   readonly applicationHome: string;
   readonly aptrinsicKey: string;
+  readonly assetManagerEnvironment: string;
+  readonly assetURI: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly consumerKey: string;
-  readonly assetURI: string;
   readonly featureFlagURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
@@ -36,11 +37,12 @@ export class IEnvironmentTest implements IEnvironment {
   applicationSettingsURI = null;
   applicationHome = null;
   aptrinsicKey = null;
+  assetManagerEnvironment = null;
+  assetURI = null;
   authenticationURI = null;
   authorizationURI = null;
   clientIdQ = null;
   consumerKey = null;
-  assetURI = null;
   featureFlagURI = null;
   licenseFeatures = null;
   licenseURI = null;
