@@ -575,7 +575,7 @@ describe('LengthCountAssemblyComponent', () => {
     expect(component.countNumericRepresentation).toBe(1);
   });
 
-  fit('should set the mepclearbutton directive', () => {
+  it('should set the mepclearbutton directive', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     fixture.detectChanges();
 
