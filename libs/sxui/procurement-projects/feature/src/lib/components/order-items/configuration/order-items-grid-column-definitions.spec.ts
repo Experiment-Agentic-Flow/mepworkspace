@@ -17,41 +17,41 @@ describe('OrderItemsGridColumnDefinitions', () => {
   describe('order grid columns', () => {
     const cases = [
       {
-        propertyName: 'orderItemId',
+        propertyName: 'id',
         expect: {
-          dataField: 'orderItemId',
-          name: 'orderItemId',
+          dataField: 'id',
+          name: 'id',
           visible: false,
           showInColumnChooser: false,
         },
       },
       {
-        propertyName: 'orderItemDescription',
+        propertyName: 'itemDescription',
         expect: {
-          dataField: 'orderItemDescription',
-          name: 'orderItemDescription',
+          dataField: 'itemDescription',
+          name: 'itemDescription',
         },
       },
       {
-        propertyName: 'orderItemSize',
+        propertyName: 'size',
         expect: {
-          dataField: 'orderItemSize',
-          name: 'orderItemSize',
+          dataField: 'size',
+          name: 'size',
         },
       },
       {
-        propertyName: 'orderItemPrice',
+        propertyName: 'price',
         expect: {
-          dataField: 'orderItemPrice',
-          name: 'orderItemPrice',
+          dataField: 'price',
+          name: 'price',
         },
       },
       {
-        propertyName: 'orderItemQty',
+        propertyName: 'quantity',
         expect: {
-          dataField: 'orderItemQty',
+          dataField: 'quantity',
           alignment: 'right',
-          name: 'orderItemQty',
+          name: 'quantity',
           dataType: 'number',
         },
       },
@@ -60,7 +60,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = <T>() => 'caption' as any;
+        transloco.translate = () => 'caption' as any;
 
         const definitions = TestBed.inject(OrderItemsGridColumnDefinitions);
 

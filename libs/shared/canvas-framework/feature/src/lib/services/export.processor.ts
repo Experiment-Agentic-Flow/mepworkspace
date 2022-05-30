@@ -8,6 +8,7 @@ import { fabric } from 'fabric';
 import { Guid } from 'guid-typescript';
 import jsPDF from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
+import { LegendProcessor } from './legend.processor';
 
 export const libs = {
   jsPDF,
@@ -25,7 +26,8 @@ export class ExportProcessor {
     private annotationObjectLoader: AnnotationObjectLoader,
     private canvasManager: CanvasManager,
     private connection: Connection,
-    private imageUtil: ImageUtil
+    private imageUtil: ImageUtil,
+    private legendProcessor: LegendProcessor
   ) {}
 
   async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[]) {
@@ -51,6 +53,11 @@ export class ExportProcessor {
 
     const heightOffset = img.height / 2;
     const widthOffset = img.width / 2;
+
+    const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, objects, canvas);
+    if (legendObject) {
+      objects.push(legendObject);
+    }
 
     objects.forEach((obj) => {
       obj.top = obj.top - this.OFFSET_TOP + heightOffset;

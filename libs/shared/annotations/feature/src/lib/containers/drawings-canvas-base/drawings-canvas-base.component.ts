@@ -145,7 +145,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private selectedSubJob: SubJob;
 
   public selectedScale$: Observable<Scale>;
-  @Input() calculatedScale: any;
+  public calculatedScale: any;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
