@@ -13,7 +13,7 @@ import * as fromAssemblies from './+state/assemblies.reducer';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromAssemblies.ASSEMBLIES_FEATURE_KEY, fromAssemblies.reducer),
+    StoreModule.forFeature(fromAssemblies.ASSEMBLIES_FEATURE_KEY, fromAssemblies.reducer, { initialState: fromAssemblies.initialState }),
     EffectsModule.forFeature([AssembliesEffects]),
   ],
   providers: [AssembliesService, AssembliesFacade],
