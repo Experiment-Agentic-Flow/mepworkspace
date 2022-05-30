@@ -123,4 +123,12 @@ export type ReceivedNotificationMessage =
         takeoffId: string;
         description: string;
       };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.deleteMeasurement;
+      actionParams: { measurementIds: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.restoreMeasurement;
+      actionParams: { measurementIds: string[] };
     };
