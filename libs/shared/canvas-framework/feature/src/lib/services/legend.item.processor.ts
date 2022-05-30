@@ -238,11 +238,11 @@ export class LegendItemProcessor {
         case GROUP_TYPE.pointGroup:
         case GROUP_TYPE.searchResults:
         default: {
-          legendItem.type.value = this.translocoService.translate(`${featureScopeName}.legendItemCount`);
+          legendItem.type.value = this.translocoService.translate(`canvas.legend.itemCount`);
           break;
         }
         case GROUP_TYPE.connectedLine: {
-          legendItem.type.value = this.translocoService.translate(`${featureScopeName}.legendItemLenght`);
+          legendItem.type.value = this.translocoService.translate(`canvas.legend.itemLength`);
           break;
         }
       }

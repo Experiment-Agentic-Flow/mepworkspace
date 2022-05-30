@@ -27,6 +27,7 @@ import {
   PreviousDrawing,
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
+  RestoreDrawing,
   SaveCalibratedDrawingScale,
   SaveDocumentToConvert,
   SaveLegend,
@@ -578,6 +579,18 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
       subject.downloadDrawings(['drawing-id'], 'test-estimate');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id'], 'test-estimate'));
+    });
+  });
+
+  describe('restoreDrawing', () => {
+    it('should dispatch RestoreDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.restoreDrawing('drawing-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new RestoreDrawing('drawing-id'));
     });
   });
 });
