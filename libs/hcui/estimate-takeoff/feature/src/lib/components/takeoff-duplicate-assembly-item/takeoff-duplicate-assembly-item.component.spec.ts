@@ -335,24 +335,25 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         isAssembly: true,
         estimateId: 'estimateId',
         id: 'id',
-        children: [
-          {
-            estimateId: 'estimateId',
-            id: 'id1',
-            quantity: 3,
-            measureType: ItemMeasureType.Length,
-          },
-          {
-            estimateId: 'estimateId',
-            id: 'id2',
-            quantity: 6,
-            measureType: ItemMeasureType.Count,
-          },
-        ],
         quantity: 5,
       };
       component.isOpen = true;
-      spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
+      
+      const assemblyContents = [
+        {
+          estimateId: 'estimateId',
+          id: 'id1',
+          quantity: 3,
+          measureType: ItemMeasureType.Length,
+        },
+        {
+          estimateId: 'estimateId',
+          id: 'id2',
+          quantity: 6,
+          measureType: ItemMeasureType.Count,
+        },
+      ] as any;
+      spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
 
       fixture.componentInstance.ngOnChanges({
         duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
