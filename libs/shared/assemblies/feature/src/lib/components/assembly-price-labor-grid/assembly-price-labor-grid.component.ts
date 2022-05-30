@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
@@ -13,12 +13,15 @@ import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-lab
   styleUrls: ['./assembly-price-labor-grid.component.scss'],
   providers: [AssemblyPriceLaborGridConfig, AssemblyPriceLaborGridColumnDefinition],
 })
-export class AssemblyPriceLaborGridComponent {
+export class AssemblyPriceLaborGridComponent implements OnInit {
 
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
 
   constructor(private gridConfig: AssemblyPriceLaborGridConfig, private service: AssembliesService, private route: ActivatedRoute) {
+  }
+
+  ngOnInit(): void {
     this.route.paramMap.subscribe((params: ParamMap) => {
       this.selectedAssemblyId = params.get('assemblyId');
     });

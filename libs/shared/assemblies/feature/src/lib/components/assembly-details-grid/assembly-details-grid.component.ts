@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -11,12 +11,15 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
 })
-export class AssemblyDetailsGridComponent {
+export class AssemblyDetailsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
 
   constructor(private gridConfig: AssemblyDetailsGridConfig, private service: AssembliesService, private route: ActivatedRoute) {
+  }
+
+  ngOnInit(): void {
     this.route.paramMap.subscribe((params: ParamMap) => {
       this.selectedAssemblyId = params.get('assemblyId');
     });

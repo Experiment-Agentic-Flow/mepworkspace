@@ -34,7 +34,7 @@ describe('AssembliesGridComponent', () => {
     });
 
     const routerStub: Router = {
-      navigateByUrl: () => { },
+      navigate: () => { },
     } as any;
 
     const translocoServiceStub: TranslocoService = {
@@ -116,6 +116,12 @@ describe('AssembliesGridComponent', () => {
           location: 'after'
         })
       );
+      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+        jasmine.objectContaining({
+          template: 'createAction',
+          location: 'after'
+        })
+      );
     });
 
     it('should provide translated tooltip of deleteItem when row is selected', () => {
@@ -192,6 +198,19 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
+  describe('create assembly', () => {
+    it('should call createAssembly() on the createAssembly button click', () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component, 'createAssembly');
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+
+      expect(component.createAssembly).toHaveBeenCalled();
+    });
+  });
+
   it('should remove loading spinner when data is loaded', () => {
     const assembliesService = TestBed.inject(AssembliesService);
     spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
@@ -263,13 +282,13 @@ describe('AssembliesGridComponent', () => {
       fixture.detectChanges();
 
       const routerStub = TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigateByUrl');
+      const routeSpy = spyOn(routerStub, 'navigate');
 
       const expected = 'test';
       const fakeEvent = { data: { id: expected } };
 
       component.onRowDblClick(fakeEvent);
-      expect(routeSpy).toHaveBeenCalledWith(`/assembly-builder/${expected}`);
+      expect(routeSpy).toHaveBeenCalledWith(['/assembly-builder', expected]);
     });
   });
 
@@ -304,9 +323,7 @@ describe('AssembliesGridComponent', () => {
             {
               getRowIndexByKey: () => { }, deleteRow: () => { },
               getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-                items: () => {
-                  length: jasmine.createSpy('length')
-                },
+                items: () => { },
               }),
             } as any
         } as any
@@ -338,9 +355,7 @@ describe('AssembliesGridComponent', () => {
             {
               getRowIndexByKey: () => { }, deleteRow: () => { },
               getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-                items: () => {
-                  length: jasmine.createSpy('length')
-                },
+                items: () => { },
               }),
             } as any
         } as any
@@ -500,6 +515,20 @@ describe('AssembliesGridComponent', () => {
 
       component.selectedRow.subscribe((item) => { expected = item; })
       expect(expected).toBeUndefined();
+    });
+  });
+
+  describe('createAssembly', () => {
+    it('should navigate to assembly builder page on createAssembly', () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const routerStub = TestBed.inject(Router);
+      const routeSpy = spyOn(routerStub, 'navigate');
+
+      component.createAssembly();
+      expect(routeSpy).toHaveBeenCalledWith(['/assembly-builder']);
     });
   });
 });
