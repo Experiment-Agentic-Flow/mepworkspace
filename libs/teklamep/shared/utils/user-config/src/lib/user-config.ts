@@ -163,7 +163,7 @@ export class UserConfig {
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
 
-    this.commonProperties = undefined;
+    this.commonProperties = {};
 
     this.featureFlags = {};
     
@@ -223,11 +223,11 @@ export class UserConfig {
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};
       
-      this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
+    this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
       ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
       : {};
 
-      this.isEditMode = window[this.inputObjectName][wpfIsEditMode]
+    this.isEditMode = window[this.inputObjectName][wpfIsEditMode]
       ? window[this.inputObjectName][wpfIsEditMode]
       : false;
   }
