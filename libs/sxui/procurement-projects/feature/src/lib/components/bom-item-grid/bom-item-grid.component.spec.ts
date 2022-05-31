@@ -512,14 +512,14 @@ describe('BomGridComponent', () => {
     it('should show an error message when the pricing request completes unsuccessfully', () => {
       const toastService = TestBed.inject(ToastService);
       toastService.error = jasmine.createSpy('error');
-
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailedMessage')
-        .and.returnValue('translated-failure-message');
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === 'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailedMessage') {
+          return <any>'translated-failure-message';
+        }
 
+        return <any>'';
+      });
       component.mepGrid.dxGrid = {
         instance: {
           refresh: jasmine.createSpy('refresh'),

@@ -1,6 +1,7 @@
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import sortBy from 'lodash/sortBy';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
+import sortBy from 'lodash/sortBy';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -21,6 +22,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { AnnotationTool } from './tool.annotation';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 /** ConnectedLine Tool
  *  Tool to draw a 'run' a set of circles with this.lines connecting them
@@ -40,11 +42,9 @@ import { AnnotationTool } from './tool.annotation';
 export default class ConnectedLineTool extends AnnotationTool {
   private additionStarts = 0;
   private checkedDetailScale = false;
-  private currentElevation = 0;
   private readonly isoLengthEntries: any[] = [];
   private readonly lines: any = [];
   private lineInProgress: any = null;
-  private lineWithoutLength = false;
   private readonly objectsToSave: any[] = [];
   private runStarted = false;
 
@@ -60,8 +60,12 @@ export default class ConnectedLineTool extends AnnotationTool {
     super();
   }
 
-  isActive() {
-    return ActiveTool.tool && AnnotationsConstants.GROUP_TYPE.connectedLine === ActiveTool.tool.name;
+  isActive(methodName?: keyof AnnotationTool) {
+    return (
+      ActiveTool.tool &&
+      AnnotationsConstants.GROUP_TYPE.connectedLine === ActiveTool.tool.name &&
+      (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale || methodName === 'cancelRun')
+    );
   }
 
   getDefaultOptions() {
@@ -232,7 +236,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.getCurrentRunCallBack,
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
@@ -264,7 +268,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   setElevation(args: { elevation: number }) {
-    this.currentElevation = this.options.elevation = ActiveTool.properties.elevation = args.elevation;
+    this.options.elevation = ActiveTool.properties.elevation = args.elevation;
 
     // show elevation indicator if the run has at least one point
     if (
@@ -294,13 +298,13 @@ export default class ConnectedLineTool extends AnnotationTool {
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.getCurrentRunCallBack,
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean; }) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
     if (!args) {
       args = {};
     }
@@ -425,7 +429,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         };
 
         CallbackHandler.invoke({
-          name: Constants.CALLBACK.continueRunCallBack,
+          name: CANVAS_CALLBACK_NAME.continueRunCallBack,
           type: 'notify',
           data: { runInfo: runInfo },
         });
@@ -474,7 +478,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
+      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
       type: 'notify',
       data: { isExternal: args.isExternal, groupId: this.options.groupId },
     });
@@ -500,7 +504,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.getCurrentRunCallBack,
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
@@ -514,18 +518,16 @@ export default class ConnectedLineTool extends AnnotationTool {
   resetToolState() {
     this.additionStarts = 0;
     this.checkedDetailScale = false;
-    this.currentElevation = 0;
     this.isoLengthEntries.length = 0;
     this.lines.length = 0;
     this.lineInProgress = null;
-    this.lineWithoutLength = false;
     this.objectsToSave.length = 0;
     this.runStarted = false;
 
     ActiveTool.properties.elevation = 0;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.displayVerticalInputCallback,
+      name: CANVAS_CALLBACK_NAME.displayVerticalInputCallback,
       type: 'notify',
       data: { displayState: false },
     });
