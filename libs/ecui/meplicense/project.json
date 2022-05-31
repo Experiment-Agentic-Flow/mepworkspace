@@ -4,20 +4,10 @@
   "sourceRoot": "libs/ecui/meplicense/src",
   "prefix": "twineworkspace",
   "targets": {
-    "build": {
-      "builder": "@angular-devkit/build-angular:ng-packagr",
-      "options": {
-        "tsConfig": "libs/ecui/meplicense/tsconfig.lib.json",
-        "project": "libs/ecui/meplicense/ng-package.json"
-      }
-    },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/ecui/meplicense/**/*.ts",
-          "libs/ecui/meplicense/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/ecui/meplicense/**/*.ts", "libs/ecui/meplicense/**/*.html"]
       }
     },
     "test": {

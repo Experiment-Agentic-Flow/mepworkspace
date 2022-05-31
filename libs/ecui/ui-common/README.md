@@ -1,4 +1,4 @@
-# UiCommon
+# ecui-UiCommon
 
 This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 7.2.0.
 
@@ -18,7 +18,7 @@ After building your library with `ng build ui-common`, go to the dist folder `cd
 
 ## Running unit tests
 
-Run `ng test ui-common` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `ng test ecui-ui-common` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
 ## Further help
 
