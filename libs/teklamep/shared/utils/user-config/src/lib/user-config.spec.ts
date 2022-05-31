@@ -34,6 +34,7 @@ describe('UserConfig', () => {
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
+          isEditMode: true,
           featureFlags: '{"test":true}',
           commonProperties: '{"productLine":"SANHA Therm"}',
         },
@@ -47,6 +48,7 @@ describe('UserConfig', () => {
         { test: true },
         { productLine: 'SANHA Therm' },
         'inputObject',
+        true,
         true,
       ],
       [
@@ -62,6 +64,7 @@ describe('UserConfig', () => {
         {},
         'inputObject',
         false,
+        false,
       ],
       [
         {},
@@ -75,6 +78,7 @@ describe('UserConfig', () => {
         {},
         {},
         'inputObject',
+        false,
         false,
       ],
       [
@@ -90,6 +94,7 @@ describe('UserConfig', () => {
         {},
         'wrongInputObjectName',
         false,
+        false
       ]
     )
     .it(
@@ -106,7 +111,8 @@ describe('UserConfig', () => {
         featureFlags,
         commonProperties,
         inputObjectName,
-        isDisciplineGiven
+        isDisciplineGiven,
+        isEditMode
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
@@ -129,6 +135,7 @@ describe('UserConfig', () => {
         expect(UserConfig.CommonProperties).toEqual(commonProperties);
         expect(resultObjectName).toBe(resultObject);
         expect(UserConfig.StringEmpty).toEqual('');
+        expect(UserConfig.IsEditMode).toEqual(isEditMode);
       }
     );
   using
