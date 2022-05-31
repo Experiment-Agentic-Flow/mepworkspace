@@ -1,15 +1,15 @@
-import { Router } from '@angular/router';
 import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
-import { map, mergeMap, tap, switchMap, withLatestFrom, filter } from 'rxjs/operators';
-
+import { map, mergeMap, tap, withLatestFrom, filter } from 'rxjs/operators';
+import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
-import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade, Logout, SetToken, AuthenticatedLogin, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+
+import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade, SetToken, AuthenticatedLogin, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
+
 import { environment } from 'apps/ctui/src/environments/environment';
 
 @Injectable()
@@ -95,29 +95,16 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => {
-        return LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
-      })
+      map(([_, customer]) => LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }))
     )
   );
 
-  logout$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        LicenseActionTypes.renewLicenseFailureCausedByInactivity,
-        LicenseActionTypes.renewLicenseFailure
-      ),
-      withLatestFrom(this.authenticateFacade.sessionToken$),
-      switchMap(([_, sessionToken]) => of(new Logout(sessionToken.uuid))))
-  );
 
   getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActionTypes.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => {
-        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
-      })
+      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 

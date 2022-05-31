@@ -4,7 +4,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import {  filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-root',

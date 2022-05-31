@@ -1,4 +1,6 @@
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -124,6 +126,7 @@ describe('ConnectedLineTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+    ActiveTool.properties.elevation = 0;
 
     (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.callFake(
       () => spyResults.ActiveCanvas.foregroundCanvas.getPointer
@@ -172,7 +175,7 @@ describe('ConnectedLineTool', () => {
 
     spyOn(DisconnectUtils, 'isDisconnectActive').and.callFake(() => spyResults.DisconnectUtils.isDisconnectActive);
 
-    spyOn(ObjectFactory, 'buildCircle').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildCircle));
+    spyOn(ObjectFactory, 'buildCircle').and.callFake((options) => Object.assign({}, spyResults.ObjectFactory.buildCircle, options));
     spyOn(ObjectFactory, 'buildLine').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
@@ -200,7 +203,7 @@ describe('ConnectedLineTool', () => {
     ActiveCanvas.adderValue = 0;
     ActiveTool.properties.elevation = 0;
     ActiveRun.valid = false;
-    Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+    Config.DRAWINGSCALE = Config.getDefaultScale();
     Config.showPointText = true;
   });
 
@@ -266,14 +269,27 @@ describe('ConnectedLineTool', () => {
   });
 
   describe('isActive', () => {
-    it('should return true if active tool is connected line', () => {
+    it('should return true if active tool is connected line and drawing has set a scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      Config.DRAWINGSCALE = { scaleType: ScaleType.Imperial} as Scale;
       const result = connectedLineTool.isActive();
+      expect(result).toBe(true);
+    });
+
+    it('should return true if active tool is connected line and AnnotationTool active method is `cancelRun`', () => {
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      const result = connectedLineTool.isActive('cancelRun');
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT connected line', () => {
       ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.connectedLine;
+      const result = connectedLineTool.isActive();
+      expect(result).toBe(false);
+    });
+
+    it('should return false if active tool is connected line and drawing has not set a scale', () => {
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
       const result = connectedLineTool.isActive();
       expect(result).toBe(false);
     });
@@ -479,7 +495,7 @@ describe('ConnectedLineTool', () => {
         expect(ActiveCanvas.foregroundCanvas.add).toHaveBeenCalled();
         expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: [{ id: 'serialized_object_Id' }] },
         });
@@ -681,6 +697,8 @@ describe('ConnectedLineTool', () => {
           groupId: 'mockGroupId',
           isIsometric: false,
           drawingCount: mockDrawingCounts,
+          description: 'description',
+          takeoffId: 'takeoffId'
         };
 
         ActiveTool.tool.continuedRun = true;
@@ -710,6 +728,8 @@ describe('ConnectedLineTool', () => {
           opacity: mockRunInfo.opacity,
           multiPageId: mockRunInfo.multiPageId,
           isIsometric: false,
+          description: mockRunInfo.description,
+          takeoffId: mockRunInfo.takeoffId
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
@@ -776,7 +796,7 @@ describe('ConnectedLineTool', () => {
           true
         );
         expect(addedAnnotations[1].elevation).toEqual(55);
-        expect(addedAnnotations[2].elevation).toEqual(0);
+        expect(addedAnnotations[2].elevation).toEqual(55);
         expect(addedAnnotations[3].elevation).toEqual(0);
         expect(addedAnnotations[4].elevation).toEqual(85);
         expect(decoration.attach).toHaveBeenCalledWith(
@@ -813,7 +833,7 @@ describe('ConnectedLineTool', () => {
 
         expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: [{ id: 'serialized_object_Id' }] },
         });
@@ -970,6 +990,7 @@ describe('ConnectedLineTool', () => {
         baseVertexStroke: 'baseVertexStroke',
         strokeWidth: 'strokeWidth',
         opacity: 1,
+        description: 'description'
       };
 
       ActiveTool.tool.runInfo = mockRunInfo;
@@ -1011,32 +1032,33 @@ describe('ConnectedLineTool', () => {
       ];
 
       expect(callbackHandlerInvokeArgs[2]).toEqual({
-        name: Constants.CALLBACK.continueRunCallBack,
+        name: CANVAS_CALLBACK_NAME.continueRunCallBack,
         type: 'notify',
         data: {
           runInfo: {
-            baseFill: undefined,
-            baseStroke: undefined,
-            baseVertexStroke: undefined,
+            baseFill: 'baseFill',
+            baseStroke: 'baseStroke',
+            baseVertexStroke: 'baseVertexStroke',
             count: 2,
             drawingCount: allCounts,
             drawingName: undefined,
             fill: undefined,
-            groupId: undefined,
+            groupId: 'newTestGuid',
             groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-            layer: undefined,
-            layerId: undefined,
+            layer: { id: 'layerId' },
+            layerId: 'layerId',
             length: 1,
             linkPointId: 'circle-id-0',
             revisionId: undefined,
             stroke: undefined,
             strokeWidth: undefined,
-            styleId: undefined,
+            styleId: 'styleId',
             takeoffId: undefined,
             takeoffItem: undefined,
             vertexStroke: undefined,
-            opacity: undefined,
-            multiPageId: undefined,
+            opacity: 1,
+            multiPageId: 'newTestGuid',
+            description: 'description'
           },
         },
       });
@@ -1112,6 +1134,7 @@ describe('ConnectedLineTool', () => {
         strokeWidth: 'strokeWidth',
         opacity: 1,
         drawingCount: previousDrawingCounts,
+        description: 'description'
       };
 
       ActiveTool.tool.runInfo = mockRunInfo;
@@ -1201,7 +1224,7 @@ describe('ConnectedLineTool', () => {
       const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
       expect(callbackHandlerInvokeArgs[2]).toEqual({
-        name: Constants.CALLBACK.runContinuedSuccessfullyCallBack,
+        name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
         type: 'notify',
         data: {},
       });
@@ -1245,7 +1268,7 @@ describe('ConnectedLineTool', () => {
         expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.cancelRunCallBack,
+          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
           type: 'notify',
           data: { isExternal: external, groupId: 'newTestGuid' },
         });
@@ -1299,7 +1322,7 @@ describe('ConnectedLineTool', () => {
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.getCurrentRunCallBack,
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: [{ id: 'serialized_object_Id' }] },
       });
