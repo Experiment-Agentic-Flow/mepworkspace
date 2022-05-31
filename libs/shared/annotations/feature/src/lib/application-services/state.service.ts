@@ -41,6 +41,7 @@ export abstract class StateService {
     abstract featureLengthCountAssemblies$: Observable<boolean>;
     abstract selectedSubJob$: Observable<SubJob>;
     abstract featureDevAutomaticFittings$: Observable<boolean>;
+    abstract featureAutomaticFittings$: Observable<boolean>;
 
 
     abstract handleDebugMessage(message: { action: string; actionParams: any }): void;

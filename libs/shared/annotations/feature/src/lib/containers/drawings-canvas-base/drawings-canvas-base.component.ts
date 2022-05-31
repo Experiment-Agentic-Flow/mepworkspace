@@ -209,6 +209,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isFeatureQuantityColumn: boolean;
   isLengthCountAssemblies: boolean;
   isDevAutomaticFittings: boolean;
+  isAutomaticFittings: boolean;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -273,6 +274,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.featureDevAutomaticFittings$.pipe(take(1)).subscribe((featureDevAutomaticFittings) => {
       this.isDevAutomaticFittings = featureDevAutomaticFittings;
+    });
+
+    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
+      this.isAutomaticFittings = featureAutomaticFittings;
     });
 
   }
@@ -1326,7 +1331,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff() {
-    if(this.isDevAutomaticFittings) {
+    if(this.isDevAutomaticFittings && this.isAutomaticFittings) {
       this.canvasDeleteAnnotations.emit({
         itemIds: this.takeoffIdsToDelete
       });
