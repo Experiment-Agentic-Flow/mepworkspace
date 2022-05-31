@@ -543,7 +543,7 @@ export class AnnotationsEffects {
           }),
           catchError((_) => {
             this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings')
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
             );
             return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
           })
@@ -568,7 +568,7 @@ export class AnnotationsEffects {
           catchError((_) => {
             this.toastService.error(
               //todo: change translation
-              this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings')
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
             );
             return of(AnnotationActions.setAnnotationsVisibilityByGroupIdsError());
           })
