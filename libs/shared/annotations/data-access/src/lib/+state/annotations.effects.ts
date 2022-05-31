@@ -567,7 +567,6 @@ export class AnnotationsEffects {
           }),
           catchError((_) => {
             this.toastService.error(
-              //todo: change translation
               this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
             );
             return of(AnnotationActions.setAnnotationsVisibilityByGroupIdsError());
