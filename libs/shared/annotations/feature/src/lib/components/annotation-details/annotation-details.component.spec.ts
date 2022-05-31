@@ -518,5 +518,17 @@ describe('AnnotationDetailsComponent', () => {
         expect(canShowAnnotationBadge).toBeTruthy();
       });
     });
+
+    [
+      AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      AnnotationsConstants.GROUP_TYPE.highlighter,
+    ].forEach((groupType) => {
+      it(`should return false if groupType is '${groupType}'`, () => {
+        component.annotationType = groupType;
+        const canShowAnnotationBadge = component.canShowAnnotationBadge;
+
+        expect(canShowAnnotationBadge).toBeFalsy();
+      });
+    });
   });
 });
