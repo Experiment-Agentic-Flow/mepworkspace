@@ -1,4 +1,5 @@
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -52,7 +53,7 @@ export default class PaintBrushTool {
       objectsToSave.push(path);
       ActiveRun.run = objectsToSave;
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.getCurrentRunCallBack,
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: ActiveRun.run },
       });
@@ -84,7 +85,7 @@ export default class PaintBrushTool {
       resetToolState();
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.cancelRunCallBack,
+        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
         type: 'notify',
         data: { isExternal: args.isExternal },
       });
