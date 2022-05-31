@@ -300,6 +300,16 @@ export class GraphicalTakeoffEffects {
     )
   );
 
+  deleteLineItemsAndAnnotations$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(GraphicalTakeoffActions.deleteLineItemsAndAnnotations),
+    switchMap((action) => {
+      this.estimateTakeoffFacade.deleteLineItems(action.estimateLineItemIds);
+      return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemIds[0] }));
+    })
+  )
+);
+
   deleteTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.deleteTakeoffSuccess),

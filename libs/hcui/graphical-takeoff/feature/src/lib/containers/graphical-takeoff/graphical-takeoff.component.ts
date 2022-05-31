@@ -228,6 +228,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.deleteTakeoff(itemId, itemDescription || null);
   }
 
+  onCanvasDeleteAnnotations({ itemIds }) {
+    this.graphicalTakeoffFacade.deleteLineItemsAndAnnotations(itemIds);
+  }
+
   onScaleChanged = (scaleData) =>
     this.updateEstimateItemsForScaleChange(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
 

@@ -53,6 +53,7 @@ export class SharedAnnotationStateService extends StateService {
   featureQuantityColumn$: Observable<boolean>;
   featureLengthCountAssemblies$: Observable<boolean>;
   selectedSubJob$: Observable<SubJob>;
+  featureDevAutomaticFittings$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -162,6 +163,7 @@ export class SharedAnnotationStateService extends StateService {
 
     this.featureQuantityColumn$ = this.licenseFacade.featureQuantityColumn$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
+    this.featureDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     //end of constructor
   }
 

@@ -48,6 +48,10 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItem({ itemId }));
   }
 
+  deleteLineItems(itemIds: string[]) {
+    this.store.dispatch(EstimateTakeoffActions.deleteLineItems({ itemIds }));
+  }
+
   duplicateAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
   }
