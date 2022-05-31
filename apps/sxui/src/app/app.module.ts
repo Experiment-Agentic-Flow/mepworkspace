@@ -26,7 +26,7 @@ import {
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { HttpInterceptService, SharedMepAuthenticateDataAccessModule, } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HttpInterceptService, SharedMepAuthenticateDataAccessModule, MepAuthenticateEffects } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -143,7 +143,7 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,

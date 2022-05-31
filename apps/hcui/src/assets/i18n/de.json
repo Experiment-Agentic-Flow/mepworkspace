@@ -1090,6 +1090,19 @@
         "cannotPasteOnDrawingWithIsometricScale": "Dieser Kommentar kann nicht in eine Zeichnung mit isometrischem Massstab / in eine nicht massstabsgetreue Zeichnung eingefügt werden",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Dieser Kommentar kann nicht in eine skalierte Zeichnung eingefügt werden"
       }
+    },
+    "legend": {
+      "show": "Zeichnungslegende aktivieren",
+      "hide": "Zeichnungslegende deaktivieren",  
+      "header": {
+        "style": "Stil",
+        "quantity":"Menge",
+        "description":"Bezeichnung",
+        "type":"Typ",
+        "estimator":"Kalkulator"
+      },
+      "itemCount" :"Anzahl",  
+      "itemLength":"Länge"  
     }
   },
   "contacts": {

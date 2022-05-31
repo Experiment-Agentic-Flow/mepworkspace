@@ -1,3 +1,5 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -10,9 +12,8 @@ import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import { PolarUtils } from '../core/utilities.polar';
-import { AnnotationTool } from './tool.annotation';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { AnnotationTool } from './tool.annotation';
 
 /** DimensionLine Tool
  *  Tool that measures between 2 points
@@ -157,7 +158,7 @@ export default class DimensionLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
+      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
       type: 'notify',
       data: { isExternal: args.isExternal },
     });

@@ -194,6 +194,7 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setSelectedItem');
     spyOn((component as any).userInfoStore, 'dispatch');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
+    spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
 
     component.ngOnInit();
 
