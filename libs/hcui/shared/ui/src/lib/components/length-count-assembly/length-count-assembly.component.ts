@@ -116,6 +116,7 @@ export class LengthCountAssemblyComponent implements OnInit {
     this.resetForm();
     this.quantitiesCleared.emit();
   }
+
   private updateVisibilityForLengthAndCount(assemblyType) {
     this.isWithCountItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Count;
     this.isWithLengthItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Length;

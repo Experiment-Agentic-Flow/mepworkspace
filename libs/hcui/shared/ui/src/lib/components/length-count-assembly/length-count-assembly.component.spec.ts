@@ -404,15 +404,11 @@ describe('LengthCountAssemblyComponent', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.lengthNumericRepresentation = 2;
-    component.countNumericRepresentation = 5;
 
     const spyClearEvent = spyOn(component.quantitiesCleared, 'emit');
     const spyResetEvent = spyOn(component, 'resetForm').and.callThrough();
     component.onClearButtonClicked();
 
-    expect(component.countNumericRepresentation).toBeUndefined();
-    expect(component.lengthNumericRepresentation).toBeUndefined();
     expect(spyResetEvent).toHaveBeenCalled();
     expect(spyClearEvent).toHaveBeenCalled();
   })
@@ -559,21 +555,6 @@ describe('LengthCountAssemblyComponent', () => {
       expect(component.lengthCountForm.controls.count.enabled).toEqual(true);
       expect(component.lengthCountForm.controls.length.enabled).toEqual(true);
     });
-  });
-
-  it('should reset the lengthCountForm when resetForm() is called', () => {
-    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.lengthNumericRepresentation = 2;
-    component.countNumericRepresentation = 5;
-
-    const resetSpy = spyOn(component.lengthCountForm, 'reset');
-    component.resetForm();
-
-    expect(resetSpy).toHaveBeenCalled();
-    expect(component.lengthNumericRepresentation).toEqual(undefined);
-    expect(component.countNumericRepresentation).toEqual(undefined);
   });
 
   it('should set lengthNumericRepresentation upon setting value', () => {
