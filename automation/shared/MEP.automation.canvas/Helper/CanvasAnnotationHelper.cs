@@ -1,10 +1,7 @@
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
-using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
-using System;
-using System.Collections.Generic;
-using System.Text;
+
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -19,19 +16,20 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
     }
 
-    public void MoveMouseToXYCoordsLeftClick(int[] xCoords, int[] yCoords)
+    public void MoveMouseToXYCoordsLeftClick(Points[] points)
     {
-      for (var i = 0; i < xCoords.Length; i++)
+      foreach (var point in points)
       {
         Actions actions = new Actions(_webDriverManager.WebDriver);
-        actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, xCoords[i], yCoords[i]).Click().Perform();
+          actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, point.X, point.Y).Click().Perform();
       }
     }
-    public void ClickAndDragMouseFromOneLocationToAnother(int xStart, int xEnd, int yStart, int yEnd)
+
+    public void ClickAndDragMouseFromOneLocationToAnother(Points start, Points end)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, xStart, yStart).ClickAndHold().Perform();
-      actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, xEnd, yEnd).Perform();
+      actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, start.X, start.Y).ClickAndHold().Perform();
+      actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, end.X, end.Y).Perform();
     }
 
   }

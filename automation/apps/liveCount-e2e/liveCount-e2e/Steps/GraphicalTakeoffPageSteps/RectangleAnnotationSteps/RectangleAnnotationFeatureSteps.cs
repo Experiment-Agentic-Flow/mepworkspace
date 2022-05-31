@@ -3,6 +3,7 @@ using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
+using MEP.automation.graphicalTakeoff;
 using MEP.automation.graphicalTakeoff.Helper;
 using System.Collections.Generic;
 using TechTalk.SpecFlow;
@@ -48,13 +49,14 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the user launch canvas and draw a rectangle annotation")]
     public void WhenTheUserLaunchCanvasAndDrawARectangleAnnotation()
     {
-      int[] xArray = { 85, 500 };
-      int[] yArray = { 85, 500 };
-
- //   List<int> dani = new List<int>(2) { 500, 700 };
+      Points[] points = new Points[]
+      {
+        new Points(85, 85),
+        new Points(500, 500),
+      };
 
       _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("rectangle", "clickAndDrag", xArray, yArray);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("rectangle", "clickAndDrag", points);
     }
 
     [Then(@"the user validate rectangle annotation properties")]
@@ -62,19 +64,6 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     {
       //ScenarioContext.Current.Pending();
     }
-
-    [When(@"the user launch canvas and custom style")]
-    public void WhenTheUserLaunchCanvasAndCustomStyle()
-    {
-      //ScenarioContext.Current.Pending();
-    }
-
-    [When(@"the user draw a rectangle annotation")]
-    public void WhenTheUserDrawARectangleAnnotation()
-    {
-      //ScenarioContext.Current.Pending();
-    }
-
 
   }
 }
