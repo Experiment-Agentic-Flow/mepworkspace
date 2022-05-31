@@ -209,7 +209,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * set input name for primary button
    */
   private setPrimaryButtonText() {
-    if (UserConfig.TrimbleIdForEdit) {
+    if (UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
     } else {
       if (this.isFlowpathSelector) {
