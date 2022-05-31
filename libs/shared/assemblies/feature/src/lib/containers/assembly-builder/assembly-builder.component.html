@@ -1,9 +1,12 @@
+<div class="action-items">
+  <button id="saveAssemblyButton" class="theme-button-primary action-item" [disabled]="!isAssemblyValid">Save</button>
+</div>
 <div class="assembly-builder-container">
   <as-split direction="horizontal">
     <as-split-area [size]="25" minSize="25">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-assembly-details></mep-assembly-details>
+          <mep-assembly-details (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details>
         </as-split-area>
       </as-split>
     </as-split-area>
