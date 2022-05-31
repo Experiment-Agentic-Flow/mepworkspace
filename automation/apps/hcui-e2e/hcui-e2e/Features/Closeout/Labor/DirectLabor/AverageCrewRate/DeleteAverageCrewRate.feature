@@ -4,7 +4,7 @@ Feature: DeleteAverageCrewRate
 Scenario: Make cost zero for average crew rate in direct labor
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate without drawing in a project
-  And the user takeoff a searched item and adds an average crew rate
+  And the user takeoff searched item and adds average crew rate
   And the user reviews direct labor
 	When the user change cost to zero
 	Then the totals should be calculated correctly
@@ -20,10 +20,11 @@ Scenario: Make cost zero for average crew rate in direct labor
 		| USElec         |
 		| USMech         |
 
+@Ignore
 Scenario: Delete takeoff and check average crew rate in direct labor
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate without drawing in a project
-  And the user takeoff a searched item and adds an average crew rate
+  And the user takeoff searched item and adds average crew rate
 	When the user deletes a takeoff item
   And the user reviews direct labor
 	Then the totals should be calculated correctly
