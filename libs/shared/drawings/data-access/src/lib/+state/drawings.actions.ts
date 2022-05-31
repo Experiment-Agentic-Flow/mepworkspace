@@ -35,6 +35,10 @@ export enum DrawingsActionTypes {
 
   PreviousDrawing = '[Drawings] Display Previous Drawing',
 
+  SelectPreviouslySelectedDrawing = '[Drawings] Select Previously Selected Drawing',
+
+  SelectNextSelectedDrawing  = '[Drawings] Select Next Selected Drawing',
+  
   UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
   UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
   UpdateCustomerForDrawingsOfEstimateError = '[Drawings] Update Customer for Drawings of Estimate Error',
@@ -231,6 +235,14 @@ export class NextDrawing implements Action {
 
 export class PreviousDrawing implements Action {
   readonly type = DrawingsActionTypes.PreviousDrawing;
+}
+export class SelectPreviouslySelectedDrawing implements Action {
+  readonly type = DrawingsActionTypes.SelectPreviouslySelectedDrawing;
+  constructor() { }
+}
+
+export class SelectNextSelectedDrawing implements Action {
+  readonly type = DrawingsActionTypes.SelectNextSelectedDrawing ;
   constructor() { }
 }
 
@@ -505,6 +517,8 @@ export type DrawingsAction =
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
   | NextDrawing
   | PreviousDrawing
+  | SelectPreviouslySelectedDrawing
+  | SelectNextSelectedDrawing
   | SwapDrawings | SwapDrawingsSuccess | SwapDrawingsError
   | EditDrawingName | EditDrawingNameSuccess | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusSuccess | EditDrawingStatusError
@@ -544,6 +558,10 @@ export const fromDrawingsActions = {
   NextDrawing,
   
   PreviousDrawing,
+  
+  SelectPreviouslySelectedDrawing,
+
+  SelectNextSelectedDrawing,
 
   EditDrawingName,
   EditDrawingNameSuccess,

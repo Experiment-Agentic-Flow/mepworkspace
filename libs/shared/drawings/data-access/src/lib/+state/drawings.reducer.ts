@@ -10,6 +10,8 @@ export const DRAWINGS_FEATURE_KEY = 'drawings';
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  previousSelectedIds: string[];
+  nextSelectedIds: string[];
   scales: Scale[];
   uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
@@ -34,6 +36,8 @@ export interface DrawingsState {
 export const initialState: DrawingsState = {
   convertingList: [],
   drawingsList: [],
+  previousSelectedIds: [],
+  nextSelectedIds: [],
   loaded: false,
   scales: [],
   uoms: [],
@@ -124,6 +128,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: [],
+        previousSelectedIds: [],
+        nextSelectedIds: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false
@@ -163,7 +169,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         selectedId: action.drawingId,
-        selectedDrawingScaleId: null
+        selectedDrawingScaleId: null,
+        previousSelectedIds:  [...state.previousSelectedIds, state.selectedId],
+        nextSelectedIds: []
       };
       break;
     }
@@ -209,7 +217,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const currentDrawingId = state.selectedId;
       state = {
         ...state,
-        selectedId: getNextDrawingId(drawingList, currentDrawingId)
+        selectedId: getNextDrawingId(drawingList, currentDrawingId),
+        previousSelectedIds: [...state.previousSelectedIds, currentDrawingId],
+        nextSelectedIds: []
       };
       break;
     }
@@ -218,7 +228,43 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const currentDrawingId = state.selectedId;
       state = {
         ...state,
-        selectedId: getPreviousDrawingId(drawingList, currentDrawingId)
+        selectedId: getPreviousDrawingId(drawingList, currentDrawingId),
+        previousSelectedIds: [...state.previousSelectedIds, currentDrawingId],
+        nextSelectedIds: []
+      };
+      break;
+    }
+    case DrawingsActionTypes.SelectPreviouslySelectedDrawing: {
+      if (state.previousSelectedIds.length === 0) {
+        break;
+      }
+      
+      const nextSelectedIds = [...state.nextSelectedIds, state.selectedId];
+      const previousSelectedIds = [...state.previousSelectedIds];
+      const selectedId = previousSelectedIds.pop();
+
+      state = {
+        ...state,
+        selectedId,
+        previousSelectedIds,
+        nextSelectedIds,
+      };
+      break;
+    }
+    case DrawingsActionTypes.SelectNextSelectedDrawing: {
+      if (state.nextSelectedIds.length === 0) {
+        break;
+      }
+
+      const previousSelectedIds = [...state.previousSelectedIds, state.selectedId];
+      const nextSelectedIds = [...state.nextSelectedIds];
+      const selectedId = nextSelectedIds.pop();
+
+      state = {
+        ...state,
+        selectedId,
+        previousSelectedIds,
+        nextSelectedIds
       };
       break;
     }

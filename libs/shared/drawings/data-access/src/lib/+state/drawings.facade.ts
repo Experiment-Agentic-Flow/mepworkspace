@@ -23,6 +23,7 @@ import {
   LoadDrawingScales,
   NextDrawing,
   PreviousDrawing,
+  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   SaveCalibratedDrawingScale,
@@ -32,6 +33,7 @@ import {
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SelectNextSelectedDrawing,
   SwapDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
@@ -143,6 +145,14 @@ export class DrawingsFacade {
 
   previousDrawing() {
     this.store.dispatch(new PreviousDrawing());
+  }
+
+  selectPreviouslySelectedDrawing() {
+    this.store.dispatch(new SelectPreviouslySelectedDrawing());
+  }
+
+  selectNextSelectedDrawing() {
+    this.store.dispatch(new SelectNextSelectedDrawing());
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {

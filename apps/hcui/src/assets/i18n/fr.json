@@ -854,7 +854,9 @@
       "paste": "Coller",
       "addToRun": "Ajouter à l'exécution",
       "previousDrawing": "Dessin précédent",
-      "nextDrawing": "Dessin suivant"
+      "nextDrawing": "Dessin suivant",
+      "previouslySelectedDrawing": "Dessin précédemment visualisé",
+      "nextSelectedDrawing": "Dessin subséquemment visualisé"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
