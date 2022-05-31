@@ -22,7 +22,7 @@ export class SharedAssembliesDataAccessModule {
   static forRoot(config: AssembliesConfig): ModuleWithProviders<SharedAssembliesDataAccessModule> {
     return {
       ngModule: SharedAssembliesDataAccessModule,
-      providers: [{ provide: AssembliesConfig, useValue: config }],
+      providers: [{ provide: AssembliesConfig, useValue: config }]
     };
   }
 }
