@@ -449,23 +449,24 @@ export function annotationsReducer(
     }
     case setAnnotationsVisibilityByGroupIdsSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
-     // let isCanvasRefreshEnabled = state.isCanvasRefreshEnabled;
-      action.groupIds.forEach((groupId) => {
-        const index = updatedGroups.findIndex((group) => group.id === groupId || group.multiPageId === groupId);
-        if (index > -1) {
-        //  isCanvasRefreshEnabled = false;
-          const updatedGroup = cloneDeep(updatedGroups[index]);
-          updatedGroup.annotations.forEach((annotation) => {
-            annotation.visible = action.isVisible;
-            annotation.hidden = !action.isVisible;
-          });
-          updatedGroups[index] = updatedGroup;
-        }
+      //can have multiple groups with same multiPageId on the same drawing
+
+      const indexes = updatedGroups
+        .map((group, i) =>
+          action.groupIds.includes(group.id) || action.groupIds.includes(group.multiPageId) ? i : undefined
+        )
+        .filter((x) => x !== undefined);
+      indexes.forEach((index) => {
+        const updatedGroup = cloneDeep(updatedGroups[index]);
+        updatedGroup.annotations.forEach((annotation) => {
+          annotation.visible = action.isVisible;
+          annotation.hidden = !action.isVisible;
+        });
+        updatedGroups[index] = updatedGroup;
       });
       state = {
         ...state,
         annotationGroups: updatedGroups,
-      //  isCanvasRefreshEnabled: isCanvasRefreshEnabled,
       };
       break;
     }
