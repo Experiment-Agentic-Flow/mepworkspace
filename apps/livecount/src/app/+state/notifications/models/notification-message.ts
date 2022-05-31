@@ -138,4 +138,15 @@ export type ReceivedNotificationMessage =
         drawingId: string;
         message: string;
       };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.refresh;
+      actionParams: {
+        type: RefreshType;
+      };
     };
+
+export enum RefreshType {
+  Unknown = 'unknown',
+  Drawings = 'drawings',
+}
