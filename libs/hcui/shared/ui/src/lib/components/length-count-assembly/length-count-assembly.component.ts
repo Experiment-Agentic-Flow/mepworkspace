@@ -76,27 +76,40 @@ export class LengthCountAssemblyComponent implements OnInit {
   }
 
   resetForm() {
-    this.lengthCountForm.reset();
-    this.lengthNumericRepresentation = undefined;
-    this.countNumericRepresentation = undefined;
+    switch (this.assemblyType) {
+      case AssemblyType.Count:
+        this.count?.reset();
+        this.countNumericRepresentation = undefined;
+        break;
+      case AssemblyType.Length:
+        this.length?.reset();
+        this.lengthNumericRepresentation = undefined;
+        break;
+      case AssemblyType.LengthAndCount:
+        this.count?.reset();
+        this.length?.reset();
+        this.lengthNumericRepresentation = undefined;
+        this.countNumericRepresentation = undefined;
+        break;
+    }
   }
 
   onCountValueChanged(e) {
     if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
       this.count.setValue(undefined);
     }
-    this.countNumericRepresentation = e.value;
+      this.countNumericRepresentation = e.value;
 
-    this.countEdited.emit(this.countNumericRepresentation);
+      this.countEdited.emit(this.countNumericRepresentation);
   }
 
   onLengthValueChanged(e) {
     if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
       this.length.setValue(undefined);
     }
-    this.lengthNumericRepresentation = e.value;
+      this.lengthNumericRepresentation = e.value;
 
-    this.lengthEdited.emit(this.lengthNumericRepresentation);
+      this.lengthEdited.emit(this.lengthNumericRepresentation);
   }
 
   onClearButtonClicked(){
