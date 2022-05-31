@@ -1,5 +1,6 @@
 import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -181,7 +182,7 @@ export default class PolygonTool {
       canvas.requestRenderAll();
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.cancelRunCallBack,
+        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
         type: 'notify',
         data: { isExternal: args.isExternal, groupId: options.groupId },
       });

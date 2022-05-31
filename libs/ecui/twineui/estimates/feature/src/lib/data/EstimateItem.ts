@@ -16,7 +16,7 @@ import { FieldInfo, FieldValueRec } from "@hcworkspace/ecui/utils-common";
 import { TypeId } from "./TypeId";
 import { Undefined } from "@hcworkspace/ecui/utils-common";;
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { environment } from "apps/ecui/src/environments/environment";
+// import { environment } from "apps/ecui/src/environments/environment";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
@@ -923,17 +923,17 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     debugValidateWbsItems() {
-      if (environment.env !== "dev")
-        return;
+    //   if (environment.env !== "dev")
+    //     return;
 
-      this.estimate.wbsTypes.forEach(wt => {
-          const wbsItem = this.wbsItemsByCode[wt.code];
-          //if ( ! wbsItem)
-          //  alert("wbsItem of wbsType '" + wt.code + "' not set on item: " + this.description);
-          //else 
-          if (wbsItem.wbsType.code !== wt.code)
-            alert("inconsistent wbsItem of wbsType: '" + wt.code + "' on item: " + this.description);
-        });
+    //   this.estimate.wbsTypes.forEach(wt => {
+    //       const wbsItem = this.wbsItemsByCode[wt.code];
+    //       //if ( ! wbsItem)
+    //       //  alert("wbsItem of wbsType '" + wt.code + "' not set on item: " + this.description);
+    //       //else 
+    //       if (wbsItem.wbsType.code !== wt.code)
+    //         alert("inconsistent wbsItem of wbsType: '" + wt.code + "' on item: " + this.description);
+    //     });
     }
 
     getWbsItemByWbsTypeCode(wbsTypeCode: string): WbsItem {
@@ -2641,18 +2641,18 @@ export class EstimateItem extends EstimateItemBase {
 
         // remove any any id fields.
         // NOTE: comment this out if you are debugging and want to insert some id fields
-        if (environment.production) {
+       // if (environment.production) {
           members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
-        }
+      //  }
         
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it
-        if (environment.production) {
+       // if (environment.production) {
             const orderField = members.firstOrDefault(f => f.fieldName === EstimateItem.nameof("order"));
             if (orderField) {
                 members.remove(orderField);
             }
-        }
+        //}
 
         members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
         // no category name will result in a flat list with no header
