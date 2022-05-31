@@ -117,4 +117,6 @@ export enum COMMAND {
   addToRun = 'addToRun',
   nextDrawing = 'nextDrawing',
   previousDrawing = 'previousDrawing',
+  previouslySelectedDrawing = 'previouslySelectedDrawing',
+  nextSelectedDrawing = 'nextSelectedDrawing',
 }

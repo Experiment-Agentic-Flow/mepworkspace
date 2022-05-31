@@ -717,6 +717,48 @@ export class ToolsProvider {
     this.stateService.selectPreviousDrawing();
   };
 
+  get previouslySelectedDrawing(): CanvasCommand {
+    return {
+      id: 'previouslySelectedDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.previouslySelectedDrawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.previouslySelectedDrawing'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.previouslySelectedDrawing,
+      callback: this.selectPreviouslySelectedDrawing ,
+    };
+  }
+
+  private readonly selectPreviouslySelectedDrawing  = () => {
+    this.stateService.selectPreviouslySelectedDrawing();
+  };
+
+  get nextSelectedDrawing(): CanvasCommand {
+    return {
+      id: 'nextSelectedDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.nextSelectedDrawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.nextSelectedDrawing'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.nextSelectedDrawing,
+      callback: this.selectNextSelectedDrawing ,
+    }
+  }
+
+  private readonly selectNextSelectedDrawing  = () => {
+    this.stateService.selectNextSelectedDrawing();
+  };
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;

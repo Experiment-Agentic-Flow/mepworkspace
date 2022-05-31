@@ -16,6 +16,8 @@ export enum KEY_BINDING_ACTION {
   addToRun = 'addToRun',
   nextDrawing = 'nextDrawing',
   previousDrawing = 'previousDrawing',
+  previouslySelectedDrawing = 'previouslySelectedDrawing',
+  nextSelectedDrawing = 'nextSelectedDrawing', 
 }
 
 export type KeyboardShortcuts = {
