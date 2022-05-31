@@ -29,7 +29,7 @@ export class AppComponent implements OnInit, OnDestroy {
         withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([_, lr]) => {
+      .subscribe(([x, lr]) => {
         if (lr) {
           this.aptrinsicService.initializeGainsight();
         }
