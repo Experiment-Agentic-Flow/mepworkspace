@@ -177,7 +177,7 @@ export class NotificationsHandler {
               take(1)
             )
             .subscribe((estimateId) => {
-              this.drawingsFacade.loadAll(estimateId);
+              this.drawingsFacade.refreshDrawings(estimateId);
             });
         }
 

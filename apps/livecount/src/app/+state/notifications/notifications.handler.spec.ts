@@ -996,7 +996,7 @@ describe('NotificationsHandler', () => {
             actionParams,
           });
 
-          expect(drawingsFacade.loadAll).not.toHaveBeenCalled();
+          expect(drawingsFacade.refreshDrawings).not.toHaveBeenCalled();
         });
 
         it('should not reload drawings if is not selected a estimate', () => {
@@ -1011,7 +1011,7 @@ describe('NotificationsHandler', () => {
             actionParams,
           });
 
-          expect(drawingsFacade.loadAll).not.toHaveBeenCalled();
+          expect(drawingsFacade.refreshDrawings).not.toHaveBeenCalled();
         });
 
         it('should reload drawings if type of actionParams is "drawings"', () => {
@@ -1026,7 +1026,7 @@ describe('NotificationsHandler', () => {
             actionParams,
           });
 
-          expect(drawingsFacade.loadAll).toHaveBeenCalledWith('selectedEstimateId-test');
+          expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('selectedEstimateId-test');
         });
       });
     });
