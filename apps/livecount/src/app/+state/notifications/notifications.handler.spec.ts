@@ -16,7 +16,7 @@ import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage } from './models/notification-message';
+import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
@@ -981,6 +981,53 @@ describe('NotificationsHandler', () => {
         });
 
         expect(drawingsFacade.restoreDrawing).toHaveBeenCalledWith(actionParams.drawingId);
+      });
+    });
+
+    describe('refresh', () => {
+      describe('drawings', () => {
+        it('should not reload drawings if type of actionParams is not "drawings"', () => {
+          const actionParams = {
+            type: RefreshType.Unknown,
+          };
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.loadAll).not.toHaveBeenCalled();
+        });
+
+        it('should not reload drawings if is not selected a estimate', () => {
+          const actionParams = {
+            type: RefreshType.Drawings,
+          };
+
+          estimatesFacade.selectedEstimateId$ = of(null);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.loadAll).not.toHaveBeenCalled();
+        });
+
+        it('should reload drawings if type of actionParams is "drawings"', () => {
+          const actionParams = {
+            type: RefreshType.Drawings,
+          };
+
+          estimatesFacade.selectedEstimateId$ = of('selectedEstimateId-test');
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.loadAll).toHaveBeenCalledWith('selectedEstimateId-test');
+        });
       });
     });
   });
