@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/twineui/estimates/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/estimates/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-twineui-estimates-data-access"]
+      "outputs": ["testreports/ecui-estimates-data-access"]
     },
     "allowedCommonJsDependencies": [
       "lodash",

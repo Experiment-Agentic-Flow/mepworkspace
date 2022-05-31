@@ -1,21 +1,9 @@
-import { takeWhile, map, take } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import notify from 'devextreme/ui/notify';
-import { Router } from '@angular/router';
-import cloneDeep from 'lodash/cloneDeep';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
-import { TranslocoService } from '@ngneat/transloco';
-
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import {
-  AuditTrailRecord,
-  TakeoffViewModel,
-  CanvasObject,
-  CANVAS_CALLBACK,
-  CanvasCommandRequest,
-  Scale,
-  ScaleType
+  AuditTrailRecord, CanvasCommandRequest, CanvasObject, Scale,
+  ScaleType, TakeoffViewModel
 } from '@hcworkspace/data-models/estimate-models';
 import {
   SettingsService,
@@ -23,10 +11,17 @@ import {
   TakeoffFacade
 } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, LinkType, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import notify from 'devextreme/ui/notify';
+import cloneDeep from 'lodash/cloneDeep';
+import { Observable } from 'rxjs';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { InstructionsService } from '../../services/instructions.service';
-import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+
 
 @Component({
   selector: 'mep-takeoff',
@@ -367,22 +362,22 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (!event) return;
 
     switch (event.name) {
-      case CANVAS_CALLBACK.toolChangedCallBack:
+      case CANVAS_CALLBACK_NAME.toolChangedCallBack:
         this.handleToolChanged(event);
         break;
       case CANVAS_CALLBACK.continueRunCallBack:
         this.handleContinueRun(event);
         break;
-      case CANVAS_CALLBACK.runContinuedSuccessfullyCallBack:
+      case CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack:
         this.handleRunContinuedSuccessfully();
         break;
-      case CANVAS_CALLBACK.displayTooltipCallBack:
+      case CANVAS_CALLBACK_NAME.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
-      case CANVAS_CALLBACK.linkedViewPointPlaced:
+      case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
         this.handleLinkedViewInitial(event);
         break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
@@ -394,27 +389,27 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.takeoffFacade.runCancelled();
         }
         break;
-      case CANVAS_CALLBACK.endRunCallBack:
+      case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.clearNotificationMessage();
         break;
-      case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
+      case CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
-      case CANVAS_CALLBACK.calibrationCompleteCallBack:
+      case CANVAS_CALLBACK_NAME.calibrationCompleteCallBack:
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
-      case CANVAS_CALLBACK.startLoadScreenCallBack:
+      case CANVAS_CALLBACK_NAME.startLoadScreenCallBack:
         this.loading = true;
         break;
-      case CANVAS_CALLBACK.completeLoadScreenCallBack:
+      case CANVAS_CALLBACK_NAME.completeLoadScreenCallBack:
         this.loading = false;
         break;
-      case CANVAS_CALLBACK.getCurrentRunCallBack:
+      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack:
         this.activeRun = event.data.currentRun;
         const count = this.countRun(event.data.currentRun);
         this.takeoffFacade.updateNewRunQuantity(count, this.isEUContent);

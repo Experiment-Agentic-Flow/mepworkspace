@@ -1,18 +1,19 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MockComponent, MockService } from 'ng-mocks';
-import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
-import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AnnotationsConfig, AnnotationsFacade, resetDrawingCompareMatrix } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
-import { AlignmentSuccessToastComponent } from '../../components/alignment-success-toast/alignment-success-toast.component';
-import { StateService } from '../../..';
-import { of } from 'rxjs';
+import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
-import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../..';
+import { AlignmentSuccessToastComponent } from '../../components/alignment-success-toast/alignment-success-toast.component';
+import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
@@ -457,7 +458,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
     describe('when drawings have finished loading on the canvas', () => {
       it('should hide the loading spinner', () => {
-        mockNotifyEvent.name = CANVAS_CALLBACK.drawingsLoadedForCompareCallBack;
+        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack;
 
         component.onNotifyUser(mockNotifyEvent);
 
@@ -467,7 +468,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
     describe('when drawing compare has failed', () => {
       it('should call onCancelDrawingCompareMode', () => {
-        mockNotifyEvent.name = CANVAS_CALLBACK.cancelDrawingCompareCallBack;
+        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack;
         spyOn(component, 'onCancelDrawingCompareMode');
 
         component.onNotifyUser(mockNotifyEvent);
