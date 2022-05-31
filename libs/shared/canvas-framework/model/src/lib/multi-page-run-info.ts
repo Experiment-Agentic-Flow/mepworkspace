@@ -8,6 +8,7 @@ export interface MultiPageRunInfo {
   drawingCounts: DrawingCount[];
   drawingName: MultiDrawingLink['linkDrawingName'];
   groupId: MultiDrawingLink['linkGroupId'];
+  isNew: boolean;
   layerId: Annotation['layerId'];
   linkPointId: MultiDrawingLink['linkPointId'];
   multiPageId: Annotation['multiPageId'];
