@@ -228,47 +228,6 @@ describe('PropertiesTableComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // TODO: DDU - check tests after AD changes on 1899
-  // using
-  // .cases(
-  //   ['test', 1, 0, true],
-  //   ['test', 0, 1, false],
-  //   [null, 0, 0, true],
-  //   [null, 0, 0, false]
-  // )
-  // .it(
-  //   'check if there is content or not',
-  //   (
-  //     selectedProductLineId,
-  //     nrOfCallsForNoDataError,
-  //     nrOfCallsForNoDisplayDataWarning,
-  //     noDataContent
-  //   ) => {
-  //     store.setState({
-  //       ...mockedState,
-  //       SelectableProperties: {
-  //         selectablePropertiesContent: null,
-  //         selectablePropertiesHeader: null,
-  //         components: [],
-  //         showSelectablePropertiesLoading: false,
-  //         noContent: noDataContent
-  //       }
-  //     });
-
-  //     spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
-  //     component.selectedProductLineId = selectedProductLineId;
-  //     const spyWarning = spyOn(errorService, 'noDataError');
-  //     const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
-
-  //     component.ngOnInit();
-
-  //     expect(spyWarning).toHaveBeenCalledTimes(nrOfCallsForNoDataError);
-  //     expect(spyNoWarning).toHaveBeenCalledTimes(
-  //       nrOfCallsForNoDisplayDataWarning
-  //     );
-  //   }
-  // );
-
   it('test ngAfterViewInit without edit mode', () => {
     component.ngAfterViewInit();
 

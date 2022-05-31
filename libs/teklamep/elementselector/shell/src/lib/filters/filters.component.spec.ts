@@ -240,16 +240,6 @@ describe('FiltersComponent', () => {
     expect(component.disabledFilters).toEqual(expectedDisabledFilters);
   });
 
-  // fit('ngOnInit - initialize discipline', () => {
-  //   const disciplines = [{ id: 'ventilation', name: 'ventilation' }];
-  //   spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(disciplines));
-
-  //   component.ngOnInit();
-
-  //   expect(component.disciplines).toEqual(disciplines);
-  //   expect(component.currentDiscipline).toEqual(disciplines[0]);
-  // });
-
   using
     .cases(
       // undefined disciplines
