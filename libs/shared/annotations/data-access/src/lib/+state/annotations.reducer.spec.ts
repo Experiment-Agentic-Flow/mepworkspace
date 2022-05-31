@@ -1403,6 +1403,33 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
     });
 
+    it('should reset takeoffId annotations for takeoffId and multiPageId', () => {
+      state.annotationGroups[0].multiPageId = null;
+      state.annotationGroups[1].multiPageId = 'multiPageId';
+      state.annotationGroups[2].multiPageId = 'multiPageId';
+
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        {
+          takeoffId: 'takeoffId2',
+          groupId: 'multiPageId',
+        },
+      ];
+      const payload = {
+        unlinkTakeoffIds,
+      };
+      const result = annotationsReducer(state, annotationsActions.unlinkTakeoffsSuccess(payload));
+
+      expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
+      expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
+      result.annotationGroups[1].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(null);
+      });
+      expect(result.annotationGroups[2].estimateLineItemId).toEqual(null);
+      result.annotationGroups[2].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(null);
+      });
+    });
+
     it('should reset takeoffId annotations for takeoffId', () => {
       const unlinkTakeoffIds: UnlinkTakeoffId[] = [
         {
