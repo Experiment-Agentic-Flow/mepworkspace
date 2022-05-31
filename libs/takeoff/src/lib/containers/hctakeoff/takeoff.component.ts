@@ -2,7 +2,7 @@ import { getCurrencySymbol } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  AuditTrailRecord, CanvasCommandRequest, CanvasObject, Scale,
+  AuditTrailRecord, CanvasCommandRequest, CanvasObject, CANVAS_CALLBACK, Scale,
   ScaleType, TakeoffViewModel
 } from '@hcworkspace/data-models/estimate-models';
 import {
