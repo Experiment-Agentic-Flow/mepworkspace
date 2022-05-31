@@ -1,4 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { NgModel } from '@angular/forms';
 
 @Component({
   selector: 'mep-favorite-list-modal',
@@ -10,12 +11,25 @@ export class FavoriteListModalComponent implements OnInit {
   @Input() industryList: [];
   @Input() contentLanguages: [];
 
+  @ViewChild('itemName') itemName: NgModel;
+
   showLanguageSelection;
   
   constructor() { }
 
   ngOnInit(): void {
     this.showLanguageSelection = !!this.formData.language;
+  }
+
+  formIsInvalid() {
+    return !this.formData.submitButtonIsEnabled(this.formData.name.value) || !!this.itemName?.errors;
+  }
+
+  onSubmit(event: any) {
+    if (this.formIsInvalid()) {
+      return;
+    }
+    this.formData.primaryCallback(this.formData);
   }
 
 }
