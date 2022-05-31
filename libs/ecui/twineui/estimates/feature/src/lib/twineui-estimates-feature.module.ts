@@ -12,7 +12,7 @@ import { EstimateComponent } from './components/estimate/estimate.component';
 import { CreateEstimateComponent } from './components/create/create-estimate.component';
 import { TranslocoModule, TRANSLOCO_MISSING_HANDLER, TranslocoMissingHandler, TranslocoConfig } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { environment } from 'apps/ecui/src/environments/environment';
+//import { environment } from 'apps/ecui/src/environments/environment';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
@@ -71,13 +71,13 @@ export const estimatingRoutes: Route[] = [
 
 class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
   handle(key: string, config: TranslocoConfig) {
-    if (environment.env === 'dev') {
-        const startsWith = ["commands.tooltips.", "fieldDisplayNames.estimateItem.costItem_", "fieldDisplayNames.costType."];
-        const okIfFails = startsWith.any(sw => key.startsWith(sw));
+    // if (environment.env === 'dev') {
+    //     const startsWith = ["commands.tooltips.", "fieldDisplayNames.estimateItem.costItem_", "fieldDisplayNames.costType."];
+    //     const okIfFails = startsWith.any(sw => key.startsWith(sw));
 
-        if ( ! okIfFails)
-            console.warn(`twineui-estimates: Missing translation for '${key}'`);
-    }
+    //     if ( ! okIfFails)
+    //         console.warn(`twineui-estimates: Missing translation for '${key}'`);
+    // }
 
     return key;
   }

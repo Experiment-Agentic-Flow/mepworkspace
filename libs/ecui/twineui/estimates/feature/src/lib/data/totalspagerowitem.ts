@@ -2,7 +2,7 @@ import { ViewGroupRec, ViewRecGroupType, ViewSortInfo } from "@hcworkspace/ecui/
 import { ChangeMethod, FieldInfo } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { environment } from "apps/ecui/src/environments/environment";
+//import { environment } from "apps/ecui/src/environments/environment";
 import { Estimate } from "./Estimate";
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemCalculatedValue, TotalsPageItemType } from "./totalspageitem";
 import { EstimatingEntity, EstimatingGroupEntity } from "./TwineRec";
@@ -128,10 +128,10 @@ export class TotalsPageRowItem extends EstimatingEntity {
         let members: FieldInfo[];
         // remove any any id fields.
 
-        if (environment.env !== "dev")
+       // if (environment.env !== "dev")
           members = fields.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
-        else  
-          members = fields;
+        // else  
+        //   members = fields;
 
         category = new DisplayCategory("", "", members);
         displayCategories.push(category);

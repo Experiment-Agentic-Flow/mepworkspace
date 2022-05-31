@@ -1,18 +1,14 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { HotkeyModule } from 'angular2-hotkeys';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToolsService, ToolbarComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CANVAS_CALLBACK,
-  CanvasCommandRequest,
-  CanvasCallback,
-} from '@hcworkspace/data-models/estimate-models';
-
-import { SymbolPointsComponent } from './symbol-points.component';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { HotkeyModule } from 'angular2-hotkeys';
+import { SymbolPointsComponent } from './symbol-points.component';
+
 
 @Component({ selector: 'mep-canvas', template: '' })
 class MepCanvasTestDoubleComponent {
@@ -200,21 +196,21 @@ describe('SymbolPointsComponent', () => {
   describe('onNotifyUser()', function () {
     describe('if canvas callback is "getCurrentRunCallBack"', function () {
       it('should export svg', function () {
-        component.onNotifyUser({ name: CANVAS_CALLBACK.getCurrentRunCallBack, data: {} });
+        component.onNotifyUser({ name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack, data: {} });
         expect(component.activeCommand.command).toEqual(COMMAND.svgExport);
       });
     });
 
     describe('if canvas callback is "svgExportedCallback"', function () {
       it('should NOT content if missing event data', function () {
-        component.onNotifyUser({ name: CANVAS_CALLBACK.svgExportedCallback, data: undefined });
+        component.onNotifyUser({ name: CANVAS_CALLBACK_NAME.svgExportedCallback, data: undefined });
         fixture.detectChanges();
 
         expect(fixture.debugElement.query(By.css('.preview svg')).nativeElement.innerHTML).toContain(`<svg></svg>`);
       });
 
       it('should NOT content if missing event data svg', function () {
-        component.onNotifyUser({ name: CANVAS_CALLBACK.svgExportedCallback, data: { svg: undefined } });
+        component.onNotifyUser({ name: CANVAS_CALLBACK_NAME.svgExportedCallback, data: { svg: undefined } });
         fixture.detectChanges();
 
         expect(fixture.debugElement.query(By.css('.preview svg')).nativeElement.innerHTML).toContain(`<svg></svg>`);
@@ -223,7 +219,7 @@ describe('SymbolPointsComponent', () => {
       it('should set svg as preview html', function () {
         const testSvg = `<svg><foo>bar</foo></svg>`;
 
-        component.onNotifyUser({ name: CANVAS_CALLBACK.svgExportedCallback, data: {svg: testSvg} });
+        component.onNotifyUser({ name: CANVAS_CALLBACK_NAME.svgExportedCallback, data: {svg: testSvg} });
         fixture.detectChanges();
 
         expect(fixture.debugElement.query(By.css('.preview svg')).nativeElement.innerHTML).toContain(testSvg);
@@ -231,10 +227,10 @@ describe('SymbolPointsComponent', () => {
     });
 
     [
-      CANVAS_CALLBACK.cancelRunCallBack,
-      CANVAS_CALLBACK.startLoadScreenCallBack,
-      CANVAS_CALLBACK.completeLoadScreenCallBack,
-      CANVAS_CALLBACK.displayTooltipCallBack,
+      CANVAS_CALLBACK_NAME.cancelRunCallBack,
+      CANVAS_CALLBACK_NAME.startLoadScreenCallBack,
+      CANVAS_CALLBACK_NAME.completeLoadScreenCallBack,
+      CANVAS_CALLBACK_NAME.displayTooltipCallBack,
     ].forEach(callbackName => describe(`if canvas callback is "${callbackName}"`, function () {
       it('should do nothing', function () {
         spyOn(console, 'log');
@@ -251,7 +247,7 @@ describe('SymbolPointsComponent', () => {
 
     it('should log if missing handler for canvas callback', function () {
       spyOn(console, 'log');
-      component.onNotifyUser({ name: 'imOnABoat' as CANVAS_CALLBACK, data: {} });
+      component.onNotifyUser({ name: 'imOnABoat' as CANVAS_CALLBACK_NAME, data: {} });
       expect(console.log).toHaveBeenCalledWith('No handler for symbol points canvas callback "imOnABoat".');
     });
   });

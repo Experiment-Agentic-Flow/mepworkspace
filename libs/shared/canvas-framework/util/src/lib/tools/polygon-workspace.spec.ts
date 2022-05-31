@@ -1,5 +1,6 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -391,7 +392,7 @@ describe('PolygonWorkspaceTool', () => {
       expect(ActiveRun.inProgress).toBeFalsy();
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.cancelRunCallBack,
+        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
         type: 'notify',
         data: { isExternal: undefined, groupId: 'newTestGuid' },
       });
