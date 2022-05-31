@@ -1,23 +1,24 @@
 import { TestBed } from '@angular/core/testing';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import DataSerializer from './data-serializer';
-import { AnnotationSplitProcessor } from './annotation-split.processor';
+import { Subject, Subscription } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Utilities from './utilities';
-import Connection from './connection';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AttachPoint } from '../models/attach-point';
-import CallbackHandler from './callback-handler';
-import Constants from '../config/constants';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
-import PendingSelectionManager from './pending-selection.manager';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
-import { Subject, Subscription } from 'rxjs';
+import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import { AnnotationSplitProcessor } from './annotation-split.processor';
+import CallbackHandler from './callback-handler';
+import Connection from './connection';
+import DataSerializer from './data-serializer';
+import PendingSelectionManager from './pending-selection.manager';
+import Utilities from './utilities';
+
 
 describe('AnnotationSplitProcessor', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
@@ -215,7 +216,7 @@ describe('AnnotationSplitProcessor', () => {
           group: annotation
         };
         const invocation = {
-          name: Constants.CALLBACK.activateSplitModeCallback,
+          name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
           type: 'notify',
         };
 
@@ -242,7 +243,7 @@ describe('AnnotationSplitProcessor', () => {
         };
         const newGroup = [...annotation, addedPoint];
         const invocation = {
-          name: Constants.CALLBACK.activateSplitModeCallback,
+          name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
           type: 'notify',
         };
 
