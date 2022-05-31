@@ -244,6 +244,60 @@ describe('LengthCountAssemblyComponent', () => {
       expect(countEditedSpy).toHaveBeenCalledWith(123);
     });
 
+    it('should reset the count field and set the countNumericRepresentation as undefined when assembly type is count based only', () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.countNumericRepresentation = 2;
+      component.lengthNumericRepresentation = 2;
+      component.assemblyType = AssemblyType.Count;
+      fixture.detectChanges();
+
+      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      component.resetForm();
+
+      expect(spyCountField).toHaveBeenCalled();
+      expect(spyLengthField).not.toHaveBeenCalled();
+      expect(component.countNumericRepresentation).toBeUndefined();
+      expect(component.lengthNumericRepresentation).toEqual(2);
+    })
+
+    it('should reset the length field and set the lengthNumericRepresentation as undefined when assembly type is length based only', () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.countNumericRepresentation = 2;
+      component.lengthNumericRepresentation = 2;
+      component.assemblyType = AssemblyType.Length;
+      fixture.detectChanges();
+
+      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      component.resetForm();
+
+      expect(spyCountField).not.toHaveBeenCalled();
+      expect(spyLengthField).toHaveBeenCalled();
+      expect(component.lengthNumericRepresentation).toBeUndefined();
+      expect(component.countNumericRepresentation).toEqual(2);
+    })
+
+    it('should reset both the length and count fields and set the lengthNumericRepresentation and countNumericRepresentation as undefined when assembly type is length and count based', () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.countNumericRepresentation = 2;
+      component.lengthNumericRepresentation = 2;
+      component.assemblyType = AssemblyType.LengthAndCount;
+      fixture.detectChanges();
+
+      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      component.resetForm();
+
+      expect(spyCountField).toHaveBeenCalled();
+      expect(spyLengthField).toHaveBeenCalled();
+      expect(component.countNumericRepresentation).toBeUndefined();
+      expect(component.lengthNumericRepresentation).toBeUndefined();
+    })
+
     it('should emit the count value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
