@@ -364,7 +364,7 @@ export class CanvasManager {
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
-    const toolsHandler = new AnnotationToolsHandler();
+    const toolsHandler = new AnnotationToolsHandler(this.activeCanvasService);
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
@@ -878,9 +878,6 @@ export class CanvasManager {
 
     if (command.state) {
       this.cancelRun(false);
-      ActiveTool.setDefaultTool();
-
-      CallbackHandler.invokeToggleForegroundCanvasCallback(false);
     } else {
       ActiveTool.setTool(tool);
 

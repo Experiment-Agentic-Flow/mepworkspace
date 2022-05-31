@@ -368,7 +368,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.activeDrawing = drawing;
 
-        if (this.drawingChanged || scaleChanged) {
+        if (this.drawingChanged || scaleChanged) { 
+          if (!this.activeCanvasService.isMultiPageRunInprogress) {
+            this.cancelRun();
+          }
           this.resetAnnotations(drawing.id, this.drawingChanged);
         }
 
@@ -668,9 +671,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.adderElevationMode === 'Adder') {
       this.setDefaultAddersValue();
     }
-    if (!this.activeCanvasService.isMultiPageRunInprogress) {
-      this.cancelRun();
-    }
     this.cancelMerge();
     this.cancelSplit();
   };
@@ -921,7 +921,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.runContinuedSuccessfullyCallBack:
-        this.onMultiPageRunCancelled();
+        this.onMultiPageRunEnded();
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.endRunCallBack:
@@ -1059,16 +1059,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.updateSelectedMatches(selectedMatches);
   }
 
-  private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
-    if (annotationObject.takeoffId) {
+  private deleteAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
+    if (args.takeoffId) {
       if (this.stateService.canDeleteLinkedAnnotations()) {
-        this.takeoffIdToDelete = annotationObject.takeoffId;
+        this.takeoffIdToDelete = args.takeoffId;
         this.isDeleteTakeoffDialogVisible = true;
       } else {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       }
     } else {
-      this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);
+      this.annotationsFacade.deleteAnnotationGroupById(args.groupId);
     }
   }
 
@@ -1354,21 +1354,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
-    this.setMultiPageRun(true, runInfo);
+    this.activeCanvasService.setMultiPageRunInfo(runInfo);
+    this.drawingTab.openDrawingSelector();
   }
 
   onMultiPageRunCancelled(): void {
-    this.setMultiPageRun(false, null);
+    this.canvasManager.cancelRun(false);
   }
 
-  private setMultiPageRun(isMultiPageRun: boolean, runInfo: any) {
-    if (isMultiPageRun) {
-      this.activeCanvasService.setMultiPageRunInfo(runInfo);
-      this.drawingTab.openDrawingSelector();
-    } else {
-      this.activeCanvasService.clearMultiPageRunInfo();
-      this.drawingTab.closeDrawingSelector();
-    }
+  private onMultiPageRunEnded(): void {
+    this.activeCanvasService.clearMultiPageRunInfo();
   }
 
   onAutoCountToastCancelled(): void {

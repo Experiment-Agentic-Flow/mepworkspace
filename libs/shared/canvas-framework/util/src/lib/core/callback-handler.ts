@@ -49,8 +49,8 @@ export default class CallbackHandler {
     this.invokeInput(Constants.CALLBACK.calibrateWorkspaceCallback, data);
   }
 
-  static invokeDeleteAnnotationCallBack(objToDelete) {
-    this.invokeNotify(Constants.CALLBACK.deleteAnnotationCallBack, objToDelete);
+  static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
+    this.invokeNotify(Constants.CALLBACK.deleteAnnotationCallBack, args);
   }
 
   static invokePresentCalibratedScaleCallBack(calculatedScale: {

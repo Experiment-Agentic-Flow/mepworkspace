@@ -8,7 +8,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -23,21 +23,6 @@ import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { AnnotationTool } from './tool.annotation';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 
-/** ConnectedLine Tool
- *  Tool to draw a 'run' a set of circles with this.lines connecting them
- *  TODO refactor, this tool has become a Frankensteinian monster of epic proportions
- *
- *  canvas.manager.js init calls bindToolConnectedLine
- *  set ActiveTool.tool.name = 'connectedLine' to activate
- *
- *
- * Callbacks:
- *          CallbackHandler.invoke.getCurrentRunCallBack
- *          CallbackHandler.invoke.continueRunCallBack
- *          CallbackHandler.invoke.endRunCallBack
- *          CallbackHandler.invoke.cancelRunCallBack
- *          CallbackHandler.invoke.displayVerticalInputCallback
- */
 export default class ConnectedLineTool extends AnnotationTool {
   private additionStarts = 0;
   private checkedDetailScale = false;
@@ -389,7 +374,10 @@ export default class ConnectedLineTool extends AnnotationTool {
 
         this.objectsToSave[this.objectsToSave.length - 1].supportHover = true;
 
+        const isNew = ActiveTool.tool.continuedRun ? ActiveTool.tool.runInfo.isNew : !ActiveTool.tool.isAddition;
+
         const runInfo: MultiPageRunInfo = {
+          isNew,
           revisionId: ActiveCanvas.drawingId,
           drawingName: ActiveCanvas.drawingName,
           groupId: this.objectsToSave[this.objectsToSave.length - 1].groupId,
@@ -432,7 +420,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
   }
 
-  cancelRun(args: { isExternal?: boolean }) {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.runStarted = false;
 
     this.objectsToSave.forEach((obj, index) => {
@@ -456,17 +444,19 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invokeCancelRunCallback({
+    this.resetToolState();
+
+    return {
       isExternal: args.isExternal,
       groupId: this.options.groupId,
-    });
-
-    this.resetToolState();
+    };
   }
 
   undoInRun() {
     if (this.lines.length < 2) {
-      this.cancelRun({ isExternal: !Boolean(ActiveTool.tool.takeoffId) });
+      const isExternal = !Boolean(ActiveTool.tool.takeoffId);
+      // fire cancelRun to go via AnnotationToolsHandler which invokes all necessary callbacks
+      this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
       return;
     }
 
@@ -675,7 +665,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       opacity: runInfo.opacity,
       multiPageId: runInfo.multiPageId,
       takeoffId: runInfo.takeoffId,
-      description: runInfo.description
+      description: runInfo.description,
     };
     return continuedRunOptions;
   }
