@@ -6,7 +6,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, take } from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, take, tap } from 'rxjs/operators';
 import { combineLatest, EMPTY, of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import {
@@ -24,6 +24,7 @@ import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/mod
 
 @Injectable()
 export class AnnotationsEffects {
+  enableDetachedWindow: boolean;
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
@@ -35,7 +36,12 @@ export class AnnotationsEffects {
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
     private drawingsFacade: DrawingsFacade
-  ) { }
+  
+  ) { 
+    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
+      this.enableDetachedWindow = enableDetachedWindow;
+    });
+  }
 
 
   createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
@@ -180,7 +186,13 @@ export class AnnotationsEffects {
           );
         })
       )
-    })
+    }),
+    tap(() => {
+      if (this.enableDetachedWindow) {
+        this.stateService.notifyDetachedWindows();
+      }
+    }),
+    
   ));
 
   updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
