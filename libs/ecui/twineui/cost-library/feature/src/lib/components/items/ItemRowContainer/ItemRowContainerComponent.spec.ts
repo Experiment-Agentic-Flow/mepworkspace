@@ -9,7 +9,7 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
-import { WizardSvgIconCollection } from 'apps/ecui/src/assets/images/WizardSvgIconCollection';
+//import { WizardSvgIconCollection } from 'apps/ecui/src/assets/images/WizardSvgIconCollection';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { ItemRowContainerComponent } from './ItemRowContainerComponent';
 import { ItemRow, Item, ItemUpdate, GrandCostItem } from '@hcworkspace/ecui/shared/cost-library/feature';

@@ -1,17 +1,19 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES, MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
+import { MODES, MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
-import { using } from 'jasmine-test-cases';
-import ActiveRun from '../+state/active-run';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { DecorationSpecialTypes } from '../models/decoration-special-types';
+
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
@@ -199,7 +201,7 @@ describe('CursorEventsProcessor', () => {
 
         target.selected = !selected;
         const args = {
-          name: Constants.CALLBACK.updateAnnotationReviewCallback,
+          name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
           type: 'notify',
           data: { target },
         };
@@ -242,7 +244,7 @@ describe('CursorEventsProcessor', () => {
       const target = {groupType: AnnotationsConstants.GROUP_TYPE.linkedView};
       const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY)
       const args = {
-        name: Constants.CALLBACK.displayTooltipCallBack,
+        name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
         type: 'notify',
         data: {
           tooltipInfo: {

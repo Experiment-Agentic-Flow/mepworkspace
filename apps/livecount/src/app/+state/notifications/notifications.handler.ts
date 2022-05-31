@@ -16,7 +16,7 @@ import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage } from './models/notification-message';
+import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 
 @Injectable({
   providedIn: 'root',
@@ -167,6 +167,20 @@ export class NotificationsHandler {
       }
       case NOTIFICATION_COMMANDS.rejectDrawingDelete: {
         this.drawingsFacade.restoreDrawing(message.actionParams.drawingId);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.refresh: {
+        if (message.actionParams.type === RefreshType.Drawings) {
+          this.estimatesFacade.selectedEstimateId$
+            .pipe(
+              filter((selectedEstimateId) => Boolean(selectedEstimateId)),
+              take(1)
+            )
+            .subscribe((estimateId) => {
+              this.drawingsFacade.refreshDrawings(estimateId);
+            });
+        }
+
         break;
       }
       default: {
