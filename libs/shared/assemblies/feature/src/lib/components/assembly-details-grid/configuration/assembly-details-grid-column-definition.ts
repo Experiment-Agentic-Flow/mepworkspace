@@ -1,5 +1,5 @@
+import { createColumnOptions,  createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
@@ -44,5 +44,19 @@ export class AssemblyDetailsGridColumnDefinition {
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     cellTemplate: 'precisionTwoCell',
+    validationRules: [
+      createCustomRule({
+        reevaluate: false,
+        message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyQuantityMessage'),
+        validationCallback: this.validateQuantity
+      })
+    ],
   });
+  
+  validateQuantity(eventArg) {
+    if (eventArg.value > 0) {
+      return true;
+    }
+    return false;
+  }
 }

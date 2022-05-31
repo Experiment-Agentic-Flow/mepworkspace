@@ -1,5 +1,5 @@
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { Component, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
@@ -11,6 +11,7 @@ import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
 })
 export class AssemblyDetailsGridComponent {
+  @Output() validateAssembly = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
@@ -32,5 +33,9 @@ export class AssemblyDetailsGridComponent {
     });
 
     this.gridOptions.dataSource = this.service.getAssemblyItems();
+  }
+  
+  ngAfterViewChecked() {
+    this.mepGrid.dxGrid.onRowValidating.subscribe((e) => this.validateAssembly.emit(e.isValid));
   }
 }
