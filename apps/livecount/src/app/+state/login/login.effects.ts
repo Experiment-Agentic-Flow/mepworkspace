@@ -5,13 +5,9 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import {
   GetSession,
-  LogoutSuccess,
-  MepAuthenticateActionTypes,
-  MepCredentialService,
+  MepAuthenticateActionTypes
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import {
-  ClearCustomerState,
-  clearLicenseState,
   CustomerFacade,
   CustomerSelected,
   loadFeatureFlagsFailure,
@@ -20,7 +16,7 @@ import {
   loadLicenseSuccess,
   newCustomerSelection,
   NoCustomerAvailable,
-  sameCustomerSelection,
+  sameCustomerSelection
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
@@ -34,51 +30,26 @@ import { ROUTE_PATHS } from './../../app.constants';
 
 @Injectable()
 export class LoginEffects {
-  environmentFeatures = environment.features;
+  private environmentFeatures = environment.features;
 
   constructor(
     private actions$: Actions,
-    private window$: Window,
     private router: Router,
-    private mepCredentialService: MepCredentialService,
     private drawingFacade: DrawingsFacade,
     private customerFacade: CustomerFacade,
     private estimatesFacade: EstimatesFacade,
   ) { }
-
-  loggedOut$ = createEffect(() => this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-    tap((action: LogoutSuccess) => {
-      this.window$.location.href = this.mepCredentialService.logoutUrl +
-        '?id_token_hint=' + action.payload.idToken +
-        '&post_logout_redirect_uri=' + this.mepCredentialService.redirectUrl
-    })
-  ), { dispatch: false });
-
-
-  setToken$ = createEffect(() => this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.SetToken),
-    mergeMap(() => [ClearCustomerState(), clearLicenseState()])
-  ));
-
 
   customerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(newCustomerSelection),
     map((action) => CustomerSelected({ customer: action.customer }))
   ));
 
-
   applicationSettingsError$ = createEffect(() => this.actions$.pipe(
     ofType(loadFeatureFlagsFailure, AppSettingsActionTypes.ApplicationSettingsError),
     switchMap(() => [new UpdateCompanySettingsLoading(false)]),
     tap(() => this.router.navigate(['apiError']))
   ));
-
-  clearCustomerState$ = createEffect(() => this.actions$.pipe(
-    ofType(ClearCustomerState),
-    tap(() => this.router.navigate([ROUTE_PATHS.CUSTOMERS]))
-  ), { dispatch: false });
-
 
   sameCustomerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(sameCustomerSelection),

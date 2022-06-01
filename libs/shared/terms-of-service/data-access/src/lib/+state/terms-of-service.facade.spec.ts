@@ -8,11 +8,11 @@ import { of, EMPTY } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 
 describe('TermsOfServiceFacade', () => {
-  const stateServiceStub = <any>{
-    logout() {},
+  const stateServiceStub = {
+    logout: () => { },
     sku$: EMPTY,
     validAuthentication$: EMPTY
-  };
+  } as any;
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -96,7 +96,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should return the terms of service', () => {
     const mockStore = TestBed.inject(Store);
-    const terms = <any>{ id: 'id1', productSku: 'sku' };
+    const terms = { id: 'id1', productSku: 'sku' } as any;
     spyOn(mockStore, 'select').and.callFake(selector => {
       if (selector === termsQuery.getTermsOfService) {
         return of(terms);
@@ -132,9 +132,9 @@ describe('TermsOfServiceFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
-    subject.acceptTermsOfService(<any>{});
+    subject.acceptTermsOfService({} as any);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(TermsActions.acceptTermsOfService(<any>{}));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(TermsActions.acceptTermsOfService({} as any));
   });
 
   it('should dispatch getAcceptanceTermsStatus action to return if the latest terms were accepted', () => {

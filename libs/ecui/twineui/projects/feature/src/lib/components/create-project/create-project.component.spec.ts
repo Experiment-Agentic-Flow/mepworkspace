@@ -31,7 +31,7 @@ import {
   TextInputComponent, BsComboBoxComponent, PrimaryButtonComponent, SpinnerComponent, CreationWizardComponent, InputLabelComponent, 
   SuggestionSelection, UnitSearchType, NameSearchType, PlaceSearchType, TextInputLogic, SnackbarService, 
 } from '@hcworkspace/ecui/ui-common';
-import { MockMatIconComponent } from 'libs/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { ProjectArchitectServiceStub, ProjectClientServiceStub } from '../../twineui-projects-feature.module.spec';
 

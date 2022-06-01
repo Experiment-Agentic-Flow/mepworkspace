@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -63,6 +63,9 @@ import {
   RefreshDrawings,
   RefreshDrawingsSuccess,
   RequestUploadDrawingBatch,
+  RestoreDrawing,
+  RestoreDrawingError,
+  RestoreDrawingSuccess,
   SaveCalibratedDrawingScale,
   SaveCalibratedDrawingScaleError,
   SaveDocumentToConvert,
@@ -104,6 +107,7 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
+    stateService.isNoDrawingRequired$ = of(true);
 
     drawingsService = MockService(DrawingsService);
     exportService = MockService(ExportService);
@@ -227,6 +231,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(false);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -247,6 +252,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -269,6 +275,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -1406,6 +1413,50 @@ describe('DrawingsEffects', () => {
      spyOn(exportServiceStub, 'exportDrawings').and.returnValue(throwError(''));
      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsError() }));
-   });
+    });
+  });
+
+  describe('restoreDrawing$', () => {
+    it('should dispatch RestoreDrawingSuccess on success', () => {
+      spyOn(drawingsService, 'restoreDrawing').and.callFake(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: new RestoreDrawing('drawing-id') });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.restoreDrawing$).toBeObservable(
+        hot('-a-|', {
+          a: new RestoreDrawingSuccess('drawing-id'),
+        })
+      );
+    });
+
+    it('should dispatch RestoreDrawingError on error', () => {
+      spyOn(drawingsService, 'restoreDrawing').and.returnValue(cold('#', {}, '😢'));
+      actions$ = hot('-a-|', { a: new RestoreDrawing('drawing-id') });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.restoreDrawing$).toBeObservable(
+        hot('-a-|', {
+          a: new RestoreDrawingError('😢', 'drawing-id'),
+        })
+      );
+    });
+  });
+
+  describe('restoreDrawingSuccess$', () => {
+    it('should dispatch RefreshDrawings', () => {
+      actions$ = hot('-a-|', { a: new RestoreDrawingSuccess('drawing-id') });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.restoreDrawingSuccess$).toBeObservable(
+        hot('-a-|', {
+          a: new RefreshDrawings('estimate-id'),
+        })
+      );
+    });
   });
 });

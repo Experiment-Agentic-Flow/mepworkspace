@@ -25,6 +25,9 @@
     },
     "assemblyDetails": {
       "nameLabel": "Nom de l'assemblage",
-      "namePlaceholder": "Entrer un nom"
+      "namePlaceholder": "Entrer un nom",
+      "priceLaborLabel": "Prix et main-d'œuvre",
+      "assemblyUnitPrice": "Prix par unité d'assemblage ($)",
+      "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
     }
 }

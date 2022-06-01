@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
-import Constants, { MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
+import { MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextProcessor } from './context.processor';
+
 
 @Injectable({
   providedIn: 'root',
@@ -49,7 +50,7 @@ export class CursorEventsProcessor {
       target.selected = !target.selected;
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.updateAnnotationReviewCallback,
+        name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
         type: 'notify',
         data: { target },
       });
@@ -77,7 +78,7 @@ export class CursorEventsProcessor {
       }
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.displayTooltipCallBack,
+        name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
         type: 'notify',
         data: { tooltipInfo },
       });
