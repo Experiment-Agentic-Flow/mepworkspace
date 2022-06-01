@@ -12,19 +12,19 @@ const getError = createSelector(getDrawingsState, (state: DrawingsState) => stat
 const getActiveSort = createSelector( getDrawingsState, (state) => state.activeSort);
 
 const getAllDrawings = createSelector(getDrawingsState, getActiveSort,
-    (state: DrawingsState, activeSort) => {
- if(!activeSort) {
-   return state.drawingsList;
- }
+  (state: DrawingsState, activeSort) => {
+    if (!activeSort) {
+      return state.drawingsList;
+    }
 
- const drawingList = [...state.drawingsList];
- const sorted = drawingList.sort(
-     (a, b) => (a && ''+ a[activeSort.sortBy]). localeCompare(b && b[activeSort.sortBy]))
- if(activeSort && activeSort.sortOrder === 'asc') {
-   return sorted;
- }
- return sorted.reverse();
-});
+    const drawingList = [...state.drawingsList];
+    const sorted = drawingList.sort(
+      (a, b) => (a && '' + a[activeSort.sortBy]).localeCompare(b && b[activeSort.sortBy]))
+    if (activeSort && activeSort.sortOrder === 'asc') {
+      return sorted;
+    }
+    return sorted.reverse();
+  });
 
 const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
   return state.convertingList;

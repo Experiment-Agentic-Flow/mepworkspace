@@ -485,7 +485,7 @@ export class DownloadDrawingsError implements Action {
 
 export class SortDrawings implements Action {
   readonly type = DrawingsActionTypes.SortDrawings;
-  constructor(public columnName: string, public sortOrder: string){
+  constructor(public sortName: string, public sortOrder: string){
   }
 }
 export type DrawingsAction =

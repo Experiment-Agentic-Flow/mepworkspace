@@ -32,6 +32,7 @@ import {
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SortDrawings,
   SwapDrawings,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
@@ -552,6 +553,16 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
       subject.downloadDrawings(['drawing-id']);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id']));
+    });
+  });
+
+  describe('sortDrawings', () => {
+    it('should dispatch an action to sort drawings', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.sortDrawings('scale', 'asc');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new SortDrawings('scale', 'asc'));
     });
   });
 });

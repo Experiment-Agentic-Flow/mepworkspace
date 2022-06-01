@@ -76,6 +76,36 @@ describe('DrawingGridColumnDefinition', () =>
     });
   });
 
+  describe('sortingMethod', () => {
+    it('should return -1 when value1 is undefind', () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      const result = definitions.sortingMethod(undefined, 'test-2');
+      expect(result).toBe(-1)
+    });
+
+    it('should return 0 when value 1 & value2 are undefind', () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      const result = definitions.sortingMethod(undefined, undefined);
+      expect(result).toBe(0)
+    });
+
+    it('should return 1 when value2 is undefind', () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      const result = definitions.sortingMethod('test-1', undefined);
+      expect(result).toBe(1)
+    });
+
+    it('should return zero if two strings are equal', () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      const result = definitions.sortingMethod('test-1', 'test-1');
+      expect(result).toBe(0)
+    });
+  });
+  
   describe('validateUniqueName', () => {
     it('should pass validation if the current drawing name not exist in drawings list', () => {
       const eventArg = <any>{

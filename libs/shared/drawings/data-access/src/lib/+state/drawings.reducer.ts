@@ -517,7 +517,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         activeSort: {
-          sortBy: action.columnName,
+          sortBy: action.sortName,
           sortOrder: action.sortOrder
         }
       }
@@ -526,13 +526,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
   return state;
 }
 
-function sortBy(drawings, col, sortOrder){
-  const d = [...drawings];
-  if(sortOrder === 'desc') {
-    return d.sort((a,b) => a[col].localCompare(b[col])).reverse();
-  }
-  return d.sort((a,b) => a[col].localCompare(b[col]))
-}
 function getConversionFinishedTime(pages: Page[]) {
   return pages.map(x => x.modified).sort((m1, m2) => m1 < m2 ? 1 : -1)[0];
 }
