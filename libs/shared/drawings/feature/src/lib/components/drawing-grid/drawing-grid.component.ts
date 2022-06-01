@@ -402,9 +402,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.noRowsSelected$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
 
-    if(selectedRowsData.some(x => !x.isDigitalDrawing)){
-      this.noRowsSelected$.next(true);
-    }
     // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
       ...this.gridOptions,
