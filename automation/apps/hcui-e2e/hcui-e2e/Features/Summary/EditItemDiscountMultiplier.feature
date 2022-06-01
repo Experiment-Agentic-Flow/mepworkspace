@@ -1,7 +1,7 @@
+@ignore
 Feature: EditItemDicsountMultiplier
 	Edit item discount multiplier tests
 
-@mytag
 Scenario: Edit discount multiplier - boundary values
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project

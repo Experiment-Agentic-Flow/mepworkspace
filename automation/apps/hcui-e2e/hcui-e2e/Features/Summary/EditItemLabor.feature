@@ -1,7 +1,7 @@
+@ignore
 Feature: EditItemLabor
 	Edit item labor tests
 
-@mytag
 Scenario: Edit labor - boundary values
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project
