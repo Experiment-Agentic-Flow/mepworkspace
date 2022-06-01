@@ -1,9 +1,8 @@
-
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Observable, of } from 'rxjs';
-import { StateService } from '@hcworkspace/hcui/content-providers/feature'
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { StateService } from '@hcworkspace/hcui/content-providers/feature';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {
@@ -12,9 +11,10 @@ export class ContentProvidersStateService extends StateService {
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   isLicenseLoaded$: Observable<boolean>;
-  featureFlagData$: Observable<FeatureToggleData>
+  featureFlagData$: Observable<FeatureToggleData>;
   isFlagsLoaded$: Observable<boolean>;
   isLengthCountAssembliesEnabled$: Observable<boolean>;
+  isSplitPriceLaborEnabled$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade) {
     super();
@@ -26,5 +26,6 @@ export class ContentProvidersStateService extends StateService {
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.isFlagsLoaded$ = licenseFacade.flagsLoaded$;
     this.isLengthCountAssembliesEnabled$ = of(false);
+    this.isSplitPriceLaborEnabled$ = of(false);
   }
 }
