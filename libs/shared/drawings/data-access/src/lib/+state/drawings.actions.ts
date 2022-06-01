@@ -31,6 +31,10 @@ export enum DrawingsActionTypes {
   DeleteDrawingsError = '[Drawings] Delete Drawings Error',
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
 
+  NextDrawing = '[Drawings] Display Next Drawing',
+
+  PreviousDrawing = '[Drawings] Display Previous Drawing',
+
   UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
   UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
   UpdateCustomerForDrawingsOfEstimateError = '[Drawings] Update Customer for Drawings of Estimate Error',
@@ -69,6 +73,10 @@ export enum DrawingsActionTypes {
   SaveLegend = '[Drawings] Save Legend',
   SaveLegendSuccess = '[Drawings] Save Legend Success',
   SaveLegendError = '[Drawings] Save Legend Error',
+
+  RestoreDrawing = '[Drawings] Restore Drawing',
+  RestoreDrawingSuccess = '[Drawings] Restore Drawing Success',
+  RestoreDrawingError = '[Drawings] Restore Drawing Error',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
@@ -219,6 +227,16 @@ export class DeleteDrawingsError implements Action {
 export class DeleteDrawingsSuccess implements Action {
   readonly type= DrawingsActionTypes.DeleteDrawingsSuccess;
   constructor(public drawingIds: string[]) {}
+}
+
+export class NextDrawing implements Action {
+  readonly type = DrawingsActionTypes.NextDrawing;
+  constructor() { }
+}
+
+export class PreviousDrawing implements Action {
+  readonly type = DrawingsActionTypes.PreviousDrawing;
+  constructor() { }
 }
 
 export class UpdateCustomerForDrawingsOfEstimate implements Action {
@@ -396,6 +414,21 @@ export class SaveLegendError implements Action {
   constructor(public error: any, public drawingId: string, public legend: Legend) { }
 }
 
+export class RestoreDrawing implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawing;
+  constructor(public drawingId: string) { }
+}
+
+export class RestoreDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawingSuccess;
+  constructor(public drawingId: string) { }
+}
+
+export class RestoreDrawingError implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawingError;
+  constructor(public error: any, public drawingId: string) { }
+}
+
 export class UnitsOfMeasurementLoaded implements Action {
   readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
   constructor(public payload: UnitOfMeasure[]) { }
@@ -472,7 +505,7 @@ export class RefreshDrawingsSuccess implements Action {
 
 export class DownloadDrawings implements Action {
   readonly  type = DrawingsActionTypes.DownloadDrawings;
-  constructor(public drawingIds: string[]){}
+  constructor(public drawingIds: string[], public estimateName: string = undefined){}
 }
 
 export class DownloadDrawingsSuccess implements Action {
@@ -495,6 +528,8 @@ export type DrawingsAction =
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
+  | NextDrawing
+  | PreviousDrawing
   | SwapDrawings | SwapDrawingsSuccess | SwapDrawingsError
   | EditDrawingName | EditDrawingNameSuccess | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusSuccess | EditDrawingStatusError
@@ -511,7 +546,9 @@ export type DrawingsAction =
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
   | SaveLegend | SaveLegendSuccess | SaveLegendError
   | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess
-  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError | SortDrawings;
+  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError | SortDrawings
+  | RestoreDrawing | RestoreDrawingSuccess | RestoreDrawingError
+  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -530,6 +567,10 @@ export const fromDrawingsActions = {
 
   DeleteDrawing,
   DeleteDrawingSuccess,
+
+  NextDrawing,
+  
+  PreviousDrawing,
 
   EditDrawingName,
   EditDrawingNameSuccess,

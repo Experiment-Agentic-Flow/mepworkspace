@@ -1,4 +1,5 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -100,6 +101,14 @@ export default class ArrowLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
+  onKeyDown(e) {
+    if (e.which === Constants.KEY_CODES.Escape) {
+      //set isExternal = true don't send message to desktop application
+      //arrow is not a link annotation
+      this.cancelRun({ isExternal: true });
+    }
+  }
+
   cancelRun(args: { isExternal?: boolean }): void {
     this.objectsToSave.forEach((objectToSave) => {
       this.canvas.remove(objectToSave);
@@ -109,7 +118,7 @@ export default class ArrowLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
+      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
       type: 'notify',
       data: { isExternal: args.isExternal },
     });

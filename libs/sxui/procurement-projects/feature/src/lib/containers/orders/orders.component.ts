@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultSecondaryButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -19,15 +19,15 @@ export class OrdersComponent implements OnInit {
   constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade) {}
 
   ngOnInit() {
-    this.breadCrumbs$ = this.projectsFacade.selectedProject$.pipe(
-      map((project) => this.setupBreadcrumb(project)),
+    this.breadCrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.selectedBom$]).pipe(
+      map(([project, bom]) => this.setupBreadcrumb(project, bom)),
       takeUntil(this.unsubscribe$)
     );
 
     this.setupToolbar();
   }
 
-  private setupBreadcrumb(project) {
+  private setupBreadcrumb(project, bom) {
     return [
       {
         name: this.translocoService.translateObject('procurementProjects.projects'),
@@ -42,6 +42,10 @@ export class OrdersComponent implements OnInit {
         path: '/bomlist',
       },
       {
+        name: bom?.name,
+        path: '/bom',
+      },
+      {
         name: this.translocoService.translateObject('procurementProjects.ordering'),
       },
     ];
@@ -51,10 +55,13 @@ export class OrdersComponent implements OnInit {
     this.ordersToolbarItems = [
       {
         location: 'before',
-        html:
-          '<a id="returnToBOM" href="/bomlist" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp; ' +
-          this.translocoService.translateObject('procurementProjects.returnToBOM') +
-          '</a>',
+        html: `<a id="returnToBOM" href="/bomlist" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;${this.translocoService.translateObject(
+          'procurementProjects.returnToBOM'
+        )}</a>`,
+      },
+      {
+        ...defaultSecondaryButtonToolbarItem,
+        text: this.translocoService.translateObject('procurementProjects.projectDetails.orders.save'),
       },
     ] as MEPToolbarItem[];
   }

@@ -6,9 +6,11 @@ import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace
 import { HcuiEstimatesFeatureModule, StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { LivecountGraphicalTakeoffDataAccessModule, StateService as GraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
+import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
 import { LoggerModule } from '@hcworkspace/logger';
 import { SharedAnnotationsDataAccessModule, StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application-guard/data-access';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
@@ -31,7 +33,7 @@ import {
 } from '@hcworkspace/shared/layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -47,6 +49,7 @@ import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateService
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedUserSettingsDataAccessModule, StateService as SharedUserSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/user-settings/data-access';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -58,6 +61,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { SignalREffects } from 'ngrx-signalr';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import * as env from '../environments/environment';
 import { metaReducers } from './+state/app.reducer';
 import { LoginEffects } from './+state/login/login.effects';
@@ -73,10 +77,10 @@ import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { autocountConfig } from './module-configs/autocount.config';
-import { jobsConfig} from './module-configs/jobs.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
+import { jobsConfig } from './module-configs/jobs.config';
 import { layersConfig } from './module-configs/layers.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
@@ -88,6 +92,7 @@ import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { termsConfig } from './module-configs/terms.config';
 import { defaultsTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
+import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
@@ -109,16 +114,14 @@ import { SharedUserSettingsDataAccessStateService } from './module-services/shar
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { estimateTranslations } from './override-translations/estimates/estimate-translations';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
+import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SetJobComponent } from './set-job/set-job.component';
-import { NgxResizeObserverModule } from 'ngx-resize-observer';
-import { viewsConfig } from './module-configs/views.config';
-import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
-import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
+
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -134,6 +137,7 @@ import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-
         strictActionSerializability: false,
       },
     }),
+    SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
     SharedDrawingsFeatureModule,
@@ -170,9 +174,17 @@ import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedLoginOrchestrationDataAccessModule,
     NgxResizeObserverModule,
+    MultiWindowModule.forRoot({
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 10000,
+      windowTimeout: 15000,
+      windowSaveStrategy: WindowSaveStrategy.NONE,
+    }),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
-    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
-    
+    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+
   ],
   providers: [
     JobsGuard,
@@ -238,6 +250,7 @@ import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-
     },
     NotificationsFacade,
     OrchestrationFacade,
+    
   ],
   bootstrap: [AppComponent],
 })

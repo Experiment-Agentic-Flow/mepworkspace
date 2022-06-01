@@ -1,4 +1,5 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -12,6 +13,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import ArrowLineTool from './arrow-line';
+
 
 describe('ArrowLineTool', () => {
   let arrowLineTool: ArrowLineTool;
@@ -236,6 +238,22 @@ describe('ArrowLineTool', () => {
     });
   });
 
+  describe('onKeyDown', () => {
+    beforeEach(() => {
+      spyOn(arrowLineTool, 'cancelRun');
+    });
+
+    it('should cancel run if key is escape', () => {
+      arrowLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
+      expect(arrowLineTool.cancelRun).toHaveBeenCalledWith({ isExternal: true });
+    });
+
+    it('should do nothing for other keys than escape', () => {
+      arrowLineTool.onKeyDown({});
+      expect(arrowLineTool.cancelRun).not.toHaveBeenCalled();
+    });
+  });
+
   describe('cancelRun', () => {
     it('should cancel run', () => {
       const spyResetToolState = spyOn<any>(arrowLineTool, 'resetToolState');
@@ -253,7 +271,7 @@ describe('ArrowLineTool', () => {
       expect(canvas.remove).toHaveBeenCalledWith(triangle);
       expect(canvas.requestRenderAll).toHaveBeenCalled();
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.cancelRunCallBack,
+        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
         type: 'notify',
         data: { isExternal: true },
       });
