@@ -47,6 +47,7 @@ import { DrawingFiltersService } from '../../services/drawing-filters.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -71,6 +72,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
+  notityDetachedWindow: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  notityDetachedWindow$ = this.notityDetachedWindow.asObservable();
   drawingChanged = false;
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing>;
@@ -223,7 +226,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private estimateFacade: EstimatesFacade,
     private toastService: ToastService,
     private stylesFacade: StylesFacade,
-    private linkedViewService: LinkedViewService
+    private linkedViewService: LinkedViewService,
+    private notifyDetachedWindowService: NotifyDetachedWindowService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -259,6 +263,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
     this.defineObservables();
+
+    combineLatest([
+      this.notityDetachedWindow$,
+      this.stateService.enableDetachedWindows$]).pipe(takeUntil(this.unsubscribe),
+    ).subscribe(([notifywindow, enableDetachedwindow]) => {
+      if (notifywindow && enableDetachedwindow) {
+        this.notifyDetachedWindowService.notifyDetachedWindows();
+      }
+    })
 
     this.stateService.featureQuantityColumn$.pipe(take(1)).subscribe((featureQuantityColumn) => {
       this.isFeatureQuantityColumn = featureQuantityColumn;
@@ -1068,8 +1081,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       }
     } else {
-      this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);
-    }
+      this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);   
+    } 
   }
 
   onAnnotationPropertiesCancelled() {
@@ -1140,6 +1153,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
     }
+    this.notityDetachedWindow.next(true);   
   }
 
   onQuantityCanceled() {

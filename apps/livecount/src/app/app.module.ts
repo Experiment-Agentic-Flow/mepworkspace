@@ -119,6 +119,7 @@ import { estimateTranslations } from './override-translations/estimates/estimate
 import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
+import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SetJobComponent } from './set-job/set-job.component';
 
 @NgModule({
@@ -173,6 +174,14 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedLoginOrchestrationDataAccessModule,
     NgxResizeObserverModule,
+    MultiWindowModule.forRoot({
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 10000,
+      windowTimeout: 15000,
+      windowSaveStrategy: WindowSaveStrategy.NONE,
+    }),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects, MepAuthenticateEffects]),
 
@@ -241,6 +250,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     },
     NotificationsFacade,
     OrchestrationFacade,
+    
   ],
   bootstrap: [AppComponent],
 })
