@@ -27,6 +27,7 @@ export class DrawingsResolver implements Resolve<boolean> {
     ).subscribe(_ =>{
       this.drawingsFacade.loadAllScales();
       this.drawingsFacade.getDrawingsWithAnnotations(selectedEstimateId);
+      this.drawingsFacade.sortDrawings('name', 'asc');
     });
 
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } = this.router.getCurrentNavigation();
