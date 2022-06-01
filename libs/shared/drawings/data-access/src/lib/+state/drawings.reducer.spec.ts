@@ -48,7 +48,7 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   SwapDrawings,
-  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError, SaveLegend,
+  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError, SaveLegend, SortDrawings,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -990,6 +990,16 @@ describe('Drawings Reducer', () => {
       expect(result.isDrawingSwapComplete).toBe(false);
       expect(result.isDrawingSwapError).toBe(false);
     });
+  });
+
+  describe('SortDrawings', () => {
+    it('should set activeSort in state if SortDrawings action is executed', () => {
+      const action = new SortDrawings('scale', 'asc');
+      const state: DrawingsState = <DrawingsState>{ activeSort: undefined };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.activeSort.sortBy).toBe('scale');
+      expect(result.activeSort.sortOrder).toBe('asc');
+    })
   });
 
   describe('downloadDrawings', () => {

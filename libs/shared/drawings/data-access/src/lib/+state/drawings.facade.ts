@@ -206,7 +206,7 @@ export class DrawingsFacade {
     this.store.dispatch(new DownloadDrawings(drawingIds));
   }
 
-  sortDrawings(col, order) {
-    this.store.dispatch(new SortDrawings(col, order));
+  sortDrawings(sortBy: string, sortOrder: string) {
+    this.store.dispatch(new SortDrawings(sortBy, sortOrder));
   }
 }

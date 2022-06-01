@@ -60,6 +60,7 @@ describe('DrawingGridComponent', () => {
           enabled: false
         },
         selectedRowKeys: [],
+        onContentReady: undefined,
         selection: {
           mode: "multiple",
           showRowSelector: true,
@@ -77,6 +78,7 @@ describe('DrawingGridComponent', () => {
           visible: false,
           items: [],
         },
+        columns:[{ dataField:'status', sortOrder:'asc'}, { dataField:'scale'}]
       }
     }
   }
@@ -121,7 +123,9 @@ describe('DrawingGridComponent', () => {
       menuItemClick: (e) => { }
     },
     hoverStateEnabled: true,
-    onSelectionChanged: (e) => { }
+    onSelectionChanged: (e) => { },
+    columns: [],
+    onContentReady:undefined,
   };
 
   beforeEach(waitForAsync(() => {
@@ -129,6 +133,8 @@ describe('DrawingGridComponent', () => {
     drawingsFacade.allDrawings$ = of();
     drawingsFacade.allScales$ = of();
     drawingsFacade.convertingDrawings$ = of();
+    drawingsFacade.activeSort$ = of();
+    drawingsFacade.sortDrawings('status', 'asc');
 
     const stateServiceStub = {
       userId$: of(),
@@ -618,6 +624,38 @@ describe('DrawingGridComponent', () => {
     expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 
+  it('should update columns with sortOrder and datafield according to activeSort$', () => {
+    const drawingFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
+
+    const fixture = TestBed.createComponent(DrawingGridComponent);
+    fixture.detectChanges();
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+    mepGrid.gridOptions.columns = [{ dataField: 'status', sortOrder: 'desc' }, { dataField: 'scale' }]
+
+    component.currentOrDefaultSortOrder = {
+      sortBy: 'status', sortOrder: 'asc'
+    }
+    fixture.detectChanges();
+
+    expect(component.gridOptions.columns).toEqual([{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }])
+  });
+
+  it('should not update coulmns when activeSort$ is undefined', () => {
+    const drawingFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.activeSort$ = of(undefined);
+
+    const fixture = TestBed.createComponent(DrawingGridComponent);
+    fixture.detectChanges();
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+    mepGrid.gridOptions.columns = [{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }]
+
+    fixture.detectChanges();
+    expect(component.gridOptions.columns).toEqual([{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }])
+  });
+
   it('should push the old scale data into the scales list when drawings have old scales on them', () => {
     const scaleService = TestBed.inject(ScalesService);
     scaleService.scales$ = of([]);
@@ -664,6 +702,51 @@ describe('DrawingGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
+  });
+
+  describe('onContentReady', () => {
+    it('should call sortDrawings when currentOrDefaultSortOrder is not same as column sort order ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      spyOn(drawingsFacade, 'sortDrawings')
+      component.currentOrDefaultSortOrder = {
+        sortBy: 'scale',
+        sortOrder: 'desc'
+      };
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mockEvent = <any>{
+        component: {
+          state: jasmine.createSpy('state').and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc' }] })
+        }
+      };
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
+    });
+
+    it('should not call sortDrawings  when currentOrDefaultSortOrder is same as column sort order ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, 'sortDrawings')
+      drawingsFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+
+      component.currentOrDefaultSortOrder = {
+        sortBy: 'status',
+        sortOrder: 'asc'
+      };
+
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mockEvent = <any>{
+        component: {
+          state: jasmine.createSpy('state').and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc' }, { name: 'thumnail' }] })
+
+        }
+      };
+
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
+    });
   });
 
   describe('onEditorPreparing', () => {

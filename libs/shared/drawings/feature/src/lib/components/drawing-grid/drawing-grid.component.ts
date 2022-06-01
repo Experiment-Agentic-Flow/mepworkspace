@@ -72,25 +72,25 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
 
     this.drawingsFacade.activeSort$.pipe(takeWhile(() => this.alive), distinctUntilChanged()).subscribe(
-        (activeSort) =>{
-          if(!activeSort || this.currentOrDefaultSortOrder === activeSort){
-            return;
-          }
-          this.currentOrDefaultSortOrder = activeSort;
-
-          const { columns } = this.gridOptions;
-          columns.forEach(c => {
-            delete c.sortOrder;
-          });
-          const newCol = columns.find(c => c.dataField === activeSort.sortBy);
-          newCol.sortOrder = activeSort.sortOrder as any;
-
-          this.gridOptions = {
-            ...this.gridOptions,
-            columns: [...columns, newCol]
-          };
-          this.configureGridOptions();
+      (activeSort) => {
+        if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
+          return;
         }
+        this.currentOrDefaultSortOrder = activeSort;
+
+        const { columns } = this.gridOptions;
+        columns.forEach(c => {
+          delete c.sortOrder;
+        });
+        const newCol = columns.find(c => c.dataField === activeSort.sortBy);
+        newCol.sortOrder = activeSort.sortOrder as any;
+
+        this.gridOptions = {
+          ...this.gridOptions,
+          columns: [...columns, newCol]
+        };
+        this.configureGridOptions();
+      }
     )
   }
 
@@ -216,7 +216,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.gridOptions.onContentReady = ({component}) => this.setSortingOrderInState(component);
   }
-  setSortingOrderInState(component){
+  setSortingOrderInState(component) {
     const state = component.state();
     const col = state.columns.find(c => c.sortOrder);
     if(this.currentOrDefaultSortOrder?.sortBy !== col.name || this.currentOrDefaultSortOrder.sortOrder !== col.sortOrder){
@@ -225,7 +225,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
         sortOrder: col.sortOrder
       };
       this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
-      console.log('Sorted By', col.name, col.sortOrder);
     }
   }
 
