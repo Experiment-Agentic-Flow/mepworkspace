@@ -126,6 +126,8 @@ describe('AnnotationEffects', () => {
     const stateServiceStub = {
       userId$: of(''),
       userName$: of(''),
+      enableDetachedWindows$ :of(),
+      notifyDetachedWindows () {}
     };
 
     annotationsService = MockService(AnnotationsService);
@@ -133,15 +135,15 @@ describe('AnnotationEffects', () => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
-        AnnotationsEffects,
+        AnnotationsEffects,       
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: ToolsService, useFactory: () => mockToolsService },
+        { provide: ToolsService, useFactory: () => mockToolsService },   
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },      
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -151,6 +153,13 @@ describe('AnnotationEffects', () => {
   it('should be created', () => {
     const annotationsEffects = TestBed.inject(AnnotationsEffects);
     expect(annotationsEffects).toBeTruthy();
+  });
+
+  it('should enableDetachedWindow is true when enableDetachedWindows$ is true ', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.enableDetachedWindows$ = of(true);
+    const annotationsEffects = TestBed.inject(AnnotationsEffects);
+    expect(annotationsEffects.enableDetachedWindow).toBeTruthy();
   });
 
   describe('loadAnnotationsForDrawing$', () => {
@@ -1235,11 +1244,15 @@ describe('AnnotationEffects', () => {
       const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      const stateServiceStub = TestBed.inject(StateService);
+      annotationsEffects.enableDetachedWindow = true;
+      const spy = spyOn(stateServiceStub, 'notifyDetachedWindows');
 
       expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess('groupid_489783') })
       );
       expect(serviceSpy).toHaveBeenCalledWith('groupid_489783');
+      expect(spy).toHaveBeenCalled();
     });
 
     it('should display a successful toast message when service result is valid', () => {
