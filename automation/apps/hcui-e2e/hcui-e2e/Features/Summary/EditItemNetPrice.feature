@@ -1,7 +1,7 @@
+@ignore
 Feature: EditItemNetPrice
 	Edit item net price tests
 
-@mytag
 Scenario: Edit net price - boundary values
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project
