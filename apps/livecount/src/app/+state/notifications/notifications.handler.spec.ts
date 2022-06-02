@@ -800,6 +800,54 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('deleteMeasurement/restoreMeasurement', () => {
+      [
+        { command: NOTIFICATION_COMMANDS.deleteMeasurement, expected: false } as const,
+        { command: NOTIFICATION_COMMANDS.restoreMeasurement, expected: true } as const,
+      ].forEach((testCase) => {
+        it(`should call setAnnotationsVisibilityByGroupIds from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
+          notificationsHandler.handle({
+            action: testCase.command,
+            actionParams: {
+              measurementIds: ['group1', 'group1'],
+            },
+          });
+          expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).toHaveBeenCalledWith(
+            ['group1'],
+            testCase.expected
+          );
+        });
+      });
+
+      [NOTIFICATION_COMMANDS.deleteMeasurement as const, NOTIFICATION_COMMANDS.restoreMeasurement as const].forEach(
+        (command) => {
+          [null, undefined].forEach((actionParams) => {
+            it(`should not call setAnnotationsVisibilityByGroupIds from annotationsFacade for command ${command} if actionParams are ${actionParams}`, () => {
+              notificationsHandler.handle({
+                action: command,
+                actionParams: actionParams,
+              });
+              expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).not.toHaveBeenCalled();
+            });
+          });
+        }
+      );
+
+      [NOTIFICATION_COMMANDS.deleteMeasurement as const, NOTIFICATION_COMMANDS.restoreMeasurement as const].forEach(
+        (command) => {
+          it(`should not call setAnnotationsVisibilityByGroupIds from annotationsFacade for command ${command} if actionParams are not array`, () => {
+            notificationsHandler.handle({
+              action: command,
+              actionParams: {
+                measurementIds: 'group1',
+              } as any, // bad request
+            });
+            expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).not.toHaveBeenCalled();
+          });
+        }
+      );
+    });
+
     describe('unlinkTakeoff', () => {
       it('should clear annotation takeoff', () => {
         notificationsHandler.handle({

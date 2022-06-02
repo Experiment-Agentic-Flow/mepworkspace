@@ -133,6 +133,14 @@ export type ReceivedNotificationMessage =
       };
     }
   | {
+      action: NOTIFICATION_COMMANDS.deleteMeasurement;
+      actionParams: { measurementIds: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.restoreMeasurement;
+      actionParams: { measurementIds: string[] };
+    }
+  | {
       action: NOTIFICATION_COMMANDS.rejectDrawingDelete;
       actionParams: {
         drawingId: string;
