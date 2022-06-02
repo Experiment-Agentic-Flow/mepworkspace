@@ -18,6 +18,7 @@ describe('OrderItemsComponent', () => {
       const mockGridOptions = () => {
         return {
           height: '500px',
+          width: '100%',
           editing: {},
           columns: [<any>{}],
         };
@@ -71,6 +72,11 @@ describe('OrderItemsComponent', () => {
     it('should set the height to 500px', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.height).toEqual('500px');
+    });
+
+    it('should set the width to 100%', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.width).toEqual('100%');
     });
 
     it('should set the editing mode to cell', () => {
