@@ -383,7 +383,7 @@ describe('PolygonWorkspaceTool', () => {
 
       const objectsToRemove = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
-      polygonWorkspaceTool.cancelRun({});
+      const result = polygonWorkspaceTool.cancelRun({ isExternal: true });
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas.line1Text);
@@ -391,8 +391,8 @@ describe('PolygonWorkspaceTool', () => {
 
       expect(ActiveRun.inProgress).toBeFalsy();
 
-      expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
-        isExternal: undefined,
+      expect(result).toEqual({
+        isExternal: true,
         groupId: 'newTestGuid',
       });
     });

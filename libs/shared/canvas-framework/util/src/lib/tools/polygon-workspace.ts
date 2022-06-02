@@ -160,12 +160,14 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     this.canvas.remove(...this.objectsToRemove);
     this.canvas.requestRenderAll();
 
-    this.resetToolState();
-
-    return {
+    const data = {
       isExternal: args.isExternal,
       groupId: this.options.groupId,
     };
+
+    this.resetToolState();
+
+    return data;
   }
 
   protected getDefaultOptions() {

@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Canvas } from 'fabric/fabric-impl';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
@@ -5,6 +6,9 @@ import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class AnnotationToolsHandler {
   constructor(private readonly activeCanvasService: ActiveCanvasService) {}
 

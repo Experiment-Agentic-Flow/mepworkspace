@@ -98,7 +98,7 @@ describe('HighlighterTool', () => {
 
       const objectsToRemove = [...ActiveRun.run];
 
-      highlighterTool.cancelRun({});
+      const result = highlighterTool.cancelRun({ isExternal: true });
 
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe('HighlighterTool', () => {
         ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy
       );
 
-      expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({ isExternal: undefined });
+      expect(result).toEqual({ isExternal: true });
     });
   });
 

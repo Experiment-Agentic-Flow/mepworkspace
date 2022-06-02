@@ -98,27 +98,28 @@ export class CanvasManager {
   private readonly ASSET_PATH = "/assets/estimation/images";
 
   constructor(
+    fabricExtensionsService: FabricExtensionsService,
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
-    private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private annotationSplitProcessor: AnnotationSplitProcessor,
+    private annotationToolsHandler: AnnotationToolsHandler,
+    private confirmationDialog: ConfirmationDialog,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private drawingCompareProcessor: DrawingCompareProcessor,
-    fabricExtensionsService: FabricExtensionsService,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
     private panZoomEventsHandler: PanZoomEventsHandler,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private toastService: ToastService,
-    private confirmationDialog: ConfirmationDialog,
-    private translocoService: TranslocoService
   ) {
     fabricExtensionsService.initialize();
 
@@ -364,8 +365,7 @@ export class CanvasManager {
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
-    const toolsHandler = new AnnotationToolsHandler(this.activeCanvasService);
-    toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
+    this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new LinkedViewTool(this.dataSerializer),
@@ -873,7 +873,7 @@ export class CanvasManager {
     this.activeCanvasService.setSecondarySearchAreaInProgress(!!tool.secondarySearchArea);
 
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
-      this.cancelRun(true);
+      this.cancelRun(false);
     }
 
     if (command.state) {

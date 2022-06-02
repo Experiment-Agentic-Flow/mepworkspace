@@ -1,6 +1,7 @@
 import { DrawingCount } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -36,6 +37,8 @@ describe('ConnectedLineTool', () => {
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
 
+  let canvas: AnnotationCanvas;
+
   beforeEach(() => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
@@ -69,12 +72,10 @@ describe('ConnectedLineTool', () => {
     );
 
     spyResults = {
-      ActiveCanvas: {
-        foregroundCanvas: {
-          getPointer: {
-            x: 2,
-            y: 3,
-          },
+      canvas: {
+        getPointer: {
+          x: 2,
+          y: 3,
         },
       },
       DisconnectUtils: {
@@ -120,17 +121,15 @@ describe('ConnectedLineTool', () => {
       },
     };
 
-    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
-    connectedLineTool.initialize(ActiveCanvas.foregroundCanvas);
+    canvas = FabricCanvasMock.getCanvas();
+    connectedLineTool.initialize(canvas);
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
     ActiveTool.properties.elevation = 0;
-
-    (ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).and.callFake(
-      () => spyResults.ActiveCanvas.foregroundCanvas.getPointer
-    );
+                                                                
+    (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
     (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({});
 
@@ -301,8 +300,8 @@ describe('ConnectedLineTool', () => {
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
         expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
-        expect(ActiveCanvas.foregroundCanvas.add).not.toHaveBeenCalled();
-        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).not.toHaveBeenCalled();
+        expect(canvas.add).not.toHaveBeenCalled();
+        expect(canvas.requestRenderAll).not.toHaveBeenCalled();
       });
     });
 
@@ -335,7 +334,7 @@ describe('ConnectedLineTool', () => {
           })
         );
 
-        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+        const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle).toEqual(
           jasmine.objectContaining({
@@ -358,7 +357,7 @@ describe('ConnectedLineTool', () => {
         );
 
         expect(PolarUtils.getPolarCoords).not.toHaveBeenCalled();
-        expect(ActiveCanvas.foregroundCanvas.getPointer).toHaveBeenCalled();
+        expect(canvas.getPointer).toHaveBeenCalled();
 
         const lineOptions = getBuildLineOptions();
 
@@ -377,7 +376,7 @@ describe('ConnectedLineTool', () => {
           })
         );
 
-        const addedLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        const addedLine = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
 
         expect(addedLine).toEqual(
           jasmine.objectContaining({
@@ -415,7 +414,7 @@ describe('ConnectedLineTool', () => {
           })
         );
 
-        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+        const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle).toEqual(
           jasmine.objectContaining({
@@ -454,7 +453,7 @@ describe('ConnectedLineTool', () => {
           })
         );
 
-        const addedLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        const addedLine = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
 
         expect(addedLine).toEqual(
           jasmine.objectContaining({
@@ -474,7 +473,7 @@ describe('ConnectedLineTool', () => {
         );
 
         expect(ObjectUtils.generateGuid).toHaveBeenCalled();
-        expect(ActiveCanvas.foregroundCanvas.getPointer).toHaveBeenCalledWith(event);
+        expect(canvas.getPointer).toHaveBeenCalledWith(event);
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(ObjectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
         expect(Decoration.drawLengthText).toHaveBeenCalledWith('', {
@@ -484,14 +483,14 @@ describe('ConnectedLineTool', () => {
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
-        expect(ActiveCanvas.foregroundCanvas.add).toHaveBeenCalled();
+        expect(canvas.add).toHaveBeenCalled();
         expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: [{ id: 'serialized_object_Id' }] },
         });
-        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
 
         expect(PolarUtils.getPolarCoords).not.toHaveBeenCalled();
       });
@@ -533,13 +532,13 @@ describe('ConnectedLineTool', () => {
           const circleOptions = getBuildCircleOptions();
           expect(circleOptions.counted).toBe(!testCase.uncounted);
 
-          const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+          const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
           expect(addedCircle.counted).toBe(testCase.expectedCountedCircle);
 
           const lineOptions = getBuildLineOptions();
           expect(lineOptions.counted).toBe(!testCase.uncounted);
 
-          const addedLine = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
+          const addedLine = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
           expect(addedLine.counted).toBe(testCase.expectedCountedLine);
         });
       });
@@ -589,7 +588,7 @@ describe('ConnectedLineTool', () => {
 
         connectedLineTool.onMouseUp({ e: event });
 
-        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+        const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle.adder).toEqual(45);
         expect(addedCircle.counted).toEqual(true);
@@ -618,7 +617,7 @@ describe('ConnectedLineTool', () => {
 
           connectedLineTool.onMouseUp({ e: event });
 
-          const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+          const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
 
           expect(addedCircle.pointText).toEqual(pointText);
 
@@ -646,7 +645,7 @@ describe('ConnectedLineTool', () => {
 
           connectedLineTool.onMouseUp({ e: event });
 
-          const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+          const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
 
           expect(addedCircle.pointText).toEqual(pointText);
 
@@ -672,6 +671,7 @@ describe('ConnectedLineTool', () => {
         const mockDrawingCounts: DrawingCount[] = [];
 
         const mockRunInfo: MultiPageRunInfo = {
+          isNew: false,
           revisionId: 'revisionId',
           drawingName: 'drawingName',
           linkPointId: 'linkPointId',
@@ -720,7 +720,7 @@ describe('ConnectedLineTool', () => {
           takeoffId: mockRunInfo.takeoffId,
         });
 
-        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+        const addedCircle = (canvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle.multiDrawingLink).toEqual({
           linkRevisionId: mockRunInfo.revisionId,
@@ -768,9 +768,7 @@ describe('ConnectedLineTool', () => {
         connectedLineTool.onMouseUp({ e: event });
         connectedLineTool.setElevation({ elevation: 85 });
 
-        const addedAnnotations = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls
-          .all()
-          .map((call) => call.args[0]);
+        const addedAnnotations = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
         expect(addedAnnotations[0].elevation).toEqual(55);
         expect(decoration.attach).toHaveBeenCalledWith(
@@ -817,7 +815,7 @@ describe('ConnectedLineTool', () => {
         );
         expect(addedAnnotations[5].elevation).toEqual(85);
 
-        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.getCurrentRunCallBack,
           type: 'notify',
@@ -843,7 +841,7 @@ describe('ConnectedLineTool', () => {
     it('should set coords x2, y2 for line', () => {
       connectedLineTool.onMouseUp({ e: event });
 
-      const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
+      const line = (canvas.add as jasmine.Spy).calls.all()[1].args[0];
 
       expect(line.x1).toBe(387);
       expect(line.x2).toBe(150);
@@ -858,13 +856,13 @@ describe('ConnectedLineTool', () => {
       expect(line.x2).toBe(newPointer.x);
       expect(line.y2).toBe(newPointer.y);
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should build line as uncounted when DisconnectUtils.isDisconnectActive = true', () => {
       connectedLineTool.onMouseUp({ e: event });
 
-      const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
+      const line = (canvas.add as jasmine.Spy).calls.all()[1].args[0];
 
       spyResults.DisconnectUtils.isDisconnectActive = true;
 
@@ -876,7 +874,7 @@ describe('ConnectedLineTool', () => {
     it('should do nothing if the run is not started', () => {
       connectedLineTool.onMouseMove(event);
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
     });
   });
 
@@ -912,7 +910,7 @@ describe('ConnectedLineTool', () => {
 
       connectedLineTool.onKeyDown(event);
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
@@ -963,6 +961,7 @@ describe('ConnectedLineTool', () => {
 
     it('should save annotations with the "multiDrawingLink" property on ActiveTool.tool.continuedRun = true', () => {
       const mockRunInfo: MultiPageRunInfo = {
+        isNew: true,
         revisionId: 'revisionId',
         drawingName: 'drawingName',
         linkPointId: 'linkPointId',
@@ -982,6 +981,7 @@ describe('ConnectedLineTool', () => {
 
       ActiveTool.tool.runInfo = mockRunInfo;
       ActiveTool.tool.continuedRun = true;
+      ActiveTool.tool.isAddition = false;
       ActiveCanvas.drawingId = undefined;
       ActiveCanvas.drawingName = undefined;
       (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
@@ -1019,6 +1019,7 @@ describe('ConnectedLineTool', () => {
       ];
 
       const expectedRunInfo: MultiPageRunInfo = {
+        isNew: true,
         baseFill: 'baseFill',
         baseStroke: 'baseStroke',
         baseVertexStroke: 'baseVertexStroke',
@@ -1035,7 +1036,6 @@ describe('ConnectedLineTool', () => {
         description: 'description',
         strokeWidth: 3,
       };
-
       expect(callbackHandlerInvokeArgs[2]).toEqual({
         name: Constants.CALLBACK.continueRunCallBack,
         type: 'notify',
@@ -1080,7 +1080,7 @@ describe('ConnectedLineTool', () => {
         runEnded: true,
       });
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should add all counts to previous drawing counts', () => {
@@ -1097,6 +1097,7 @@ describe('ConnectedLineTool', () => {
       ];
 
       const mockRunInfo: MultiPageRunInfo = {
+        isNew: false,
         revisionId: 'revisionId',
         drawingName: 'drawingName',
         linkPointId: 'linkPointId',
@@ -1230,26 +1231,24 @@ describe('ConnectedLineTool', () => {
     });
 
     [true, false].forEach((isExternal) => {
-      it('should invoke cancelRunCallBack', () => {
+      it('should return cancelRunCallBack data', () => {
         connectedLineTool.onMouseUp({ e: event });
 
-        (ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy).calls.reset();
+        (canvas.requestRenderAll as jasmine.Spy).calls.reset();
         (CallbackHandler.invoke as jasmine.Spy).calls.reset();
 
-        connectedLineTool.cancelRun({ isExternal });
+        const result = connectedLineTool.cancelRun({ isExternal });
 
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(2);
 
-        expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalledTimes(1);
+        expect(canvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
-        expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+        expect(result).toEqual({
           isExternal,
           groupId: 'newTestGuid',
         });
 
-        expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledBefore(
-          Utilities.resetActiveTool as jasmine.Spy
-        );
+        expect(Utilities.resetActiveTool).toHaveBeenCalled();
       });
     });
 
@@ -1259,7 +1258,7 @@ describe('ConnectedLineTool', () => {
       connectedLineTool.onMouseMove({ e: event });
       connectedLineTool.onMouseUp({ e: event });
 
-      const addedObjects = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
       connectedLineTool.cancelRun({});
 
@@ -1285,7 +1284,7 @@ describe('ConnectedLineTool', () => {
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
 
-      const addCanvasArgs = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const addCanvasArgs = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       const lastCircle = addCanvasArgs[2];
       const lineInProgress = addCanvasArgs[3];
 
@@ -1295,7 +1294,7 @@ describe('ConnectedLineTool', () => {
       expect(removeArgs[0]).toEqual(lineInProgress);
       expect(removeArgs[1]).toEqual(lastCircle);
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: Constants.CALLBACK.getCurrentRunCallBack,
@@ -1306,12 +1305,12 @@ describe('ConnectedLineTool', () => {
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
     });
 
-    it('should remove last line and circle and set the latest saved line as line in progres', () => {
+    it('should remove last line and circle and set the latest saved line as line in progress', () => {
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
 
-      const addCanvasArgs = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const addCanvasArgs = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       const latestSavedLine = addCanvasArgs[3];
       const lastCircle = addCanvasArgs[4];
       const lineInProgress = addCanvasArgs[5];
@@ -1324,19 +1323,17 @@ describe('ConnectedLineTool', () => {
 
       expect(ActiveRun.run).not.toContain(latestSavedLine);
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
 
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
     });
 
     it('should cancel if is draw less than 1 line', () => {
-      spyOn(connectedLineTool, 'cancelRun');
-
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
 
       connectedLineTool.undoInRun();
 
-      expect(connectedLineTool.cancelRun).toHaveBeenCalled();
+      expect(canvas.fire).toHaveBeenCalledWith('custom:cancelRun', { isExternal: true });
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
       expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
     });
