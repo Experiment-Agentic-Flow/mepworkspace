@@ -33,11 +33,12 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(([x, lr]) => {
         if (lr) {
           this.aptrinsicService.initializeGainsight();
+          this.logRocketService.initLogRocket();
         }
       });
 
-      this.logRocketService.initLogRocket();
-      
+
+
       this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess'),

@@ -156,8 +156,36 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
     const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
-    app.ngOnInit();
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
+    mepAuthenticateFacade.sessionToken$ = of({
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken);
+
+
+    fixture.detectChanges();
+
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
+
+  it('should  not call initLogRocket when isLogRocketEnabled is false', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const logRocketService = TestBed.inject(LogRocketService);
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+    mepAuthenticateFacade.sessionToken$ = of({
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken);
+
+
+    fixture.detectChanges();
+
+    expect(initLogRocketSpy).not.toHaveBeenCalled();
+  });
+
 
 });
