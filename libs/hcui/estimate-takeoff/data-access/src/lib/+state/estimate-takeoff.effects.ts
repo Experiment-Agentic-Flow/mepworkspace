@@ -150,8 +150,9 @@ export class EstimateTakeoffEffects {
   deleteEstimateLineItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItems),
-      concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems(action.itemIds).pipe(
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      concatMap(([action, estimateId]) =>
+        this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
           map(() => {
             return EstimateTakeoffActions.deleteLineItemSuccess();
           }),
