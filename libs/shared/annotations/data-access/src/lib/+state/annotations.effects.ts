@@ -555,9 +555,33 @@ export class AnnotationsEffects {
           }),
           catchError((_) => {
             this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings')
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
             );
             return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
+          })
+        );
+    })
+  ));
+
+  setAnnotationsVisibilityByGroupIds$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.setAnnotationsVisibilityByGroupIds),
+    concatMap((action) => {
+      const isVisible = action.isVisible;
+      return this.annotationsService
+        .setAnnotationsVisibilityByGroupIds(action.groupIds, action.isVisible)
+        .pipe(
+          map((groupIds: string[]) => {
+            return AnnotationActions.setAnnotationsVisibilityByGroupIdsSuccess({
+              groupIds,
+              isVisible,
+            });
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
+            );
+            return of(AnnotationActions.setAnnotationsVisibilityByGroupIdsError());
           })
         );
     })
