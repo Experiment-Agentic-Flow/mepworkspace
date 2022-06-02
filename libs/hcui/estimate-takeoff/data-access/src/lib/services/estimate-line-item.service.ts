@@ -332,17 +332,20 @@ export class EstimateLineItemService {
     );
   }
 
-  deleteEstimateLineItems(estimateLineItemIds: string[]) {
-    const formData = new FormData();
-    estimateLineItemIds.forEach(id => {
-      formData.append('keys', id);
-    });
-    
-    const httpOptions = {
-      body: formData,
+  deleteEstimateLineItems(keys: string[], estimateId: string) {
+    const request = {
+      keys,
+      estimateId,
     };
 
-    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`, httpOptions);
+    const httpOptions = {
+      body: request,
+    };
+
+    return this.httpClient.delete(
+      `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/multiple`,
+      httpOptions
+    );
   }
 
   private isNewCustomItem(estimateLineItem: EstimateLineItem) {
