@@ -1213,7 +1213,7 @@ describe('Annotations Reducer', () => {
       } as AnnotationsState;
     });
 
-    it('should change visibility for updated annoations which are in the current drawing', () => {
+    it('should change visibility for updated annotations which are in the current drawing', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
         { drawingId: 'drawingId1', takeoffIds: ['estimateLineItemId1'] },
       ];
@@ -1236,7 +1236,7 @@ describe('Annotations Reducer', () => {
       expect(result.isCanvasRefreshEnabled).toEqual(false);
     });
 
-    it('should change visibility for updated annoations which are in the same multipage', () => {
+    it('should change visibility for updated annotations which are in the same multipage', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[] = [
         { drawingId: 'drawingId5', takeoffIds: ['estimateLineItemId1'], multiPageId: 'multiPageId' },
       ];
@@ -1259,7 +1259,7 @@ describe('Annotations Reducer', () => {
       expect(result.isCanvasRefreshEnabled).toEqual(false);
     });
 
-    it('should not change visibility for annoations which are in the current drawing if updated annoatations are in other drawing', () => {
+    it('should not change visibility for annotations which are in the current drawing if updated annotations are in other drawing', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
         { drawingId: 'drawingId2', takeoffIds: ['estimateLineItemId1'] },
       ];
@@ -1276,7 +1276,7 @@ describe('Annotations Reducer', () => {
       expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
     });
 
-    it('should not change visibility for annoations which are in the current drawing if updated annotations have diffrent takeoff', () => {
+    it('should not change visibility for annotations which are in the current drawing if updated annotations have different takeoff', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
         { drawingId: 'drawingId1', takeoffIds: ['estimateLineItemId3'] },
       ];
@@ -1291,6 +1291,79 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
       expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
+    });
+  });
+
+  describe('setAnnotationsVisibilityByGroupIdsSuccess', () => {
+    let state;
+    beforeEach(() => {
+      state = {
+        annotationGroups: [
+          {
+            id: 'groupId1',
+            drawingId: 'drawingId1',
+            annotations: [
+              { id: 'annotationId1', visible: true, hidden: false },
+              { id: 'annotationId2', visible: true, hidden: false },
+              { id: 'annotationId3', visible: false, hidden: true },
+            ],
+            multiPageId: 'groupId3',
+          },
+          {
+            id: 'groupId2',
+            drawingId: 'drawingId1',
+            annotations: [
+              { id: 'annotationId11', visible: true, hidden: false },
+              { id: 'annotationId21', visible: true, hidden: false },
+              { id: 'annotationId31', visible: false, hidden: true },
+            ],
+          },
+          {
+            id: 'groupId3',
+            drawingId: 'drawingId2',
+            annotations: [
+              { id: 'annotationId111', visible: true, hidden: false },
+              { id: 'annotationId211', visible: true, hidden: false },
+              { id: 'annotationId311', visible: false, hidden: true },
+            ],
+          },
+        ],
+      } as AnnotationsState;
+    });
+
+    it('should change visibility for updated annotations which are in the current drawing/state', () => {
+      const groupIds: string[] = ['groupId1', 'groupId5'];
+      const payload = {
+        groupIds: groupIds,
+        isVisible: false,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByGroupIdsSuccess(payload));
+      result.annotationGroups[0].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
+      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+    });
+
+    it('should change visibility for updated annotations which are in the same multipage', () => {
+      const groupIds: string[] = ['groupId3'];
+      const payload = {
+        groupIds: groupIds,
+        isVisible: false,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByGroupIdsSuccess(payload));
+      result.annotationGroups[0].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
+      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+      result.annotationGroups[2].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
     });
   });
 
