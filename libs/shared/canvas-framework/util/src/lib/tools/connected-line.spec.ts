@@ -129,7 +129,7 @@ describe('ConnectedLineTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
     ActiveTool.properties.elevation = 0;
-                                                                
+
     (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
     (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({});
@@ -276,7 +276,7 @@ describe('ConnectedLineTool', () => {
   describe('isActive', () => {
     it('should return true if active tool is connected line and drawing has set a scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
-      Config.DRAWINGSCALE = { scaleType: ScaleType.Imperial} as Scale;
+      Config.DRAWINGSCALE = { scaleType: ScaleType.Imperial } as Scale;
       const result = connectedLineTool.isActive();
       expect(result).toBe(true);
     });
@@ -973,231 +973,301 @@ describe('ConnectedLineTool', () => {
       expect(ActiveCanvas.isInAdderMode).toBeFalsy();
     });
 
-    it('should save annotations with the "multiDrawingLink" property on ActiveTool.tool.continuedRun = true', () => {
-      const mockRunInfo: MultiPageRunInfo = {
-        isNew: true,
-        revisionId: 'revisionId',
-        drawingName: 'drawingName',
-        linkPointId: 'linkPointId',
-        layerId: 'layerId',
-        styleId: 'styleId',
-        baseFill: 'baseFill',
-        baseStroke: 'baseStroke',
-        baseVertexStroke: 'baseVertexStroke',
-        strokeWidth: 3,
-        opacity: 1,
-        description: 'description',
-        drawingCounts: [],
-        groupId: 'test-group-id',
-        multiPageId: 'test-multi-page-id',
-        takeoffId: 'test-takeoffId',
-      };
+    describe('if continuing run', () => {
+      it('should save annotations with the "multiDrawingLink" property', () => {
+        const mockRunInfo: MultiPageRunInfo = {
+          isNew: true,
+          revisionId: 'revisionId',
+          drawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+          layerId: 'layerId',
+          styleId: 'styleId',
+          baseFill: 'baseFill',
+          baseStroke: 'baseStroke',
+          baseVertexStroke: 'baseVertexStroke',
+          strokeWidth: 3,
+          opacity: 1,
+          description: 'description',
+          drawingCounts: [],
+          groupId: 'test-group-id',
+          multiPageId: 'test-multi-page-id',
+          takeoffId: 'test-takeoffId',
+        };
 
-      ActiveTool.tool.runInfo = mockRunInfo;
-      ActiveTool.tool.continuedRun = true;
-      ActiveTool.tool.isAddition = false;
-      ActiveCanvas.drawingId = undefined;
-      ActiveCanvas.drawingName = undefined;
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
-        countedLength: 1,
-        countedCount: 2,
-        countedSegments: 1,
-      });
+        ActiveTool.tool.runInfo = mockRunInfo;
+        ActiveTool.tool.continuedRun = true;
+        ActiveTool.tool.isAddition = false;
+        ActiveCanvas.drawingId = undefined;
+        ActiveCanvas.drawingName = undefined;
+        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+          countedLength: 1,
+          countedCount: 2,
+          countedSegments: 1,
+        });
 
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
 
-      connectedLineTool.endRun({ continueRun: true });
+        connectedLineTool.endRun({ continueRun: true });
 
-      const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
+        const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+          .all()
+          .map((call) => call.args[0]);
 
-      const allCounts = [
-        {
-          count: 2,
+        const allCounts = [
+          {
+            count: 2,
+            drawingName: undefined,
+            groupId: 'newTestGuid',
+            length: 1,
+            linkPointId: 'circle-id-0',
+            revisionId: undefined,
+            segment: 1,
+          },
+          {
+            count: 2,
+            drawingName: undefined,
+            groupId: 'newTestGuid',
+            length: 1,
+            linkPointId: 'circle-id-0',
+            revisionId: undefined,
+            segment: 1,
+          },
+        ];
+
+        const expectedRunInfo: MultiPageRunInfo = {
+          isNew: true,
+          baseFill: 'baseFill',
+          baseStroke: 'baseStroke',
+          baseVertexStroke: 'baseVertexStroke',
+          drawingCounts: allCounts,
           drawingName: undefined,
           groupId: 'newTestGuid',
-          length: 1,
+          layerId: 'layerId',
           linkPointId: 'circle-id-0',
           revisionId: undefined,
-          segment: 1,
-        },
-        {
-          count: 2,
-          drawingName: undefined,
-          groupId: 'newTestGuid',
-          length: 1,
-          linkPointId: 'circle-id-0',
-          revisionId: undefined,
-          segment: 1,
-        },
-      ];
+          styleId: 'styleId',
+          takeoffId: 'test-takeoffId',
+          opacity: 1,
+          multiPageId: 'test-multi-page-id',
+          description: 'description',
+          strokeWidth: 3,
+        };
+        expect(callbackHandlerInvokeArgs[2]).toEqual({
+          name: CANVAS_CALLBACK_NAME.continueRunCallBack,
+          type: 'notify',
+          data: {
+            runInfo: expectedRunInfo,
+          },
+        });
 
-      const expectedRunInfo: MultiPageRunInfo = {
-        isNew: true,
-        baseFill: 'baseFill',
-        baseStroke: 'baseStroke',
-        baseVertexStroke: 'baseVertexStroke',
-        drawingCounts: allCounts,
-        drawingName: undefined,
-        groupId: 'newTestGuid',
-        layerId: 'layerId',
-        linkPointId: 'circle-id-0',
-        revisionId: undefined,
-        styleId: 'styleId',
-        takeoffId: 'test-takeoffId',
-        opacity: 1,
-        multiPageId: 'test-multi-page-id',
-        description: 'description',
-        strokeWidth: 3,
-      };
-      expect(callbackHandlerInvokeArgs[2]).toEqual({
-        name: CANVAS_CALLBACK_NAME.continueRunCallBack,
-        type: 'notify',
-        data: {
-          runInfo: expectedRunInfo,
-        },
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
+        const saveObjects = saveObjectsArgs[0];
+
+        const firstCircle = saveObjects[0];
+        const lastCircle = saveObjects[2];
+
+        expect(firstCircle.multiDrawingLink).toEqual({
+          allCounts: allCounts,
+          linkDrawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+          linkRevisionId: 'revisionId',
+          thisDrawingName: undefined,
+          thisRevisionId: undefined,
+          linkGroupId: 'test-group-id',
+        });
+
+        expect(lastCircle.multiDrawingLink).toEqual({
+          linkRevisionId: 'PENDING',
+          linkDrawingName: 'PENDING',
+          linkPointId: 'PENDING',
+          linkGroupId: 'PENDING',
+          thisRevisionId: ActiveCanvas.drawingId,
+          thisDrawingName: ActiveCanvas.drawingName,
+          allCounts: allCounts,
+        });
+
+        const options = saveObjectsArgs[1];
+        expect(options).toEqual({
+          isNew: true,
+          unCount: false,
+          notify: false,
+          context: null,
+          runEnded: true,
+        });
+
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
-      const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
-      const saveObjects = saveObjectsArgs[0];
+      it('should add all counts to previous drawing counts', () => {
+        const previousDrawingCounts = [
+          {
+            count: 5,
+            drawingName: 'previous-drawingName',
+            groupId: 'previousTestGuid',
+            length: 2,
+            linkPointId: 'previous-circle-id-0',
+            revisionId: 'previous-revisionId',
+            segment: 4,
+          },
+        ];
 
-      const firstCircle = saveObjects[0];
-      const lastCircle = saveObjects[2];
+        const mockRunInfo: MultiPageRunInfo = {
+          isNew: false,
+          revisionId: 'revisionId',
+          drawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+          layerId: 'layerId',
+          styleId: 'styleId',
+          baseFill: 'baseFill',
+          baseStroke: 'baseStroke',
+          baseVertexStroke: 'baseVertexStroke',
+          strokeWidth: 3,
+          opacity: 1,
+          drawingCounts: previousDrawingCounts,
+          description: 'description',
+          groupId: 'test-group-id',
+          multiPageId: 'test-multi-page-id',
+          takeoffId: '',
+        };
 
-      expect(firstCircle.multiDrawingLink).toEqual({
-        allCounts: allCounts,
-        linkDrawingName: 'drawingName',
-        linkPointId: 'linkPointId',
-        linkRevisionId: 'revisionId',
-        thisDrawingName: undefined,
-        thisRevisionId: undefined,
-        linkGroupId: 'test-group-id',
+        ActiveTool.tool.runInfo = mockRunInfo;
+        ActiveTool.tool.continuedRun = true;
+        const counted = {
+          countedLength: 1,
+          countedCount: 2,
+          countedSegments: 1,
+        } as any;
+        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(counted);
+
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+
+        connectedLineTool.endRun({ continueRun: true });
+
+        const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+          .all()
+          .map((call) => call.args[0]);
+
+        const runInfo = callbackHandlerInvokeArgs[2].data.runInfo as MultiPageRunInfo;
+        expect(runInfo).not.toBeNull();
+        expect(runInfo.drawingCounts.length).toEqual(3);
+
+        expect(runInfo.drawingCounts[0].length).toEqual(previousDrawingCounts[0].length);
+        expect(runInfo.drawingCounts[0].count).toEqual(previousDrawingCounts[0].count);
+        expect(runInfo.drawingCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
+
+        expect(runInfo.drawingCounts[1].length).toEqual(counted.countedLength);
+        expect(runInfo.drawingCounts[1].count).toEqual(counted.countedCount);
+        expect(runInfo.drawingCounts[1].segment).toEqual(counted.countedSegments);
+
+        expect(runInfo.drawingCounts[2].length).toEqual(counted.countedLength);
+        expect(runInfo.drawingCounts[2].count).toEqual(counted.countedCount);
+        expect(runInfo.drawingCounts[2].segment).toEqual(counted.countedSegments);
+
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
+        const saveObjects = saveObjectsArgs[0];
+
+        const firstCircle = saveObjects[0];
+        const lastCircle = saveObjects[2];
+
+        expect(firstCircle.multiDrawingLink.allCounts.length).toEqual(3);
+
+        expect(firstCircle.multiDrawingLink.allCounts[0].length).toEqual(previousDrawingCounts[0].length);
+        expect(firstCircle.multiDrawingLink.allCounts[0].count).toEqual(previousDrawingCounts[0].count);
+        expect(firstCircle.multiDrawingLink.allCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
+
+        expect(firstCircle.multiDrawingLink.allCounts[1].length).toEqual(counted.countedLength);
+        expect(firstCircle.multiDrawingLink.allCounts[1].count).toEqual(counted.countedCount);
+        expect(firstCircle.multiDrawingLink.allCounts[1].segment).toEqual(counted.countedSegments);
+
+        expect(firstCircle.multiDrawingLink.allCounts[2].length).toEqual(counted.countedLength);
+        expect(firstCircle.multiDrawingLink.allCounts[2].count).toEqual(counted.countedCount);
+        expect(firstCircle.multiDrawingLink.allCounts[2].segment).toEqual(counted.countedSegments);
+
+        expect(lastCircle.multiDrawingLink.allCounts.length).toEqual(3);
+
+        expect(lastCircle.multiDrawingLink.allCounts[0].length).toEqual(previousDrawingCounts[0].length);
+        expect(lastCircle.multiDrawingLink.allCounts[0].count).toEqual(previousDrawingCounts[0].count);
+        expect(lastCircle.multiDrawingLink.allCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
+
+        expect(lastCircle.multiDrawingLink.allCounts[1].length).toEqual(counted.countedLength);
+        expect(lastCircle.multiDrawingLink.allCounts[1].count).toEqual(counted.countedCount);
+        expect(lastCircle.multiDrawingLink.allCounts[1].segment).toEqual(counted.countedSegments);
+
+        expect(lastCircle.multiDrawingLink.allCounts[2].length).toEqual(counted.countedLength);
+        expect(lastCircle.multiDrawingLink.allCounts[2].count).toEqual(counted.countedCount);
+        expect(lastCircle.multiDrawingLink.allCounts[2].segment).toEqual(counted.countedSegments);
       });
 
-      expect(lastCircle.multiDrawingLink).toEqual({
-        linkRevisionId: 'PENDING',
-        linkDrawingName: 'PENDING',
-        linkPointId: 'PENDING',
-        linkGroupId: 'PENDING',
-        thisRevisionId: ActiveCanvas.drawingId,
-        thisDrawingName: ActiveCanvas.drawingName,
-        allCounts: allCounts,
+      it('should remember multi page is new if it is not addition or continued', () => {
+        ActiveTool.tool.isAddition = false;
+        ActiveTool.tool.continuedRun = false;
+        ActiveTool.tool.runInfo = undefined;
+
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.endRun({ continueRun: true });
+
+        const continueRunInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+          .all()
+          .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
+        expect(continueRunInvokeArgs).toBeDefined();
+        expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(true);
       });
 
-      const options = saveObjectsArgs[1];
-      expect(options).toEqual({
-        isNew: true,
-        unCount: false,
-        notify: false,
-        context: null,
-        runEnded: true,
+      it('should remember multi page is not new if it is addition', () => {
+        ActiveTool.tool.isAddition = true;
+        ActiveTool.tool.continuedRun = false;
+        ActiveTool.tool.runInfo = undefined;
+
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.endRun({ continueRun: true });
+
+        const continueRunInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+          .all()
+          .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
+        expect(continueRunInvokeArgs).toBeDefined();
+        expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(false);
       });
 
-      expect(canvas.requestRenderAll).toHaveBeenCalled();
+      it('should remember multi page is new if it is continued and was new', () => {
+        ActiveTool.tool.isAddition = false;
+        ActiveTool.tool.continuedRun = true;
+        ActiveTool.tool.runInfo = { isNew: true } as MultiPageRunInfo;
+
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.endRun({ continueRun: true });
+
+        const continueRunInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+          .all()
+          .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
+        expect(continueRunInvokeArgs).toBeDefined();
+        expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(true);
+      });
+
+      it('should remember multi page is not new if it is continued and was not new', () => {
+        ActiveTool.tool.isAddition = false;
+        ActiveTool.tool.continuedRun = true;
+        ActiveTool.tool.runInfo = { isNew: false } as MultiPageRunInfo;
+
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.endRun({ continueRun: true });
+
+        const continueRunInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+          .all()
+          .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
+        expect(continueRunInvokeArgs).toBeDefined();
+        expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(false);
+      });
     });
 
-    it('should add all counts to previous drawing counts', () => {
-      const previousDrawingCounts = [
-        {
-          count: 5,
-          drawingName: 'previous-drawingName',
-          groupId: 'previousTestGuid',
-          length: 2,
-          linkPointId: 'previous-circle-id-0',
-          revisionId: 'previous-revisionId',
-          segment: 4,
-        },
-      ];
-
-      const mockRunInfo: MultiPageRunInfo = {
-        isNew: false,
-        revisionId: 'revisionId',
-        drawingName: 'drawingName',
-        linkPointId: 'linkPointId',
-        layerId: 'layerId',
-        styleId: 'styleId',
-        baseFill: 'baseFill',
-        baseStroke: 'baseStroke',
-        baseVertexStroke: 'baseVertexStroke',
-        strokeWidth: 3,
-        opacity: 1,
-        drawingCounts: previousDrawingCounts,
-        description: 'description',
-        groupId: 'test-group-id',
-        multiPageId: 'test-multi-page-id',
-        takeoffId: '',
-      };
-
-      ActiveTool.tool.runInfo = mockRunInfo;
-      ActiveTool.tool.continuedRun = true;
-      const counted = {
-        countedLength: 1,
-        countedCount: 2,
-        countedSegments: 1,
-      } as any;
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(counted);
-
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-
-      connectedLineTool.endRun({ continueRun: true });
-
-      const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
-
-      const runInfo = callbackHandlerInvokeArgs[2].data.runInfo as MultiPageRunInfo;
-      expect(runInfo).not.toBeNull();
-      expect(runInfo.drawingCounts.length).toEqual(3);
-
-      expect(runInfo.drawingCounts[0].length).toEqual(previousDrawingCounts[0].length);
-      expect(runInfo.drawingCounts[0].count).toEqual(previousDrawingCounts[0].count);
-      expect(runInfo.drawingCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
-
-      expect(runInfo.drawingCounts[1].length).toEqual(counted.countedLength);
-      expect(runInfo.drawingCounts[1].count).toEqual(counted.countedCount);
-      expect(runInfo.drawingCounts[1].segment).toEqual(counted.countedSegments);
-
-      expect(runInfo.drawingCounts[2].length).toEqual(counted.countedLength);
-      expect(runInfo.drawingCounts[2].count).toEqual(counted.countedCount);
-      expect(runInfo.drawingCounts[2].segment).toEqual(counted.countedSegments);
-
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
-      const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
-      const saveObjects = saveObjectsArgs[0];
-
-      const firstCircle = saveObjects[0];
-      const lastCircle = saveObjects[2];
-
-      expect(firstCircle.multiDrawingLink.allCounts.length).toEqual(3);
-
-      expect(firstCircle.multiDrawingLink.allCounts[0].length).toEqual(previousDrawingCounts[0].length);
-      expect(firstCircle.multiDrawingLink.allCounts[0].count).toEqual(previousDrawingCounts[0].count);
-      expect(firstCircle.multiDrawingLink.allCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
-
-      expect(firstCircle.multiDrawingLink.allCounts[1].length).toEqual(counted.countedLength);
-      expect(firstCircle.multiDrawingLink.allCounts[1].count).toEqual(counted.countedCount);
-      expect(firstCircle.multiDrawingLink.allCounts[1].segment).toEqual(counted.countedSegments);
-
-      expect(firstCircle.multiDrawingLink.allCounts[2].length).toEqual(counted.countedLength);
-      expect(firstCircle.multiDrawingLink.allCounts[2].count).toEqual(counted.countedCount);
-      expect(firstCircle.multiDrawingLink.allCounts[2].segment).toEqual(counted.countedSegments);
-
-      expect(lastCircle.multiDrawingLink.allCounts.length).toEqual(3);
-
-      expect(lastCircle.multiDrawingLink.allCounts[0].length).toEqual(previousDrawingCounts[0].length);
-      expect(lastCircle.multiDrawingLink.allCounts[0].count).toEqual(previousDrawingCounts[0].count);
-      expect(lastCircle.multiDrawingLink.allCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
-
-      expect(lastCircle.multiDrawingLink.allCounts[1].length).toEqual(counted.countedLength);
-      expect(lastCircle.multiDrawingLink.allCounts[1].count).toEqual(counted.countedCount);
-      expect(lastCircle.multiDrawingLink.allCounts[1].segment).toEqual(counted.countedSegments);
-
-      expect(lastCircle.multiDrawingLink.allCounts[2].length).toEqual(counted.countedLength);
-      expect(lastCircle.multiDrawingLink.allCounts[2].count).toEqual(counted.countedCount);
-      expect(lastCircle.multiDrawingLink.allCounts[2].segment).toEqual(counted.countedSegments);
-    });
-
-    it('should runContinuedSuccessfullyCallBack property on ActiveTool.tool.continuedRun = true and commit', () => {
+    it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
       const mockRunInfo = {
         revisionId: 'revisionId',
         drawingName: 'drawingName',
@@ -1293,7 +1363,7 @@ describe('ConnectedLineTool', () => {
     });
   });
 
-  describe('undo', () => {
+  describe('undoInRun', () => {
     it('should remove last line and circle', () => {
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
       connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
@@ -1347,7 +1417,7 @@ describe('ConnectedLineTool', () => {
 
       connectedLineTool.undoInRun();
 
-      expect(canvas.fire).toHaveBeenCalledWith('custom:cancelRun', { isExternal: true });
+      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: true });
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
       expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
     });
