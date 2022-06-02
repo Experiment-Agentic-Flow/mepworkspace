@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import {
+  LogRocketService,
   MepAuthenticateFacade,
   SessionToken
 } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -48,6 +49,13 @@ describe('AppComponent', () => {
             }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        {
+          provide: LogRocketService,
+          useFactory: () =>
+            MockService(LogRocketService, {
+              initLogRocket(): void {},
+            }),
+        },
       ],
     }).compileComponents();
   });
@@ -142,4 +150,14 @@ describe('AppComponent', () => {
 
     expect(navigationFacadeSpy).toHaveBeenCalled();
   });
+
+  it('should call initLogRocket', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const logRocketService = TestBed.inject(LogRocketService);
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+    app.ngOnInit();
+    expect(initLogRocketSpy).toHaveBeenCalled();
+  });
+
 });
