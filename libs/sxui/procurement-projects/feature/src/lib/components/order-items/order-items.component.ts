@@ -96,6 +96,7 @@ export class OrderItemsComponent implements OnInit {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
+        id: 'order-items-delete-item',
         disableItem$: this.selectedRow$.pipe(map((value) => value === null)),
         tooltipText$: this.selectedRow$.pipe(
           map((value) =>
@@ -108,7 +109,7 @@ export class OrderItemsComponent implements OnInit {
     ];
   }
 
-  private onSelectionChange = (event) => {
-    this.selectedRow$.next(event.selectedRowsData[0] || null);
+  onSelectionChange = (event) => {
+    this.selectedRow$.next(event.selectedRowsData[0]);
   };
 }

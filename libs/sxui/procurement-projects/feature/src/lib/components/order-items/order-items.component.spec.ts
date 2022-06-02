@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
 
 import { OrderItemsComponent } from './order-items.component';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -15,13 +16,11 @@ describe('OrderItemsComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      const mockGridOptions = () => {
-        return {
-          height: '500px',
-          editing: {},
-          columns: [<any>{}],
-        };
-      };
+      const mockGridOptions = () => ({
+        height: '500px',
+        editing: {},
+        columns: [{}] as any,
+      });
 
       const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
         getGridOptions: () => mockGridOptions(),
@@ -101,7 +100,7 @@ describe('OrderItemsComponent', () => {
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mepGrid = fixture.debugElement.query(By.css('mep-grid')).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: { [`${columnDefinition.quantity.dataField}`]: 1 },
         column: { dataField: columnDefinition.quantity.dataField },
@@ -109,5 +108,79 @@ describe('OrderItemsComponent', () => {
 
       expect(result.visible).toEqual(false);
     });
+
+    it(
+      'should call onSelectionChange',
+      waitForAsync(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+
+        mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: ['test'] } as any);
+
+        component.selectedRow$.subscribe((value) => expect(value).toEqual('test'));
+      })
+    );
+  });
+
+  describe('Delete button', () => {
+    let mepGrid: MEPGridComponent;
+    let deleteButton: MEPToolbarItem;
+
+    beforeEach(() => {
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'order-items-delete-item');
+    });
+
+    it('should be created', () => {
+      expect(toolbar).toBeTruthy();
+    });
+
+    it(
+      'should be disabled if no row is selected',
+      waitForAsync(() => {
+        component.selectedRow$.next(null);
+        fixture.detectChanges();
+        deleteButton.disableItem$.subscribe((value) => expect(value).toBeTruthy());
+      })
+    );
+
+    it(
+      'should be enabled if a row is selected',
+      waitForAsync(() => {
+        component.selectedRow$.next({});
+        fixture.detectChanges();
+        deleteButton.disableItem$.subscribe((value) => expect(value).toBeFalsy());
+      })
+    );
+
+    it(
+      'if button is disabled should show disabled tooltip',
+      waitForAsync(() => {
+        const transloco = TestBed.inject(TranslocoService);
+        spyOn(transloco, 'translate');
+
+        deleteButton.tooltipText$.subscribe();
+        component.selectedRow$.next(null);
+
+        expect(transloco.translate).toHaveBeenCalledWith(
+          'procurementProjects.projectDetails.orders.orderItems.deleteIconTooltip.disabled'
+        );
+      })
+    );
+
+    it(
+      'if button is enabled should show enabled tooltip',
+      waitForAsync(() => {
+        const transloco = TestBed.inject(TranslocoService);
+        spyOn(transloco, 'translate');
+
+        deleteButton.tooltipText$.subscribe();
+        component.selectedRow$.next({});
+
+        expect(transloco.translate).toHaveBeenCalledWith(
+          'procurementProjects.projectDetails.orders.orderItems.deleteIconTooltip.enabled'
+        );
+      })
+    );
   });
 });
