@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
-import exp from 'constants';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
@@ -88,6 +87,7 @@ describe('AnnotationToolsHandler', () => {
         isActive = false;
         handler(arg);
         expect(tool[handlerName]).not.toHaveBeenCalled();
+        expect(tool.isActive).toHaveBeenCalledWith(handlerName);
 
         isActive = true;
         handler(arg);

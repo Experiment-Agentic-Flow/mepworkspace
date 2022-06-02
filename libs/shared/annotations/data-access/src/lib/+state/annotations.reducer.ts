@@ -37,6 +37,7 @@ import {
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
   setAnnotationsVisibilityByTakeoffIdSuccess,
+  setAnnotationsVisibilityByGroupIdsSuccess,
   manuallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsSuccess,
   resetDrawingCompareMatrix,
@@ -221,9 +222,9 @@ export function annotationsReducer(
     }
     case deleteLinkedViewAnnotationsSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
-      const groupsToDelete = action.payload.map(saveObject => saveObject.annotationGroup.id)
-      
-      const groupsWithItemsRemoved = updatedGroups.filter(group => !groupsToDelete.some(i => i === group.id));
+      const groupsToDelete = action.payload.map((saveObject) => saveObject.annotationGroup.id);
+
+      const groupsWithItemsRemoved = updatedGroups.filter((group) => !groupsToDelete.some((i) => i === group.id));
 
       state = {
         ...state,
@@ -456,6 +457,29 @@ export function annotationsReducer(
         ...state,
         annotationGroups: updatedGroups,
         isCanvasRefreshEnabled: isCanvasRefreshEnabled,
+      };
+      break;
+    }
+    case setAnnotationsVisibilityByGroupIdsSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
+      //can have multiple groups with same multiPageId on the same drawing
+
+      const indexes = updatedGroups
+        .map((group, i) =>
+          action.groupIds.includes(group.id) || action.groupIds.includes(group.multiPageId) ? i : undefined
+        )
+        .filter((x) => x !== undefined);
+      indexes.forEach((index) => {
+        const updatedGroup = cloneDeep(updatedGroups[index]);
+        updatedGroup.annotations.forEach((annotation) => {
+          annotation.visible = action.isVisible;
+          annotation.hidden = !action.isVisible;
+        });
+        updatedGroups[index] = updatedGroup;
+      });
+      state = {
+        ...state,
+        annotationGroups: updatedGroups,
       };
       break;
     }

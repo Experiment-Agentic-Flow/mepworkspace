@@ -1,5 +1,6 @@
-import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
+
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -17,7 +18,7 @@ import { AnnotationTool } from './tool.annotation';
  *  This tool creates a hover status for the link point that is captured in the events.cursor.js handler
  *
  *  Callbacks:
- *            CANVAS_CALLBACK.linkedViewPointPlaced
+ *            CANVAS_CALLBACK_NAME.linkedViewPointPlaced
  */
 export default class LinkedViewTool extends AnnotationTool {
   private currentLinkAnnotations: any[] = [];
@@ -75,7 +76,7 @@ export default class LinkedViewTool extends AnnotationTool {
 
       if (invokeCallBack) {
         CallbackHandler.invoke({
-          name: CANVAS_CALLBACK.linkedViewPointPlaced,
+          name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
           type: 'notify',
           data: {
             linkData: [this.dataSerializer.serializeObject(linkView)],

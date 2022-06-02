@@ -13,6 +13,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import ArrowLineTool from './arrow-line';
 
+
 describe('ArrowLineTool', () => {
   let arrowLineTool: ArrowLineTool;
   let dataSerializer: DataSerializer;
