@@ -4,13 +4,6 @@
   "sourceRoot": "libs/ecui/mepauthenticate/src",
   "prefix": "twineworkspace",
   "targets": {
-    "build": {
-      "builder": "@angular-devkit/build-angular:ng-packagr",
-      "options": {
-        "tsConfig": "libs/ecui/mepauthenticate/tsconfig.lib.json",
-        "project": "libs/ecui/mepauthenticate/ng-package.json"
-      }
-    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
@@ -23,10 +16,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/ecui/mepauthenticate/**/*.ts",
-          "libs/ecui/mepauthenticate/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/ecui/mepauthenticate/**/*.ts", "libs/ecui/mepauthenticate/**/*.html"]
       }
     }
   }
