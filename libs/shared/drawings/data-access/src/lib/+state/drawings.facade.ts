@@ -24,6 +24,7 @@ import {
   NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
+  RefreshDrawings,
   RequestUploadDrawingBatch,
   RestoreDrawing,
   SaveCalibratedDrawingScale,
@@ -106,6 +107,10 @@ export class DrawingsFacade {
 
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
+  }
+
+  refreshDrawings(estimateId: string) {
+    this.store.dispatch(new RefreshDrawings(estimateId));
   }
 
   loadAllScales() {

@@ -38,19 +38,21 @@ describe('AnnotationToolsHandler', () => {
       expect(tool.initialize).toHaveBeenCalledWith(canvas);
     });
 
-    ([
-      ['mouse:down', 'onMouseDown'],
-      ['mouse:up', 'onMouseUp'],
-      ['mouse:move', 'onMouseMove'],
-      ['key:down', 'onKeyDown'],
-      ['key:up', 'onKeyUp'],
-      [Constants.EVENTS.undoInRun, 'undoInRun'],
-      [Constants.EVENTS.endRun, 'endRun'],
-      [Constants.EVENTS.cancelRun, 'cancelRun'],
-      ['object:modified', 'onObjectModified'],
-      [Constants.EVENTS.setElevation, 'setElevation'],
-      ['path:created', 'onPathCreated'],
-    ] as [string, string][]).forEach(([eventName, handlerName]) => {
+    (
+      [
+        ['mouse:down', 'onMouseDown'],
+        ['mouse:up', 'onMouseUp'],
+        ['mouse:move', 'onMouseMove'],
+        ['key:down', 'onKeyDown'],
+        ['key:up', 'onKeyUp'],
+        [Constants.EVENTS.undoInRun, 'undoInRun'],
+        [Constants.EVENTS.endRun, 'endRun'],
+        [Constants.EVENTS.cancelRun, 'cancelRun'],
+        ['object:modified', 'onObjectModified'],
+        [Constants.EVENTS.setElevation, 'setElevation'],
+        ['path:created', 'onPathCreated'],
+      ] as [string, string][]
+    ).forEach(([eventName, handlerName]) => {
       it(`if tool defines the ${handlerName} method, it should register it on canvas "${eventName}"`, () => {
         let isActive: boolean;
         (tool.isActive as jasmine.Spy).and.callFake(() => isActive);
@@ -65,6 +67,7 @@ describe('AnnotationToolsHandler', () => {
         isActive = false;
         handler(arg);
         expect(tool[handlerName]).not.toHaveBeenCalled();
+        expect(tool.isActive).toHaveBeenCalledWith(handlerName);
         isActive = true;
         handler(arg);
         expect(tool[handlerName]).toHaveBeenCalledWith(arg);
