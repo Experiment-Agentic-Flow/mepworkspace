@@ -5,10 +5,10 @@ export const environment = {
   showToasts: false,
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_dev_v4:all+openid&response_type=code&redirect_uri=',
-  redirectUrl: 'https://dev-twine.trimbleplatform.ninja/login',
+  redirectUrl: 'https://dev-ecui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
-  consumerKey: '1d27b5c9-72aa-4fd0-a3c2-113607e43b8e',
-  productId: '1f754b16-7f29-4913-b6ef-b9e833f20038',
+  consumerKey: '8ca04dc6-a1cb-4942-b751-c4543e5bd9b9',
+  productId: '92295166-2d31-4d61-a8df-c3d62793c311',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout?id_token_hint=',
   logoutRedirectUrl: '&post_logout_redirect_uri=',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
