@@ -555,20 +555,18 @@ describe('PointGroupTool', () => {
         (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
         (CallbackHandler.invoke as jasmine.Spy).calls.reset();
 
-        pointGroupTool.cancelRun({ isExternal: external });
+        const result = pointGroupTool.cancelRun({ isExternal: external });
 
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
-        expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+        expect(result).toEqual({
           isExternal: external,
           groupId: 'newTestGuid',
         });
 
-        expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledBefore(
-          Utilities.resetActiveTool as jasmine.Spy
-        );
+        expect(Utilities.resetActiveTool).toHaveBeenCalled();
       });
     });
 

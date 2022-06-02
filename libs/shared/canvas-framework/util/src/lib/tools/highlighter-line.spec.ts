@@ -344,10 +344,9 @@ describe('HighlighterLineTool', () => {
       expect(Utilities.resetActiveTool).toHaveBeenCalled();
     });
 
-    it(`should invoke cancel run callback`, () => {
-      subject.cancelRun({});
-
-      expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({ isExternal: undefined });
+    it(`should return cancel run callback data`, () => {
+      const result = subject.cancelRun({ isExternal: true });
+      expect(result).toEqual({ isExternal: true });
     });
   });
 

@@ -173,12 +173,14 @@ export default class PointGroupTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    this.resetToolState();
-
-    return {
+    const data = {
       isExternal: args.isExternal,
       groupId: this.options.groupId,
     };
+
+    this.resetToolState();
+
+    return data;
   }
 
   isActive(): boolean {

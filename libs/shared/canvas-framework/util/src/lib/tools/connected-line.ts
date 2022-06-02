@@ -444,12 +444,14 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    this.resetToolState();
-
-    return {
+    const data = {
       isExternal: args.isExternal,
       groupId: this.options.groupId,
     };
+
+    this.resetToolState();
+
+    return data;
   }
 
   undoInRun() {
