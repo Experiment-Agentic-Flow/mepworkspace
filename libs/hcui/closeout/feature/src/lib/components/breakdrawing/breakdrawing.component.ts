@@ -58,11 +58,13 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
       )
       .subscribe(([data, drawings]) => {
         data.drawingBreakdowns.forEach((drawingBreakdown) => {
-          drawingBreakdown.name = drawings.find((drawing) => drawing.id === drawingBreakdown.drawingId).name;
+          const drawing = drawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
+          const noDrawing = drawings.find((drawing) => drawing.id === drawing.estimateId);
+          // set No Drawingname if the drawing was deleted
+          drawingBreakdown.name = drawing ? drawing.name : noDrawing.name;
         });
         this.updatedBreakdownPayload = cloneDeep(data);
       });
-
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
