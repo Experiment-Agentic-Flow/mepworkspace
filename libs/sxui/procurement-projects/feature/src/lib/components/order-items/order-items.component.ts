@@ -9,6 +9,9 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { OrderItemModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { BehaviorSubject } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -19,6 +22,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class OrderItemsComponent implements OnInit {
   readonly translationBaseSelector = 'procurementProjects.projectDetails.orders.orderItems';
   gridOptions: MEPGridOptions;
+  selectedRow$: BehaviorSubject<any> = new BehaviorSubject(null);
   private mockDataSource: OrderItemModel[] = [
     {
       id: '1',
@@ -58,6 +62,7 @@ export class OrderItemsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupGridOptions();
+    this.setupToolbar();
     this.gridOptions.dataSource = this.mockDataSource;
   }
 
@@ -65,6 +70,8 @@ export class OrderItemsComponent implements OnInit {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.height = '500px';
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.onSelectionChanged = this.onSelectionChange;
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
     });
@@ -82,5 +89,26 @@ export class OrderItemsComponent implements OnInit {
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
+  };
+
+  private setupToolbar() {
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRow$.pipe(map((value) => value === null)),
+        tooltipText$: this.selectedRow$.pipe(
+          map((value) =>
+            this.translocoService.translate(
+              `${this.translationBaseSelector}.deleteIconTooltip.${value === null ? 'disabled' : 'enabled'}`
+            )
+          )
+        ),
+      },
+    ];
+  }
+
+  private onSelectionChange = (event) => {
+    this.selectedRow$.next(event.selectedRowsData[0] || null);
   };
 }
