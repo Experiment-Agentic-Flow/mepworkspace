@@ -19,14 +19,19 @@ describe('NavigationStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
-            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout() { } }),
+            MockService(MepAuthenticateFacade, {
+              isAuthenticated$: EMPTY,
+              userName$: EMPTY,
+              hasIdToken$: EMPTY,
+              logout() {},
+            }),
         },
         { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { selectedCustomer$: EMPTY }) },
         {
           provide: LicenseFacade,
           useFactory: () =>
             MockService(LicenseFacade, {
-              featureFlagData$: EMPTY
+              featureFlagData$: EMPTY,
             }),
         },
         {
@@ -84,16 +89,29 @@ describe('NavigationStateService', () => {
 
   it('should set showMyTrimbleAccountMenuLink to true by default when lmpURL is defined in environment file', () => {
     const subject = TestBed.inject(NavigationStateService);
-    subject.showMyTrimbleAccountMenuLink$.subscribe(res => {
-      expect(res).toBeTruthy()
-    })
+    subject.showMyTrimbleAccountMenuLink$.subscribe((res) => {
+      expect(res).toBeTruthy();
+    });
   });
 
   it('should set myTrimbleAccountURI to lmpURL value by default from environment file', () => {
     const subject = TestBed.inject(NavigationStateService);
-    subject.myTrimbleAccountURI$.subscribe(link => {
+    subject.myTrimbleAccountURI$.subscribe((link) => {
       expect(link).toBe('https://lmp-stg.mepdevelopment.com');
-    })
+    });
+  });
+
+  [true, false].forEach((hasIdToken) => {
+    it(`should set canSignOut as value of mepAuthenticationFacade.hasIdToken$ = "${hasIdToken}"`, (done) => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.hasIdToken$ = of(hasIdToken);
+      const subject = TestBed.inject(NavigationStateService);
+
+      subject.canSignOut$.subscribe((canSignOut) => {
+        expect(canSignOut).toEqual(hasIdToken);
+        done();
+      });
+    });
   });
 
   it('should call authentication facade logout on logout', () => {
@@ -106,7 +124,7 @@ describe('NavigationStateService', () => {
     expect(logoutSpy).toHaveBeenCalled();
   });
 
-  it('should get the menuOptions when menu type is loaded and user is autenticated', () => {
+  it('should get the menuOptions when menu type is loaded and user is authenticated', () => {
     const menuConfigFactory = TestBed.inject(MenuConfigFactory);
     const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of(<any>{}));
 
