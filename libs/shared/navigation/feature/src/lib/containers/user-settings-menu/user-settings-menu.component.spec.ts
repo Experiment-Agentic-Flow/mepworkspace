@@ -91,6 +91,22 @@ describe('UserSettingsMenuComponent', () => {
     expect(component.isUserSettingsPopoverVisible).toEqual(true);
   });
 
+  [true, false].forEach((canSignOut) => {
+    it(`should set canSignOut with value from state = "${canSignOut}"`, (done) => {
+      const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+      stateService.canSignOut$ = of(canSignOut);
+
+      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.canSignOut$.subscribe((signOut) => {
+        expect(signOut).toEqual(canSignOut);
+        done();
+      });
+    });
+  });
+
   it('should set gainsight observables with values from navigation state', () => {
     navigationFacade.topbarElements$ = of({
       isGainsightHidden: true,
