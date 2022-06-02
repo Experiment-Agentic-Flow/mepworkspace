@@ -85,7 +85,11 @@
         "quantity": "Qty",
         "totalCost": "Total Cost of Order",
         "totalQuantity": "Total Quantity of Order",
-        "quantityTooltip": "Quantity needs to be greater than 0 or the item removed"
+        "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
+        "deleteIconTooltip": {
+          "enabled": "Remove item from order.",
+          "disabled": "Select an item to remove it from the order."
+        }
       }
     }
   },
