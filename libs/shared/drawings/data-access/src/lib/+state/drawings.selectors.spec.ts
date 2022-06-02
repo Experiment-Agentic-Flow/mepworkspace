@@ -3,7 +3,7 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, SortOrder } from '@hcworkspace/shared/drawings/model';
 
 import { drawingsQuery } from './drawings.selectors';
 
@@ -63,7 +63,7 @@ describe('Drawings Selectors', () => {
         conversionResults: [],
         isDrawingSwapComplete: false,
         isDrawingSwapError: false,
-        activeSort:{ sortBy:'scale', sortOrder: 'asc'}
+        activeSort:{ sortBy:'scale', sortOrder: SortOrder.asc}
       },
       busy: false,
     };
@@ -86,7 +86,7 @@ describe('Drawings Selectors', () => {
           drawings: {
             ...storeState.drawings,
             drawingsList: drawings,
-            activeSort: { sortBy: 'scale', sortOrder: 'desc' }
+            activeSort: { sortBy: 'scale', sortOrder: SortOrder.desc}
           },
         };
 
@@ -101,7 +101,7 @@ describe('Drawings Selectors', () => {
           drawings: {
             ...storeState.drawings,
             drawingsList: drawings,
-            activeSort: { sortBy: 'scale', sortOrder: 'asc' }
+            activeSort: { sortBy: 'scale', sortOrder: SortOrder.asc }
           },
         };
         
@@ -133,7 +133,7 @@ describe('Drawings Selectors', () => {
     it("getActiveSort() should return the current 'error' storeState", () => {
       const result = drawingsQuery.getActiveSort(storeState);
 
-      expect(result).toEqual({ sortBy: 'scale', sortOrder: 'asc' });
+      expect(result).toEqual({ sortBy: 'scale', sortOrder: SortOrder.asc });
     });
 
     it("getLoadedUoMs() should return the current 'uomsLoaded' status", () => {

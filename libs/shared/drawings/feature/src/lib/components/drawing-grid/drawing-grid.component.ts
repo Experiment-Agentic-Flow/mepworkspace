@@ -4,7 +4,7 @@ import {distinctUntilChanged, map, take, takeWhile, tap} from 'rxjs/operators';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, SortOrder } from '@hcworkspace/shared/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -46,9 +46,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   drawingExportDisabled$: Observable<boolean>;
-  currentOrDefaultSortOrder: { sortBy: string, sortOrder: string } = {
+  currentOrDefaultSortOrder: { sortBy: string, sortOrder: SortOrder } = {
     sortBy: 'name',
-    sortOrder: 'asc'
+    sortOrder: SortOrder.asc
   };
 
   constructor(

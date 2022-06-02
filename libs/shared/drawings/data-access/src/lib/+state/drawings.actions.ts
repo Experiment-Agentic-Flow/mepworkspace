@@ -1,5 +1,5 @@
 import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
-import { Drawing, Legend, Page, TransformMatrix, UploadRequest, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend, Page, TransformMatrix, UploadRequest, UploadRequestResponse, SortOrder } from '@hcworkspace/shared/drawings/model';
 import { Action } from '@ngrx/store';
 
 
@@ -518,7 +518,7 @@ export class DownloadDrawingsError implements Action {
 
 export class SortDrawings implements Action {
   readonly type = DrawingsActionTypes.SortDrawings;
-  constructor(public sortName: string, public sortOrder: string){
+  constructor(public sortName: string, public sortOrder: SortOrder){
   }
 }
 export type DrawingsAction =
