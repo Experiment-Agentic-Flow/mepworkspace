@@ -16,11 +16,11 @@ export class OrderItemsGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.orderItemId,
-      this.columnDefinitions.orderItemDescription,
-      this.columnDefinitions.orderItemSize,
-      this.columnDefinitions.orderItemPrice,
-      this.columnDefinitions.orderItemQty,
+      this.columnDefinitions.id,
+      this.columnDefinitions.itemDescription,
+      this.columnDefinitions.size,
+      this.columnDefinitions.price,
+      this.columnDefinitions.quantity,
     ];
   }
 }
