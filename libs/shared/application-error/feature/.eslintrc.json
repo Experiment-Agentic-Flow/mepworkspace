@@ -10,7 +10,7 @@
       ],
       "parserOptions": {
         "project": [
-          "libs/shared/error/feature/tsconfig.*?.json"
+          "libs/shared/application-error/feature/tsconfig.*?.json"
         ]
       },
       "extends": [
