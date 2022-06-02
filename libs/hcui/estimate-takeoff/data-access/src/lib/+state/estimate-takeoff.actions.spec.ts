@@ -122,6 +122,14 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Update Line Item Quantities');
   });
 
+  it('should return deleteLineItems action', () => {
+    expect(
+      EstimateTakeoffActions.deleteLineItems({
+        itemIds: ['id1', 'id2']
+      }).type
+    ).toBe('[EstimateTakeoff] Delete Line Items');
+  });
+
   it('should return updateLineItemQuantities action', () => {
     expect(
       EstimateTakeoffActions.updateLineItemQuantitiesSuccess().type
