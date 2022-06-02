@@ -88,7 +88,7 @@ export class AnnotationToolsHandler {
    */
   private createSimpleHandler(tool: AnnotationTool, methodName: keyof AnnotationTool): (arg) => void {
     const simpleHandler = (eventArg) => {
-      if (tool.isActive()) {
+      if (tool.isActive(methodName)) {
         (tool[methodName] as (...args: any) => any)(eventArg);
       }
     };

@@ -1,9 +1,5 @@
 import { Injectable } from '@angular/core';
 import {
-  CanvasCommand,
-  COMMAND
-} from '@hcworkspace/shared/canvas-framework/model';
-import {
   ActionType,
   Annotation,
   CalibrationKnownLength,
@@ -11,23 +7,30 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
-import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  COMMAND, ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID
+} from '@hcworkspace/shared/canvas-framework/model';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
-import sortBy from 'lodash/sortBy';
 import includes from 'lodash/includes';
+import sortBy from 'lodash/sortBy';
 import { Subject } from 'rxjs';
+import { take } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -39,6 +42,7 @@ import Config from './config/config';
 import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
+import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
@@ -49,7 +53,9 @@ import Filter from './core/filter';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
+import { DisconnectUtils } from './core/utilities.disconnect';
 import { PolarUtils } from './core/utilities.polar';
+import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
@@ -77,12 +83,6 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { DisconnectUtils } from './core/utilities.disconnect';
-import { UncountUtils } from './core/utilities.uncount';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
-import { AnnotationSplitProcessor } from './core/annotation-split.processor';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -467,7 +467,7 @@ export class CanvasManager {
 
   toggleAddersAndElevationsMode() {
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.addersOrElevationsModeCallback,
+      name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback,
       type: 'notify',
     });
   }
@@ -475,7 +475,7 @@ export class CanvasManager {
   activateMergeMode(contextInfo) {
     // Show the merge toast message, etc
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.activateMergeModeCallback,
+      name: CANVAS_CALLBACK_NAME.activateMergeModeCallback,
       type: 'notify',
     });
 
@@ -501,7 +501,7 @@ export class CanvasManager {
     });
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.annotationsExtracted,
+      name: CANVAS_CALLBACK_NAME.annotationsExtracted,
       type: 'notify',
       data: { canvasData: canvasData },
     });
@@ -514,7 +514,7 @@ export class CanvasManager {
       this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
         this.setView(viewport);
       });
-      CallbackHandler.invoke({ name: Constants.CALLBACK.drawingChangedCallBack, type: 'notify', data: drawingId });
+      CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
     }
     else {
       this.setView(viewport);
@@ -653,7 +653,7 @@ export class CanvasManager {
       );
       confirmDialog.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
-          CallbackHandler.invokeNotify(Constants.CALLBACK.cancelDrawingCompareCallBack);
+          CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
         }
       });
     }
@@ -676,7 +676,7 @@ export class CanvasManager {
         this.drawingCompareProcessor.addImageToCanvas(config.image);
       });
 
-      CallbackHandler.invokeNotify(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
+      CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }
   }
 
@@ -712,13 +712,13 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        this.changeMode({ name: MODES.pan });
+        this.disableAll();
         //lock all takeoff if user is running in detached mode (no signaLR)
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
     }
-    CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
+    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
   }
 
   //Returns an annotation Id if a merge has just taken place
@@ -817,7 +817,7 @@ export class CanvasManager {
     });
     this.resetZoom();
     ActiveCanvas.processEvent.select = true;
-    CallbackHandler.invokeNotify(Constants.CALLBACK.unloadAnnotationsCallback);
+    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
   }
 
   setTakeoffTool(command: CanvasCommand, takeoffId: string) {
@@ -1787,7 +1787,7 @@ export class CanvasManager {
   }
 
   cancelRun(isExternal: boolean) {
-    CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
+    CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
@@ -1804,7 +1804,7 @@ export class CanvasManager {
   cancelGroup(groupId: string, isExternal: boolean) {
     this.removeAnnotationGroupById(groupId);
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
+      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
       type: 'notify',
       data: { isExternal, groupId },
     });
@@ -1927,7 +1927,7 @@ export class CanvasManager {
           delete imageOptions.angle;
         }
         image.setOptions(imageOptions);
-        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+        CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         this.fitToViewport();
         this.loadedDrawingUrl.next(imageUrl);
       },
@@ -2101,7 +2101,7 @@ export class CanvasManager {
       const svg = group.toSVG();
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.svgExportedCallback,
+        name: CANVAS_CALLBACK_NAME.svgExportedCallback,
         type: 'notify',
         data: { svg },
       });
@@ -2133,11 +2133,11 @@ export class CanvasManager {
   }
 
   toggleAutoCountResults() {
-    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountResultsCallback);
+    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
   }
 
   toggleDebugTools() {
-    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
+    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
 
   public copy() {
@@ -2148,7 +2148,7 @@ export class CanvasManager {
     this.copyInProgress = true;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.copyAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       type: 'keyboard',
       data: {},
     });
@@ -2166,7 +2166,7 @@ export class CanvasManager {
     this.pasteInProgress = true;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
       type: 'keyboard',
       data: {},
     });
@@ -2198,7 +2198,7 @@ export class CanvasManager {
 
   filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+      name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
       type: 'notify',
       data: { filterTakeoffIds },
     });

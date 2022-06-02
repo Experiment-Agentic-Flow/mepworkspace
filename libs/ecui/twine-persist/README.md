@@ -1,4 +1,4 @@
-# TwinePersist
+# ecui-TwinePersist
 
 This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 7.2.0.
 
@@ -18,7 +18,7 @@ After building your library with `ng build twine-persist`, go to the dist folder
 
 ## Running unit tests
 
-Run `ng test twine-persist` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `ng test ecui-twine-persist` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
 ## Further help
 

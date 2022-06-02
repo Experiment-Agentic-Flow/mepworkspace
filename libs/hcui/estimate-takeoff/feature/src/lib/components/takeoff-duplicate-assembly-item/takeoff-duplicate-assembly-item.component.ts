@@ -165,6 +165,9 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
           // if the quantity has value and assemblyType is null, is an old assembly
           assembly.assemblyCount = assembly.quantity;
           assembly.assemblyType = AssemblyType.Count;
+          assembly.children.forEach((item) => {
+            item.measureType = ItemMeasureType.Count;
+          });
         }
         return assembly;
       }),

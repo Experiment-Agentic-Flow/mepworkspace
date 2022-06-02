@@ -1,17 +1,16 @@
+import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { Canvas } from 'fabric/fabric-impl';
+import { MockService } from 'ng-mocks';
 import ActiveTool from '../+state/active-tool';
-import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import HighlighterLineTool from './highlighter-line';
-import { MockService } from 'ng-mocks';
 
 describe('HighlighterLineTool', () => {
   let subject: HighlighterLineTool;

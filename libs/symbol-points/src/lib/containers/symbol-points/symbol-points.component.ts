@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CANVAS_CALLBACK, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
-import { Guid } from 'guid-typescript';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-symbol-points',
@@ -176,23 +176,23 @@ export class SymbolPointsComponent implements OnInit {
     console.log('Input required handler: ', event);
   }
 
-  onNotifyUser(event: { name: CANVAS_CALLBACK; data: any }) {
+  onNotifyUser(event: { name: CANVAS_CALLBACK_NAME; data: any }) {
     if (!event) return;
 
     switch (event.name) {
-      case CANVAS_CALLBACK.getCurrentRunCallBack:
+      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack:
         this.svgExport();
         this.activeRun = event.data.currentRun;
         break;
-      case CANVAS_CALLBACK.svgExportedCallback:
+      case CANVAS_CALLBACK_NAME.svgExportedCallback:
         if (event.data && event.data.svg) {
           this.setContent(event.data.svg);
         }
         break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
-      case CANVAS_CALLBACK.startLoadScreenCallBack:
-      case CANVAS_CALLBACK.completeLoadScreenCallBack:
-      case CANVAS_CALLBACK.displayTooltipCallBack:
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
+      case CANVAS_CALLBACK_NAME.startLoadScreenCallBack:
+      case CANVAS_CALLBACK_NAME.completeLoadScreenCallBack:
+      case CANVAS_CALLBACK_NAME.displayTooltipCallBack:
         // ignored
         break;
       default:

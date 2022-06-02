@@ -1,6 +1,8 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import sortBy from 'lodash/sortBy';
+import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
+import sortBy from 'lodash/sortBy';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -21,7 +23,6 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { AnnotationTool } from './tool.annotation';
-import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 
 export default class ConnectedLineTool extends AnnotationTool {
   private additionStarts = 0;
@@ -44,8 +45,12 @@ export default class ConnectedLineTool extends AnnotationTool {
     super();
   }
 
-  isActive() {
-    return ActiveTool.tool && AnnotationsConstants.GROUP_TYPE.connectedLine === ActiveTool.tool.name;
+  isActive(methodName?: keyof AnnotationTool) {
+    return (
+      ActiveTool.tool &&
+      AnnotationsConstants.GROUP_TYPE.connectedLine === ActiveTool.tool.name &&
+      (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale || methodName === 'cancelRun')
+    );
   }
 
   getDefaultOptions() {
@@ -214,7 +219,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.getCurrentRunCallBack,
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
@@ -276,7 +281,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.getCurrentRunCallBack,
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
@@ -396,7 +401,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         };
 
         CallbackHandler.invoke({
-          name: Constants.CALLBACK.continueRunCallBack,
+          name: CANVAS_CALLBACK_NAME.continueRunCallBack,
           type: 'notify',
           data: { runInfo },
         });
@@ -474,7 +479,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.getCurrentRunCallBack,
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
@@ -497,7 +502,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     ActiveTool.properties.elevation = 0;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.displayVerticalInputCallback,
+      name: CANVAS_CALLBACK_NAME.displayVerticalInputCallback,
       type: 'notify',
       data: { displayState: false },
     });
