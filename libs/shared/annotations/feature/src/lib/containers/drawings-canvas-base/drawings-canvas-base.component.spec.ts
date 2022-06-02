@@ -74,6 +74,7 @@ import { DrawingFiltersService } from '../../services/drawing-filters.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
+import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -84,6 +85,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
+  let toolsService: ToolsService;
   let activeCanvasService: ActiveCanvasService;
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
@@ -143,51 +145,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOn(annotationObjectInfo, 'getCountableAnnotationsForGroups');
 
-    const toolsServiceStub = <any>{
-      buildSimpleCommand: () => {},
-      buildAddTakeoffCommand: () => {},
-      buildDeleteTakeoffCommand: () => {},
-      getCanvasTools: () => {
-        const tools: Array<CanvasCommand> = [
-          // View Tools
-          {
-            // Select Mode (default)
-            id: '0',
-            type: TOOL_TYPE.mode,
-            command: COMMAND.changeMode,
-            category: TOOL_CATEGORY.views,
-            name: 'Select',
-            tool: { name: 'select' },
-            cssIcon: 'fa fa-mouse-pointer',
-            svgIcon: null,
-            enabled: true,
-            default: true,
-            active: true,
-            allowAnnotations: true,
-            hotkey: KEY_BINDING_ACTION.select,
-            order: 0,
-          },
-          {
-            // Pan Mode
-            id: '2',
-            type: TOOL_TYPE.mode,
-            command: COMMAND.changeMode,
-            category: TOOL_CATEGORY.modes,
-            name: 'Pan',
-            tool: { name: 'pan' },
-            cssIcon: 'fas fa-arrows-alt',
-            svgIcon: null,
-            enabled: true,
-            default: false,
-            active: false,
-            allowAnnotations: false,
-            hotkey: KEY_BINDING_ACTION.pan,
-            order: 2,
-          },
-        ];
-        return tools;
-      },
-    };
+    toolsService = MockService(ToolsService);
 
     stateService = <any>{
       featureFlagData$: of(),
@@ -358,6 +316,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingFiltersService = MockService(DrawingFiltersService);
     spyOnAllFunctions(drawingFiltersService);
 
+    notifyDetachedWindowService = MockService(NotifyDetachedWindowService);
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -376,6 +336,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent),
+        MockComponent(CanvasAlertComponent),
         MockComponent(LinkTakeoffComponent),
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountToastComponent),
@@ -395,7 +356,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
-        { provide: ToolsService, useFactory: () => toolsServiceStub },
+        { provide: ToolsService, useFactory: () => toolsService },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateService },
         { provide: CanvasStateService, useFactory: () => canvasStateService },
@@ -408,7 +369,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
         { provide: LinkedViewService, useFactory: () => linkedViewService },
-        { provide: notifyDetachedWindowService, useFactory: () => NotifyDetachedWindowService },
+        { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
         { provide: DrawingFiltersService, useValue: drawingFiltersService },
       ],
     }).compileComponents();
@@ -512,9 +473,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('should call notifyDetachedWindows() from  notifyDetachedWindowService', () => {
-    const stateService = TestBed.inject(StateService);
     stateService.enableDetachedWindows$ = of(true);
-    const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
     component.notityDetachedWindow$ = of(true);
 
     spyOn(notifyDetachedWindowService, "notifyDetachedWindows").and.returnValue();
@@ -536,7 +495,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   it('scales$ should be scaleService.scales$', () => {
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
-    const scalesService = TestBed.inject(ScalesService);
     scalesService.scales$ = of(<any>[
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
@@ -550,12 +508,9 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('should not filter scales$ when activedrawing is undefined', () => {
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.selectedDrawing$ = of(undefined);
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    stateService.selectedDrawing$ = of(undefined);
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
-    const scalesService = TestBed.inject(ScalesService);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
     component.isMultiPageRunInProgress$ = of(false);
     component.getScalesData();
@@ -566,10 +521,8 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('should filter scales$ when multiPageRunInprogress is true', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
-    const scalesService = TestBed.inject(ScalesService);
     scalesService.scales$ = of(<any>[
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
@@ -583,7 +536,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('should call showPointText$', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const groups = <any>[{ id: 'test' }];
     annotationsFacade.selectedCircleAnnotations$ = of(groups);
 
@@ -596,8 +548,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('canvasSettings$', () => {
     it('should set the mode for the adder-elevation pane', () => {
       component.adderElevationMode = '';
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.canvasSettings$ = of(<any>{
+      stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Elevation',
         adderValue: null,
       });
@@ -609,8 +560,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode', () => {
       component.adderElevationMode = 'Elevation';
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.canvasSettings$ = of(<any>{
+      stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Adder',
         adderValue: 15,
       });
@@ -624,8 +574,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should not set adder value using the user\'s canvas settings adder value if not in "Adder" mode', () => {
       component.adderElevationMode = '';
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.canvasSettings$ = of(<any>{
+      stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Elevation',
         adderValue: 999,
       });
@@ -643,7 +592,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('isLinkedViewSnackBarShown$', () => {
     it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.linkingInProgress$ is true', () => {
-      const linkedViewService = TestBed.inject(LinkedViewService);
       linkedViewService.linkingInProgress$ = of(true);
 
       component.defineObservables();
@@ -654,7 +602,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('Should set isLinkedViewSnackBarShown$ to false if linkedViewService.linkingInProgress$ is false', () => {
-      const linkedViewService = TestBed.inject(LinkedViewService);
       linkedViewService.linkingInProgress$ = of(false);
 
       component.defineObservables();
@@ -667,8 +614,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onLinkedViewNextBtnClicked', () => {
     it('Should resume the linked view process ', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-
       component.onLinkedViewNextBtnClicked();
 
       expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
@@ -677,8 +622,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onLinkedViewCancelled', () => {
     it('Should cancel run and reset any current linked views in progress ', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      const linkedViewService = TestBed.inject(LinkedViewService);
       spyOn(linkedViewService, 'resetTemporaryLinkedViews');
 
       component.onLinkedViewCancelled();
@@ -698,7 +641,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should add old scale to drawing when its having ScaleId', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       const component = fixture.componentInstance;
@@ -712,7 +654,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should return drawing when its having scale and scaleId ', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.allScales$ = of(<any>[{ id: '123', drawingUoM: {} }]);
       stateService.allDrawings$ = of(<any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]);
       const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -727,8 +668,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not break if allDrawings$ emits null', () => {
-      const stateService = TestBed.inject(StateService);
-
       stateService.allDrawings$ = of(null);
 
       // Now create component
@@ -740,7 +679,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should set the selected estimate id on ngOnInit', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('Estimate123');
       component.selectedEstimateId = null;
       component.ngOnInit();
@@ -750,8 +688,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('activeCanvasService.activeTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        canvasService.activeTool$.next('testTool');
+        activeCanvasService.activeTool$.next('testTool');
 
         expect(component.activeTool).toEqual('testTool');
       });
@@ -759,9 +696,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should close the adder-elevation panel and disable adder mode when activeTool is not connectedLine', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
-        const canvasService = TestBed.inject(ActiveCanvasService);
 
-        canvasService.activeTool$.next('testTool');
+        activeCanvasService.activeTool$.next('testTool');
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
@@ -770,9 +706,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should not close the adder-elevation panel nor disable adder mode when activeTool is connectedLine', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
-        const canvasService = TestBed.inject(ActiveCanvasService);
 
-        canvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeTool$.next('connectedLine');
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
@@ -780,9 +715,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should show the AutoCount toaster if the active tool is AutoCount', () => {
         component.isAutoCountToasterShown = false;
-        const canvasService = TestBed.inject(ActiveCanvasService);
 
-        canvasService.activeTool$.next(TOOLS.autoCount);
+        activeCanvasService.activeTool$.next(TOOLS.autoCount);
 
         expect(component.isAutoCountToasterShown).toBeTruthy();
       });
@@ -790,7 +724,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should show the AutoCount toaster if the active tool is AutoCount for secondary search', () => {
         component.isAutoCountToasterShown = false;
 
-        const activeCanvasService = TestBed.inject(ActiveCanvasService);
         spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
         activeCanvasService.activeTool$.next(TOOLS.autoCount);
@@ -801,17 +734,15 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should hide the AutoCount toaster if the active tool is not AutoCount', () => {
         component.isAutoCountToasterShown = true;
-        const canvasService = TestBed.inject(ActiveCanvasService);
 
-        canvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeTool$.next('connectedLine');
 
         expect(component.isAutoCountToasterShown).toBeFalsy();
       });
 
       it('should hide the auto count search result if the active tool is AutoCount', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(true);
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        canvasService.activeTool$.next(TOOLS.autoCount);
+        activeCanvasService.activeTool$.next(TOOLS.autoCount);
 
         component.isAutoCountSearchPatternVisible$.subscribe((value) => {
           expect(value).toEqual(false);
@@ -821,15 +752,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should hide the AutoCountPanel dialog if AutoCount tool is activated again', () => {
         component.isAutoCountPanelOpen = true;
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        canvasService.activeTool$.next(TOOLS.autoCount);
+        activeCanvasService.activeTool$.next(TOOLS.autoCount);
 
         expect(component.isAutoCountPanelOpen).toEqual(false);
       });
     });
 
     it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.currentDrawingScale$ = of(<any>{ id: 'test-scale-1' });
       component.currentScale = null;
       component.ngOnInit();
@@ -867,12 +796,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('list of drawings in dropdown', () => {
     it('should contain all drawings if search text is empty string', () => {
-      const stateService = <any>TestBed.inject(StateService);
       stateService.allDrawings$ = of([
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
         { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-      ]);
+      ] as Drawing[]);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -885,12 +813,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should contain only the drawings that match the search text', () => {
-      const stateService = <any>TestBed.inject(StateService);
       stateService.allDrawings$ = of([
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
         { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-      ]);
+      ] as Drawing[]);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -905,12 +832,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should place the "No drawing" drawing at the head of the list', () => {
-      const stateService = <any>TestBed.inject(StateService);
       stateService.allDrawings$ = of([
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
         { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-      ]);
+      ] as Drawing[]);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -926,7 +852,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('isActiveTakeoff$', () => {
     it('should set isActiveTakeoff to true if takeoffActive$ emits true', fakeAsync(() => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.takeoffActive$ = of(true);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -940,7 +865,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
 
     it('should set isActiveTakeoff to false if takeoffActive$ emits false', fakeAsync(() => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.takeoffActive$ = of(false);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -964,7 +888,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(null);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -975,7 +898,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should set isScaleSet to false if scaleId equals not set', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ scaleId: 'Not Set' });
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -988,7 +910,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('canvas toolbar', () => {
     it('should stream the active canvas command on ngOnInit', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
       annotationsFacade.activeCanvasCommand$ = of(dummyCanvasCommand);
 
@@ -1187,7 +1108,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
-        const linkedViewService = TestBed.inject(LinkedViewService);
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
         component.annotationFilterState = new AnnotationFilterState();
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
@@ -1200,7 +1120,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not reset the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
-        const linkedViewService = TestBed.inject(LinkedViewService);
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
 
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
@@ -1278,7 +1197,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(<Scale>{ id: '123' });
       component.activeScale = { id: '456' };
       const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
@@ -1289,7 +1207,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call setScaleOnDrawing with the default scale if state activeScale is undefined', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(undefined);
       component.activeScale = { id: '123' };
       const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
@@ -1319,7 +1236,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call cancelMerge when the activeDrawingScale emits', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(undefined);
 
       spyOn(component, 'cancelMerge');
@@ -1330,7 +1246,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call cancelSplit when the activeDrawingScale emits', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(undefined);
 
       spyOn(component, 'cancelSplit');
@@ -1360,7 +1275,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
       component.scaleMultiplier = 2;
 
@@ -1754,8 +1668,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('getCurrentRunCallBack', () => {
       it('should update the count and call updateCurrentAnnotationGroup with all raw shape data', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-
         const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
 
         const dummyEvent = { name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
@@ -1772,8 +1684,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should NOT update the count or call updateCurrentAnnotationGroup when the activeCommand is null', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-
         const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
 
         const dummyEvent = { name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack, data: { currentRun: [...dummyRawShapes] } };
@@ -2154,8 +2064,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('linkedViewPointPlaced Callback', () => {
       it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
         absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
-        const linkedViewService = TestBed.inject(LinkedViewService);
-        spyOn(linkedViewService, 'linkAdded').and.callFake((annotationGroup) => {});
+        spyOn(linkedViewService, 'linkAdded');
         component.annotationGroups = [];
         component.activeDrawing = <any>{ id: 'draw_123' };
         const event = {
@@ -2381,7 +2290,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('setElevation', () => {
     it('should call setActiveCommand with specified parameters', () => {
-      const toolsService = TestBed.inject(ToolsService);
       const expectedValue = 'testObject';
       const elevation = 10;
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
@@ -3249,7 +3157,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers when alive is true', () => {
-      const stateService = TestBed.inject(StateService);
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
       component.alive = true;
@@ -3260,7 +3167,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not set value for layers when alive is false', () => {
-      const stateService = TestBed.inject(StateService);
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
       component.alive = false;
@@ -3271,7 +3177,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call updateAnnotationFilterCategories when alive is true', () => {
-      const stateService = TestBed.inject(StateService);
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
@@ -3283,7 +3188,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not call updateAnnotationFilterCategories when alive is false', () => {
-      const stateService = TestBed.inject(StateService);
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
@@ -3298,7 +3202,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('annotationGroups$ subscribe in ngOnInit', () => {
     it(`should set value for annotationGroups and filter by drawing id is the same as the selected drawing,
     update the annotation filter categories, and run filtering on the annotation groups and set isMergeToastShown to false`, () => {
-      const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: '123' });
       const groups = <any>[
         { id: 'gid0', drawingId: '123' },
@@ -3306,10 +3209,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         { id: 'gid2', drawingId: '567' },
       ];
       annotationsFacade.annotationGroups$ = of(groups);
-
-      const linkedViewService = TestBed.inject(LinkedViewService);
-
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
@@ -3337,7 +3236,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       annotationsFacade.annotationGroups$ = of(<any>[]);
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
       // startSubscriptions() is called from ngOnInit, but that has its own call to setDefaultAnnotationFilterState
       component.startSubscriptions();
@@ -3359,7 +3257,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should filter annotation Groups based on selected sub job Id and active drawing id', () => {
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of({ id: '1', name: 'subJob 1' });
       spyOn(component, 'updateAnnotationFilterCategories');
       spyOn(component, 'onAnnotationFilterChange');
@@ -3515,7 +3412,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
         scaleId: null,
       };
-      const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'selectDrawing');
       spyOn(stateService, 'loadAllScales');
 
@@ -3608,7 +3504,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isMultiPageRunDrawingChanged = false;
       component.alive = true;
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
-      const stateService = TestBed.inject(StateService);
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
       stateService.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
@@ -3624,7 +3519,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isMultiPageRunDrawingChanged = true;
       component.alive = true;
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' });
-      const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
 
       fixture.detectChanges();
@@ -3694,7 +3588,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       describe('isAnnotationPanelEnabled$', () => {
         [true, false].forEach((value) =>
           it(`should provide value (${value}) based on feature flag`, () => {
-            const stateService = TestBed.inject(StateService);
             stateService.featureAnnotationProperties$ = hot('a', { a: value });
 
             component.ngOnInit();
@@ -3751,10 +3644,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should remove review annotations if review on drawing is in progress', () => {
         const searchId = '_searchId_';
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.selectedSearchId$ = of(searchId);
+        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+        stateService.selectedSearchId$ = of(searchId);
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -3768,7 +3659,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('onAutoCountToastCancelled', () => {
       it('should call setActiveCommand with resetActiveTool', () => {
         const setActiveCommandSpy = spyOn(component, 'processCommand');
-        const toolsService = TestBed.inject(ToolsService);
         const expectedValue = 'testObject';
         const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
 
@@ -3780,8 +3670,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should show AutocountPanel when no review on drawing in progress', () => {
         component.isAutoCountPanelOpen = false;
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
 
         component.onAutoCountToastCancelled();
 
@@ -3790,11 +3679,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should remove review annotations if review on drawing is in progress', () => {
         const searchId = '_searchId_';
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
 
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.selectedSearchId$ = of(searchId);
+        stateService.selectedSearchId$ = of(searchId);
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -3806,8 +3693,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
 
         component.onAutoCountToastCancelled();
 
@@ -3819,8 +3705,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should make AutoCountSearchResult dialog visible if define secondary search area is in progress', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
         component.onAutoCountToastCancelled();
 
@@ -4271,7 +4156,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should add linked views for the drawing once the filtering is complete', () => {
-        const linkedViewService = TestBed.inject(LinkedViewService);
         linkedViewService.getTemporaryLinksForDrawing = jasmine
           .createSpy('getTemporaryLinksForDrawing')
           .and.returnValue([{ id: '4' }]);
@@ -4443,11 +4327,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         const previousSearchId = '_previousSearchId_';
 
         spyOn(component.autoCountSearchResultComponent, 'init');
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
 
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.selectedSearchId$ = of(previousSearchId);
+        stateService.selectedSearchId$ = of(previousSearchId);
 
         component.ngOnInit();
         fixture.detectChanges();
@@ -4459,9 +4341,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should reset active tool if not review on drawing is in progress', () => {
         spyOn(component.autoCountSearchResultComponent, 'init');
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
-        const toolsService = TestBed.inject(ToolsService);
+        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
         const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
 
         component.onShowAutoCountSearchResult(searchResult);
@@ -4606,7 +4486,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call drawReviewResults command', () => {
-      const toolsService = TestBed.inject(ToolsService);
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
 
       component.onReviewOnDrawing(resultsToDraw);
@@ -4615,7 +4494,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call drawSearchResults command', () => {
-      const toolsService = TestBed.inject(ToolsService);
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
 
       component.onDrawAutoCountResults(resultsToDraw);
@@ -4628,8 +4506,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should show toaster when review on drawing is in progress', () => {
       component.activeTool = '_test_';
       component.isAutoCountToasterShown = false;
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      canvasService.reviewOnDrawingInProgress$ = of(true);
+      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -4639,8 +4516,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should hide AutocountPanel when review on drawing is in progress', () => {
       component.isAutoCountPanelOpen = true;
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      canvasService.reviewOnDrawingInProgress$ = of(true);
+      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -4734,7 +4610,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('should remove review annotations when change drawing', () => {
-    const stateService = TestBed.inject(StateService);
     stateService.selectedDrawing$ = of();
 
     component.ngOnInit();
@@ -4748,7 +4623,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isAutoCountRepeatSearchVisible = false;
 
       const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
-      const toolsService = TestBed.inject(ToolsService);
       spyOn(toolsService, 'buildSimpleCommand').and.returnValue(command);
       const setActiveCommandSpy = spyOn(component, 'processCommand');
 
@@ -5018,12 +4892,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       } as SearchResult;
 
       component.activeDrawing.imagePath = '_imagePath_';
-      const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.loadedDrawingUrl$ = of('_imagePathTest_');
 
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isCountedUpdated$ = of(false);
-      stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+      stateService.isCountedUpdated$ = of(false);
+      stateService.activeDrawingSearches$ = of([searchResult]);
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -5057,8 +4929,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isCountedUpdated$ = of(true);
+      stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(expected);
       const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
@@ -5078,9 +4949,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activeDrawing.pngPath = '_url';
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isCountedUpdated$ = of(false);
-      stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+      stateService.isCountedUpdated$ = of(false);
+      stateService.activeDrawingSearches$ = of([searchResult]);
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -5097,9 +4967,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activeDrawing.pngPath = '_url';
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isCountedUpdated$ = of(false);
-      stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+      stateService.isCountedUpdated$ = of(false);
+      stateService.activeDrawingSearches$ = of([searchResult]);
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -5122,13 +4991,11 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activeDrawing.imagePath = '_imagePath_';
       component.activeDrawing.pngPath = '_pngPath_';
 
-      const canvasManager = TestBed.inject(CanvasManager);
       (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
 
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isCountedUpdated$ = of(false);
-      stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+      stateService.isCountedUpdated$ = of(false);
+      stateService.activeDrawingSearches$ = of([searchResult]);
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -5159,8 +5026,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isCountedUpdated$ = of(true);
+      stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnoations);
       const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
@@ -5229,7 +5095,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -5254,7 +5119,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     }));
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -5372,7 +5236,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('create style modal', () => {
     it('should hide the modal on onCreateStyleCanceled', () => {
-      const stylesFacade = TestBed.inject(StylesFacade);
       spyOn(stylesFacade, 'toggleCreateStyleDialog');
       fixture.detectChanges();
       component.onCreateStyleCanceled();
@@ -5402,7 +5265,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('ngOnInit() should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
-    const stateService = TestBed.inject(StateService);
     stateService.featureQuantityColumn$ = of(true);
 
     fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
@@ -5413,7 +5275,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('ngOnInit() should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
-    const stateService = TestBed.inject(StateService);
     stateService.featureLengthCountAssemblies$ = of(true);
 
     fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
