@@ -35,3 +35,9 @@ export interface TransformMatrix {
   tx: number;
   ty: number;
 }
+
+
+export enum SortOrder {
+  asc = 'asc',
+  desc = 'desc'
+}

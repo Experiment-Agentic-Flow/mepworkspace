@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, SortOrder } from '@hcworkspace/shared/drawings/model';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -20,7 +20,7 @@ const getAllDrawings = createSelector(getDrawingsState, getActiveSort,
     const drawingList = [...state.drawingsList];
     const sorted = drawingList.sort(
       (a, b) => (a && '' + a[activeSort.sortBy]).localeCompare(b && b[activeSort.sortBy]))
-    if (activeSort && activeSort.sortOrder === 'asc') {
+    if (activeSort && activeSort.sortOrder === SortOrder.asc) {
       return sorted;
     }
     return sorted.reverse();
