@@ -79,4 +79,14 @@ describe('ItemManagerFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteTakeoff({estimateLineItemId: 'line-item-id', itemDescription: 'description' }));
     });
   });
+
+  describe('deleteLineItemsAndAnnotations', () => {
+    it('should dispatch an action that deletes line items and annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+      subject.deleteLineItemsAndAnnotations(["id1", "id2"]);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItemsAndAnnotations({estimateLineItemIds: ["id1", "id2"] }));
+    })
+  })
 });
