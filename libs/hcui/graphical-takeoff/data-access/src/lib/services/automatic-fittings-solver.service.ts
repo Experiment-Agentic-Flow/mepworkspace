@@ -9,13 +9,13 @@ import { NodeSolverService } from './nodesolver.service';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService, public nodeSolverService: NodeSolverService) {}
 
   generateAutomaticFittings(
     annotationGroup: AnnotationGroup,
     estimateLineItem: EstimateLineItem
   ): Observable<EstimateLineItem[]> {
-    if (annotationGroup == null || annotationGroup.annotations == null  || annotationGroup.annotations.length === 0) {
+    if (annotationGroup == null || annotationGroup.annotations == null || annotationGroup.annotations.length === 0) {
       return of([]);
     }
     if (estimateLineItem == null) {
@@ -35,13 +35,106 @@ export class AutomaticFittingsSolverService {
       const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
 
       if (bendAngle > 0) {
-        const lineItemBendSolution = this.getLineItemBendSolution(bendAngle, annotationGroup.id, connectorPoint.id, estimateLineItem);
-        const nodeStatus = NodeSolverService.getNode(lineItemBendSolution.toString());
+        const lineItemBendSolution = this.getLineItemBendSolution(
+          bendAngle,
+          annotationGroup.id,
+          connectorPoint.id,
+          estimateLineItem
+        );
+        const nodeStatus = this.nodeSolverService.getNode(lineItemBendSolution.toString());
         lineItemsBends.push(lineItemBendSolution);
       }
     });
 
     return of(lineItemsBends);
+  }
+
+  private getLineItemBendJson(
+    bendAngle: number,
+    annotationGroupId: string,
+    annotationId: string,
+    estimateLineItem: EstimateLineItem
+  ): string {
+    const jsonNode = {
+      $id: '1',
+      Elements: [
+        {
+          $id: '2',
+          Connectors: [
+            {
+              $id: '3',
+              ConnectionIds: [],
+              Id: '76a4474c-a1e9-4a73-8ba4-40278fbedb9d',
+              PropertySet: {
+                diameter: 52.0,
+                systemType: 'systemType',
+                connectionType: 13,
+                direction: {
+                  X: 0.0,
+                  Y: 1.0,
+                  Z: 0.0,
+                },
+                origin: {
+                  X: 500.0,
+                  Y: 0.0,
+                  Z: 0.0,
+                },
+              },
+            },
+          ],
+          Id: '2b3d01a4-9f4b-4288-a39c-e4cdfdb11aa5',
+          PropertySet: {
+            category: 9,
+            pipeLength: 500.0,
+            isInputElement: true,
+          },
+        },
+        {
+          $id: '4',
+          Connectors: [
+            {
+              $id: '5',
+              ConnectionIds: [],
+              Id: 'b7702cdc-90c9-41e6-8172-2b90e7638fa5',
+              PropertySet: {
+                diameter: 52.0,
+                connectionType: 13,
+                systemType: 'systemType',
+                direction: {
+                  X: 1.0,
+                  Y: 0.0,
+                  Z: 0.0,
+                },
+                origin: {
+                  X: 500.0,
+                  Y: 0.0,
+                  Z: 0.0,
+                },
+              },
+            },
+          ],
+          Id: '8af889be-4273-4c79-b7bf-c65e369af028',
+          PropertySet: {
+            category: 9,
+            pipeLength: 400.0,
+            isInputElement: true,
+          },
+        },
+      ],
+      Id: 'ef7402ad-1243-4e86-bcb7-d9052dacfbf9',
+      PropertySet: {
+        intersectionPoint: {
+          X: 500,
+          Y: 0,
+          Z: 0,
+        },
+        productLines: ['aaff56db-106d-4449-9b97-4131d94db27c'],
+      },
+    };
+
+    let nodeString = JSON.stringify(jsonNode);
+
+    return nodeString;
   }
 
   private getLineItemBendSolution(
@@ -50,9 +143,12 @@ export class AutomaticFittingsSolverService {
     annotationId: string,
     estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
-
-    let itemDescription = `${this.translocoService.translate('graphicalTakeoff.automaticFittings.bend')} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} | ${estimateLineItem.itemDescription}`;
-    if(estimateLineItem.sizeString) {
+    let itemDescription = `${this.translocoService.translate(
+      'graphicalTakeoff.automaticFittings.bend'
+    )} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} | ${
+      estimateLineItem.itemDescription
+    }`;
+    if (estimateLineItem.sizeString) {
       itemDescription = itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
     }
 
