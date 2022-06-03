@@ -9,11 +9,11 @@ import { catchError } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class NodesolverService {
+export class NodeSolverService {
   constructor(
     @Inject(GraphicalTakeoffConfigService) private env: GraphicalTakeoffConfig,
     public http: HttpClient,
-    private logsFacade: LogsFacade,) {}
+    private logsFacade: LogsFacade) {}
 
   public getNode( message: string): Observable<any> {
 
@@ -39,5 +39,4 @@ export class NodesolverService {
       return of(result as T);
     };
   }
-}
 }
