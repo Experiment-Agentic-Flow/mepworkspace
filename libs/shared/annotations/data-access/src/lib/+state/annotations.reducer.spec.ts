@@ -326,7 +326,7 @@ describe('Annotations Reducer', () => {
     it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
       const state = <any>{ ...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true };
       const action = annotationsActions.deleteAnnotationGroupById('payload');
-      const result: AnnotationsState = annotationsReducer(state, action);
+      const result = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.isAnnotationGroupError).toBe(false);
       expect(result.isAnnotationGroupDeleted).toBe(false);
@@ -345,7 +345,7 @@ describe('Annotations Reducer', () => {
   });
 
   describe('deleteAnnotationGroupByIdSuccess', () => {
-    it('should remove the deleted annotation group with the passed in group id when deleteAnnotationGroupByIdSuccess action is executed', () => {
+    it('should remove the deleted annotation group with the passed in group id', () => {
       const state = {
         ...initialState,
         annotationGroups: [
@@ -371,6 +371,48 @@ describe('Annotations Reducer', () => {
 
       const action = annotationsActions.deleteAnnotationGroupByIdSuccess('111');
       const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '156',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '123456',
+          measureType: 'count',
+        },
+      ]);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+      expect(result.isAnnotationGroupDeleted).toBe(true);
+    });
+
+    it('should remove the deleted annotation group linked with deleted group id', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '222',
+            annotations: [{}, { multiDrawingLink: { allCounts: [{ groupId: 'group-id-to-delete' }] } }],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            measureType: 'count',
+          },
+          {
+            id: '156',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ],
+        isAnnotationGroupDeleted: false,
+      } as AnnotationsState;
+      const action = annotationsActions.deleteAnnotationGroupByIdSuccess('group-id-to-delete');
+
+      const result: AnnotationsState = annotationsReducer(state, action);
+
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
         {
