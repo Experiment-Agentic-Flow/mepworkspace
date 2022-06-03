@@ -1,9 +1,9 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
@@ -122,6 +122,52 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(component.selectedAssemblyId).toBeNull();
       expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  describe('OnContentReady', () => {
+    it('should prepare no data text on content ready', fakeAsync(() => {
+      const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('noDataText').and.returnValue('noData');
+      translateSpy.and.callThrough();
+
+      const grid = document.createElement('div');
+      const noDataSpan = document.createElement('span');
+      noDataSpan.className = 'dx-datagrid-nodata';
+      grid.append(noDataSpan);
+      const contentReadyEventArgs = {
+        component: {
+          element: () => grid
+        },
+      } as any;
+
+      const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      tick(100);
+
+      expect(noDataSpan.innerText).toEqual('noData');
+    }));
+
+    it('should not show the no data text when grid have items', () => {
+      const grid = document.createElement('div');
+      const contentReadyEventArgs = {
+        component: {
+          element: () => grid
+        },
+      } as any;
+
+      const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      expect(grid.innerHTML).toEqual('');
     });
   });
 });
