@@ -105,7 +105,7 @@ describe('OrderItemsComponent', () => {
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.css('mep-grid')).componentInstance as MEPGridComponent;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: { [`${columnDefinition.quantity.dataField}`]: 1 },
         column: { dataField: columnDefinition.quantity.dataField },
@@ -115,7 +115,7 @@ describe('OrderItemsComponent', () => {
     });
 
     it(
-      'should call onSelectionChange',
+      'should assign selected order item to selectedRow$ subject when a grid row is selected',
       waitForAsync(() => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -128,11 +128,10 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('Delete button', () => {
-    let mepGrid: MEPGridComponent;
     let deleteButton: MEPToolbarItem;
 
     beforeEach(() => {
-      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'order-items-delete-item');
     });
 
@@ -140,52 +139,40 @@ describe('OrderItemsComponent', () => {
       expect(toolbar).toBeTruthy();
     });
 
-    it(
-      'should be disabled if no row is selected',
-      waitForAsync(() => {
-        component.selectedRow$.next(null);
-        fixture.detectChanges();
-        deleteButton.disableItem$.subscribe((value) => expect(value).toBeTruthy());
-      })
-    );
+    it('should be disabled if no row is selected', () => {
+      component.selectedRow$.next(null);
+      fixture.detectChanges();
+      deleteButton.disableItem$.subscribe((value) => expect(value).toBeTruthy());
+    });
 
-    it(
-      'should be enabled if a row is selected',
-      waitForAsync(() => {
-        component.selectedRow$.next({});
-        fixture.detectChanges();
-        deleteButton.disableItem$.subscribe((value) => expect(value).toBeFalsy());
-      })
-    );
+    it('should be enabled if a row is selected', () => {
+      component.selectedRow$.next({});
+      fixture.detectChanges();
+      deleteButton.disableItem$.subscribe((value) => expect(value).toBeFalsy());
+    });
 
-    it(
-      'if button is disabled should show disabled tooltip',
-      waitForAsync(() => {
-        const transloco = TestBed.inject(TranslocoService);
-        spyOn(transloco, 'translate');
+    it('should display disabled tooltip when button is disabled', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate');
 
-        deleteButton.tooltipText$.subscribe();
-        component.selectedRow$.next(null);
+      deleteButton.tooltipText$.subscribe();
+      component.selectedRow$.next(null);
 
-        expect(transloco.translate).toHaveBeenCalledWith(
-          'procurementProjects.projectDetails.orders.orderItems.deleteIconTooltip.disabled'
-        );
-      })
-    );
+      expect(transloco.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.orders.orderItems.deleteIconTooltip.disabled'
+      );
+    });
 
-    it(
-      'if button is enabled should show enabled tooltip',
-      waitForAsync(() => {
-        const transloco = TestBed.inject(TranslocoService);
-        spyOn(transloco, 'translate');
+    it('it should display enabled tooltip when button is enabled', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate');
 
-        deleteButton.tooltipText$.subscribe();
-        component.selectedRow$.next({});
+      deleteButton.tooltipText$.subscribe();
+      component.selectedRow$.next({});
 
-        expect(transloco.translate).toHaveBeenCalledWith(
-          'procurementProjects.projectDetails.orders.orderItems.deleteIconTooltip.enabled'
-        );
-      })
-    );
+      expect(transloco.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.orders.orderItems.deleteIconTooltip.enabled'
+      );
+    });
   });
 });
