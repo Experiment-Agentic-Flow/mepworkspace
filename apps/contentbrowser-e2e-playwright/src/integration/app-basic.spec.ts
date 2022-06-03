@@ -13,12 +13,17 @@ test.describe('Content Browser basic tests', () => {
   test.beforeAll(async ({ url, username, password }) => {
     pagePO = new AppPage(url, username, password);
     const requestResponse = await pagePO.getAccessToken();
-    accessToken = requestResponse.body.accessToken;
+    accessToken = requestResponse.accessToken;
   });
 
   test.beforeEach(async ({ page }) => {
     const computedUrl = pagePO.computeUrl(accessToken);
     await page.goto(computedUrl);
+    page.on('response', async (response) => {
+      if (response.status() == 401) {
+        await page.goto(computedUrl);
+      }
+    });
   });
 
   // basic test in order to see if playwright is configured correctly
@@ -26,5 +31,5 @@ test.describe('Content Browser basic tests', () => {
     await page.locator('.selection-button').first().click();
 
     await expect(page.locator('.selection-button').first()).toHaveText('Piping');
-  });
+  });  
 });
