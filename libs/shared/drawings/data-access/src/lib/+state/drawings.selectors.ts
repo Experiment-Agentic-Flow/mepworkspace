@@ -11,19 +11,9 @@ const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) =>
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 const getActiveSort = createSelector( getDrawingsState, (state) => state.activeSort);
 
-const getAllDrawings = createSelector(getDrawingsState, getActiveSort,
-  (state: DrawingsState, activeSort) => {
-    if (!activeSort) {
-      return state.drawingsList;
-    }
-    
-    const sorted = state.drawingsList.sort(
-      (a, b) => (a && '' + a[activeSort.sortBy]).localeCompare(b && b[activeSort.sortBy]))
-    if (activeSort && activeSort.sortOrder === SortOrder.asc) {
-      return sorted;
-    }
-    return sorted.reverse();
-  });
+const getAllDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.drawingsList;
+ });
 
 const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
   return state.convertingList;

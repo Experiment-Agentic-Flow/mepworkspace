@@ -71,43 +71,12 @@ describe('Drawings Selectors', () => {
 
   describe('Drawings Selectors', () => {
     describe('getAllDrawings()', () => {
-      it('should return list of drawings when activeSort is undefined', () => {
-        storeState.drawings.drawingsList = [createDrawings('id-1', 'drawing-1'), createDrawings('id-2', 'drawing-2'), createDrawings('id-3', 'drawing-3')],
-          storeState.drawings.activeSort = undefined;
+      it('should return the list of drawings', () => {
         const results = drawingsQuery.getAllDrawings(storeState);
+        const selId = results[1].id;
 
         expect(results.length).toBe(3);
-        expect(results).toEqual([createDrawings('id-1', 'drawing-1'), createDrawings('id-2', 'drawing-2'), createDrawings('id-3', 'drawing-3')],);
-      });
-
-      it('should return list of drawings as desc order when  sortOrder is desc', () => {
-        const drawings = [{ scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }];
-        storeState = {
-          drawings: {
-            ...storeState.drawings,
-            drawingsList: drawings,
-            activeSort: { sortBy: 'scale', sortOrder: SortOrder.desc}
-          },
-        };
-
-        const results = drawingsQuery.getAllDrawings(storeState);
-        expect(results.length).toBe(3);
-        expect(results).toEqual(<any>[{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }]);
-      });
-
-      it('should return list of drawings as asc order when  sortOrder is asc', () => {
-        const drawings = [{ scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }];
-        storeState = {
-          drawings: {
-            ...storeState.drawings,
-            drawingsList: drawings,
-            activeSort: { sortBy: 'scale', sortOrder: SortOrder.asc }
-          },
-        };
-        
-        const results = drawingsQuery.getAllDrawings(storeState);
-        expect(results.length).toBe(3);
-        expect(results).toEqual(<any>[{ scale: 'drawing-1' }, { scale: 'drawing-2' }, { scale: 'drawing-3' }]);
+        expect(selId).toBe('DRAWING-BBB');
       });
     });
 
