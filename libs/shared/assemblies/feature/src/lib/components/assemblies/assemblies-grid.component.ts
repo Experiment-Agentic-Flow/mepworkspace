@@ -11,7 +11,6 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
-
 @Component({
   selector: 'mep-assemblies-grid',
   templateUrl: './assemblies-grid.component.html',
@@ -28,7 +27,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   selectedRow = new BehaviorSubject<Assembly>(undefined);
 
   @Input() set selectedFolder(value: AssemblyFolder) {
-
     if (value) {
       this.selectedFolderValue = value;
       this.isSpinnerVisible = true;
@@ -43,8 +41,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private router: Router,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
-    private toastService: ToastService,
-  ) { }
+    private toastService: ToastService
+  ) {}
 
   ngOnInit(): void {
     this.setupGridOptions();
@@ -66,17 +64,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);
-        this.toastService.success(
-          this.translocoService.translate('assemblies.assembliesGrid.successDelete')
-        );
+        this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
         this.isSpinnerVisible = false;
       },
       () => {
-        this.toastService.error(
-          this.translocoService.translate('assemblies.assembliesGrid.failureDelete')
-        );
+        this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'));
         this.isSpinnerVisible = false;
-      });
+      }
+    );
   }
 
   setupDataSource(folderId) {
@@ -92,6 +87,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.columnAutoWidth = false;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
@@ -108,8 +104,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           .asObservable()
           .pipe(
             map((row) =>
-              row ?
-                this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
+              row
+                ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
                 : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
             )
           ),

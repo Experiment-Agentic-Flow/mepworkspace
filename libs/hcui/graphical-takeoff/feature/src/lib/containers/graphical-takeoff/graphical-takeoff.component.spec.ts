@@ -829,6 +829,29 @@ describe('GraphicalTakeoffComponent', () => {
         expect(takeoffAddItemComponentReadyEventArgs.api.setQuantity).toHaveBeenCalledWith(22.5);
         expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(true);
       }));
+
+      it('updateSelectedAssemblyQuantities should not be called when quantity is undefined', fakeAsync(() => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'updateSelectedAssemblyQuantities');
+        takeoffAddItemComponentReadyEventArgs = {
+          estimateLineItem: <EstimateLineItem>{ id: '1', isAssembly: true },
+          api: {
+            commit: () => { },
+            cancel: () => { },
+            clearItemQuantity: () => { },
+          },
+        };
+        component.featureLengthCountAssemblies = true;
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        tick(0);
+
+        canvasAssemblyQuantitiesChangeSubject.next(undefined);
+
+        expect(stateService.updateSelectedAssemblyQuantities).not.toHaveBeenCalled();
+      }));
     });
 
     describe('Save Annotations Success', () => {
