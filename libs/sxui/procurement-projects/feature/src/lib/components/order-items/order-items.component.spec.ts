@@ -77,6 +77,11 @@ describe('OrderItemsComponent', () => {
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     });
 
+    it('should show the row selector', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+    });
+
     it('should show warning notification if order item quantity value is zero', () => {
       const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
       columnDefinition.quantity.dataField = 'quantity';

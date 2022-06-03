@@ -6,3 +6,9 @@
   background-color: white;
   height: 634px;
 }
+
+:host ::ng-deep .dx-toolbar {
+  .dx-toolbar-items-container {
+    height: 32px !important;
+  }
+}

@@ -70,8 +70,8 @@ export class OrderItemsComponent implements OnInit {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.height = '500px';
-    this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.onSelectionChanged = this.onSelectionChange;
+    this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
     });
@@ -109,7 +109,7 @@ export class OrderItemsComponent implements OnInit {
     ];
   }
 
-  onSelectionChange = (event) => {
+  onSelectionChanged = (event) => {
     this.selectedRow$.next(event.selectedRowsData[0]);
   };
 }
