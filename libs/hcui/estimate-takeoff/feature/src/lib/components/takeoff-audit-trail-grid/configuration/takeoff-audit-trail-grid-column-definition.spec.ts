@@ -100,6 +100,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'count',
           alignment: 'right',
+          width: 95,
           customCellTemplate: {
             templateName: 'countLengthTemplate',
             component: CountLengthCellTemplateComponent,
@@ -116,6 +117,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'length',
           alignment: 'right',
+          width: 95,
           customCellTemplate: {
             templateName: 'countLengthTemplate',
             component: CountLengthCellTemplateComponent,
