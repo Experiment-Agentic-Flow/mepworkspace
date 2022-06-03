@@ -17,8 +17,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
-import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from '../../models/estimate-constants';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
@@ -45,10 +45,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
   hideCopyEstimateButton$ = new BehaviorSubject(false);
+  selectedEstimate: HcuiEstimateViewModel;
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
-  isCopyJobPopUpVisible: boolean;
+  isCopyJobPopUpVisible = false;
   hasEstimates: boolean;
 
   constructor(
@@ -260,10 +261,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   copyEstimate(estimate: HcuiEstimateViewModel) {
+    this.selectedEstimate = estimate;
     this.isCopyJobPopUpVisible = true;
   }
-
-  onCloseCopyJobPopup() {
+ 
+  onCloseCopyJobPopup(e) {
     this.isCopyJobPopUpVisible = false;
+    if (e){
+      this.estimatesFacade.loadAll();
+    }
   }
 }

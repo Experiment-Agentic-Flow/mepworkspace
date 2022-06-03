@@ -6,7 +6,7 @@ import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -52,6 +52,10 @@ export class SharedAnnotationStateService extends StateService {
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
+  featureQuantityColumn$: Observable<boolean>;
+  featureLengthCountAssemblies$: Observable<boolean>;
+  selectedSubJob$: Observable<SubJob>;
+  enableDetachedWindows$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -157,7 +161,8 @@ export class SharedAnnotationStateService extends StateService {
         map(scale => scale?.scaleType === ScaleType.NoScale));
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
-   
+    this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
+    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
 
       //end of constructor
   }

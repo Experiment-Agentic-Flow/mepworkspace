@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -7,16 +8,18 @@ import ActiveTool, { CanvasTool } from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
+import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
+import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
+import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
-import PendingSelectionManager from '../core/pending-selection.manager';
-import AnnotationOutlineManager from '../core/annotation-outline.manager';
+
+const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
@@ -27,7 +30,6 @@ describe('ObjectEventsProcessor', () => {
   let workspaceUtil: WorkspaceUtil;
   let pendingSelectionManager: PendingSelectionManager;
   let annotationOutlineManager: AnnotationOutlineManager;
-
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -55,15 +57,23 @@ describe('ObjectEventsProcessor', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
+    spyOn(Utilities, 'clearCanvasTextObjects');
+    spyOn(Utilities, 'displayAreaAndPerimeter');
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
     pendingSelectionManager = <any>{
-      anyPendingSelection() { return false },
-      verifySelection(object) { return false },
-      completeSelection(object) { return }
-    }
+      anyPendingSelection() {
+        return false;
+      },
+      verifySelection(object) {
+        return false;
+      },
+      completeSelection(object) {
+        return;
+      },
+    };
 
     annotationOutlineManager = MockService(AnnotationOutlineManager);
     spyOnAllFunctions(annotationOutlineManager);
@@ -76,13 +86,11 @@ describe('ObjectEventsProcessor', () => {
     spyOn(Calculate, 'setAndRenderPolygonArea');
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
 
-    CallbackHandler.invoke = () => { };
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
-
-    spyOn(Utilities, 'clearCanvasTextObjects');
-    spyOn(Utilities, 'displayAreaAndPerimeter');
+   
     (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.callFake((modifiedObjects) => new Set(modifiedObjects));
 
     objectEventsProcessor = TestBed.configureTestingModule({
@@ -109,12 +117,12 @@ describe('ObjectEventsProcessor', () => {
         },
         {
           provide: PendingSelectionManager,
-          useValue: pendingSelectionManager
+          useValue: pendingSelectionManager,
         },
         {
           provide: AnnotationOutlineManager,
-          useValue: annotationOutlineManager
-        }
+          useValue: annotationOutlineManager,
+        },
       ],
     }).inject(ObjectEventsProcessor);
   });
@@ -234,6 +242,85 @@ describe('ObjectEventsProcessor', () => {
         expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
     });
+
+    describe('checkForLegendScale', () => {
+      let legendOnCanvas;
+
+      beforeEach(() => {
+        legendOnCanvas = {
+          groupType: GROUP_TYPE.legend,
+          scaleX: 0,
+          scaleY: 0,
+          set: (propObject) => {
+            const properties = Object.getOwnPropertyNames(propObject);
+
+            properties.forEach((property) => {
+              legendOnCanvas[property] = propObject[property];
+            });
+
+            return {
+              setCoords: () => {},
+            };
+          },
+          id: 'id',
+        };
+      });
+
+      [
+        {
+          scaleX: 0.6,
+          scaleY: 0.6,
+          scenario: 'not scale legend',
+        },
+        {
+          scaleX: 0.6,
+          scaleY: 0.5,
+          scenario: 'not scale legend',
+        },
+        {
+          scaleX: 0.5,
+          scaleY: 0.6,
+          scenario: 'not scale legend',
+        },
+        {
+          scaleX: 0.5,
+          scaleY: 0.5,
+          scenario: 'not scale legend',
+        },
+        {
+          scaleX: 0.4,
+          scaleY: 0.4,
+          scenario: 'scale legend to 0.5',
+        },
+        {
+          scaleX: 0.4,
+          scaleY: 0.6,
+          scenario: 'scale legend to 0.5',
+        },
+        {
+          scaleX: 0.6,
+          scaleY: 0.4,
+          scenario: 'scale legend to 0.5',
+        },
+      ].forEach((testCase) => {
+        it(`should ${testCase.scenario} if scale is [scaleX: ${testCase.scaleX} ,scaleY: ${testCase.scaleY}]`, () => {
+          legendOnCanvas.scaleX = testCase.scaleX;
+          legendOnCanvas.scaleY = testCase.scaleY;
+
+          const args = { target: legendOnCanvas };
+
+          objectEventsProcessor.onObjectsModified(args);
+
+          if (testCase.scaleX < 0.5 || testCase.scaleY < 0.5) {
+            expect(legendOnCanvas.scaleX).toEqual(0.5);
+            expect(legendOnCanvas.scaleY).toEqual(0.5);
+          } else {
+            expect(legendOnCanvas.scaleX).toEqual(testCase.scaleX);
+            expect(legendOnCanvas.scaleY).toEqual(testCase.scaleY);
+          }
+        });
+      });
+    });
   });
 
   describe('onSelectionCreated events', () => {
@@ -243,32 +330,32 @@ describe('ObjectEventsProcessor', () => {
 
     [
       // TODO: { groupType: 'highlighterLine', type: 'circle', expected: false },
-      { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', expected: false },
-      { groupType: 'polygonCircle', type: 'polygonCircle', expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, type: 'polygonWorkspaceCircle', expected: false },
+      { groupType: GROUP_TYPE.polygonCircle, type: 'polygonCircle', expected: false },
 
-      { groupType: 'searchBox', type: 'rectangle', expected: true },
-      { groupType: 'arrow', type: 'line', expected: true },
-      { groupType: 'arrow', type: 'circle', expected: true },
-      { groupType: 'arrow', type: 'triangle', expected: true },
-      { groupType: 'calibrationLine', type: 'circle', expected: true },
-      { groupType: 'calibrationLine', type: 'line', expected: true },
-      { groupType: 'connectedPolygon', type: 'polyVertex', expected: true },
-      { groupType: 'connectedPolygon', type: 'polygon', expected: true },
-      { groupType: 'circle', type: 'circle', expected: true },
-      { groupType: 'dimensionLine', type: 'amorphousVertex', expected: true },
-      { groupType: 'dimensionLine', type: 'line', expected: true },
-      { groupType: 'highlighter', type: 'path', expected: true },
-      { groupType: 'highlighterLine', type: 'line', expected: true },
-      { groupType: 'linkedView', type: 'group', expected: true },
-      { groupType: 'rectangleWorkspace', type: 'rectangle', expected: true },
-      { groupType: 'polygonWorkspace', type: 'polygonWorkspace', expected: true },
-      { groupType: 'stickyNote', type: 'stickyNote', expected: true },
-      { groupType: 'connectedLine', type: 'circle', expected: true },
-      { groupType: 'connectedLine', type: 'line', expected: true },
-      { groupType: 'rectangle', type: 'rect', expected: true },
-      { groupType: 'searchResults', type: 'circle', expected: true },
-      { groupType: 'pointGroup', type: 'circle', expected: true },
-      { groupType: 'legend', type: 'group', expected: true },
+      { groupType: GROUP_TYPE.searchBox, type: 'rectangle', expected: true },
+      { groupType: GROUP_TYPE.arrow, type: 'line', expected: true },
+      { groupType: GROUP_TYPE.arrow, type: 'circle', expected: true },
+      { groupType: GROUP_TYPE.arrow, type: 'triangle', expected: true },
+      { groupType: GROUP_TYPE.calibrationLine, type: 'circle', expected: true },
+      { groupType: GROUP_TYPE.calibrationLine, type: 'line', expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, type: 'polyVertex', expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, type: 'polygon', expected: true },
+      { groupType: GROUP_TYPE.circle, type: 'circle', expected: true },
+      { groupType: GROUP_TYPE.dimensionLine, type: 'amorphousVertex', expected: true },
+      { groupType: GROUP_TYPE.dimensionLine, type: 'line', expected: true },
+      { groupType: GROUP_TYPE.highlighter, type: 'path', expected: true },
+      { groupType: GROUP_TYPE.highlighterLine, type: 'line', expected: true },
+      { groupType: GROUP_TYPE.linkedView, type: 'group', expected: true },
+      { groupType: GROUP_TYPE.rectangleWorkspace, type: 'rectangle', expected: true },
+      { groupType: GROUP_TYPE.polygonWorkspace, type: 'polygonWorkspace', expected: true },
+      { groupType: GROUP_TYPE.stickyNote, type: 'stickyNote', expected: true },
+      { groupType: GROUP_TYPE.connectedLine, type: 'circle', expected: true },
+      { groupType: GROUP_TYPE.connectedLine, type: 'line', expected: true },
+      { groupType: GROUP_TYPE.rectangle, type: 'rect', expected: true },
+      { groupType: GROUP_TYPE.searchResults, type: 'circle', expected: true },
+      { groupType: GROUP_TYPE.pointGroup, type: 'circle', expected: true },
+      { groupType: GROUP_TYPE.legend, type: 'group', expected: true },
     ].forEach((testCase) => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
         testCase.groupType
@@ -283,70 +370,76 @@ describe('ObjectEventsProcessor', () => {
           length: 10.596,
           area: 45.785,
         };
-          const event = {
-            target: object,
-            e: {
-              offsetX: 10,
-              offsetY: 10,
-            },
-          };
+        const event = {
+          target: object,
+          e: {
+            offsetX: 10,
+            offsetY: 10,
+          },
+        };
 
-          objectEventsProcessor.onObjectSelected(event);
+        objectEventsProcessor.onObjectSelected(event);
 
-          if (testCase.expected) {
-            expect(utilities.selectObjectsByGroup).toHaveBeenCalled();
-            expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
-          } else {
-            expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
-            expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
-          }
+        if (testCase.expected) {
+          expect(utilities.selectObjectsByGroup).toHaveBeenCalled();
+          expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
+        } else {
+          expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
+          expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
+        }
 
-          if (testCase.groupType === 'polygonWorkspaceCircle' || testCase.groupType === 'polygonCircle') {
-            expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-          } else {
-            expect(CallbackHandler.invoke).toHaveBeenCalledWith(
-              jasmine.objectContaining({ name: Constants.CALLBACK.objectsSelectedCallBack })
-            );
-          }
-        });
+        if (
+          testCase.groupType === GROUP_TYPE.polygonWorkspaceCircle ||
+          testCase.groupType === GROUP_TYPE.polygonCircle
+        ) {
+          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        } else {
+          expect(CallbackHandler.invoke).toHaveBeenCalledWith(
+            jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack })
+          );
+        }
+      });
     });
 
     [
-      { groupType: 'connectedLine', type: 'circle', expected: true },
-      { groupType: 'connectedLine', type: 'line', expected: true },
-      { groupType: 'rectangle', type: 'rect', expected: false },
+      { groupType: GROUP_TYPE.connectedLine, type: 'circle', expected: true },
+      { groupType: GROUP_TYPE.connectedLine, type: 'line', expected: true },
+      { groupType: GROUP_TYPE.rectangle, type: 'rect', expected: false },
     ].forEach((testCase) => {
-      it(`should${testCase.expected ? ' ' : ' not'} call annotationOutlineManager.create() for groupType: ${testCase.groupType
-        } and type: ${testCase.type}`, () => {
-          ActiveTool.setTool({ name: '' } as CanvasTool);
-          ActiveCanvas.groupMode = true;
+      it(`should${testCase.expected ? ' ' : ' not'} call annotationOutlineManager.create() for groupType: ${
+        testCase.groupType
+      } and type: ${testCase.type}`, () => {
+        ActiveTool.setTool({ name: '' } as CanvasTool);
+        ActiveCanvas.groupMode = true;
 
-          const object = {
-            groupType: testCase.groupType,
-            type: testCase.type,
-            groupId: 'testGroupId',
-            length: 10.596,
-            area: 45.785,
-          };
+        const object = {
+          groupType: testCase.groupType,
+          type: testCase.type,
+          groupId: 'testGroupId',
+          length: 10.596,
+          area: 45.785,
+        };
 
-          const event = {
-            target: object,
-            e: {
-              offsetX: 10,
-              offsetY: 10,
-            },
-          };
+        const event = {
+          target: object,
+          e: {
+            offsetX: 10,
+            offsetY: 10,
+          },
+        };
 
-          (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue(testCase.expected ? <any>{ groupid: 'testGroupoid' } : null);
+        (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue(
+          testCase.expected ? <any>{ groupid: 'testGroupoid' } : null
+        );
 
-          objectEventsProcessor.onObjectSelected(event);
+        objectEventsProcessor.onObjectSelected(event);
 
-          if (testCase.expected) {
-            expect(annotationOutlineManager.create).toHaveBeenCalled();
-          } else {
-            expect(annotationOutlineManager.create).not.toHaveBeenCalled();
-          }
-        });
+        if (testCase.expected) {
+          expect(annotationOutlineManager.create).toHaveBeenCalled();
+        } else {
+          expect(annotationOutlineManager.create).not.toHaveBeenCalled();
+        }
+      });
     });
 
     it('should create circles for each point of connectedPolygon and add its on canvas ', () => {
@@ -364,7 +457,7 @@ describe('ObjectEventsProcessor', () => {
       addedCirclesOnCanvas.forEach((circle, index) => {
         expect(circle.polygon).toBe(polygon);
         expect(circle.type).toEqual('polygonCircle');
-        expect(circle.groupType).toEqual('polygonCircle');
+        expect(circle.groupType).toEqual(GROUP_TYPE.polygonCircle);
         expect(circle.left).toEqual(polygon.points[index].x);
         expect(circle.top).toEqual(polygon.points[index].y);
         expect(circle.originX).toEqual('center');
@@ -414,7 +507,7 @@ describe('ObjectEventsProcessor', () => {
       });
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith(
-        jasmine.objectContaining({ name: Constants.CALLBACK.selectionClearedCallBack })
+        jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack })
       );
     });
 
@@ -557,6 +650,46 @@ describe('ObjectEventsProcessor', () => {
     });
   });
 
+  describe('onMouseDown events to check legend sort', () => {
+    let legend;
+    beforeEach(() => {
+      legend = AnnotationsHelper.generateAnnotationObjects.legend();
+    });
+
+    it('should invoke sortLegend call back', () => {
+      const invocation = {
+        name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
+        type: 'legend',
+        data: { columnHeaderId: 'columnHeaderId' },
+      };
+      const subTargets = [{ id: 'columnHeaderId' }];
+      objectEventsProcessor.onMouseDown({ target: legend, subTargets: subTargets });
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+    });
+
+    [null, undefined].forEach((item) => {
+      it('should not invoke sortLegend without target', () => {
+        objectEventsProcessor.onMouseDown({ target: item });
+        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should not invoke sortLegend with not selectable target', () => {
+      legend.selectable = false;
+      objectEventsProcessor.onMouseDown({ target: legend });
+
+      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+    });
+
+    it('should not invoke sortLegend if target is not legend', () => {
+      legend.groupType = AnnotationsConstants.GROUP_TYPE.areaAnnotation;
+      objectEventsProcessor.onMouseDown({ target: legend });
+
+      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+    });
+  });
+
   describe('onMouseDoubleClick', () => {
     const GROUP_ID = 'test-group-id';
 
@@ -629,13 +762,13 @@ describe('ObjectEventsProcessor', () => {
 
   describe('onObjectSelected', () => {
     it('should call the pendingSelectionManager to see if there is any pending selection and if so verify that selection and if valid call completeSelection', () => {
-      spyOn(pendingSelectionManager, "anyPendingSelection").and.returnValue(true);
-      spyOn(pendingSelectionManager, "verifySelection").and.returnValue(true);
-      spyOn(pendingSelectionManager, "completeSelection").and.returnValue();
+      spyOn(pendingSelectionManager, 'anyPendingSelection').and.returnValue(true);
+      spyOn(pendingSelectionManager, 'verifySelection').and.returnValue(true);
+      spyOn(pendingSelectionManager, 'completeSelection').and.returnValue();
 
       const object = {
-        groupType: "pointGroup",
-        type: "point",
+        groupType: GROUP_TYPE.pointGroup,
+        type: 'point',
         groupId: 'testGroupId',
         length: 10.596,
         area: 45.785,
@@ -657,13 +790,13 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should not call verify or complete on the pendingSelectionManager if no selection is pending', () => {
-      spyOn(pendingSelectionManager, "anyPendingSelection").and.returnValue(false);
-      spyOn(pendingSelectionManager, "verifySelection")
-      spyOn(pendingSelectionManager, "completeSelection")
+      spyOn(pendingSelectionManager, 'anyPendingSelection').and.returnValue(false);
+      spyOn(pendingSelectionManager, 'verifySelection');
+      spyOn(pendingSelectionManager, 'completeSelection');
 
       const object = {
-        groupType: "pointGroup",
-        type: "point",
+        groupType: GROUP_TYPE.pointGroup,
+        type: 'point',
         groupId: 'testGroupId',
         length: 10.596,
         area: 45.785,
@@ -685,22 +818,22 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should call discardActiveObject on teh canvas if there is a selection pending but verifySelection returned false', () => {
-      spyOn(pendingSelectionManager, "anyPendingSelection").and.returnValue(true);
-      spyOn(pendingSelectionManager, "verifySelection").and.returnValue(false);
-      spyOn(pendingSelectionManager, "completeSelection");
+      spyOn(pendingSelectionManager, 'anyPendingSelection').and.returnValue(true);
+      spyOn(pendingSelectionManager, 'verifySelection').and.returnValue(false);
+      spyOn(pendingSelectionManager, 'completeSelection');
 
       const object = {
-        groupType: "pointGroup",
-        type: "point",
+        groupType: GROUP_TYPE.pointGroup,
+        type: 'point',
         groupId: 'testGroupId',
         length: 10.596,
         area: 45.785,
         canvas: {
-          discardActiveObject() { }
-        }
+          discardActiveObject() {},
+        },
       };
 
-      spyOn(object.canvas, "discardActiveObject");
+      spyOn(object.canvas, 'discardActiveObject');
 
       const event = {
         target: object,
@@ -713,10 +846,9 @@ describe('ObjectEventsProcessor', () => {
       objectEventsProcessor.onObjectSelected(event);
 
       expect(pendingSelectionManager.anyPendingSelection).toHaveBeenCalled();
-      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith(object)
+      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith(object);
       expect(pendingSelectionManager.completeSelection).not.toHaveBeenCalled();
       expect(object.canvas.discardActiveObject).toHaveBeenCalled();
     });
   });
-
 });

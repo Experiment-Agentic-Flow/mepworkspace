@@ -503,7 +503,11 @@ describe('ToolsService', () => {
         toolsProvider.undo,
         toolsProvider.disconnect,
         toolsProvider.autoCountSearchTool,
+        toolsProvider.addToRun,
         toolsProvider.polar,
+        toolsProvider.togglePolarOverride,
+        toolsProvider.nextDrawing,
+        toolsProvider.previousDrawing,
       ]);
     });
 
@@ -515,8 +519,11 @@ describe('ToolsService', () => {
 
     it('should not include polar tool if not enabled', () => {
       stateService.enablePolarModeTool$ = of(false);
+
       const tools = TestBed.inject(ToolsService).getModeTools();
+
       expect(tools).not.toContain(toolsProvider.polar);
+      expect(tools).not.toContain(toolsProvider.togglePolarOverride);
     });
   });
 

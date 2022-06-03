@@ -10,7 +10,14 @@ export class AnnotationSerializer {
   private readonly TEMP_PROPERTY_KEYS: (keyof Annotation)[] = ['fill', 'stroke', 'strokeDashArray', 'vertexStroke'];
 
   /** Keys of properties common to every annotation in a group (only saved at group level on server document) */
-  private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = ['detailScaleMultiplier', 'workspaceId', 'multiPageId', 'subJobId', 'totalIsoLength'];
+  private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = [
+    'detailScaleMultiplier',
+    'workspaceId',
+    'multiPageId',
+    'subJobId',
+    'totalIsoLength',
+    'description',
+  ];
 
   private readonly SELECTABLE_PROPERTY_KEY = 'selectable';
 
@@ -75,7 +82,7 @@ export class AnnotationSerializer {
       opacity: obj.opacity,
       pointText: obj.pointText,
       multiPageId: obj.multiPageId,
-      subJobId: obj.subJobId
+      subJobId: obj.subJobId,
     };
   }
 
@@ -131,13 +138,13 @@ export class AnnotationSerializer {
       }
 
       if (annotation[this.OBJECTS_PROPERTY_KEY]) {
-        annotation.objects.forEach(object => {
-          if( object[this.PATH_PROPERTY_KEY]){
+        annotation.objects.forEach((object) => {
+          if (object[this.PATH_PROPERTY_KEY]) {
             object[this.PATH_PROPERTY_KEY] = JSON.stringify(object[this.PATH_PROPERTY_KEY]);
           }
         });
       }
-     
+
       return annotation;
     });
 

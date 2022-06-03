@@ -38,9 +38,11 @@ export class UserConfig {
   private static protractorAccessToken = UserConfig.stringEmpty;
   private static accessToken = UserConfig.stringEmpty;
   private static featureFlags: Record<string, boolean> = {};
+  private static commonProperties: Record<string, string> = {};
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
+  private static isEditMode: boolean = false;
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -70,6 +72,14 @@ export class UserConfig {
 
   static get FeatureFlags() {
     return UserConfig.featureFlags;
+  }
+
+  static get CommonProperties() {
+    return UserConfig.commonProperties;
+  }
+
+  static get IsEditMode(): boolean {
+    return UserConfig.isEditMode;
   }
 
   static get AccessToken(): string {
@@ -151,7 +161,11 @@ export class UserConfig {
 
     this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
-      : Discipline.Piping.toLowerCase();
+      : undefined;
+
+    this.commonProperties = {};
+
+    this.featureFlags = {};
 
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
@@ -167,6 +181,8 @@ export class UserConfig {
     const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
     const wpfFeatureFlags = 'featureFlags';
+    const wpfCommonProperties = 'commonProperties';
+    const wpfIsEditMode = 'isEditMode';
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
 
@@ -206,6 +222,14 @@ export class UserConfig {
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};
+      
+    this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
+      ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
+      : {};
+
+    this.isEditMode = window[this.inputObjectName][wpfIsEditMode]
+      ? window[this.inputObjectName][wpfIsEditMode]
+      : false;
   }
 
   /**

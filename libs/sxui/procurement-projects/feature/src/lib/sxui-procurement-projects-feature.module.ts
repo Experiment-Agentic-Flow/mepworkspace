@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomItemIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-itemId-grouping-template.component';
@@ -30,6 +30,13 @@ import { ProjectDetailsResolverService } from './services/project-details-resolv
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { OrdersComponent } from './containers/orders/orders.component';
+import { OrderDetailsComponent } from './components/order-details/order-details.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
+import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrderItemsComponent } from './components/order-items/order-items.component';
+import { OrderItemsCellTemplateComponent } from './components/order-items/templates/order-items-cell-template.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -87,7 +94,12 @@ export const projectRoutes: Route[] = [
     ReactiveFormsModule,
     UtilsCommonModule,
     DxTooltipModule,
+    NgSelectModule,
+    DxCheckBoxModule,
+    DxDateBoxModule,
+    SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
+    SharedUserInterfaceMepToolbarModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -102,7 +114,11 @@ export const projectRoutes: Route[] = [
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
     BomItemIdGroupingTemplateComponent,
+    SupplierPriceCellTemplateComponent,
     OrdersComponent,
+    OrderItemsComponent,
+    OrderDetailsComponent,
+    OrderItemsCellTemplateComponent,
   ],
   exports: [],
   providers: [

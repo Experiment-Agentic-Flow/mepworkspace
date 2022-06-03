@@ -1,5 +1,10 @@
 import { Injectable, NgZone } from '@angular/core';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
+import {
+  DeleteDrawingsSuccess,
+  DeleteDrawingSuccess,
+  DrawingsActionTypes,
+} from '@hcworkspace/shared/drawings/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';
@@ -17,7 +22,7 @@ import {
 } from 'ngrx-signalr';
 import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
 import { combineLatest, merge, of } from 'rxjs';
-import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage } from './models/notification-message';
@@ -128,6 +133,39 @@ export class NotificationEffects {
     )
   );
 
+  sendDrawingDeleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DeleteDrawingSuccess>(DrawingsActionTypes.DeleteDrawingSuccess),
+      mergeMap(({ drawingId }) => {
+        return of(
+          NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId, deleted: true, message: '' },
+          })
+        );
+      })
+    )
+  );
+
+  sendDrawingsDeleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DeleteDrawingsSuccess>(DrawingsActionTypes.DeleteDrawingsSuccess),
+      switchMap(({ drawingIds }) => {
+        const actions = [];
+        drawingIds.forEach((drawingId) => {
+          actions.push(
+            NotificationsActions.sendMessage({
+              action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+              actionParams: { drawingId, deleted: true, message: '' },
+            })
+          );
+        });
+
+        return actions;
+      })
+    )
+  );
+
   setNewLayerStyle$ = createEffect(() =>
     this.actions$.pipe(
       ofType(createStyleForNewLayerSuccess),
@@ -137,7 +175,7 @@ export class NotificationEffects {
     )
   );
 
-  setActiveStyleForNewLayer = createEffect(() =>
+  setActiveStyleForNewLayer$ = createEffect(() =>
     this.actions$.pipe(
       ofType(setLayerStyleSuccess),
       mergeMap(({ styleId }) => {

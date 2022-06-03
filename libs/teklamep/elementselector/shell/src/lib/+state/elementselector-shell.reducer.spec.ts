@@ -5,8 +5,6 @@
 import * as ESActions from './elementselector-shell.actions';
 import { using } from 'jasmine-test-cases';
 import {
-  reducerError,
-  initialErrorState,
   reducerFilters,
   initialFiltersState,
   reducerTreeView,
@@ -15,7 +13,6 @@ import {
   initialSelectablePropertiesState,
   reducerTrimbleId,
   initialTrimbleIdState,
-  getError,
   getSelectablePropertiesList,
   getTreeViewManufacturers,
   getCurrentFitting,
@@ -26,12 +23,15 @@ import {
   getFiltersDisabledStatus,
   initialEditComponentState,
   reducerEditComponent,
+  reducerCommonProperties,
   reducerSelectedItem,
   initialSelectedItemState,
   getSelectedManufacturer,
   getSelectedProductline,
-  getSelectedProperties
+  getSelectedProperties,
+  initialCommonPropertiesState,
 } from './elementselector-shell.reducer';
+import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 
@@ -88,40 +88,53 @@ describe('ESShell Reducer', () => {
   ];
 
   const storeState = {
-    Error: {
+    error: {
       error: newValue,
     },
-    TreeView: {
+    treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
       showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
       noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
-    TrimbleId: {
+    trimbleId: {
       trimbleId: 'test_trimbleId',
     },
-    EditComponent: {
+    editComponent: {
       editComponent: undefined,
-      isComponentLoading: true
+      isComponentLoading: true,
     },
-    SelectedItem: {
+    commonProperties: { commonProperties: {} },
+    selectedItem: {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
       properties: [],
@@ -140,7 +153,6 @@ describe('ESShell Reducer', () => {
         [
           ESActions.loadToBeEditedComponentSuccess({
             editComponent: newValue,
-      
           }),
           newValue,
           false,
@@ -151,7 +163,7 @@ describe('ESShell Reducer', () => {
             errorType: newValue,
           }),
           null,
-          false
+          false,
         ]
       )
       .it('actions', (action, expectedEditComponent, expectedLoadingState) => {
@@ -161,41 +173,25 @@ describe('ESShell Reducer', () => {
       });
   });
 
-  describe('Error', () => {
+  describe('CommonProperties', () => {
     it('undefined error state', () => {
-      const result = reducerError(undefined, {} as any);
-      expect(result).toEqual(initialErrorState);
+      const result = reducerCommonProperties(undefined, {} as any);
+      expect(result).toEqual(initialCommonPropertiesState);
     });
 
     using
       .cases(
+        [{} as any, initialCommonPropertiesState.commonProperties],
         [
-          // unknown
-          {} as any,
-          initialErrorState.error,
-          initialErrorState.warning,
-        ],
-        [
-          // display error
-          ESActions.displayError({
-            newError: newValue,
+          ESActions.loadCommonProperties({
+            commonProperties: { manufacturerName: 'test' },
           }),
-          newValue,
-          initialErrorState.warning,
-        ],
-        [
-          // display warning
-          ESActions.displayWarning({
-            newWarning: { name: newValue, type: newValue },
-          }),
-          initialErrorState.error,
-          { name: newValue, type: newValue },
+          { manufacturerName: 'test' },
         ]
       )
-      .it('actions', (action, expectedError, expectedWarning) => {
-        const result = reducerError(initialErrorState, action);
-        expect(result.error).toEqual(expectedError);
-        expect(result.warning).toEqual(expectedWarning);
+      .it('actions', (action, expectedCommonProperties) => {
+        const result = reducerCommonProperties(initialCommonPropertiesState, action);
+        expect(result.commonProperties).toEqual(expectedCommonProperties);
       });
   });
 
@@ -214,7 +210,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -226,7 +222,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -238,7 +234,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -250,7 +246,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -262,7 +258,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -274,7 +270,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -286,7 +282,7 @@ describe('ESShell Reducer', () => {
           newShapeValue,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -298,7 +294,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -310,7 +306,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -322,7 +318,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           newValue,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -334,7 +330,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -346,7 +342,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -358,20 +354,20 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           newValue,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           initialFiltersState.areFiltersDisabled,
         ],
         [
           // initialize filter fitting
           ESActions.loadFittingsSuccess({
-            fittingsList: ['Pipe'],
+            fittingsMap: new Map<string, Property[]>([['Pipe', []]]),
             newFitting: 'Pipe',
           }),
           initialFiltersState.discipline,
           initialFiltersState.shape,
           'Pipe',
           initialFiltersState.selectedProductLine,
-          ['Pipe'],
+          new Map<string, Property[]>([['Pipe', []]]),
           initialFiltersState.areFiltersDisabled,
         ],
         [
@@ -383,7 +379,7 @@ describe('ESShell Reducer', () => {
           initialFiltersState.shape,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine,
-          initialFiltersState.fittingsList,
+          initialFiltersState.fittingsMap,
           true,
         ]
       )
@@ -404,7 +400,7 @@ describe('ESShell Reducer', () => {
           expect(result.shape).toEqual(expectedShape);
           expect(result.fitting).toEqual(expectedFitting);
           expect(result.selectedProductLine).toEqual(expectedProductLine);
-          expect(result.fittingsList).toEqual(expectedFittingList);
+          expect(result.fittingsMap).toEqual(expectedFittingList);
           expect(result.areFiltersDisabled).toEqual(expectedFiltersDisabledStatus);
         }
       );
@@ -441,7 +437,7 @@ describe('ESShell Reducer', () => {
         ],
         [
           // load fail
-          ESActions.displayError({
+          sharedActions.displayError({
             newError: newValue,
           }),
           initialTreeViewState.manufacturers,
@@ -599,72 +595,67 @@ describe('ESShell Reducer', () => {
   });
 
   describe('Selectors', () => {
-    it('getError()', () => {
-      const results = getError(storeState);
-      expect(results).toBe(storeState.Error.error);
-    });
-
     it('getSelectablePropertiesList()', () => {
       const results = getSelectablePropertiesList(storeState);
 
-      expect(results.selectablePropertiesContent).toBe(storeState.SelectableProperties.selectablePropertiesContent);
-      expect(results.selectablePropertiesHeader).toBe(storeState.SelectableProperties.selectablePropertiesHeader);
-      expect(results.components).toBe(storeState.SelectableProperties.components);
+      expect(results.selectablePropertiesContent).toBe(storeState.selectableProperties.selectablePropertiesContent);
+      expect(results.selectablePropertiesHeader).toBe(storeState.selectableProperties.selectablePropertiesHeader);
+      expect(results.components).toBe(storeState.selectableProperties.components);
     });
 
     it('getManufacturersAndPls()', () => {
       const results = getTreeViewManufacturers(storeState);
-      expect(results.manufacturers).toBe(storeState.TreeView.manufacturers);
-      expect(results.noContent).toBe(storeState.TreeView.noContent);
+      expect(results.manufacturers).toBe(storeState.treeView.manufacturers);
+      expect(results.noContent).toBe(storeState.treeView.noContent);
     });
 
     it('getCurrentFitting()', () => {
       const results = getCurrentFitting(storeState);
 
-      expect(results.fitting).toBe(storeState.Filters.fitting);
-      expect(results.productline).toBe(storeState.Filters.selectedProductLine);
+      expect(results.fitting).toBe(storeState.filters.fitting);
+      expect(results.productline).toBe(storeState.filters.selectedProductLine);
     });
 
     it('getFittings()', () => {
       const results = getFittings(storeState);
 
-      expect(results.fitting).toBe(storeState.Filters.fitting);
-      expect(results.fittingsList).toBe(storeState.Filters.fittingsList);
+      expect(results.fitting).toBe(storeState.filters.fitting);
+      expect(results.fittingsMap).toBe(storeState.filters.fittingsMap);
     });
 
     it('getFiltersDisabledStatus', () => {
       const results = getFiltersDisabledStatus(storeState);
-      expect(results.areFiltersDisabled).toBe(storeState.Filters.areFiltersDisabled);
+      expect(results.areFiltersDisabled).toBe(storeState.filters.areFiltersDisabled);
     });
 
     it('getTreeViewLoading', () => {
       const results = getTreeViewLoadingScreen(storeState);
-      expect(results).toBe(storeState.TreeView.showTreeViewLoading);
+      expect(results).toBe(storeState.treeView.showTreeViewLoading);
     });
 
     it('getSelectablePropertiesLoading', () => {
       const results = getSelectablePropertiesLoadingScreen(storeState);
-      expect(results).toBe(storeState.SelectableProperties.showSelectablePropertiesLoading);
+      expect(results).toBe(storeState.selectableProperties.showSelectablePropertiesLoading);
     });
 
     it('getTrimbleId()', () => {
       const results = getTrimbleId(storeState);
-      expect(results).toBe(storeState.TrimbleId.trimbleId);
+      expect(results).toBe(storeState.trimbleId.trimbleId);
     });
 
     it('getSelectedManufacturer', () => {
       const results = getSelectedManufacturer(storeState);
-      expect(results).toBe(storeState.SelectedItem.manufacturerName);
+      expect(results).toBe(storeState.selectedItem.manufacturerName);
     });
 
     it('getSelectedProductLine', () => {
       const results = getSelectedProductline(storeState);
-      expect(results).toBe(storeState.SelectedItem.productLineName);
+      expect(results).toBe(storeState.selectedItem.productLineName);
     });
 
     it('getSelectedProperties', () => {
       const results = getSelectedProperties(storeState);
-      expect(results).toBe(storeState.SelectedItem.properties);
+      expect(results).toBe(storeState.selectedItem.properties);
     });
   });
 });

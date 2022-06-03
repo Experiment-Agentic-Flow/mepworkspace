@@ -1,23 +1,24 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EstimateLineItem, CANVAS_CALLBACK, ItemMeasureType, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -35,6 +36,7 @@ describe('GraphicalTakeoffComponent', () => {
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
         featureLengthCountAssemblies$: EMPTY,
+        enableCraftTableAssembly$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
@@ -51,6 +53,7 @@ describe('GraphicalTakeoffComponent', () => {
         saveAnnotations: () => {},
         updateAnnotationGroup: () => {},
         updateScale: () => {},
+        updateLineItemAnnotationGroup: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -84,6 +87,25 @@ describe('GraphicalTakeoffComponent', () => {
     const mockEventData = { annotationGroup: {}, quantity: 3 };
     component.updateAnnotationGroup(mockEventData);
     expect(updateAnnotationGroupSpy).toHaveBeenCalledWith(mockEventData.annotationGroup, mockEventData.quantity);
+  });
+
+  it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
+    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const mockEventData = { annotationGroup: {}, countedCount: 3, countedLength: 5 };
+    const mepDrawingsCanvasBase = fixture.debugElement.query(By.directive(DrawingsCanvasBaseComponent)).injector.get(DrawingsCanvasBaseComponent);
+    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
+
+    expect(updateLineItemAnnotationGroupSpy).toHaveBeenCalledWith(
+      mockEventData.annotationGroup,
+      mockEventData.countedCount,
+      mockEventData.countedLength
+    );
   });
 
   it('should set activeDrawing', () => {
@@ -347,6 +369,20 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
+    });
+
+    it('should show craft table assembly component on bottom panel when Assemblies tab is clicked', () => {
+      component.isBottomPanelOpen = true;
+      fixture.detectChanges();
+
+      takeoffToolbarComponent.craftAssemblyTableClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CraftTableAssembly);
     });
 
     it('should close bottom panel when same tab option clicked', () => {
@@ -659,7 +695,7 @@ describe('GraphicalTakeoffComponent', () => {
         const drawingCanvasBaseComponent = fixture.debugElement
           .query(By.directive(DrawingsCanvasBaseComponent))
           .injector.get(DrawingsCanvasBaseComponent);
-        drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack, data: {} });
+        drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).toHaveBeenCalled();
       }));
@@ -793,6 +829,29 @@ describe('GraphicalTakeoffComponent', () => {
         expect(takeoffAddItemComponentReadyEventArgs.api.setQuantity).toHaveBeenCalledWith(22.5);
         expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(true);
       }));
+
+      it('updateSelectedAssemblyQuantities should not be called when quantity is undefined', fakeAsync(() => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'updateSelectedAssemblyQuantities');
+        takeoffAddItemComponentReadyEventArgs = {
+          estimateLineItem: <EstimateLineItem>{ id: '1', isAssembly: true },
+          api: {
+            commit: () => { },
+            cancel: () => { },
+            clearItemQuantity: () => { },
+          },
+        };
+        component.featureLengthCountAssemblies = true;
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        tick(0);
+
+        canvasAssemblyQuantitiesChangeSubject.next(undefined);
+
+        expect(stateService.updateSelectedAssemblyQuantities).not.toHaveBeenCalled();
+      }));
     });
 
     describe('Save Annotations Success', () => {
@@ -883,7 +942,7 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
 
-        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack, data: {} });
+        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.clearItemQuantity).toHaveBeenCalled();
       }));
@@ -1076,7 +1135,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      
+
       spyOn(stateService, 'clearSelectedLineItem');
       spyOn(component, 'onTakeoffCancelled');
 

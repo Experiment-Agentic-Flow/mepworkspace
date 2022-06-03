@@ -445,14 +445,64 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('POST');
   });
 
-  it('createEstimateLineItem() should call make a post call to the create custom estimate line item endpoint when catalog is set as custom', () => {
+  [null, undefined, ''].forEach((itemId) => {
+    it('createEstimateLineItem() should make a post call to the create custom estimate line item endpoint when there is a new custom item to be created', () => {
+      const estimateLineItem: EstimateLineItem = {
+        id: 'id',
+        catalog: Catalog.Custom,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: itemId,
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        labor: 0,
+        laborTotal: 0,
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        sizeString: 'No Size',
+        sizes: [],
+        unitPrice: 123.89,
+        quantity: 0,
+        wbsMetadata: {},
+        isAssembly: false,
+      };
+
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const results = [];
+      subject.createEstimateLineItem(estimateLineItem).subscribe((eli) => {
+        results.push(eli);
+      });
+
+      const request = httpTestingController.expectOne('http://estimatelineitem.service/customlineitem');
+      request.flush(estimateLineItem);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(estimateLineItem);
+      expect(request.request.method).toEqual('POST');
+    });
+  });
+
+  it('createEstimateLineItem() should make a post call to the create estimate line item endpoint when there is a new custom assembly line item to be created', () => {
     const estimateLineItem: EstimateLineItem = {
-      id: "id",
+      id: 'id',
       catalog: Catalog.Custom,
       catalogNumber: '12345',
       discountMultiplier: 1,
       estimateId: '1',
-      itemId: '1',
+      itemId: '12',
       itemDescription: 'Test description',
       itemType: 'itemType',
       labor: 0,
@@ -471,7 +521,7 @@ describe('EstimateLineItemService', () => {
       unitPrice: 123.89,
       quantity: 0,
       wbsMetadata: {},
-      isAssembly: false,
+      isAssembly: true,
     };
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
@@ -481,11 +531,11 @@ describe('EstimateLineItemService', () => {
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
     const results = [];
-    subject.createEstimateLineItem(estimateLineItem).subscribe(eli => {
+    subject.createEstimateLineItem(estimateLineItem).subscribe((eli) => {
       results.push(eli);
     });
 
-    const request = httpTestingController.expectOne('http://estimatelineitem.service/customlineitem');
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem');
     request.flush(estimateLineItem);
 
     expect(results.length).toEqual(1);
@@ -518,6 +568,26 @@ describe('EstimateLineItemService', () => {
     const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(new FormData());
+  });
+
+  it('should update the EstimateLineItem Quantities', () => {
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const requestData = {
+      estimateLineItemId: '123456',
+      count: 45.98,
+      length: 12.34
+    };
+    subject.updateLineItemQuantities(requestData.estimateLineItemId, requestData.count, requestData.length).subscribe();
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
+    expect(request.request.method).toEqual('PUT');
+    expect(request.request.body.get('key')).toEqual(requestData.estimateLineItemId);
+    expect(request.request.body.get('values')).toEqual(JSON.stringify({ count: requestData.count, length: requestData.length }));
   });
 
   it('should duplicate the EstimateLineItem', () => {
@@ -757,7 +827,7 @@ describe('EstimateLineItemService', () => {
     service.getDataSourceConfiguration(null, requestOptions);
 
     expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
-      `${config.estimateLineItemURI}/estimatelineitem/records/custom-items`
+      `${config.estimateLineItemURI}/customlineitem/records/custom-items`
     );
   });
 

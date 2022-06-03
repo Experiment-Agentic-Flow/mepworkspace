@@ -13,6 +13,7 @@ export interface AnnotationGroup {
   multiPageId?: string;
   subJobId?: string;
   totalIsoLength?: number;
+  description?: string
 }
 
 export interface AnnotationUser {
@@ -35,5 +36,6 @@ export enum ActionType{
   split = "split",
   merge = "merge",
   addPoint = "addPoint",
-  linkedViewUpdate = "linkedViewUpdate"
+  linkedViewUpdate = "linkedViewUpdate",
+  linkedViewDelete = "linkedViewDelete"
 }

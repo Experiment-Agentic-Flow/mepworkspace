@@ -34,7 +34,9 @@ describe('UserConfig', () => {
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
+          isEditMode: true,
           featureFlags: '{"test":true}',
+          commonProperties: '{"productLine":"SANHA Therm"}',
         },
         'testToken',
         'testBoundObject',
@@ -44,7 +46,9 @@ describe('UserConfig', () => {
         'testPreselectedProductType',
         'testdiscipline',
         { test: true },
+        { productLine: 'SANHA Therm' },
         'inputObject',
+        true,
         true,
       ],
       [
@@ -55,9 +59,11 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
+        {},
         {},
         'inputObject',
+        false,
         false,
       ],
       [
@@ -70,7 +76,9 @@ describe('UserConfig', () => {
         undefined,
         Discipline.Piping.toLocaleLowerCase(),
         {},
+        {},
         'inputObject',
+        false,
         false,
       ],
       [
@@ -82,9 +90,11 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         Discipline.Piping.toLocaleLowerCase(),
+        {},
         {},
         'wrongInputObjectName',
         false,
+        false
       ]
     )
     .it(
@@ -99,8 +109,10 @@ describe('UserConfig', () => {
         preselectedProductType,
         discipline,
         featureFlags,
+        commonProperties,
         inputObjectName,
-        isDisciplineGiven
+        isDisciplineGiven,
+        isEditMode
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
@@ -120,10 +132,13 @@ describe('UserConfig', () => {
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
         expect(UserConfig.FeatureFlags).toEqual(featureFlags);
+        expect(UserConfig.CommonProperties).toEqual(commonProperties);
         expect(resultObjectName).toBe(resultObject);
         expect(UserConfig.StringEmpty).toEqual('');
+        expect(UserConfig.IsEditMode).toEqual(isEditMode);
       }
     );
+
   using
     .cases(
       ['', OpenMode.ForFlowpaths],
@@ -141,7 +156,7 @@ describe('UserConfig', () => {
 
   using
     .cases(
-      ['', Discipline.Piping.toLocaleLowerCase()],
+      ['', undefined],
       ['Piping', Discipline.Piping.toLowerCase()],
       ['Ventilation', Discipline.Ventilation.toLowerCase()]
     )
