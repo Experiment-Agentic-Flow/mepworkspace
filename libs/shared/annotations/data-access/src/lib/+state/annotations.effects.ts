@@ -369,8 +369,8 @@ export class AnnotationsEffects {
 
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
-    withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$, this.stylesFacade.activeStyle$),
-    concatMap(([action, styles, selectedAnnotation, activeStyle]) => {
+    withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, styles, selectedAnnotation]) => {
       const selectedStyle = styles.find(s => s.id === action.selectedStyleId);
       const {
         lineColor: baseStroke,
@@ -383,7 +383,7 @@ export class AnnotationsEffects {
         highlighterWidth,
         transparency,
         pointText,
-        opacity,
+        opacity
       } = selectedStyle;
 
       const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
@@ -402,7 +402,7 @@ export class AnnotationsEffects {
         opacity,
         transparency,
         pointText,
-        symbolPointId: activeStyle.symbolPointId
+        symbolPointId: selectedStyle.symbolPointId
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
       command.executeImmediately = true;
