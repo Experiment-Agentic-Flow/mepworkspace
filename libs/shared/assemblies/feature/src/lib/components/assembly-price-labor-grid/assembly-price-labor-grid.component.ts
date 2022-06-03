@@ -42,9 +42,7 @@ export class AssemblyPriceLaborGridComponent implements OnInit {
       rowRenderingMode: 'virtual',
     });
 
-    if (this.selectedAssemblyId) {
-      this.gridOptions.dataSource = this.calculatePriceAndLabor(this.service.getAssemblyItems());
-    }
+    this.gridOptions.dataSource = this.selectedAssemblyId ? this.calculatePriceAndLabor(this.service.getAssemblyItems()) : [];
   }
 
   // there does not appear to be a reason to save the total price/labor for each item at this point
