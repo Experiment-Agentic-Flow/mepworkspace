@@ -67,6 +67,11 @@ export class OrderItemsComponent implements OnInit {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.height = '500px';
     this.gridOptions.width = '100%';
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      mode: 'virtual',
+      rowRenderingMode: 'virtual',
+    });
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
     });
