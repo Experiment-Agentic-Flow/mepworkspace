@@ -1379,6 +1379,7 @@ describe('AnnotationEffects', () => {
           vertexStroke: 'lineColor',
           styleId: 'style1',
           opacity: 0.5,
+          symbolPointId: 'symbolPointId1'
         },
         executeImmediately: true,
       };
