@@ -6,7 +6,7 @@ import { browser, element, by } from 'protractor';
 
 export class AppPage {
   stringEmpty = '';
-  request = require('superagent');
+  fetch = require('node-fetch');
 
   navigateTo(accessToken: string, openMode?: string, trimbleId?: string) {
     let url = browser.baseUrl + '?';
@@ -236,9 +236,15 @@ export class AppPage {
       username: `${browser.params.credentials.username}`,
       password: `${browser.params.credentials.password}`,
     };
-    return await this.request
-      .post(`${browser.params.credentials.url}authentications/v3/Authentication/testing/`)
-      .send(jsonContent)
-      .set('Content-Type', 'application/json');
+
+    const result = await this.fetch(`${browser.params.credentials.url}authentications/v3/Authentication/testing/`, {
+      method: 'POST',
+      body: JSON.stringify(jsonContent),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    return result.json();
   }
 }
