@@ -60,7 +60,7 @@ export class HelpComponent implements OnInit, OnDestroy{
   public showScoreOverview = false;
   public showSubscriptions = false;
   public showTerms = false;
-  public showDataSharing = true;
+  public showDataSharing = false;
 
   constructor(public stateService: StateService, public modalService: ModalService, public customerService: CustomerService,
     public releaseNotesService: ReleaseNotesService, public errorService: ErrorService, public dataSharingService: DataSharingService) { }
