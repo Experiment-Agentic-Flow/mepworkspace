@@ -1,5 +1,5 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
-import { strict } from 'assert';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -105,7 +105,7 @@ describe('HighlighterTool', () => {
       );
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.cancelRunCallBack,
+        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
         type: 'notify',
         data: { isExternal: undefined },
       });
