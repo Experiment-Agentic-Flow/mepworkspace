@@ -5,6 +5,7 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/mod
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
+import { NodeSolverService } from './nodesolver.service';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
@@ -35,6 +36,7 @@ export class AutomaticFittingsSolverService {
 
       if (bendAngle > 0) {
         const lineItemBendSolution = this.getLineItemBendSolution(bendAngle, annotationGroup.id, connectorPoint.id, estimateLineItem);
+        const nodeStatus = NodeSolverService.getNode(lineItemBendSolution.toString());
         lineItemsBends.push(lineItemBendSolution);
       }
     });
