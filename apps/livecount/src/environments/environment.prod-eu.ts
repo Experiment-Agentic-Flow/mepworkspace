@@ -18,6 +18,7 @@ export const environment: IEnvironment = {
   autocountURI: 'https://euservices.trimbleplatform.com/autocount',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
+  copyJobOrchestratorURI: 'https://euservices.trimbleplatform.com/copyjoborchestrators',
 
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
@@ -82,7 +83,8 @@ export const environment: IEnvironment = {
     subJobs: true,
     selectionOutline: false,
     pinnedViews: false,
-    linkedViews: false
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

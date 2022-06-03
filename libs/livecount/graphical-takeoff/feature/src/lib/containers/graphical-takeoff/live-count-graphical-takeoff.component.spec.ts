@@ -1,16 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../..';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-
-import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
+import { } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
-import { ToastService } from '@hcworkspace/utils-common';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { ToastService } from '@hcworkspace/utils-common';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { StateService } from '../../..';
+import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
+
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -57,7 +58,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       const updateGroup = <any>{
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, data: updateGroup });
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: updateGroup });
 
       expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
     });
@@ -68,7 +69,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       const updateGroup = <any>{
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: [updateGroup] });
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
 
       expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
     });
@@ -78,17 +79,9 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       spyOn(annotationsFacade, 'saveAnnotationGroups');
       const updateGroups = [];
 
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: updateGroups });
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: updateGroups });
 
       expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
-    });
-
-    it('should call activeCanvasService.cancelRun when the callback is cancelRunCallBack', () => {
-      [undefined, null, '', false, true].forEach((external) => {
-        component.onCanvasCallback({ name: CANVAS_CALLBACK.cancelRunCallBack, data: { isExternal: external } });
-
-        expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(Boolean(external));
-      });
     });
   });
 

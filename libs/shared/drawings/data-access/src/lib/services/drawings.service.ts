@@ -8,6 +8,7 @@ import {
   TransformMatrix,
   UploadRequestResponse,
   UploadRequest,
+  Legend,
   StatusType,
 } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
@@ -150,6 +151,12 @@ export class DrawingsService {
     ]);
   }
 
+  saveLegend(drawingId: string, legend: Legend) {
+    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
+      { op: 'replace', path: '/legend', value: legend },
+    ]);
+  }
+
   requestUploadDrawings(request: UploadRequest) {
     const body = [];
     for (let index = 0; index < request.files.length; index++) {
@@ -199,5 +206,9 @@ export class DrawingsService {
         `?estimateId=${estimateId}` +
         `&name=${encodedDrawingName}`
     );
+  }
+
+  restoreDrawing(drawingId: string) {
+    return this.httpClient.post<boolean>(`${this.drawingsConfig.drawingsURI}/drawing/restore/${drawingId}`, {});
   }
 }

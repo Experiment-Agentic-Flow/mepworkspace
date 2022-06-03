@@ -3,7 +3,7 @@ import { DrawingsService } from './drawings.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingService', () => {
@@ -268,6 +268,40 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('saveLegend', () => {
+      it('should send a patch request to replace drawing rotation', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject
+          .saveLegend('drawing-1', {
+            active: true,
+            position: { angle: 1, left: 2, scaleX: 3, scaleY: 4, top: 5 },
+            sortItem: { direction: SORT_DIRECTION.Descending, property: 'quantity' },
+          })
+          .subscribe(() => {});
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([
+          {
+            op: 'replace',
+            path: '/legend',
+            value: {
+              active: true,
+              position: { angle: 1, left: 2, scaleX: 3, scaleY: 4, top: 5 },
+              sortItem: { direction: SORT_DIRECTION.Descending, property: 'quantity' },
+            },
+          },
+        ]);
+
+        req.flush([]);
+      });
+    });
+
     describe('deleteDrawing', () => {
       it('should call the delete drawing endpoint using the DELETE request method', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -468,4 +502,24 @@ describe('DrawingService', () => {
     });
   });
 
+  describe('restoreDrawing', () =>{
+    it('should restore deleted drawing', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let emittedResult = null;
+      const drawingId = 'drawingId';
+      subject.restoreDrawing(drawingId).subscribe((result) => (emittedResult = result));
+
+      const expectedUrl = configStub.drawingsURI + '/drawing/restore/' + drawingId;
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('POST');
+      request.flush('true');
+      expect(emittedResult).toBeTruthy();
+    });
+  })
 })

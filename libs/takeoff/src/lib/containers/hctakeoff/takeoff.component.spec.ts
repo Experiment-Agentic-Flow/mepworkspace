@@ -1,61 +1,46 @@
-import { MockComponent, MockService } from 'ng-mocks';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffComponent } from './takeoff.component';
-import { CanvasComponent, NotificationPanelComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  DxDataGridModule,
-  DxColorBoxModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTooltipModule,
-  DxDropDownBoxModule,
-  DxTreeViewModule,
-  DxPopupModule,
-  DxListModule,
-  DxFileUploaderModule
-} from 'devextreme-angular';
-import { FormsModule } from '@angular/forms';
-import { StoreModule, Store } from '@ngrx/store';
-import { of } from 'rxjs';
-
-import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Routes, Router } from '@angular/router';
-import { HotkeysService } from 'angular2-hotkeys';
 import { Component, Directive, Input } from '@angular/core';
-import { NgSelectModule } from '@ng-select/ng-select';
-
-import { LogsFacade } from '@hcworkspace/logger';
-import { ContentDataService } from '@hcworkspace/content-data';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Currency } from '@hcworkspace/utils-common';
-import {
-  StateService,
-  TakeoffFacade,
-  takeoffReducer
-} from '@hcworkspace/hcui/old-takeoff/data-access';
-import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
-import {
-  CanvasCommandRequest,
-  initialTakeoffState,
-  CANVAS_CALLBACK,
-} from '@hcworkspace/data-models/estimate-models';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { ContentDataService } from '@hcworkspace/content-data';
+import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { initialTakeoffState, StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { LogsFacade } from '@hcworkspace/logger';
+import {
+  CanvasComponent,
+  HoverPanelComponent,
+  NotificationPanelComponent,
+  SelectedObjectBarComponent,
+  ToolsService
+} from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import {
   DrawingListComponent,
-  DrawingListItemComponent,
-  DrawingSelectComponent,
-  DrawingScaleComponent,
-  DrawingRotationComponent,
-  FileUploadComponent,
+  DrawingListItemComponent, DrawingRotationComponent, DrawingScaleComponent, DrawingSelectComponent, FileUploadComponent
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { InstructionsService } from '../../services/instructions.service';
-import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { Currency } from '@hcworkspace/utils-common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Store, StoreModule } from '@ngrx/store';
+import { HotkeysService } from 'angular2-hotkeys';
+import {
+  DxColorBoxModule, DxDataGridModule, DxDropDownBoxModule, DxFileUploaderModule, DxListModule, DxPopupModule, DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTooltipModule, DxTreeViewModule
+} from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
+import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
+import { InstructionsService } from '../../services/instructions.service';
+import { TakeoffComponent } from './takeoff.component';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -86,18 +71,18 @@ describe('TakeoffComponent', () => {
     id: 'mockEventId',
     command: COMMAND.drawAnnotation,
     category: TOOL_CATEGORY.annotations,
-    name: 'mockCommand'
+    name: 'mockCommand',
   };
 
   const mockCommandRequest: CanvasCommandRequest = {
     command: 'command',
     commandArgs: 'args',
-    message: 'mockCommand'
+    message: 'mockCommand',
   };
 
   picklistsStub = <any>{
     isCreatingJobItem$: of(),
-    isGettingPricing$: of()
+    isGettingPricing$: of(),
   };
 
   takeoffFacadeStub = <any>{
@@ -121,7 +106,7 @@ describe('TakeoffComponent', () => {
     runStarted() {},
     startRun() {},
     updateRun(options, metrics) {},
-    endNewRun() {}
+    endNewRun() {},
   };
 
   drawingFacadeStub = <any>{
@@ -142,39 +127,39 @@ describe('TakeoffComponent', () => {
           id: '5786b056abcf3357ba547080',
           name: 'Inches',
           abbreviation: 'In',
-          isMetric: false
+          isMetric: false,
         },
         drawingLength: 10.0,
         drawingUoM: {
           id: '57868145abcf3357ba547073',
           name: 'Feet',
           abbreviation: 'ft',
-          isMetric: false
+          isMetric: false,
         },
-        order: 200
-      }
+        order: 200,
+      },
     }),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     allDrawings$: of(mockDrawings),
     loadAllScales() {},
-    editDrawingScale() {}
+    editDrawingScale() {},
   };
 
   estimatesFacadeStub = <any>{
     selectedEstimate$: of({}),
     get currency$() {
       return of(null);
-    }
+    },
   };
 
   contentDataServiceStub = <any>{
-    searchItemProvided: () => {}
+    searchItemProvided: () => {},
   };
 
   ticksheetStub = <any>{
     showTakeoffInstructions$() {},
-    showScaleInstructions$() {}
+    showScaleInstructions$() {},
   };
 
   mockDrawings = [
@@ -191,17 +176,17 @@ describe('TakeoffComponent', () => {
           id: '5786b056abcf3357ba547080',
           name: 'Inches',
           abbreviation: 'In',
-          isMetric: false
+          isMetric: false,
         },
         drawingLength: 10.0,
         drawingUoM: {
           id: '57868145abcf3357ba547073',
           name: 'Feet',
           abbreviation: 'ft',
-          isMetric: false
+          isMetric: false,
         },
-        order: 200
-      }
+        order: 200,
+      },
     },
     {
       id: 'mockDrawingId2',
@@ -216,18 +201,18 @@ describe('TakeoffComponent', () => {
           id: '5786b056abcf3357ba547080',
           name: 'Inches',
           abbreviation: 'In',
-          isMetric: false
+          isMetric: false,
         },
         drawingLength: 20.0,
         drawingUoM: {
           id: '57868145abcf3357ba547073',
           name: 'Feet',
           abbreviation: 'ft',
-          isMetric: false
+          isMetric: false,
         },
-        order: 201
-      }
-    }
+        order: 201,
+      },
+    },
   ];
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -235,122 +220,126 @@ describe('TakeoffComponent', () => {
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
     getActiveLang() {},
-    langChanges$: of()
+    langChanges$: of(),
   };
 
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
     isEUContent$: of(false),
-  }
+  };
 
-  beforeEach(waitForAsync(() => {
-    const logsFacade: LogsFacade = <any>{
-      get allLogs$() {
-        return;
-      },
-      loadUserLogs() {},
-      saveLog() {}
-    };
-
-    const toolsService = MockService(ToolsService);
-    spyOn(toolsService, 'getTools').and.callFake(() => {
-      const tools: Array<CanvasCommand> = [
-        // View Tools
-        {
-          // Select Mode (default)
-          id: '0',
-          type: TOOL_TYPE.mode,
-          command: COMMAND.changeMode,
-          category: TOOL_CATEGORY.views,
-          name: 'Select',
-          tool: { name: 'select' },
-          cssIcon: 'fa fa-mouse-pointer',
-          svgIcon: null,
-          enabled: true,
-          default: true,
-          active: true,
-          allowAnnotations: true,
-          hotkey: KEY_BINDING_ACTION.select,
-          order: 0
+  beforeEach(
+    waitForAsync(() => {
+      const logsFacade: LogsFacade = <any>{
+        get allLogs$() {
+          return;
         },
-        {
-          // Pan Mode
-          id: '2',
-          type: TOOL_TYPE.mode,
-          command: COMMAND.changeMode,
-          category: TOOL_CATEGORY.modes,
-          name: 'Pan',
-          tool: { name: 'pan' },
-          cssIcon: 'fas fa-arrows-alt',
-          svgIcon: null,
-          enabled: true,
-          default: false,
-          active: false,
-          allowAnnotations: false,
-          hotkey: KEY_BINDING_ACTION.pan,
-          order: 2
-        }
-      ];
-      return tools;
-    });
+        loadUserLogs() {},
+        saveLog() {},
+      };
 
-    const routes: Routes = [{ path: 'summary', component: FakeComponent }];
+      const toolsService = MockService(ToolsService);
+      spyOn(toolsService, 'getTools').and.callFake(() => {
+        const tools: Array<CanvasCommand> = [
+          // View Tools
+          {
+            // Select Mode (default)
+            id: '0',
+            type: TOOL_TYPE.mode,
+            command: COMMAND.changeMode,
+            category: TOOL_CATEGORY.views,
+            name: 'Select',
+            tool: { name: 'select' },
+            cssIcon: 'fa fa-mouse-pointer',
+            svgIcon: null,
+            enabled: true,
+            default: true,
+            active: true,
+            allowAnnotations: true,
+            hotkey: KEY_BINDING_ACTION.select,
+            order: 0,
+          },
+          {
+            // Pan Mode
+            id: '2',
+            type: TOOL_TYPE.mode,
+            command: COMMAND.changeMode,
+            category: TOOL_CATEGORY.modes,
+            name: 'Pan',
+            tool: { name: 'pan' },
+            cssIcon: 'fas fa-arrows-alt',
+            svgIcon: null,
+            enabled: true,
+            default: false,
+            active: false,
+            allowAnnotations: false,
+            hotkey: KEY_BINDING_ACTION.pan,
+            order: 2,
+          },
+        ];
+        return tools;
+      });
 
-    TestBed.configureTestingModule({
-      declarations: [
-        TakeoffComponent,
-        MockComponent(DrawingSelectComponent),
-        DrawingListComponent,
-        DrawingListItemComponent,
-        FileUploadComponent,
-        DrawingScaleComponent,
-        DrawingRotationComponent,
-        BusyStubDirective,
-        FakeComponent,
-        MockComponent(CanvasComponent),
-        MockComponent(NotificationPanelComponent),
-        MockComponent(TakeoffTicksheetComponent),
-        MockComponent(TicksheetTotalsComponent)
-      ],
-      imports: [
-        StoreModule.forRoot({}),
-        StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
-        FormsModule,
-        DxDataGridModule,
-        DxColorBoxModule,
-        DxSelectBoxModule,
-        DxFileUploaderModule,
-        DxTextBoxModule,
-        DxTooltipModule,
-        DxDropDownBoxModule,
-        DxPopupModule,
-        DxListModule,
-        DxTreeViewModule,
-        NgSelectModule,
-        HttpClientTestingModule,
-        RouterTestingModule.withRoutes(routes),
-        TranslocoTestingModule
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
-        { provide: ContentDataService, useValue: contentDataServiceStub },
-        { provide: InstructionsService, useFactory: () => ticksheetStub },
-        { provide: PicklistsFacade, useFactory: () => picklistsStub },
-        { provide: ToolsService, useFactory: () => toolsService },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useValue: takeoffStateServiceStub },
-      ]
-    }).compileComponents();
-  }));
+      const routes: Routes = [{ path: 'summary', component: FakeComponent }];
+
+      TestBed.configureTestingModule({
+        declarations: [
+          TakeoffComponent,
+          MockComponent(DrawingSelectComponent),
+          DrawingListComponent,
+          DrawingListItemComponent,
+          FileUploadComponent,
+          DrawingScaleComponent,
+          DrawingRotationComponent,
+          BusyStubDirective,
+          FakeComponent,
+          MockComponent(CanvasComponent),
+          MockComponent(NotificationPanelComponent),
+          MockComponent(TakeoffTicksheetComponent),
+          MockComponent(TicksheetTotalsComponent),
+          MockComponent(SelectedObjectBarComponent),
+          MockComponent(HoverPanelComponent),
+        ],
+        imports: [
+          StoreModule.forRoot({}),
+          StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
+          FormsModule,
+          DxDataGridModule,
+          DxColorBoxModule,
+          DxSelectBoxModule,
+          DxFileUploaderModule,
+          DxTextBoxModule,
+          DxTooltipModule,
+          DxDropDownBoxModule,
+          DxPopupModule,
+          DxListModule,
+          DxTreeViewModule,
+          NgSelectModule,
+          HttpClientTestingModule,
+          RouterTestingModule.withRoutes(routes),
+          TranslocoTestingModule,
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+          { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+          { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+          { provide: LogsFacade, useFactory: () => logsFacade },
+          { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
+          { provide: ContentDataService, useValue: contentDataServiceStub },
+          { provide: InstructionsService, useFactory: () => ticksheetStub },
+          { provide: PicklistsFacade, useFactory: () => picklistsStub },
+          { provide: ToolsService, useFactory: () => toolsService },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: StateService, useValue: takeoffStateServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffComponent);
@@ -369,7 +358,7 @@ describe('TakeoffComponent', () => {
       id: 'mockEventId',
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
-      name: 'mockCommand'
+      name: 'mockCommand',
     };
 
     spyOn(takeoffFacadeStub, 'addCanvasCommand');
@@ -384,7 +373,7 @@ describe('TakeoffComponent', () => {
     component.onSelectedObjectEvent({
       id: 'mockEventId',
       name: 'mock',
-      command: 'mockCommand'
+      command: 'mockCommand',
     });
     expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
   });
@@ -398,11 +387,11 @@ describe('TakeoffComponent', () => {
         objects: [
           { id: 1, name: 'object1', rawShape: '{"im":"json"}', secondaryPayload: '{ }' },
           { id: 2, name: 'object2', rawShape: '{"im":"json"}', secondaryPayload: '{ }' },
-          { id: 3, name: 'object3', rawShape: '{"im":"json"}', secondaryPayload: '{ }' }
+          { id: 3, name: 'object3', rawShape: '{"im":"json"}', secondaryPayload: '{ }' },
         ],
         groupCount: { countedLength: 1, countedCount: 1 },
-        options: { runEnded: false }
-      }
+        options: { runEnded: false },
+      },
     });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });
@@ -419,14 +408,14 @@ describe('TakeoffComponent', () => {
   describe('onNotifyUser event handler', () => {
     it('should set selected object when objectsSelectedCallBack event is received', () => {
       const data = { clickPoint: { x: 1, y: 1 }, object: 'myobject' };
-      const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: data };
+      const event = { name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.selectedObject).toBe(data);
       //  expect(component.displaySelectedObjectBar).toBeTruthy(); HON-1793
     });
 
     it('should hide selectedObjectBar and clear selectedObject when selectionClearedCallBack event is received', () => {
-      const event = { name: CANVAS_CALLBACK.selectionClearedCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.selectionClearedCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.selectedObject).toBe(null);
       expect(component.displaySelectedObjectBar).toBeFalsy();
@@ -437,10 +426,10 @@ describe('TakeoffComponent', () => {
         tooltipInfo: {
           display: true,
           object: 'myobject',
-          coords: { x: 1, y: 1 }
-        }
+          coords: { x: 1, y: 1 },
+        },
       };
-      const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
+      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.hoverInfo).toBe(data.tooltipInfo.object);
       expect(component.displayHoverPanel).toBeTruthy();
@@ -448,7 +437,7 @@ describe('TakeoffComponent', () => {
 
     it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', () => {
       const data = { tooltipInfo: { display: false } };
-      const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
+      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.hoverInfo).toBe(null);
       expect(component.displayHoverPanel).toBeFalsy();
@@ -456,28 +445,28 @@ describe('TakeoffComponent', () => {
 
     it('should handle notifyUser toolChangedCallBack', () => {
       spyOn(component, 'handleToolChanged');
-      const event = { name: CANVAS_CALLBACK.toolChangedCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.toolChangedCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.handleToolChanged).toHaveBeenCalled();
     });
 
     it('should handle notifyUser continueRunCallBack', () => {
       spyOn(component, 'handleContinueRun');
-      const event = { name: CANVAS_CALLBACK.continueRunCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.continueRunCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.handleContinueRun).toHaveBeenCalled();
     });
 
     it('should handle notifyUser runContinuedSuccessfullyCallBack', () => {
       spyOn(component, 'handleRunContinuedSuccessfully');
-      const event = { name: CANVAS_CALLBACK.runContinuedSuccessfullyCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.handleRunContinuedSuccessfully).toHaveBeenCalled();
     });
 
     it('should handle notifyUser linkedViewInitialPointPlaced', () => {
       spyOn(component, 'handleLinkedViewInitial');
-      const event = { name: CANVAS_CALLBACK.linkedViewPointPlaced, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced, data: {} };
       component.onNotifyUser(event);
       expect(component.handleLinkedViewInitial).toHaveBeenCalled();
     });
@@ -486,7 +475,7 @@ describe('TakeoffComponent', () => {
     // it('should handle notifyUser notifyActionPreventedCallBack', () => {
     //   notify = TestBed.inject(notify);
     //   spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
-    //   const event = { name: CANVAS_CALLBACK.notifyActionPreventedCallBack, data: {} };
+    //   const event = { name: CANVAS_CALLBACK_NAME.notifyActionPreventedCallBack, data: {} };
     //   component.onNotifyUser(event);
     //   expect(component.handleLinkedViewSecondary).toHaveBeenCalled();
     // });
@@ -495,7 +484,7 @@ describe('TakeoffComponent', () => {
       spyOn(component, 'clearActiveCommand');
       spyOn(component, 'clearNotificationMessage');
       component.activeCommandId = 'activeCommandId';
-      const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: { groupId: 'id' } };
+      const event = { name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { groupId: 'id' } };
       component.onNotifyUser(event);
       expect(component.clearActiveCommand).toHaveBeenCalled();
       expect(component.clearNotificationMessage).toHaveBeenCalled();
@@ -505,8 +494,8 @@ describe('TakeoffComponent', () => {
       spyOn(component, 'clearActiveCommand');
       component.activeCommandId = 'activeCommandId';
       const event = {
-        name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
-        data: { calculatedScale: { name: 'calcScale' } }
+        name: CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack,
+        data: { calculatedScale: { name: 'calcScale' } },
       };
       component.onNotifyUser(event);
       expect(component.clearActiveCommand).toHaveBeenCalled();
@@ -517,21 +506,21 @@ describe('TakeoffComponent', () => {
       spyOn(component, 'clearActiveCommand');
       component.activeCommandId = 'activeCommandId';
       const event = {
-        name: CANVAS_CALLBACK.calibrationCompleteCallBack,
-        data: { calculatedScale: { name: 'calcScale' } }
+        name: CANVAS_CALLBACK_NAME.calibrationCompleteCallBack,
+        data: { calculatedScale: { name: 'calcScale' } },
       };
       component.onNotifyUser(event);
       expect(component.clearActiveCommand).toHaveBeenCalled();
     });
 
     it('should handle notifyUser startLoadScreenCallBack', () => {
-      const event = { name: CANVAS_CALLBACK.startLoadScreenCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.startLoadScreenCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.loading).toBeTruthy();
     });
 
     it('should handle notifyUser completeLoadScreenCallBack', () => {
-      const event = { name: CANVAS_CALLBACK.completeLoadScreenCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.completeLoadScreenCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.loading).toBeFalsy();
     });
@@ -566,7 +555,7 @@ describe('TakeoffComponent', () => {
         commandArgs: null,
         category: TOOL_CATEGORY.commands,
         name: 'setDrawingScale',
-        cssIcon: 'far fa-meh'
+        cssIcon: 'far fa-meh',
       };
       toolsServiceStub = TestBed.inject(ToolsService);
       spyOn(toolsServiceStub, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
@@ -584,7 +573,7 @@ describe('TakeoffComponent', () => {
         commandArgs: null,
         category: TOOL_CATEGORY.commands,
         name: 'setDrawingScale',
-        cssIcon: 'far fa-meh'
+        cssIcon: 'far fa-meh',
       };
       toolsServiceStub = TestBed.inject(ToolsService);
       spyOn(toolsServiceStub, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
@@ -604,7 +593,7 @@ describe('TakeoffComponent', () => {
     });
 
     it('should handle on Hover Panel Event', () => {
-      const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' }
+      const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' };
       spyOn(component, 'selectDrawingById');
 
       component.onHoverPanelEvent(data);
@@ -613,7 +602,7 @@ describe('TakeoffComponent', () => {
     });
 
     it('should not call selectDrawingById method on Hover Panel Event when link type is not multi drawing link', () => {
-      const data = { linkType: LinkType.LinkedViewLink, drawingId: '1', viewport: {a:1} }
+      const data = { linkType: LinkType.LinkedViewLink, drawingId: '1', viewport: { a: 1 } };
       spyOn(component, 'selectDrawingById');
 
       component.onHoverPanelEvent(data);
@@ -651,7 +640,7 @@ describe('TakeoffComponent', () => {
       expect(component.currency$).toBeDefined();
 
       const emits = [];
-      component.currency$.subscribe(data => {
+      component.currency$.subscribe((data) => {
         emits.push(data);
       });
 
@@ -660,7 +649,7 @@ describe('TakeoffComponent', () => {
 
       expect(component.currencySymbol$).toBeDefined();
       const emitsSymbol = [];
-      component.currencySymbol$.subscribe(data => {
+      component.currencySymbol$.subscribe((data) => {
         emitsSymbol.push(data);
       });
 
@@ -683,7 +672,7 @@ describe('TakeoffComponent', () => {
       expect(component.currency$).toBeDefined();
 
       const emits = [];
-      component.currency$.subscribe(data => {
+      component.currency$.subscribe((data) => {
         emits.push(data);
       });
 
@@ -692,7 +681,7 @@ describe('TakeoffComponent', () => {
 
       expect(component.currencySymbol$).toBeDefined();
       const emitsSymbol = [];
-      component.currencySymbol$.subscribe(data => {
+      component.currencySymbol$.subscribe((data) => {
         emitsSymbol.push(data);
       });
 
@@ -882,7 +871,7 @@ describe('TakeoffComponent', () => {
       const cmdRequestStub: CanvasCommandRequest = {
         command: COMMAND.hideAnnotationsByTakeoffIdsOnCanvas,
         commandArgs: null,
-        message: ''
+        message: '',
       };
       const serviceSpy = spyOn(toolStub, 'buildHideTakeoffsOnCanvasCommand');
       const activeSpy = spyOn(component, 'setActiveCommand');

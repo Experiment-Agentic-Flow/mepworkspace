@@ -1,10 +1,9 @@
-import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '../../../../model/src/lib/models/drawing-model';
-import { ConversionResult, Page } from '../../../../model/src/lib/models/conversion-result';
-import { UploadRequestResponse } from '../../../../model/src/lib/models/upload-request-response';
+import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
-import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { ConversionResult, Page } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
+import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -132,16 +131,21 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.RefreshDrawingsSuccess: {
-      const changes = state.drawingsWithAnnotations.map( drawing => {
+      const changes = state.drawingsWithAnnotations.map(drawingId => {
         return {
-          key: drawing,
+          drawingId,
           changes: [{ property: <keyof Drawing>'hasAnnotations', value: true}]
         }
       });
+      const drawingsList = setProperties(action.payload, changes);
+
+      const selectedIdExists = drawingsList.find(d => d.id === state.selectedId);
+      const selectedId = selectedIdExists ? state.selectedId : getDigitalDrawingIdOrDefault(drawingsList);
+
       state = {
         ...state,
-        drawingsList: setProperties(action.payload, changes),
-        selectedId: getFirstOrPreferedDrawingId(action.payload, state.selectedId),
+        drawingsList,
+        selectedId,
         loaded: true
       };
       break;
@@ -155,7 +159,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         convertingList: convertingList,
         drawingsList: action.payload,
-        selectedId: getFirstOrPreferedDrawingId(action.payload),
+        selectedId: getDigitalDrawingIdOrDefault(action.payload),
         loaded: true
       };
       break;
@@ -188,20 +192,38 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.DeleteDrawingSuccess: {
-      const drawingList = state.drawingsList.filter(d => d.id !== action.drawingId);
+      const drawingsList = state.drawingsList.filter(d => d.id !== action.drawingId);
       state = {
         ...state,
-        drawingsList: drawingList,
-        selectedId: getFirstOrPreferedDrawingId(drawingList)
+        drawingsList,
+        selectedId: getDigitalDrawingIdOrDefault(drawingsList),
       };
       break;
     }
     case DrawingsActionTypes.DeleteDrawingsSuccess: {
-      const drawingList = state.drawingsList.filter(d => !action.drawingIds.includes(d.id));
+      const drawingsList = state.drawingsList.filter(d => !action.drawingIds.includes(d.id));
       state = {
         ...state,
-        drawingsList: drawingList,
-        selectedId: getFirstOrPreferedDrawingId(drawingList)
+        drawingsList,
+        selectedId: getDigitalDrawingIdOrDefault(drawingsList),
+      };
+      break;
+    }
+    case DrawingsActionTypes.NextDrawing: {
+      const drawingList = state.drawingsList;
+      const currentDrawingId = state.selectedId;
+      state = {
+        ...state,
+        selectedId: getNextDrawingId(drawingList, currentDrawingId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.PreviousDrawing: {
+      const drawingList = state.drawingsList;
+      const currentDrawingId = state.selectedId;
+      state = {
+        ...state,
+        selectedId: getPreviousDrawingId(drawingList, currentDrawingId)
       };
       break;
     }
@@ -285,7 +307,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.EditDrawingScale: {
       const changes = [{
-        key: action.drawingId,
+        drawingId: action.drawingId,
         changes:[{ property: <keyof Drawing>'scale', value: action.newScale}, { property: <keyof Drawing>'scaleId', value: action.newScale.id}]
       }];
       state = {
@@ -296,9 +318,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.EditMultipleDrawingsScale: {
-      const changes = action.drawingIds.map( d => {
+      const changes = action.drawingIds.map(drawingId => {
         return {
-          key: d,
+          drawingId,
           changes: [{ property: <keyof Drawing>'scale', value: action.newScale}, { property: <keyof Drawing>'scaleId', value: action.newScale.id}]
         }
       });
@@ -311,7 +333,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.EditMultipleDrawingsScaleSuccess:
-    case DrawingsActionTypes.EditMultipleDrawingsScaleError:{
+    case DrawingsActionTypes.EditMultipleDrawingsScaleError:
+    case DrawingsActionTypes.DownloadDrawingsSuccess:
+    case DrawingsActionTypes.DownloadDrawingsError:{
       state = {
         ...state,
         busy: false
@@ -356,6 +380,17 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         scales: newScalesList,
         selectedDrawingScaleId: action.calibratedScale.id
+      };
+      break;
+    }
+    case DrawingsActionTypes.SaveLegend: {
+      const changes = [{
+        drawingId: action.drawingId,
+        changes: [{ property: <keyof Drawing>'legend', value: action.legend }],
+      }];
+      state = {
+        ...state,
+        drawingsList: setProperties(state.drawingsList, changes),
       };
       break;
     }
@@ -493,7 +528,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
+    case DrawingsActionTypes.DownloadDrawings: {
+      state = {
+        ...state,
+        busy: true
+      };
+      break;
+    }
   }
   return state;
 }
@@ -510,28 +551,20 @@ function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
 }
 
-export function getFirstOrPreferedDrawingId(drawingList: Drawing[], preferedDrawingId?: string): string {
-  const sortedFiltered = drawingList.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
+function getNextDrawingId(drawingList: Drawing[], currentDrawingId: string) {
+  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
+  return (drawingIndex == drawingList.length - 1) ? drawingList[0].id : drawingList[drawingIndex + 1].id;
+}
 
-  // If preferedDrawingId is present, it is verified against 'No Drawing' and returned.
-  if (
-    preferedDrawingId &&
-    sortedFiltered.findIndex((drawing) => drawing.id === preferedDrawingId && drawing.order !== 1000000) > -1
-  ) {
-    return preferedDrawingId;
-  }
+function getPreviousDrawingId(drawingList: Drawing[], currentDrawingId: string) {
+  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
+  return (drawingIndex == 0) ? drawingList[drawingList.length - 1].id : drawingList[drawingIndex - 1].id;
+}
 
-  // Now manually reorder "No Drawing" to the head/top of the list - This is purely temporary and doesn't affect state
-  const ndIndex = sortedFiltered.findIndex(drawing => drawing.order === 1000000);
-  if (ndIndex > -1) {
-    sortedFiltered.unshift(sortedFiltered[ndIndex]);
-    sortedFiltered.splice(ndIndex + 1, 1);
-  }
-  let newSelection = 0;
-  if (sortedFiltered[0].order === 1000000 && sortedFiltered.length > 1) {
-    newSelection = 1;
-  }
-  return drawingList[newSelection].id;
+export function getDigitalDrawingIdOrDefault(drawingList: Drawing[]): string {
+  const firstDigital = drawingList.find((d) => d.isDigitalDrawing);
+  const firstDigitalOrDefault = firstDigital || drawingList[0];
+  return firstDigitalOrDefault?.id;
 }
 
 //Sets one property on one drawing and returns the updated list.
@@ -545,10 +578,10 @@ function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, prop
 }
 
 //Sets one or more properties on one or more drawings and returns the updated list.
-function setProperties<k extends keyof Drawing>(items: Drawing[], changedItems: { key: string, changes: { property: k, value: Drawing[k] }[] }[] ) {
+function setProperties<k extends keyof Drawing>(items: Drawing[], changedItems: { drawingId: string, changes: { property: k, value: Drawing[k] }[] }[] ) {
   const itemsClone = [...items];
   changedItems.forEach((changedDrawing) =>{
-    const i = itemsClone.findIndex(d => d.id === changedDrawing.key);
+    const i = itemsClone.findIndex(d => d.id === changedDrawing.drawingId);
     const newItem = { ...itemsClone[i] };
     changedDrawing.changes.forEach(change => {
       newItem[change.property] = change.value;

@@ -61,6 +61,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     {
       _estimatesPage.ClickEstimatesLink();
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Estimator click create estimate,enter valid data and click on cancel button")]
@@ -73,6 +74,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenEstimateIsNotCreatedAndRemainsInEstimatesOverviewPage()
     {
       _waitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Estimator double click on the estimate in the grid")]
@@ -86,6 +88,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenEstimateIsOpenedAndAuditTrailPageGridIsDisplayed()
     {
       _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail", Times.MINUTE);
+      _projectHelper.DeleteAllProjects();
     }
 
     [Given(@"the user has created an estimate in a project")]
@@ -113,6 +116,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     {
       _estimatesPage.ClickClearSearchIcon();
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(editEstimateName), true);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Update data in the fields and click on cancel button")]
@@ -125,6 +129,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenUpdatedEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(cancelEditEstimateName), false);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Estimator click on the estimate in the grid and click on delete icon")]
@@ -145,6 +150,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenEstimateIsDeletedAndEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
       Equals(_estimatesPage.IsNoEstimatesTextDisplayed(), true);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Click Cancel,Delete button in the prompt")]
@@ -157,6 +163,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenEstimateIsNotDeletedAndEstimateDetailsAreDisplayedInEstimateOverviewPageGrid()
     {
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

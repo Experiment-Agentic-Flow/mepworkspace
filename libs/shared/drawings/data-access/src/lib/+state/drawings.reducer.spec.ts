@@ -3,7 +3,7 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Page, Drawing } from '@hcworkspace/shared/drawings/model';
+import { Page, Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import {
   CalibratedScaleSaved,
   ClearSelectedDrawing,
@@ -48,9 +48,9 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   SwapDrawings,
-  GetDrawingsWithAnnotations,
+  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError, SaveLegend, NextDrawing, PreviousDrawing,
 } from './drawings.actions';
-import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
+import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
 describe('Drawings Reducer', () => {
   let createDrawings;
@@ -223,6 +223,58 @@ describe('Drawings Reducer', () => {
       const action = new DeleteDrawingsSuccess(['drawing-2']);
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.drawingsList.filter((d) => d.id === 'drawing-2')).toEqual([]);
+    });
+
+    it('NextDrawing - should set the next drawing from the drawing list as current drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = {selectedId:"drawing-1", drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new NextDrawing());
+
+      expect(result.selectedId).toEqual("drawing-2");
+    });
+    
+    it('NextDrawing - should set the first drawing from the drawing list as current drawing when it reaches the final drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = {selectedId:"drawing-3", drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new NextDrawing());
+
+      expect(result.selectedId).toEqual("drawing-1");
+  });
+
+    it('PreviousDrawing - should set the previous drawing from the drawing list as current drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = {selectedId:"drawing-2", drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new PreviousDrawing());
+
+      expect(result.selectedId).toEqual("drawing-1");
+    });
+
+    it('PreviousDrawing - should set the last drawing from the drawing list as current drawing when it reaches the first drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = {selectedId:"drawing-1", drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new PreviousDrawing());
+
+      expect(result.selectedId).toEqual("drawing-3");
     });
 
     it('EditDrawingName - should set correct drawing name', () => {
@@ -543,6 +595,28 @@ describe('Drawings Reducer', () => {
       expect(result.scales.some((scale) => scale.drawingId === expected2)).toEqual(false);
     });
 
+    it('SaveLegend - should set legend on drawing', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-2', order: 2, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-3', order: 3, rotation: 0, scaleId: 'a' },
+      ] as Drawing[];
+      const state = { drawingsList } as DrawingsState;
+
+      const result = drawingsReducer(state, new SaveLegend('drawing-1', { active: true } as Legend));
+
+      expect(result.drawingsList[0]).toEqual({
+        id: 'drawing-1',
+        order: 1,
+        rotation: 0,
+        scaleId: 'a',
+        legend: { active: true },
+      } as Drawing);
+      expect(result.drawingsList[0]).not.toBe(drawingsList[0]);
+      expect(result.drawingsList[1]).toBe(drawingsList[1]);
+      expect(result.drawingsList[2]).toBe(drawingsList[2]);
+    });
+
     it('UnitsOfMeasurementLoaded - should set the UOMS and update scales loaded', () => {
       const uoms: any = [{ id: 'abc' }, { id: 'abc' }];
       const action = new UnitsOfMeasurementLoaded(uoms);
@@ -718,6 +792,8 @@ describe('Drawings Reducer', () => {
     });
 
     describe('QueryUploadedDrawingsSuccess', () => {
+      const now = Date.now();
+
       const page1: Page = {
         conversionId: 'dummy-conversionId',
         converted: true,
@@ -725,8 +801,8 @@ describe('Drawings Reducer', () => {
         estimateId: 'dummy-estimateId',
         expectedPages: 2,
         id: '',
-        uploaded: new Date(Date.now()),
-        modified: new Date(Date.now() + 5 * 1000),
+        uploaded: new Date(now),
+        modified: new Date(now + 5 * 1000),
         pageNumber: 1,
         storageName: '',
         userId: '',
@@ -740,8 +816,8 @@ describe('Drawings Reducer', () => {
         estimateId: 'dummy-estimateId',
         expectedPages: 2,
         id: '',
-        uploaded: new Date(Date.now()),
-        modified: new Date(Date.now() + 5 * 1000),
+        uploaded: new Date(now),
+        modified: new Date(now + 5 * 1000),
         pageNumber: 2,
         storageName: '',
         userId: '',
@@ -883,21 +959,26 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('getFirstOrPreferedDrawingId()', () => {
+  describe('getFirstOrPreferredDrawingId()', () => {
     it('should return the drawing Id of the first digital drawing', () => {
       const mockDrawingList = [
-        { id: 'No-drawingId', order: 1000000 },
-        { id: 'drawing-1', order: 1 },
-        { id: 'drawing-2', order: 2 },
+        { id: 'No-drawingId', isDigitalDrawing: false, order: 1000000 },
+        { id: 'drawing-1', isDigitalDrawing: true, order: 1 },
+        { id: 'drawing-2', isDigitalDrawing: true, order: 2 },
       ] as Drawing[];
-      const result = getFirstOrPreferedDrawingId(mockDrawingList);
+      const result = getDigitalDrawingIdOrDefault(mockDrawingList);
       expect(result).toEqual('drawing-1');
     });
 
     it("should return the drawing Id of 'No Drawing' if no digital drawing is present", () => {
-      const mockDrawingList = [{ id: 'No-drawingId', order: 1000000 }] as Drawing[];
-      const result = getFirstOrPreferedDrawingId(mockDrawingList);
+      const mockDrawingList = [{ id: 'No-drawingId',  isDigitalDrawing: false, order: 1000000 }] as Drawing[];
+      const result = getDigitalDrawingIdOrDefault(mockDrawingList);
       expect(result).toEqual('No-drawingId');
+    });
+
+    it('should return undefined if there are no drawings', () => {
+      const result = getDigitalDrawingIdOrDefault([]);
+      expect(result).toBe(undefined);
     });
   });
 
@@ -916,7 +997,7 @@ describe('Drawings Reducer', () => {
     it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
       const mockdrawingsWithAnnotations: string[] = ['1', '2'];
       initialState.drawingsList = [
-        <any>{ id: '1', hasAnnotations: false }, 
+        <any>{ id: '1', hasAnnotations: false },
         <any>{ id: '2', hasAnnotations: false },
         <any>{ id: '3', hasAnnotations: true },
       ];
@@ -968,5 +1049,33 @@ describe('Drawings Reducer', () => {
       expect(result.isDrawingSwapComplete).toBe(false);
       expect(result.isDrawingSwapError).toBe(false);
     });
+  });
+
+  describe('downloadDrawings', () => {
+    it('should set busy to true', () =>{
+      const drawingIds = ['drawing-1']
+      const action = new DownloadDrawings(drawingIds);
+      const state: DrawingsState = <DrawingsState>{ busy: false };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(true);
+    })
+  });
+
+  describe('downloadDrawingsSuccess', () => {
+    it('should set busy to false', () =>{
+      const action = new DownloadDrawingsSuccess();
+      const state: DrawingsState = <DrawingsState>{ busy: true };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(false);
+    })
+  });
+
+  describe('downloadDrawingsError', () => {
+    it('should set busy to false', () =>{
+      const action = new DownloadDrawingsError();
+      const state: DrawingsState = <DrawingsState>{ busy: true };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(false);
+    })
   });
 });

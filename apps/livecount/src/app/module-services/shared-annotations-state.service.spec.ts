@@ -27,7 +27,8 @@ describe('SharedAnnotationStateService', () => {
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
     selectedEstimateMeasurementSystem$: of(),
-    isMetric$: of()
+    isMetric$: of(),
+    selectedSubJob$: of()
   }
   const drawingFacadeStub = {
     loaded$: of(),
@@ -461,6 +462,17 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableDetachedWindows$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

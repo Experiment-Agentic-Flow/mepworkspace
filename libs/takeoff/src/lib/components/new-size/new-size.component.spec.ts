@@ -1,19 +1,22 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NewSizeComponent } from './new-size.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { CustomMultiSizeDataViewModel } from '@hcworkspace/hcui/old-takeoff/data-access';
 
 describe('NewSizeComponent', () => {
   let component: NewSizeComponent;
   let fixture: ComponentFixture<NewSizeComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
-      declarations: [NewSizeComponent]
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+        declarations: [NewSizeComponent],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(NewSizeComponent);
@@ -31,8 +34,8 @@ describe('NewSizeComponent', () => {
         resetValues() {},
         validate() {
           return { isValid: true };
-        }
-      }
+        },
+      },
     };
     const spy = spyOn(component.createCustomSize, 'emit');
     component.sizeData = new CustomMultiSizeDataViewModel();
@@ -49,8 +52,8 @@ describe('NewSizeComponent', () => {
         resetValues() {},
         validate() {
           return { isValid: true };
-        }
-      }
+        },
+      },
     };
     const spy = spyOn(component.cancelItem, 'emit');
     component.onCancel();

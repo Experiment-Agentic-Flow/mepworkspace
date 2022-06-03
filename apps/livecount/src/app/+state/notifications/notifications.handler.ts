@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -10,12 +10,13 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage } from './models/notification-message';
+import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +26,7 @@ export class NotificationsHandler {
     private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
+    private customerFacade: CustomerFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
@@ -97,7 +99,7 @@ export class NotificationsHandler {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
-        this.setAnnotationsVisibility(message.actionParams, false);
+        this.setAnnotationsVisibilityByTakeoffIds(message.actionParams, false);
         break;
       }
       case NOTIFICATION_COMMANDS.softDeleteTakeoff: {
@@ -114,7 +116,7 @@ export class NotificationsHandler {
           return;
         }
 
-        this.setAnnotationsVisibility(message.actionParams, true);
+        this.setAnnotationsVisibilityByTakeoffIds(message.actionParams, true);
         break;
       }
       case NOTIFICATION_COMMANDS.restoreTakeoff: {
@@ -152,6 +154,53 @@ export class NotificationsHandler {
         this.canvasManager.filterAnnotationsByTakeoffIds(takeoffIds);
         break;
       }
+      case NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds: {
+        this.annotationsFacade.updateDescriptionsByTakeoffIds(message.actionParams);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.updateDescription: {
+        const descriptionByTakeoffIds: DescriptionByTakeoffIds[] = [
+          { description: message.actionParams.description, takeoffIds: [message.actionParams.takeoffId] },
+        ];
+        this.annotationsFacade.updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.deleteMeasurement: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.measurementIds)) {
+          return;
+        }
+
+        this.setAnnotationsVisibilityByGroupIds(message.actionParams.measurementIds, false);
+
+        break;
+      }
+      case NOTIFICATION_COMMANDS.restoreMeasurement: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.measurementIds)) {
+          return;
+        }
+
+        this.setAnnotationsVisibilityByGroupIds(message.actionParams.measurementIds, true);
+        
+        break;
+      }
+      case NOTIFICATION_COMMANDS.rejectDrawingDelete: {
+        this.drawingsFacade.restoreDrawing(message.actionParams.drawingId);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.refresh: {
+        if (message.actionParams.type === RefreshType.Drawings) {
+          this.estimatesFacade.selectedEstimateId$
+            .pipe(
+              filter((selectedEstimateId) => Boolean(selectedEstimateId)),
+              take(1)
+            )
+            .subscribe((estimateId) => {
+              this.drawingsFacade.refreshDrawings(estimateId);
+            });
+        }
+
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
@@ -167,11 +216,15 @@ export class NotificationsHandler {
       this.estimatesFacade.clearSelectedSubJob();
     }
 
-    combineLatest([this.estimatesFacade.nextEstimate$, this.estimatesFacade.selectedEstimateId$])
+    combineLatest([
+      this.estimatesFacade.nextEstimate$,
+      this.estimatesFacade.selectedEstimateId$,
+      this.customerFacade.customerSelected$,
+    ])
       .pipe(take(1))
-      .subscribe(([nextSelectedEstimate, selectedEstimateId]) => {
+      .subscribe(([nextSelectedEstimate, selectedEstimateId, customerSelected]) => {
         const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
-        if (!alreadySetJob) {
+        if (!alreadySetJob || !customerSelected) {
           this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
         }
       });
@@ -192,12 +245,16 @@ export class NotificationsHandler {
           takeoffIds,
         },
       ];
-      this.setAnnotationsVisibility(drawingWithTakeOffIds, isVisible);
+      this.setAnnotationsVisibilityByTakeoffIds(drawingWithTakeOffIds, isVisible);
     });
   }
 
-  private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
+  private setAnnotationsVisibilityByTakeoffIds(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
     this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds, isVisible);
+  }
+
+  private setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) {
+    this.annotationsFacade.setAnnotationsVisibilityByGroupIds([...new Set(groupIds)], isVisible);
   }
 
   private isGraphicalTakeoffActiveRoute(): boolean {

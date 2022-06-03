@@ -3,12 +3,13 @@ import { WbsMetadata } from '../wbs/wbs-metadata';
 import { Catalog } from '../catalog';
 import { AssemblyType } from '../content/assembly-type.enum';
 import { Origin } from '../origin';
+import { PriceOrigin } from '@hcworkspace/hcui/summary/data-access';
 
 export interface EstimateLineItem {
   annotationGroupId?: string;
   annotationId?: string;
   assemblyItemFrequency?: number;
-  assemblyItemQuantity?: number;  
+  assemblyItemQuantity?: number;
   assemblyCount?: number;
   assemblyLength?: number;
   assemblyType?: AssemblyType;
@@ -37,6 +38,7 @@ export interface EstimateLineItem {
   priceLaborUnitDisplayValue: string;
   priceQuantity: number;
   laborQuantity: number;
+  priceOrigin?: PriceOrigin;
   priceTotal: number;
   quantity: number;
   sizeString: string; // used for size property from a Content Source

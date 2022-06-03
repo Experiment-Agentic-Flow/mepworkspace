@@ -16,8 +16,12 @@
 * Trimble Inc.
 */
 
-import { Component, HostBinding, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
+import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
+import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
 import { BsModalRef } from 'ngx-bootstrap/modal';
+import { Subscription } from 'rxjs';
 import { AboutComponent } from '../home/components/about/about.component';
 import { ProfileComponent } from '../home/components/profile/profile.component';
 import { SubscriptionsComponent } from '../home/components/subscriptions/subscriptions.component';
@@ -35,11 +39,12 @@ import { ReleaseNotesComponent } from './components/release-notes/release-notes.
   templateUrl: './help.component.html',
   styleUrls: ['./help.component.scss']
 })
-export class HelpComponent implements OnInit {
+export class HelpComponent implements OnInit, OnDestroy{
 
   @HostBinding('class') class = 'modus-content-rows';
   public bsModalRef: BsModalRef;
   public userGuideLabel: string;
+  public subscriptions: Subscription[] = [];
 
   public isInternal = false;
   public showAbout = false;
@@ -55,13 +60,18 @@ export class HelpComponent implements OnInit {
   public showScoreOverview = false;
   public showSubscriptions = false;
   public showTerms = false;
+  public showDataSharing = false;
 
   constructor(public stateService: StateService, public modalService: ModalService, public customerService: CustomerService,
-    public releaseNotesService: ReleaseNotesService) { }
+    public releaseNotesService: ReleaseNotesService, public errorService: ErrorService, public dataSharingService: DataSharingService) { }
 
   ngOnInit(): void {
     const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     this.calculateCardVisibility(role);
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach(s => s.unsubscribe());
   }
 
   calculateCardVisibility(role: string): void {
@@ -152,6 +162,15 @@ export class HelpComponent implements OnInit {
     this.bsModalRef.content.closeEvent.subscribe(() => {
       this.closeModal();
     });
+  }
+
+  public openModalDataSharing(): void {
+    this.dataSharingService.setUpDataSharingModal(true, true);
+  }
+
+  public dataSharingSubmitted(preference: boolean) {
+    this.stateService.setDataSharingAccepted(preference);
+    this.bsModalRef.hide();
   }
 
   public openModalProfile(): void {

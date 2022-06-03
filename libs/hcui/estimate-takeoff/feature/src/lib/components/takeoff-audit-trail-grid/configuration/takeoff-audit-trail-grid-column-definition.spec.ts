@@ -100,6 +100,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'count',
           alignment: 'right',
+          width: 95,
           customCellTemplate: {
             templateName: 'countLengthTemplate',
             component: CountLengthCellTemplateComponent,
@@ -108,6 +109,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowSorting: false,
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+          filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
         },
       },
       {
@@ -115,6 +117,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'length',
           alignment: 'right',
+          width: 95,
           customCellTemplate: {
             templateName: 'countLengthTemplate',
             component: CountLengthCellTemplateComponent,
@@ -123,6 +126,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowSorting: false,
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+          filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
         },
       },
       {
@@ -617,55 +621,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     })
   );
 
-  describe('countFilterExpression', () => {
-    [
-      {
-        value: ['quantity', '=', '2'],
-        expectedQuery: [['quantity', '=', '2'], 'and', ['measureType', '=', 'count']],
-      },
-      {
-        value: ['quantity', '>', '4'],
-        expectedQuery: [['quantity', '>', '4'], 'and', ['measureType', '=', 'count']],
-      },
-    ].forEach((testCase) => {
-      it('should return a query with all items that fill initial condition and have measure type count', () => {
-        const definitions = <any>TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        definitions.count.defaultCalculateFilterExpression = <any>{
-          apply() {
-            return testCase.value;
-          },
-        };
-        const result = definitions.count.calculateFilterExpression();
-
-        expect(result).toEqual(testCase.expectedQuery);
-      });
-    });
-  });
-
-  describe('lengthFilterExpression', () => {
-    [
-      {
-        value: ['quantity', '=', '2'],
-        expectedQuery: [['quantity', '=', '2'], 'and', ['measureType', '=', 'length']],
-      },
-      {
-        value: ['quantity', '>', '4'],
-        expectedQuery: [['quantity', '>', '4'], 'and', ['measureType', '=', 'length']],
-      },
-    ].forEach((testCase) => {
-      it('should return a query with all items that fill initial condition and have measure type length', () => {
-        const definitions = <any>TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        definitions.length.defaultCalculateFilterExpression = <any>{
-          apply() {
-            return testCase.value;
-          },
-        };
-        const result = definitions.length.calculateFilterExpression();
-
-        expect(result).toEqual(testCase.expectedQuery);
-      });
-    });
-  });
   describe('length/count custom validation', () => {
     it('should return false when quantity is zero', () => {
       const eventArg = <any>{
@@ -685,6 +640,174 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.validateQuantity(eventArg);
       expect(result).toBeTruthy;
+    });
+  });
+
+  describe('countFilterExpression', () => {
+    [
+      {
+        filterValue: '10',
+        selectedFilterOperation: null,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyCount', '=', '10'],
+            'and',
+            [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
+      },
+      {
+        filterValue: '10',
+        selectedFilterOperation: undefined,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyCount', '=', '10'],
+            'and',
+            [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
+      },{
+        filterValue: ['10','20'],
+        selectedFilterOperation: 'between',
+        expectedQuery: [
+          [
+            ['quantity', '>=', '10'],
+            'and',
+            ['quantity', '<=', '20'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyCount', '>=', '10'],
+            'and',
+            ['assemblyCount', '<=', '20'],
+            'and',
+            [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should return the correct query', () => {
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        const result = definitions.countFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
+
+        expect(result).toEqual(testCase.expectedQuery);
+      });
+    });
+  });
+
+  describe('lengthFilterExpression', () => {
+    [
+      {
+        filterValue: '10',
+        selectedFilterOperation: null,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyLength', '=', '10'],
+            'and',
+            [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
+      },
+      {
+        filterValue: '10',
+        selectedFilterOperation: undefined,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyLength', '=', '10'],
+            'and',
+            [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
+      },{
+        filterValue: ['10','20'],
+        selectedFilterOperation: 'between',
+        expectedQuery: [
+          [
+            ['quantity', '>=', '10'],
+            'and',
+            ['quantity', '<=', '20'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyLength', '>=', '10'],
+            'and',
+            ['assemblyLength', '<=', '20'],
+            'and',
+            [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should return the correct query', () => {
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        const result = definitions.lengthFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
+
+        expect(result).toEqual(testCase.expectedQuery);
+      });
     });
   });
 });

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import {
+  AssemblyType,
   EstimateLineItem,
   ItemMeasureType,
   Origin,
@@ -152,13 +153,22 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
         //when an assembly item is duplicated we need to know each value of the how many/how often ratio
         //so we will store this ratio on the quantity property of line item
         //which will be used when the price and labor are calculated before changing them
-        components.forEach(lineItem => {
-          if(lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-            lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
-          } else {
-            lineItem.quantity = lineItem.quantity / assembly.assemblyCount;
-          }
-        });
+        if (assembly.assemblyType != null) {
+          components.forEach((lineItem) => {
+            if (lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+              lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
+            } else {
+              lineItem.quantity = lineItem.quantity / assembly.assemblyCount;
+            }
+          });
+        } else {
+          // if the quantity has value and assemblyType is null, is an old assembly
+          assembly.assemblyCount = assembly.quantity;
+          assembly.assemblyType = AssemblyType.Count;
+          assembly.children.forEach((item) => {
+            item.measureType = ItemMeasureType.Count;
+          });
+        }
         return assembly;
       }),
       catchError((error) => {

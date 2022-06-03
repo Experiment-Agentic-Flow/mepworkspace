@@ -69,7 +69,7 @@ export class EstimateLineItemService {
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    if(estimateLineItem.catalog.toLowerCase() === "custom") {
+    if(this.isNewCustomItem(estimateLineItem)) {
       return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/customlineitem`, estimateLineItem);
     }
     const formData = new FormData();
@@ -154,6 +154,15 @@ export class EstimateLineItemService {
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
   }
 
+  updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
+    const formData = new FormData();
+
+    formData.append('key', estimateLineItemId);
+    formData.append('values', JSON.stringify({ count: count, length: length }));
+
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
+  }
+
   replaceEstimateLineItem(requestData) {
     //set the id of the selectedLineItem with null because because its not used for replacement on server
     requestData.selectedLineItem.id = null;
@@ -198,10 +207,13 @@ export class EstimateLineItemService {
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
-    let loadUrl = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`;
+    let loadUrl = this.takeoffConfig.estimateLineItemURI;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl += '/custom-items';
+      loadUrl += '/customlineitem/records/custom-items';
+    }
+    else {
+      loadUrl += '/estimatelineitem/records';
     }
 
     let errorHandlerWithMethod: (error) => void;
@@ -320,6 +332,13 @@ export class EstimateLineItemService {
         );
         return estimateLineItem;
       })
+    );
+  }
+
+  private isNewCustomItem(estimateLineItem: EstimateLineItem) {
+    return (
+      estimateLineItem.catalog.toLowerCase() === 'custom' && !estimateLineItem.isAssembly &&
+      (estimateLineItem.itemId == null || estimateLineItem.itemId === '')
     );
   }
 

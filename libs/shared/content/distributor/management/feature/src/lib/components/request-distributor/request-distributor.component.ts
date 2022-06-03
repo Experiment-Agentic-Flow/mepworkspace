@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
+import { Observable, of } from 'rxjs';
 import { RequestDistributor } from '../../models/request-distributor';
 
 @Component({
@@ -75,6 +76,10 @@ export class RequestDistributorComponent implements OnInit {
   }
   get supplierMsgControl() {
     return this.formGroup.get('supplierMsg');
+  }
+
+  selectedCountry(e) {
+    this.formGroup.patchValue({countrySelect: e})
   }
 
   constructor(private formBuilder: FormBuilder, private translation: TranslocoService) {
