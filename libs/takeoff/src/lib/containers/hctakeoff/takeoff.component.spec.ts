@@ -6,8 +6,8 @@ import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ContentDataService } from '@hcworkspace/content-data';
-import { CanvasCommandRequest, initialTakeoffState } from '@hcworkspace/data-models/estimate-models';
-import { StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { initialTakeoffState, StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
@@ -41,8 +41,6 @@ import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/ta
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import { InstructionsService } from '../../services/instructions.service';
 import { TakeoffComponent } from './takeoff.component';
-
-
 
 @Component({ template: '' })
 class FakeComponent {}
