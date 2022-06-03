@@ -1,20 +1,21 @@
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import DataSerializer from './data-serializer';
-import Utilities from './utilities';
 import { Injectable, OnDestroy } from '@angular/core';
-import Connection from './connection';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AttachPoint } from '../models/attach-point';
-import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
-import CallbackHandler from './callback-handler';
-import Constants from '../config/constants';
-import PendingSelectionManager from './pending-selection.manager';
-import { takeUntil } from 'rxjs/operators';
 import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/data-models/estimate-models';
-import { Subject, Subscription } from 'rxjs';
-import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Subject, Subscription } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { AttachPoint } from '../models/attach-point';
+import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
+import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import CallbackHandler from './callback-handler';
+import Connection from './connection';
+import DataSerializer from './data-serializer';
+import PendingSelectionManager from './pending-selection.manager';
+import Utilities from './utilities';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -56,7 +57,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine
     ) {
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.activateSplitModeCallback,
+        name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
         type: 'notify',
       });
 

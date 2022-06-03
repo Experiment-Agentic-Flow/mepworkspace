@@ -1,21 +1,21 @@
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { CanvasComponent } from './canvas.component';
-import { CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
-import { PolarSettings, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { NEVER, of, Subject } from 'rxjs';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { StateService } from '../../application-services/state.service';
-import { MockService } from 'ng-mocks';
-import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { LegendProcessor } from '../../services/legend.processor';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { ToolsService } from '../../services/tools.service';
+import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
+import { MockService } from 'ng-mocks';
+import { NEVER, of, Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { LegendProcessor } from '../../services/legend.processor';
+import { ToolsService } from '../../services/tools.service';
+import { CanvasComponent } from './canvas.component';
+
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -561,7 +561,7 @@ describe('CanvasComponent', () => {
   it('should emit data callbacks from the canvas with a dataChangedEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.data,
-      name: CANVAS_CALLBACK.saveAnnotationsCallBack,
+      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -571,7 +571,7 @@ describe('CanvasComponent', () => {
   it('should emit input callbacks from the canvas with an inputRequiredEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.input,
-      name: CANVAS_CALLBACK.objectsSelectedCallBack,
+      name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -581,7 +581,7 @@ describe('CanvasComponent', () => {
   it('should emit notify callbacks from the canvas with a notificationEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK.notifyActionPreventedCallBack,
+      name: CANVAS_CALLBACK_NAME.notifyActionPreventedCallBack,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -594,7 +594,7 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate({
       type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK.unloadAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.unloadAnnotationsCallback,
       data: '',
     });
 
@@ -606,7 +606,7 @@ describe('CanvasComponent', () => {
   it('should load the drawing on an annotationsLoadedCallback', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK.annotationsLoadedCallback,
+      name: CANVAS_CALLBACK_NAME.annotationsLoadedCallback,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -617,7 +617,7 @@ describe('CanvasComponent', () => {
   it('should set the viewport on drawingLoadedCallback', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK.drawingLoadedCallback,
+      name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -628,7 +628,7 @@ describe('CanvasComponent', () => {
   it('should save legend position on drawingLoadedCallback', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK.saveLegendPositionCallBack,
+      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
       data: {
         top: -120,
         left: -100,
@@ -654,7 +654,7 @@ describe('CanvasComponent', () => {
   it('should log to console if callback is not handled', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK.drawingLoadedCallback,
+      name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
       data: '',
     };
     component.callbackDelegate(callback);
@@ -668,7 +668,7 @@ describe('CanvasComponent', () => {
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.legend,
-      name: CANVAS_CALLBACK.sortLegendCallBack,
+      name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
       data: { columnHeaderId: 'columnHeaderId' },
     };
     component.callbackDelegate(callback);
@@ -989,7 +989,7 @@ describe('CanvasComponent', () => {
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK.copyAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       data: '',
     };
 
@@ -1007,7 +1007,7 @@ describe('CanvasComponent', () => {
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK.pasteAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
       data: '',
     };
 
@@ -1023,7 +1023,7 @@ describe('CanvasComponent', () => {
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK.copyAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       data: '',
     };
 
@@ -1036,7 +1036,7 @@ describe('CanvasComponent', () => {
   it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK.pasteAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
       data: '',
     };
 
@@ -1109,7 +1109,7 @@ describe('CanvasComponent', () => {
   it('should enable the foreground canvas', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.switchCanvas,
-      name: CANVAS_CALLBACK.foregroundCanvasCallback,
+      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
       data: { visibleForegroundCanvas: true },
     };
 
@@ -1123,7 +1123,7 @@ describe('CanvasComponent', () => {
   it('should disable the foreground canvas', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.switchCanvas,
-      name: CANVAS_CALLBACK.foregroundCanvasCallback,
+      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
       data: { visibleForegroundCanvas: false },
     };
 
