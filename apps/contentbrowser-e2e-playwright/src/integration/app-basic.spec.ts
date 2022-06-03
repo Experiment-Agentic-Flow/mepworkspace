@@ -13,7 +13,7 @@ test.describe('Content Browser basic tests', () => {
   test.beforeAll(async ({ url, username, password }) => {
     pagePO = new AppPage(url, username, password);
     const requestResponse = await pagePO.getAccessToken();
-    accessToken = requestResponse.body.accessToken;
+    accessToken = requestResponse.accessToken;
   });
 
   test.beforeEach(async ({ page }) => {
