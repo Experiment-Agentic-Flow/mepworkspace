@@ -1,15 +1,204 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { Vector } from '@hcworkspace/hcui/graphical-takeoff/model';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
-import { NodeSolverService } from './nodesolver.service';
+// import { NodeSolverService } from './nodesolver.service';
+import { LogsFacade } from '@hcworkspace/logger';
+import { catchError } from 'rxjs/operators';
+import { GraphicalTakeoffConfig } from '../config/GraphicalTakeoffConfig';
+import { GraphicalTakeoffConfigService } from '../config/GraphicalTakeoffConfigService';
+import { HttpClient } from '@angular/common/http';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
-  constructor(private translocoService: TranslocoService, public nodeSolverService: NodeSolverService) {}
+  jsonNode90 = {
+    $id: '1',
+    Elements: [
+      {
+        $id: '2',
+        Connectors: [
+          {
+            $id: '3',
+            ConnectionIds: [],
+            Id: '76a4474c-a1e9-4a73-8ba4-40278fbedb9d',
+            PropertySet: {
+              diameter: 52.0,
+              systemType: 'systemType',
+              connectionType: 13,
+              direction: {
+                X: 0.0,
+                Y: 1.0,
+                Z: 0.0,
+              },
+              origin: {
+                X: 500.0,
+                Y: 0.0,
+                Z: 0.0,
+              },
+            },
+          },
+        ],
+        Id: '2b3d01a4-9f4b-4288-a39c-e4cdfdb11aa5',
+        PropertySet: {
+          category: 9,
+          pipeLength: 500.0,
+          isInputElement: true,
+        },
+      },
+      {
+        $id: '4',
+        Connectors: [
+          {
+            $id: '5',
+            ConnectionIds: [],
+            Id: 'b7702cdc-90c9-41e6-8172-2b90e7638fa5',
+            PropertySet: {
+              diameter: 52.0,
+              connectionType: 13,
+              systemType: 'systemType',
+              direction: {
+                X: 1.0,
+                Y: 0.0,
+                Z: 0.0,
+              },
+              origin: {
+                X: 500.0,
+                Y: 0.0,
+                Z: 0.0,
+              },
+            },
+          },
+        ],
+        Id: '8af889be-4273-4c79-b7bf-c65e369af028',
+        PropertySet: {
+          category: 9,
+          pipeLength: 400.0,
+          isInputElement: true,
+        },
+      },
+    ],
+    Id: 'ef7402ad-1243-4e86-bcb7-d9052dacfbf9',
+    PropertySet: {
+      intersectionPoint: {
+        X: 500,
+        Y: 0,
+        Z: 0,
+      },
+      productLines: ['aaff56db-106d-4449-9b97-4131d94db27c'],
+    },
+  };
+
+  jsonNode45 = {
+    $id: '1',
+    Elements: [
+      {
+        $id: '2',
+        Connectors: [
+          {
+            $id: '3',
+            ConnectionIds: [],
+            Id: '76a4474c-a1e9-4a73-8ba4-40278fbedb9d',
+            PropertySet: {
+              diameter: 52.0,
+              systemType: 'systemType',
+              connectionType: 13,
+              direction: {
+                X: -0.70710678118,
+                Y: 0.70710678118,
+                Z: 0.0,
+              },
+              origin: {
+                X: 500.0,
+                Y: 0.0,
+                Z: 0.0,
+              },
+            },
+          },
+        ],
+        Id: '2b3d01a4-9f4b-4288-a39c-e4cdfdb11aa5',
+        PropertySet: {
+          category: 9,
+          pipeLength: 500.0,
+          isInputElement: true,
+        },
+      },
+      {
+        $id: '4',
+        Connectors: [
+          {
+            $id: '5',
+            ConnectionIds: [],
+            Id: 'b7702cdc-90c9-41e6-8172-2b90e7638fa5',
+            PropertySet: {
+              diameter: 52.0,
+              connectionType: 13,
+              systemType: 'systemType',
+              direction: {
+                X: 1.0,
+                Y: 0.0,
+                Z: 0.0,
+              },
+              origin: {
+                X: 500.0,
+                Y: 0.0,
+                Z: 0.0,
+              },
+            },
+          },
+        ],
+        Id: '8af889be-4273-4c79-b7bf-c65e369af028',
+        PropertySet: {
+          category: 9,
+          pipeLength: 400.0,
+          isInputElement: true,
+        },
+      },
+    ],
+    Id: 'ef7402ad-1243-4e86-bcb7-d9052dacfbf9',
+    PropertySet: {
+      intersectionPoint: {
+        X: 500,
+        Y: 0,
+        Z: 0,
+      },
+      productLines: ['aaff56db-106d-4449-9b97-4131d94db27c'],
+    },
+  };
+  constructor(
+    // @Inject(GraphicalTakeoffConfigService) private env: GraphicalTakeoffConfig,
+    private logsFacade: LogsFacade,
+    public http: HttpClient,
+    private translocoService: TranslocoService
+  ) {}
+
+  public getNode(message: string): Observable<any> {
+    // const url = this.env.nodesolverURI + `/api/v1/nodesolver/nodes`;
+
+    const url = `https://dev-nodesolverws.mepdevelopment.com/api/v1/nodesolver/nodes`;
+    return this.http.post(url, message).pipe(catchError(this.handleError('get nodes', null)));
+    // return;
+  }
+
+  /**
+   * Handle Http operation that failed.
+   * Let the app continue.
+   * @param operation - name of the operation that failed
+   * @param result - optional value to return as the observable result
+   */
+  private handleError<T>(operation: string, result?: T) {
+    return (error: any): Observable<T> => {
+      // TODO: send the error to remote logging infrastructure
+      console.error(error); // log to console instead
+
+      // TODO: better job of transforming error for user consumption
+      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+      // Let the app keep running by returning an empty result.
+      return of(result as T);
+    };
+  }
 
   generateAutomaticFittings(
     annotationGroup: AnnotationGroup,
@@ -35,13 +224,16 @@ export class AutomaticFittingsSolverService {
       const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
 
       if (bendAngle > 0) {
+        const jsonNode = this.getNodeByAngle(bendAngle);
+        const nodeStatus = this.getNode(jsonNode);
+
         const lineItemBendSolution = this.getLineItemBendSolution(
           bendAngle,
           annotationGroup.id,
           connectorPoint.id,
           estimateLineItem
         );
-        const nodeStatus = this.nodeSolverService.getNode(lineItemBendSolution.toString());
+
         lineItemsBends.push(lineItemBendSolution);
       }
     });
@@ -49,92 +241,12 @@ export class AutomaticFittingsSolverService {
     return of(lineItemsBends);
   }
 
-  private getLineItemBendJson(
-    bendAngle: number,
-    annotationGroupId: string,
-    annotationId: string,
-    estimateLineItem: EstimateLineItem
-  ): string {
-    const jsonNode = {
-      $id: '1',
-      Elements: [
-        {
-          $id: '2',
-          Connectors: [
-            {
-              $id: '3',
-              ConnectionIds: [],
-              Id: '76a4474c-a1e9-4a73-8ba4-40278fbedb9d',
-              PropertySet: {
-                diameter: 52.0,
-                systemType: 'systemType',
-                connectionType: 13,
-                direction: {
-                  X: 0.0,
-                  Y: 1.0,
-                  Z: 0.0,
-                },
-                origin: {
-                  X: 500.0,
-                  Y: 0.0,
-                  Z: 0.0,
-                },
-              },
-            },
-          ],
-          Id: '2b3d01a4-9f4b-4288-a39c-e4cdfdb11aa5',
-          PropertySet: {
-            category: 9,
-            pipeLength: 500.0,
-            isInputElement: true,
-          },
-        },
-        {
-          $id: '4',
-          Connectors: [
-            {
-              $id: '5',
-              ConnectionIds: [],
-              Id: 'b7702cdc-90c9-41e6-8172-2b90e7638fa5',
-              PropertySet: {
-                diameter: 52.0,
-                connectionType: 13,
-                systemType: 'systemType',
-                direction: {
-                  X: 1.0,
-                  Y: 0.0,
-                  Z: 0.0,
-                },
-                origin: {
-                  X: 500.0,
-                  Y: 0.0,
-                  Z: 0.0,
-                },
-              },
-            },
-          ],
-          Id: '8af889be-4273-4c79-b7bf-c65e369af028',
-          PropertySet: {
-            category: 9,
-            pipeLength: 400.0,
-            isInputElement: true,
-          },
-        },
-      ],
-      Id: 'ef7402ad-1243-4e86-bcb7-d9052dacfbf9',
-      PropertySet: {
-        intersectionPoint: {
-          X: 500,
-          Y: 0,
-          Z: 0,
-        },
-        productLines: ['aaff56db-106d-4449-9b97-4131d94db27c'],
-      },
-    };
-
-    let nodeString = JSON.stringify(jsonNode);
-
-    return nodeString;
+  private getNodeByAngle(bendAngle: number) {
+    let jsonNode = this.jsonNode90;
+    if (bendAngle === 45) {
+      jsonNode = this.jsonNode45;
+    }
+    return jsonNode.toString();
   }
 
   private getLineItemBendSolution(
