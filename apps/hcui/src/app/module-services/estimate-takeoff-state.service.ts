@@ -56,6 +56,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isQuantityColumnEnabled$: Observable<boolean>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  enableCraftTableAssembly$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -121,6 +122,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
     this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
+
+    this.enableCraftTableAssembly$ = 
+    combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
+      map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
+        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      }));
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
