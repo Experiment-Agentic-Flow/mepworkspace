@@ -37,7 +37,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   unsubscribe$ = new Subject();
   isFormDisabled = false;
   selectedItems: WbsNode[];
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled: boolean;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -118,7 +118,9 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       }
     });
 
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.stateService.splitPriceAndLaborUnitEnabled$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
@@ -138,7 +140,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
 
   calculateAssemblyTotals(assembly: EstimateLineItem) {
     const assemblyPriceLabor$ = this.estimateLineItemService
-      .calculateAssemblyPriceLabor(assembly.quantity || 0, assembly)
+      .calculateAssemblyPriceLabor(assembly.quantity || 0, assembly, this.isSplitPriceAndLaborUnitEnabled)
       .pipe(
         map((totals) => {
           assembly.labor = totals.unitLabor;
