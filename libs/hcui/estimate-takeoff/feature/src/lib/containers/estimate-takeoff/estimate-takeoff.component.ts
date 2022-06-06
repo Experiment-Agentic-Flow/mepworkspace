@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Observable } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -15,11 +16,15 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
 
   URL_ROOT = '/estimate-takeoff';
   activeToolbarItem = ToolbarOptions.AuditTrail;
+  showAssemblies$: Observable<boolean>;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private stateService: StateService) {}
 
   ngOnInit() {
     this.activeToolbarItem = <ToolbarOptions>this.router.url.split('/').pop();
+    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
   }
 
   ngOnDestroy(): void {

@@ -2,11 +2,13 @@ import { Injectable } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { map } from 'rxjs/operators';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -38,7 +40,11 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
-    this.enableCraftTableAssembly$ = this.licenseFacade.featureCraftTableAssembly$;
+    this.enableCraftTableAssembly$ = 
+    combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
+      map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
+        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      }));
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
