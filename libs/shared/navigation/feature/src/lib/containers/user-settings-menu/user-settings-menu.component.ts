@@ -20,6 +20,7 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   isUserSettingsPopoverVisible$ = this.navigationFacade.isUserSettingsPopoverVisible$;
   userSettings$ = this.navigationFacade.userSettings$;
   isAuthenticated$ = this.stateService.isAuthenticated$;
+  canSignOut$ = this.stateService.canSignOut$;
   userName$ = this.stateService.userName$;
   companyName$ = this.stateService.companyName$;
   showMyTrimbleAccountMenuLink$ = this.stateService.showMyTrimbleAccountMenuLink$;

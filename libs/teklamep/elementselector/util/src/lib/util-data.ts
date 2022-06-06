@@ -41,8 +41,8 @@ export const noDataToDisplay = 'noDataToDisplay';
  */
 export const noPropValue = '-';
 export const emptyString = '';
-export const pipeProductClasses = ['pipe']
-export const pipeFittingsProductClasses = ['elbow', 'union', 'coupling', 'cross', 'cap', 'reducer', 'tee', 'saddle']
+export const pipeProductClasses = ['pipe'];
+export const pipeFittingsProductClasses = ['elbow', 'union', 'coupling', 'cross', 'cap', 'reducer', 'tee', 'saddle'];
 
 /**
  *  translation keys are needed in categoriesMap
@@ -221,13 +221,6 @@ export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RectangularShape, ductFittingsCategories],
   [RoundRectangularShape, ductRoundRectangularFittingsCategories],
   [RectangularRoundShape, ductRectangularRoundFittingsCategories],
-]);
-
-export const shapesFittingsKeys: Map<string, string[]> = new Map([
-  [RoundShape, [...pipeFittingsCategories.keys()]],
-  [RectangularShape, [...ductFittingsCategories.keys()]],
-  [RoundRectangularShape, [...ductRoundRectangularFittingsCategories.keys()]],
-  [RectangularRoundShape, [...ductRectangularRoundFittingsCategories.keys()]],
 ]);
 
 export const getShapes = (discipline: string, fitting: string): FilterItem[] => {

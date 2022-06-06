@@ -827,7 +827,7 @@ describe('EstimateLineItemService', () => {
     service.getDataSourceConfiguration(null, requestOptions);
 
     expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
-      `${config.estimateLineItemURI}/estimatelineitem/records/custom-items`
+      `${config.estimateLineItemURI}/customlineitem/records/custom-items`
     );
   });
 

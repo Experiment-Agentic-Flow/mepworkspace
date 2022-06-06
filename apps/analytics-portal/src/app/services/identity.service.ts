@@ -84,15 +84,15 @@ export class IdentityService {
 
   public async initializeUser(res: AuthExchangeResponseModel) {
     // Check if User has set their Data Sharing Preference
-    const userRelationsList = await this.getUserRelationsList();
-    const dataSharingPreference = this.profilesService.accepted(userRelationsList);
-    this.stateService.setDataSharingAccepted(dataSharingPreference);
-    if( dataSharingPreference === null  && !this.storageService.getRedirectUrl().includes('data-sharing')) {
-      const navigateToRedirectUrl = this.navigateToRedirectUrl.bind(this);
-      this.dataSharingService.setUpDataSharingModal(false, false, navigateToRedirectUrl);
-    } else {
+    // const userRelationsList = await this.getUserRelationsList();
+    // const dataSharingPreference = this.profilesService.accepted(userRelationsList);
+    // this.stateService.setDataSharingAccepted(dataSharingPreference);
+    // if( dataSharingPreference === null  && !this.storageService.getRedirectUrl().includes('data-sharing')) {
+    //   const navigateToRedirectUrl = this.navigateToRedirectUrl.bind(this);
+    //   this.dataSharingService.setUpDataSharingModal(false, false, navigateToRedirectUrl);
+    // } else {
       this.navigateToRedirectUrl();
-    }
+    // }
     this.stateService.setIsAuthenticated(true);
     this.stateService.setHasValidToken(true);
     this.stateService.setIdToken(res.idToken);

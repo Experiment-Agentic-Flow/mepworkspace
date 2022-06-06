@@ -18,6 +18,7 @@ export const environment: IEnvironment = {
   licenseURI: '',
   loggerURI: '',
   logoutUrl: '',
+  logRocketKey: '',
   productId: '',
   production: true,
   redirectUrl: '',
