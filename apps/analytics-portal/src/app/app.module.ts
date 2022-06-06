@@ -85,6 +85,7 @@ import { ReportsDefaultComponent } from './reports/components/reports-default/re
 import { ReportsTabbedComponent } from './reports/components/reports-tabbed/reports-tabbed.component';
 import { dataSharingConfig } from 'apps/analytics-portal/src/app/module-configs/data-sharing.config';
 import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
+import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing-wrapper.component';
 
 @NgModule({
   declarations: [
@@ -124,7 +125,8 @@ import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/
     HomeDefaultComponent,
     HomeManufacturerComponent,
     ReportsDefaultComponent,
-    ReportsTabbedComponent
+    ReportsTabbedComponent,
+    DataSharingWrapperComponent
   ],
   imports: [
     AccordionModule.forRoot(),

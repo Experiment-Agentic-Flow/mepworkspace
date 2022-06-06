@@ -57,24 +57,28 @@
       }
     },
     "orders": {
-      "orderDetails": "Order Details",
+      "orderDetails": "Détails de la commande",
       "projectName": "Nom du projet",
       "bomName": "Nom de la liste BOM",
-      "purchaseOrder": "Purchase Order #",
+      "purchaseOrder": "N° de bon de commande",
       "supplier": "Fournisseur",
-      "account": "Account #",
-      "emailOrderToSupplier": "Email order to supplier",
-      "contactEmail": "Contact Email",
-      "deliveryDetails": "Delivery Details",
-      "requiredDate": "Required By Date",
+      "account": "N° de compte",
+      "emailOrderToSupplier": "Commande par e-mail au fournisseur",
+      "contactEmail": "E-mail du contact",
+      "deliveryDetails": "Détails de livraison",
+      "requiredDate": "Requis(e) d'ici",
       "datePlaceholder": "jj/mm/aaaa",
       "dateDisplayFormat": "dd/MM/yyyy",
       "cancel": "Annuler",
-      "shippingAddress": "Shipping Address",
-      "billingAddress": "Billing Address",
-      "internalNotes": "Internal Notes",
+      "shippingAddress": "Adresse de livraison",
+      "billingAddress": "Adresse de facturation",
+      "internalNotes": "Notes internes",
+      "save": "Enregistrer",
       "orderStatuses": {
-        "draft": "En traitement"
+        "draft": "En traitement",
+        "submitted": "Soumis(e)",
+        "ordered": "Commandé(e)",
+        "declined": "Refusé(e)"
       },
       "orderItems": {
         "title": "Articles de la commande",
@@ -83,7 +87,8 @@
         "price": "Prix",
         "quantity": "Qté",
         "totalCost": "Coût total de la commande",
-        "totalQty": "Quantité totale de la commande"
+        "totalQuantity": "Quantité totale de la commande",
+        "quantityTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé"
       }
     }
   },
