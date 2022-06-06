@@ -4,9 +4,10 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { AssembliesConfigService, SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesConfigService, AssetManagerService, SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
 import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
 import { LoggerModule } from '@hcworkspace/logger';
+import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 
@@ -63,6 +64,7 @@ import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { AssetManagerConfig } from 'libs/shared/assemblies/data-access/src/lib/config/asseetmanager-config.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -126,6 +128,10 @@ import { ContentProvidersStateService } from './module-services/content-provider
     {
       provide: AssembliesConfigService,
       useValue: assembliesConfig,
+    },
+    {
+      provide: AssetManagerConfig,
+      useValue: AssetManager.getInstance(),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
