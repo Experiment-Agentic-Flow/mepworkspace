@@ -75,7 +75,10 @@
       "internalNotes": "Notes internes",
       "save": "Enregistrer",
       "orderStatuses": {
-        "draft": "En traitement"
+        "draft": "En traitement",
+        "submitted": "Soumis(e)",
+        "ordered": "Commandé(e)",
+        "declined": "Refusé(e)"
       },
       "orderItems": {
         "title": "Articles de la commande",
