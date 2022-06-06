@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@angular/core';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 
 import { from, Observable } from 'rxjs';

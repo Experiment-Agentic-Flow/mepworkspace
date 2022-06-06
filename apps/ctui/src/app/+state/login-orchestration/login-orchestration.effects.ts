@@ -3,22 +3,19 @@ import { map, mergeMap, tap, withLatestFrom, filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 
-import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade, SetToken, AuthenticatedLogin, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes, GetSession, SetToken, AuthenticatedLogin, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 
-import { environment } from 'apps/ctui/src/environments/environment';
-
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private customerFacade: CustomerFacade,
-    private authenticateFacade: MepAuthenticateFacade
+    private customerFacade: CustomerFacade
   ) { }
 
   sameCustomerSelection$ = createEffect(
@@ -120,7 +117,7 @@ export class LoginOrchestrationEffects {
       }),
       filter((sessionToken) => sessionToken && !!sessionToken.idToken),
       map(sessionToken => {
-        return AssembliesActions.setAssetManager({ environment: environment.type, accessToken: sessionToken.accessToken, idToken: sessionToken.idToken })
+        return AssembliesActions.setAssetManager({accessToken: sessionToken.accessToken, idToken: sessionToken.idToken })
       })
     )
   );

@@ -213,7 +213,6 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const expected = {
         accessToken: "access-token",
-        environment: "dev",
         idToken: "id-token",
         type: "[Assemblies] SetAssetManager",
       }
@@ -242,7 +241,6 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const expected = {
         accessToken: "access-token",
-        environment: "dev",
         idToken: "id-token",
         type: "[Assemblies] SetAssetManager",
       }
@@ -283,7 +281,6 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const expected = {
         accessToken: "access-token",
-        environment: "dev",
         idToken: "id-token",
         type: "[Assemblies] SetAssetManager",
       }
