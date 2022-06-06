@@ -6,3 +6,7 @@
   background-color: white;
   height: 634px;
 }
+
+:host ::ng-deep #order-items-grid dx-data-grid {
+  min-width: 100%;
+}
