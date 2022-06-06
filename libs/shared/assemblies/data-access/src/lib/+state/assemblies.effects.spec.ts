@@ -37,7 +37,6 @@ describe('AssembliesEffects', () => {
     spyOn(serviceStub, 'configAuth').and.returnValue(configureAuthResponse);
     actions$ = hot('-a', {
       a: AssembliesActions.setAssetManager({
-        environment: '',
         accessToken: '',
         idToken: ''
       }),

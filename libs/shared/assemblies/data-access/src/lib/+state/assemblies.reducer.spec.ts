@@ -1,5 +1,3 @@
-import { Action, createAction } from '@ngrx/store';
-
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -15,7 +13,6 @@ describe('Assemblies Reducer', () => {
     it('SetAssetManager - should set to false the isAssetManagerLoaded', () => {
         const setAssetManagerAction = AssembliesActions.setAssetManager(
             {
-                environment: '',
                 accessToken: '',
                 idToken: ''
             }

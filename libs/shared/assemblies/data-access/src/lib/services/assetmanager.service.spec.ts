@@ -1,7 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { of } from 'rxjs';
 import { AssetManagerConfig } from '../config/asseetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerService } from './assetmanager.service';
@@ -10,7 +9,7 @@ describe('AssetManagerService', () => {
   beforeEach(() => {
     const config: AssembliesConfig = {} as any;
     const assetManager: IAssetManager = {
-      configureAuth: (identityEnv: 'stg' | 'prod', accessToken: string, idToken: string, refreshToken?: string) => new Promise(() => true)
+      configureAuth: (_identityEnv: 'stg' | 'prod', _accessToken: string, _idToken: string, _refreshToken?: string) => new Promise(() => true)
     } as IAssetManager;
 
     TestBed.configureTestingModule({
