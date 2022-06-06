@@ -5,13 +5,13 @@ import ActiveRun from '../+state/active-run';
 import Constants, { CURSORS } from '../config/constants';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
 })
 export class KeyboardEventsProcessor {
-
   onKeyDown(e) {
     this.monitorHotkeys(e);
 
@@ -35,8 +35,11 @@ export class KeyboardEventsProcessor {
 
   onKeyUp(e) {
     this.turnOffHotkeys(e);
+
+    PolarUtils.override = false;
     DisconnectUtils.isDisconnectIsActive = false;
     UncountUtils.isUncountedIsActive = false;
+
     ActiveCanvas.canvas.fire('key:up', e);
     ActiveCanvas.foregroundCanvas.fire('key:up', e);
 

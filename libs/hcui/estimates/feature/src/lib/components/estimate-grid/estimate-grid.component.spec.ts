@@ -111,6 +111,7 @@ describe('EstimateGridComponent', () => {
       },
       selectEstimate() {},
       deleteEstimate() {},
+      loadAll(){}
     };
 
     TestBed.configureTestingModule({
@@ -779,24 +780,44 @@ describe('EstimateGridComponent', () => {
       });
     });
 
-    it('copyEstimate should set isCopyJobPopUpVisible to true', () => {
+    it('copyEstimate should set isCopyJobPopUpVisible to true and the selectedEstimate to the estimate that was selected to copy', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       component.isCopyJobPopUpVisible = false;
-      component.copyEstimate(<any>{});
+      component.selectedEstimate = null;
+
+      component.copyEstimate(<any>{id: "1234"});
       expect(component.isCopyJobPopUpVisible).toEqual(true);
+      expect(component.selectedEstimate).toEqual(<any>{id: "1234"});
     });
+  });
 
-    it('onCloseCopyJobPopup should set isCopyJobPopUpVisible to false', () => {
-      const fixture = TestBed.createComponent(EstimateGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+  describe('onCloseCopyJobPopup', () => {
+    it('should set isCopyJobPopUpVisible to false and reload all the estimates if the copyJobResult is not null', () => {
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOn(estimatesFacade, "loadAll");
 
+      const component = testFixture.componentInstance;
       component.isCopyJobPopUpVisible = true;
-      component.onCloseCopyJobPopup();
-      expect(component.isCopyJobPopUpVisible).toEqual(false);
+
+      component.onCloseCopyJobPopup({id: "1234"});
+
+      expect(component.isCopyJobPopUpVisible).toBe(false);
+      expect(estimatesFacade.loadAll).toHaveBeenCalled();
+    });
+    it('should set isCopyJobPopUpVisible to false but not reload all the estimates if the copyJobResult is null', () => {
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOn(estimatesFacade, "loadAll");
+
+      const component = testFixture.componentInstance;
+      component.isCopyJobPopUpVisible = true;
+
+      component.onCloseCopyJobPopup(null);
+
+      expect(component.isCopyJobPopUpVisible).toBe(false);
+      expect(estimatesFacade.loadAll).not.toHaveBeenCalled();
     });
   });
 });

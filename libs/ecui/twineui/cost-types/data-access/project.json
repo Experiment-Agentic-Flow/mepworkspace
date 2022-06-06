@@ -3,9 +3,9 @@
   "root": "libs/ecui/twineui/cost-types/data-access",
   "sourceRoot": "libs/ecui/twineui/cost-types/data-access/src",
   "prefix": "twineworkspace",
-  "architect": {
+  "targets": {
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/twineui/cost-types/data-access/**/*.ts",
@@ -14,13 +14,13 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/twineui/cost-types/data-access/src/test.ts",
         "tsConfig": "libs/ecui/twineui/cost-types/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/cost-types/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/twineui-cost-types-data-access"]
+      "outputs": ["testreports/ecui-cost-types-data-access"]
     }
   },
   "schematics": {

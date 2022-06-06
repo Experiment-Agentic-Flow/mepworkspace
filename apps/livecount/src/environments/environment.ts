@@ -20,8 +20,8 @@ export const environment: IEnvironment = {
     // return "http://localhost:60088";
   },
   get annotationsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotations';
-    //return 'http://localhost:49791/annotations';
+   return 'https://dev-services.trimbleplatform.ninja/annotations';
+   //return 'http://localhost:12485/annotations';
   },
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
@@ -56,6 +56,7 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },

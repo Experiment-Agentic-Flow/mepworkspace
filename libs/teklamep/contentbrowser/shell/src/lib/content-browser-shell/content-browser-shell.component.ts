@@ -69,7 +69,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-    if (UserConfig.TrimbleIdForEdit) {
+    if (UserConfig.IsEditMode) {
       this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
       this.primaryButtonTextName = 'edit';
     }
@@ -162,6 +162,11 @@ export class ContentBrowserShellComponent implements OnInit {
 
   closeWindow(): void {
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
+    this.alreadyClosed = true;
+  }
+
+  closeWindowByPlacing(): void {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }
 }

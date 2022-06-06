@@ -15,10 +15,9 @@ import {
   reducerTreeView,
   reducerSelectableProperties,
   reducerTrimbleId,
-  reducerError,
   reducerEditComponent,
   reducerSelectedItem,
-  reducerCommonProperties
+  reducerCommonProperties,
 } from './+state/elementselector-shell.reducer';
 import { ElementSelectorEffects } from './+state/elementselector-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
@@ -43,14 +42,13 @@ import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gain
     TeklamepSharedButtonsModule,
     TeklamepSharedLoadingScreenModule,
     EffectsModule.forFeature([ElementSelectorEffects]),
-    StoreModule.forFeature('Filters', reducerFilters),
-    StoreModule.forFeature('TreeView', reducerTreeView),
-    StoreModule.forFeature('SelectableProperties', reducerSelectableProperties),
-    StoreModule.forFeature('TrimbleId', reducerTrimbleId),
-    StoreModule.forFeature('Error', reducerError),
-    StoreModule.forFeature('EditComponent', reducerEditComponent),
-    StoreModule.forFeature('CommonProperties', reducerCommonProperties),
-    StoreModule.forFeature('SelectedItem', reducerSelectedItem),
+    StoreModule.forFeature('filters', reducerFilters),
+    StoreModule.forFeature('treeView', reducerTreeView),
+    StoreModule.forFeature('selectableProperties', reducerSelectableProperties),
+    StoreModule.forFeature('trimbleId', reducerTrimbleId),
+    StoreModule.forFeature('editComponent', reducerEditComponent),
+    StoreModule.forFeature('commonProperties', reducerCommonProperties),
+    StoreModule.forFeature('selectedItem', reducerSelectedItem),
     EffectsModule.forRoot([ElementSelectorEffects]),
     TeklamepElementselectorGainsightModule,
     TeklamepSharedGainsightModule,

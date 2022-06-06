@@ -7,17 +7,12 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  SimpleChange,
+  SimpleChange
 } from '@angular/core';
-import {
-  CanvasCallback,
-  CANVAS_CALLBACK,
-  CANVAS_CALLBACK_TYPE,
-  linePatternMap,
-} from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
-import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
 import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
@@ -336,6 +331,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);
         break;
+      case COMMAND.togglePolarOverride:
+        this.canvasManager.togglePolarModeOverride();
+        break;
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
         break;
@@ -419,34 +417,43 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
 
-          if (callbackEvent.name === CANVAS_CALLBACK.unloadAnnotationsCallback) {
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.unloadAnnotationsCallback) {
             this.loadAnnotations();
           }
-          if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.annotationsLoadedCallback) {
             const activeDrawingClone = { ...this.activeDrawing };
             this.canvasManager.loadDrawing(activeDrawingClone);
           }
-          if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
             this.setCanvasViewPort();
           }
-          if (callbackEvent.name === CANVAS_CALLBACK.saveLegendPositionCallBack) {
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.saveLegendPositionCallBack) {
             this.saveLegendPosition(callbackEvent.data);
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:
           if (this.useCopyPasteAnnotationsFeature) {
-            if (callbackEvent.name === CANVAS_CALLBACK.copyAnnotationsCallback) {
+            if (callbackEvent.name === CANVAS_CALLBACK_NAME.copyAnnotationsCallback) {
               this.annotationClipboard.copy();
             }
 
-            if (callbackEvent.name === CANVAS_CALLBACK.pasteAnnotationsCallback) {
+            if (callbackEvent.name === CANVAS_CALLBACK_NAME.pasteAnnotationsCallback) {
               this.annotationClipboard.paste();
             }
           }
           break;
         case CANVAS_CALLBACK_TYPE.switchCanvas:
-          if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.foregroundCanvasCallback) {
             this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
+          }
+          break;
+        case CANVAS_CALLBACK_TYPE.legend:
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.sortLegendCallBack) {
+            this.legendProcessor.sortLegend(
+              callbackEvent.data.columnHeaderId,
+              this.activeDrawing,
+              this.activeAnnotations?.objects
+            );
           }
           break;
         default:

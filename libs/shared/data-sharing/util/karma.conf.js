@@ -10,18 +10,17 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/data-sharing-util',
+      outputDir: '../../../../testreports/shared-data-sharing-util',
       outputFile: 'data-sharing-util.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/data-sharing-util/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-data-sharing-util/coverage'),
       thresholds: {
         global: {
-          functions: 100,
-          statements: 100,
-          branches: 100,
-          lines: 100
+          statements: 85,
+          branches: 85,
+          lines: 85
         }
       }
     },
