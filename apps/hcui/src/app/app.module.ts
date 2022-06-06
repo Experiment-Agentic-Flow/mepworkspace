@@ -89,6 +89,7 @@ import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/
 import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
 import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
+import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -427,6 +428,14 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
+    MultiWindowModule.forRoot({
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 10000,
+      windowTimeout: 15000,
+      windowSaveStrategy: WindowSaveStrategy.NONE,
+    })
   ],
   bootstrap: [AppComponent],
 })

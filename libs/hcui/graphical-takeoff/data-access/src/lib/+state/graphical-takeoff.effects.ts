@@ -19,6 +19,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
+  enableDetachedWindow: boolean;
   constructor(
     private actions$: Actions,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -29,8 +30,12 @@ export class GraphicalTakeoffEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
-    private automaticFittingsSolverService: AutomaticFittingsSolverService
-  ) {}
+    private automaticFittingsSolverService: AutomaticFittingsSolverService,
+  ) {  
+    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
+      this.enableDetachedWindow = enableDetachedWindow;
+    });
+  }
 
   saveAnnotations$ = createEffect(() =>
     this.actions$.pipe(
@@ -50,6 +55,7 @@ export class GraphicalTakeoffEffects {
           take(1),
           withLatestFrom(this.stateService.userId$, this.stateService.userName$),
           switchMap(([item, userId, userName]) => {
+         
             if (item?.annotations.length > 0) {
               // adding user info here because unlike updateAnnotationGroup$, this does not go through annotations facade and effects
               if (!item.user) {
@@ -64,6 +70,11 @@ export class GraphicalTakeoffEffects {
               );
             } else {
               return of(true);
+            }
+          }),
+          tap(() => {
+            if (this.enableDetachedWindow) {
+              this.stateService.notifyDetachedWindows();
             }
           }),
           catchError((error) => {
@@ -291,6 +302,11 @@ export class GraphicalTakeoffEffects {
             }
 
             return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemId }));
+          }),
+          tap(() => {
+            if (this.enableDetachedWindow) {
+              this.stateService.notifyDetachedWindows();
+            }
           }),
           catchError((error) => {
             return of(GraphicalTakeoffActions.deleteTakeoffFailure({ message: '' }));
