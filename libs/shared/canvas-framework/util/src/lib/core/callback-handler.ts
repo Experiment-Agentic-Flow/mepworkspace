@@ -29,6 +29,10 @@ export default class CallbackHandler {
     });
   }
 
+  static invokeCancelRunCallback(data: CancelRunCallBackData) {
+    this.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, data);
+  }
+
   static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
     this.invokeInput(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
   }
@@ -45,8 +49,8 @@ export default class CallbackHandler {
     this.invokeInput(CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback, data);
   }
 
-  static invokeDeleteAnnotationCallBack(objToDelete) {
-    this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, objToDelete);
+  static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
+    this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, args);
   }
 
   static invokePresentCalibratedScaleCallBack(calculatedScale: {
@@ -70,8 +74,13 @@ export default class CallbackHandler {
   static invokePatternSearchArea(data: PatternSearchArea) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, data);
   }
- 
+
   static deleteRemoteAnnotationById: any;
+}
+
+export interface CancelRunCallBackData {
+  isExternal?: boolean;
+  groupId?: string;
 }
 
 export interface DeletePreventedCallbackData {
