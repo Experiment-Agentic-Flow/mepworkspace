@@ -43,11 +43,13 @@ describe('AssemblyDetailsGridComponent', () => {
     }).compileComponents();
   }));
 
-  it('should create', () => {
+  beforeEach(() => {
     fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
 
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
