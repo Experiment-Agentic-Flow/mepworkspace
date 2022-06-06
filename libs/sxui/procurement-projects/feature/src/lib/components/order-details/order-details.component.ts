@@ -40,12 +40,24 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private setupOrderStatuses() {
-    this.orderStatuses = Object.entries(
-      this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses')
-    ).map(([key, value]) => ({
-      key: key,
-      translation: value,
-    }));
+    this.orderStatuses = [
+      {
+        key: 'draft',
+        translation: this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses.draft')
+      },
+      {
+        key: 'submitted',
+        translation: this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses.submitted')
+      },
+      {
+        key: 'ordered',
+        translation: this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses.ordered')
+      },
+      {
+        key: 'declined',
+        translation: this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses.declined')
+      }
+    ];
   }
 
   private setupOrderForm() {
