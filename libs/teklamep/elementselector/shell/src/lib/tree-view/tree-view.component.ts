@@ -37,7 +37,6 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>,
-    private readonly editCompStore: Store<fromESState.EditComponentState>,
     private readonly commonPropertiesStore: Store<fromESState.CommonPropertiesState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
@@ -89,11 +88,13 @@ export class TreeViewComponent implements OnInit {
           this.selectedProductLine = this.emptyProductLine;
         }
       }
-      data.noContent && !this.isComponentLoading
-        ? // show warning
-          this.handlerService.toggleWarning(errorUtil.noDataWarning)
-        : // close warning
-          this.handlerService.toggleWarning(errorUtil.noDataWarning, true);
+      if (data.noContent && !this.isComponentLoading) {
+        // show warning
+        this.handlerService.toggleWarning(errorUtil.noDataWarning);
+      } else {
+        // close warning
+        this.handlerService.toggleWarning(errorUtil.noDataWarning, true);
+      }
     });
 
     this.productsStore.pipe(select(fromESState.getTreeViewLoadingScreen)).subscribe((showState) => {
@@ -106,7 +107,8 @@ export class TreeViewComponent implements OnInit {
   }
 
   /**
-   * sorts the productlines of every manufacturer and sets the coresponding tags
+   * sorts the productlines of every manufacturer and sets the coresponding
+   *
    * @param data containing the list of manufacturers with their produclines
    */
   private sortProductLinesAndSetTags(data: any): void {
@@ -133,7 +135,7 @@ export class TreeViewComponent implements OnInit {
       }
     });
 
-    this.editCompStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
+    this.storeEditComponent.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
       if (editComponent) {
         this.selectProductLine(editComponent.product.manufacturerName, editComponent.product.line);
       }
@@ -158,6 +160,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * Selects item
+   *
    * @param event:any
    */
   selectItem(event: any) {
@@ -189,6 +192,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * Places generic manufacturer
+   *
    * @param manufacturers: Array<Manufacturer>
    * @returns generic manufacturer
    */
@@ -225,6 +229,7 @@ export class TreeViewComponent implements OnInit {
   /**
    * Tries to select item on enter or tab press.
    * If only one productline is in the list, it is selected on enter press
+   *
    * @param event: any
    */
   tryToSelect(treeView: any, focusOut = false) {
@@ -252,12 +257,11 @@ export class TreeViewComponent implements OnInit {
   private findMatchingProductLine() {
     const result = [];
     for (const manufacturer of this.manufacturers) {
-      const matchingProductLines = manufacturer.productLineList.filter((productLine) => {
-        return (
+      const matchingProductLines = manufacturer.productLineList.filter(
+        (productLine) =>
           productLine.name.toLowerCase().includes(this.searchValue.toLocaleLowerCase()) ||
           (productLine.tags && productLine.tags.toLowerCase().includes(this.searchValue.toLocaleLowerCase()))
-        );
-      });
+      );
       if (matchingProductLines.length > 0) {
         for (const productLine of matchingProductLines) {
           result.push(productLine);
@@ -270,6 +274,7 @@ export class TreeViewComponent implements OnInit {
   /**
    * On key down handler.
    * Switch focus to list items on arrow up.down press
+   *
    * @param event: any
    */
   keyDownEvent(event: any) {
@@ -281,6 +286,7 @@ export class TreeViewComponent implements OnInit {
   /**
    * Deselection handler.
    * Remove selection when textbox value changes
+   *
    * @param event: any
    */
   onRemove(event: any) {
@@ -327,6 +333,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * On clicking an item, select the item, expand/collapse if it's a manufacturer or select/deselect the item if it's a ProductLine.
+   *
    * @param event any
    */
   onItemClick(event: any) {
@@ -352,6 +359,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * On expending an item, sends data to gainsight regarding what kind of manufacturer is selected
+   *
    * @param event any
    */
   onItemExpanded(event: any) {
@@ -366,6 +374,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * Manages the selection/deselection of the treeView list
+   *
    * @param event the event of the selection
    */
   private manageSelection(event: any) {
@@ -398,6 +407,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * When items are rendered, applies the style for the selected item
+   *
    * @param event any
    */
   onItemRendered(event: any) {
@@ -437,6 +447,7 @@ export class TreeViewComponent implements OnInit {
    * Deselects element.
    * In case the selection was made by pressing enter or losing focus,
    * we can't asign the event ot the selectedItem, so we use the event param.
+   *
    * @param event? any
    */
   deselectElement(event?: any): void {
@@ -470,6 +481,7 @@ export class TreeViewComponent implements OnInit {
   /**
    * Sets the TreeView focus state
    * TreeView canot be focused when there are no items displayed.
+   *
    * @param event any
    */
   setTreeViewFocusState(event: any) {

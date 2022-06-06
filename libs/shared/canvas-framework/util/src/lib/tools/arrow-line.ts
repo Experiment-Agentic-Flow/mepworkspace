@@ -4,7 +4,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -100,7 +100,15 @@ export default class ArrowLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(args: { isExternal?: boolean }): void {
+  onKeyDown(e) {
+    if (e.which === Constants.KEY_CODES.Escape) {
+      //set isExternal = true don't send message to desktop application
+      //arrow is not a link annotation
+      this.cancelRun({ isExternal: true });
+    }
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.objectsToSave.forEach((objectToSave) => {
       this.canvas.remove(objectToSave);
     });
@@ -108,11 +116,9 @@ export default class ArrowLineTool extends AnnotationTool {
     this.resetToolState();
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
-    });
+    return {
+      isExternal: args.isExternal,
+    };
   }
 
   protected resetToolState(): void {

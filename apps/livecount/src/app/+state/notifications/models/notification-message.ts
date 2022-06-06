@@ -35,6 +35,14 @@ export type SentNotificationMessage =
   | {
       action: NOTIFICATION_COMMANDS.selectTakeoff;
       actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.setDrawingDeleted;
+      actionParams: {
+        drawingId: string;
+        deleted: boolean;
+        message: string;
+      };
     };
 
 export type ReceivedNotificationMessage =
@@ -123,4 +131,30 @@ export type ReceivedNotificationMessage =
         takeoffId: string;
         description: string;
       };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.deleteMeasurement;
+      actionParams: { measurementIds: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.restoreMeasurement;
+      actionParams: { measurementIds: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.rejectDrawingDelete;
+      actionParams: {
+        drawingId: string;
+        message: string;
+      };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.refresh;
+      actionParams: {
+        type: RefreshType;
+      };
     };
+
+export enum RefreshType {
+  Unknown = 'unknown',
+  Drawings = 'drawings',
+}

@@ -5,17 +5,20 @@ import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
+import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
+  { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
   {
     path: ROUTE_PATHS.EULA,
     loadChildren: () =>
@@ -164,15 +167,29 @@ const routes: Routes = [
       isSidebarShown: false,
     }
   },
+  {
+    path: ROUTE_PATHS.LOGOUT,
+    component: LogoutComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
   { path: '**', redirectTo: '' },
 ];
 
 @NgModule({
-  declarations: [],
+  providers: [RedirectGuard],
+  declarations: [RedirectGuard],
   imports: [
     BrowserModule,
     RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy', paramsInheritanceStrategy: 'always' }),
   ],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

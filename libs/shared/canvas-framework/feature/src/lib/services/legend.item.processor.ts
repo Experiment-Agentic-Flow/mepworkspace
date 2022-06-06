@@ -1,14 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import sortBy from 'lodash/sortBy';
 const { GROUP_TYPE } = AnnotationsConstants;
+import { featureScopeName } from '../transloco.scope';
 
 export interface LegendItem {
   estimator: string;
   quantity: number;
-  type: string;
+  type: {
+    key: string;
+    value: string;
+  };
   description: string[];
   showQuantity: boolean;
   svgShapes: {
@@ -28,6 +33,8 @@ export class LegendItemProcessor {
   private readonly maxRadius = 12;
   private readonly maxStrokeWidth = 12;
   private readonly styleLineLength = 75;
+
+  constructor(private translocoService: TranslocoService) {}
 
   /**
    * Creates an array of legend items based on an array of grouped annotations.
@@ -55,7 +62,7 @@ export class LegendItemProcessor {
     const legendItem: LegendItem = {
       estimator: '',
       quantity: 0,
-      type: '',
+      type: { key: '', value: '' },
       description: [''],
       showQuantity: annotations[0].groupType === GROUP_TYPE.connectedLine,
       svgShapes: [],
@@ -217,16 +224,28 @@ export class LegendItemProcessor {
    * @returns true if properties were set, false otherwise.
    */
   private trySetBasicProperties(currentAnnotation: Annotation, legendItem: LegendItem) {
-    if (!legendItem.type) {
-      if (!currentAnnotation.groupType) {
-        return false;
-      }
-
-      legendItem.type = this.convertToLegendType(currentAnnotation.groupType);
+    if (!currentAnnotation.groupType) {
+      return false;
     }
 
     if (!currentAnnotation.userName) {
       return false;
+    }
+
+    if (!legendItem.type.key) {
+      legendItem.type.key = this.convertToLegendType(currentAnnotation.groupType);
+      switch (legendItem.type.key) {
+        case GROUP_TYPE.pointGroup:
+        case GROUP_TYPE.searchResults:
+        default: {
+          legendItem.type.value = this.translocoService.translate(`canvas.legend.itemCount`);
+          break;
+        }
+        case GROUP_TYPE.connectedLine: {
+          legendItem.type.value = this.translocoService.translate(`canvas.legend.itemLength`);
+          break;
+        }
+      }
     }
 
     if (!legendItem.estimator) {

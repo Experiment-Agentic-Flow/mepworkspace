@@ -2,10 +2,10 @@
   "projectType": "library",
   "root": "libs/ecui/application-settings",
   "sourceRoot": "libs/ecui/application-settings/src",
-  "prefix": "twineworkspace",
-  "architect": {
+  "prefix": "mep",
+  "targets": {
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/application-settings/**/*.ts",
@@ -14,13 +14,13 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/application-settings/src/test.ts",
         "tsConfig": "libs/ecui/application-settings/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/application-settings/karma.conf.js"
       },
-      "outputs": ["testreports/application-settings"]
+      "outputs": ["testreports/ecui-application-settings"]
     }
   },
   "schematics": {

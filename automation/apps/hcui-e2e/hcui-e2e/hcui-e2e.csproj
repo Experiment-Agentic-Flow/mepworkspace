@@ -83,10 +83,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Closeout\GeneralExpenses\" />
-    <Folder Include="Features\Closeout\FinalPricing\" />
-    <Folder Include="Features\Closeout\SubContractors\" />
-    <Folder Include="Features\Closeout\RentalEquipment\" />
+    <SpecFlowFeatureFiles Update="Features\Summary\EditItemDiscountMultiplier.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
   </ItemGroup>
 
 </Project>

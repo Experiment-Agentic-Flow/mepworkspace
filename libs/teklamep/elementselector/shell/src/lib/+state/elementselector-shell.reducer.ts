@@ -9,13 +9,6 @@ import { Property, Manufacturer, FilterItem, PropertyMapping } from '@hcworkspac
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
-/**
- * Error state interface
- */
-export interface ErrorState {
-  error: any;
-  warning: { name: string; type: string };
-}
 
 /**
  * Tree view state interface
@@ -30,9 +23,11 @@ export interface TreeViewState {
  * Filters state interface
  */
 export interface FiltersState {
-  fittingsList: Array<string>;
+  fittingsMap: Map<string, Property[]>;
   discipline: string;
+  availableDisciplines: FilterItem[];
   shape: FilterItem;
+  availableShapes: FilterItem[];
   fitting: string;
   selectedProductLine: string;
   areFiltersDisabled: boolean;
@@ -81,13 +76,6 @@ export interface SelectedItemState {
 }
 
 // ------------------------------------------- Initial States  -------------------------------------------
-/**
- * Initial Error State
- */
-export const initialErrorState: ErrorState = {
-  error: undefined,
-  warning: undefined,
-};
 
 /**
  * Initial TreeView State
@@ -102,12 +90,14 @@ export const initialTreeViewState: TreeViewState = {
  * Initial Filters State
  */
 export const initialFiltersState: FiltersState = {
-  fittingsList: [],
+  fittingsMap: undefined,
   discipline: 'Piping',
+  availableDisciplines: [],
   shape: {
     id: 'Round',
     name: 'Round',
   },
+  availableShapes: [],
   fitting: '',
   selectedProductLine: undefined,
   areFiltersDisabled: false,
@@ -159,7 +149,7 @@ export const initialSelectedItemState: SelectedItemState = {
 
 // FILTERS SECTION
 
-export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
+export const getFiltersState = createFeatureSelector<FiltersState>('filters');
 
 /**
  * categories selector
@@ -168,12 +158,20 @@ export const getDiscipline = createSelector(getFiltersState, (state: FiltersStat
   discipline: state.discipline,
 }));
 
+export const getAvailableDisciplines = createSelector(getFiltersState, (state: FiltersState) => ({
+  disciplines: state.availableDisciplines,
+}));
+
+export const getAvailableShapes = createSelector(getFiltersState, (state: FiltersState) => ({
+  shapes: state.availableShapes,
+}));
+
 export const getShape = createSelector(getFiltersState, (state: FiltersState) => ({
   shape: state.shape,
 }));
 
 export const getFittings = createSelector(getFiltersState, (state: FiltersState) => ({
-  fittingsList: state.fittingsList,
+  fittingsMap: state.fittingsMap,
   fitting: state.fitting,
 }));
 
@@ -187,7 +185,7 @@ export const getFiltersDisabledStatus = createSelector(getFiltersState, (state: 
 }));
 
 // SELECTABLE PROPERTIES SECTION
-export const getSelectablePropsState = createFeatureSelector<SelectablePropertiesState>('SelectableProperties');
+export const getSelectablePropsState = createFeatureSelector<SelectablePropertiesState>('selectableProperties');
 
 /**
  * selectable properties content selector
@@ -240,7 +238,7 @@ export const getSelectablePropertiesList = createSelector(
 );
 
 // TREE VIEW SECTION
-export const getTreeViewState = createFeatureSelector<TreeViewState>('TreeView');
+export const getTreeViewState = createFeatureSelector<TreeViewState>('treeView');
 
 /**
  * manufacturers selector
@@ -265,15 +263,9 @@ export const getTreeViewLoadingScreen = createSelector(
   getTreeViewState,
   (state: TreeViewState) => state.showTreeViewLoading
 );
-// ERROR SECTION
-export const getErrorState = createFeatureSelector<ErrorState>('Error');
-
-export const getError = createSelector(getErrorState, (state: ErrorState) => state.error);
-
-export const getWarning = createSelector(getErrorState, (state: ErrorState) => state.warning);
 
 // TRIMBLEID SECTION
-export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>('TrimbleId');
+export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>('trimbleId');
 
 export const getTrimbleId = createSelector(getTrimbleIdState, (state: TrimbleIdState) => state.trimbleId);
 
@@ -283,7 +275,7 @@ export const getSelectablePropertiesLoadingScreen = createSelector(
 );
 
 // EDIT COMPONENT SECTION
-export const getEditComponentState = createFeatureSelector<EditComponentState>('EditComponent');
+export const getEditComponentState = createFeatureSelector<EditComponentState>('editComponent');
 
 export const getEditComponent = createSelector(
   getEditComponentState,
@@ -296,7 +288,7 @@ export const getEditComponentLoadingStatus = createSelector(
 );
 
 // COMMON PROPERTIES SECTION
-export const getCommonPropertiesState = createFeatureSelector<CommonPropertiesState>('CommonProperties');
+export const getCommonPropertiesState = createFeatureSelector<CommonPropertiesState>('commonProperties');
 
 export const getCommonProperties = createSelector(
   getCommonPropertiesState,
@@ -304,7 +296,7 @@ export const getCommonProperties = createSelector(
 );
 
 // SELECTED ITEM SECTION
-export const getSelectedItemState = createFeatureSelector<SelectedItemState>('SelectedItem');
+export const getSelectedItemState = createFeatureSelector<SelectedItemState>('selectedItem');
 
 export const getSelectedManufacturer = createSelector(
   getSelectedItemState,
@@ -322,18 +314,6 @@ export const getSelectedProperties = createSelector(
 );
 
 // REDUCERS
-
-const errorReducer = createReducer(
-  initialErrorState,
-  on(ESActions.displayError, (state, { newError }) => ({
-    ...state,
-    error: newError,
-  })),
-  on(ESActions.displayWarning, (state, { newWarning }) => ({
-    ...state,
-    warning: newWarning,
-  }))
-);
 
 const treeViewReducer = createReducer(
   initialTreeViewState,
@@ -360,9 +340,9 @@ const filtersReducer = createReducer(
   initialFiltersState,
   on(
     ESActions.loadFittingsSuccess,
-    (state, { fittingsList, newFitting }): FiltersState => ({
+    (state, { fittingsMap, newFitting }): FiltersState => ({
       ...state,
-      fittingsList,
+      fittingsMap,
       fitting: newFitting,
     })
   ),
@@ -374,10 +354,26 @@ const filtersReducer = createReducer(
     })
   ),
   on(
+    ESActions.initializeDisciplines,
+    (state, { disciplines }): FiltersState => ({
+      ...state,
+      availableDisciplines: disciplines,
+      discipline: disciplines[0].id,
+    })
+  ),
+  on(
     ESActions.changeShape,
     (state, { newShape }): FiltersState => ({
       ...state,
       shape: newShape ? newShape : state.shape,
+    })
+  ),
+  on(
+    ESActions.loadShapesSuccess,
+    (state, { shapes }): FiltersState => ({
+      ...state,
+      availableShapes: shapes,
+      shape: shapes[0],
     })
   ),
   on(
@@ -517,40 +513,27 @@ const selectedItemReducer = createReducer(
 );
 
 // reducers
-export function reducerError(state: ErrorState | undefined, action: Action): ErrorState {
-  return errorReducer(state, action);
-}
+export const reducerFilters = (state: FiltersState | undefined, action: Action): FiltersState =>
+  filtersReducer(state, action);
 
-export function reducerFilters(state: FiltersState | undefined, action: Action): FiltersState {
-  return filtersReducer(state, action);
-}
+export const reducerTreeView = (state: TreeViewState | undefined, action: Action): TreeViewState =>
+  treeViewReducer(state, action);
 
-export function reducerTreeView(state: TreeViewState | undefined, action: Action): TreeViewState {
-  return treeViewReducer(state, action);
-}
-
-export function reducerSelectableProperties(
+export const reducerSelectableProperties = (
   state: SelectablePropertiesState | undefined,
   action: Action
-): SelectablePropertiesState {
-  return selectablePropertiesReducer(state, action);
-}
+): SelectablePropertiesState => selectablePropertiesReducer(state, action);
 
-export function reducerTrimbleId(state: TrimbleIdState | undefined, action: Action): TrimbleIdState {
-  return trimbleIdReducer(state, action);
-}
+export const reducerTrimbleId = (state: TrimbleIdState | undefined, action: Action): TrimbleIdState =>
+  trimbleIdReducer(state, action);
 
-export function reducerEditComponent(state: EditComponentState | undefined, action: Action): EditComponentState {
-  return editComponentReducer(state, action);
-}
+export const reducerEditComponent = (state: EditComponentState | undefined, action: Action): EditComponentState =>
+  editComponentReducer(state, action);
 
-export function reducerCommonProperties(
+export const reducerCommonProperties = (
   state: CommonPropertiesState | undefined,
   action: Action
-): CommonPropertiesState {
-  return commonPropertiesReducer(state, action);
-}
+): CommonPropertiesState => commonPropertiesReducer(state, action);
 
-export function reducerSelectedItem(state: SelectedItemState | undefined, action: Action): SelectedItemState {
-  return selectedItemReducer(state, action);
-}
+export const reducerSelectedItem = (state: SelectedItemState | undefined, action: Action): SelectedItemState =>
+  selectedItemReducer(state, action);

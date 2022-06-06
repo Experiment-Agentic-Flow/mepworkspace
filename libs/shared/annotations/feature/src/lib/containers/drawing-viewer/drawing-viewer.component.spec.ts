@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, ToolsProvider, StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -17,7 +18,9 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ToastService } from '@hcworkspace/utils-common';
+import { MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { hot } from 'jasmine-marbles';
+
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -26,6 +29,8 @@ describe('DrawingViewerComponent', () => {
   let toolsProvider: ToolsProvider;
   let annotationsFacade: AnnotationsFacade;
   let stateServiceStub: StateService;
+  let canvasStateService: CanvasStateService;
+  let estimatesFacade: EstimatesFacade;
   let mockActivatedRoute: ActivatedRoute;
   let mockDrawingViewerStore: DrawingViewerStore;
   let toastService;
@@ -43,6 +48,8 @@ describe('DrawingViewerComponent', () => {
       allScales$: of(),
       selectedSubJob$: of()
     };
+
+    canvasStateService = <any>{};
 
     annotationsFacade = <any>{
       isCanvasRefreshEnabled$: of(false),
@@ -80,7 +87,8 @@ describe('DrawingViewerComponent', () => {
       imports: [
         FeatureToggleModule,
         TranslocoTestingModule,
-        RouterTestingModule
+        RouterTestingModule,
+        MultiWindowModule
       ],
       declarations: [
         DrawingViewerComponent,
@@ -90,11 +98,13 @@ describe('DrawingViewerComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateServiceStub },
+        { provide: CanvasStateService, useFactory: () => canvasStateService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: DrawingViewerStore, useValue: mockDrawingViewerStore },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        { provide: ToastService, useValue: toastService }
+        { provide: ToastService, useValue: toastService },
+        {privide: MultiWindowService ,  useFactory: () => MultiWindowService}
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -149,6 +159,33 @@ describe('DrawingViewerComponent', () => {
       expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
       expect(component.activeAnnotations).toBeNull();
       expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
+    });
+
+    it('should call loadAnnotationsForDrawing on retrieveNotification ', () => {
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.selectedDrawingId$ = of('drawing1');
+      drawingViewerStore.loadAnnotationsForDrawing('drawing1')
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      spyOn(multiWindowService, "onMessage").and.returnValue(of(<any>{ data: { drawingId: 'drawing1' } }));
+
+      spyOn(drawingViewerStore, "loadAnnotationsForDrawing");
+
+      component.startSubscriptions();
+      fixture.detectChanges();
+      expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
+    });
+
+    it('should not call loadAnnotationsForDrawing on retrieveNotification when drawingid is different ', () => {
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.selectedDrawingId$ = of('drawing-8');
+      drawingViewerStore.loadAnnotationsForDrawing('drawing-8')
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      spyOn(multiWindowService, "onMessage").and.returnValue(of(<any>{ data: { drawingId: 'drawing2' } }));
+
+      spyOn(drawingViewerStore, "loadAnnotationsForDrawing");
+
+      fixture.detectChanges();
+      expect(drawingViewerStore.loadAnnotationsForDrawing).not.toHaveBeenCalled()
     });
   });
 
@@ -221,6 +258,7 @@ describe('DrawingViewerComponent', () => {
 
       expect(component.drawingAndScale$).toBeObservable(hot('a', { a: drawings }));
     });
+    
   });
 
   describe('onDrawingSearchChanged', () => {

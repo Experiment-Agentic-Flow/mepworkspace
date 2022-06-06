@@ -3,9 +3,9 @@
   "sourceRoot": "libs/ecui/utils-common/src",
   "projectType": "library",
   "prefix": "mep",
-  "architect": {
+  "targets": {
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/utils-common/src/test.ts",
         "tsConfig": "libs/ecui/utils-common/tsconfig.spec.json",
@@ -16,10 +16,10 @@
           "libs/ecui/utils-common/src/lib/components/errormessages/**/*.ts"
         ]
       },
-      "outputs": ["testreports/utils-common"]
+      "outputs": ["testreports/ecui-utils-common"]
     },
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/utils-common/**/*.ts",

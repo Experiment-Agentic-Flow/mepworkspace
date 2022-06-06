@@ -1,8 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
+import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
+import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
+import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import * as moment from 'moment';
-import { Observable } from 'rxjs';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { Observable, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
@@ -17,20 +22,26 @@ import { UserService } from './user.service';
   providedIn: 'root'
 })
 export class IdentityService {
+  public subscriptions: Subscription[] = [];
+  public modalRef: BsModalRef;
+
   constructor(
     public stateService: StateService,
     public http: HttpClient,
     public storageService: StorageService,
     public userService: UserService,
     public router: Router,
-    public errorService: ErrorService
+    public errorService: ErrorService,
+    public profilesService: ProfilesService,
+    public modalService: ModalService,
+    public dataSharingService: DataSharingService
   ) { }
 
   public navigateToTIDLogin(finalRoute: string) {
     this.storageService.setRedirectUrl(finalRoute);
     const url = new URL(window.location.href);
-    const isAutomation = url.searchParams.get('test_automation');
-    if(isAutomation) {
+    const isAutomation = url.searchParams.get('automation');
+    if(isAutomation && isAutomation === 'true') {
       // eslint-disable-next-line max-len
       this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}&identity_provider=trimble_automation`);
     }
@@ -72,15 +83,21 @@ export class IdentityService {
   }
 
   public async initializeUser(res: AuthExchangeResponseModel) {
+    // Check if User has set their Data Sharing Preference
+    // const userRelationsList = await this.getUserRelationsList();
+    // const dataSharingPreference = this.profilesService.accepted(userRelationsList);
+    // this.stateService.setDataSharingAccepted(dataSharingPreference);
+    // if( dataSharingPreference === null  && !this.storageService.getRedirectUrl().includes('data-sharing')) {
+    //   const navigateToRedirectUrl = this.navigateToRedirectUrl.bind(this);
+    //   this.dataSharingService.setUpDataSharingModal(false, false, navigateToRedirectUrl);
+    // } else {
+      this.navigateToRedirectUrl();
+    // }
     this.stateService.setIsAuthenticated(true);
     this.stateService.setHasValidToken(true);
     this.stateService.setIdToken(res.idToken);
     this.stateService.refreshNotifications();
     this.stateService.setTokenTimeout(moment(res.expires));
-
-    this.router.navigateByUrl(this.storageService.getRedirectUrl() === '/' ?
-      this.stateService.getDefaultRouterPath() :
-      this.storageService.getRedirectUrl(), {replaceUrl: true});
   }
 
   public handleUserNotFound(response: AuthExchangeResponseModel): void {
@@ -163,5 +180,15 @@ export class IdentityService {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       this.logout();
     }
+  }
+
+  public navigateToRedirectUrl() {
+    this.router.navigateByUrl(this.storageService.getRedirectUrl() === '/' ?
+    this.stateService.getDefaultRouterPath() :
+    this.storageService.getRedirectUrl(), {replaceUrl: true});
+  }
+
+  async getUserRelationsList() {
+    return (await this.profilesService.getUserRelations(this.stateService.currentUser.userId).toPromise()).data;
   }
 }
