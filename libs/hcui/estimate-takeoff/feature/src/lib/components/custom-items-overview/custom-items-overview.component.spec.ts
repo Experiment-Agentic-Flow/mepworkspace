@@ -33,7 +33,6 @@ describe('CustomItemsOverviewComponent', () => {
         isSwissRegion$: EMPTY,
         featureServerSideCalculations$: EMPTY,
         selectedDrawing$: EMPTY,
-        featureReplaceLineItem$: of(),
       });
 
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -637,7 +636,6 @@ describe('CustomItemsOverviewComponent', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      (stateService as any).featureReplaceLineItem$ = of(true);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -658,7 +656,6 @@ describe('CustomItemsOverviewComponent', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      (stateService as any).featureReplaceLineItem$ = of(true);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -679,7 +676,6 @@ describe('CustomItemsOverviewComponent', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      (stateService as any).featureReplaceLineItem$ = of(true);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
