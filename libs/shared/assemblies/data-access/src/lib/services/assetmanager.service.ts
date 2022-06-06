@@ -22,18 +22,6 @@ export class AssetManagerService {
     console.log(assetManagerConfigured);
     return from(assetManagerConfigured);
   }
-
-  create(name: string) {
-    this.assetManager.createAsset(name);
-  }
-
-  async addItem(id: string, item: AssemblyItem) {
-    await this.assetManager.addItemInAsset(id, new Map(Object.entries(item)));
-  }
-
-  async save() {
-    await this.assetManager.saveAssetToDO();
-  }
 }
 
 
