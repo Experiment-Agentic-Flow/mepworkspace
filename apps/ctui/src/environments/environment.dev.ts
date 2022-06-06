@@ -18,6 +18,7 @@ export const environment: IEnvironment = {
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  logRocketKey: 'nrtgow/crafttabledev',
   productId: 'a71a3d50-658f-4f2c-8a24-096738f38785',
   production: false,
   redirectUrl: 'https://dev-ctui.trimbleplatform.ninja/login',
