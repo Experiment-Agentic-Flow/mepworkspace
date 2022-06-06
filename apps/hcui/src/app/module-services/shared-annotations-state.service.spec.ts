@@ -233,6 +233,26 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe("featureAutomaticFittings$", () => {
+    it("should set the service observable based on the facade emitted value", () => {
+      debugger;
+      const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+      licenseFacadeStub.featureAutomaticFittings$ = hot('a', { a: { TruEst_AutomaticFittings: true } });
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      expect(subject.featureAutomaticFittings$).toBeObservable(hot('a', { a: { TruEst_AutomaticFittings: true } }));
+    })
+  })
+
+  describe("featureDevAutomaticFittings$", () => {
+    it("should set the service observable based on the facade emitted value", () => {
+      debugger;
+      const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+      licenseFacadeStub.featureDevAutomaticFittings$ = hot('a', { a: { TruEst_DEV_AutomaticFittings: true } });
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      expect(subject.featureDevAutomaticFittings$).toBeObservable(hot('a', { a: { TruEst_DEV_AutomaticFittings: true } }));
+    })
+  })
+
   it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     drawingFacadeStub.saveCalibratedDrawingScale = () => { };

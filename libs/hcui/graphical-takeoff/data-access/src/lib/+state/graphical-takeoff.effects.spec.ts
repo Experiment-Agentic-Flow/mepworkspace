@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, ReplaySubject, throwError } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 
@@ -34,6 +34,7 @@ describe('GraphicalTakeoffEffects', () => {
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
       deleteLineItem(itemId: string) {},
+      deleteLineItems(itemIds: string[]) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(false),
       isLineItemError$: of(false),
@@ -472,6 +473,29 @@ describe('GraphicalTakeoffEffects', () => {
     });
   });
   //end describe updateScaleSuccess$
+
+  describe('deleteLineItemsAndAnnotations$', () => {
+    it('should dispatch deleteTakeoffSuccess action when there are no errors', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+
+      spyOn(estimateTakeoffFacade, 'deleteLineItems');
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.deleteLineItemsAndAnnotations({
+          estimateLineItemIds: ["id1", "id2"],
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.deleteLineItemsAndAnnotations$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: 'id1' }),
+        })
+      );
+
+      expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalled();
+    })
+  })
 
   describe('updateAnnotationGroup', () => {
     it('should call updateLineItemQuantity on the estimateTakeoffFacade', () => {
