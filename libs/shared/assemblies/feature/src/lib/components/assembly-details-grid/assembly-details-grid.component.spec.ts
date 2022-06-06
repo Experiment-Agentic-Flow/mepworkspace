@@ -99,49 +99,6 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(mepGrid.gridOptions.onRowValidating).toBeDefined();
     });
   });
-
-  it('should emit a validateAssembly event if a row has changed', () => {
-    const event = {
-      isValid: false,
-    };
-    const spy = spyOn(component.validateAssembly, 'emit');
-
-    component.onRowValidating(event);
-
-    expect(spy).toHaveBeenCalled();
-    it(`should call 'service.getAssemblyItems' when selectedAssemblyId is not null`, () => {
-      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-      component = fixture.componentInstance;
-      const serviceSpy = TestBed.inject(AssembliesService);
-      const calculatePriceAndLaborSpy = spyOn(serviceSpy, 'getAssemblyItems');
-      const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
-      activatedRouteSub.paramMap = of({
-        get: () => '2',
-      } as any);
-
-      fixture.detectChanges();
-
-      expect(component.selectedAssemblyId).toEqual('2');
-      expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it(`should not call 'service.getAssemblyItems' when selectedAssemblyId is null`, () => {
-      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-      component = fixture.componentInstance;
-      const serviceSpy = TestBed.inject(AssembliesService);
-      const calculatePriceAndLaborSpy = spyOn(serviceSpy, 'getAssemblyItems');
-      const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
-      activatedRouteSub.paramMap = of({
-        get: () => null,
-      } as any);
-
-      fixture.detectChanges();
-
-      expect(component.selectedAssemblyId).toBeNull();
-      expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(0);
-    });
-  });
-
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready', fakeAsync(() => {
       const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
@@ -215,5 +172,48 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(noDataSpan.innerText).toEqual('noDataText');
     }));
+  });
+
+  it('should emit a validateAssembly event if a row has changed', () => {
+    const event = {
+      isValid: false,
+    };
+    const spy = spyOn(component.validateAssembly, 'emit');
+
+    component.onRowValidating(event);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it(`should call 'service.getAssemblyItems' when selectedAssemblyId is not null`, () => {
+    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+    component = fixture.componentInstance;
+    const serviceSpy = TestBed.inject(AssembliesService);
+    const calculatePriceAndLaborSpy = spyOn(serviceSpy, 'getAssemblyItems');
+    const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
+    activatedRouteSub.paramMap = of({
+      get: () => '2',
+    } as any);
+
+    fixture.detectChanges();
+
+    expect(component.selectedAssemblyId).toEqual('2');
+    expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it(`should not call 'service.getAssemblyItems' when selectedAssemblyId is null`, () => {
+    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+    component = fixture.componentInstance;
+    const serviceSpy = TestBed.inject(AssembliesService);
+    const calculatePriceAndLaborSpy = spyOn(serviceSpy, 'getAssemblyItems');
+    const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
+    activatedRouteSub.paramMap = of({
+      get: () => null,
+    } as any);
+
+    fixture.detectChanges();
+
+    expect(component.selectedAssemblyId).toBeNull();
+    expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(0);
   });
 });

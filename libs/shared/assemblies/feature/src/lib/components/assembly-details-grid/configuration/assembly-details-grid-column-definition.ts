@@ -1,5 +1,5 @@
-import { createColumnOptions,  createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Injectable } from '@angular/core';
+import { createColumnOptions, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
@@ -52,11 +52,8 @@ export class AssemblyDetailsGridColumnDefinition {
       })
     ],
   });
-  
+
   validateQuantity(eventArg) {
-    if (eventArg.value > 0) {
-      return true;
-    }
-    return false;
+    return eventArg.value > 0;
   }
 }
