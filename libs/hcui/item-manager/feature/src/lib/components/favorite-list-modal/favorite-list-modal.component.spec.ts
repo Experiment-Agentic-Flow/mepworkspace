@@ -79,21 +79,20 @@ describe('FavoriteListModalComponent', () => {
   })
 
   describe('Create button', () =>{
-    it('should call the primary callback method from the formData object when submit is clicked', fakeAsync(() => {
-      component.formData = {
-        primaryCallback: () => {},
-        name: {
-          value: "test1"
-        }
+    it('should call onSubmit when modal submit is clicked', fakeAsync(() => {
+      const onSubmitSpy = spyOn(component, 'onSubmit');
+
+      component.formData.name = {
+        value: "test1"
       }
-      const primaryCallbackSpy = spyOn(component.formData, 'primaryCallback');
+
+      component.formIsInvalid = () => false;
 
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
-      buttonElement.triggerEventHandler('click', null);
+      buttonElement.nativeElement.click(new Event('click'));
 
       flush();
-      expect(primaryCallbackSpy).toHaveBeenCalled();
-
+      expect(onSubmitSpy).toHaveBeenCalled();
     }));
 
     it('should set to disabled when the name value is empty', () => {
@@ -139,6 +138,102 @@ describe('FavoriteListModalComponent', () => {
       expect(secondaryCallbackSpy).toHaveBeenCalled();
 
     }));
+  })
+
+  describe('formIsInvalid())', () =>{
+    fit('should set to disabled when the name value is undefined', fakeAsync(() => {
+      // component.formData.submitButtonIsEnabled = () => true;
+      component.itemName = 'test' as any;
+
+      // fixture.detectChanges();
+      const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
+
+      fixture.detectChanges();
+      flush();
+
+      expect(buttonElement.nativeNode.disabled).toBe(true);
+      
+    }));
+
+    it('should set to disabled when the name value is invalid', () => {
+      component.formData.submitButtonIsEnabled = () => true;
+      component.itemName = {errors: {duplicateName: true}} as any;
+
+      const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
+
+      fixture.detectChanges();
+
+      expect(buttonElement.nativeNode.disabled).toBe(true);
+      
+    });
+
+    it('should set to disabled when the name value is empty', () => {
+      component.formData.submitButtonIsEnabled = () => false;
+      component.itemName = {errors: null} as any;
+
+      const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
+
+      fixture.detectChanges();
+
+      expect(buttonElement.nativeNode.disabled).toBe(true);
+      
+    });
+    
+  })
+
+  describe('onSubmit()', () =>{
+    it('should call the primary callback method from the formData object', fakeAsync(() => {
+      component.formData = {
+        primaryCallback: () => {},
+        submitButtonIsEnabled: () => {},
+        name: {
+          value: "test1"
+        }
+      }
+      const primaryCallbackSpy = spyOn(component.formData, 'primaryCallback');
+      component.formIsInvalid = () => false;
+
+      component.onSubmit();
+
+      flush();
+      expect(primaryCallbackSpy).toHaveBeenCalled();
+
+    }));
+
+    it('should not call the primary callback method from the formData object when onSubmit is called and form is invalid', fakeAsync(() => {
+      component.formData = {
+        primaryCallback: () => {},
+        submitButtonIsEnabled: () => {},
+        name: {
+          value: "test1"
+        }
+      }
+      const primaryCallbackSpy = spyOn(component.formData, 'primaryCallback');
+      component.formIsInvalid = () => true;
+
+      component.onSubmit();
+
+      flush();
+      expect(primaryCallbackSpy).not.toHaveBeenCalled();
+
+    }));
+
+    it('should be called when "Enter" key is pressed', fakeAsync(() => {
+      const onSubmitSpy = spyOn(component, 'onSubmit');
+      component.formIsInvalid = () => false;
+
+      //const favouriteElement = fixture.debugElement.query(By.css('#favouriteNameInput'));
+      const debugForm = fixture.debugElement.query(By.css('#modalForm'));
+      const nativeForm = debugForm.nativeElement;
+      nativeForm.dispatchEvent(new KeyboardEvent('submit', { key: 'Enter', code: '13' }))
+      // favouriteElement.nativeElement.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }))
+      // favouriteElement.triggerEventHandler('keypress', {key: 'Enter'})
+
+      flush();
+      expect(onSubmitSpy).toHaveBeenCalled();
+
+    }));
+
   })
 
 });
