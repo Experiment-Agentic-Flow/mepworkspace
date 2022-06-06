@@ -23,7 +23,6 @@ import {
 } from './takeoff.actions';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import {
-  TakeoffState,
   TakeoffViewModel,
   AuditTrailRecord,
   RunIncludes,
@@ -32,6 +31,7 @@ import {
   UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { TakeoffState } from './takeoff.reducer';
 
 @Injectable({
   providedIn: 'root'
