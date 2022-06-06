@@ -17,14 +17,12 @@ import {
   EndNewRun,
   SaveTakeoff
 } from './takeoff.actions';
-import { takeoffReducer } from './takeoff.reducer';
+import { initialTakeoffState, takeoffReducer, TakeoffState } from './takeoff.reducer';
 import {
   TakeoffViewModel,
   TakeoffDataModel,
   AuditTrailRecord,
-  TakeoffState,
   TakeoffView,
-  initialTakeoffState,
   CanvasObject,
   CANVAS_OBJECT_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,

@@ -293,9 +293,9 @@ export class ContentDataService {
 
   setStabiImageAndGeometry(element: any) {
     const stabiContributors = this.getComponentContributors(element, stabiContributorName);
-    const fileIds = stabiContributors.files.map((item) => item.fileId);
+    const fileIds = stabiContributors.files?.map((item) => item.fileId);
 
-    if (fileIds.length) {
+    if (fileIds && fileIds.length) {
       const availableGeometries = stabiContributors.files.filter((file) => file.filePath.endsWith('.trb'));
       if (availableGeometries.length) {
         element.displayText = undefined;

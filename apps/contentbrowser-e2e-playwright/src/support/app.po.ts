@@ -9,15 +9,14 @@ export class AppPage {
   readonly url: string;
   readonly username: string;
   readonly password: string;
-
+  fetch = require('node-fetch');
+  
   constructor(url: string, username: string, password: string) {
     this.url = url;
     this.username = username;
     this.password = password;
   }
-
-  request = require('superagent');
-
+  
   computeUrl(accessToken: string, page?: string, productType?: string, trimbleId?: string) {
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
@@ -33,9 +32,15 @@ export class AppPage {
       username: `${this.username}`,
       password: `${this.password}`,
     };
-    return await this.request
-      .post(`${this.url}authentications/v3/Authentication/testing/`)
-      .send(jsonContent)
-      .set('Content-Type', 'application/json');
+
+    const result = await this.fetch(`${this.url}authentications/v3/Authentication/testing/`, {
+      method: 'POST',
+      body: JSON.stringify(jsonContent),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    return result.json();
   }
 }
