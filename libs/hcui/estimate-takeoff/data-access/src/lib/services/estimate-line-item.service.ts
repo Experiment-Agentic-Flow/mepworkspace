@@ -343,7 +343,7 @@ export class EstimateLineItemService {
     };
 
     return this.httpClient.delete(
-      `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/multiple`,
+      `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`,
       httpOptions
     );
   }
