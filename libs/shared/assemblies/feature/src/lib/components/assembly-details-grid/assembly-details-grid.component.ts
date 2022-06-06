@@ -1,8 +1,9 @@
-import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
-import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+
+import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
+import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -26,6 +27,7 @@ export class AssemblyDetailsGridComponent {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.onRowValidating = this.onRowValidating;
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
       mode: 'virtual',
@@ -34,8 +36,8 @@ export class AssemblyDetailsGridComponent {
 
     this.gridOptions.dataSource = this.service.getAssemblyItems();
   }
-  
-  ngAfterViewChecked() {
-    this.mepGrid.dxGrid.onRowValidating.subscribe((e) => this.validateAssembly.emit(e.isValid));
+
+  onRowValidating = (e)=> {
+    this.validateAssembly.emit(e.isValid);
   }
 }

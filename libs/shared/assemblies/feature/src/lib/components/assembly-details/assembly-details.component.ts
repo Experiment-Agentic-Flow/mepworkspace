@@ -11,7 +11,7 @@ export class AssemblyDetailsComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {}
-  
+
   onValidateAssembly(e) {
     this.validateAssembly.emit(e);
   }
