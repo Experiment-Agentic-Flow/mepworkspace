@@ -22,10 +22,13 @@ export class FavoriteListModalComponent implements OnInit {
   }
 
   formIsInvalid() {
-    return !this.formData.submitButtonIsEnabled(this.formData.name.value) || !!this.itemName?.errors;
+    if (!this.itemName) {
+      return true;
+    }
+    return !this.formData.submitButtonIsEnabled(this.formData.name.value) || !!this.itemName.errors;
   }
 
-  onSubmit(event: any) {
+  onSubmit() {
     if (this.formIsInvalid()) {
       return;
     }
