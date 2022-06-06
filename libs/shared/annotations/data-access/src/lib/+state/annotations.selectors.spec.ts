@@ -1041,6 +1041,7 @@ describe('Annotations Selectors', () => {
     const result = annotationsQuery.getSelectedAnnotationIds(storeState);
     expect(result).toEqual(['123', '456']);
   });
+
   describe('getSelectedAnnotationsAdderElevation', () => {
     it('should return adder value if the selected annotation is having adder value', () => {
       storeState = {

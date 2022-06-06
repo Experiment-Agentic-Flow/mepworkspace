@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import {
   createExtensionMethods,
+  createScrollOptions,
   MEPGridOptions,
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -65,6 +66,12 @@ export class OrderItemsComponent implements OnInit {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.height = '500px';
+    this.gridOptions.width = '100%';
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      mode: 'virtual',
+      rowRenderingMode: 'virtual',
+    });
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
     });
