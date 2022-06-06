@@ -2,8 +2,8 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AssemblyDetailsComponent } from './assembly-details.component';
 
+import { AssemblyDetailsComponent } from './assembly-details.component';
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
@@ -14,8 +14,7 @@ describe('AssemblyDetailsComponent', () => {
       declarations: [AssemblyDetailsComponent],
       imports: [TranslocoTestingModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -26,5 +25,13 @@ describe('AssemblyDetailsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit a validateAssembly event if details in the assembly grid have changed', () => {
+    spyOn(component.validateAssembly, 'emit');
+
+    component.onValidateAssembly(true);
+
+    expect(component.validateAssembly.emit).toHaveBeenCalled();
   });
 });

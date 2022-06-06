@@ -2,8 +2,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
+
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
@@ -69,5 +70,22 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
     });
+
+    it('should validate the row', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.onRowValidating).toBeDefined();
+    });
+  });
+
+  it('should emit a validateAssembly event if a row has changed', () => {
+    const event = {
+      isValid: false,
+    };
+    const spy = spyOn(component.validateAssembly, 'emit');
+
+    component.onRowValidating(event);
+
+    expect(spy).toHaveBeenCalled();
   });
 });

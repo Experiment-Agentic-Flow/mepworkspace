@@ -1,14 +1,19 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AssembliesConfig } from '@hcworkspace/shared/assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
+
 import { AssemblyDetailsGridComponent } from './../assembly-details-grid.component';
+import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './assembly-details-grid-config';
 
 describe('AssembliesGridColumnDefinition', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
+  const config: AssembliesConfig = {} as any;
 
   beforeEach(async () => {
     const mockGridOptions = <MEPGridOptions>{
@@ -26,32 +31,68 @@ describe('AssembliesGridColumnDefinition', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, HttpClientTestingModule],
       declarations: [AssemblyDetailsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
+        AssemblyDetailsGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
+        { provide: AssembliesConfig, useFactory: () => config },
       ],
     }).compileComponents();
+  });
 
-    it('should create', () => {
-      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-      expect(component).toBeTruthy();
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('Grid options', () => {
+    it('should set the right columns for the grid and the editing mode to cell', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const dataFields = ['itemDescription', 'size', 'base', 'quantity'];
+
+      dataFields.forEach((dataField, index) => {
+        expect(mepGrid.gridOptions.columns[index].dataField).toEqual(dataField);
+      });
+      expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
+    });
+  });
+
+  describe('quantity custom validation', () => {
+    it('should not validate when quantity is zero', () => {
+      const eventArg = {
+        value: 0,
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeFalsy();
     });
 
-    describe('Grid options', () => {
-      it('should set the right columns for the grid and the editing mode to cell', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const dataFields = ['itemDescription', 'size', 'base', 'quantity'];
+    it('should not validate when quantity is smaller than zero', () => {
+      const eventArg = {
+        value: -9,
+      };
 
-        dataFields.forEach((dataField, index) => {
-          expect(mepGrid.gridOptions.columns[index].dataField).toEqual(dataField);
-        });
-        expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
-      });
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should validate when quantity is greater than zero', () => {
+      const eventArg = {
+        value: 9,
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeTruthy();
     });
   });
 });

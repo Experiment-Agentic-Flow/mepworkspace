@@ -1,6 +1,6 @@
 /* tslint:disable:no-unused-variable */
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 
@@ -10,10 +10,9 @@ describe('AssemblyBuilderComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ AssemblyBuilderComponent ],
+      declarations: [AssemblyBuilderComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -24,5 +23,11 @@ describe('AssemblyBuilderComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit a validateAssembly event if details in the assembly grid have changed', () => {
+    component.onValidateAssembly(true);
+
+    expect(component.isAssemblyValid).toBeTruthy();
   });
 });
