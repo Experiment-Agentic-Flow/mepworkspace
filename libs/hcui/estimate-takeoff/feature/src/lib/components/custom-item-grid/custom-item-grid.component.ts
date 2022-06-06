@@ -62,11 +62,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid?.instance.deselectAll();
       }
     });
-    this.stateService.featureReplaceLineItem$.pipe(take(1)).subscribe((enabled) => {
-      if (enabled) {
-        this.setUpToolbarOptions(enabled);
-      }
-    });
   }
 
   setUpGridOptions() {
