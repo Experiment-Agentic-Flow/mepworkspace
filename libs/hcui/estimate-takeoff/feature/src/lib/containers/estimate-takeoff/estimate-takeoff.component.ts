@@ -46,4 +46,9 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   onTakeOffToolbarFavoritesTakeoff() {
     this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
   }
+
+  onTakeOffToolbarCraftTableAssembly() {
+    this.router.navigateByUrl(`${this.URL_ROOT}/craft-table-assembly`);
+  }
+
 }
