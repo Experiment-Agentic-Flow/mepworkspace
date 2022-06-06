@@ -8,7 +8,7 @@ import { AssembliesConfig } from '../config/assemblies.config';
   providedIn: 'root',
 })
 export class AssembliesService {
-  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(AssembliesConfig) private projectConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
   getAssembliesForFolderByParentId(parentId: string) {
     return this.httpClient

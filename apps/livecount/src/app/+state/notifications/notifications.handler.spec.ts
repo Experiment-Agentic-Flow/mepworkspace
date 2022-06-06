@@ -13,10 +13,10 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { NEVER, Observable, of } from 'rxjs';
+import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage } from './models/notification-message';
+import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
@@ -49,11 +49,14 @@ describe('NotificationsHandler', () => {
     customerFacade.customerSelected$ = of(false);
 
     drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade.selectedId$ = EMPTY;
     spyOnAllFunctions(drawingsFacade);
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
     estimatesFacade.allEstimates$ = NEVER;
+    estimatesFacade.nextEstimate$ = NEVER;
+    estimatesFacade.selectedEstimateId$ = NEVER;
 
     layersFacade = MockService(LayersFacade);
     layersFacade.setActiveLayer = () => {};
@@ -800,6 +803,54 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('deleteMeasurement/restoreMeasurement', () => {
+      [
+        { command: NOTIFICATION_COMMANDS.deleteMeasurement, expected: false } as const,
+        { command: NOTIFICATION_COMMANDS.restoreMeasurement, expected: true } as const,
+      ].forEach((testCase) => {
+        it(`should call setAnnotationsVisibilityByGroupIds from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
+          notificationsHandler.handle({
+            action: testCase.command,
+            actionParams: {
+              measurementIds: ['group1', 'group1'],
+            },
+          });
+          expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).toHaveBeenCalledWith(
+            ['group1'],
+            testCase.expected
+          );
+        });
+      });
+
+      [NOTIFICATION_COMMANDS.deleteMeasurement as const, NOTIFICATION_COMMANDS.restoreMeasurement as const].forEach(
+        (command) => {
+          [null, undefined].forEach((actionParams) => {
+            it(`should not call setAnnotationsVisibilityByGroupIds from annotationsFacade for command ${command} if actionParams are ${actionParams}`, () => {
+              notificationsHandler.handle({
+                action: command,
+                actionParams: actionParams,
+              });
+              expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).not.toHaveBeenCalled();
+            });
+          });
+        }
+      );
+
+      [NOTIFICATION_COMMANDS.deleteMeasurement as const, NOTIFICATION_COMMANDS.restoreMeasurement as const].forEach(
+        (command) => {
+          it(`should not call setAnnotationsVisibilityByGroupIds from annotationsFacade for command ${command} if actionParams are not array`, () => {
+            notificationsHandler.handle({
+              action: command,
+              actionParams: {
+                measurementIds: 'group1',
+              } as any, // bad request
+            });
+            expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).not.toHaveBeenCalled();
+          });
+        }
+      );
+    });
+
     describe('unlinkTakeoff', () => {
       it('should clear annotation takeoff', () => {
         notificationsHandler.handle({
@@ -965,6 +1016,69 @@ describe('NotificationsHandler', () => {
         expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith([
           { description: actionParams.description, takeoffIds: [actionParams.takeoffId] },
         ]);
+      });
+    });
+
+    describe('rejectDrawingDelete', () => {
+      it('should restore deleted drawing', () => {
+        const actionParams = {
+          drawingId: 'drawingId',
+          message: 'test-message',
+        };
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.rejectDrawingDelete,
+          actionParams,
+        });
+
+        expect(drawingsFacade.restoreDrawing).toHaveBeenCalledWith(actionParams.drawingId);
+      });
+    });
+
+    describe('refresh', () => {
+      describe('drawings', () => {
+        it('should not reload drawings if type of actionParams is not "drawings"', () => {
+          const actionParams = {
+            type: RefreshType.Unknown,
+          };
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.refreshDrawings).not.toHaveBeenCalled();
+        });
+
+        it('should not reload drawings if is not selected a estimate', () => {
+          const actionParams = {
+            type: RefreshType.Drawings,
+          };
+
+          estimatesFacade.selectedEstimateId$ = of(null);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.refreshDrawings).not.toHaveBeenCalled();
+        });
+
+        it('should reload drawings if type of actionParams is "drawings"', () => {
+          const actionParams = {
+            type: RefreshType.Drawings,
+          };
+
+          estimatesFacade.selectedEstimateId$ = of('selectedEstimateId-test');
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('selectedEstimateId-test');
+        });
       });
     });
   });

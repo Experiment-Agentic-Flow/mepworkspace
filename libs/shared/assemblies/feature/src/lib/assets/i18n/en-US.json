@@ -12,7 +12,8 @@
       "deleteButtonTooltip": "Delete an assembly",
       "deleteButtonDisabledTooltip": "Select an assembly to delete",
       "successDelete": "Assembly was deleted",
-      "failureDelete": "Assembly was not deleted"
+      "failureDelete": "Assembly was not deleted",
+      "createAssemblyButton": "Create Assembly"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Item Description",
