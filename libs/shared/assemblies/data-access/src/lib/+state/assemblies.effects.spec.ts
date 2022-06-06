@@ -4,6 +4,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/angular';
 import { Observable, of } from 'rxjs';
 import { hot, cold } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
 
 import { AssetManagerService } from '../services/assetmanager.service';
 
@@ -20,7 +21,8 @@ describe('AssembliesEffects', () => {
       providers: [
         AssembliesEffects, 
         provideMockActions(() => actions$), 
-        provideMockStore()
+        provideMockStore(),
+        { provide: AssetManagerService, useFactory: () => MockService(AssetManagerService) },
       ],
     });
 
