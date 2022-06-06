@@ -8,8 +8,6 @@ import {
   TakeoffDataModel,
   TakeoffView,
   TakeoffViewModel,
-  TakeoffPartialState,
-  TAKEOFF_FEATURE_KEY,
   UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -18,6 +16,7 @@ import { DateutilsService } from '@hcworkspace/utils-common';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as TakeoffActions from './takeoff.actions';
 import { LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, UpdateNewRunSize } from './takeoff.actions';
+import { TakeoffPartialState, TAKEOFF_FEATURE_KEY } from './takeoff.reducer';
 
 describe('TakeoffFacade', () => {
   const initialState: TakeoffPartialState = {

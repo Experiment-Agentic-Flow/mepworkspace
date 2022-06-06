@@ -72,6 +72,11 @@ describe('OrderItemsComponent', () => {
       expect(mepGrid.gridOptions.height).toEqual('500px');
     });
 
+    it('should set the width to 100%', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.width).toEqual('100%');
+    });
+
     it('should set the editing mode to cell', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
@@ -80,6 +85,13 @@ describe('OrderItemsComponent', () => {
     it('should show the row selector', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+    });
+
+    it('should set the scrolling accordingly', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+      expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
     });
 
     it('should show warning notification if order item quantity value is zero', () => {

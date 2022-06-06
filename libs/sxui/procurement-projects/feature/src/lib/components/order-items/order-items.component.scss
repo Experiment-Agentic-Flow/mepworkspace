@@ -12,3 +12,6 @@
     height: 32px !important;
   }
 }
+:host ::ng-deep #order-items-grid dx-data-grid {
+  min-width: 100%;
+}
