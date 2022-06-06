@@ -27,7 +27,7 @@
         "tsConfig": "libs/ecui/twineui/estimates/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/estimates/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-twineui-estimates-feature"]
+      "outputs": ["testreports/ecui-estimates-feature"]
     }
   },
   "schematics": {

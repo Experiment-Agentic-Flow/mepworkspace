@@ -1,17 +1,15 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation, DrawingCompareConfig, ManualAlignStep, DrawingCompareMode, ImageName } from '@hcworkspace/shared/annotations/model';
-import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { Annotation, DrawingCompareConfig, DrawingCompareMode, ImageName, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
-import { filter, skip, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../..';
-import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
+import { CanvasCommand, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TranslocoService } from '@ngneat/transloco';
+import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { combineLatest, Subject } from 'rxjs';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { filter, skip, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../..';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -196,11 +194,11 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event?.name === CANVAS_CALLBACK.drawingsLoadedForCompareCallBack) {
+    if (event?.name === CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack) {
       this.toggleSpinner.emit(false);
     }
 
-    if (event?.name === CANVAS_CALLBACK.cancelDrawingCompareCallBack) {
+    if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
       this.onCancelDrawingCompareMode();
     }
   }
