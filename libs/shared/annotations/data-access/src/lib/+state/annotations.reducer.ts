@@ -279,10 +279,23 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupByIdSuccess.type: {
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter((item) => item.id !== action.payload);
+      const deletedGroupId = action.payload;
+      const annotationGroupsWithoutDeleted = state.annotationGroups.filter((group) => {
+        if (group.id === deletedGroupId) {
+          return false;
+        }
+        if (
+          group.annotations.some((annotation) =>
+            annotation.multiDrawingLink?.allCounts?.some((drawingCount) => drawingCount.groupId === deletedGroupId)
+          )
+        ) {
+          return false;
+        }
+        return true;
+      });
       state = {
         ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved],
+        annotationGroups: annotationGroupsWithoutDeleted,
         isAnnotationGroupDeleted: true,
         isCanvasRefreshEnabled: false,
         selectedAnnotationGroupId: null,
