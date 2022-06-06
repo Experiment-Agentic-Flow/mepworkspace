@@ -183,10 +183,11 @@ const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState,
     return [];
   }
 
-  return Array.from(
-    new Set(state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId).annotations
-      .filter(y => state.selectedAnnotationIds.includes(y.id))
-      .map(a => a.adder || a.elevation)) || []);
+  return [
+    ...new Set(
+      group.annotations.filter((a) => state.selectedAnnotationIds.includes(a.id)).map((a) => a.adder || a.elevation)
+    ),
+  ];
 });
 
 const getselectedAnnotationSegmentDetails = createSelector(
