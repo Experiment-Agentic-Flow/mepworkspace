@@ -84,20 +84,20 @@ describe('IdentityService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should pull up the data sharing modal when dataSharingAccepted is null', fakeAsync(() => {
-    const showModalSpy = spyOn(service.dataSharingService, 'setUpDataSharingModal');
-    const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
-    getUserRelationsResponseBody.data = [new Relation('','')];
-    spyOn(service.profilesService, 'getUserRelations').and
-    .returnValue(of(getUserRelationsResponseBody));
-    spyOn(service.profilesService, 'accepted').and.returnValue(null);
-    tick();
-    service.stateService.currentUser.tosAccepted = true;
-    service.initializeUser(new AuthExchangeResponseModel());
-    tick();
+  // it('should pull up the data sharing modal when dataSharingAccepted is null', fakeAsync(() => {
+  //   const showModalSpy = spyOn(service.dataSharingService, 'setUpDataSharingModal');
+  //   const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
+  //   getUserRelationsResponseBody.data = [new Relation('','')];
+  //   spyOn(service.profilesService, 'getUserRelations').and
+  //   .returnValue(of(getUserRelationsResponseBody));
+  //   spyOn(service.profilesService, 'accepted').and.returnValue(null);
+  //   tick();
+  //   service.stateService.currentUser.tosAccepted = true;
+  //   service.initializeUser(new AuthExchangeResponseModel());
+  //   tick();
 
-    expect(showModalSpy).toHaveBeenCalled();
-  }));
+  //   expect(showModalSpy).toHaveBeenCalled();
+  // }));
 
   it('should set the redirect Url on call to navigateToTIDLogin', () => {
     const setRedirectUrlSpy = spyOn(service.storageService, 'setRedirectUrl');
