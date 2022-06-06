@@ -75,7 +75,10 @@
       "internalNotes": "Internal Notes",
       "save": "Save",
       "orderStatuses": {
-        "draft": "Draft"
+        "draft": "Draft",
+        "submitted": "Submitted",
+        "ordered": "Ordered",
+        "declined": "Declined"
       },
       "orderItems": {
         "title": "Items in Order",

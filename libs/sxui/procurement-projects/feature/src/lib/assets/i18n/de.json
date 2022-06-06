@@ -75,7 +75,10 @@
       "internalNotes": "Interne Notizen",
       "save": "Speichern",
       "orderStatuses": {
-        "draft": "In Bearbeitung"
+        "draft": "In Bearbeitung",
+        "submitted": "Abschicken",
+        "ordered": "Bestellt",
+        "declined": "Abgelehnt"
       },
       "orderItems": {
         "title": "Artikel in Bestellung",
