@@ -64,6 +64,7 @@ describe('FavoriteListModalComponent', () => {
     fixture = TestBed.createComponent(FavoriteListModalComponent);
     component = fixture.componentInstance;
     component.formData = modalParameters;
+    component.itemName = {} as any;
     fixture.detectChanges();
   });
 
@@ -140,22 +141,17 @@ describe('FavoriteListModalComponent', () => {
     }));
   })
 
-  describe('formIsInvalid())', () =>{
-    fit('should set to disabled when the name value is undefined', fakeAsync(() => {
-      // component.formData.submitButtonIsEnabled = () => true;
-      component.itemName = 'test' as any;
-
-      // fixture.detectChanges();
+  describe('formIsInvalid()', () =>{
+    it('should disable the submit button when the item name form control is falsy', () => {
+      component.itemName = null;
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
 
       fixture.detectChanges();
-      flush();
 
       expect(buttonElement.nativeNode.disabled).toBe(true);
-      
-    }));
+    });
 
-    it('should set to disabled when the name value is invalid', () => {
+    it('should disable the submit button when the name value is invalid', () => {
       component.formData.submitButtonIsEnabled = () => true;
       component.itemName = {errors: {duplicateName: true}} as any;
 
@@ -167,7 +163,7 @@ describe('FavoriteListModalComponent', () => {
       
     });
 
-    it('should set to disabled when the name value is empty', () => {
+    it('should disable the submit button when the name value is empty', () => {
       component.formData.submitButtonIsEnabled = () => false;
       component.itemName = {errors: null} as any;
 
@@ -221,13 +217,10 @@ describe('FavoriteListModalComponent', () => {
     it('should be called when "Enter" key is pressed', fakeAsync(() => {
       const onSubmitSpy = spyOn(component, 'onSubmit');
       component.formIsInvalid = () => false;
-
-      //const favouriteElement = fixture.debugElement.query(By.css('#favouriteNameInput'));
       const debugForm = fixture.debugElement.query(By.css('#modalForm'));
       const nativeForm = debugForm.nativeElement;
-      nativeForm.dispatchEvent(new KeyboardEvent('submit', { key: 'Enter', code: '13' }))
-      // favouriteElement.nativeElement.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }))
-      // favouriteElement.triggerEventHandler('keypress', {key: 'Enter'})
+
+      nativeForm.dispatchEvent(new KeyboardEvent('submit', { key: 'Enter', code: '13' }));
 
       flush();
       expect(onSubmitSpy).toHaveBeenCalled();
