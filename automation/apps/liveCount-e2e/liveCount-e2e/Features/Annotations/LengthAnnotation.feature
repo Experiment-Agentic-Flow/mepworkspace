@@ -102,7 +102,7 @@ Scenario: Draw length annotation with vertical length
     | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | Elevation          | -75.75        | contextMenu      |
 
 @ignore @verticalLength
-Scenario: Update Layer and Style for placed length annotation
+Scenario: Update vertical length value for placed length annotation
   Given I upload a <drawing> with <pages> and set <scale>
   When I draw an <annotation> with <segments> on default layer with default style
   And I activate <verticalLengthMode> by <activationMethod> >when in run 

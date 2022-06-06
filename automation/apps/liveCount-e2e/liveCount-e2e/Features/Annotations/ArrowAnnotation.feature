@@ -1,4 +1,4 @@
-@Arrow Annotation
+@ArrowAnnotation
 Feature: Arrow Annotation Create and Modify
 
 @ignore
