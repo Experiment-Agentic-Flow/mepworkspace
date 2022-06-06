@@ -87,7 +87,7 @@ export class AutomaticFittingsSolverService {
         Y: 0,
         Z: 0,
       },
-      productLines: ['aaff56db-106d-4449-9b97-4131d94db27c'],
+      productLines: ['Copper'],
     },
   };
 
@@ -164,9 +164,10 @@ export class AutomaticFittingsSolverService {
         Y: 0,
         Z: 0,
       },
-      productLines: ['aaff56db-106d-4449-9b97-4131d94db27c'],
+      productLines: ['Copper'],
     },
   };
+
   constructor(
     // @Inject(GraphicalTakeoffConfigService) private env: GraphicalTakeoffConfig,
     private logsFacade: LogsFacade,
