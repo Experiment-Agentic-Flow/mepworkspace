@@ -1,10 +1,12 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
 import { AssembliesConfig } from '@hcworkspace/shared/assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 import { AssemblyDetailsGridComponent } from './../assembly-details-grid.component';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
@@ -14,6 +16,11 @@ describe('AssembliesGridColumnDefinition', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
   const config: AssembliesConfig = {} as any;
+  const activatedRouteMock = {
+    paramMap: of({
+      get: () => {},
+    }),
+  } as any;
 
   beforeEach(async () => {
     const mockGridOptions = <MEPGridOptions>{
@@ -38,6 +45,7 @@ describe('AssembliesGridColumnDefinition', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
         { provide: AssembliesConfig, useFactory: () => config },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],
     }).compileComponents();
   });
