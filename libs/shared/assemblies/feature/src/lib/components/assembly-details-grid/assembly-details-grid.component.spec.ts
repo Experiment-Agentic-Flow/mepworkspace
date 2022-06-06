@@ -170,4 +170,34 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(grid.innerHTML).toEqual('');
     });
   });
+
+  describe('Window Resize', () => {
+    it('should prepare no data text on window resize', fakeAsync(() => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+      translateSpy.withArgs('noDataText').and.returnValue('noDataText');
+      translateSpy.and.callThrough();
+
+      const grid = document.createElement('div');
+      const noDataSpan = document.createElement('span');
+      noDataSpan.className = 'dx-datagrid-nodata';
+      grid.append(noDataSpan);
+
+      const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = {
+        instance: {
+          element: () => grid
+        },
+      } as any;
+
+      window.dispatchEvent(new Event('resize'));
+      tick(100);
+
+      expect(noDataSpan.innerText).toEqual('noDataText');
+    }));
+  });
+
 });

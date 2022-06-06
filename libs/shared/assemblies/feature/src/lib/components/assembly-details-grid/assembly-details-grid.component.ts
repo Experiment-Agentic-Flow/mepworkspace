@@ -27,6 +27,12 @@ export class AssemblyDetailsGridComponent implements OnInit {
     });
 
     this.setupGridOptions();
+
+    window.onresize = () => {
+      this.addNoDataText({
+        component: this.mepGrid.dxGrid.instance,
+      });
+    };
   }
 
   setupGridOptions(): void {
