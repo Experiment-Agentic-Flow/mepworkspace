@@ -1,9 +1,8 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -104,17 +103,15 @@ export default class HighlighterLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(args: { isExternal?: boolean }) {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.canvas.remove(...this.objectsToSave);
     this.canvas.requestRenderAll();
 
     this.resetToolState();
 
-    CallbackHandler.invoke({
-      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
-    });
+    return {
+      isExternal: args.isExternal,
+    };
   }
 
   private buildLine({ x, y }) {

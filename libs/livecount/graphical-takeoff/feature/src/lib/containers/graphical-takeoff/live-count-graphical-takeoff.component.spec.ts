@@ -83,14 +83,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
       expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
     });
-
-    it('should call activeCanvasService.cancelRun when the callback is cancelRunCallBack', () => {
-      [undefined, null, '', false, true].forEach((external) => {
-        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: external } });
-
-        expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(Boolean(external));
-      });
-    });
   });
 
   describe('updateAnnotationGroup', () => {

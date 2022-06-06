@@ -93,7 +93,7 @@ describe('CallbackHandler', () => {
   describe('invokeDeleteAnnotationCallBack', () => {
     it('should invoke deleteAnnotationCallBack', () => {
       spyOn(CallbackHandler, 'invokeNotify');
-      const data = { id: 'test-obj-id' };
+      const data = { groupId: 'test-group-id' };
 
       CallbackHandler.invokeDeleteAnnotationCallBack(data);
 
