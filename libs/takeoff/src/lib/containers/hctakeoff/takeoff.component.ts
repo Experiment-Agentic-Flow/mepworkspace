@@ -2,7 +2,7 @@ import { getCurrencySymbol } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  AuditTrailRecord, CanvasCommandRequest, CanvasObject, CANVAS_CALLBACK, Scale,
+  AuditTrailRecord, CanvasCommandRequest, CanvasObject, Scale,
   ScaleType, TakeoffViewModel
 } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -365,7 +365,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.toolChangedCallBack:
         this.handleToolChanged(event);
         break;
-      case CANVAS_CALLBACK.continueRunCallBack:
+      case CANVAS_CALLBACK_NAME.continueRunCallBack:
         this.handleContinueRun(event);
         break;
       case CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack:
