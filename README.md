@@ -69,9 +69,9 @@ To define groups you have to add @@@{GroupName} followed by the users emails lik
 Much like a .gitignore file, each line of this file specifies a file pattern and one or more teams or individuals that “own” those files. Here’s an abbreviated example:
 
 ```markdown
-_.ts @@ts-experts
+*.ts          @@ts-experts
 /build/logs/ @user1-logs-owner@example.com
-docs/_ @@tehnical-writers-group
+docs/*        @@tehnical-writers-group
 apps/ @@owners
 ```
 
