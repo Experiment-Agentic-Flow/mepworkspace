@@ -1,4 +1,4 @@
-import { concatMap, filter, withLatestFrom, switchMap } from 'rxjs/operators';
+import { concatMap, filter, withLatestFrom, switchMap, tap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -9,11 +9,13 @@ import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { StateService } from '../application-services/state.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable()
 export class EstimateTakeoffEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
+    private annotationsFacade: AnnotationsFacade,
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
@@ -154,7 +156,7 @@ export class EstimateTakeoffEffects {
       concatMap(([action, estimateId]) =>
         this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
           map(() => {
-            return EstimateTakeoffActions.deleteLineItemSuccess();
+            return EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: action.fittingId });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
@@ -163,6 +165,17 @@ export class EstimateTakeoffEffects {
         )
       )
     )
+  );
+
+  deleteEstimateLineItemsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.deleteLineItemsSuccess),
+        tap((action) => {
+          this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.fittingId);
+        })
+      ),
+    { dispatch: false }
   );
 
   calculateAssemblyPriceLabour$ = createEffect(() =>

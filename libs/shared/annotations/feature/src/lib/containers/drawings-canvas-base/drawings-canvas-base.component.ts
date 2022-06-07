@@ -37,7 +37,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, combineLatest, Observable, pipe, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -158,13 +158,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasLineItemAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasDeleteAnnotations: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasDeleteAutomaticFittings: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
-  public takeoffIdsToDelete: string[] = [];
+  public itemIdsToDelete: string[] = [];
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
@@ -1087,19 +1087,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
-    let annotationsList;
+    let annotationsList = [];
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       annotationsList = annotationGroups
         .find((annotationGroup) => {
           return annotationGroup.id === annotationObject.groupId;
-        }).annotations
+        })?.annotations
     });
     let takeoffIds = [...new Set(annotationsList.map((annotation) => annotation.takeoffId))] as string[];
 
     if (annotationObject.takeoffId) {
       if (this.stateService.canDeleteLinkedAnnotations()) {
         this.takeoffIdToDelete = annotationObject.takeoffId;
-        this.takeoffIdsToDelete = takeoffIds;
+        this.itemIdsToDelete = takeoffIds;
         this.isDeleteTakeoffDialogVisible = true;
       } else {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
@@ -1347,10 +1347,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   deleteTakeoff() {
     if(this.isDevAutomaticFittings && this.isAutomaticFittings) {
-      this.canvasDeleteAnnotations.emit({
-        itemIds: this.takeoffIdsToDelete
+      this.canvasDeleteAutomaticFittings.emit({
+        itemIds: this.itemIdsToDelete,
+        fittingId: this.takeoffIdToDelete
       });
-      this.takeoffIdsToDelete = [];
+      this.itemIdsToDelete = [];
     }
     else {
       this.canvasAnnotationsDeleted.emit({

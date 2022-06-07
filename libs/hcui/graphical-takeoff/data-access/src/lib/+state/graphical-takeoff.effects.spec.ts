@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { BehaviorSubject, Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 
@@ -520,20 +520,21 @@ describe('GraphicalTakeoffEffects', () => {
   });
   //end describe updateScaleSuccess$
 
-  describe('deleteLineItemsAndAnnotations$', () => {
+  describe('deleteLineItems$', () => {
     it('should dispatch deleteTakeoffSuccess action when there are no errors', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItems');
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteLineItemsAndAnnotations({
-          estimateLineItemIds: ["id1", "id2"],
+        a: GraphicalTakeoffActions.deleteLineItems({
+          itemIds: ["id1", "id2"],
+          fittingId: "id1"
         }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.deleteLineItemsAndAnnotations$).toBeObservable(
+      expect(effects.deleteLineItems$).toBeObservable(
         hot('(a)', {
           a: GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: 'id1' }),
         })

@@ -4,7 +4,7 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take } from 'rxjs/operators';
+import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
@@ -72,6 +72,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter(
           ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
             (updateScaleSuccess || isAnnotationGroupUpdated) &&
+            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+      ),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+      });
+
+      this.stateService.isAnnotationGroupDeleted$
+      .pipe(
+        withLatestFrom(this.stateService.featureDevAutomaticFittings$),
+        filter(
+          ([isAnnotationGroupDeleted, featureDevAutomaticFittings]) =>
+            isAnnotationGroupDeleted && featureDevAutomaticFittings &&
             this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
       ),
         takeWhile(() => this.alive)
@@ -228,8 +242,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.deleteTakeoff(itemId, itemDescription || null);
   }
 
-  onCanvasDeleteAnnotations({ itemIds }) {
-    this.graphicalTakeoffFacade.deleteLineItemsAndAnnotations(itemIds);
+  onCanvasDeleteAutomaticFittings({ itemIds, fittingId }) {
+    this.graphicalTakeoffFacade.deleteLineItems(itemIds, fittingId);
   }
 
   onScaleChanged = (scaleData) =>
