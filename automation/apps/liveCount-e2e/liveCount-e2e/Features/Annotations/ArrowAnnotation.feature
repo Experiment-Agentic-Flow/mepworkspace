@@ -1,4 +1,4 @@
-@Arrow Annotation
+@ArrowAnnotation
 Feature: Arrow Annotation Create and Modify
 
 @ignore
@@ -60,7 +60,7 @@ Scenario: Delete placed arrow annotation
 Scenario: Copy paste arrow annotation on same drawing 
   Given I upload a <drawing> with <pages> and set <scale>
   When I draw an <annotation> on <layerName> with <styleName> 
-  And I copy and page the annotation on the same drawing
+  And I copy and paste the annotation on the same drawing
   Then I validate the Annotation Properties Side Panel
 
      Examples: 
@@ -72,7 +72,7 @@ Scenario: Copy paste arrow annotation on same drawing
 Scenario: Copy paste arrow annotation on different drawing 
   Given I upload a <drawing> with <pages> and set <scale>
   When I draw an <annotation> on <layerName> with <styleName> 
-  And I copy and page the annotation on a different drawing
+  And I copy and paste the annotation on a different drawing
   Then I validate the Annotation Properties Side Panel
 
      Examples: 
