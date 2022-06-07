@@ -405,7 +405,7 @@ describe('TakeoffAddItemComponent', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const spyOngenerateAutoFittings = spyOn(estimateTakeoffFacade, 'generateAutoFittingsWithLineItems');
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
@@ -1359,7 +1359,7 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(expectedToggleVisibility));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1392,7 +1392,7 @@ describe('TakeoffAddItemComponent', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1460,12 +1460,12 @@ describe('TakeoffAddItemComponent', () => {
       });
     });
 
-    it(`should be visible if showAutomaticFittings is true, isAutomaticFittingsEnabled$ is true and estimateLineItem.measureType is length`, () => {
+      it(`should be visible if showAutomaticFittings is true, isAutomaticFittingsEnabled$ is true and estimateLineItem.measureType is length`, () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1484,7 +1484,7 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1505,7 +1505,7 @@ describe('TakeoffAddItemComponent', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const toggleValue = true;
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(toggleValue));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
