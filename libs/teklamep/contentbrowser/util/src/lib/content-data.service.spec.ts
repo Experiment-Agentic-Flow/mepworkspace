@@ -446,6 +446,19 @@ describe('ContentDataService', () => {
     });
   });
 
+  it('setStabiImageAndGeometry - noFilesProperty', () => {
+    const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
+    const stabiContributors = {};
+
+    spyOn(service, 'getComponentContributors').and.returnValue(stabiContributors);
+    spyOn(service, 'getComponentFiles');
+
+    service.setStabiImageAndGeometry(element);
+
+    expect(service.getComponentContributors).toHaveBeenCalledTimes(1);
+    expect(service.getComponentFiles).toHaveBeenCalledTimes(0);
+  });
+
   [
     {
       stabiMembers: {
