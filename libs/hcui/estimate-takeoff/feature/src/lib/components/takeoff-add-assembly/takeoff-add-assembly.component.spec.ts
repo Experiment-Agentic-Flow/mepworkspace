@@ -751,8 +751,6 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(component.isFormSubmitted).toBe(false);
       expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
-      expect(component.estimateLineItem.assemblyCount).toEqual(component.countQuantity);
-      expect(component.estimateLineItem.assemblyLength).toEqual(component.countQuantity);
       expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
 
       expect(ceateAssemblySpy).toHaveBeenCalledTimes(1);
@@ -1012,6 +1010,22 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.measureTypeChanged.emit).not.toHaveBeenCalled();
     });
   });
+
+  describe('onQuantitiesCleared event', () => {
+    it('should call the emit method when the child component emits', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const spyEvent = spyOn(component.takeoffQuantitiesCleared, 'emit');
+      const assemblyLengthCountComponent = fixture.debugElement
+        .query(By.directive(LengthCountAssemblyComponent))
+        .injector.get(LengthCountAssemblyComponent);
+
+      assemblyLengthCountComponent.quantitiesCleared.emit();
+
+      expect(spyEvent).toHaveBeenCalled();
+    })
+  })
 
   describe('onAssemblyItemAdded', () => {
     [

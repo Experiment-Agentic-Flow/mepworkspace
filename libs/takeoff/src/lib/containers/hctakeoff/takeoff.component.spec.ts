@@ -1,59 +1,46 @@
-import { MockComponent, MockService } from 'ng-mocks';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffComponent } from './takeoff.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Component, Directive, Input } from '@angular/core';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { ContentDataService } from '@hcworkspace/content-data';
+import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { initialTakeoffState, StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { LogsFacade } from '@hcworkspace/logger';
 import {
   CanvasComponent,
   HoverPanelComponent,
   NotificationPanelComponent,
   SelectedObjectBarComponent,
-  ToolsService,
+  ToolsService
 } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  DxDataGridModule,
-  DxColorBoxModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTooltipModule,
-  DxDropDownBoxModule,
-  DxTreeViewModule,
-  DxPopupModule,
-  DxListModule,
-  DxFileUploaderModule,
-} from 'devextreme-angular';
-import { FormsModule } from '@angular/forms';
-import { StoreModule, Store } from '@ngrx/store';
-import { of } from 'rxjs';
-
-import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Routes, Router } from '@angular/router';
-import { HotkeysService } from 'angular2-hotkeys';
-import { Component, Directive, Input } from '@angular/core';
-import { NgSelectModule } from '@ng-select/ng-select';
-
-import { LogsFacade } from '@hcworkspace/logger';
-import { ContentDataService } from '@hcworkspace/content-data';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Currency } from '@hcworkspace/utils-common';
-import { StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/hcui/old-takeoff/data-access';
-import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
-import { CanvasCommandRequest, initialTakeoffState, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
-import { By } from '@angular/platform-browser';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import {
   DrawingListComponent,
-  DrawingListItemComponent,
-  DrawingSelectComponent,
-  DrawingScaleComponent,
-  DrawingRotationComponent,
-  FileUploadComponent,
+  DrawingListItemComponent, DrawingRotationComponent, DrawingScaleComponent, DrawingSelectComponent, FileUploadComponent
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { InstructionsService } from '../../services/instructions.service';
-import { CanvasCommand, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { Currency } from '@hcworkspace/utils-common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Store, StoreModule } from '@ngrx/store';
+import { HotkeysService } from 'angular2-hotkeys';
+import {
+  DxColorBoxModule, DxDataGridModule, DxDropDownBoxModule, DxFileUploaderModule, DxListModule, DxPopupModule, DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTooltipModule, DxTreeViewModule
+} from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
+import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
+import { InstructionsService } from '../../services/instructions.service';
+import { TakeoffComponent } from './takeoff.component';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -421,14 +408,14 @@ describe('TakeoffComponent', () => {
   describe('onNotifyUser event handler', () => {
     it('should set selected object when objectsSelectedCallBack event is received', () => {
       const data = { clickPoint: { x: 1, y: 1 }, object: 'myobject' };
-      const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: data };
+      const event = { name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.selectedObject).toBe(data);
       //  expect(component.displaySelectedObjectBar).toBeTruthy(); HON-1793
     });
 
     it('should hide selectedObjectBar and clear selectedObject when selectionClearedCallBack event is received', () => {
-      const event = { name: CANVAS_CALLBACK.selectionClearedCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.selectionClearedCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.selectedObject).toBe(null);
       expect(component.displaySelectedObjectBar).toBeFalsy();
@@ -442,7 +429,7 @@ describe('TakeoffComponent', () => {
           coords: { x: 1, y: 1 },
         },
       };
-      const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
+      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.hoverInfo).toBe(data.tooltipInfo.object);
       expect(component.displayHoverPanel).toBeTruthy();
@@ -450,7 +437,7 @@ describe('TakeoffComponent', () => {
 
     it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', () => {
       const data = { tooltipInfo: { display: false } };
-      const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
+      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.hoverInfo).toBe(null);
       expect(component.displayHoverPanel).toBeFalsy();
@@ -458,28 +445,28 @@ describe('TakeoffComponent', () => {
 
     it('should handle notifyUser toolChangedCallBack', () => {
       spyOn(component, 'handleToolChanged');
-      const event = { name: CANVAS_CALLBACK.toolChangedCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.toolChangedCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.handleToolChanged).toHaveBeenCalled();
     });
 
     it('should handle notifyUser continueRunCallBack', () => {
       spyOn(component, 'handleContinueRun');
-      const event = { name: CANVAS_CALLBACK.continueRunCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.continueRunCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.handleContinueRun).toHaveBeenCalled();
     });
 
     it('should handle notifyUser runContinuedSuccessfullyCallBack', () => {
       spyOn(component, 'handleRunContinuedSuccessfully');
-      const event = { name: CANVAS_CALLBACK.runContinuedSuccessfullyCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.handleRunContinuedSuccessfully).toHaveBeenCalled();
     });
 
     it('should handle notifyUser linkedViewInitialPointPlaced', () => {
       spyOn(component, 'handleLinkedViewInitial');
-      const event = { name: CANVAS_CALLBACK.linkedViewPointPlaced, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced, data: {} };
       component.onNotifyUser(event);
       expect(component.handleLinkedViewInitial).toHaveBeenCalled();
     });
@@ -488,7 +475,7 @@ describe('TakeoffComponent', () => {
     // it('should handle notifyUser notifyActionPreventedCallBack', () => {
     //   notify = TestBed.inject(notify);
     //   spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
-    //   const event = { name: CANVAS_CALLBACK.notifyActionPreventedCallBack, data: {} };
+    //   const event = { name: CANVAS_CALLBACK_NAME.notifyActionPreventedCallBack, data: {} };
     //   component.onNotifyUser(event);
     //   expect(component.handleLinkedViewSecondary).toHaveBeenCalled();
     // });
@@ -497,7 +484,7 @@ describe('TakeoffComponent', () => {
       spyOn(component, 'clearActiveCommand');
       spyOn(component, 'clearNotificationMessage');
       component.activeCommandId = 'activeCommandId';
-      const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: { groupId: 'id' } };
+      const event = { name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { groupId: 'id' } };
       component.onNotifyUser(event);
       expect(component.clearActiveCommand).toHaveBeenCalled();
       expect(component.clearNotificationMessage).toHaveBeenCalled();
@@ -507,7 +494,7 @@ describe('TakeoffComponent', () => {
       spyOn(component, 'clearActiveCommand');
       component.activeCommandId = 'activeCommandId';
       const event = {
-        name: CANVAS_CALLBACK.presentCalibratedScaleCallBack,
+        name: CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack,
         data: { calculatedScale: { name: 'calcScale' } },
       };
       component.onNotifyUser(event);
@@ -519,7 +506,7 @@ describe('TakeoffComponent', () => {
       spyOn(component, 'clearActiveCommand');
       component.activeCommandId = 'activeCommandId';
       const event = {
-        name: CANVAS_CALLBACK.calibrationCompleteCallBack,
+        name: CANVAS_CALLBACK_NAME.calibrationCompleteCallBack,
         data: { calculatedScale: { name: 'calcScale' } },
       };
       component.onNotifyUser(event);
@@ -527,13 +514,13 @@ describe('TakeoffComponent', () => {
     });
 
     it('should handle notifyUser startLoadScreenCallBack', () => {
-      const event = { name: CANVAS_CALLBACK.startLoadScreenCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.startLoadScreenCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.loading).toBeTruthy();
     });
 
     it('should handle notifyUser completeLoadScreenCallBack', () => {
-      const event = { name: CANVAS_CALLBACK.completeLoadScreenCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK_NAME.completeLoadScreenCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.loading).toBeFalsy();
     });

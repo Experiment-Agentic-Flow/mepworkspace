@@ -26,7 +26,9 @@ import {
   NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
+  RefreshDrawings,
   RequestUploadDrawingBatch,
+  RestoreDrawing,
   SaveCalibratedDrawingScale,
   SaveDocumentToConvert,
   SaveLegend,
@@ -217,6 +219,18 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('refreshDrawings', () => {
+    it('should dispatch refresh drawings action for the specified estimate id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.refreshDrawings('estimate-id-test');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new RefreshDrawings('estimate-id-test'));
+    });
+  });
+
   describe('uploadDrawings', () => {
     it('should upload files to trimble conversion service', () => {
       const promise = Promise.resolve();
@@ -281,6 +295,7 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawing('drawing-id'));
     });
   });
+  
   describe('deleteDrawings', () => {
     it('should dispatch a DeleteDrawings action', () => {
       const mockStore = TestBed.inject(Store);
@@ -578,6 +593,18 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
       subject.downloadDrawings(['drawing-id'], 'test-estimate');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id'], 'test-estimate'));
+    });
+  });
+
+  describe('restoreDrawing', () => {
+    it('should dispatch RestoreDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.restoreDrawing('drawing-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new RestoreDrawing('drawing-id'));
     });
   });
 });
