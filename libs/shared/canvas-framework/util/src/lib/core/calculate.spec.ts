@@ -125,7 +125,21 @@ describe('Calculate', () => {
   });
 
   describe('getScaleMultiplier', () => {
+    let scale;
     beforeEach(() => {
+      scale = {
+        drawingLength: 1,
+        screenLength: 1,
+        drawingUoM: {
+          abbreviation: 'Ft',
+        },
+        screenUoM: {
+          abbreviation: 'cm',
+          id: 'test',
+          isMetric: true,
+          name: 'Centimeters',
+        },
+      };
       Config.DRAWINGSCALE = Config.getDefaultScale();
     });
 
@@ -137,6 +151,20 @@ describe('Calculate', () => {
 
     it('should return default scale multiplier for default scale', function () {
       expect(Calculate.getScaleMultiplier(Config.DRAWINGSCALE)).toEqual(1);
+    });
+
+    it('should return scale multiplier if isMetric is true and abbreviation is cm', function () {
+      const scaleData = { ...scale, drawingUoM: { abbreviation: 'cm' } };
+      expect(Calculate.getScaleMultiplier(scaleData).toFixed(2)).toEqual('0.03');
+    });
+
+    it('should return scale multiplier if isMetric is true and abbreviation is not cm', function () {
+      expect(Calculate.getScaleMultiplier(scale).toFixed(2)).toEqual('0.03');
+    });
+
+    it('should return scale multiplier if isMetric is false', function () {
+      const scaleData = { ...scale, screenUoM: { ...scale.screenUoM, isMetric: false } };
+      expect(Calculate.getScaleMultiplier(scaleData).toFixed(2)).toEqual('0.01');
     });
   });
 
