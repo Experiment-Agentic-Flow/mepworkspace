@@ -55,6 +55,7 @@ export class SharedAnnotationStateService extends StateService {
   selectedSubJob$: Observable<SubJob>;
   featureDevAutomaticFittings$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
+  enableDetachedWindows$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -166,6 +167,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
     this.featureDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
+    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
     //end of constructor
   }
 

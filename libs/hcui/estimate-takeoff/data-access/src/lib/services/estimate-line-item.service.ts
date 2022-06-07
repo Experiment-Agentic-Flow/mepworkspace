@@ -207,10 +207,13 @@ export class EstimateLineItemService {
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
-    let loadUrl = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`;
+    let loadUrl = this.takeoffConfig.estimateLineItemURI;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl += '/custom-items';
+      loadUrl += '/customlineitem/records/custom-items';
+    }
+    else {
+      loadUrl += '/estimatelineitem/records';
     }
 
     let errorHandlerWithMethod: (error) => void;

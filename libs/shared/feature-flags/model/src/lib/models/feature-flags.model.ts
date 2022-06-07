@@ -55,6 +55,7 @@ export interface IFeatureToggle {
   TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_DEV_AutomaticFittings: boolean;
+  TruEst_Dev_AddTakeoff_Saga: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -123,6 +124,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_DEV_AutomaticFittings: boolean;
+  TruEst_Dev_AddTakeoff_Saga: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -191,4 +193,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_LinkedViews: false,
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_DEV_AutomaticFittings: false,
+  TruEst_Dev_AddTakeoff_Saga: false
 };
