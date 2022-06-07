@@ -14,7 +14,6 @@ import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-setti
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access'
-import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
 import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/ipaddress';
 import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
@@ -26,7 +25,8 @@ import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { STYLES_FEATURE_KEY} from '@hcworkspace/shared/styles/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
-import { DISTRIBUTOR_PRICING_FEATURE_KEY } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/old-takeoff/data-access';
+
 export interface AppState {
   router: fromRouter.RouterReducerState;
 }
