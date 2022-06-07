@@ -42,6 +42,7 @@ export abstract class StateService {
     abstract selectedSubJob$: Observable<SubJob>;
     abstract featureDevAutomaticFittings$: Observable<boolean>;
     abstract featureAutomaticFittings$: Observable<boolean>;
+    abstract enableDetachedWindows$ : Observable<boolean>;
 
 
     abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
