@@ -199,6 +199,19 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       expect(estimateTakeoffCustomItem.classList).toContain('disabled');
     });
+
+    it('should disable assemblies toolbar item if isAddTakeoffDisabled is true', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showAssemblies = true;
+      fixture.componentInstance.isAddTakeoffDisabled = true;
+      fixture.detectChanges();
+
+      const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#craftTableAssemblyTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+      expect(estimateTakeoffAuditTrail.classList).toContain('disabled');
+    });
+
+
   });
 
   describe('onTakeoffToolbarItemClick', () => {
