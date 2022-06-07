@@ -41,11 +41,6 @@ describe('LinkedViewTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.linkedView;
     ActiveTool.tool.paused = false;
-    spyOn(ObjectFactory,"buildPathGroup").and.returnValue(<any>{
-      scaleToWidth(width){},
-      scaleToHeight(height){},
-      id:"1234"
-    })
     spyOn(CallbackHandler, 'invoke');
     spyOn(Utilities,"resetActiveTool").and.returnValue();
   });
@@ -100,7 +95,6 @@ describe('LinkedViewTool', () => {
     });
   });
 
-
   describe('isActive', () => {
     it('should return true if active tool name is linkedView', () => {
       ActiveTool.tool.name = "linkedView";
@@ -142,7 +136,7 @@ describe('LinkedViewTool', () => {
       expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event.e);
       expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: CANVAS_CALLBACK.linkedViewPointPlaced,
+        name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
         type: 'notify',
         data: {
           linkData: [{id: "12345"}],

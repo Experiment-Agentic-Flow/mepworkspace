@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { fabric } from 'fabric';
-import { ITextboxOptions, LinkedView, StickyNote } from 'fabric/fabric-impl';
+import { LinkedView } from 'fabric/fabric-impl';
 import { SvgRenderer } from '../renderers/svg-renderer';
 
 @Injectable({
@@ -10,20 +10,19 @@ export class FabricExtensionsLinkedView {
   constructor(private svgRenderer: SvgRenderer) {}
 
   initialize() {
-    const LINKED_VIEW_SVG = 'play2.svg';
-    const ASSET_PATH = '/assets/estimation/images';
-    const FILL_COLOUR = "#009ad9"
+    const LINKED_VIEW_SVG = '/assets/estimation/images/play2.svg';
+    const FILL_COLOUR = '#009ad9';
 
     const svgRenderer = this.svgRenderer;
 
     const extension: Partial<LinkedView> = {
-    type: 'linkedView',
-    groupType: 'linkedView',
+      type: 'linkedView',
+      groupType: 'linkedView',
 
-    _render(this: LinkedView, ctx: CanvasRenderingContext2D) {
+      _render(this: LinkedView, ctx: CanvasRenderingContext2D) {
         try {
           svgRenderer.setCanvasContext(ctx);
-          svgRenderer.renderFromCacheByUrl(`${ASSET_PATH}/${LINKED_VIEW_SVG}`, 25, FILL_COLOUR , FILL_COLOUR, () =>
+          svgRenderer.renderFromCacheByUrl(`${LINKED_VIEW_SVG}`, 25, FILL_COLOUR, FILL_COLOUR, () =>
             this._requestRerender()
           );
         } catch (e) {
