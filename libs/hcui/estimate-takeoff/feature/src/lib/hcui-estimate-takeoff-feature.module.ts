@@ -28,6 +28,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -149,6 +150,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedUserInterfaceMepSliderPanelModule,
     DxNumberBoxModule,
     SharedUiModule,
+    SharedDrawingsFeatureModule,
     DxTooltipModule,
     DxCheckBoxModule,
     AngularSvgIconModule,

@@ -33,11 +33,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   TakeoffDataModel,
-  TakeoffState,
   CanvasCommandRequest,
   TakeoffViewModel
 } from '@hcworkspace/data-models/estimate-models';
 import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { TakeoffState } from './takeoff.reducer';
 
 @Injectable()
 export class TakeoffEffects {

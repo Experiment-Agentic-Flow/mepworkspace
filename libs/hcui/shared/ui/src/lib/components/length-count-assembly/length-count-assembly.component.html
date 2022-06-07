@@ -19,6 +19,8 @@
         [format]="isImperialMeasurement ? '#,##0.##': '#,##0.###'"
         [placeholder]="isWithLengthItems ? t('lengthPlaceholder') : ''"
         (onValueChanged)="onLengthValueChanged($event)"
+        (clearButtonClicked)="onClearButtonClicked()"
+        [alwaysShowClearButton]="alwaysShowClearButton"
         valueChangeEvent="keyup"
         mepClearButton
       >
@@ -44,13 +46,15 @@
         #countInput
         id="countInput"
         class="count-input"
+        mepClearButton
         formControlName="count"
         format="#,##0.##"
         [readOnly]="forceReadonly"
         [placeholder]="isWithCountItems ? t('countPlaceholder') : ''"
         (onValueChanged)="onCountValueChanged($event)"
+        [alwaysShowClearButton]="alwaysShowClearButton"
+        (clearButtonClicked)="onClearButtonClicked()"
         valueChangeEvent="keyup"
-        mepClearButton
       >
       </dx-number-box>
       <div

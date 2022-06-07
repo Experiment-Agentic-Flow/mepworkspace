@@ -124,16 +124,16 @@ describe('DataSharingComponent', () => {
 
   it('should emit an accepted event when the post succeeds with accepted set to true', fakeAsync(() => {
     
-    component.dataSharingConfig.acceptedConsentTrn = 'test'
+    component.dataSharingConfig.acceptedConsentTrn = 'different'
     component.consentRelationUuid = 'test';
-
+    
     const getSpy = spyOn(component.profilesService, 'getUserRelations').and.returnValue(new BehaviorSubject(getUserRelationsResponseBody));
     const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(new BehaviorSubject(deleteUserRelationResponseBody));
     const postSpy = spyOn(component.profilesService, 'postUserRelation').and.returnValue(new BehaviorSubject(postUserRelatoinResponseBody));
     const acceptedEventSpy = spyOn(component.acceptSubmitted, 'emit');
 
-    component.accepted = true;
     component.ngOnInit();
+    component.accepted = true;
     tick();
     component.submitNewUserRelation();
     tick()

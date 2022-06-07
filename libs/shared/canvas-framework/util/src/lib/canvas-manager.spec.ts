@@ -1,4 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
   CalibrationKnownLength,
@@ -7,20 +8,22 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
-import { CanvasCommand, COMMAND, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
@@ -33,6 +36,7 @@ import Config from './config/config';
 import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
+import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
@@ -42,7 +46,9 @@ import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
+import { DisconnectUtils } from './core/utilities.disconnect';
 import { PolarUtils } from './core/utilities.polar';
+import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
@@ -70,22 +76,19 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { UncountUtils } from './core/utilities.uncount';
-import { DisconnectUtils } from './core/utilities.disconnect';
-import { AnnotationSplitProcessor } from './core/annotation-split.processor';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { of } from 'rxjs';
-import { data } from 'jquery';
+
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
-  let annotationSplitProcessor: AnnotationSplitProcessor;
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let connection: Connection;
+  let annotationSplitProcessor: AnnotationSplitProcessor;
+  let annotationToolsHandler: AnnotationToolsHandler;
   let canvasManager: CanvasManager;
+  let confirmationDialog: ConfirmationDialog;
+  let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
@@ -95,12 +98,10 @@ describe('CanvasManager', () => {
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
   let panZoomEventsHandler: PanZoomEventsHandler;
-  let utilities: Utilities;
-  let workspaceUtil: WorkspaceUtil;
-  let annotationObjectInfo: AnnotationObjectInfo;
   let toastService: ToastService;
   let translocoService: TranslocoService;
-  let confirmationDialog: ConfirmationDialog;
+  let utilities: Utilities;
+  let workspaceUtil: WorkspaceUtil;
 
   let spyResults;
   let spies;
@@ -118,6 +119,9 @@ describe('CanvasManager', () => {
 
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
+
+    annotationToolsHandler = MockService(AnnotationToolsHandler);
+    spyOnAllFunctions(annotationToolsHandler);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -191,7 +195,6 @@ describe('CanvasManager', () => {
       activeToolSpy.and.returnValue(tool);
     });
 
-    spyOn(AnnotationToolsHandler.prototype, 'bindTools');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
     CallbackHandler.invoke = () => {};
@@ -251,25 +254,26 @@ describe('CanvasManager', () => {
     canvasManager = TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
+        { provide: ConfirmationDialog, useValue: confirmationDialog },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
+        { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
-        { provide: Utilities, useValue: utilities },
-        { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
-        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
-        { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
-        { provide: ConfirmationDialog, useValue: confirmationDialog },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(CanvasManager);
   });
@@ -307,27 +311,28 @@ describe('CanvasManager', () => {
     it('should initialize ActiveTool.setToolCallback', () => {
       ActiveTool.setToolCallback = undefined;
       canvasManager = new CanvasManager(
+        fabricExtensionsService,
         activeCanvasService,
         annotationDeleteProcessor,
         annotationMergeProcessor,
-        annotationSplitProcessor,
         annotationObjectInfo,
         annotationQuantityProcessor,
+        annotationSplitProcessor,
+        annotationToolsHandler,
+        confirmationDialog,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
         dataSerializer,
         decoration,
         drawingCompareProcessor,
-        fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
         panZoomEventsHandler,
-        utilities,
-        workspaceUtil,
         toastService,
-        confirmationDialog,
-        translocoService
+        translocoService,
+        utilities,
+        workspaceUtil
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -347,7 +352,7 @@ describe('CanvasManager', () => {
     it('should bind tools', () => {
       canvasManager.init(initOptions);
 
-      expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
+      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
         jasmine.any(LinkedViewTool),
@@ -686,13 +691,11 @@ describe('CanvasManager', () => {
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
 
-    it('should call cancelRun and reset the tool on de-active tool from toolbar', () => {
+    it('should cancel run on de-active tool from toolbar', () => {
       ActiveTool.setTool({ name: 'something' } as CanvasTool);
       canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
-      expect(ActiveTool.setDefaultTool).toHaveBeenCalled();
-      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
 
     it('should reset cursor', () => {
@@ -1147,7 +1150,7 @@ describe('CanvasManager', () => {
       const viewport = 'viewport';
       ActiveCanvas.drawingId = 'no match';
       const invocation = {
-        name: Constants.CALLBACK.drawingChangedCallBack,
+        name: CANVAS_CALLBACK_NAME.drawingChangedCallBack,
         type: 'notify',
         data: 'drawingId',
       };
@@ -1458,7 +1461,7 @@ describe('CanvasManager', () => {
 
         callback();
 
-        expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingLoadedCallback);
+        expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         expect(canvasManager.fitToViewport).toHaveBeenCalledWith();
 
         done();
@@ -1758,7 +1761,7 @@ describe('CanvasManager', () => {
   describe('toggleAutoCountResults', () => {
     it('should invoke CallbackHandler with toggleAutoCountResults', () => {
       canvasManager.toggleAutoCountResults();
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleAutoCountResultsCallback);
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
     });
   });
 
@@ -1819,14 +1822,14 @@ describe('CanvasManager', () => {
   describe('toggleDebugTools', () => {
     it('should invoke CallbackHandler with toggleDebugTools', () => {
       canvasManager.toggleDebugTools();
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleDebugToolsCallback);
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
     });
   });
 
   describe('activateMergeMode', () => {
     it('should invoke CallbackHandler with activateMergeModeCallback and call startMerge on the annotationMergeProcessor', () => {
       const invocation = {
-        name: Constants.CALLBACK.activateMergeModeCallback,
+        name: CANVAS_CALLBACK_NAME.activateMergeModeCallback,
         type: 'notify',
       };
       const contextInfo = { selectedObject: { id: 'test' } };
@@ -1865,7 +1868,7 @@ describe('CanvasManager', () => {
   describe('toggleAddersAndElevationsMode', () => {
     it(`should invoke CallbackHandler with addersOrElevationsModeCallback`, () => {
       const invocation = {
-        name: Constants.CALLBACK.addersOrElevationsModeCallback,
+        name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback,
         type: 'notify',
       };
       canvasManager.toggleAddersAndElevationsMode();
@@ -3031,7 +3034,7 @@ describe('CanvasManager', () => {
         canvasManager.cancelGroup('groupId', value);
 
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.cancelRunCallBack,
+          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
           type: 'notify',
           data: { isExternal: value, groupId: 'groupId' },
         });
@@ -3266,7 +3269,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.calls.all()[0].args).toEqual([<any>originalImg]);
       expect(addImgSpy.calls.all()[1].args).toEqual([<any>revisedImg]);
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingsLoadedForCompareCallBack);
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
     it('should call the confirmation dialog if the originalImage is undefind', fakeAsync(() => {
@@ -3432,7 +3435,7 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.cancelDrawingCompareCallBack);
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
       expect(fitImageSpy).not.toHaveBeenCalled();
     }));
 
@@ -3487,7 +3490,7 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-      expect(CallbackHandler.invokeNotify).not.toHaveBeenCalledWith(Constants.CALLBACK.cancelDrawingCompareCallBack);
+      expect(CallbackHandler.invokeNotify).not.toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
       expect(fitImageSpy).not.toHaveBeenCalled();
     }));
   });
@@ -3646,7 +3649,7 @@ describe('CanvasManager', () => {
       canvasManager.filterAnnotationsByTakeoffIds(filterTakeoffIds);
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.filterAnnotationByTakeoffIds,
+        name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
         type: 'notify',
         data: { filterTakeoffIds },
       });
@@ -3667,9 +3670,9 @@ describe('CanvasManager', () => {
     expect(DisconnectUtils.isDisconnectIsActive).toBeTruthy();
   });
 
-  it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.copyAnnotationsCallback}" when copy is called`, () => {
+  it(`should invoke CallbackHandler with name = "${CANVAS_CALLBACK_NAME.copyAnnotationsCallback}" when copy is called`, () => {
     const invocation = {
-      name: Constants.CALLBACK.copyAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       type: 'keyboard',
       data: {},
     };
@@ -3679,9 +3682,9 @@ describe('CanvasManager', () => {
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
-  it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.pasteAnnotationsCallback}" when paste is called`, () => {
+  it(`should invoke CallbackHandler with name = "${CANVAS_CALLBACK_NAME.pasteAnnotationsCallback}" when paste is called`, () => {
     const invocation = {
-      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
       type: 'keyboard',
       data: {},
     };
