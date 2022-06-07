@@ -11,7 +11,8 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { MockModule } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -19,6 +20,8 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
+      const stateService = MockService(StateService);
+      
       TestBed.configureTestingModule({
         imports: [
           UiCommonTestDoublesModule,
@@ -28,7 +31,11 @@ describe('EstimateTakeoffComponent', () => {
           TranslocoModule,
         ],
         declarations: [EstimateTakeoffComponent],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: StateService, useFactory: () => stateService },
+
+        ],
       }).compileComponents();
     })
   );
@@ -82,6 +89,14 @@ describe('EstimateTakeoffComponent', () => {
       component.onTakeOffToolbarFavoritesTakeoff();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
+    });
+    it('should navigate to /estimate-takeoff/craft-table-assembly on onTakeOffToolbarCraftTableAssembly call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+
+      component.onTakeOffToolbarCraftTableAssembly();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/craft-table-assembly');
     });
   });
 
