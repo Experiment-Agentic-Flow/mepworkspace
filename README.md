@@ -5,7 +5,7 @@
 [https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse)
 
 ## npmrc generation
-This monorepo uses a npmrc project file for the configuration settings. To generate the npmrc file you need to run [npmrc.config.ps1](npmrc.config.ps1).
+This monorepo uses a npmrc project file for the configuration settings. To generate the npmrc file on Windows you can run [npmrc.config.ps1](npmrc.config.ps1).
 Before running it make sure that you have the artifactory API Key. To get the artifactory API key you need to do the next steps:
 1. Login to artifactory [artifactory](https://artifactory.trimble.tools/)
 2. Access you profile [artifactory_user_profile](https://artifactory.trimble.tools/ui/admin/artifactory/user_profile). There you can find the API Key.
