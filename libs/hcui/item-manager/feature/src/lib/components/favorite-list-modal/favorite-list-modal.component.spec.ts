@@ -243,7 +243,6 @@ describe('FavoriteListModalComponent', () => {
       it('should be called when the item name form control is truthy', () => {
         const submitButtonIsEnabledSpy = spyOn(component.formData, 'submitButtonIsEnabled');
         component.itemName = 'test1' as any;
-        component.formData.name.value = 'test2';
 
         fixture.detectChanges();
 
