@@ -12,11 +12,13 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 export class GraphicalTakeoffStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
+  isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   featureLengthCountAssemblies$: Observable<boolean>;
+  featureDevAutomaticFittings$: Observable<boolean>;
   enableCraftTableAssembly$: Observable<boolean>
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
@@ -39,6 +41,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
     this.enableCraftTableAssembly$ = this.licenseFacade.featureCraftTableAssembly$;
+    this.featureDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
