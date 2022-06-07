@@ -41,6 +41,20 @@ const routes: Routes = [
     },
   },
   {
+    path: 'assembly-builder',
+    canActivate: [MepAuthenticateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+        isApplicationIconInteractive: true
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
     path: 'assembly-builder/:assemblyId',
     canActivate: [MepAuthenticateGuard],
     component: AssemblyBuilderComponent,

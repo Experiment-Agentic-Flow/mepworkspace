@@ -13,7 +13,7 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { NEVER, Observable, of } from 'rxjs';
+import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
@@ -49,11 +49,14 @@ describe('NotificationsHandler', () => {
     customerFacade.customerSelected$ = of(false);
 
     drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade.selectedId$ = EMPTY;
     spyOnAllFunctions(drawingsFacade);
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
     estimatesFacade.allEstimates$ = NEVER;
+    estimatesFacade.nextEstimate$ = NEVER;
+    estimatesFacade.selectedEstimateId$ = NEVER;
 
     layersFacade = MockService(LayersFacade);
     layersFacade.setActiveLayer = () => {};

@@ -73,6 +73,16 @@ describe('ContentService', () => {
     expect(service.getProductClassifications).toHaveBeenCalledTimes(3);
   });
 
+  it('getManufacturersAndProductLines - emptyResult', async () => {
+    spyOn(service, 'getProductClassifications').and.returnValue(of(null));
+
+    try {
+      await service.getManufacturersAndProductLines('', ['bend', 'tee']).toPromise();
+    } catch (ex) {
+      expect(ex.message).toEqual('No manufacturers found with the provided filters');
+    }
+  });
+
   using
     .cases(
       ['Piping', [], 'bend'],
