@@ -683,18 +683,7 @@ export class CanvasManager {
   setTextureSize(size: number) {
     fabric.textureSize = size;
   }
-
-  loadLinkedViews(linkedViews: any){
-    const linkedViewTool = new LinkedViewTool(this.dataSerializer);
-
-    linkedViews.forEach(linkedView => {
-      if(this.linkedPartnerIds.indexOf(linkedView.linkedViewId) === -1) {
-        linkedViewTool.addLink(`${this.ASSET_PATH}/${this.LINKED_VIEW_SVG}`, {x: linkedView.left, y:linkedView.top}, false, linkedView.linkedViewId);
-        this.linkedPartnerIds.push(linkedView.linkedViewId);
-      }
-    });
-  }
-
+  
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any, ) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
