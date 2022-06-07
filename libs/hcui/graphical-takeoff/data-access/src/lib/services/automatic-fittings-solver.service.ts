@@ -22,170 +22,165 @@ export class AutomaticFittingsSolverService {
   });
   private readonly apiUri: string;
   jsonNode90 = {
-   "$id":"1",
-   "Elements":[
-      {
-         "$id":"2",
-         "Connectors":[
-            {
-               "$id":"3",
-               "ConnectionIds":[
-
-               ],
-               "Id":"76a4474c-a1e9-4a73-8ba4-40278fbedb9d",
-               "PropertySet":{
-                  "diameter":52.0,
-                  "systemType":"systemType",
-                  "connectionType":13,
-                  "direction":{
-                     "X":0.0,
-                     "Y":1.0,
-                     "Z":0.0
-                  },
-                  "origin":{
-                     "X":500.0,
-                     "Y":0.0,
-                     "Z":0.0
-                  }
-               }
-            }
-         ],
-         "Id":"2b3d01a4-9f4b-4288-a39c-e4cdfdb11aa5",
-         "PropertySet":{
-            "category":9,
-            "pipeLength":500.0,
-            "isInputElement":true
-         }
-      },
-      {
-         "$id":"4",
-         "Connectors":[
-            {
-               "$id":"5",
-               "ConnectionIds":[
-
-               ],
-               "Id":"b7702cdc-90c9-41e6-8172-2b90e7638fa5",
-               "PropertySet":{
-                  "diameter":52.0,
-                  "connectionType":13,
-                  "systemType":"systemType",
-                  "direction":{
-                     "X":1.0,
-                     "Y":0.0,
-                     "Z":0.0
-                  },
-                  "origin":{
-                     "X":500.0,
-                     "Y":0.0,
-                     "Z":0.0
-                  }
-               }
-            }
-         ],
-         "Id":"8af889be-4273-4c79-b7bf-c65e369af028",
-         "PropertySet":{
-            "category":9,
-            "pipeLength":400.0,
-            "isInputElement":true
-         }
+  "Elements": [
+    {
+      "Connectors": [
+        {
+          "$id": "1",
+          "ConnectionIds": [],
+          "Id": "8056731e-17ac-48a7-80a6-70d8eac6e0fd.0",
+          "PropertySet": {
+            "direction": {
+              "X": 1.0,
+              "Y": -1.2246467991473532E-16,
+              "Z": 6.123233995736766E-17
+            },
+            "origin": {
+              "X": -27.999999999999932,
+              "Y": 2.4169116296516188E-13,
+              "Z": 750.0
+            },
+            "diameter": 42.0,
+            "connectionType": 13,
+            "systemType": ""
+          }
+        }
+      ],
+      "Id": "8056731e-17ac-48a7-80a6-70d8eac6e0fd",
+      "PropertySet": {
+        "category": 9,
+        "trimbleId": "7c23d661-e15f-4909-9af1-268d10859711",
+        "pipeLength": 10,
+        "isInputElement": true
       }
-   ],
-   "Id":"ef7402ad-1243-4e86-bcb7-d9052dacfbf9",
-   "PropertySet":{
-      "intersectionPoint":{
-         "X":500,
-         "Y":0,
-         "Z":0
-      },
-      "productLines":[
-         "Copper"
-      ]
-   }
+    },
+    {
+      "Connectors": [
+        {
+          "$id": "2",
+          "ConnectionIds": [],
+          "Id": "0de8108f-91b3-43d5-b339-3648c0fbdf09.0",
+          "PropertySet": {
+            "direction": {
+              "X": 0.0,
+              "Y": 0.0,
+              "Z": 1.0
+            },
+            "origin": {
+              "X": -27.999999999999932,
+              "Y": 2.4169116296516188E-13,
+              "Z": 750.0
+            },
+            "diameter": 42.0,
+            "connectionType": 13,
+            "systemType": ""
+          }
+        }
+      ],
+      "Id": "0de8108f-91b3-43d5-b339-3648c0fbdf09",
+      "PropertySet": {
+        "category": 9,
+        "trimbleId": "7c23d661-e15f-4909-9af1-268d10859711",
+        "pipeLength": 210,
+        "isInputElement": true
+      }
+    }
+  ],
+  "Id": "993920f4-ab47-43f9-955c-526307702ff0",
+  "PropertySet": {
+    "productLines": [
+      "Copper",
+      "Copper"
+    ],
+    "intersectionPoint": {
+      "X": -27.999999999999932,
+      "Y": 2.4169116296516188E-13,
+      "Z": 750.0
+    },
+    "allowGenericSolution": true
+  }
 };
 
-  jsonNode45 = {
-   "$id":"1",
-   "Elements":[
-      {
-         "$id":"2",
-         "Connectors":[
-            {
-               "$id":"3",
-               "ConnectionIds":[
-
-               ],
-               "Id":"76a4474c-a1e9-4a73-8ba4-40278fbedb9d",
-               "PropertySet":{
-                  "diameter":52.0,
-                  "systemType":"systemType",
-                  "connectionType":13,
-                  "direction":{
-                     "X":-0.70710678118,
-                     "Y":0.70710678118,
-                     "Z":0.0
-                  },
-                  "origin":{
-                     "X":500.0,
-                     "Y":0.0,
-                     "Z":0.0
-                  }
-               }
-            }
-         ],
-         "Id":"2b3d01a4-9f4b-4288-a39c-e4cdfdb11aa5",
-         "PropertySet":{
-            "category":9,
-            "pipeLength":500.0,
-            "isInputElement":true
-         }
-      },
-      {
-         "$id":"4",
-         "Connectors":[
-            {
-               "$id":"5",
-               "ConnectionIds":[
-
-               ],
-               "Id":"b7702cdc-90c9-41e6-8172-2b90e7638fa5",
-               "PropertySet":{
-                  "diameter":52.0,
-                  "connectionType":13,
-                  "systemType":"systemType",
-                  "direction":{
-                     "X":1.0,
-                     "Y":0.0,
-                     "Z":0.0
-                  },
-                  "origin":{
-                     "X":500.0,
-                     "Y":0.0,
-                     "Z":0.0
-                  }
-               }
-            }
-         ],
-         "Id":"8af889be-4273-4c79-b7bf-c65e369af028",
-         "PropertySet":{
-            "category":9,
-            "pipeLength":400.0,
-            "isInputElement":true
-         }
+jsonNode45 = {
+  "Elements": [
+    {
+      "Connectors": [
+        {
+          "$id": "1",
+          "ConnectionIds": [],
+          "Id": "8056731e-17ac-48a7-80a6-70d8eac6e0fd.0",
+          "PropertySet": {
+            "direction": {
+              "X":-0.70710678118,
+              "Y":0.70710678118,
+              "Z": 0.0
+            },
+            "origin": {
+              "X": -27.999999999999932,
+              "Y": 2.4169116296516188E-13,
+              "Z": 750.0
+            },
+            "diameter": 42.0,
+            "connectionType": 13,
+            "systemType": ""
+          }
+        }
+      ],
+      "Id": "8056731e-17ac-48a7-80a6-70d8eac6e0fd",
+      "PropertySet": {
+        "category": 9,
+        "trimbleId": "7c23d661-e15f-4909-9af1-268d10859711",
+        "pipeLength": 10,
+        "isInputElement": true
       }
-   ],
-   "Id":"ef7402ad-1243-4e86-bcb7-d9052dacfbf9",
-   "PropertySet":{
-      "intersectionPoint":{
-         "X":500,
-         "Y":0,
-         "Z":0
-      },
-      "productLines":[
-         "Copper"
-      ]
-   }
+    },
+    {
+      "Connectors": [
+        {
+          "$id": "2",
+          "ConnectionIds": [],
+          "Id": "0de8108f-91b3-43d5-b339-3648c0fbdf09.0",
+          "PropertySet": {
+            "direction": {
+              "X": 1.0,
+              "Y": 0.0,
+              "Z": 0.0
+            },
+            "origin": {
+              "X": -27.999999999999932,
+              "Y": 2.4169116296516188E-13,
+              "Z": 750.0
+            },
+            "diameter": 42.0,
+            "connectionType": 13,
+            "systemType": ""
+          }
+        }
+      ],
+      "Id": "0de8108f-91b3-43d5-b339-3648c0fbdf09",
+      "PropertySet": {
+        "category": 9,
+        "trimbleId": "7c23d661-e15f-4909-9af1-268d10859711",
+        "pipeLength": 210,
+        "isInputElement": true
+      }
+    }
+  ],
+  "Id": "993920f4-ab47-43f9-955c-526307702ff0",
+  "PropertySet": {
+    "productLines": [
+      "Copper",
+      "Copper"
+    ],
+    "intersectionPoint": {
+      "X": -27.999999999999932,
+      "Y": 2.4169116296516188E-13,
+      "Z": 750.0
+    },
+    "allowGenericSolution": true
+  }
 };
+
 
   constructor(
     // @Inject(GraphicalTakeoffConfigService) private env: GraphicalTakeoffConfig,
@@ -244,29 +239,48 @@ export class AutomaticFittingsSolverService {
       });
 
       const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
+      let angleFromNs = null;
+      let nameFromNs = null;
 
       if (bendAngle > 0) {
-        const jsonNode = this.getNodeByAngle(bendAngle);
-        const nodeStatus = this.getNode(jsonNode);
-
-        nodeStatus.subscribe((node) =>
-        {
-          console.log('node ' + node.toString());
-
-        });
+        ({ nameFromNs, angleFromNs } = this.getDetailFromNodeSolver(bendAngle, nameFromNs, angleFromNs));
 
         const lineItemBendSolution = this.getLineItemBendSolution(
-          bendAngle,
+          angleFromNs ?? bendAngle,
           annotationGroup.id,
           connectorPoint.id,
-          estimateLineItem
+          estimateLineItem,
+          nameFromNs
         );
+
 
         lineItemsBends.push(lineItemBendSolution);
       }
     });
 
     return of(lineItemsBends);
+  }
+
+  private getDetailFromNodeSolver(bendAngle: number, nameFromNs: any, angleFromNs: any) {
+    const jsonNode = this.getNodeByAngle(bendAngle);
+    const nodeStatus = this.getNode(jsonNode);
+
+    nodeStatus.subscribe((node) => {
+      node.solutions.forEach((solution) => {
+        solution.elements.forEach((element) => {
+          if (nameFromNs === null &&
+            element.propertySet.categoryName !== undefined &&
+            element.propertySet.categoryName !== null) {
+            nameFromNs = element.propertySet.categoryName;
+          }
+          if (angleFromNs === null && element.propertySet.angle !== undefined && element.propertySet.angle !== null) {
+            angleFromNs = element.propertySet.angle;
+          }
+
+        });
+      });
+    });
+    return { nameFromNs, angleFromNs };
   }
 
   private getNodeByAngle(bendAngle: number) {
@@ -281,7 +295,8 @@ export class AutomaticFittingsSolverService {
     bendAngle: number,
     annotationGroupId: string,
     annotationId: string,
-    estimateLineItem: EstimateLineItem
+    estimateLineItem: EstimateLineItem,
+    itemType
   ): EstimateLineItem {
     let itemDescription = `${this.translocoService.translate(
       'graphicalTakeoff.automaticFittings.bend'
@@ -305,7 +320,7 @@ export class AutomaticFittingsSolverService {
       isAssembly: false,
       itemDescription: itemDescription,
       itemId: null,
-      itemType: '',
+      itemType: itemType ?? '',
       labor: 0,
       laborTotal: 0,
       manufacturer: '',
