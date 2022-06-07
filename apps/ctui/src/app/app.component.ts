@@ -13,7 +13,7 @@ import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'CraftTable';
-  private unsubscribe = new Subject();
+  private unsubscribe$ = new Subject();
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -28,7 +28,7 @@ export class AppComponent implements OnInit, OnDestroy {
       .pipe(
         filter((token) => token !== null),
         withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
-        takeUntil(this.unsubscribe)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([x, lr]) => {
         if (lr) {
@@ -42,7 +42,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess'),
-        takeUntil(this.unsubscribe)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((event) => {
         this.navigationFacade.setUserSettings([
@@ -54,7 +54,6 @@ export class AppComponent implements OnInit, OnDestroy {
           },
         ]);
       });
-
   }
 
   logout(){
@@ -62,7 +61,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 
 }
