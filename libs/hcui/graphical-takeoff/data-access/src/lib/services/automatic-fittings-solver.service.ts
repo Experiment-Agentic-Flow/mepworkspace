@@ -196,7 +196,6 @@ jsonNode45 = {
     return this.http
       .post(url, message, { headers: this.headers })
       .pipe(catchError(this.handleError('get nodes', null)));
-    // return;
   }
 
   /**
@@ -252,7 +251,6 @@ jsonNode45 = {
           estimateLineItem,
           nameFromNs
         );
-
 
         lineItemsBends.push(lineItemBendSolution);
       }
