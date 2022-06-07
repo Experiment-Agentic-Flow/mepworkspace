@@ -66,7 +66,7 @@ export default class LinkedViewTool extends AnnotationTool {
     this.currentLinkAnnotations.push(linkedView);
     
     CallbackHandler.invoke({
-      name: CANVAS_CALLBACK.linkedViewPointPlaced,
+      name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
       type: 'notify',
       data: {
         linkData: [this.dataSerializer.serializeObject(linkedView)],
