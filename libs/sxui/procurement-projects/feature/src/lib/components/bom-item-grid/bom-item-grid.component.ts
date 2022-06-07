@@ -106,9 +106,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
     this.gridOptions.grouping.onGroupingSelectionChanged = () => {
       this.mepGrid.dxGrid.instance.columnOption(
-        this.bomGridColumnDefinition.itemId.dataField,
+        this.bomGridColumnDefinition.componentId.dataField,
         'groupIndex',
-        this.bomGridColumnDefinition.itemId.groupIndex
+        this.bomGridColumnDefinition.componentId.groupIndex
       );
     };
   }
@@ -268,12 +268,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private mapDistributorPricingItem(item: BomLineModel): PricingItem {
     const pricingItem: PricingItem = {
-      itemDescription: item.itemDescription,
+      itemDescription: item.description,
       quantity: item.requiredQuantity,
       size: null,
       uom: item.priceQuantity,
       budget: item.sourcePrice,
-      identifier: item.itemId,
+      identifier: item.componentId,
       source: undefined,
       componentInstanceId: item.id,
     };
@@ -303,7 +303,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }) {
     if (event.rowType === 'group') {
       const itemIdGroupIndex = event.columns.find(
-        (column) => column.dataField === this.bomGridColumnDefinition.itemId.dataField
+        (column) => column.dataField === this.bomGridColumnDefinition.componentId.dataField
       ).groupIndex;
       if (event.groupIndex !== itemIdGroupIndex) {
         event.cells.forEach((cell, index) => {
