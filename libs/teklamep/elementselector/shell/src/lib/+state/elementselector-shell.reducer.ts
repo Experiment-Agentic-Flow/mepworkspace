@@ -47,23 +47,10 @@ export interface SelectablePropertiesState {
 /**
  * Trimble id state interface
  */
-export interface TrimbleIdState {
-  trimbleId: string;
-}
-
-/**
- * Trimble id state interface
- */
 export interface EditComponentState {
   editComponent: any;
-  isComponentLoading: boolean;
-}
-
-/**
- * Common Properties state interface
- */
-export interface CommonPropertiesState {
   commonProperties: any;
+  isComponentLoading: boolean;
 }
 
 /**
@@ -73,6 +60,7 @@ export interface SelectedItemState {
   manufacturerName: string;
   productLineName: string;
   properties: SelectedItem[];
+  trimbleId: string;
 }
 
 // ------------------------------------------- Initial States  -------------------------------------------
@@ -115,25 +103,12 @@ export const initialSelectablePropertiesState: SelectablePropertiesState = {
 };
 
 /**
- * Initial Trimble Id State
- */
-export const initialTrimbleIdState: TrimbleIdState = {
-  trimbleId: '',
-};
-
-/**
  * Initial Edit Component State
  */
 export const initialEditComponentState: EditComponentState = {
   editComponent: undefined,
+  commonProperties: undefined,
   isComponentLoading: true,
-};
-
-/**
- * Initial Common Properties State
- */
-export const initialCommonPropertiesState: CommonPropertiesState = {
-  commonProperties: {},
 };
 
 /**
@@ -143,6 +118,7 @@ export const initialSelectedItemState: SelectedItemState = {
   manufacturerName: '',
   productLineName: '',
   properties: [],
+  trimbleId: '',
 };
 
 // ------------------------------------------- Selectors  -------------------------------------------
@@ -264,11 +240,6 @@ export const getTreeViewLoadingScreen = createSelector(
   (state: TreeViewState) => state.showTreeViewLoading
 );
 
-// TRIMBLEID SECTION
-export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>('trimbleId');
-
-export const getTrimbleId = createSelector(getTrimbleIdState, (state: TrimbleIdState) => state.trimbleId);
-
 export const getSelectablePropertiesLoadingScreen = createSelector(
   getSelectablePropsState,
   (state: SelectablePropertiesState) => state.showSelectablePropertiesLoading
@@ -287,12 +258,9 @@ export const getEditComponentLoadingStatus = createSelector(
   (state: EditComponentState) => state.isComponentLoading
 );
 
-// COMMON PROPERTIES SECTION
-export const getCommonPropertiesState = createFeatureSelector<CommonPropertiesState>('commonProperties');
-
 export const getCommonProperties = createSelector(
-  getCommonPropertiesState,
-  (state: CommonPropertiesState) => state.commonProperties
+  getEditComponentState,
+  (state: EditComponentState) => state.commonProperties
 );
 
 // SELECTED ITEM SECTION
@@ -313,6 +281,7 @@ export const getSelectedProperties = createSelector(
   (state: SelectedItemState) => state.properties
 );
 
+export const getTrimbleId = createSelector(getSelectedItemState, (state: SelectedItemState) => state.trimbleId);
 // REDUCERS
 
 const treeViewReducer = createReducer(
@@ -407,13 +376,6 @@ const filtersReducer = createReducer(
         editComponent.product.class.toLowerCase(),
         editComponent.product.class.toLowerCase()
       ),
-      shape: util.getShape(
-        editComponent.product.tradeDisciplines,
-        PropertyMapping.productClassToCategory(
-          editComponent.product.class.toLowerCase(),
-          editComponent.product.type.toLowerCase()
-        )
-      ),
     })
   )
 );
@@ -448,17 +410,6 @@ const selectablePropertiesReducer = createReducer(
   )
 );
 
-const trimbleIdReducer = createReducer(
-  initialTrimbleIdState,
-  on(
-    ESActions.foundTrimbleId,
-    (state, { trimbleId }): TrimbleIdState => ({
-      ...state,
-      trimbleId,
-    })
-  )
-);
-
 const editComponentReducer = createReducer(
   initialEditComponentState,
   on(
@@ -470,22 +421,18 @@ const editComponentReducer = createReducer(
     })
   ),
   on(
+    ESActions.loadCommonProperties,
+    (state, { commonProperties }): EditComponentState => ({
+      ...state,
+      commonProperties: Object.assign({}, commonProperties),
+    })
+  ),
+  on(
     ESActions.loadToBeEditedComponentFail,
     (state): EditComponentState => ({
       ...state,
       isComponentLoading: false,
       editComponent: null,
-    })
-  )
-);
-
-const commonPropertiesReducer = createReducer(
-  initialCommonPropertiesState,
-  on(
-    ESActions.loadCommonProperties,
-    (state, { commonProperties }): CommonPropertiesState => ({
-      ...state,
-      commonProperties: Object.assign({}, commonProperties),
     })
   )
 );
@@ -509,7 +456,11 @@ const selectedItemReducer = createReducer(
       resultedProperties[index] = item;
     }
     return { ...state, properties: resultedProperties };
-  })
+  }),
+  on(ESActions.foundTrimbleId, (state, { trimbleId }) => ({
+    ...state,
+    trimbleId,
+  }))
 );
 
 // reducers
@@ -524,16 +475,8 @@ export const reducerSelectableProperties = (
   action: Action
 ): SelectablePropertiesState => selectablePropertiesReducer(state, action);
 
-export const reducerTrimbleId = (state: TrimbleIdState | undefined, action: Action): TrimbleIdState =>
-  trimbleIdReducer(state, action);
-
 export const reducerEditComponent = (state: EditComponentState | undefined, action: Action): EditComponentState =>
   editComponentReducer(state, action);
-
-export const reducerCommonProperties = (
-  state: CommonPropertiesState | undefined,
-  action: Action
-): CommonPropertiesState => commonPropertiesReducer(state, action);
 
 export const reducerSelectedItem = (state: SelectedItemState | undefined, action: Action): SelectedItemState =>
   selectedItemReducer(state, action);
