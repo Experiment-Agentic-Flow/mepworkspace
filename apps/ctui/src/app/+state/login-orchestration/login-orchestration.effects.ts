@@ -1,17 +1,18 @@
+import { switchMap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { GetSession, MepAuthenticateActionTypes} from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade, private authenticateFacade: MepAuthenticateFacade) { }
+  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) { }
 
   sameCustomerSelection$ = createEffect(
     () =>
@@ -74,6 +75,20 @@ export class LoginOrchestrationEffects {
         tap(() => this.router.navigate(['assemblies']))
       ),
     { dispatch: false }
+  );
+
+
+  dispatchGainSight$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
+          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+        ),
+        switchMap((action) => [
+          LoginOrchestrationActions.sendGainsightInfo(),
+        ]),
+      )
   );
 
   customerSelection$ = createEffect(() =>
