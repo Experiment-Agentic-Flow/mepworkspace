@@ -56,7 +56,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isQuantityColumnEnabled$: Observable<boolean>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
-  enableCraftTableAssembly$: Observable<boolean>;
+  isCraftTableAssemblyEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -123,8 +123,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
-    this.enableCraftTableAssembly$ = 
+    this.isCraftTableAssemblyEnabled$ = 
     combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
+      takeWhile(() => this.alive),
       map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
         return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       }));

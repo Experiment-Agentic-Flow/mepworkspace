@@ -7,11 +7,12 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { map } from 'rxjs/operators';
+import { map, takeWhile } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
+  alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
@@ -19,7 +20,7 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   featureLengthCountAssemblies$: Observable<boolean>;
-  enableCraftTableAssembly$: Observable<boolean>
+  isCraftTableAssemblyEnabled$: Observable<boolean>
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -40,8 +41,9 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
-    this.enableCraftTableAssembly$ = 
+    this.isCraftTableAssemblyEnabled$ = 
     combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
+      takeWhile(() => this.alive),
       map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
         return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       }));
@@ -49,5 +51,9 @@ export class GraphicalTakeoffStateService extends StateService {
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
     return this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(assemblyLength, assemblyCount);
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

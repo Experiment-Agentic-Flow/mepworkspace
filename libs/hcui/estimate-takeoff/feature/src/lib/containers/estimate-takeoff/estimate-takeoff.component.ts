@@ -1,6 +1,5 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -10,8 +9,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
 })
-export class EstimateTakeoffComponent implements OnInit, OnDestroy {
-  alive = true;
+export class EstimateTakeoffComponent implements OnInit {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
   URL_ROOT = '/estimate-takeoff';
@@ -24,11 +22,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.activeToolbarItem = <ToolbarOptions>this.router.url.split('/').pop();
-    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
+    this.showAssemblies$ = this.stateService.isCraftTableAssemblyEnabled$;
   }
 
   onTakeoffToolbarSearch() {

@@ -92,7 +92,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
 
-    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
+    this.showAssemblies$ = this.stateService.isCraftTableAssemblyEnabled$;
 
     this.setupSaveAnnotations();
   }
