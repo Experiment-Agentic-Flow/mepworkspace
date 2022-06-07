@@ -210,7 +210,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     );
 
     const isNoDrawingSelected$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
-      filter((lineItem)=> lineItem != null),
+      filter((lineItem) => lineItem != null),
       map((lineItem) => {
         return lineItem.drawingId === lineItem.estimateId;
       })

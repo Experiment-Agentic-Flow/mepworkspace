@@ -1498,6 +1498,24 @@ describe('TakeoffAddItemComponent', () => {
       expect(automaticFittingsToggle.isDisabled).toEqual(false);
     });
 
+    it('should be null if there is no drawing selected', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id" });
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.showAutomaticFittings = true;
+      fixture.detectChanges();
+
+      const automaticFittingsToggle = fixture.debugElement
+        .query(By.directive(ToggleButtonComponent));
+
+      expect(automaticFittingsToggle).toBeNull();
+    });
+
     it('should have the value set with isAutoFittingsToggled$', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
