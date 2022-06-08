@@ -50,6 +50,7 @@ export interface IEnvironment {
   };
   readonly estimateDataURI: string;
   readonly estimateLineItemURI: string;
+  readonly estimateLineItemURIV2: string;
   readonly estimateURI: string;
   readonly extendedProjectsURI: string;
   readonly favoriteURI: string;
@@ -169,6 +170,7 @@ export class IEnvironmentTest implements IEnvironment {
   drawingCompareSettings = null;
   estimateDataURI = null;
   estimateLineItemURI = null;
+  estimateLineItemURIV2 = null;
   estimateURI = null;
   extendedProjectsURI = null;
   favoriteURI = null;

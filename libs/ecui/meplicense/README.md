@@ -1,4 +1,4 @@
-# Meplicense
+# ecui-Meplicense
 
 This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 8.2.0.
 
@@ -17,7 +17,7 @@ After building your library with `ng build meplicense`, go to the dist folder `c
 
 ## Running unit tests
 
-Run `ng test meplicense` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `ng test ecui-meplicense` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
 ## Further help
 

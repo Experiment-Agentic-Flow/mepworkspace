@@ -1,6 +1,7 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import sortBy from 'lodash/sortBy';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
+import sortBy from 'lodash/sortBy';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -53,6 +54,7 @@ export default class SearchResultsTool {
       vertexStroke: '',
       jobId: '',
       jobName: '',
+      description: '',
       radius: 0,
       width: 0,
       height: 0,
@@ -79,6 +81,7 @@ export default class SearchResultsTool {
           options.vertexStroke = lastPoint.stroke;
           options.jobId = lastPoint.jobId;
           options.jobName = lastPoint.jobName;
+          options.description = lastPoint.description;
           type = lastPoint.type;
           if (type === 'circle') {
             options.radius = lastPoint.radius;
@@ -119,7 +122,7 @@ export default class SearchResultsTool {
         ActiveCanvas.foregroundCanvas.requestRenderAll();
 
         CallbackHandler.invoke({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: ActiveRun.run },
         });
@@ -172,7 +175,7 @@ export default class SearchResultsTool {
       }
       resetToolState();
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.cancelRunCallBack,
+        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
         type: 'notify',
         data: { isExternal: external },
       });
@@ -191,6 +194,7 @@ export default class SearchResultsTool {
       options.baseVertexStroke = '';
       options.stroke = '';
       options.vertexStroke = '';
+      options.description = '',
       additionStarts = 0;
       additionStarted = false;
       Utilities.resetActiveTool();
