@@ -127,7 +127,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
 
-
     const isNoDrawingSelected$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
       filter((lineItem) => lineItem != null),
       map((lineItem) => {
