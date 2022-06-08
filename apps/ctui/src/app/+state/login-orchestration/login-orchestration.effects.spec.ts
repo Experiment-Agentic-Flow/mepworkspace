@@ -246,34 +246,6 @@ describe('LoginOrchestrationEffects', () => {
       expect(results[0]).toEqual(expected);
     });
 
-    it('should dispatch AssembliesActions.setAssetManager on AuthenticatedLogin action when token is set up', () => {
-      const actionsSource$ = new ReplaySubject(1);
-      actionsSource$.next(
-        new AuthenticatedLogin({
-          uuid: '',
-          expires: '',
-          accessToken: 'access-token',
-          idToken: 'id-token',
-          name: 'name',
-          email: 'email',
-          roles: [],
-          jwt: ''
-        })
-      );
-
-      actions$ = actionsSource$.asObservable();
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      const expected = {
-        accessToken: "access-token",
-        idToken: "id-token",
-        type: "[Assemblies] SetAssetManager",
-      }
-      const results = [];
-      subject.configureAssetManager$.subscribe((action) => results.push(action));
-      expect(results[0]).toEqual(expected);
-    })
-
     it('should dispatch AssembliesActions.setAssetManager on TokenRefreshSuccess action when token is set up', () => {
       const actionsSource$ = new ReplaySubject(1);
       actionsSource$.next(
