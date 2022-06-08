@@ -1,7 +1,7 @@
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
+import { Observable, of, ReplaySubject } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -10,20 +10,25 @@ import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application
 import {
   GetSession,
   SessionAcquired,
+  SessionToken,
+  SetToken,
+  AuthenticatedLogin,
+  TokenRefreshSuccess,
   MepAuthenticateFacade
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
-    const router: Router = {
-      navigate: () => { },
-    } as any;
+    const router: Router = <any>{
+      navigate() { },
+    };
 
     const customerFacadeStub = {
       get customer$() {
@@ -186,5 +191,123 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );
+  });
+
+  describe('assetManagerConfiguration', () => {
+    it('should dispatch AssembliesActions.setAssetManager on SetToken action when token is set up', () => {
+      const actionsSource$ = new ReplaySubject(1);
+      actionsSource$.next(
+        new SetToken({
+          uuid: '',
+          expires: '',
+          accessToken: 'access-token',
+          idToken: 'id-token',
+          name: 'name',
+          email: 'email',
+          roles: [],
+          jwt: ''
+        })
+      );
+
+      actions$ = actionsSource$.asObservable();
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const expected = {
+        accessToken: "access-token",
+        idToken: "id-token",
+        type: "[Assemblies] SetAssetManager",
+      }
+      const results = [];
+      subject.configureAssetManager$.subscribe((action) => results.push(action));
+      expect(results[0]).toEqual(expected);
+    });
+
+    it('should dispatch AssembliesActions.setAssetManager on AuthenticatedLogin action when token is set up', () => {
+      const actionsSource$ = new ReplaySubject(1);
+      actionsSource$.next(
+        new AuthenticatedLogin({
+          uuid: '',
+          expires: '',
+          accessToken: 'access-token',
+          idToken: 'id-token',
+          name: 'name',
+          email: 'email',
+          roles: [],
+          jwt: ''
+        })
+      );
+
+      actions$ = actionsSource$.asObservable();
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const expected = {
+        accessToken: "access-token",
+        idToken: "id-token",
+        type: "[Assemblies] SetAssetManager",
+      }
+      const results = [];
+      subject.configureAssetManager$.subscribe((action) => results.push(action));
+      expect(results[0]).toEqual(expected);
+    })
+
+    it('should dispatch AssembliesActions.setAssetManager on TokenRefreshSuccess action when token is set up', () => {
+      const actionsSource$ = new ReplaySubject(1);
+      actionsSource$.next(
+        new TokenRefreshSuccess({
+          refreshedToken: <SessionToken>{
+            uuid: '',
+            expires: '',
+            accessToken: 'access-token',
+            idToken: 'id-token',
+            name: 'name',
+            email: 'email',
+            roles: [],
+            jwt: ''
+          },
+          expiredToken: <SessionToken>{
+            uuid: '',
+            expires: '',
+            accessToken: 'access-token',
+            idToken: 'id-token',
+            name: 'name',
+            email: 'email',
+            roles: [],
+            jwt: ''
+          },
+        })
+      );
+
+      actions$ = actionsSource$.asObservable();
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const expected = {
+        accessToken: "access-token",
+        idToken: "id-token",
+        type: "[Assemblies] SetAssetManager",
+      }
+      const results = [];
+      subject.configureAssetManager$.subscribe((action) => results.push(action));
+      expect(results[0]).toEqual(expected);
+    })
+  });
+
+  it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    const payload = {
+      region: 'UK',
+    };
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
+    });
+
+    expect(subject.dispatchGainSight$).toBeObservable(
+      hot('(a)', {
+        a:  LoginOrchestrationActions.sendGainsightInfo(),
+      })
+    );
+
   });
 });

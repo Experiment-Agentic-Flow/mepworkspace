@@ -28,7 +28,6 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
-  ErrorState,
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
@@ -46,10 +45,11 @@ import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { emptyString } from '@hcworkspace/teklamep/elementselector/util';
 import { By } from '@angular/platform-browser';
+import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
-    error: ErrorState;
+    Error: ErrorState;
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
@@ -113,7 +113,7 @@ describe('ElementSelectorShellComponent', () => {
   ];
 
   const mockedState = {
-    error: {
+    Error: {
       error: null,
       warning: null,
     },
@@ -131,13 +131,25 @@ describe('ElementSelectorShellComponent', () => {
     },
     filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
     trimbleId: {
@@ -196,7 +208,7 @@ describe('ElementSelectorShellComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        error: ErrorState;
+        Error: ErrorState;
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
@@ -207,7 +219,7 @@ describe('ElementSelectorShellComponent', () => {
         userInfo: fromSharedState.UserInfoState;
       }>
     >(Store) as MockStore<{
-      error: ErrorState;
+      Error: ErrorState;
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
@@ -284,8 +296,7 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
     spyOn(component as any, 'setError').and.callFake(() => {});
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
-    spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
-    spyOn(component as any, 'loadCommonProperties').and.callFake(() => {});
+    spyOn(component as any, 'initialize').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
     spyOn((component as any).userInfoStore, 'dispatch');
@@ -298,8 +309,7 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setNumberOfPropertyColumns).toHaveBeenCalledTimes(1);
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
-    expect((component as any).loadEditComponent).toHaveBeenCalledTimes(1);
-    expect((component as any).loadCommonProperties).toHaveBeenCalledTimes(1);
+    expect((component as any).initialize).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(fromSharedState.getUserInfo());
   });
@@ -319,7 +329,7 @@ describe('ElementSelectorShellComponent', () => {
       spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
 
       spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
-      (component as any).loadEditComponent();
+      (component as any).initialize();
       expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
@@ -338,7 +348,7 @@ describe('ElementSelectorShellComponent', () => {
       spyOnProperty(UserConfig, 'CommonProperties').and.returnValue(commonProperties);
 
       spyOn((component as any).storeCommonProperties, 'dispatch').and.callFake(() => {});
-      (component as any).loadCommonProperties();
+      (component as any).initialize();
       expect((component as any).storeCommonProperties.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
@@ -355,7 +365,7 @@ describe('ElementSelectorShellComponent', () => {
 
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
       expect(component.enablePrimaryButton).toEqual(buttonEnableState);
-      // eslint-disable-next-line 
+      // eslint-disable-next-line
       expect(component.parsedValue).toEqual(JSON.stringify({ trimble_id: returnedTrimbleId }));
     });
 
@@ -455,7 +465,7 @@ describe('ElementSelectorShellComponent', () => {
         // when error is changed in state, the subscribe from setError will be triggered
         store.setState({
           ...mockedState,
-          error: { ...mockedState.error, error: mockedError },
+          Error: { error: mockedError, warning: mockedState.Error.warning },
         });
 
         expect(component.currentError).toEqual(expectedCurrentError);
@@ -481,7 +491,7 @@ describe('ElementSelectorShellComponent', () => {
       // when warning is changed in state, the subscribe from setError will be triggerd
       store.setState({
         ...mockedState,
-        error: { ...mockedState.error, warning: mockedWarning },
+        Error: { error: mockedState.Error.error, warning: mockedWarning },
       });
 
       // Should see why is called multiple times
