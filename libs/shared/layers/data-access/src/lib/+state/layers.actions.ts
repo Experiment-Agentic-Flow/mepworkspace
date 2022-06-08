@@ -90,6 +90,10 @@ export const editLayerNodeFailure = createAction(
 export const setLayerStyle = createAction(
     '[Layers] Set Layer Style',
     props<{ layerName: string, layerId: string, styleId: string }>());
+    
+export const resetActiveLayer = createAction(
+    '[Layers] Reset Active Layer',
+);
 
 export const setLayerStyleSuccess = createAction(
     '[Layers] Set Layer Style Success',
