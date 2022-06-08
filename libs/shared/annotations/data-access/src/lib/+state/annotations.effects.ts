@@ -416,6 +416,7 @@ export class AnnotationsEffects {
         opacity,
         transparency,
         pointText,
+        symbolPointId: selectedStyle.symbolPointId
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
       command.executeImmediately = true;

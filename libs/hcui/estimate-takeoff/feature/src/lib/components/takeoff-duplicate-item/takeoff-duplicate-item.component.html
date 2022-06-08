@@ -74,7 +74,7 @@
           [currencySymbol]="currencySymbol$ | async"
           [editable]="false"
           [isTotalsCalculationsEnabled]="!duplicateItem?.isAssembly"
-          [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled$ | async"
+          [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled"
           [(priceLaborQuantity)]="priceLabor"
           [showPriceLaborUnitColumn]="!duplicateItem?.isAssembly"
         ></mep-pricing-labor>
