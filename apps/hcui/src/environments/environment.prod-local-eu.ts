@@ -109,7 +109,7 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
-  nodesolverURI: 'https://dev-nodesolverws.mepdevelopment.com/',
+  nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   picklistURI: 'https://euservices.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://euservices.trimbleplatform.com/priceupdates',

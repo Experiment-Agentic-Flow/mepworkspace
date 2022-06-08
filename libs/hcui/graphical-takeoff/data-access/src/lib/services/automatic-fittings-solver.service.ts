@@ -6,215 +6,15 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/mod
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
-// import { NodeSolverService } from './nodesolver.service';
-import { LogsFacade } from '@hcworkspace/logger';
-import { catchError } from 'rxjs/operators';
-import { GraphicalTakeoffConfig } from '../config/GraphicalTakeoffConfig';
-import { GraphicalTakeoffConfigService } from '../config/GraphicalTakeoffConfigService';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { NodeSolverService } from './nodesolver.service';
+import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
-  private headers = new HttpHeaders({
-    'Content-Type': 'application/json',
-    'Accept-Language': 'en-US',
-    'X-Application': 'EstimationConstruct',
-  });
-  private readonly apiUri: string;
-  jsonNode90 = {
-  "Elements": [
-    {
-      "Connectors": [
-        {
-          "$id": "1",
-          "ConnectionIds": [],
-          "Id": "8056731e-17ac-48a7-80a6-70d8eac6e0fd.0",
-          "PropertySet": {
-            "direction": {
-              "X": 1.0,
-              "Y": -1.2246467991473532E-16,
-              "Z": 6.123233995736766E-17
-            },
-            "origin": {
-              "X": -27.999999999999932,
-              "Y": 2.4169116296516188E-13,
-              "Z": 750.0
-            },
-            "diameter": 42.0,
-            "connectionType": 13,
-            "systemType": ""
-          }
-        }
-      ],
-      "Id": "8056731e-17ac-48a7-80a6-70d8eac6e0fd",
-      "PropertySet": {
-        "category": 9,
-        "trimbleId": "7c23d661-e15f-4909-9af1-268d10859711",
-        "pipeLength": 10,
-        "isInputElement": true
-      }
-    },
-    {
-      "Connectors": [
-        {
-          "$id": "2",
-          "ConnectionIds": [],
-          "Id": "0de8108f-91b3-43d5-b339-3648c0fbdf09.0",
-          "PropertySet": {
-            "direction": {
-              "X": 0.0,
-              "Y": 0.0,
-              "Z": 1.0
-            },
-            "origin": {
-              "X": -27.999999999999932,
-              "Y": 2.4169116296516188E-13,
-              "Z": 750.0
-            },
-            "diameter": 42.0,
-            "connectionType": 13,
-            "systemType": ""
-          }
-        }
-      ],
-      "Id": "0de8108f-91b3-43d5-b339-3648c0fbdf09",
-      "PropertySet": {
-        "category": 9,
-        "trimbleId": "7c23d661-e15f-4909-9af1-268d10859711",
-        "pipeLength": 210,
-        "isInputElement": true
-      }
-    }
-  ],
-  "Id": "993920f4-ab47-43f9-955c-526307702ff0",
-  "PropertySet": {
-    "productLines": [
-      "Copper",
-      "Copper"
-    ],
-    "intersectionPoint": {
-      "X": -27.999999999999932,
-      "Y": 2.4169116296516188E-13,
-      "Z": 750.0
-    },
-    "allowGenericSolution": true
-  }
-};
-
-jsonNode45 = {
-  "Elements": [
-    {
-      "Connectors": [
-        {
-          "$id": "1",
-          "ConnectionIds": [],
-          "Id": "8056731e-17ac-48a7-80a6-70d8eac6e0fd.0",
-          "PropertySet": {
-            "direction": {
-              "X":-0.70710678118,
-              "Y":0.70710678118,
-              "Z": 0.0
-            },
-            "origin": {
-              "X": -27.999999999999932,
-              "Y": 2.4169116296516188E-13,
-              "Z": 750.0
-            },
-            "diameter": 42.0,
-            "connectionType": 13,
-            "systemType": ""
-          }
-        }
-      ],
-      "Id": "8056731e-17ac-48a7-80a6-70d8eac6e0fd",
-      "PropertySet": {
-        "category": 9,
-        "trimbleId": "7c23d661-e15f-4909-9af1-268d10859711",
-        "pipeLength": 10,
-        "isInputElement": true
-      }
-    },
-    {
-      "Connectors": [
-        {
-          "$id": "2",
-          "ConnectionIds": [],
-          "Id": "0de8108f-91b3-43d5-b339-3648c0fbdf09.0",
-          "PropertySet": {
-            "direction": {
-              "X": 1.0,
-              "Y": 0.0,
-              "Z": 0.0
-            },
-            "origin": {
-              "X": -27.999999999999932,
-              "Y": 2.4169116296516188E-13,
-              "Z": 750.0
-            },
-            "diameter": 42.0,
-            "connectionType": 13,
-            "systemType": ""
-          }
-        }
-      ],
-      "Id": "0de8108f-91b3-43d5-b339-3648c0fbdf09",
-      "PropertySet": {
-        "category": 9,
-        "trimbleId": "7c23d661-e15f-4909-9af1-268d10859711",
-        "pipeLength": 210,
-        "isInputElement": true
-      }
-    }
-  ],
-  "Id": "993920f4-ab47-43f9-955c-526307702ff0",
-  "PropertySet": {
-    "productLines": [
-      "Copper",
-      "Copper"
-    ],
-    "intersectionPoint": {
-      "X": -27.999999999999932,
-      "Y": 2.4169116296516188E-13,
-      "Z": 750.0
-    },
-    "allowGenericSolution": true
-  }
-};
-
-
   constructor(
-    // @Inject(GraphicalTakeoffConfigService) private env: GraphicalTakeoffConfig,
-    private logsFacade: LogsFacade,
-    public http: HttpClient,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private nodeSolverService: NodeSolverService
   ) {}
-
-  public getNode(message: any): Observable<any> {
-    // const url = this.env.nodesolverURI + `/api/v1/nodesolver/nodes`;
-
-    const url = `https://dev-nodesolverws.mepdevelopment.com/api/v1/nodesolver/nodes`;
-    return this.http
-      .post(url, message, { headers: this.headers })
-      .pipe(catchError(this.handleError('get nodes', null)));
-  }
-
-  /**
-   * Handle Http operation that failed.
-   * Let the app continue.
-   * @param operation - name of the operation that failed
-   * @param result - optional value to return as the observable result
-   */
-  private handleError<T>(operation: string, result?: T) {
-    return (error: any): Observable<T> => {
-      // TODO: send the error to remote logging infrastructure
-      console.error(error); // log to console instead
-
-      // TODO: better job of transforming error for user consumption
-      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-      // Let the app keep running by returning an empty result.
-      return of(result as T);
-    };
-  }
 
   generateAutomaticFittings(
     annotationGroup: AnnotationGroup,
@@ -261,20 +61,21 @@ jsonNode45 = {
 
   private getDetailFromNodeSolver(bendAngle: number, nameFromNs: any, angleFromNs: any) {
     const jsonNode = this.getNodeByAngle(bendAngle);
-    const nodeStatus = this.getNode(jsonNode);
+    const nodeStatus = this.nodeSolverService.getNode(jsonNode);
 
     nodeStatus.subscribe((node) => {
-      node.solutions.forEach((solution) => {
+      node?.solutions?.forEach((solution) => {
         solution.elements.forEach((element) => {
-          if (nameFromNs === null &&
-            element.propertySet.categoryName !== undefined &&
-            element.propertySet.categoryName !== null) {
+          if (
+            nameFromNs === null &&
+            element?.propertySet?.categoryName !== undefined &&
+            element.propertySet.categoryName !== null
+          ) {
             nameFromNs = element.propertySet.categoryName;
           }
-          if (angleFromNs === null && element.propertySet.angle !== undefined && element.propertySet.angle !== null) {
+          if (angleFromNs === null && element?.propertySet?.angle !== undefined && element.propertySet.angle !== null) {
             angleFromNs = element.propertySet.angle;
           }
-
         });
       });
     });
@@ -282,9 +83,9 @@ jsonNode45 = {
   }
 
   private getNodeByAngle(bendAngle: number) {
-    let jsonNode = this.jsonNode90;
+    let jsonNode = jsonNode90;
     if (bendAngle === 45) {
-      jsonNode = this.jsonNode45;
+      jsonNode = jsonNode45;
     }
     return jsonNode;
   }
