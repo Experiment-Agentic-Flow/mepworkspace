@@ -248,7 +248,6 @@ export class SystemManagerShellComponent implements OnInit {
       this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(
         this.systemTypeList[this.selectedSystemTypeIndex].key
       );
-      this.selectedSystemNameCodeIndex = this.systemNameAndCodeList.length - 1;
       this.aptrinsicService.aptrinsicTrack(
         AptrinsicConstants.addSystemCodeAndName(this.systemNameAndCodeList[this.systemNameAndCodeList.length - 1].name),
         {}
