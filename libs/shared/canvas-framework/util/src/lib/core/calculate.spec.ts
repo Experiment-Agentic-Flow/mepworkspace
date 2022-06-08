@@ -125,21 +125,7 @@ describe('Calculate', () => {
   });
 
   describe('getScaleMultiplier', () => {
-    let scale;
     beforeEach(() => {
-      scale = {
-        drawingLength: 1,
-        screenLength: 1,
-        drawingUoM: {
-          abbreviation: 'Ft',
-        },
-        screenUoM: {
-          abbreviation: 'cm',
-          id: 'test',
-          isMetric: true,
-          name: 'Centimeters',
-        },
-      };
       Config.DRAWINGSCALE = Config.getDefaultScale();
     });
 
@@ -153,18 +139,65 @@ describe('Calculate', () => {
       expect(Calculate.getScaleMultiplier(Config.DRAWINGSCALE)).toEqual(1);
     });
 
-    it('should return scale multiplier if isMetric is true and abbreviation is cm', function () {
-      const scaleData = { ...scale, drawingUoM: { abbreviation: 'cm' } };
-      expect(Calculate.getScaleMultiplier(scaleData).toFixed(2)).toEqual('0.03');
+    it('should return scale multiplier for metric screenUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 1,
+        drawingUoM: {
+          abbreviation: 'Ft',
+          id: 'id',
+          isMetric: false,
+          name: 'Feet',
+        },
+        screenUoM: {
+          abbreviation: 'cm',
+          id: 'test',
+          isMetric: true,
+          name: 'Centimeters',
+        },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.026458333333333334);
     });
 
-    it('should return scale multiplier if isMetric is true and abbreviation is not cm', function () {
-      expect(Calculate.getScaleMultiplier(scale).toFixed(2)).toEqual('0.03');
+    it('should return scale multiplier for metric drawingUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 5,
+        drawingUoM: {
+          abbreviation: 'm',
+          id: 'id',
+          isMetric: true,
+          name: '"Meters"',
+        },
+        screenUoM: {
+          abbreviation: 'cm',
+          id: 'test',
+          isMetric: true,
+          name: 'Centimeters',
+        },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.005291666666666667);
     });
 
-    it('should return scale multiplier if isMetric is false', function () {
-      const scaleData = { ...scale, screenUoM: { ...scale.screenUoM, isMetric: false } };
-      expect(Calculate.getScaleMultiplier(scaleData).toFixed(2)).toEqual('0.01');
+    it('should return scale multiplier for non metric screenUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 2,
+        drawingUoM: {
+          abbreviation: 'Ft',
+          id: 'id',
+          isMetric: false,
+          name: 'Feet',
+        },
+        screenUoM: { abbreviation: 'In', id: 'id1', isMetric: false, name: 'Inches' },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.005208333333333333);
     });
   });
 
