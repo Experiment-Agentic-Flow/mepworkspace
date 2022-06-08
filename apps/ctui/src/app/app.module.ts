@@ -4,7 +4,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { AssembliesConfigService, AssetManagerService, SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesConfigService, AssetManagerConfig, SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
 import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
 import { LoggerModule } from '@hcworkspace/logger';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
@@ -64,7 +64,6 @@ import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
-import { AssetManagerConfig } from 'libs/shared/assemblies/data-access/src/lib/config/asseetmanager-config.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -77,10 +76,10 @@ import { AssetManagerConfig } from 'libs/shared/assemblies/data-access/src/lib/c
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: true,
-        strictActionSerializability: true,
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
       },
     }),
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects ]),
