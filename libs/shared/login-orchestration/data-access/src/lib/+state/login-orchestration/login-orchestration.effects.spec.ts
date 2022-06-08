@@ -1,13 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import {
-  SetToken
+  MepAuthenticateFacade,
+  SetToken,
+  TokenParserService
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
-import { Observable } from 'rxjs';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { EMPTY, Observable, of } from 'rxjs';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
@@ -21,10 +27,32 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => { },
     } as any;
 
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      companySettings$: of(),
+    };
+
+    const aptrinsicServiceStub = {
+      aptrinsicIdentify() {},
+    };
+	const customerFacadeStub = <any>{
+      get sku$() {
+        return EMPTY;
+      },
+    };
+
+	 const tokenParserService = {
+      decodeJwtClaims() {},
+    };
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+		     { provide: MepAuthenticateFacade, useValue: <any>{} },
         provideMockActions(() => actions$),
       ],
     });
@@ -73,4 +101,8 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.navigateEulaPage$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['eula']);
   });
+
+
+
+
 });
