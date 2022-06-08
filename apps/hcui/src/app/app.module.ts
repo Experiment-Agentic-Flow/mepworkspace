@@ -138,6 +138,7 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
+import { graphicalTakeoffConfig } from './module-configs/graphical-takeoff.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -247,7 +248,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    { provide: SharedUserSettingsDataAccessStateServiceInterface, useExisting: SharedUserSettingsDataAccessStateService },
+    {
+      provide: SharedUserSettingsDataAccessStateServiceInterface,
+      useExisting: SharedUserSettingsDataAccessStateService,
+    },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
@@ -310,7 +314,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
     },
-    { provide: DistributorManagementFeatureStateServiceInterface, useExisting: DistributorManagementFeatureStateService },
+    {
+      provide: DistributorManagementFeatureStateServiceInterface,
+      useExisting: DistributorManagementFeatureStateService,
+    },
     {
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
@@ -405,7 +412,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    HcuiGraphicalTakeoffDataAccessModule,
+    HcuiGraphicalTakeoffDataAccessModule.forRoot(graphicalTakeoffConfig),
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),

@@ -1,7 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-import { GraphicalTakeoffConfigService } from '../config/GraphicalTakeoffConfigService';
-import { GraphicalTakeoffConfig } from '../config/GraphicalTakeoffConfig';
-import { HttpClient } from '@angular/common/http';
+import { GraphicalTakeoffConfig } from '../config/graphical-takeoff-config';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -11,15 +10,21 @@ import { catchError } from 'rxjs/operators';
 })
 export class NodeSolverService {
   constructor(
-    @Inject(GraphicalTakeoffConfigService) private env: GraphicalTakeoffConfig,
+    @Inject(GraphicalTakeoffConfig) private env: GraphicalTakeoffConfig,
     public http: HttpClient,
-    private logsFacade: LogsFacade) {}
+    private logsFacade: LogsFacade
+  ) {}
+  private headers = new HttpHeaders({
+    'Content-Type': 'application/json',
+    'Accept-Language': 'en-US',
+  });
 
-  public getNode( message: string): Observable<any> {
-
+  public getNode(message: any): Observable<any> {
     const url = this.env.nodesolverURI + `/api/v1/nodesolver/nodes`;
 
-    return this.http.post(url, message).pipe(catchError(this.handleError('get nodes', null)))
+    return this.http
+      .post(url, message, { headers: this.headers })
+      .pipe(catchError(this.handleError('get nodes', null)));
   }
 
   /**
