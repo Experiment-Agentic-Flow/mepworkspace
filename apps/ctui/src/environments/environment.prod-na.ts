@@ -3,16 +3,16 @@ import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'welcome',
+  applicationHome: 'assemblies',
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
-
   aptrinsicKey: '',
+  assetManagerEnvironment: 'prod',
+  assetURI: 'https://services.trimbleplatform.com/asset',
   authenticationURI: '',
   authorizationURI: '',
   clientIdQ: '',
-  consumerKey: '',
-  assetURI: 'https://services.trimbleplatform.com/asset',
+  consumerKey: '',  
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
   licenseURI: '',
