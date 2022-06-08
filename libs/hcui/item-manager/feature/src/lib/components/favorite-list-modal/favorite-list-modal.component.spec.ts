@@ -20,31 +20,7 @@ describe('FavoriteListModalComponent', () => {
     }
   }
 
-  const modalParameters = {
-    action: 'create',
-    type: "",
-    title: "",
-    name:{
-      label: "",
-      placeholder: "",
-      value: '',
-    },
-    industry:{
-      label: "",
-      value: "",
-      industries: []
-    },
-    cancel: "",
-    submit: "",
-    submitButtonIsEnabled: () => true,
-    primaryCallback: () => {},
-    secondaryCallback:  () => {},
-    sender: {},
-    list$: [],
-    duplicateNameErrorMessage: "",
-    language: {}
-  };
-
+  let modalParameters;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -61,6 +37,31 @@ describe('FavoriteListModalComponent', () => {
   });
 
   beforeEach(() => {
+    modalParameters = {
+      action: 'create',
+      type: "",
+      title: "",
+      name:{
+        label: "",
+        placeholder: "",
+        value: '',
+      },
+      industry:{
+        label: "",
+        value: "",
+        industries: []
+      },
+      cancel: "",
+      submit: "",
+      submitButtonIsEnabled: () => true,
+      primaryCallback: () => {},
+      secondaryCallback:  () => {},
+      sender: {},
+      list$: [],
+      duplicateNameErrorMessage: "",
+      language: {}
+    };
+
     fixture = TestBed.createComponent(FavoriteListModalComponent);
     component = fixture.componentInstance;
     component.formData = modalParameters;
@@ -90,7 +91,7 @@ describe('FavoriteListModalComponent', () => {
       component.formIsInvalid = () => false;
 
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
-      buttonElement.nativeElement.click(new Event('click'));
+      buttonElement.nativeElement.click();
 
       flush();
       expect(onSubmitSpy).toHaveBeenCalled();
