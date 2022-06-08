@@ -24,9 +24,6 @@ describe('LogRocketService', () => {
             MockService(MepAuthenticateFacade, {
               isLogRocketEnabled$: EMPTY,
               sessionToken$: EMPTY,
-              logout() {
-                return true;
-              },
             }),
         },
       ],

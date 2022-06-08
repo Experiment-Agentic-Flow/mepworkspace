@@ -7,6 +7,10 @@ export interface CalculateAssemblyPriceLaborRequest {
       unitPrice: number,
       priceLaborUnit: number,
       labor: number,
+      assemblyLength: number,
+      assemblyCount: number,
+      priceQuantity: number,
+      laborQuantity: number,
     }
   ]
 }

@@ -42,7 +42,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() removeRow = new EventEmitter<any>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  constructor(private stateService: StateService, 
+  constructor(private stateService: StateService,
               private estimateLineItemService: EstimateLineItemService) {}
 
   ngOnInit() {

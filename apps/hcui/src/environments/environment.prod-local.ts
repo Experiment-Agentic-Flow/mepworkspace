@@ -74,7 +74,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -98,7 +98,7 @@ export const environment: IEnvironment = {
     drawingCompareAutoURI: '',
     drawingCompareManualURI: '',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40
+    drawingCompareFeaturePercent: 40,
   },
   drawingConvertServerlessURI: '', // no prod url yet
   drawingConvertURI: 'https://services.trimbleplatform.com/conversions',
@@ -106,6 +106,7 @@ export const environment: IEnvironment = {
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
   estimateLineItemURI: 'https://services.trimbleplatform.com/estimatelineitem',
+  estimateLineItemURIV2: 'https://services.trimbleplatform.com/estimatelineitem/v2',
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://services.trimbleplatform.com/inventories/favorite',

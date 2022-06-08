@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 export interface StateService {
   isAuthenticated$: Observable<boolean>;
+  canSignOut$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
