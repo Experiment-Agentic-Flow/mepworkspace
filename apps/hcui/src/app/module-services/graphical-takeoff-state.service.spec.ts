@@ -151,7 +151,7 @@ describe('GraphicalTakeoffStateService', () => {
     expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(6,7);
   });
 
-  describe('isCraftTableAssemblyEnabled$', () => {
+  describe('isAssembliesTakeoffEnabled$', () => {
     it('should emit to true if is a North America License and an Electrical estimate', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
@@ -162,7 +162,7 @@ describe('GraphicalTakeoffStateService', () => {
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       const result = [];
 
-      service.isCraftTableAssemblyEnabled$.subscribe((res) => result.push(res));
+      service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
 
       expect(result[0]).toEqual(true);
     });
@@ -186,7 +186,7 @@ describe('GraphicalTakeoffStateService', () => {
         const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
         const result = [];
 
-        service.isCraftTableAssemblyEnabled$.subscribe((res) => result.push(res));
+        service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
 
         expect(result[0]).toEqual(false);
       })

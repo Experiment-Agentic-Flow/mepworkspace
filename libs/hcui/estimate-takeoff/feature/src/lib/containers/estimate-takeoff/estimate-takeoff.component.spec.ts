@@ -90,13 +90,13 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
     });
-    it('should navigate to /estimate-takeoff/craft-table-assembly on onTakeOffToolbarCraftTableAssembly call', () => {
+    it('should navigate to /estimate-takeoff/assemblies on onTakeOffToolbarCraftTableAssembly call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
       component.onTakeOffToolbarCraftTableAssembly();
 
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/craft-table-assembly');
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/assemblies');
     });
   });
 

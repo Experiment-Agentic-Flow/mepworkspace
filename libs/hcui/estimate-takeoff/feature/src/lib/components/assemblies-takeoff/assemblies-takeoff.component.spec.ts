@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CraftTableAssemblyComponent } from './craft-table-assembly.component';
+import { AssembliesTakeoffComponent } from './assemblies-takeoff.component';
 
-describe('CraftTableAssemblyComponent', () => {
-  let component: CraftTableAssemblyComponent;
-  let fixture: ComponentFixture<CraftTableAssemblyComponent>;
+describe('AssembliesTakeoffComponent', () => {
+  let component: AssembliesTakeoffComponent;
+  let fixture: ComponentFixture<AssembliesTakeoffComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ CraftTableAssemblyComponent ]
+      declarations: [ AssembliesTakeoffComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CraftTableAssemblyComponent);
+    fixture = TestBed.createComponent(AssembliesTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

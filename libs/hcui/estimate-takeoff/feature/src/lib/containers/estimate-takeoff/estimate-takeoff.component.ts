@@ -14,7 +14,7 @@ export class EstimateTakeoffComponent implements OnInit {
 
   URL_ROOT = '/estimate-takeoff';
   activeToolbarItem = ToolbarOptions.AuditTrail;
-  showAssemblies$: Observable<boolean>;
+  showAssembliesTakeoff$: Observable<boolean>;
 
   constructor(
     private router: Router,
@@ -22,7 +22,7 @@ export class EstimateTakeoffComponent implements OnInit {
 
   ngOnInit() {
     this.activeToolbarItem = <ToolbarOptions>this.router.url.split('/').pop();
-    this.showAssemblies$ = this.stateService.isCraftTableAssemblyEnabled$;
+    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
   }
 
   onTakeoffToolbarSearch() {
@@ -42,7 +42,7 @@ export class EstimateTakeoffComponent implements OnInit {
   }
 
   onTakeOffToolbarCraftTableAssembly() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/craft-table-assembly`);
+    this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
   }
 
 }

@@ -36,7 +36,7 @@ describe('GraphicalTakeoffComponent', () => {
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
         featureLengthCountAssemblies$: EMPTY,
-        isCraftTableAssemblyEnabled$: EMPTY,
+        isAssembliesTakeoffEnabled$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
