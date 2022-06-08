@@ -1,13 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import {
-  SetToken
+  MepAuthenticateFacade,
+  SetToken,
+  TokenParserService
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
-import { Observable } from 'rxjs';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { EMPTY, Observable, of } from 'rxjs';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
@@ -21,10 +27,32 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => { },
     } as any;
 
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      companySettings$: of(),
+    };
+
+    const aptrinsicServiceStub = {
+      aptrinsicIdentify() {},
+    };
+	const customerFacadeStub = <any>{
+      get sku$() {
+        return EMPTY;
+      },
+    };
+
+	 const tokenParserService = {
+      decodeJwtClaims() {},
+    };
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+		     { provide: MepAuthenticateFacade, useValue: <any>{} },
         provideMockActions(() => actions$),
       ],
     });
@@ -73,4 +101,129 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.navigateEulaPage$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['eula']);
   });
+
+  describe('sendGainSightInfo', () => {
+    it('should setup the gain sight with customer details and set the first name and last name with values from the token', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(<any>{ id: 'accountId', name: 'accountName', sku: 'sku' });
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        given_name: 'test',
+        family_name: 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            RegionNameCustom: 'region',
+            IndustrySettingCustom: 'industry',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
+
+    it('should setup the gain sight with customer details and set the first name and last name with values from the token claims', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(<any>{ id: 'accountId', name: 'accountName', sku: 'sku' });
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        family_name: null,
+        given_name: null,
+        'http://wso2.org/claims/firstname': 'test',
+        'http://wso2.org/claims/lastname': 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            RegionNameCustom: 'region',
+            IndustrySettingCustom: 'industry',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
+
+    it('should setup the gain sight with customer details and set the first name and last name to unknown', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(<any>{ id: 'accountId', name: 'accountName', sku: 'sku' });
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'unknown',
+            lastName: 'unknown',
+            id: 'uuid',
+            email: 'email',
+            RegionNameCustom: 'region',
+            IndustrySettingCustom: 'industry',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
+  });
+
+
 });

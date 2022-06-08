@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, switchMap } from 'rxjs/operators';
+import { take, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -20,6 +20,7 @@ import {
   AssemblySearchAdapter,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
@@ -30,7 +31,8 @@ export class AssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblySearchAdapter: AssemblySearchAdapter,
     private assemblySearchService: AssemblySearchService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private stateService: StateService
   ) {
     this.translocoService.events$
       .pipe(
@@ -71,13 +73,16 @@ export class AssembliesContentProvider implements ContentProvider {
           return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
         }
       }),
-      map((assembly) => {
+      withLatestFrom(this.stateService.isSplitPriceLaborEnabled$),
+      map(([assembly, isSplitPriceLaborEnabled]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
-          children: this.mapAssemblyComponentToContentItem(assembly.components),
+          children: isSplitPriceLaborEnabled
+            ? this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components)
+            : this.mapAssemblyComponentToContentItem(assembly.components),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
@@ -150,6 +155,50 @@ export class AssembliesContentProvider implements ContentProvider {
         }
     );
     return mappedItems;
+  }
+
+  private mapSplitPriceLaborAssemblyComponentToContentItem(
+    assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
+  ): ContentItem[] {
+    const mappedItems = assemblyComponents.map(
+      (component) =>
+        <ContentItem>{
+          itemId: component.componentId,
+          itemDescription: component.productName,
+          itemType: component.productClass,
+          manufacturerName: component.manufacturerName,
+          size: this.determineSize(component.componentName),
+          catalogNumber: component.catalogNumber,
+          quantity: component.quantity,
+          materialName: component.material,
+          measureType: this.setMeasureType(component),
+          priceQuantity: this.mapPriceQuantity(component),
+          laborQuantity: this.mapLaborQuantity(component),
+          priceLaborUnit: 1,
+          priceLaborUnitMeasure: '',
+          unitPrice: this.setUnitPrice(component),
+          laborHours: this.setLaborHours(component),
+          catalog: Catalog.Assemblies,
+          assemblyItemFrequency: component.frequency,
+        }
+    );
+    return mappedItems;
+  }
+
+  private mapPriceQuantity(component): number {
+    if (this.isLengthCountAssembliesEnabled) {
+      return component.pricing?.uomQuantity;
+    } else {
+      return this.mapPriceLaborUnit(component.traser?.uom?.trim());
+    }
+  }
+
+  private mapLaborQuantity(component): number {
+    if (this.isLengthCountAssembliesEnabled) {
+      return component.labor?.uomQuantity;
+    } else {
+      return component.accubid?.uomQuantity;
+    }
   }
 
   private mapPriceLaborUnit(uom: string) {
