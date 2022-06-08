@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
+import * as C2S from 'canvas2svg';
 
 @Injectable({
   providedIn: 'root',
@@ -213,5 +215,46 @@ export class CanvasRenderer {
    */
   private rgba(red: number, green: number, blue: number, alpha: number){
     return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+  }
+
+  toSVG(circleStyle, size, fill, stroke, left, top){
+    const width = left * 2;
+    const height = top * 2;
+    let ctx = new C2S(width, height);
+
+    this.setCanvasContext(ctx);
+    switch (circleStyle) {
+      case CIRCLE_STYLES.circleOutline:
+        this.renderTransparentCircle(size / 2, {x: left, y: top});
+        this.renderCircleOutline(size / 2, stroke, {x: left, y: top});
+        break;
+      case CIRCLE_STYLES.cross:
+        this.renderCross(size, size / 3, fill, stroke, {x: left, y: top});
+        break;
+      case CIRCLE_STYLES.crossDiagonal:
+        this.renderCrossDiagonal(size, size / 3, fill, stroke,{x: left, y: top});
+        break;
+      case CIRCLE_STYLES.square:
+        this.renderSquare(size, fill, stroke,{x: left, y: top});
+        break;
+      case CIRCLE_STYLES.squareOutline:
+        this.renderTransparentSquare(size,{x: left, y: top});
+        this.renderSquareOutline(size, stroke,{x: left, y: top});
+        break;
+      case CIRCLE_STYLES.triangle:
+        this.renderTriangle(size, fill, stroke,{x: left, y: top});
+        break;
+      case CIRCLE_STYLES.triangleOutline:
+        this.renderTransparentTriangle(size,{x: left, y: top});
+        this.renderTriangleOutline(size, stroke,{x: left, y: top});
+        break;
+      case CIRCLE_STYLES.circle:
+      default:
+        this.renderCircle(size / 2, fill, stroke,{x: left, y: top});
+        break;
+    }
+
+    const svgOutput = ctx.getSerializedSvg();
+    return svgOutput;
   }
 }
