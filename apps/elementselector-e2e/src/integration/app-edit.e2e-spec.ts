@@ -28,7 +28,7 @@ describe('Element Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.accessToken;
+    accessToken = requestResponse.accessToken;
     await browser.driver.manage().window().maximize();
   });
 

@@ -18,7 +18,7 @@ describe('Quick connector App - errors tests', async () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.accessToken;
+    accessToken = requestResponse.accessToken;
   });
 
   describe('Quick connector App - unknown errors', async () => {

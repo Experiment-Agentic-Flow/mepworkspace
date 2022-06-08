@@ -1,18 +1,18 @@
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import { PolarUtils } from '../core/utilities.polar';
-import { AnnotationTool } from './tool.annotation';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { AnnotationTool } from './tool.annotation';
 
 /** DimensionLine Tool
  *  Tool that measures between 2 points
@@ -143,7 +143,7 @@ export default class DimensionLineTool extends AnnotationTool {
     }
   }
 
-  cancelRun(args: { isExternal?: boolean }) {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     ActiveRun.inProgress = false;
 
     this.objectsToSave.forEach((obj) => {
@@ -156,11 +156,9 @@ export default class DimensionLineTool extends AnnotationTool {
     this.resetToolState();
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
-    });
+    return {
+      isExternal: args.isExternal,
+    };
   }
 
   protected resetToolState() {
