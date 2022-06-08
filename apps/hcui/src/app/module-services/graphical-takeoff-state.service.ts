@@ -20,7 +20,7 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   featureLengthCountAssemblies$: Observable<boolean>;
-  isCraftTableAssemblyEnabled$: Observable<boolean>
+  isAssembliesTakeoffEnabled$: Observable<boolean>
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -41,7 +41,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
-    this.isCraftTableAssemblyEnabled$ = 
+    this.isAssembliesTakeoffEnabled$ = 
     combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
       takeWhile(() => this.alive),
       map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {

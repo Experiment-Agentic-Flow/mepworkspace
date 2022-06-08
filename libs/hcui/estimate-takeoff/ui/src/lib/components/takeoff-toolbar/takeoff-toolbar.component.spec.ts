@@ -202,7 +202,7 @@ describe('TakeoffToolbarComponent', () => {
 
     it('should disable assemblies toolbar item if isAddTakeoffDisabled is true', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      fixture.componentInstance.showAssemblies = true;
+      fixture.componentInstance.showAssembliesTakeoff = true;
       fixture.componentInstance.isAddTakeoffDisabled = true;
       fixture.detectChanges();
 
@@ -272,9 +272,9 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
     });
 
-    it('should emit craftAssemblyTableClicked when craft-table-assembly tab click', () => {
+    it('should emit craftAssemblyTableClicked when assemblies tab click', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      fixture.componentInstance.showAssemblies = true;
+      fixture.componentInstance.showAssembliesTakeoff = true;
       
       fixture.detectChanges();
       spyOn(fixture.componentInstance.craftAssemblyTableClicked, 'emit');
