@@ -375,14 +375,14 @@ describe('GraphicalTakeoffComponent', () => {
       component.isBottomPanelOpen = true;
       fixture.detectChanges();
 
-      takeoffToolbarComponent.craftAssemblyTableClicked.emit();
+      takeoffToolbarComponent.assembliesTakeoffClicked.emit();
       fixture.detectChanges();
 
       const takeoffBottomPanelComponent = fixture.debugElement
         .query(By.directive(TakeoffBottomPanelComponent))
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
-      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CraftTableAssembly);
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Assemblies);
     });
 
     it('should close bottom panel when same tab option clicked', () => {

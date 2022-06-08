@@ -41,7 +41,7 @@ export class EstimateTakeoffComponent implements OnInit {
     this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
   }
 
-  onTakeOffToolbarCraftTableAssembly() {
+  onTakeoffToolbarAssembliesTakeoff() {
     this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
   }
 
