@@ -127,15 +127,25 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
 
+
+    const isNoDrawingSelected$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+      filter((lineItem) => lineItem != null),
+      map((lineItem) => {
+        return lineItem.drawingId === lineItem.estimateId;
+      })
+    )
+
     this.isAutoFittingsToggleVisible$ = combineLatest([
       this.stateService.isAutomaticFittingsEnabled$,
       this.measureTypeValue$,
+      isNoDrawingSelected$
     ]).pipe(
       map(
-        ([isAutomaticFittingsEnabled, measureTypeValue]) =>
+        ([isAutomaticFittingsEnabled, measureTypeValue, isNoDrawingSelected]) =>
           this.showAutomaticFittings === true &&
           isAutomaticFittingsEnabled === true &&
           measureTypeValue && measureTypeValue.toLowerCase() === ItemMeasureType.Length
+          && isNoDrawingSelected === false
       )
     );
 
