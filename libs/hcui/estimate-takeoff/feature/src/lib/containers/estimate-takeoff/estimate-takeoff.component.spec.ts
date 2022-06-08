@@ -90,11 +90,11 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
     });
-    it('should navigate to /estimate-takeoff/assemblies on onTakeOffToolbarCraftTableAssembly call', () => {
+    it('should navigate to /estimate-takeoff/assemblies on onTakeoffToolbarAssembliesTakeoff call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
-      component.onTakeOffToolbarCraftTableAssembly();
+      component.onTakeoffToolbarAssembliesTakeoff();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/assemblies');
     });
@@ -106,6 +106,7 @@ describe('EstimateTakeoffComponent', () => {
       { page: 'Favorites', toolbarOption: ToolbarOptions.Favorites },
       { page: 'Library', toolbarOption: ToolbarOptions.Search },
       { page: 'Custom Items', toolbarOption: ToolbarOptions.CustomItem },
+      { page: 'Assemblies', toolbarOption: ToolbarOptions.Assemblies },
     ].forEach(({ page, toolbarOption }) => {
       it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, () => {
         const router = TestBed.inject(Router);

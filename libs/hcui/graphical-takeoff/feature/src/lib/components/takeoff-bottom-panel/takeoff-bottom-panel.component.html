@@ -20,7 +20,7 @@
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-favorites-takeoff>
     </div>
-    <div id="craftTableAssemblyContainer" *ngIf="activePanel === takeoffBottomPanelType.CraftTableAssembly">
+    <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
       <mep-assemblies-takeoff></mep-assemblies-takeoff>
     </div>
     <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library">

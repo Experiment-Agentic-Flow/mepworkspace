@@ -114,7 +114,7 @@ describe('LicenseFacade', () => {
       {isSwissLicense: false, isUKLicense: true},
       {isSwissLicense: true, isUKLicense: true},
     ].forEach((value) =>
-      it('should return false if a uk license or a swiss license', () => {
+    it(`should return false when UKLicense is ${value.isUKLicense} and SwissLicense is ${value.isSwissLicense}`, () => {
         const mockStore = TestBed.inject(Store);
         spyOn(mockStore, 'select').and.callFake((selector) => {
           if (selector === licenseQuery.featureFlagData) {

@@ -13,7 +13,7 @@ export class TakeoffToolbarComponent {
   @Output() addCustomItemClicked = new EventEmitter<ToolbarOptions>();
   @Output() auditTrailClicked = new EventEmitter<ToolbarOptions>();
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
-  @Output() craftAssemblyTableClicked = new EventEmitter<ToolbarOptions>();
+  @Output() assembliesTakeoffClicked = new EventEmitter<ToolbarOptions>();
 
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
@@ -49,8 +49,8 @@ export class TakeoffToolbarComponent {
       case ToolbarOptions.Search:
         this.searchClicked.emit(toolbarItem);
         break;
-      case ToolbarOptions.CraftTableAssembly:
-        this.craftAssemblyTableClicked.emit(toolbarItem);
+      case ToolbarOptions.Assemblies:
+        this.assembliesTakeoffClicked.emit(toolbarItem);
         break;
     }
   }

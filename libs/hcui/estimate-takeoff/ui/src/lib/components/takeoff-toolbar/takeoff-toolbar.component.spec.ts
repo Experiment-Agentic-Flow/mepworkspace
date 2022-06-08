@@ -206,7 +206,7 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.isAddTakeoffDisabled = true;
       fixture.detectChanges();
 
-      const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#craftTableAssemblyTakeoff'))
+      const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#assembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
       expect(estimateTakeoffAuditTrail.classList).toContain('disabled');
     });
@@ -272,20 +272,20 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
     });
 
-    it('should emit craftAssemblyTableClicked when assemblies tab click', () => {
+    it('should emit assembliesTakeoffClicked when assemblies tab click', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showAssembliesTakeoff = true;
       
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.craftAssemblyTableClicked, 'emit');
+      spyOn(fixture.componentInstance.assembliesTakeoffClicked, 'emit');
       spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
-      const craftTableAssemblyTakeoff = fixture.debugElement.query(By.css('#craftTableAssemblyTakeoff'))
+      const assembliesTakeoff = fixture.debugElement.query(By.css('#assembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
-      craftTableAssemblyTakeoff.click();
+      assembliesTakeoff.click();
 
-      expect(fixture.componentInstance.craftAssemblyTableClicked.emit).toHaveBeenCalledWith(ToolbarOptions.CraftTableAssembly);
-      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CraftTableAssembly);
+      expect(fixture.componentInstance.assembliesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
     });
   });
 });
