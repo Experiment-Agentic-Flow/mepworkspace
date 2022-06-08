@@ -162,6 +162,7 @@ export class EstimateTakeoffEffects {
       concatMap(([action, estimateId]) =>
         this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
           map(() => {
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'));
             return EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: action.fittingId });
           }),
           catchError(() => {
