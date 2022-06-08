@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { UrlTree, CanActivate, Router } from '@angular/router';
+import { CanActivate, Router, UrlTree } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
-import { Observable, combineLatest, of } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
 @Injectable({

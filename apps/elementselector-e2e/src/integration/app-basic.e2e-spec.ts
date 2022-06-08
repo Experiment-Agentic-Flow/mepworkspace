@@ -21,7 +21,7 @@ describe('Element Selector Basic', async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
 
-    accessToken = requestResponse.body.accessToken;
+    accessToken = requestResponse.accessToken;
   });
   beforeEach(async () => {
     await page.navigateTo(accessToken, fittingsOpenMode);

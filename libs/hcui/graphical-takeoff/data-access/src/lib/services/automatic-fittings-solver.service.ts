@@ -28,14 +28,19 @@ export class AutomaticFittingsSolverService {
       //get the connected lines
       const annotationLines: Annotation[] = [];
       connectorPoint.connectionIds.forEach((connectionId) => {
-        annotationLines.push(annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId));
+        const annotationLine = annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId);
+        if(annotationLine.counted) {
+          annotationLines.push(annotationLine);
+        }
       });
 
-      const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
+      if(annotationLines.length === 2) {
+        const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
 
-      if (bendAngle > 0) {
-        const lineItemBendSolution = this.getLineItemBendSolution(bendAngle, annotationGroup.id, connectorPoint.id, estimateLineItem);
-        lineItemsBends.push(lineItemBendSolution);
+        if (bendAngle > 0) {
+          const lineItemBendSolution = this.getLineItemBendSolution(bendAngle, annotationGroup.id, connectorPoint.id, estimateLineItem);
+          lineItemsBends.push(lineItemBendSolution);
+        }
       }
     });
 
