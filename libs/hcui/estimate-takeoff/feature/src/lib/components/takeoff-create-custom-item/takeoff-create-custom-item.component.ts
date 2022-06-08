@@ -127,6 +127,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
 
+
     this.isAutoFittingsToggleVisible$ = combineLatest([
       this.stateService.isAutomaticFittingsEnabled$,
       this.measureTypeValue$,
@@ -136,6 +137,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
           this.showAutomaticFittings === true &&
           isAutomaticFittingsEnabled === true &&
           measureTypeValue && measureTypeValue.toLowerCase() === ItemMeasureType.Length
+          // No drawing selected
+          && this.activeDrawing.estimateId !== this.activeDrawing.id
       )
     );
 
