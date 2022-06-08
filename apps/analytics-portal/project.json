@@ -5,7 +5,7 @@
       "style": "scss"
     }
   },
-  "root": "",
+  "root": "apps/analytics-portal/",
   "sourceRoot": "apps/analytics-portal/src",
   "prefix": "app",
   "targets": {
