@@ -93,4 +93,8 @@
     </SpecFlowFeatureFiles>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\Canvas\" />
+  </ItemGroup>
+
 </Project>
