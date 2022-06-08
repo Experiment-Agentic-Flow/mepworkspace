@@ -23,11 +23,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
       switch (drawType)
       {
-        case "click":
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(points);
+        case "Click":
+          _canvasAnnotationHelper.MoveMouseToXYCoordsClick(points);
         break;
 
-        case "clickAndDrag":
+        case "ClickAndDrag":
           _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(points[0], points[1]);
         break;
 

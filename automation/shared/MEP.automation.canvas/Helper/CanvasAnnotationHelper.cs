@@ -1,7 +1,7 @@
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
 using OpenQA.Selenium.Interactions;
-
+using OpenQA.Selenium;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -16,7 +16,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
     }
 
-    public void MoveMouseToXYCoordsLeftClick(Points[] points)
+    public void MoveMouseToXYCoordsLeftClick(int start, int end)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, start, end).Click().Perform();
+    }
+
+    public void MoveMouseToXYCoordsClick(Points[] points)
     {
       foreach (var point in points)
       {
@@ -30,6 +36,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, start.X, start.Y).ClickAndHold().Perform();
       actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, end.X, end.Y).Perform();
+      actions.SendKeys(Keys.Enter);
     }
 
   }
