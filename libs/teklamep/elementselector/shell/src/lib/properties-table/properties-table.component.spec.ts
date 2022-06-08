@@ -30,7 +30,6 @@ import { PropertiesTableComponentMocks } from './properties-table.component.mock
 import { QueryList } from '@angular/core';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
-  ErrorState,
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
@@ -41,7 +40,6 @@ import {
 
 describe('PropertiesTableComponent', () => {
   let store: MockStore<{
-    error: ErrorState;
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
@@ -119,10 +117,6 @@ describe('PropertiesTableComponent', () => {
   };
 
   const mockedState = {
-    error: {
-      error: newValue,
-      warning: { name: newValue, type: newValue },
-    },
     treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
@@ -137,13 +131,25 @@ describe('PropertiesTableComponent', () => {
     },
     filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
     trimbleId: {
@@ -186,7 +192,6 @@ describe('PropertiesTableComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        error: ErrorState;
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
@@ -195,7 +200,6 @@ describe('PropertiesTableComponent', () => {
         commonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
-      error: ErrorState;
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
@@ -223,47 +227,6 @@ describe('PropertiesTableComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  // TODO: DDU - check tests after AD changes on 1899
-  // using
-  // .cases(
-  //   ['test', 1, 0, true],
-  //   ['test', 0, 1, false],
-  //   [null, 0, 0, true],
-  //   [null, 0, 0, false]
-  // )
-  // .it(
-  //   'check if there is content or not',
-  //   (
-  //     selectedProductLineId,
-  //     nrOfCallsForNoDataError,
-  //     nrOfCallsForNoDisplayDataWarning,
-  //     noDataContent
-  //   ) => {
-  //     store.setState({
-  //       ...mockedState,
-  //       SelectableProperties: {
-  //         selectablePropertiesContent: null,
-  //         selectablePropertiesHeader: null,
-  //         components: [],
-  //         showSelectablePropertiesLoading: false,
-  //         noContent: noDataContent
-  //       }
-  //     });
-
-  //     spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
-  //     component.selectedProductLineId = selectedProductLineId;
-  //     const spyWarning = spyOn(errorService, 'noDataError');
-  //     const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
-
-  //     component.ngOnInit();
-
-  //     expect(spyWarning).toHaveBeenCalledTimes(nrOfCallsForNoDataError);
-  //     expect(spyNoWarning).toHaveBeenCalledTimes(
-  //       nrOfCallsForNoDisplayDataWarning
-  //     );
-  //   }
-  // );
 
   it('test ngAfterViewInit without edit mode', () => {
     component.ngAfterViewInit();
@@ -301,7 +264,7 @@ describe('PropertiesTableComponent', () => {
         showSelectablePropertiesLoading: false,
         noContent: true,
       },
-      editComponent: testEditComponent
+      editComponent: testEditComponent,
     });
 
     expect(errorService.toggleWarning).toHaveBeenCalledTimes(1);
@@ -604,10 +567,10 @@ describe('PropertiesTableComponent', () => {
         { selectedItems: [{ test: 'test' }] },
         1,
         {
-         item: () => 1,
+          item: () => 1,
         },
         {
-          getElementsByClassName: (name: string) => name
+          getElementsByClassName: (name: string) => name,
         },
         0,
         undefined,
@@ -620,7 +583,7 @@ describe('PropertiesTableComponent', () => {
           item: () => 1,
         },
         {
-          getElementsByClassName: (name: string) => name
+          getElementsByClassName: (name: string) => name,
         },
         1,
         document.createElement('div'),
@@ -839,7 +802,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedDiameterItem,
         PropertiesTableComponentMocks.componentsQueryResultWithoutTrimbleId,
         '',
-      ],
+      ]
     )
     .it('test findTrimbleIdBasedOnProperties', (softSelectedItems, selectedItems, dataList, expectedFoundTrimbleId) => {
       component.dataLists = dataList;
@@ -854,12 +817,12 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-     [PropertiesTableComponentMocks.softSelectedItem, false],
-     [PropertiesTableComponentMocks.softSelectedDiameterItem, true],
-     [PropertiesTableComponentMocks.selectedItemWithInvalidSelectedValue, true],
-     [PropertiesTableComponentMocks.selectedItemWithInvalidDisplayValue, true],
-     [[], true],
-     [null, true]
+      [PropertiesTableComponentMocks.softSelectedItem, false],
+      [PropertiesTableComponentMocks.softSelectedDiameterItem, true],
+      [PropertiesTableComponentMocks.selectedItemWithInvalidSelectedValue, true],
+      [PropertiesTableComponentMocks.selectedItemWithInvalidDisplayValue, true],
+      [[], true],
+      [null, true]
     )
     .it('testShouldSearchAppear', (selectedItems, expectedShouldSearchAppearResult) => {
       component.selectedItems = selectedItems;
