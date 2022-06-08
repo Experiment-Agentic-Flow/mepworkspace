@@ -26,6 +26,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ToggleButtonComponent } from '@hcworkspace/shared/ui';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import { ComponentRef } from '@angular/core';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
@@ -596,6 +597,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
         const stateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+        stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
 
         const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         const component = fixture.componentInstance;
@@ -610,7 +612,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-
 
         expect(estimateTakeoffFacade.generateAutoFittingsWithLineItems).toHaveBeenCalled();
       });
@@ -789,6 +790,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
+      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
       component.showAutomaticFittings = expectedToggleVisibility;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
       fixture.detectChanges();
@@ -822,6 +824,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
+      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
 
@@ -895,6 +898,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
+      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
       fixture.detectChanges();
 
       const automaticFittingsToggle = fixture.debugElement
@@ -915,6 +919,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
+      stateService.selectedDrawing$=of(<any>{id: "100", estimateId: "200"});
       fixture.detectChanges();
 
       component.measureType = ItemMeasureType.Length;
@@ -956,6 +961,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
+      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
       component.measureTypeValue$ = of(ItemMeasureType.Length);
       fixture.detectChanges();
 
