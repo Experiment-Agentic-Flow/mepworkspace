@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { NodesolverService } from './nodesolver.service';
+import { NodeSolverService } from './nodesolver.service';
 
-describe('NodesolverService', () => {
-  let service: NodesolverService;
+describe('NodeSolverService', () => {
+  let service: NodeSolverService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(NodesolverService);
+    service = TestBed.inject(NodeSolverService);
   });
 
   it('should be created', () => {
