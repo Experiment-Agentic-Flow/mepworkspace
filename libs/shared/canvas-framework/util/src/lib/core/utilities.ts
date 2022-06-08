@@ -1,25 +1,27 @@
 import { Injectable } from '@angular/core';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
-  StyleConstants,
+  StyleConstants
 } from '@hcworkspace/shared/annotations/util';
+import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants, { CURSORS, MODES, TOOLS } from '../config/constants';
+import { CURSORS, MODES, TOOLS } from '../config/constants';
+import Calculate from './calculate';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
-import Calculate from './calculate';
-import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+
 
 @Injectable({
   providedIn: 'root',
@@ -202,7 +204,7 @@ export default class Utilities {
     this.enableAll();
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.toolChangedCallBack,
+      name: CANVAS_CALLBACK_NAME.toolChangedCallBack,
       type: 'notify',
       data: { tool: ActiveTool.tool, activeToolId: null },
     });

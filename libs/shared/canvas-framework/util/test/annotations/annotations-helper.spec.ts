@@ -198,6 +198,7 @@ export default class AnnotationsHelper {
             strokeWidth: 4,
             id: 'circle-id-' + i,
             ordinal: i + 1,
+            description: 'description'
           },
           extension
         )

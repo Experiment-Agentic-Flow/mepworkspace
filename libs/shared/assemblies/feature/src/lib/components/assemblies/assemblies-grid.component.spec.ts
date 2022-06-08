@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
@@ -13,22 +13,20 @@ import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 describe('AssembliesGridComponent', () => {
-  let component: AssembliesGridComponent;
-  let fixture: ComponentFixture<AssembliesGridComponent>;
-
   beforeEach(async () => {
     const mockGridOptions = {
       columns: [{ dataField: 'name' }, { dataField: 'distributorId' }],
-      editing:{
-        mode:'cell'
+      editing: {
+        mode: 'cell',
       },
+      columnAutoWidth: false,
       toolbarOptions: {
         visible: false,
         items: [],
       } as any,
     } as MEPGridOptions;
     const gridConfigStub = MockService(AssembliesGridConfig, {
-      getGridOptions: () => mockGridOptions
+      getGridOptions: () => mockGridOptions,
     });
 
     const assembliesServiceStub = MockService(AssembliesService, {
@@ -36,12 +34,12 @@ describe('AssembliesGridComponent', () => {
     });
 
     const routerStub: Router = {
-      navigateByUrl: () => { },
+      navigate: () => { },
     } as any;
 
     const translocoServiceStub: TranslocoService = {
       translateObject: () => { },
-      translate: (item => item),
+      translate: (item) => item,
       getActiveLang: () => '',
       config: {
         availableLangs: ['en-GB', 'en-US'],
@@ -60,20 +58,20 @@ describe('AssembliesGridComponent', () => {
         { provide: AssembliesService, useFactory: () => assembliesServiceStub },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => { } }) },
+        {
+          provide: ConfirmationDialog,
+          useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => { } }),
+        },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(AssembliesGridComponent);
-    component = fixture.componentInstance;
-
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
@@ -83,8 +81,8 @@ describe('AssembliesGridComponent', () => {
       spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
         of([
           {
-            id: "123",
-            path: "",
+            id: '123',
+            path: '',
             assemblyDescription: 'assemblyDescription',
             createdDate: null,
             createdBy: 'createdBy',
@@ -96,6 +94,8 @@ describe('AssembliesGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.selectedFolder = { id: 'testFolder' } as any;
       fixture.detectChanges();
 
@@ -104,13 +104,24 @@ describe('AssembliesGridComponent', () => {
       expect(mepGrid.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
+      expect(mepGrid.gridOptions.columnAutoWidth).toEqual(false);
     });
 
     it('should configure the grid toolBar', () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
         jasmine.objectContaining({
           template: 'deleteAction',
+          location: 'after',
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+        jasmine.objectContaining({
+          template: 'createAction',
           location: 'after'
         })
       );
@@ -190,13 +201,26 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
+  describe('create assembly', () => {
+    it('should call createAssembly() on the createAssembly button click', () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component, 'createAssembly');
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+
+      expect(component.createAssembly).toHaveBeenCalled();
+    });
+  });
+
   it('should remove loading spinner when data is loaded', () => {
     const assembliesService = TestBed.inject(AssembliesService);
     spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
       of([
         {
-          id: "123",
-          path: "",
+          id: '123',
+          path: '',
           assemblyDescription: 'assemblyDescription',
           createdDate: null,
           createdBy: 'createdBy',
@@ -208,6 +232,7 @@ describe('AssembliesGridComponent', () => {
 
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
     component.selectedFolder = { id: 'testFolder' } as any;
 
     fixture.detectChanges();
@@ -221,6 +246,8 @@ describe('AssembliesGridComponent', () => {
 
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.selectedFolder = { id: 'testFolder' } as any;
 
     fixture.detectChanges();
@@ -255,14 +282,16 @@ describe('AssembliesGridComponent', () => {
     it('should navigate to assembly builder page on onRowDblClick', () => {
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const routerStub = TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigateByUrl');
+      const routeSpy = spyOn(routerStub, 'navigate');
 
       const expected = 'test';
       const fakeEvent = { data: { id: expected } };
 
       component.onRowDblClick(fakeEvent);
-      expect(routeSpy).toHaveBeenCalledWith(`/assembly-builder/${expected}`);
+      expect(routeSpy).toHaveBeenCalledWith(['/assembly-builder', expected]);
     });
   });
 
@@ -272,14 +301,86 @@ describe('AssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.mepGrid = { dxGrid: { instance: { getRowIndexByKey: () => { }, deleteRow: () => { } } } } as any;
+      component.mepGrid = {
+        dxGrid: { instance: { getRowIndexByKey: () => { }, deleteRow: () => { }, getDataSource: () => { } } },
+      } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
       const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
       const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
 
-      component.deleteRowFromGridDataSource("");
+      component.deleteRowFromGridDataSource('');
 
       expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
       expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+    });
+
+    it(`should set 'hasAssemblies' to true when mepGrid has more then 1 item`, () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance:
+            {
+              getRowIndexByKey: () => { },
+              deleteRow: () => { },
+              getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+                items: () => { },
+              }),
+            } as any
+        } as any
+      } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
+      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.hasAssemblies = false;
+      component.deleteRowFromGridDataSource('');
+
+      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
+      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+      expect(component.mepGrid.dxGrid.instance.getDataSource().items().length).toEqual(3);
+      expect(component.hasAssemblies).toBeTruthy();
+    });
+
+    it(`should set 'hasAssemblies' to false when mepGrid has 1 item or less`, () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance:
+            {
+              getRowIndexByKey: () => { },
+              deleteRow: () => { },
+              getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+                items: () => { },
+              }),
+            } as any
+        } as any
+      } as any;
+      const dataSource = { items: () => { } };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 1 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
+      const getRowIndexByKeySpy = spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').and.returnValue(123456);
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.hasAssemblies = true;
+      component.deleteRowFromGridDataSource('');
+
+      expect(getRowIndexByKeySpy).toHaveBeenCalledTimes(1);
+      expect(deleteRowSpy).toHaveBeenCalledWith(123456);
+      expect(component.mepGrid.dxGrid.instance.getDataSource().items().length).toEqual(1);
+      expect(component.hasAssemblies).toBeFalsy();
     });
   });
 
@@ -293,12 +394,14 @@ describe('AssembliesGridComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.mepGrid = { dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } } } as any;
+        component.mepGrid = {
+          dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } },
+        } as any;
         spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
         spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys');
 
         component.isSpinnerVisible = value;
-        component.deleteSelectedAssembly({ id: "1" } as Assembly);
+        component.deleteSelectedAssembly({ id: '1' } as Assembly);
 
         expect(component.isSpinnerVisible).toEqual(value);
       })
@@ -314,14 +417,16 @@ describe('AssembliesGridComponent', () => {
       const deleteAssemblySpy = spyOn(component, 'deleteSelectedAssemblyAction');
       fixture.detectChanges();
 
-      component.mepGrid = { dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } } } as any;
+      component.mepGrid = {
+        dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } },
+      } as any;
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys');
 
-      component.deleteSelectedAssembly({ id: "1" } as Assembly);
+      component.deleteSelectedAssembly({ id: '1' } as Assembly);
 
       expect(deleteAssemblySpy).toHaveBeenCalledTimes(1);
-    })
+    });
   });
 
   describe('deleteSelectedAssemblyAction', () => {
@@ -331,18 +436,22 @@ describe('AssembliesGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
-      component.selectedFolderValue = { path: "" } as any;
+      fixture.detectChanges();
+
+      component.selectedFolderValue = { path: '' } as any;
       spyOn(component, 'deleteRowFromGridDataSource');
       fixture.detectChanges();
 
-      component.mepGrid = { dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } } } as any;
+      component.mepGrid = {
+        dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } },
+      } as any;
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([] as any);
 
-      component.deleteSelectedAssemblyAction({ id: "1" } as Assembly);
+      component.deleteSelectedAssemblyAction({ id: '1' } as Assembly);
 
       expect(deleteAssemblySpy).toHaveBeenCalledTimes(1);
-    })
+    });
 
     it('should enter on success subscription when deleteAssembly returns of(true)', () => {
       const assembliesService = TestBed.inject(AssembliesService);
@@ -353,15 +462,21 @@ describe('AssembliesGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
-      component.selectedFolderValue = { path: "" } as any;
+      fixture.detectChanges();
+
+      component.selectedFolderValue = { path: '' } as any;
       const deleteRowFromGridDataSourceSpy = spyOn(component, 'deleteRowFromGridDataSource');
       fixture.detectChanges();
 
-      component.mepGrid = { dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } } } as any;
+      component.mepGrid = {
+        dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } },
+      } as any;
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
-      const getSelectedRowKeysSpy = spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([] as any);
+      const getSelectedRowKeysSpy = spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue(
+        [] as any
+      );
 
-      component.deleteSelectedAssemblyAction({ id: "1" } as Assembly);
+      component.deleteSelectedAssemblyAction({ id: '1' } as Assembly);
 
       expect(deleteAssemblySpy).toHaveBeenCalledTimes(1);
       expect(getSelectedRowKeysSpy).toHaveBeenCalledTimes(1);
@@ -379,15 +494,17 @@ describe('AssembliesGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
-      component.selectedFolderValue = { path: "" } as any;
       fixture.detectChanges();
 
-      component.deleteSelectedAssemblyAction({ id: "1" } as Assembly);
+      component.selectedFolderValue = { path: '' } as any;
+      fixture.detectChanges();
+
+      component.deleteSelectedAssemblyAction({ id: '1' } as Assembly);
 
       expect(deleteAssemblySpy).toHaveBeenCalledTimes(1);
       expect(toastServicErrrorSpy).toHaveBeenCalledTimes(1);
       expect(component.isSpinnerVisible).toBeFalsy();
-    })
+    });
   });
 
   describe('onSelectionChanged', () => {
@@ -400,7 +517,9 @@ describe('AssembliesGridComponent', () => {
       let expected: Assembly;
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
-      component.selectedRow.subscribe((item) => { expected = item; })
+      component.selectedRow.subscribe((item) => {
+        expected = item;
+      });
       expect(expected).toEqual({ id: '1' } as any);
     });
 
@@ -413,8 +532,24 @@ describe('AssembliesGridComponent', () => {
       let expected: Assembly;
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
-      component.selectedRow.subscribe((item) => { expected = item; })
+      component.selectedRow.subscribe((item) => {
+        expected = item;
+      });
       expect(expected).toBeUndefined();
+    });
+  });
+
+  describe('createAssembly', () => {
+    it('should navigate to assembly builder page on createAssembly', () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const routerStub = TestBed.inject(Router);
+      const routeSpy = spyOn(routerStub, 'navigate');
+
+      component.createAssembly();
+      expect(routeSpy).toHaveBeenCalledWith(['/assembly-builder']);
     });
   });
 });
