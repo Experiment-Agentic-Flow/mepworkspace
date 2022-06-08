@@ -23,6 +23,8 @@ namespace hcui_e2e.Pages.Estimates
 
     //Elements
     private IWebElement _createEstimateButton => WebDriver.FindElement(By.Id("createEstimate"));
+
+    private IWebElement _createEstimateButtonFromProjectPage => WebDriver.FindElement(By.Id("createEstimateFromProjectsPage"));
     private IWebElement _editEstimateButton => WebDriver.FindElement(By.Id("editButton"));
     private IWebElement _deleteEstimateButton => WebDriver.FindElement(By.Id("deleteButton"));
     private IWebElement _yesDeleteButton => WebDriver.FindElement(By.Id("modalSubmit"));
@@ -42,6 +44,12 @@ namespace hcui_e2e.Pages.Estimates
     {
       ActionsHelper.IsElementVisible(By.Id("createEstimate"), Times.MINUTE);
       ActionsHelper.Click(_createEstimateButton);
+    }
+
+    public void ClickCreateEstimateButtonFromProjectPage()
+    {
+      ActionsHelper.IsElementVisible(By.Id("createEstimateFromProjectsPage"), Times.MINUTE);
+      ActionsHelper.Click(_createEstimateButtonFromProjectPage);
     }
 
     public void ClickEditEstimateButton()

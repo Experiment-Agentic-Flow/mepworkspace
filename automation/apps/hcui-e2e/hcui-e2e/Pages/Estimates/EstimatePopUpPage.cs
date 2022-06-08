@@ -73,6 +73,10 @@ namespace hcui_e2e.Pages
     {
       ActionsHelper.Click(_laborUnitsDropdown);
     }
+    public void ClickSelectProjectDropdown()
+    {
+      ActionsHelper.Click(_selectProjectDropdown);
+    }
     public void ClickCreateButton()
     {
       ActionsHelper.Click(_createButton);
@@ -103,6 +107,16 @@ namespace hcui_e2e.Pages
     public void SelectMeasurementUnits(string measurementUnits)
     {
       ActionsHelper.ClickSpecificRecord(_radioButtons, measurementUnits, Times.MINUTE);
+    }
+    public void SelectProject(string projectname)
+    {
+      ClickSelectProjectDropdown();
+      ActionsHelper.ClickSpecificRecord(_projectsOptions, projectname, Times.MINUTE);
+    }
+    public void SelectCreatNewProject()
+      {
+        ClickSelectProjectDropdown();
+        ActionsHelper.Click(_selectCreateNewProjectOption);     
     }
   }
 }
