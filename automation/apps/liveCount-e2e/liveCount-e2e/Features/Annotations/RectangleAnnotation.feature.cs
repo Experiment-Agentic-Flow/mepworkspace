@@ -10,7 +10,7 @@
 // ------------------------------------------------------------------------------
 #region Designer generated code
 #pragma warning disable
-namespace liveCount_e2e.Features.GraphicalTakeoffPage.RectangleAnnotation
+namespace liveCount_e2e.Features.Annotations
 {
     using TechTalk.SpecFlow;
     using System;
@@ -19,15 +19,13 @@ namespace liveCount_e2e.Features.GraphicalTakeoffPage.RectangleAnnotation
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [Xunit.TraitAttribute("Category", "TakeoffPage")]
     [Xunit.TraitAttribute("Category", "RectangleAnnotation")]
-    public partial class LccRectangleAnnotationFeature : object, Xunit.IClassFixture<LccRectangleAnnotationFeature.FixtureData>, System.IDisposable
+    public partial class RectangleAnnotationCreateAndModifyFeature : object, Xunit.IClassFixture<RectangleAnnotationCreateAndModifyFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private static string[] featureTags = new string[] {
-                "TakeoffPage",
                 "RectangleAnnotation"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
@@ -35,7 +33,7 @@ namespace liveCount_e2e.Features.GraphicalTakeoffPage.RectangleAnnotation
 #line 1 "RectangleAnnotation.feature"
 #line hidden
         
-        public LccRectangleAnnotationFeature(LccRectangleAnnotationFeature.FixtureData fixtureData, liveCount_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public RectangleAnnotationCreateAndModifyFeature(RectangleAnnotationCreateAndModifyFeature.FixtureData fixtureData, liveCount_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
             this.TestInitialize();
@@ -44,7 +42,7 @@ namespace liveCount_e2e.Features.GraphicalTakeoffPage.RectangleAnnotation
         public static void FeatureSetup()
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
-            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/GraphicalTakeoffPage/RectangleAnnotation", "Lcc Rectangle annotation", null, ProgrammingLanguage.CSharp, featureTags);
+            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Annotations", "Rectangle Annotation Create and Modify", null, ProgrammingLanguage.CSharp, featureTags);
             testRunner.OnFeatureStart(featureInfo);
         }
         
@@ -84,21 +82,28 @@ namespace liveCount_e2e.Features.GraphicalTakeoffPage.RectangleAnnotation
             this.TestTearDown();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Draw Rectangle annotation with default style")]
-        [Xunit.TraitAttribute("FeatureTitle", "Lcc Rectangle annotation")]
-        [Xunit.TraitAttribute("Description", "Draw Rectangle annotation with default style")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", new string[0])]
-        public void DrawRectangleAnnotationWithDefaultStyle(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string[] exampleTags)
+        [Xunit.SkippableTheoryAttribute(DisplayName="Draw rectangle annotation using layer and style")]
+        [Xunit.TraitAttribute("FeatureTitle", "Rectangle Annotation Create and Modify")]
+        [Xunit.TraitAttribute("Description", "Draw rectangle annotation using layer and style")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "Default", "Default", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "148.02 ft", "48.67 ft", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "148.02 ft", "48.67 ft", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1 : 500", "Default", "Default", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "375.61 m", "105.79 ft", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1 : 500", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "77.52 m", "77.52 m", new string[0])]
+        public void DrawRectangleAnnotationUsingLayerAndStyle(string regionIndustry, string unitOfMeasure, string drawing, string scale, string layerName, string styleName, string annotation, string userName, string area, string perimeter, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
             argumentsOfScenario.Add("scale", scale);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw Rectangle annotation with default style", null, tagsOfScenario, argumentsOfScenario, featureTags);
+            argumentsOfScenario.Add("layerName", layerName);
+            argumentsOfScenario.Add("styleName", styleName);
+            argumentsOfScenario.Add("annotation", annotation);
+            argumentsOfScenario.Add("userName", userName);
+            argumentsOfScenario.Add("area", area);
+            argumentsOfScenario.Add("perimeter", perimeter);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw rectangle annotation using layer and style", null, tagsOfScenario, argumentsOfScenario, featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -116,10 +121,16 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 7
-  testRunner.And(string.Format("the user uploads a {0} with {1} and assign a drawing {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And(string.Format("I upload a {0} and set {1}", drawing, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 8
-  testRunner.When("the user launch canvas and draw a rectangle annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+  testRunner.When(string.Format("I draw an annotation with on {0} with {1}", layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 9
+  testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 10
+  testRunner.Then(string.Format("I validate {0}, {1}, {2}, {3}, {4} and {5} from Annotation Properties Side Panel", styleName, layerName, annotation, userName, area, perimeter), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -132,12 +143,12 @@ this.ScenarioInitialize(scenarioInfo);
             
             public FixtureData()
             {
-                LccRectangleAnnotationFeature.FeatureSetup();
+                RectangleAnnotationCreateAndModifyFeature.FeatureSetup();
             }
             
             void System.IDisposable.Dispose()
             {
-                LccRectangleAnnotationFeature.FeatureTearDown();
+                RectangleAnnotationCreateAndModifyFeature.FeatureTearDown();
             }
         }
     }

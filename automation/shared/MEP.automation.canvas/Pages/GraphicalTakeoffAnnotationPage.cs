@@ -2,8 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using System;
-using System.Collections.Generic;
-using System.Text;
+
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -27,11 +26,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       switch (annotationType)
       {
-        case "rectangle":
+        case "Rectangle":
           ActionsHelper.Click(RectangleAnnotationButton);
         break;
 
-        case "length":
+        case "UnlinkedLength":
           ActionsHelper.Click(LengthAnnotationButton);
         break;
 
