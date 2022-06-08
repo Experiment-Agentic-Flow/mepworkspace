@@ -70,4 +70,23 @@ export class PointStyleRenderer {
         break;
     }
   }
+
+  toSVG(renderStyle) {
+    const { circleStyle, symbolPointId, size, fill, stroke, left, top } = renderStyle
+
+    switch (circleStyle) {
+      case CIRCLE_STYLES.symbolPoint:
+        return this.symbolPointRenderer.toSVG(symbolPointId, size, fill, stroke.color, left, top);
+      case CIRCLE_STYLES.circleOutline:
+      case CIRCLE_STYLES.cross:
+      case CIRCLE_STYLES.crossDiagonal:
+      case CIRCLE_STYLES.square:
+      case CIRCLE_STYLES.squareOutline:
+      case CIRCLE_STYLES.triangle:
+      case CIRCLE_STYLES.triangleOutline:
+      case CIRCLE_STYLES.circle:
+        return this.canvasRenderer.toSVG(circleStyle, size, fill, stroke, left, top);
+    }
+
+  }
 }
