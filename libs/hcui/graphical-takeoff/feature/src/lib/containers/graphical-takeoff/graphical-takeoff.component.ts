@@ -63,7 +63,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         distinctUntilChanged()
       )
-      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));   
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
   ngOnInit() {
@@ -279,7 +279,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.currentAnnotationQuantities$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
-          skipWhile((quantity) => !quantity)
+          filter((quantity) => quantity != null)
         )
         .subscribe((quantity) => {
           if (quantity.countedLength > 0 || quantity.countedCount > 0) {

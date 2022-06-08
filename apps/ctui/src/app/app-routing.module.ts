@@ -34,8 +34,22 @@ const routes: Routes = [
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'assembly-builder',
+    canActivate: [MepAuthenticateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
+        isApplicationIconInteractive: true
       } as TopBarElements,
       isSidebarShown: false,
     },
@@ -47,7 +61,7 @@ const routes: Routes = [
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
-        isGainsightHidden: true,
+        isGainsightHidden: false,
         isUserSettingsHidden: false,
         isApplicationIconInteractive: true
       } as TopBarElements,
@@ -116,11 +130,11 @@ const routes: Routes = [
   {
     path: 'apiError',
     loadChildren: () =>
-      import('@hcworkspace/shared/error/feature').then((m) => m.SharedErrorFeatureModule),
+    import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
+        isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
