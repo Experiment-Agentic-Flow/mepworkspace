@@ -160,11 +160,9 @@ export class AnnotationsEffects {
     concatMap(action => {
       return this.annotationsService.deleteAnnotationGroupByEstimateLineItemId(action.payload).pipe(
         map(() => {
-          this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
           return AnnotationActions.deleteAnnotationGroupByEstimateLineItemIdSuccess(action.payload);
         }),
         catchError(_ => {
-          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'), 'error');
           return of(
             AnnotationActions.deleteAnnotationGroupByEstimateLineItemIdError()
           );
