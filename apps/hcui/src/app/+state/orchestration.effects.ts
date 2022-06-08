@@ -43,10 +43,8 @@ import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-licen
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 import {
   Catalog,
-  EstimateLineItem,
   LaborUnits,
   Tier,
-  WbsNodeExtended,
   WbsTreeFilter,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
@@ -64,12 +62,14 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
+    private annotationsFacade: AnnotationsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -342,6 +342,17 @@ export class OrchestrationEffects {
         ];
       })
     )
+  );
+
+  deleteEstimateLineItemsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.deleteLineItemsSuccess),
+        tap((action) => {
+          this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.fittingId);
+        })
+      ),
+    { dispatch: false }
   );
 
   createProjectFromEstimateCreation$ = createEffect(() =>

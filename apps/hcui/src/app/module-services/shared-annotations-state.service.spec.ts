@@ -235,7 +235,6 @@ describe('SharedAnnotationStateService', () => {
 
   describe("featureAutomaticFittings$", () => {
     it("should set the service observable based on the facade emitted value", () => {
-      debugger;
       const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
       licenseFacadeStub.featureAutomaticFittings$ = hot('a', { a: { TruEst_AutomaticFittings: true } });
       const subject = TestBed.inject(SharedAnnotationStateService);
@@ -245,7 +244,6 @@ describe('SharedAnnotationStateService', () => {
 
   describe("featureDevAutomaticFittings$", () => {
     it("should set the service observable based on the facade emitted value", () => {
-      debugger;
       const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
       licenseFacadeStub.featureDevAutomaticFittings$ = hot('a', { a: { TruEst_DEV_AutomaticFittings: true } });
       const subject = TestBed.inject(SharedAnnotationStateService);
