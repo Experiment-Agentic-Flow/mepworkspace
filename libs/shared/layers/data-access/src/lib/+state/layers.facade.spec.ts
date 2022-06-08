@@ -75,6 +75,18 @@ describe('LayersFacade', () => {
     });
   });
 
+  describe('resetActiveLayer', () => {
+    it('should dispatch the action resetActiveLayer', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = LayersActions.resetActiveLayer();
+      const subject = TestBed.inject(LayersFacade);
+      subject.resetActiveLayer();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
   describe('toggleManageLayerSlider  ', () => {
     it('should dispatch a toggleManageLayerSlider  action with layer & style id', () => {
       const mockStore = TestBed.inject(Store);

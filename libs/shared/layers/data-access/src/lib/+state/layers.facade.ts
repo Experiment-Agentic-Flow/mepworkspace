@@ -33,6 +33,10 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.setLayerStyle({ layerName, layerId, styleId }));
   }
 
+  resetActiveLayer() {
+    this.store.dispatch(LayersActions.resetActiveLayer());
+  }
+
   toggleCreateLayerDialog = (toggleDialog: boolean) =>
     this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
 
