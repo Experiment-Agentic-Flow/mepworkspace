@@ -371,7 +371,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
     });
 
-    it('should show craft table assembly component on bottom panel when Assemblies tab is clicked', () => {
+    it('should show assembly takeoff component on bottom panel when Assemblies tab is clicked', () => {
       component.isBottomPanelOpen = true;
       fixture.detectChanges();
 

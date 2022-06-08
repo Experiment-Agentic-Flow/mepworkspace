@@ -13,7 +13,6 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { truncate } from 'fs/promises';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
