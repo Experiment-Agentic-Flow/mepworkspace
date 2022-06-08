@@ -1,6 +1,7 @@
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -109,6 +110,11 @@ namespace MEP.automation.core.Helper
       {
         return false;
       }
+    }
+
+    public void ClickSpecificRecord(IList<IWebElement> projectsOptions, string projectname, double mINUTE)
+    {
+      throw new NotImplementedException();
     }
   }
 }
