@@ -3,5 +3,6 @@
  */
 
 export const environment = {
-  production: true
+  production: true,
+  trimbleIdentityUrl: 'https://id.trimble.com/oauth/userinfo'
 };
