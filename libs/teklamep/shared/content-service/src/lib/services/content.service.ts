@@ -14,7 +14,6 @@ import { FileResponse } from '../models/file-response';
 import { FilterResponse } from '../models/filters-response';
 import { Manufacturer } from '../models/manufacturer';
 import { PropertyConstants } from '../util/property-constants';
-import { PropertyMapping } from '../util/property-mapping';
 import { ServiceHelper } from '../util/service-helpers';
 import { IContentService } from './content-service.interface';
 
@@ -35,21 +34,22 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(discipline: string, fittings: string[]): Observable<Manufacturer[]> {
+  getManufacturersAndProductLines(discipline: string, fitting: string): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
-      property: PropertyConstants.ProductType,
-      values: [].concat(...fittings.map((fitting) => PropertyMapping.ProductTypeNameMap.get(fitting)())),
+      property:
+        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
+      values: [fitting],
     };
     let manufacturersList = [];
     return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
       map((data) => (data as any)?.classifications.items),
       mergeMap((manufacturers) => {
         if (!manufacturers) {
-          throw new Error('No manufacturers found with the provided filters');
+          return of([]);
         }
         const requests = [];
         manufacturersList = manufacturers;
@@ -74,7 +74,7 @@ export class ContentService implements IContentService {
             categories: new Set<string>(),
             disabled: false,
             productLineList: productLineNames.map(
-              (name): ProductLine => ({ id: name, name, manufacturerId: manufacturersList[index] })
+              (name): ProductLine => ({ id: name + '0', name, manufacturerId: manufacturersList[index] })
             ),
           });
         });
@@ -96,26 +96,22 @@ export class ContentService implements IContentService {
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
-      property: PropertyConstants.ProductType,
-      values: PropertyMapping.ProductTypeNameMap.get(fitting)(),
+      property:
+        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
+      values: [fitting],
     };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
-    if (discipline !== Discipline.Piping) {
-      const shapeFilter: ViewBodyFilter = {
-        property: '',
-        values: [],
-      }; //add implementation for filtering based on shape
-      bodyFilters = [...bodyFilters, shapeFilter];
-    }
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         if (!UserConfig.FeatureFlags[UserConfig.showBendablePipes]) {
-          if (fitting.toLocaleUpperCase() === 'BEND') {
+          if (fitting.toLocaleUpperCase() === 'ELBOW') {
             return data.filter((item) => !item.product.name.includes('Flexible'));
+          } else if (fitting.toLocaleUpperCase() === 'PIPE') {
+            return data.filter((item) => !item.product.name.includes('Bendable'));
           }
         }
         return data;

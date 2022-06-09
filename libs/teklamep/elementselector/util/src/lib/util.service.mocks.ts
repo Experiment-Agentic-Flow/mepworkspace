@@ -232,7 +232,7 @@ export class UtilServiceMocks {
 
   static get itemWithComponents() {
     return {
-      category: 'endpiece',
+      category: 'cap',
       components: UtilServiceMocks.components,
     };
   }
@@ -259,7 +259,7 @@ export class UtilServiceMocks {
 
   static get itemWithoutComponents() {
     return {
-      category: 'endpiece',
+      category: 'cap',
       components: [],
     };
   }
@@ -272,25 +272,25 @@ export class UtilServiceMocks {
 
   static get categories() {
     return new Map([
-      ['endpiece', [UtilServiceMocks.properties[0], UtilServiceMocks.properties[1]]],
-      ['bend', UtilServiceMocks.properties],
-      ['connection', UtilServiceMocks.properties],
+      ['cap', [UtilServiceMocks.properties[0], UtilServiceMocks.properties[1]]],
+      ['elbow', UtilServiceMocks.properties],
+      ['union', UtilServiceMocks.properties],
     ]);
   }
 
   static get categoriesKeys() {
     return [
       {
-        id: 'bend',
-        name: 'bend',
+        id: 'elbow',
+        name: 'elbow',
       },
       {
-        id: 'connection',
-        name: 'connection',
+        id: 'union',
+        name: 'union',
       },
       {
-        id: 'endpiece',
-        name: 'endpiece',
+        id: 'cap',
+        name: 'cap',
       },
     ];
   }
