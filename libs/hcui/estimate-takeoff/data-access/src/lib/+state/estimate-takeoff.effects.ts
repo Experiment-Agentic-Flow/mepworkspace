@@ -80,13 +80,19 @@ export class EstimateTakeoffEffects {
           map((assembly) => {
             const itemDescription = assembly.itemDescription;
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.successDuplicate', { itemDescription })
+              this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.successDuplicate', {
+                itemDescription,
+              })
             );
             return EstimateTakeoffActions.duplicateAssemblySuccess({ assembly });
           }),
           catchError(() => {
             const itemDescription = action.assembly.itemDescription;
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate', { itemDescription }));
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate', {
+                itemDescription,
+              })
+            );
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -155,15 +161,22 @@ export class EstimateTakeoffEffects {
         EstimateTakeoffActions.deleteAssemblyItem,
         EstimateTakeoffActions.addAssemblyItem
       ),
-      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isLengthCountAssembliesEnabled$),
-      filter(
-        ([action, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
-          selectedEstimateLineItem.isAssembly &&
-          !isLengthCountAssembliesEnabled
+      withLatestFrom(
+        this.estimateTakeoffFacade.selectedLineItem$,
+        this.stateService.isLengthCountAssembliesEnabled$,
+        this.stateService.isPriceLaborSplitEnabled$
       ),
-      switchMap(([action, selectedEstimateLineItem]) => {
+      filter(
+        ([_, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
+          selectedEstimateLineItem.isAssembly && !isLengthCountAssembliesEnabled
+      ),
+      switchMap(([_, selectedEstimateLineItem, __, isPriceLaborSplitEnabled]) => {
         return this.estimateItemService
-          .calculateAssemblyPriceLabor(selectedEstimateLineItem.quantity, selectedEstimateLineItem)
+          .calculateAssemblyPriceLabor(
+            selectedEstimateLineItem.quantity,
+            selectedEstimateLineItem,
+            isPriceLaborSplitEnabled
+          )
           .pipe(
             map((response) => {
               return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
@@ -187,24 +200,29 @@ export class EstimateTakeoffEffects {
         EstimateTakeoffActions.deleteAssemblyComponentItem,
         EstimateTakeoffActions.addAssemblyComponentItem
       ),
-      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isLengthCountAssembliesEnabled$),
-      filter(
-        ([action, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
-          selectedEstimateLineItem.isAssembly &&
-          isLengthCountAssembliesEnabled
+      withLatestFrom(
+        this.estimateTakeoffFacade.selectedLineItem$,
+        this.stateService.isLengthCountAssembliesEnabled$,
+        this.stateService.isPriceLaborSplitEnabled$
       ),
-      switchMap(([action, selectedEstimateLineItem]) => {
-        return this.estimateItemService.calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem).pipe(
-          map((response) => {
-            return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
-          }),
-          catchError(() => {
-            this.toastService.error(
-              this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
-            );
-            return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
-          })
-        );
+      filter(
+        ([_, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
+          selectedEstimateLineItem.isAssembly && isLengthCountAssembliesEnabled
+      ),
+      switchMap(([_, selectedEstimateLineItem, __, isPriceLaborSplitEnabled]) => {
+        return this.estimateItemService
+          .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false, isPriceLaborSplitEnabled)
+          .pipe(
+            map((response) => {
+              return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
+            }),
+            catchError(() => {
+              this.toastService.error(
+                this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+              );
+              return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
+            })
+          );
       })
     )
   );

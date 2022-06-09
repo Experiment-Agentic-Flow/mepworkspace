@@ -6,8 +6,11 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffDataAccessStateService extends StateService {
   isLengthCountAssembliesEnabled$: Observable<boolean>;
+  isPriceLaborSplitEnabled$: Observable<boolean>;
+
   constructor(private licenseFacade: LicenseFacade) {
     super();
     this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
+    this.isPriceLaborSplitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
   }
 }

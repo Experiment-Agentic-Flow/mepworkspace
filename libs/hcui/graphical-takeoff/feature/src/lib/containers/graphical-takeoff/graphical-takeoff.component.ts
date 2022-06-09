@@ -50,7 +50,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
-  showAssemblies$: Observable<boolean>;
+  showAssembliesTakeoff$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -63,7 +63,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         distinctUntilChanged()
       )
-      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));   
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
   ngOnInit() {
@@ -92,7 +92,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
 
-    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
+    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
 
     this.setupSaveAnnotations();
   }
@@ -132,8 +132,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
   }
 
-  onTakeOffToolbarCraftTableAssembly() {
-    this.setActiveBottomPanel(TakeoffBottomPanelType.CraftTableAssembly);
+  onTakeoffToolbarAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
   }
 
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
@@ -279,7 +279,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.currentAnnotationQuantities$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
-          skipWhile((quantity) => !quantity)
+          filter((quantity) => quantity != null)
         )
         .subscribe((quantity) => {
           if (quantity.countedLength > 0 || quantity.countedCount > 0) {

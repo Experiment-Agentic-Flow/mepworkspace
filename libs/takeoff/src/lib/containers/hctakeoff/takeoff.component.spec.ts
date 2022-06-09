@@ -6,16 +6,15 @@ import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ContentDataService } from '@hcworkspace/content-data';
-import { CanvasCommandRequest, initialTakeoffState } from '@hcworkspace/data-models/estimate-models';
-import { StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { initialTakeoffState, StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
   CanvasComponent,
   HoverPanelComponent,
   NotificationPanelComponent,
-  SelectedObjectBarComponent,
-  ToolsService
+  ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -41,8 +40,6 @@ import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/ta
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import { InstructionsService } from '../../services/instructions.service';
 import { TakeoffComponent } from './takeoff.component';
-
-
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -302,7 +299,6 @@ describe('TakeoffComponent', () => {
           MockComponent(NotificationPanelComponent),
           MockComponent(TakeoffTicksheetComponent),
           MockComponent(TicksheetTotalsComponent),
-          MockComponent(SelectedObjectBarComponent),
           MockComponent(HoverPanelComponent),
         ],
         imports: [
@@ -408,20 +404,6 @@ describe('TakeoffComponent', () => {
   });
 
   describe('onNotifyUser event handler', () => {
-    it('should set selected object when objectsSelectedCallBack event is received', () => {
-      const data = { clickPoint: { x: 1, y: 1 }, object: 'myobject' };
-      const event = { name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack, data: data };
-      component.onNotifyUser(event);
-      expect(component.selectedObject).toBe(data);
-      //  expect(component.displaySelectedObjectBar).toBeTruthy(); HON-1793
-    });
-
-    it('should hide selectedObjectBar and clear selectedObject when selectionClearedCallBack event is received', () => {
-      const event = { name: CANVAS_CALLBACK_NAME.selectionClearedCallBack, data: {} };
-      component.onNotifyUser(event);
-      expect(component.selectedObject).toBe(null);
-      expect(component.displaySelectedObjectBar).toBeFalsy();
-    });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', () => {
       const data = {

@@ -36,7 +36,7 @@ describe('GraphicalTakeoffComponent', () => {
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
         featureLengthCountAssemblies$: EMPTY,
-        enableCraftTableAssembly$: EMPTY,
+        isAssembliesTakeoffEnabled$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
@@ -371,18 +371,18 @@ describe('GraphicalTakeoffComponent', () => {
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
     });
 
-    it('should show craft table assembly component on bottom panel when Assemblies tab is clicked', () => {
+    it('should show assembly takeoff component on bottom panel when Assemblies tab is clicked', () => {
       component.isBottomPanelOpen = true;
       fixture.detectChanges();
 
-      takeoffToolbarComponent.craftAssemblyTableClicked.emit();
+      takeoffToolbarComponent.assembliesTakeoffClicked.emit();
       fixture.detectChanges();
 
       const takeoffBottomPanelComponent = fixture.debugElement
         .query(By.directive(TakeoffBottomPanelComponent))
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
-      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CraftTableAssembly);
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Assemblies);
     });
 
     it('should close bottom panel when same tab option clicked', () => {
@@ -828,6 +828,29 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(takeoffAddItemComponentReadyEventArgs.api.setQuantity).toHaveBeenCalledWith(22.5);
         expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(true);
+      }));
+
+      it('updateSelectedAssemblyQuantities should not be called when quantity is undefined', fakeAsync(() => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'updateSelectedAssemblyQuantities');
+        takeoffAddItemComponentReadyEventArgs = {
+          estimateLineItem: <EstimateLineItem>{ id: '1', isAssembly: true },
+          api: {
+            commit: () => { },
+            cancel: () => { },
+            clearItemQuantity: () => { },
+          },
+        };
+        component.featureLengthCountAssemblies = true;
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        tick(0);
+
+        canvasAssemblyQuantitiesChangeSubject.next(undefined);
+
+        expect(stateService.updateSelectedAssemblyQuantities).not.toHaveBeenCalled();
       }));
     });
 

@@ -46,7 +46,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
 import { AssemblyLengthCountDetailsComponent } from './components/assembly-length-count-details/assembly-length-count-details.component';
 import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
-import { CraftTableAssemblyComponent } from './components/craft-table-assembly/craft-table-assembly.component';
+import { AssembliesTakeoffComponent } from './components/assemblies-takeoff/assemblies-takeoff.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -96,11 +96,11 @@ export const estimateTakeoffRoutes = (menuType) => [
         },
       },
       {
-        path: 'craft-table-assembly',
+        path: 'assemblies',
         children: [
           {
             path: '',
-            component: CraftTableAssemblyComponent,
+            component: AssembliesTakeoffComponent,
           },
         ],
         data: {
@@ -179,7 +179,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthCellTemplateComponent,
     AssemblyLengthCountDetailsComponent,
     CountLengthEditCellTemplateComponent,
-    CraftTableAssemblyComponent,
+    AssembliesTakeoffComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory, {
     provide: TRANSLOCO_SCOPE,
@@ -197,7 +197,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
-    CraftTableAssemblyComponent
+    AssembliesTakeoffComponent
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {
