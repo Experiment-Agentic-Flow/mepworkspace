@@ -1,8 +1,8 @@
-export * from './lib/+state/license/license.actions';
+export * as LicenseActions from './lib/+state/license/license.actions';
 export * from './lib/+state/license/license.reducer';
 export * from './lib/+state/license/license.selectors';
 export * from './lib/+state/license/license.facade';
-export * from './lib/+state/customer/customer.actions';
+export * as CustomerActions from './lib/+state/customer/customer.actions';
 export * from './lib/+state/customer/customer.facade';
 export * from './lib/+state/customer/customer.reducer';
 export * from './lib/shared-mep-license-v3-data-access.module';
