@@ -2,7 +2,7 @@ import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
-import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -25,7 +25,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
 import { DefaultMeasurementUnitsComponent } from './components/default-measurement-units/default-measurement-units.component';
 import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
 import { KeyboardShortcutsManagementComponent } from './components/keyboard-shortcuts-management/keyboard-shortcuts-management.component';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import { ColorPickerModule } from 'ngx-color-picker';
 
 export const userSettingsRoutes: Route[] = [
@@ -42,7 +42,7 @@ export const userSettingsRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     DxDataGridModule,
     NgSelectModule,
     DxListModule,
@@ -56,7 +56,7 @@ export const userSettingsRoutes: Route[] = [
     RouterModule.forChild(userSettingsRoutes),
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     ColorPickerModule,
     SharedCanvasFrameworkFeatureModule,
   ],

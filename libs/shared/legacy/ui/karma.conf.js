@@ -10,8 +10,8 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-ui',
-      outputFile: 'shared-ui.xml',
+      outputDir: '../../../../testreports/shared-legacy-ui',
+      outputFile: 'shared-legacy-ui.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
@@ -21,7 +21,7 @@ module.exports = function (config) {
           subdir: 'html',
         },
       },
-      dir: join(__dirname, '../../../../testreports/shared-ui/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-legacy-ui/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

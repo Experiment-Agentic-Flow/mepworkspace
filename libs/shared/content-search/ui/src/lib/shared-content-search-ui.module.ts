@@ -10,7 +10,7 @@ import { SearchFilterComponent } from './default-components/search-filter/search
 import { SearchBreadcrumbComponent } from './default-components/search-breadcrumb/search-breadcrumb.component';
 import { ResultsGridComponent } from './default-components/search-results/results-grid.component';
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
 
@@ -23,7 +23,7 @@ import { BeginYourSearchComponent } from './default-components/begin-your-search
     TranslocoModule,
     TranslocoLocaleModule.init(),
     FormsModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     NgbTooltipModule,
     NgSelectModule,
   ],

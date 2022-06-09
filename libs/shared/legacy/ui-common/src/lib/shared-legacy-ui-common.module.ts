@@ -1,7 +1,7 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedSharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { TrimbleButtonComponent } from './components/trimble-button/trimble-button.component';
 import { TrimbleInputFieldComponent } from './components/trimble-input-field/trimble-input-field.component';
 import { UiCommonComponent } from './containers/ui-common/ui-common.component';
@@ -17,7 +17,7 @@ export const uiCommonRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init(), UtilsCommonModule, A11yModule],
+  imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init(), SharedSharedLegacyUtilsCommonModule, A11yModule],
   declarations: [
     TrimbleButtonComponent,
     TrimbleInputFieldComponent,
@@ -27,4 +27,4 @@ export const uiCommonRoutes: Route[] = [
   ],
   exports: [TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent],
 })
-export class UiCommonModule {}
+export class SharedLegacyUiCommonModule {}

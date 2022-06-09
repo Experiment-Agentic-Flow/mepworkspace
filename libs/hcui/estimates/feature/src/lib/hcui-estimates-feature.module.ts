@@ -4,12 +4,12 @@ import { ModuleWithProviders, NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
-import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -42,7 +42,7 @@ import { CopyJobComponent } from './components/copy-job/copy-job.component';
     CommonModule,
     RouterModule,
     HttpClientModule,
-    UiCommonModule,
+    SharedLegacyUiCommonModule,
     DxButtonModule,
     DxPopupModule,
     DxMenuModule,
@@ -52,14 +52,14 @@ import { CopyJobComponent } from './components/copy-job/copy-job.component';
     DxScrollViewModule,
     DxDropDownButtonModule,
     DxRadioGroupModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     NgSelectModule,
     DxDateBoxModule,
-    SharedUiModule,
-    HcuiSharedUiModule,
+    SharedLegacyUiModule,
+    HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     FlexLayoutModule,

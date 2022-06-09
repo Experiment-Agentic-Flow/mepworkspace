@@ -44,7 +44,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -163,7 +163,7 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
     LoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedLoginOrchestrationDataAccessModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedNavigationFeatureModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,

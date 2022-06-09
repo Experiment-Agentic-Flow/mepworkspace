@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/ipaddress',
-      outputFile: 'ipaddress.xml',
+      outputDir: '../../../../testreports/shared-legacy-ipaddress',
+      outputFile: 'shared-legacy-ipaddress.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/ipaddress/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-legacy-ipaddress/coverage'),
       thresholds: {
         global: {
           branches: 100,

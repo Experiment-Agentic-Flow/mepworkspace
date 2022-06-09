@@ -14,8 +14,8 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { StylesOverviewComponent } from './components/styles-overview/styles-overview.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import { NewStyleComponent } from './components/new-style/new-style.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -29,7 +29,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
   imports: [
     CommonModule,
     ColorPickerModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
@@ -38,7 +38,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     DxScrollViewModule,
     NgSelectModule,
     ReactiveFormsModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     AngularSvgIconModule,
     FormsModule,
     SharedCanvasFrameworkFeatureModule,

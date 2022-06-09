@@ -17,7 +17,7 @@
         "tsConfig": "libs/shared/legacy/ui/tsconfig.spec.json",
         "karmaConfig": "libs/shared/legacy/ui/karma.conf.js"
       },
-      "outputs": ["testreports/shared-ui"]
+      "outputs": ["testreports/shared-legacy-ui"]
     }
   },
   "generators": {

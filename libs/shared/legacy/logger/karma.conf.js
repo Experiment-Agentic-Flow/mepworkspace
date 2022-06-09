@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/logger',
-      outputFile: 'logger.xml',
+      outputDir: '../../../../testreports/shared-legacy-logger',
+      outputFile: 'shared-legacy-logger.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/logger/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-legacy-logger/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

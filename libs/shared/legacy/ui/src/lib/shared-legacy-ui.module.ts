@@ -57,4 +57,4 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
   ],
   entryComponents: [NavigationBreadcrumbsComponent],
 })
-export class SharedUiModule {}
+export class SharedLegacyUiModule {}

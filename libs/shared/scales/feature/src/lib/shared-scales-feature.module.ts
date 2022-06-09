@@ -1,10 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { ScalesSettingsComponent } from './components/scales-settings/scales-settings.component';
 import { NewScaleComponent } from './components/new-scale/new-scale.component';
 import {
@@ -24,10 +24,10 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 @NgModule({
   imports: [
     CommonModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     DxDataGridModule,
     DxPopupModule,
     DxListModule,
