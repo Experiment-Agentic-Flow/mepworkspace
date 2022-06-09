@@ -71,7 +71,7 @@ export class PointStyleRenderer {
     }
   }
 
-  toSVG(renderStyle) {
+  toSVG(renderStyle): string {
     const { circleStyle, symbolPointId, size, fill, stroke, left, top } = renderStyle
 
     switch (circleStyle) {
@@ -85,6 +85,7 @@ export class PointStyleRenderer {
       case CIRCLE_STYLES.triangle:
       case CIRCLE_STYLES.triangleOutline:
       case CIRCLE_STYLES.circle:
+      default:
         return this.canvasRenderer.toSVG(circleStyle, size, fill, stroke, left, top);
     }
 

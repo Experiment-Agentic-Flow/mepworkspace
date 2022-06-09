@@ -103,7 +103,7 @@ export class SvgRenderer {
     return _svgGroup;
   }
 
-  outputSVGGroup(svgUrl, options) {
+  outputSVGGroup(svgUrl, options): string {
     const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
     const _svgGroup = this.prepareSvgGroup(svgGroup, options);
     return _svgGroup.toSVG();

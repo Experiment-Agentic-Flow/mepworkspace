@@ -208,7 +208,7 @@ export class CanvasRenderer {
     return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
   }
 
-  toSVG(circleStyle, size, fill, stroke, left, top){
+  toSVG(circleStyle: string, size: number, fill: string, stroke: { width: number; color: string; }, left: number, top: number): string{
     const width = left * 2;
     const height = top * 2;
     const ctx = new libs.Canvas2SVG(width, height);
