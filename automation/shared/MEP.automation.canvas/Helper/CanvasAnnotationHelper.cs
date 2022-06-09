@@ -34,10 +34,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void ClickAndDragMouseFromOneLocationToAnother(Points start, Points end)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, start.X, start.Y).ClickAndHold().Perform();
-      actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, end.X, end.Y).Perform();
-      actions.SendKeys(Keys.Enter);
+       actions.MoveToElement(_canvasAnnotationPage.AnnotationCanvas, start.X, start.Y).ClickAndHold()
+         .MoveToElement(_canvasAnnotationPage.AnnotationCanvas, end.X, end.Y).Release().Perform();
     }
-
   }
 }
