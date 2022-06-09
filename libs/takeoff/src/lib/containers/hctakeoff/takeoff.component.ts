@@ -67,13 +67,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   editRotation = false;
   isEditingTicksheet = false;
 
-  selectedObjectPosition = {
-    position: 'absolute',
-    top: '100px',
-    left: '100px',
-    height: 'inherit',
-    overflow: 'visible'
-  };
 
   hoverPanelPosition = {
     position: 'absolute',
@@ -372,13 +365,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.toolChangedCallBack:
         this.handleToolChanged(event);
         break;
-      case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
-        this.openSelectedObjectBar(event.data);
-        this.loading = false;
-        break;
-      case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.closeSelectedObjectBar();
-        break;
       case CANVAS_CALLBACK_NAME.continueRunCallBack:
         this.handleContinueRun(event);
         break;
@@ -661,25 +647,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     });
     this.tools = [].concat(this.tools);
   }
-
-  // display and position divs for interacting and displaying content from the canvas
-  // these should be more intelligent and position the selected object bar roughly at the center and above the selected object
-  // both the selected object bar and the context menu should account for canvas and window edges
-  openSelectedObjectBar(data) {
-    this.displaySelectedObjectBar = false;
-    if (data.clickPoint) {
-      this.selectedObject = null;
-      this.selectedObjectPosition.left = data.clickPoint.x - 10 + 'px';
-      this.selectedObjectPosition.top = data.clickPoint.y - 20 + 'px';
-      this.selectedObject = data;
-    }
-  }
-
-  closeSelectedObjectBar() {
-    this.selectedObject = null;
-    this.displaySelectedObjectBar = false;
-  }
-
+  
   toggleHoverPanel(event) {
     this.displayHoverPanel = event.display;
     if (event.display) {

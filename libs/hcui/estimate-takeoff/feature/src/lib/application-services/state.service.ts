@@ -43,6 +43,7 @@ export abstract class StateService {
   abstract isQuantityColumnEnabled$: Observable<boolean>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   abstract splitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
