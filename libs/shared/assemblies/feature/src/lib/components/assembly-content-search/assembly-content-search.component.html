@@ -1,4 +1,8 @@
-<div class="assembly-content-container" *transloco="let t; read: 'assemblies.assembliesContentSearch'">
+<div
+  class="assembly-content-container"
+  fxLayout="column"
+  *transloco="let t; read: 'assemblies.assembliesContentSearch'"
+>
   <div class="assembly-toolbar-container">
     <dx-toolbar class="assembly-dx-toolbar">
       <dxi-item location="before">
@@ -11,6 +15,7 @@
   </div>
 
   <mep-content-search
+    fxFlex
     id="assemblyContentSearch"
     data-test="new-content-search"
     [options]="contentSearchOptions"

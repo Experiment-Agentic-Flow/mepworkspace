@@ -1,7 +1,7 @@
-<div id="assemblyPriceLaborContainer" *transloco="let t; read: 'assemblies.assemblyDetails'">
+<div id="assemblyPriceLaborContainer" fxLayout="column" *transloco="let t; read: 'assemblies.assemblyDetails'">
   <div class="separator"></div>
 
-  <div id="assemblyPriceLaborContent">
+  <div id="assemblyPriceLaborContent" fxFlexFill>
     <div id="priceLaborLabel">{{ t('priceLaborLabel') }}</div>
     <mep-assembly-price-labor-grid></mep-assembly-price-labor-grid>
   </div>
