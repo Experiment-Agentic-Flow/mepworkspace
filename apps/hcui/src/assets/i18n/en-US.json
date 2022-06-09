@@ -531,7 +531,7 @@
     },
     "auditTrail": "Audit Trail",
     "favoritesTakeoff": "Favorites",
-    "craftTableAssemblyTakeoff": "Assemblies",
+    "assembliesTakeoff": "Assemblies",
     "library": "Library",
     "customItemText": "Custom Items"
   },
