@@ -5,7 +5,7 @@ import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
-import { hot } from 'jasmine-marbles';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
@@ -30,6 +30,9 @@ describe('GraphicalTakeoffEffects', () => {
       userId$: of(''),
       userName$: of(''),
       enableDetachedWindows$: of(true),
+      get featureDevAutomaticFittings$() {
+        return of(false)
+      },
       notifyDetachedWindows() {}
     };
 
@@ -521,10 +524,12 @@ describe('GraphicalTakeoffEffects', () => {
   //end describe updateScaleSuccess$
 
   describe('deleteLineItems$', () => {
-    it('should dispatch deleteTakeoffSuccess action when there are no errors', () => {
+    fit('should call estimateTakeoffFacade.deleteLineItems method when there are no errors', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const stateService = TestBed.inject(StateService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItems');
+      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.deleteLineItems({
@@ -532,15 +537,11 @@ describe('GraphicalTakeoffEffects', () => {
           fittingId: "id1"
         }),
       });
-
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.deleteLineItems$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: 'id1' }),
-        })
-      );
+      effects.deleteLineItems$.subscribe();
+      getTestScheduler().flush();
 
-      expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalledWith(["id1", "id2"], "id1");
     })
   })
 
