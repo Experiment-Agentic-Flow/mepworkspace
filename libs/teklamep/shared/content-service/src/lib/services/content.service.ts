@@ -46,8 +46,11 @@ export class ContentService implements IContentService {
     };
     let manufacturersList = [];
     return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
-      map((data) => (data as any).classifications.items),
+      map((data) => (data as any)?.classifications.items),
       mergeMap((manufacturers) => {
+        if (!manufacturers) {
+          throw new Error('No manufacturers found with the provided filters');
+        }
         const requests = [];
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
