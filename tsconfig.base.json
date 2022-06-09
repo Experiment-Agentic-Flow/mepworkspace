@@ -59,6 +59,7 @@
       "@hcworkspace/hcui-legacy-takeoff-feature": ["libs/hcui/legacy/takeoff/feature/src/index.ts"],
       "@hcworkspace/hcui-legacy-takeoff-model": ["libs/hcui/legacy/takeoff/model/src/index.ts"],
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
+      "@hcworkspace/hcui/automatic-fittings/data-access": ["libs/hcui/automatic-fittings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [

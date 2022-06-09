@@ -52,6 +52,7 @@
     "hangers-e2e": "apps/hangers-e2e",
     "hcui": "apps/hcui",
     "hcui-attachments-feature": "libs/hcui/attachments/feature",
+    "hcui-automatic-fittings-data-access": "libs/hcui/automatic-fittings/data-access",
     "hcui-closeout-data-access": "libs/hcui/closeout/data-access",
     "hcui-closeout-feature": "libs/hcui/closeout/feature",
     "hcui-content-providers-feature": "libs/hcui/content-providers/feature",
