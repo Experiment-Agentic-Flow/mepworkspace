@@ -11,10 +11,7 @@ import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
-  constructor(
-    private translocoService: TranslocoService,
-    private nodeSolverService: NodeSolverService
-  ) {}
+  constructor(private translocoService: TranslocoService, private nodeSolverService: NodeSolverService) {}
 
   generateAutomaticFittings(
     annotationGroup: AnnotationGroup,
@@ -35,26 +32,24 @@ export class AutomaticFittingsSolverService {
       const annotationLines: Annotation[] = [];
       connectorPoint.connectionIds.forEach((connectionId) => {
         const annotationLine = annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId);
-        if(annotationLine.counted) {
+        if (annotationLine.counted) {
           annotationLines.push(annotationLine);
         }
       });
 
-      if(annotationLines.length === 2) {
+      if (annotationLines.length === 2) {
         const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
-      let angleFromNs = null;
-      let nameFromNs = null;
+        let angleFromNs = null;
 
         if (bendAngle > 0) {
-        ({ nameFromNs, angleFromNs } = this.getDetailFromNodeSolver(bendAngle, nameFromNs, angleFromNs));
+          angleFromNs = this.getDetailFromNodeSolver(bendAngle, angleFromNs);
 
-        const lineItemBendSolution = this.getLineItemBendSolution(
-          angleFromNs ?? bendAngle,
-          annotationGroup.id,
-          connectorPoint.id,
-          estimateLineItem,
-          nameFromNs
-        );
+          const lineItemBendSolution = this.getLineItemBendSolution(
+            angleFromNs ?? bendAngle,
+            annotationGroup.id,
+            connectorPoint.id,
+            estimateLineItem
+          );
 
           lineItemsBends.push(lineItemBendSolution);
         }
@@ -64,27 +59,25 @@ export class AutomaticFittingsSolverService {
     return of(lineItemsBends);
   }
 
-  private getDetailFromNodeSolver(bendAngle: number, nameFromNs: any, angleFromNs: any) {
+  private getDetailFromNodeSolver(bendAngle: number, angleFromNs: any) {
     const jsonNode = this.getNodeByAngle(bendAngle);
-    const nodeStatus = this.nodeSolverService.getNode(jsonNode);
+    const nodeResponse = this.nodeSolverService.getSolution(jsonNode);
 
-    nodeStatus.subscribe((node) => {
+    nodeResponse.subscribe((node) => {
       node?.solutions?.forEach((solution) => {
-        solution.elements.forEach((element) => {
+        solution.elements.find((element) => {
           if (
-            nameFromNs === null &&
-            element?.propertySet?.categoryName !== undefined &&
-            element.propertySet.categoryName !== null
+            element?.propertySet?.isMainElement === true &&
+            angleFromNs === null &&
+            element.propertySet.angle !== undefined &&
+            element.propertySet.angle !== null
           ) {
-            nameFromNs = element.propertySet.categoryName;
-          }
-          if (angleFromNs === null && element?.propertySet?.angle !== undefined && element.propertySet.angle !== null) {
             angleFromNs = element.propertySet.angle;
           }
         });
       });
     });
-    return { nameFromNs, angleFromNs };
+    return angleFromNs;
   }
 
   private getNodeByAngle(bendAngle: number) {
@@ -99,8 +92,7 @@ export class AutomaticFittingsSolverService {
     bendAngle: number,
     annotationGroupId: string,
     annotationId: string,
-    estimateLineItem: EstimateLineItem,
-    itemType
+    estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
     let itemDescription = `${this.translocoService.translate(
       'graphicalTakeoff.automaticFittings.bend'
@@ -124,7 +116,7 @@ export class AutomaticFittingsSolverService {
       isAssembly: false,
       itemDescription: itemDescription,
       itemId: null,
-      itemType: itemType ?? '',
+      itemType: '',
       labor: 0,
       laborTotal: 0,
       manufacturer: '',

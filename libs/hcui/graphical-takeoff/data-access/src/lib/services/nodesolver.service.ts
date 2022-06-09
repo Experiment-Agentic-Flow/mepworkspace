@@ -19,7 +19,7 @@ export class NodeSolverService {
     'Accept-Language': 'en-US',
   });
 
-  public getNode(message: any): Observable<any> {
+  public getSolution(message: any): Observable<any> {
     const url = this.env.nodesolverURI + `/api/v1/nodesolver/nodes`;
 
     return this.http
