@@ -34,7 +34,7 @@ const routes: Routes = [
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
-        isGainsightHidden: true,
+        isGainsightHidden: false,
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
@@ -61,7 +61,7 @@ const routes: Routes = [
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
-        isGainsightHidden: true,
+        isGainsightHidden: false,
         isUserSettingsHidden: false,
         isApplicationIconInteractive: true
       } as TopBarElements,
