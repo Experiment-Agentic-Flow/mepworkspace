@@ -174,7 +174,11 @@ describe('Svg Renderer', () => {
           }
         };
         spyOn(mockSvgObject, 'scaleToWidth');
-        svgRenderer.renderSvgGroup(mockSvgObject, '', '', '');
+        svgRenderer.renderSvgGroup(mockSvgObject, {
+          size: '',
+          fill:'',
+          strokeColor: '',
+        });
         expect(mockSvgObject.scaleToWidth).toHaveBeenCalled();
       });
 
@@ -190,7 +194,11 @@ describe('Svg Renderer', () => {
         };
 
         spyOn(mockSvgObject, 'scaleToHeight');
-        svgRenderer.renderSvgGroup(mockSvgObject, '', '', '');
+        svgRenderer.renderSvgGroup(mockSvgObject, {
+          size: '',
+          fill:'',
+          strokeColor: '',
+        });
         expect(mockSvgObject.scaleToHeight).toHaveBeenCalled();
       });
 
@@ -204,7 +212,11 @@ describe('Svg Renderer', () => {
           render(){
           }
         };
-        const result = svgRenderer.renderSvgGroup(mockSvgObject, '', '', '');
+        const result = svgRenderer.renderSvgGroup(mockSvgObject, {
+          size: '',
+          fill:'',
+          strokeColor: '',
+        });
         expect(result).toEqual(mockSvgObject);
 
       });
@@ -219,7 +231,11 @@ describe('Svg Renderer', () => {
           render(){
           }
         };
-        const result = svgRenderer.renderSvgGroup(mockSvgObject, '', 'FILL', 'STROKE');
+        const result = svgRenderer.renderSvgGroup(mockSvgObject, {
+          size: '',
+          fill:'FILL',
+          strokeColor: 'STROKE',
+        });
         expect(mockSvgObject._objects[0].fill).toEqual('FILL');
         expect(mockSvgObject._objects[0].stroke).toEqual('STROKE');
         expect(result).toEqual(mockSvgObject);
@@ -228,5 +244,27 @@ describe('Svg Renderer', () => {
     });
 
   });
+
+  describe('outputSVGGroup', () => {
+    it('should return the svg representation from the url', () => {
+      const fakeSVGString = '<svg>fake</svg>';
+      const mockSVGGroup = <any>{
+        objectCaching: true,
+        left: 0,
+        top: 0,
+        _objects: [],
+        toSVG: jasmine.createSpy().and.returnValue(fakeSVGString),
+        scaleToHeight: jasmine.createSpy()
+      }
+      spyOn(svgRenderer.cachedSVGsByUrl, 'get').and.returnValue(mockSVGGroup);
+
+      const result = svgRenderer.outputSVGGroup('fake-url', {});
+
+      expect(mockSVGGroup.toSVG).toHaveBeenCalled();
+      expect(result).toEqual(fakeSVGString);
+
+    });
+  });
+
 
 });
