@@ -50,7 +50,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
-  showAssemblies$: Observable<boolean>;
+  showAssembliesTakeoff$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -106,7 +106,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
 
-    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
+    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
 
     this.setupSaveAnnotations();
   }
@@ -146,8 +146,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
   }
 
-  onTakeOffToolbarCraftTableAssembly() {
-    this.setActiveBottomPanel(TakeoffBottomPanelType.CraftTableAssembly);
+  onTakeoffToolbarAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
   }
 
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {

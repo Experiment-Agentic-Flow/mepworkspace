@@ -349,6 +349,18 @@ describe('ContentService', () => {
     expect((service as any).helpers.httpGet).toHaveBeenCalledTimes(1);
   });
 
+  [
+    { source: undefined, expectedResult: undefined },
+    { source: {}, expectedResult: undefined },
+    { source: { contributors: [{ provider: 'stabi' }] }, expectedResult: { provider: 'stabi' } },
+  ].forEach((args) => {
+    it('getComponentContributors', () => {
+      const result = service.getComponentContributors(args.source, 'stabi');
+
+      expect(result).toEqual(args.expectedResult);
+    });
+  });
+
   using
     .cases(
       ['attributeSets.item.category', 'BEND', EType.String],

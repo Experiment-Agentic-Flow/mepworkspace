@@ -11,8 +11,6 @@ import {
   initialTreeViewState,
   reducerSelectableProperties,
   initialSelectablePropertiesState,
-  reducerTrimbleId,
-  initialTrimbleIdState,
   getSelectablePropertiesList,
   getTreeViewManufacturers,
   getCurrentFitting,
@@ -23,13 +21,11 @@ import {
   getFiltersDisabledStatus,
   initialEditComponentState,
   reducerEditComponent,
-  reducerCommonProperties,
   reducerSelectedItem,
   initialSelectedItemState,
   getSelectedManufacturer,
   getSelectedProductline,
   getSelectedProperties,
-  initialCommonPropertiesState,
 } from './elementselector-shell.reducer';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
@@ -170,28 +166,6 @@ describe('ESShell Reducer', () => {
         const result = reducerEditComponent(initialEditComponentState, action);
         expect(result.editComponent).toBe(expectedEditComponent);
         expect(result.isComponentLoading).toBe(expectedLoadingState);
-      });
-  });
-
-  describe('CommonProperties', () => {
-    it('undefined error state', () => {
-      const result = reducerCommonProperties(undefined, {} as any);
-      expect(result).toEqual(initialCommonPropertiesState);
-    });
-
-    using
-      .cases(
-        [{} as any, initialCommonPropertiesState.commonProperties],
-        [
-          ESActions.loadCommonProperties({
-            commonProperties: { manufacturerName: 'test' },
-          }),
-          { manufacturerName: 'test' },
-        ]
-      )
-      .it('actions', (action, expectedCommonProperties) => {
-        const result = reducerCommonProperties(initialCommonPropertiesState, action);
-        expect(result.commonProperties).toEqual(expectedCommonProperties);
       });
   });
 
@@ -529,33 +503,6 @@ describe('ESShell Reducer', () => {
       });
   });
 
-  describe('Trimble ID', () => {
-    it('undefined trimble id state', () => {
-      const result = reducerTrimbleId(undefined, {} as any);
-      expect(result).toEqual(initialTrimbleIdState);
-    });
-
-    using
-      .cases(
-        [
-          // unknown action
-          {} as any,
-          initialTrimbleIdState.trimbleId,
-        ],
-        [
-          // found trimble id
-          ESActions.foundTrimbleId({
-            trimbleId: newValue,
-          }),
-          newValue,
-        ]
-      )
-      .it('actions', (action, expectedTrimbleId) => {
-        const result = reducerTrimbleId(initialTrimbleIdState, action);
-        expect(result.trimbleId).toBe(expectedTrimbleId);
-      });
-  });
-
   describe('SelectedItem', () => {
     it('undefined selected item state', () => {
       const result = reducerSelectedItem(undefined, {} as any);
@@ -576,6 +523,13 @@ describe('ESShell Reducer', () => {
         [
           ESActions.changeSelectedItemProductLine({ productLine: newValue }),
           { ...initialSelectedItemState, productLineName: newValue },
+        ],
+        [
+          // found trimble id
+          ESActions.foundTrimbleId({
+            trimbleId: newValue,
+          }),
+          { ...initialSelectedItemState, trimbleId: newValue },
         ],
         [
           ESActions.changeSelectedItemProperties({
@@ -636,11 +590,6 @@ describe('ESShell Reducer', () => {
     it('getSelectablePropertiesLoading', () => {
       const results = getSelectablePropertiesLoadingScreen(storeState);
       expect(results).toBe(storeState.selectableProperties.showSelectablePropertiesLoading);
-    });
-
-    it('getTrimbleId()', () => {
-      const results = getTrimbleId(storeState);
-      expect(results).toBe(storeState.trimbleId.trimbleId);
     });
 
     it('getSelectedManufacturer', () => {
