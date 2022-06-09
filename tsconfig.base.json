@@ -55,6 +55,7 @@
       ],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
+      "@hcworkspace/hcui/automatic-fittings/data-access": ["libs/hcui/automatic-fittings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
@@ -112,6 +113,7 @@
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
       "@hcworkspace/shared/annotations/util": ["libs/shared/annotations/util/src/index.ts"],
+      "@hcworkspace/shared/application-error/feature": ["libs/shared/application-error/feature/src/index.ts"],
       "@hcworkspace/shared/application-guard/data-access": ["libs/shared/application-guard/data-access/src/index.ts"],
       "@hcworkspace/shared/application-settings/data-access": [
         "libs/shared/application-settings/data-access/src/index.ts"
@@ -174,7 +176,6 @@
       "@hcworkspace/shared/drawings/feature": ["libs/shared/drawings/feature/src/index.ts"],
       "@hcworkspace/shared/drawings/model": ["libs/shared/drawings/model/src/index.ts"],
       "@hcworkspace/shared/drawings/ui": ["libs/shared/drawings/ui/src/index.ts"],
-      "@hcworkspace/shared/application-error/feature": ["libs/shared/application-error/feature/src/index.ts"],
       "@hcworkspace/shared/estimates/data-access": ["libs/shared/estimates/data-access/src/index.ts"],
       "@hcworkspace/shared/estimates/feature": ["libs/shared/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimates/model": ["libs/shared/estimates/model/src/index.ts"],
