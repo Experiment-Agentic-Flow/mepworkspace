@@ -6,7 +6,7 @@ import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui-legacy-takeoff-data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -56,6 +56,10 @@ describe('Orchestration effects', () => {
       navigate() {},
     };
 
+    const annotationsFacadeStub: AnnotationsFacade = <any>{
+      deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
+    }
+
     const estimateTakeoffFacadeStub = <any>{
       get estimateItemToCreate$() {
         return EMPTY;
@@ -86,10 +90,6 @@ describe('Orchestration effects', () => {
       pendingEstimate$: EMPTY,
       pendingEstimateMode$: EMPTY,
     };
-
-    const annotationsFacadeStub: AnnotationsFacade = <any>{
-      deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
-    }
 
     const priceLaborServiceStub = <any>{
       calculateTotalPriceLabor(payload: PriceLaborPayload) {},
@@ -138,7 +138,6 @@ describe('Orchestration effects', () => {
         { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -180,20 +179,6 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe("deleteEstimateLineItemsSuccess$", () => {
-    it("should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsSuccess action", () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-
-      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: "id" }) });
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.deleteEstimateLineItemsSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith("id");
-    })
-  })
-
   describe('createProjectFromEstimateCreation$', () => {
     it('should dispatch a createProjectFromEstimateCreation action when manageEstimateWithNewProject is dispatched', () => {
       actions$ = hot('a', {
@@ -232,13 +217,11 @@ describe('Orchestration effects', () => {
   describe('createEstimateWhenNewProjectWasCreated$', () => {
     it('should dispatch actions to selectProject, createEstimate and resetUsedWorkBreakdowns when createProjectFromEstimateCreationSuccess is dispatched', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of(<any>{projectId: null});
+      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
 
       actions$ = hot('a', {
-        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(
-          {id: 'test', name: 'test', rootId: 'test'}
-        ),
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -246,8 +229,8 @@ describe('Orchestration effects', () => {
       expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('(abc)', {
           a: ProjectsActions.selectProject('test'),
-          b: EstimateActions.createEstimate({ estimate: <any>{projectId: 'test'} }),
-          c: WbsActions.resetUsedWorkBreakdowns()
+          b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
+          c: WbsActions.resetUsedWorkBreakdowns(),
         })
       );
     });
@@ -256,23 +239,35 @@ describe('Orchestration effects', () => {
   describe('editEstimateWhenNewProjectWasCreated$', () => {
     it('should dispatch an editEstimate action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of(<any>{projectId: null});
+      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
 
       actions$ = hot('a', {
-        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(
-          {id: 'test', name: 'test', rootId: 'test'}
-        ),
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('a', {
-          a: EstimateActions.editEstimate({estimate: <any>{projectId: 'test'}})
+          a: EstimateActions.editEstimate({ estimate: <any>{ projectId: 'test' } }),
         })
       );
     });
+  });
+
+  describe("deleteEstimateLineItemsSuccess$", () => {
+    it("should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsSuccess action", () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: "id" }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.deleteEstimateLineItemsSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith("id");
+    })
   });
 
   describe('navigateToDrawings$', () => {
@@ -907,7 +902,7 @@ describe('Orchestration effects', () => {
       const estimateLineItem = <any>{ id: '1234', isAssembly: false };
       actions$ = hot('a', {
         a: EstimateTakeoffActions.generateAutoFittingsWithLineItems({
-          estimateLineItem: estimateLineItem
+          estimateLineItem: estimateLineItem,
         }),
       });
 
