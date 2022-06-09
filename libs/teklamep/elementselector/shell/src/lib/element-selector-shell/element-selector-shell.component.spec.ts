@@ -31,10 +31,8 @@ import {
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
-  TrimbleIdState,
   EditComponentState,
   SelectedItemState,
-  CommonPropertiesState,
 } from '../+state/elementselector-shell.reducer';
 import * as actions from '../+state/elementselector-shell.actions';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
@@ -53,9 +51,7 @@ describe('ElementSelectorShellComponent', () => {
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
-    trimbleId: TrimbleIdState;
     editComponent: EditComponentState;
-    commonProperties: CommonPropertiesState;
     selectedItem: SelectedItemState;
     userInfo: fromSharedState.UserInfoState;
   }>;
@@ -152,18 +148,16 @@ describe('ElementSelectorShellComponent', () => {
       fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
-    trimbleId: {
-      trimbleId: 'test_trimbleId',
-    },
     editComponent: {
       editComponent: undefined,
+      commonProperties: {},
       isComponentLoading: false,
     },
-    commonProperties: { commonProperties: {} },
     selectedItem: {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
       properties: [],
+      trimbleId: 'test_trimbleId',
     },
     userInfo: {
       user: {
@@ -212,9 +206,7 @@ describe('ElementSelectorShellComponent', () => {
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
-        trimbleId: TrimbleIdState;
         editComponent: EditComponentState;
-        commonProperties: CommonPropertiesState;
         selectedItem: SelectedItemState;
         userInfo: fromSharedState.UserInfoState;
       }>
@@ -223,9 +215,7 @@ describe('ElementSelectorShellComponent', () => {
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
-      trimbleId: TrimbleIdState;
       editComponent: EditComponentState;
-      commonProperties: CommonPropertiesState;
       selectedItem: SelectedItemState;
       userInfo: fromSharedState.UserInfoState;
     }>;
@@ -347,9 +337,9 @@ describe('ElementSelectorShellComponent', () => {
     .it('loadCommonProperties', (commonProperties, parameterToHaveBeenCalledWith) => {
       spyOnProperty(UserConfig, 'CommonProperties').and.returnValue(commonProperties);
 
-      spyOn((component as any).storeCommonProperties, 'dispatch').and.callFake(() => {});
+      spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
       (component as any).initialize();
-      expect((component as any).storeCommonProperties.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+      expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
   using
@@ -357,7 +347,7 @@ describe('ElementSelectorShellComponent', () => {
     .it('setTrimbleId', (returnedTrimbleId, buttonEnableState) => {
       store.setState({
         ...mockedState,
-        trimbleId: { trimbleId: returnedTrimbleId },
+        selectedItem: { ...mockedState.selectedItem, trimbleId: returnedTrimbleId },
       });
       component.currentError = undefined;
 
@@ -382,6 +372,7 @@ describe('ElementSelectorShellComponent', () => {
           manufacturerName: returnedManufacturerName,
           productLineName: returnedProductLineName,
           properties: retunedProperties,
+          trimbleId: mockedState.selectedItem.trimbleId,
         },
       });
 
@@ -501,11 +492,11 @@ describe('ElementSelectorShellComponent', () => {
     });
 
   it('disableUiInteractions', () => {
-    spyOn((component as any).storeTrimbleId, 'dispatch');
+    spyOn((component as any).storeSelectedItem, 'dispatch');
 
     (component as any).disableUiInteraction();
 
-    expect((component as any).storeTrimbleId.dispatch).toHaveBeenCalledWith(
+    expect((component as any).storeSelectedItem.dispatch).toHaveBeenCalledWith(
       actions.foundTrimbleId({ trimbleId: null })
     );
     expect((component as any).storeFilters.dispatch).toHaveBeenCalledWith(
