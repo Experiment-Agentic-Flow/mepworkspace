@@ -246,6 +246,16 @@ export class ContentService implements IContentService {
   }
 
   /**
+   * Get specified contributor from the source
+   * @param source
+   * @param contributorName
+   * @returns
+   */
+  getComponentContributors(source: any, contributorName: string) {
+    return source?.contributors?.find((contributor) => contributor.provider === contributorName);
+  }
+
+  /**
    * Gets json property
    * @param source any
    * @param element any
