@@ -12,15 +12,22 @@ export class SvgRenderer {
 
   setCanvasContext = (canvasContext) => (this.ctx = canvasContext);
 
-  renderFromCacheByUrl(svgUrl, size = null, fill = null, strokeColor = null, cacheMissCallback = null,  left = 0,
-                       top = 0) {
+  renderFromCacheByUrl(
+    svgUrl,
+    size = null,
+    fill = null,
+    strokeColor = null,
+    cacheMissCallback = null,
+    left = 0,
+    top = 0
+  ) {
     const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
     if (!svgGroup) {
       this.cacheByUrl(svgUrl, cacheMissCallback).catch(console.warn);
       throw `SVG render of "${svgUrl}" is not cached.`;
     }
 
-    return this.renderSvgGroup(svgGroup, {size, fill, strokeColor, left, top});
+    return this.renderSvgGroup(svgGroup, { size, fill, strokeColor, left, top });
   }
 
   public cacheByUrl(svgUrl, callback = null): Promise<void> {
