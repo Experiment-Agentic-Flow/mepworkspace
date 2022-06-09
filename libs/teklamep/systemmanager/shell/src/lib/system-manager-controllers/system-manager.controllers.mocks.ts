@@ -17,5 +17,7 @@ export class SystemManagerRequestControllerMock {
 
   public getSelectedDicipline() {}
 
+  public getAccessToken() {}
+
   public closeWindow(output: string) {}
 }
