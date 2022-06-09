@@ -58,14 +58,14 @@ describe('FiltersService', () => {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Piping,
       shape: { id: RoundShape, name: RoundShape },
-      fitting: 'flowpath',
+      fitting: 'pipe',
       expectedCategories: pipeCategories,
     },
     {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Ventilation,
       shape: { id: RoundShape, name: RoundShape },
-      fitting: 'flowpath',
+      fitting: 'pipe',
       expectedCategories: pipeCategories,
     },
     {
@@ -79,7 +79,7 @@ describe('FiltersService', () => {
       openMode: OpenMode.ForFittings,
       discipline: Discipline.Piping,
       shape: { id: RectangularShape, name: RectangularShape },
-      fitting: 'bendrect',
+      fitting: 'elbow',
       expectedCategories: ductFittingsCategories,
     },
   ].forEach((args) => {

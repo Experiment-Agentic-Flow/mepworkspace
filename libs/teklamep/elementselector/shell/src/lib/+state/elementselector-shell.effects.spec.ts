@@ -518,7 +518,7 @@ describe('ElementSelectorEffects', () => {
   using
     .cases(
       [null, null, 'Tee'],
-      [{ product: { class: 'Elbow', type: '-' } }, null, 'bend'],
+      [{ product: { class: 'Elbow', type: '-' } }, null, 'elbow'],
       [null, { category: 'SADDLEROUNDROUND' }, 'saddleroundround']
     )
     .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting) => {
@@ -530,7 +530,7 @@ describe('ElementSelectorEffects', () => {
       spyOn(service, 'loadCategories').and.returnValue(
         of({
           categoriesMap: new Map<string, Property[]>([
-            ['Bend', []],
+            ['Elbow', []],
             ['Double Tee', []],
           ]),
           defaultFitting: 'Tee',
@@ -541,7 +541,7 @@ describe('ElementSelectorEffects', () => {
         hot('-a', {
           a: actions.loadFittingsSuccess({
             fittingsMap: new Map<string, Property[]>([
-              ['Bend', []],
+              ['Elbow', []],
               ['Double Tee', []],
             ]),
             newFitting: expectedNewFitting,
