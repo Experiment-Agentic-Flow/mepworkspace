@@ -3,7 +3,7 @@ import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'welcome',
+  applicationHome: 'assemblies',
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   aptrinsicKey: '',
