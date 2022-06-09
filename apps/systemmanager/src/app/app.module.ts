@@ -13,7 +13,7 @@ import { environment } from '../environments/environment';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { AuthorizationInterceptor } from 'libs/teklamep/shared/content-service/src/lib/interceptors/authorization-interceptor.service';
+import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/content-service';
 
 @NgModule({
   declarations: [AppComponent],

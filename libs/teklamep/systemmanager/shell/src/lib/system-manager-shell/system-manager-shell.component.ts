@@ -96,15 +96,14 @@ export class SystemManagerShellComponent implements OnInit {
    * @param index
    * @returns
    */
-  onSelectDiscipline(index: number, isPreseelcted: boolean = false) {
+  onSelectDiscipline(index: number, isPreselected: boolean = false) {
     this.selectedDisciplineIndex = index;
     if (index === this.unselectIndex) {
       this.systemTypeList = [];
       this.onSelectSystemType(this.unselectIndex);
       return;
-    } else {
-      if (!isPreseelcted)
-        this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectDiscipline(this.disciplineList[index].name), {});
+    } else if (!isPreselected) {
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectDiscipline(this.disciplineList[index].name), {});
     }
     this.setUserInputs(undefined, undefined);
     this.disableDeleteButtonAndNameCodeList(true, false);
