@@ -31,36 +31,36 @@ describe('PanZoomEventsProcessor', () => {
   });
 
   describe('onKeyDown', () => {
-    it('should pan left on right arrow', () => {
+    it('should pan left on ctrl + right arrow', () => {
       (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
-      const key = { keyCode: 39 } as KeyboardEvent;
+      const key = { keyCode: 39, ctrlKey: true } as KeyboardEvent;
 
       panZoomEventsProcessor.onKeyDown(key);
 
       expect(ActiveCanvas.relativePan).toHaveBeenCalledWith(new fabric.Point(-75, 0));
     });
 
-    it('should pan up on down arrow', () => {
+    it('should pan up on ctrl + down arrow', () => {
       (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
-      const key = { keyCode: 40 } as KeyboardEvent;
+      const key = { keyCode: 40, ctrlKey: true } as KeyboardEvent;
 
       panZoomEventsProcessor.onKeyDown(key);
 
       expect(ActiveCanvas.relativePan).toHaveBeenCalledWith(new fabric.Point(0, -75));
     });
 
-    it('should pan right on left arrow', () => {
+    it('should pan right on ctrl + left arrow', () => {
       (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
-      const key = { keyCode: 37 } as KeyboardEvent;
+      const key = { keyCode: 37, ctrlKey: true } as KeyboardEvent;
 
       panZoomEventsProcessor.onKeyDown(key);
 
       expect(ActiveCanvas.relativePan).toHaveBeenCalledWith(new fabric.Point(75, 0));
     });
 
-    it('should pan down on up arrow', () => {
+    it('should pan down on ctrl + up arrow', () => {
       (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
-      const key = { keyCode: 38 } as KeyboardEvent;
+      const key = { keyCode: 38, ctrlKey: true } as KeyboardEvent;
 
       panZoomEventsProcessor.onKeyDown(key);
 
