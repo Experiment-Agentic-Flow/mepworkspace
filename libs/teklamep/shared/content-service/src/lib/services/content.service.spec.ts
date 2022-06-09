@@ -73,6 +73,16 @@ describe('ContentService', () => {
     expect(service.getProductClassifications).toHaveBeenCalledTimes(3);
   });
 
+  it('getManufacturersAndProductLines - emptyResult', async () => {
+    spyOn(service, 'getProductClassifications').and.returnValue(of(null));
+
+    try {
+      await service.getManufacturersAndProductLines('', ['bend', 'tee']).toPromise();
+    } catch (ex) {
+      expect(ex.message).toEqual('No manufacturers found with the provided filters');
+    }
+  });
+
   using
     .cases(
       ['Piping', [], 'bend'],
@@ -337,6 +347,18 @@ describe('ContentService', () => {
     expect((service as any).getView).toHaveBeenCalledWith([]);
     expect((service as any).helpers.getViewFiltersUrl).toHaveBeenCalledTimes(1);
     expect((service as any).helpers.httpGet).toHaveBeenCalledTimes(1);
+  });
+
+  [
+    { source: undefined, expectedResult: undefined },
+    { source: {}, expectedResult: undefined },
+    { source: { contributors: [{ provider: 'stabi' }] }, expectedResult: { provider: 'stabi' } },
+  ].forEach((args) => {
+    it('getComponentContributors', () => {
+      const result = service.getComponentContributors(args.source, 'stabi');
+
+      expect(result).toEqual(args.expectedResult);
+    });
   });
 
   using

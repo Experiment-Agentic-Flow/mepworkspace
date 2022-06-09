@@ -9,7 +9,7 @@ import { FlagField, TwineException, Undefined } from "@hcworkspace/ecui/utils-co
 import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { environment } from 'apps/ecui/src/environments/environment';
+//import { environment } from 'apps/ecui/src/environments/environment';
 
 // tslint:disable:member-ordering
 
@@ -526,10 +526,10 @@ export class CostItem extends CostItemBase {
               costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
             }
 
-            CostItem.debugAlertIfDiff(
-                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
-                costItem.quantityAdjusted, 
-                "quantityAdjusted diff ways of calc not matching, when chaneg takeoffQty");
+            // CostItem.debugAlertIfDiff(
+            //     takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
+            //     costItem.quantityAdjusted, 
+            //     "quantityAdjusted diff ways of calc not matching, when chaneg takeoffQty");
               
         } else { // group row are the inverse - the totals are locked down so we back-calc
             if (takeoffQuantityAdjusted) {
@@ -564,14 +564,14 @@ export class CostItem extends CostItemBase {
             costItem.grossUnitCost = takeoffQuantityAdjusted ? (costItem.grossTotal / takeoffQuantityAdjusted) : 0;
         }
 
-        if ( ! environment.production) {
-            const inconsistentField = CostItem.calculationIsInconsistentOn(costItem, costTypeFlags, takeoffQuantityAdjusted, isGroupRow);
-            if  (inconsistentField) {
-                console.log("recalcFromTakeoffQuantity costItem has an inconsistency: " + inconsistentField);
-                // step through here
-                CostItem.calculationIsInconsistentOn(costItem, costTypeFlags, takeoffQuantityAdjusted, isGroupRow);                
-            }
-        }
+        // if ( ! environment.production) {
+        //     const inconsistentField = CostItem.calculationIsInconsistentOn(costItem, costTypeFlags, takeoffQuantityAdjusted, isGroupRow);
+        //     if  (inconsistentField) {
+        //         console.log("recalcFromTakeoffQuantity costItem has an inconsistency: " + inconsistentField);
+        //         // step through here
+        //         CostItem.calculationIsInconsistentOn(costItem, costTypeFlags, takeoffQuantityAdjusted, isGroupRow);                
+        //     }
+        // }
 
 
         const trackableChangeUpdate = this.getChanges("", "", "", costItem);
@@ -903,10 +903,10 @@ export class CostItem extends CostItemBase {
                             const matTakeoffQty = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
                             costItem.quantityAdjustment = CostItem.calculateAdjustment(costItem.quantityAdjusted, matTakeoffQty, this.quantityAdjustmentMethod);
                             costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
-                            CostItem.debugAlertIfDiff(
-                                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
-                                costItem.quantityAdjusted, 
-                                "quantityAdjusted diff ways of calc not matching, when changed quantity");
+                            // CostItem.debugAlertIfDiff(
+                            //     takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
+                            //     costItem.quantityAdjusted, 
+                            //     "quantityAdjusted diff ways of calc not matching, when changed quantity");
                         } else {
                             costItem.conversionAdjusted = costItem.quantityAdjusted / takeoffQuantityAdjusted;
                             costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
@@ -1134,10 +1134,10 @@ export class CostItem extends CostItemBase {
                                 costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
                                 costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
                                 costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                                CostItem.debugAlertIfDiff(
-                                    takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
-                                    costItem.quantityAdjusted, 
-                                    "quantityAdjusted diff ways of calc not matching, when changed unitCostAdjusted");
+                                // CostItem.debugAlertIfDiff(
+                                //     takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
+                                //     costItem.quantityAdjusted, 
+                                //     "quantityAdjusted diff ways of calc not matching, when changed unitCostAdjusted");
                             }
                         }
                         break;
@@ -1171,22 +1171,22 @@ export class CostItem extends CostItemBase {
         return trackableChangeUpdate;
     }
 
-    private static debugAlertIfDiff(val1: number, val2: number, message: string) {
-        if (environment.env !== "dev")
-            return;
+    // private static debugAlertIfDiff(val1: number, val2: number, message: string) {
+    //     if (environment.env !== "dev")
+    //         return;
 
-        if (Math.abs(val1 - val2) > 0.0001) {
-            //alert(message + " "  + val1 + "   " + val2);
-            console.log(message + " "  + val1 + "   " + val2);
-        }
-    }
+    //     if (Math.abs(val1 - val2) > 0.0001) {
+    //         //alert(message + " "  + val1 + "   " + val2);
+    //         console.log(message + " "  + val1 + "   " + val2);
+    //     }
+    // }
 
-    private static debugAlert(message: string) {
-        if (environment.env !== "dev")
-            return;
+    // private static debugAlert(message: string) {
+    //     if (environment.env !== "dev")
+    //         return;
 
-        alert(message);
-    }
+    //     alert(message);
+    // }
 
     public getChanges(id: string, typeId: string, fieldNameChanged: string, costItem: CostItem, fieldNameExclude?: string): TrackableChangeUpdate {
         const trackableChangeUpdate = new TrackableChangeUpdate(id, typeId, fieldNameChanged);
@@ -1630,10 +1630,10 @@ export class CostItem extends CostItemBase {
           costItem.total = costItem.unitCost * takeoffQuantityAdjusted;
           costItem.totalAdjusted = costItem.unitCostAdjusted * takeoffQuantityAdjusted;
           costItem.quantityAdjusted = CostItem.calculateAdjustedFromBase(costItem.quantity, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
-          CostItem.debugAlertIfDiff(
-              takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
-            costItem.quantityAdjusted, 
-            "quantityAdjusted diff ways of calc not matching, when initialized");
+        //   CostItem.debugAlertIfDiff(
+        //       takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
+        //     costItem.quantityAdjusted, 
+        //     "quantityAdjusted diff ways of calc not matching, when initialized");
         }
 
         if (costItem.rate) {

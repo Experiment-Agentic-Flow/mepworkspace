@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultSecondaryButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
@@ -55,10 +55,13 @@ export class OrdersComponent implements OnInit {
     this.ordersToolbarItems = [
       {
         location: 'before',
-        html:
-          '<a id="returnToBOM" href="/bomlist" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp; ' +
-          this.translocoService.translateObject('procurementProjects.returnToBOM') +
-          '</a>',
+        html: `<a id="returnToBOM" href="/bomlist" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;${this.translocoService.translateObject(
+          'procurementProjects.returnToBOM'
+        )}</a>`,
+      },
+      {
+        ...defaultSecondaryButtonToolbarItem,
+        text: this.translocoService.translateObject('procurementProjects.projectDetails.orders.save'),
       },
     ] as MEPToolbarItem[];
   }

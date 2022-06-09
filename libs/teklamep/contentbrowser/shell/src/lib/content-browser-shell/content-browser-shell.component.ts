@@ -69,7 +69,10 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-    if (UserConfig.TrimbleIdForEdit) {
+    if (UserConfig.PreselectedProductType) {
+      this.navbarDisabled = true;
+    }
+    if (UserConfig.IsEditMode) {
       this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
       this.primaryButtonTextName = 'edit';
     }

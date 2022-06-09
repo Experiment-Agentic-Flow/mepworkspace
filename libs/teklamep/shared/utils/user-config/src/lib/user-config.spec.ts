@@ -34,6 +34,7 @@ describe('UserConfig', () => {
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
+          isEditMode: true,
           featureFlags: '{"test":true}',
           commonProperties: '{"productLine":"SANHA Therm"}',
         },
@@ -48,6 +49,7 @@ describe('UserConfig', () => {
         { productLine: 'SANHA Therm' },
         'inputObject',
         true,
+        true,
       ],
       [
         null,
@@ -57,10 +59,11 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
         {},
         {},
         'inputObject',
+        false,
         false,
       ],
       [
@@ -75,6 +78,7 @@ describe('UserConfig', () => {
         {},
         {},
         'inputObject',
+        false,
         false,
       ],
       [
@@ -89,6 +93,7 @@ describe('UserConfig', () => {
         {},
         {},
         'wrongInputObjectName',
+        false,
         false,
       ]
     )
@@ -106,7 +111,8 @@ describe('UserConfig', () => {
         featureFlags,
         commonProperties,
         inputObjectName,
-        isDisciplineGiven
+        isDisciplineGiven,
+        isEditMode
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
@@ -129,8 +135,10 @@ describe('UserConfig', () => {
         expect(UserConfig.CommonProperties).toEqual(commonProperties);
         expect(resultObjectName).toBe(resultObject);
         expect(UserConfig.StringEmpty).toEqual('');
+        expect(UserConfig.IsEditMode).toEqual(isEditMode);
       }
     );
+
   using
     .cases(
       ['', OpenMode.ForFlowpaths],
@@ -148,7 +156,7 @@ describe('UserConfig', () => {
 
   using
     .cases(
-      ['', Discipline.Piping.toLocaleLowerCase()],
+      ['', undefined],
       ['Piping', Discipline.Piping.toLowerCase()],
       ['Ventilation', Discipline.Ventilation.toLowerCase()]
     )
@@ -227,5 +235,11 @@ describe('UserConfig', () => {
     UserConfig.resetPreselectedProductType();
 
     expect(UserConfig.PreselectedProductType).toEqual('');
+  });
+
+  it('set access token', () => {
+    const token = 'token';
+    (UserConfig as any).AccessToken = token;
+    expect(UserConfig.AccessToken).toEqual(token);
   });
 });

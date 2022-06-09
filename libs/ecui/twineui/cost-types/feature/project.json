@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/twineui/cost-types/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/cost-types/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-twineui-cost-types-feature"]
+      "outputs": ["testreports/ecui-cost-types-feature"]
     }
   },
   "schematics": {

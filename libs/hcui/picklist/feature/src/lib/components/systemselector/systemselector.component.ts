@@ -4,7 +4,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
-import { StateService } from '@hcworkspace/content-data';
+import { StateService } from '@hcworkspace/hcui-legacy-content-data';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { ContextSetting, SystemSetupViewModel, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
@@ -13,7 +13,7 @@ import { System } from '../../models/system.model';
 @Component({
   selector: 'mep-systemselector',
   templateUrl: './systemselector.component.html',
-  styleUrls: ['./systemselector.component.scss']
+  styleUrls: ['./systemselector.component.scss'],
 })
 export class SystemselectorComponent implements OnInit {
   @ViewChild(NgSelectComponent, { static: true }) selectBox: NgSelectComponent;
@@ -34,7 +34,7 @@ export class SystemselectorComponent implements OnInit {
     type: 'default',
     width: '100%',
     elementAttr: { id: 'btnSave' },
-    useSubmitBehavior: true
+    useSubmitBehavior: true,
   };
 
   constructor(
@@ -48,7 +48,7 @@ export class SystemselectorComponent implements OnInit {
 
   ngOnInit() {
     this.systems$ = this.picklistService.getEstimateSystemSetup(this.estimateIndustry).pipe(
-      tap(x => {
+      tap((x) => {
         this.defaultMeasurementSystem = x[0].measurementSystem;
         this.selectBox.open();
       })
@@ -72,8 +72,8 @@ export class SystemselectorComponent implements OnInit {
       let isUkLicense = false;
       let isCHLicense = false;
 
-      this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => (isUkLicense = result));
-      this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe(result => (isCHLicense = result));
+      this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe((result) => (isUkLicense = result));
+      this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (isCHLicense = result));
 
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
         id: Guid.create().toString(),
@@ -89,12 +89,12 @@ export class SystemselectorComponent implements OnInit {
         jobItem: false,
         measurementSystem: uomNewSystem,
         originalSeedSystemId: null,
-        discriminator: isUkLicense ? Discriminator.UK : isCHLicense ? Discriminator.CH : Discriminator.US
+        discriminator: isUkLicense ? Discriminator.UK : isCHLicense ? Discriminator.CH : Discriminator.US,
       };
 
       this.systemSelected.emit(newEstimateSystemFromTenant);
     }
 
     return { id: Guid.create().toString(), name: name, tag: true };
-  }
+  };
 }
