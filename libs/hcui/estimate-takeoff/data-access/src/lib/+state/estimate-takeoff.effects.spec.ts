@@ -934,13 +934,15 @@ describe('EstimateTakeoffEffects', () => {
   describe("deleteEstimateLineItems$", () => {
     it('should call deleteEstimateLineItem() method and dispatch deleteLineItemSuccess when the service result is valid', () => {
       const stateService: StateService = TestBed.inject(StateService);
+      const toastServiceStub = TestBed.inject(ToastService);
       stateService.isLengthCountAssembliesEnabled$ = of(true);
       stateService.selectedEstimateId$ = of("id3");
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
+      const createToastSpy = spyOn(toastServiceStub, 'success');
 
-      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ["id1", "id2"]}));
+      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ["id1", "id2"], fittingId: "id"}));
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
@@ -949,7 +951,8 @@ describe('EstimateTakeoffEffects', () => {
         () => {}
       );
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
+      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: 'id' }));
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
       expect(serviceSpy).toHaveBeenCalledWith(["id1", "id2"], 'id3');
     });
 
@@ -964,7 +967,7 @@ describe('EstimateTakeoffEffects', () => {
       const errorMessage = { message: 'Server error' };
       spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2'] }));
+      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
 
       const emits = [];
       effect.deleteEstimateLineItems$.subscribe(

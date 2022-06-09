@@ -125,7 +125,8 @@ describe('EstimateTakeoff Actions', () => {
   it('should return deleteLineItems action', () => {
     expect(
       EstimateTakeoffActions.deleteLineItems({
-        itemIds: ['id1', 'id2']
+        itemIds: ['id1', 'id2'],
+        fittingId: "id"
       }).type
     ).toBe('[EstimateTakeoff] Delete Line Items');
   });

@@ -46,6 +46,8 @@ import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/m
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { emitKeypressEvents } from 'readline';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -85,6 +87,10 @@ describe('Orchestration effects', () => {
       pendingEstimate$: EMPTY,
       pendingEstimateMode$: EMPTY,
     };
+
+    const annotationsFacadeStub: AnnotationsFacade = <any>{
+      deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
+    }
 
     const priceLaborServiceStub = <any>{
       calculateTotalPriceLabor(payload: PriceLaborPayload) {},
@@ -133,6 +139,7 @@ describe('Orchestration effects', () => {
         { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -173,6 +180,20 @@ describe('Orchestration effects', () => {
       );
     });
   });
+
+  describe("deleteEstimateLineItemsSuccess$", () => {
+    it("should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsSuccess action", () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: "id" }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.deleteEstimateLineItemsSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith("id");
+    })
+  })
 
   describe('createProjectFromEstimateCreation$', () => {
     it('should dispatch a createProjectFromEstimateCreation action when manageEstimateWithNewProject is dispatched', () => {

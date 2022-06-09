@@ -26,7 +26,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ToggleButtonComponent } from '@hcworkspace/shared/ui';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { ComponentRef } from '@angular/core';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
@@ -919,7 +918,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
-      stateService.selectedDrawing$=of(<any>{id: "100", estimateId: "200"});
+      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
       fixture.detectChanges();
 
       component.measureType = ItemMeasureType.Length;
@@ -936,12 +935,11 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id" });
-
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
+      component.measureTypeValue$ = of(ItemMeasureType.Length);
+      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "100"});
       fixture.detectChanges();
 
       const automaticFittingsToggle = fixture.debugElement
