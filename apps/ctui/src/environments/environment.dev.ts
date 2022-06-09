@@ -3,10 +3,10 @@ import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'welcome',
+  applicationHome: 'assemblies',
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
-  aptrinsicKey: '',
+  aptrinsicKey: 'AP-DWFABTWVGCBM-2',
   assetManagerEnvironment: 'stg',
   assetURI: 'https://dev-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
