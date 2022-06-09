@@ -58,7 +58,7 @@ describe('Orchestration effects', () => {
 
     const annotationsFacadeStub: AnnotationsFacade = <any>{
       deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
-    }
+    };
 
     const estimateTakeoffFacadeStub = <any>{
       get estimateItemToCreate$() {
@@ -138,6 +138,7 @@ describe('Orchestration effects', () => {
         { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -269,7 +270,7 @@ describe('Orchestration effects', () => {
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith("id");
     })
   });
-
+  
   describe('navigateToDrawings$', () => {
     it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched and the drawingList feature flag is true', () => {
       const router = TestBed.inject(Router);
