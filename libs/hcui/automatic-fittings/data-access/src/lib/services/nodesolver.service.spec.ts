@@ -1,3 +1,4 @@
+
 /* eslint-disable prefer-arrow/prefer-arrow-functions */
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { TestBed } from '@angular/core/testing';
@@ -9,8 +10,7 @@ import { NodeSolverService } from './nodesolver.service';
 import { Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
-import { GraphicalTakeoffConfig } from '../config/graphical-takeoff-config';
-
+import { AutoFittingsConfig } from '../config/auto-fittings.config';
 @Injectable()
 class MockHttpClient {
   post(): Observable<any> {
@@ -18,7 +18,7 @@ class MockHttpClient {
   }
 }
 
-const config: GraphicalTakeoffConfig = <any>{
+const config: AutoFittingsConfig = <any>{
   nodesolverURI: 'https://nodeSolverTest',
 };
 
@@ -35,7 +35,7 @@ describe('NodeSolverService', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         NodeSolverService,
-        { provide: GraphicalTakeoffConfig, useFactory: () => config },
+        { provide: AutoFittingsConfig, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: HttpClient, useClass: MockHttpClient },
       ],

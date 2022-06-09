@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { TestBed, inject } from '@angular/core/testing';
 import { Catalog, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
