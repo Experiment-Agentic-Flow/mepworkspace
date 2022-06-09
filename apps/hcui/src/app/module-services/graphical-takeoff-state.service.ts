@@ -22,6 +22,7 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   featureLengthCountAssemblies$: Observable<boolean>;
   featureDevAutomaticFittings$: Observable<boolean>;
+  featureAutomaticFittings$: Observable<boolean>;
   enableCraftTableAssembly$: Observable<boolean>
   isAssembliesTakeoffEnabled$: Observable<boolean>
 
@@ -52,6 +53,7 @@ export class GraphicalTakeoffStateService extends StateService {
       map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
         return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       }));
+    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {

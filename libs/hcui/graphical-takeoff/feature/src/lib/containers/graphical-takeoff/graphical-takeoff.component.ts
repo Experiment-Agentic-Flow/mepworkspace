@@ -3,7 +3,7 @@ import {
   EstimateLineItem,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -51,6 +51,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
   showAssembliesTakeoff$: Observable<boolean>;
+  showAssemblies$: Observable<boolean>;
+  isDevAutomaticFittings: boolean;
+  isAutomaticFittings: boolean;
 
   constructor(
     private stateService: StateService,
@@ -107,6 +110,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
 
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
+
+    this.stateService.featureDevAutomaticFittings$.pipe(take(1)).subscribe((featureDevAutomaticFittings) => {
+      this.isDevAutomaticFittings = featureDevAutomaticFittings;
+    });
+
+    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
+      this.isAutomaticFittings = featureAutomaticFittings;
+    });
 
     this.setupSaveAnnotations();
   }
@@ -238,12 +249,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCanvasAnnotationsDeleted({ itemId, itemDescription }) {
-    this.deleteTakeoff(itemId, itemDescription || null);
-  }
-
-  onCanvasDeleteAutomaticFittings({ itemIds, fittingId }) {
-    this.graphicalTakeoffFacade.deleteLineItems(itemIds, fittingId);
+  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete: takeoffIdsToDelete }) {
+    if(this.isDevAutomaticFittings && this.isAutomaticFittings) {
+      this.graphicalTakeoffFacade.deleteLineItems(takeoffIdsToDelete, itemId);
+    } else {
+      this.deleteTakeoff(itemId, itemDescription || null);
+    }
   }
 
   onScaleChanged = (scaleData) =>

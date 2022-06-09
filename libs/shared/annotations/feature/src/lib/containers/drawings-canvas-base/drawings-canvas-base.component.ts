@@ -164,7 +164,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
-  public itemIdsToDelete: string[] = [];
+  public takeoffIdsToDelete: string[] = [];
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
@@ -211,8 +211,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   isFeatureQuantityColumn: boolean;
   isLengthCountAssemblies: boolean;
-  isDevAutomaticFittings: boolean;
-  isAutomaticFittings: boolean;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -284,15 +282,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
       this.isLengthCountAssemblies = featureLengthCountAssemblies;
     });
-
-    this.stateService.featureDevAutomaticFittings$.pipe(take(1)).subscribe((featureDevAutomaticFittings) => {
-      this.isDevAutomaticFittings = featureDevAutomaticFittings;
-    });
-
-    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
-      this.isAutomaticFittings = featureAutomaticFittings;
-    });
-
   }
 
   getScalesData() {
@@ -1086,26 +1075,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.updateSelectedMatches(selectedMatches);
   }
 
-  private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
+  private deleteAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
     let annotationsList = [];
-    this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
-      annotationsList = annotationGroups
-        .find((annotationGroup) => {
-          return annotationGroup.id === annotationObject.groupId;
-        })?.annotations
-    });
-    let takeoffIds = [...new Set(annotationsList.map((annotation) => annotation.takeoffId))] as string[];
+    annotationsList = this.annotationGroups?.find((annotationGroup) => {
+      return annotationGroup.id === args.groupId;
+    })?.annotations;
+    
+    let takeoffIds = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
 
-    if (annotationObject.takeoffId) {
+    if (args.takeoffId) {
       if (this.stateService.canDeleteLinkedAnnotations()) {
-        this.takeoffIdToDelete = annotationObject.takeoffId;
-        this.itemIdsToDelete = takeoffIds;
+        this.takeoffIdToDelete = args.takeoffId;
+        this.takeoffIdsToDelete = takeoffIds;
         this.isDeleteTakeoffDialogVisible = true;
       } else {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       }
     } else {
-      this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);
+      this.annotationsFacade.deleteAnnotationGroupById(args.groupId);
     }
   }
 
@@ -1346,20 +1333,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff() {
-    if(this.isDevAutomaticFittings && this.isAutomaticFittings) {
-      this.canvasDeleteAutomaticFittings.emit({
-        itemIds: this.itemIdsToDelete,
-        fittingId: this.takeoffIdToDelete
-      });
-      this.itemIdsToDelete = [];
-    }
-    else {
-      this.canvasAnnotationsDeleted.emit({
+    this.canvasAnnotationsDeleted.emit({
         itemId: this.takeoffIdToDelete,
         itemDescription: null,
-      });
-      this.takeoffIdToDelete = null;
-    }
+        takeoffIdsToDelete: this.takeoffIdsToDelete ?? [],
+    });
+    this.takeoffIdToDelete = null;
+    this.takeoffIdsToDelete = [];
 
     this.hideDeleteTakeoffDialog();
   }

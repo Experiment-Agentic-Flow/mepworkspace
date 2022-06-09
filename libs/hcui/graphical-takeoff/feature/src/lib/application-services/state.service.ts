@@ -11,6 +11,7 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract featureLengthCountAssemblies$: Observable<boolean>;
   abstract featureDevAutomaticFittings$: Observable<boolean>;
+  abstract featureAutomaticFittings$: Observable<boolean>;
   abstract enableCraftTableAssembly$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract cancelCurrentTakeoff();
