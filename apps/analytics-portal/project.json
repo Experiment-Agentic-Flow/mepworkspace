@@ -5,7 +5,7 @@
       "style": "scss"
     }
   },
-  "root": "",
+  "root": "apps/analytics-portal/",
   "sourceRoot": "apps/analytics-portal/src",
   "prefix": "app",
   "targets": {
@@ -75,7 +75,37 @@
             "output": "index.html"
           }
         },
-        "production": {
+        "prod": {
+          "fileReplacements": [
+            {
+              "replace": "apps/analytics-portal/src/environments/environment.ts",
+              "with": "apps/analytics-portal/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "extractCss": true,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "2mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "index": {
+            "input": "apps/analytics-portal/src/index.prod.html",
+            "output": "index.html"
+          }
+        },
+        "prod-eu": {
           "fileReplacements": [
             {
               "replace": "apps/analytics-portal/src/environments/environment.ts",

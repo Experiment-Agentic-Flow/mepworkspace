@@ -531,7 +531,7 @@
     },
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
-    "craftTableAssemblyTakeoff": "Baugruppe",
+    "assembliesTakeoff": "Baugruppe",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
@@ -544,7 +544,7 @@
       "success": "Anmerkungen wurden erfolgreich zusammengeführt",
       "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
     "drawingCompare": {
       "drawingCompareFailed": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     }

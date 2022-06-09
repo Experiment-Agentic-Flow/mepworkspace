@@ -46,8 +46,11 @@ export class ContentService implements IContentService {
     };
     let manufacturersList = [];
     return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
-      map((data) => (data as any).classifications.items),
+      map((data) => (data as any)?.classifications.items),
       mergeMap((manufacturers) => {
+        if (!manufacturers) {
+          throw new Error('No manufacturers found with the provided filters');
+        }
         const requests = [];
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
@@ -240,6 +243,16 @@ export class ContentService implements IContentService {
         return this.helpers.httpGet<FilterResponse>(this.helpers.getViewFiltersUrl(result.viewId, requestedFields));
       })
     );
+  }
+
+  /**
+   * Get specified contributor from the source
+   * @param source
+   * @param contributorName
+   * @returns
+   */
+  getComponentContributors(source: any, contributorName: string) {
+    return source?.contributors?.find((contributor) => contributor.provider === contributorName);
   }
 
   /**

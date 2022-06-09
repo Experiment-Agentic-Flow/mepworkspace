@@ -6,7 +6,7 @@ import { browser, by, element } from 'protractor';
 
 export class AppPage {
   readonly stringEmpty = '';
-  request = require('superagent');
+  fetch = require('node-fetch');
 
   navigateTo(token: string, environment: string) {
     let url = browser.baseUrl + '?';
@@ -45,9 +45,7 @@ export class AppPage {
   }
 
   getPropertiesFromGridContainer(index: any) {
-    return this.getElementFromGridContainer()
-      .get(index)
-      .element(by.className('desc-container'));
+    return this.getElementFromGridContainer().get(index).element(by.className('desc-container'));
   }
 
   getNoSelectTextSpan() {
@@ -66,19 +64,16 @@ export class AppPage {
     return element(by.className('cancel_button'));
   }
 
- getConnectButtonText() {
+  getConnectButtonText() {
     return this.getConnectButton().getText();
   }
 
- getCancelButtonText() {
+  getCancelButtonText() {
     return this.getCancelButton().getText();
   }
 
-
   getConnectionDetailContainer() {
-    return element(by.className('solution-details')).element(
-      by.className('solution-container')
-    );
+    return element(by.className('solution-details')).element(by.className('solution-container'));
   }
 
   getPropertyValuesFromDetailArea(index: any) {
@@ -109,9 +104,15 @@ export class AppPage {
       username: `${browser.params.credentials.username}`,
       password: `${browser.params.credentials.password}`,
     };
-    return await this.request
-      .post(`${browser.params.credentials.url}authentications/v3/Authentication/testing/`)
-      .send(jsonContent)
-      .set('Content-Type', 'application/json');
+
+    const result = await this.fetch(`${browser.params.credentials.url}authentications/v3/Authentication/testing/`, {
+      method: 'POST',
+      body: JSON.stringify(jsonContent),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    return result.json();
   }
 }
