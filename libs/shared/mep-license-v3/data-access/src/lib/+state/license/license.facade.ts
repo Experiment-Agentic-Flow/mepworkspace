@@ -5,8 +5,6 @@ import * as LicenseActions from './license.actions';
 import * as fromLicense from './license.reducer';
 import { licenseQuery } from './license.selectors';
 
-
-
 @Injectable()
 export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLicenseLoaded);
@@ -15,10 +13,10 @@ export class LicenseFacade {
   featureFlagData$ = this.store.select(licenseQuery.getFlagsData);
   flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
 
-  constructor(private store: Store<fromLicense.LicensePartialState>) {}
+  constructor(private store: Store<fromLicense.LicensePartialState>) { }
 
   newCustomerSelection(customer: Customer) {
-    this.store.dispatch(LicenseActions.newCustomerSelection({ customer: customer }));
+    this.store.dispatch(LicenseActions.newCustomerSelection({ customer }));
   }
 
   sameCustomerSelection() {

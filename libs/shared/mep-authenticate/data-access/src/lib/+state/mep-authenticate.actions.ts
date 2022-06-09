@@ -18,6 +18,7 @@ export enum MepAuthenticateActionTypes {
   Login = '[MepAuthenticate] Login',
   AuthenticatedLogin = '[MepAuthenticate] Authenticating Login',
   LoginIsValid = '[MepAuthenticate] Login Is Valid',
+  DeleteLicense = '[MepAuthenticate] Delete License'
 }
 
 export class SetToken implements Action {
@@ -38,6 +39,9 @@ export class ClearToken implements Action {
   readonly type = MepAuthenticateActionTypes.CLEAR_TOKEN;
 }
 
+export class DeleteLicense implements Action {
+  readonly type = MepAuthenticateActionTypes.DeleteLicense;
+}
 export class Logout implements Action {
   readonly type = MepAuthenticateActionTypes.Logout;
 }
@@ -106,3 +110,4 @@ export type MepAuthenticateActionsUnion =
   | LoginIsValid
   | TokenRefreshSuccess
   | TokenRefreshFailed
+  | DeleteLicense
