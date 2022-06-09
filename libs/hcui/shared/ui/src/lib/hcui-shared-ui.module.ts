@@ -2,7 +2,7 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -22,8 +22,8 @@ import { NotificationCardComponent } from './components/messages/notification-ca
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ColorSelectorComponent } from './components/color-selector/color-selector.component';
 import { A11yModule } from '@angular/cdk/a11y';
-import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
@@ -37,7 +37,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
   imports: [
     CommonModule,
     RouterModule,
-    UiCommonModule,
+    SharedLegacyUiCommonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     NgSelectModule,
@@ -48,9 +48,9 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     DxAccordionModule,
     NgbTooltipModule,
     A11yModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     FormsModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     DxToolbarModule,
     DxTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
@@ -96,7 +96,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     },
   ],
 })
-export class HcuiSharedUiModule {
+export class HcuiSharedLegacyUiModule {
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);
   }

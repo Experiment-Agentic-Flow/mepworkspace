@@ -65,7 +65,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -192,7 +192,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,

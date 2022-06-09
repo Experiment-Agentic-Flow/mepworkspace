@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/utils-common',
-      outputFile: 'utils-common.xml',
+      outputDir: '../../../../testreports/shared-legacy-utils-common',
+      outputFile: 'shared-legacy-utils-common.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/utils-common/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-legacy-utils-common/coverage'),
     },
   });
 };

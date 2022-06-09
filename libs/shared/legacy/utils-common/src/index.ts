@@ -1,4 +1,4 @@
-export * from './lib/utils-common.module';
+export * from './lib/shared-legacy-utils-common.module';
 export * from './lib/services/toast/toast.service';
 export * from './lib/services/dateUtils/dateutils.service';
 export * from './lib/directives/busy.directive';

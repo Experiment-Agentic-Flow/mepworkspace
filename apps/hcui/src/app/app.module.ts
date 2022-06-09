@@ -84,7 +84,7 @@ import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
-import { IpaddressModule } from '@hcworkspace/shared-legacy-ipaddress';
+import { SharedLegacyIpaddressModule } from '@hcworkspace/shared-legacy-ipaddress';
 import { LoggerModule } from '@hcworkspace/shared-legacy-logger';
 import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui-legacy-luckinsmodule';
 import {
@@ -160,7 +160,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -171,7 +171,7 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/views/data-access';
 import { TakeoffModule } from '@hcworkspace/hcui-legacy-takeoff-feature';
-import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
 import {
   StateService as UtilsCommonStateServiceInterface,
   UtilsCommonModule,
@@ -445,10 +445,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiEstimatesDataAccessModule,
     HcuiPicklistFeatureModule,
     HcuiProjectsDataAccessModule,
-    UiCommonModule,
+    SharedLegacyUiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     ContentDataModule.forRoot(contentDataConfig),
-    IpaddressModule.forRoot(ipAddressConfig),
+    SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
     HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
     StoreModule.forRoot(reducers, {
       metaReducers,
@@ -498,7 +498,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,

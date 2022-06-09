@@ -1,16 +1,16 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { SharedUtilModule } from './shared-util.module';
+import { SharedLegacyUiCommonModule } from './ui-common.module';
 
-describe('SharedUtilModule', () => {
+describe('SharedLegacyUiCommonModule', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [SharedUtilModule],
+        imports: [SharedLegacyUiCommonModule],
       }).compileComponents();
     })
   );
 
   it('should create', () => {
-    expect(SharedUtilModule).toBeDefined();
+    expect(SharedLegacyUiCommonModule).toBeDefined();
   });
 });

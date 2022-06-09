@@ -17,10 +17,10 @@ import { WindowToken, windowProvider } from './window';
     EffectsModule.forFeature([IpaddressEffects]),
   ],
 })
-export class IpaddressModule {
-  public static forRoot(config: IpAddressConfig): ModuleWithProviders<IpaddressModule> {
+export class SharedLegacyIpaddressModule {
+  public static forRoot(config: IpAddressConfig): ModuleWithProviders<SharedLegacyIpaddressModule> {
     return {
-      ngModule: IpaddressModule,
+      ngModule: SharedLegacyIpaddressModule,
       providers: [
         {
           provide: IpAddressConfigService,

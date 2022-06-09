@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ViewsPanelComponent } from './components/views-panel/views-panel.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
@@ -13,7 +13,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     CommonModule,
     SharedStylesFeatureModule,
     TranslocoModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     FormsModule,
     ReactiveFormsModule,
     NgxTrimDirectiveModule,
