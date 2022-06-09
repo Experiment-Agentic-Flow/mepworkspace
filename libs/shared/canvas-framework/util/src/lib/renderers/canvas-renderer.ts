@@ -173,7 +173,7 @@ export class CanvasRenderer {
       this.ctx.lineTo(x2, y1);
     });
   }
-  
+
   private renderRotated(rotationInDeg: number, renderCallback){
     const rotationInRad = rotationInDeg * Math.PI / 180
     this.ctx.rotate(rotationInRad);
