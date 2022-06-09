@@ -18,7 +18,7 @@ import { ManageExtendedWbsCellTemplateComponent } from './components/templates/m
 import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ReactiveFormsModule } from '@angular/forms';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 
 @NgModule({
   imports: [
@@ -35,7 +35,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedUiModule
+    SharedUiModule,
   ],
   declarations: [
     WbsExtendedSelectionComponent,

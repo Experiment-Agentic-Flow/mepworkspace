@@ -2,7 +2,7 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -22,8 +22,8 @@ import { NotificationCardComponent } from './components/messages/notification-ca
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ColorSelectorComponent } from './components/color-selector/color-selector.component';
 import { A11yModule } from '@angular/cdk/a11y';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
@@ -54,7 +54,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     DxToolbarModule,
     DxTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
-    NgxTrimDirectiveModule
+    NgxTrimDirectiveModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -82,7 +82,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     AutoFocusDirective,
     PricingLaborComponent,
     AccordionComponent,
-    LengthCountAssemblyComponent
+    LengthCountAssemblyComponent,
   ],
 
   providers: [
@@ -90,11 +90,11 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader
+        loader: scopeLoader,
       },
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 export class HcuiSharedUiModule {
   static overrideTranslations(translation: any) {

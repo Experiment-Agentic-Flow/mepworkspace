@@ -9,7 +9,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';

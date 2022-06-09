@@ -84,8 +84,8 @@ import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
-import { IpaddressModule } from '@hcworkspace/ipaddress';
-import { LoggerModule } from '@hcworkspace/logger';
+import { IpaddressModule } from '@hcworkspace/shared-legacy-ipaddress';
+import { LoggerModule } from '@hcworkspace/shared-legacy-logger';
 import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui-legacy-luckinsmodule';
 import {
   SharedAnnotationsDataAccessModule,
@@ -160,7 +160,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -171,8 +171,11 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/views/data-access';
 import { TakeoffModule } from '@hcworkspace/hcui-legacy-takeoff-feature';
-import { UiCommonModule } from '@hcworkspace/ui-common';
-import { StateService as UtilsCommonStateServiceInterface, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import {
+  StateService as UtilsCommonStateServiceInterface,
+  UtilsCommonModule,
+} from '@hcworkspace/shared-legacy-utils-common';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';

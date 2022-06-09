@@ -6,7 +6,7 @@ import { of, BehaviorSubject, EMPTY } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('MepCustomerComponent', () => {
