@@ -14,8 +14,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _webDriverManager = WebDriverManager;
     }
     // By Elements
-    private By _styleDropdown = By.Id("style-selector");
-    private By _styleDropdown2 = By.CssSelector("[_nghost-ldi-c528][_ngcontent-ldi-c529] div > div span:nth-of-type(2)");
+    private By _styleDropdown = By.CssSelector("[_nghost-ldi-c528][_ngcontent-ldi-c529] div > div span:nth-of-type(2)");
     private By _layerDropdown = By.Id("layer-selector");
     private By _annotationType = By.ClassName("annotation-type");
     private By _userName = By.ClassName("annotation-type");
@@ -25,16 +24,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     // IWebElement elements
     private IWebElement styleDropdown => WebDriver.FindElement(_styleDropdown);
-    private IWebElement styleDropdown2 => WebDriver.FindElement(_styleDropdown2);
     private IWebElement layerDropdown => WebDriver.FindElement(_layerDropdown);
     private IWebElement annotationType => WebDriver.FindElement(_annotationType);
     private IWebElement userName => WebDriver.FindElement(_userName);
     private IWebElement areaQuantity => WebDriver.FindElement(_areaQuantity);
     private IWebElement perimeterQuantity => WebDriver.FindElement(_perimeterQuantity);
 
-    //Methods
+    // Methods
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(styleDropdown, _styleDropdown);
-    public string ReturnTextStyleDropdown2() => ActionsHelper.ReturnText(styleDropdown2, _styleDropdown2);
     public string ReturnTextLayerDropdown() => ActionsHelper.ReturnText(layerDropdown, _layerDropdown);
     public string ReturnTextAnnotationType() => ActionsHelper.ReturnText(annotationType, _annotationType);
     public string ReturnTextUserName() => ActionsHelper.ReturnText(userName, _userName);

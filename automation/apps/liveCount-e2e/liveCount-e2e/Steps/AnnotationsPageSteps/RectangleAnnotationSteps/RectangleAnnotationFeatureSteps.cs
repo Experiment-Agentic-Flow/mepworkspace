@@ -75,11 +75,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(100, 150);
     }
 
-    [Then(@"I validate (.*), (.*), (.*) and (.*) from Annotation Properties Side Panel")]
+    [Then(@"I validate (.*), (.*), (.*), (.*), (.*), and (.*) from Annotation Properties Side Panel")]
     public void ThenIValidateAndFromAnnotationPropertiesSidePanel(string styleName, string layerName, string annotation, string userName, string area, string perimeter)
     {
       _graphicalTakeoffAnnotationSidePanel.ReturnTextStyleDropdown().ShouldBe(styleName);
-      _graphicalTakeoffAnnotationSidePanel.ReturnTextStyleDropdown2().ShouldBe(styleName);
       _graphicalTakeoffAnnotationSidePanel.ReturnTextLayerDropdown().ShouldBe(layerName);
       _graphicalTakeoffAnnotationSidePanel.ReturnTextAnnotationType().ShouldBe(annotation);
       _graphicalTakeoffAnnotationSidePanel.ReturnTextUserName().ShouldBe(userName);

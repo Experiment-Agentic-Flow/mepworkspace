@@ -85,8 +85,8 @@ namespace liveCount_e2e.Features.Annotations
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw rectangle annotation using layer and style")]
         [Xunit.TraitAttribute("FeatureTitle", "Rectangle Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw rectangle annotation using layer and style")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "Default", "Default", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "148.02 ft", "48.67 ft", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "148.02 ft", "48.67 ft", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "Default", "Default", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "91.84 ft", "38.33 ft", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "91.84 ft", "38.33 ft", new string[0])]
         [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1 : 500", "Default", "Default", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "375.61 m", "105.79 ft", new string[0])]
         [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1 : 500", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "77.52 m", "77.52 m", new string[0])]
         public void DrawRectangleAnnotationUsingLayerAndStyle(string regionIndustry, string unitOfMeasure, string drawing, string scale, string layerName, string styleName, string annotation, string userName, string area, string perimeter, string[] exampleTags)
@@ -130,7 +130,8 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 10
-  testRunner.Then(string.Format("I validate {0}, {1}, {2}, {3}, {4} and {5} from Annotation Properties Side Panel", styleName, layerName, annotation, userName, area, perimeter), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.Then(string.Format("I validate {0}, {1}, {2}, {3}, {4}, and {5} from Annotation Properties Side Panel" +
+                            "", layerName, styleName, annotation, userName, area, perimeter), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
