@@ -15,7 +15,7 @@ describe('ToolsProvider', () => {
     stateService = <any>{
       selectNextDrawing() { },
       selectPreviousDrawing() { },
-      previouslySelectedDrawing() { },
+      selectPreviouslySelectedDrawing() { },
       selectNextSelectedDrawing() { },
     }
     spyOnAllFunctions(stateService);
