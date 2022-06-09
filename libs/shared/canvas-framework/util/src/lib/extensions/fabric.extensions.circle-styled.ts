@@ -32,7 +32,7 @@ export class FabricExtensionsCircleStyled {
       pointStyleRenderer.render(renderCanvas, renderStyle);
     };
 
-    fabric.Circle.prototype.toSVG = function  () {
+    fabric.Circle.prototype.toSVG = function () {
       const renderStyle = {
         circleStyle: this.circleStyle,
         symbolPointId: this.symbolPointId,
