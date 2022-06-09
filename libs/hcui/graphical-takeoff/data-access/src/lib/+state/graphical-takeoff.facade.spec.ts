@@ -87,6 +87,6 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(GraphicalTakeoffFacade);
       subject.deleteLineItems(["id1", "id2"], "id1");
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItems({itemIds: ["id1", "id2"], fittingId: "id1" }));
-    })
-  })
+    });
+  });
 });

@@ -542,8 +542,8 @@ describe('GraphicalTakeoffEffects', () => {
       getTestScheduler().flush();
 
       expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalledWith(["id1", "id2"], "id1");
-    })
-  })
+    });
+  });
 
   describe('updateAnnotationGroup', () => {
     it('should call updateLineItemQuantity on the estimateTakeoffFacade', () => {
