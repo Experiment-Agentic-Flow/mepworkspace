@@ -47,7 +47,6 @@ import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/da
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { emitKeypressEvents } from 'readline';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
