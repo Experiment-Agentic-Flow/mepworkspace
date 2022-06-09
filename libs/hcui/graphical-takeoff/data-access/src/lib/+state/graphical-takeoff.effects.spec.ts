@@ -524,7 +524,7 @@ describe('GraphicalTakeoffEffects', () => {
   //end describe updateScaleSuccess$
 
   describe('deleteLineItems$', () => {
-    fit('should call estimateTakeoffFacade.deleteLineItems method when there are no errors', () => {
+    it('should call estimateTakeoffFacade.deleteLineItems method when there are no errors', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const stateService = TestBed.inject(StateService);
 
