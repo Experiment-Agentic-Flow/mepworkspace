@@ -87,7 +87,7 @@ describe('FilterPanelComponent', () => {
     component.updateRow(filter);
 
     filter.filterSource.condition = new NoneCondition();
-    component.onFilterChanged(filter, FilterChangeTypes.ClearAll);
+    component.onFilterChanged(filter, new FilterChangeEvent(filter.filterSource.columnName, FilterChangeTypes.ClearAll));
   });
 
   it('setAllViewConditionInfo', () => {
