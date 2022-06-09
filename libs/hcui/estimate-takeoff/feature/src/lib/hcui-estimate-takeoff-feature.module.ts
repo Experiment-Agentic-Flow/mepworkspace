@@ -9,14 +9,20 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { FavoritesTakeoffComponent } from './components/favorites-takeoff/favorites-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
-import { DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxNumberBoxModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxCheckBoxModule,
+  DxDataGridModule,
+  DxNumberBoxModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
@@ -29,7 +35,7 @@ import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembl
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';
@@ -155,7 +161,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     DxCheckBoxModule,
     AngularSvgIconModule,
     NgbTooltipModule,
-    HcuiSharedFeatureModule
+    HcuiSharedFeatureModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -181,14 +187,18 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthEditCellTemplateComponent,
     AssembliesTakeoffComponent,
   ],
-  providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory, {
-    provide: TRANSLOCO_SCOPE,
-    useValue: {
-      scope: scopeName,
-      loader: scopeLoader
+  providers: [
+    CustomItemGridConfigFactory,
+    TakeoffAuditTrailGridConfigFactory,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
     },
-    multi: true
-  }],
+  ],
   exports: [
     TakeoffAuditTrailComponent,
     CustomItemGridComponent,
@@ -197,7 +207,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
-    AssembliesTakeoffComponent
+    AssembliesTakeoffComponent,
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {

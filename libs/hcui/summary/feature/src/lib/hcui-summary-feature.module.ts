@@ -20,7 +20,7 @@ import {
   DxLookupModule,
   DxToolbarModule,
 } from 'devextreme-angular';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { SummaryResolverService } from './services/summary-resolver.service';
 import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
 import { PricedItemsOrderService } from './services/priced-items-order.service';
@@ -36,8 +36,8 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
 
-import { UiCommonModule } from '@hcworkspace/ui-common';
-import { SharedCanDeactivateGuard, SharedUiModule } from '@hcworkspace/shared/ui';
+import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import { SharedCanDeactivateGuard, SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';

@@ -1,56 +1,81 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { ApplicationSettingsModule, AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
+import {
+  ApplicationSettingsModule,
+  AppSettingsStateService as AppSettingsStateServiceInterface,
+} from '@hcworkspace/application-settings';
 import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimatesFeatureModule, StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
-import { LivecountGraphicalTakeoffDataAccessModule, StateService as GraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/data-access';
+import {
+  HcuiEstimatesFeatureModule,
+  StateService as EstimatesStateServiceInterface,
+} from '@hcworkspace/hcui/estimates/feature';
+import {
+  LivecountGraphicalTakeoffDataAccessModule,
+  StateService as GraphicalTakeoffDataAccessStateServiceInterface,
+} from '@hcworkspace/livecount/graphical-takeoff/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
-import { LoggerModule } from '@hcworkspace/logger';
-import { SharedAnnotationsDataAccessModule, StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
+import { LoggerModule } from '@hcworkspace/shared-legacy-logger';
+import {
+  SharedAnnotationsDataAccessModule,
+  StateService as SharedAnnonationsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application-guard/data-access';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
-import { SharedDrawingsDataAccessModule, StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
+import {
+  SharedDrawingsDataAccessModule,
+  StateService as DrawingsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/drawings/data-access';
 import {
   DrawingsNavigationService,
   SharedDrawingsFeatureModule,
-  StateService as SharedDrawingsDataAccessStateServiceInterface
+  StateService as SharedDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
 import {
   MepFeatureApi,
-  MepFeatureAuthApi, SharedFeatureFlagsDataAccessModule
+  MepFeatureAuthApi,
+  SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import {
   LayersStateService as layersStateServiceInterface,
-  SharedLayersDataAccessModule
+  SharedLayersDataAccessModule,
 } from '@hcworkspace/shared/layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  MepAuthenticateEffects,
+  SharedMepAuthenticateDataAccessModule,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import {
-  NAVIGATION_STATE_SERVICE,
-  SharedNavigationFeatureModule
-} from '@hcworkspace/shared/navigation/feature';
+import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
-import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { SharedUserSettingsDataAccessModule, StateService as SharedUserSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/user-settings/data-access';
+import {
+  SharedTermsOfServiceDataAccessModule,
+  StateService as TermsStateServiceInterface,
+} from '@hcworkspace/shared/terms-of-service/data-access';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
+import {
+  SharedUserSettingsDataAccessModule,
+  StateService as SharedUserSettingsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/user-settings/data-access';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
-import { SharedViewsDataAccessModule, ViewsStateService as ViewsDataAccessStateServiceInterface } from '@hcworkspace/shared/views/data-access';
-import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
+import {
+  SharedViewsDataAccessModule,
+  ViewsStateService as ViewsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/views/data-access';
+import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared-legacy-utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -183,8 +208,14 @@ import { SetJobComponent } from './set-job/set-job.component';
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
-    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects, MepAuthenticateEffects]),
-
+    EffectsModule.forRoot([
+      DataPersistence,
+      LoginEffects,
+      SignalREffects,
+      NotificationEffects,
+      OrchestrationEffects,
+      MepAuthenticateEffects,
+    ]),
   ],
   providers: [
     JobsGuard,
@@ -201,7 +232,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
-    { provide: GraphicalTakeoffDataAccessStateServiceInterface, useExisting: LiveCountGraphicalTakeoffDataAccessStateService },
+    {
+      provide: GraphicalTakeoffDataAccessStateServiceInterface,
+      useExisting: LiveCountGraphicalTakeoffDataAccessStateService,
+    },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
@@ -220,7 +254,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    { provide: SharedUserSettingsDataAccessStateServiceInterface, useExisting: SharedUserSettingsDataAccessStateService },
+    {
+      provide: SharedUserSettingsDataAccessStateServiceInterface,
+      useExisting: SharedUserSettingsDataAccessStateService,
+    },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
@@ -241,16 +278,13 @@ import { SetJobComponent } from './set-job/set-job.component';
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
-    { provide: TermsStateServiceInterface,
-      useExisting: TermsStateService,
-    },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
     },
     NotificationsFacade,
     OrchestrationFacade,
-    
   ],
   bootstrap: [AppComponent],
 })

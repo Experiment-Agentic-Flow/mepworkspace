@@ -8,16 +8,16 @@ import {
   SharedContactsDataAccessModule,
 } from '@hcworkspace/shared/contacts/data-access';
 import { TranslocoModule } from '@ngneat/transloco';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
 import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { SharedCanDeactivateGuard } from '@hcworkspace/shared/ui';
-import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedCanDeactivateGuard } from '@hcworkspace/shared-legacy-ui';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { ContactsPanelComponent } from './contacts-panel/contacts-panel.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';

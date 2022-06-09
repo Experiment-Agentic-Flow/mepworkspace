@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import {
@@ -27,7 +27,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
@@ -90,7 +90,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingSelectionComponent,
     DrawingComponent,
     ManageDrawingsComponent,
-    TakeoffOptionsComponent
+    TakeoffOptionsComponent,
   ],
   exports: [
     DrawingScaleComponent,
@@ -106,7 +106,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingSelectionComponent,
     DrawingComponent,
     ManageDrawingsComponent,
-    TakeoffOptionsComponent
+    TakeoffOptionsComponent,
   ],
   providers: [
     {

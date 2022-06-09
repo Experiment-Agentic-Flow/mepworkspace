@@ -10,7 +10,7 @@ import { SearchFilterComponent } from './default-components/search-filter/search
 import { SearchBreadcrumbComponent } from './default-components/search-breadcrumb/search-breadcrumb.component';
 import { ResultsGridComponent } from './default-components/search-results/results-grid.component';
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
 
@@ -27,7 +27,21 @@ import { BeginYourSearchComponent } from './default-components/begin-your-search
     NgbTooltipModule,
     NgSelectModule,
   ],
-  exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent, BeginYourSearchComponent],
-  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent, BeginYourSearchComponent]
+  exports: [
+    SearchBarComponent,
+    SearchFilterComponent,
+    ResultsGridComponent,
+    CategorySelectorComponent,
+    SearchBreadcrumbComponent,
+    BeginYourSearchComponent,
+  ],
+  declarations: [
+    SearchBarComponent,
+    SearchFilterComponent,
+    ResultsGridComponent,
+    CategorySelectorComponent,
+    SearchBreadcrumbComponent,
+    BeginYourSearchComponent,
+  ],
 })
-export class SharedContentSearchUiModule { }
+export class SharedContentSearchUiModule {}

@@ -5,11 +5,11 @@ import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { UiCommonModule } from '@hcworkspace/ui-common';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -66,11 +66,7 @@ import { CopyJobComponent } from './components/copy-job/copy-job.component';
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent, CopyJobComponent],
   exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
-  providers: [
-    EstimatesResolverService,
-    UserResolverService,
-    EstimatesProjectGuard
-  ],
+  providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {
   public static overrideTranslations(translations: any): ModuleWithProviders<HcuiEstimatesFeatureModule> {

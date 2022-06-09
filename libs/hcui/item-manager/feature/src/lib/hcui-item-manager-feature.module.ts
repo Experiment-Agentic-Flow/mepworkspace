@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { UiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 import { TranslocoModule } from '@ngneat/transloco';
@@ -27,9 +27,9 @@ import { ItemLibraryComponent } from './containers/item-library/item-library.com
 import { RouterModule } from '@angular/router';
 import { FavoriteListsComponent } from './containers/favorite-lists/favorite-lists.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared-legacy-ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
@@ -151,4 +151,4 @@ export const itemManagerRoutes = (menuType) => [
   ],
   exports: [ItemListQuantityIsCellTemplateComponent],
 })
-export class HcuiItemManagerFeatureModule { }
+export class HcuiItemManagerFeatureModule {}

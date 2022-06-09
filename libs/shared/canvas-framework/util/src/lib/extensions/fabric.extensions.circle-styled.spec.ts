@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../..';
@@ -52,8 +52,8 @@ describe('FabricExtensionsCircleStyled', () => {
     symbolPoints$: of([]),
   };
   const symbolPointRendererStub = {
-    setCanvasContext(){},
-    render(){}
+    setCanvasContext() {},
+    render() {},
   };
 
   let symbolPointRenderer;
@@ -72,7 +72,7 @@ describe('FabricExtensionsCircleStyled', () => {
         { provide: FabricExtensionsCircleStyled },
         { provide: PointStyleRenderer },
         { provide: CanvasRenderer },
-        { provide: SymbolPointRenderer, useFactory: () => symbolPointRendererStub  },
+        { provide: SymbolPointRenderer, useFactory: () => symbolPointRendererStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).inject(FabricExtensionsCircleStyled);
