@@ -46,6 +46,7 @@ import { HcuiWbsDataAccessModule, WbsStateService as WbsStateServiceInterface } 
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { LoggerModule } from '@hcworkspace/logger';
 import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
+import { StateService as SharedAnnotationsUtilStateServiceInterface} from '@hcworkspace/shared/annotations/util';
 import { SharedAnnotationsDataAccessModule, StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
@@ -193,6 +194,7 @@ import { ProjectsDataAccessStateService } from './module-services/projects-data-
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
@@ -246,6 +248,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SharedUserSettingsDataAccessStateServiceInterface, useExisting: SharedUserSettingsDataAccessStateService },

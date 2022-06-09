@@ -1,7 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
-import { CanvasManager, Connection, SymbolPointRenderer } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ImageUtil } from '@hcworkspace/shared/util';
 import { fabric } from 'fabric';
@@ -27,8 +27,7 @@ export class ExportProcessor {
     private canvasManager: CanvasManager,
     private connection: Connection,
     private imageUtil: ImageUtil,
-    private legendProcessor: LegendProcessor,
-    private symbolPointRenderer: SymbolPointRenderer,
+    private legendProcessor: LegendProcessor
   ) {}
 
   async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[]) {
@@ -41,20 +40,6 @@ export class ExportProcessor {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
     });
-
-    const uniqueSymbolPoints = [
-      ...new Set(
-          annotationGroups
-              .map((x) => x.annotations)
-              .reduce((acc, val) => acc.concat(val), [])
-              .filter((a) => a.circleStyle === 'symbolPoint')
-              .map((x) => x.symbolPointId)
-      ),
-    ];
-
-    if (uniqueSymbolPoints.length) {
-      await this.symbolPointRenderer.cacheSymbolPoints(uniqueSymbolPoints);
-    }
 
     canvas.setWidth(img.width);
     canvas.setHeight(img.height);
