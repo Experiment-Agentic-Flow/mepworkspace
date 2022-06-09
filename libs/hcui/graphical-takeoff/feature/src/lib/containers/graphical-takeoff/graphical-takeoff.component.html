@@ -21,7 +21,7 @@
     <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
       <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
         <mep-takeoff-toolbar
-          [showAssemblies]="showAssemblies$ | async"
+          [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
           [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"
           [(activeToolbarItem)]="activeToolbarItem"
           [showNextButton]="false"
@@ -31,7 +31,7 @@
           (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
           (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
           (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
-          (craftAssemblyTableClicked)="onTakeOffToolbarCraftTableAssembly()"
+          (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
           (activeToolbarItemChange)="onActiveToolbarItemChange()"
         ></mep-takeoff-toolbar>
       </div>
