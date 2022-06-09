@@ -15,7 +15,6 @@ import {
   GetSessionError,
   Login,
   LoginIsValid,
-  Logout,
   LogoutProcessing,
   LogoutSuccess,
   MepAuthenticateActionTypes,
@@ -58,7 +57,7 @@ export class MepAuthenticateEffects {
     switchMap((action: LogoutProcessing) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
     withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
-    mergeMap(([_, sessionToken]) => [new ClearToken(), new DeleteLicense(), new LogoutSuccess(sessionToken)])
+    mergeMap(([_, sessionToken]) => [new DeleteLicense(), new ClearToken(), new LogoutSuccess(sessionToken)])
   ));
 
   loggedOut$ = createEffect(
