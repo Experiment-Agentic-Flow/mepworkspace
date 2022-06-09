@@ -23,11 +23,13 @@ describe('Point Style Renderer', () => {
     renderTransparentCircle(){},
     renderTransparentSquare(){},
     renderTransparentTriangle(){},
+    toSVG(){},
   };
 
   const symbolPointRendererStub = {
     setCanvasContext(){},
-    render(){}
+    render(){},
+    toSVG(){},
   };
   const symbolPointsFacadeStub = {
     allSymbolPoints$: of(),
@@ -198,5 +200,48 @@ describe('Point Style Renderer', () => {
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderCircle).toHaveBeenCalledWith(mockStyle.size / 2, mockStyle.fill, mockStyle.stroke);
     });
+  });
+
+  describe('toSVG', () => {
+    it('should call symbolPointRender toSVG of circle style is symbol point', () =>{
+      const mockRenderStyle =  {
+        circleStyle: CIRCLE_STYLES.symbolPoint,
+        symbolPointId: 'symbolPointId-1',
+        size: '',
+        fill: '',
+        stroke: {color: ''},
+        left: 0,
+        top: 0
+      };
+      const symbolPointRenderer = TestBed.inject(SymbolPointRenderer);
+      const pointStyleRenderer = TestBed.inject(PointStyleRenderer);
+      spyOn(symbolPointRenderer, 'toSVG');
+
+      pointStyleRenderer.toSVG(mockRenderStyle);
+
+      expect(symbolPointRenderer.toSVG).toHaveBeenCalledWith(mockRenderStyle.symbolPointId, '', '', '', 0, 0);
+    })
+
+    const { circle, circleOutline, cross, crossDiagonal, square, squareOutline, triangle, triangleOutline } = CIRCLE_STYLES;
+    [circle, circleOutline, cross, crossDiagonal, square, squareOutline, triangle, triangleOutline].forEach((circleStyle) =>{
+      it(`should call canvasRenderer toSVG method for circle style ${circleStyle}`, () =>{
+        const mockRenderStyle =  {
+          circleStyle,
+          size: '',
+          fill: '',
+          stroke: { color: ''},
+          left: 0,
+          top: 0
+        };
+        const canvasRenderer = TestBed.inject(CanvasRenderer);
+        spyOn(canvasRenderer, 'toSVG');
+
+        const pointStyleRenderer = TestBed.inject(PointStyleRenderer);
+        pointStyleRenderer.toSVG(mockRenderStyle);
+
+        expect(canvasRenderer.toSVG).toHaveBeenCalledWith(circleStyle, mockRenderStyle.size, mockRenderStyle.fill, mockRenderStyle.stroke, 0, 0);
+      })
+    })
+
   });
 });

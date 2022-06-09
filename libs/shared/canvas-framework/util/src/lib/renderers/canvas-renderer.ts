@@ -2,6 +2,10 @@ import { Injectable } from '@angular/core';
 import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 import * as C2S from 'canvas2svg';
 
+export const libs = {
+  Canvas2SVG: C2S
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -169,11 +173,7 @@ export class CanvasRenderer {
       this.ctx.lineTo(x2, y1);
     });
   }
-
-  /**
-   * @param {number} rotationInDeg The rotation angle, clockwise in degrees.
-   * @param {function} renderCallback
-   */
+  
   private renderRotated(rotationInDeg: number, renderCallback){
     const rotationInRad = rotationInDeg * Math.PI / 180
     this.ctx.rotate(rotationInRad);
@@ -182,9 +182,6 @@ export class CanvasRenderer {
     this.ctx.rotate(-rotationInRad);
   }
 
-  /**
-   * @param {function} render
-   */
   private renderPath(render: any){
     this.ctx.beginPath();
     render();
@@ -207,12 +204,6 @@ export class CanvasRenderer {
     if (stroke && this.ctx) { this.ctx.stroke(); }
 }
 
-  /**
-   * @param {number} red 0-255
-   * @param {number} green 0-255
-   * @param {number} blue 0-255
-   * @param {number} alpha 0-1
-   */
   private rgba(red: number, green: number, blue: number, alpha: number){
     return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
   }
@@ -220,7 +211,7 @@ export class CanvasRenderer {
   toSVG(circleStyle, size, fill, stroke, left, top){
     const width = left * 2;
     const height = top * 2;
-    let ctx = new C2S(width, height);
+    const ctx = new libs.Canvas2SVG(width, height);
 
     this.setCanvasContext(ctx);
     switch (circleStyle) {
@@ -254,7 +245,6 @@ export class CanvasRenderer {
         break;
     }
 
-    const svgOutput = ctx.getSerializedSvg();
-    return svgOutput;
+    return ctx.getSerializedSvg();
   }
 }
