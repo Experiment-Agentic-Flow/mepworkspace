@@ -3,5 +3,5 @@ export enum TakeoffBottomPanelType {
   Library = 'Library',
   Favorites = 'Favorites',
   CustomItem = 'CustomItem',
-  CraftTableAssembly = 'CraftTableAssembly'
+  Assemblies = 'Assemblies'
 }

@@ -353,7 +353,7 @@ describe('ContentDataService', () => {
     it('setMateriaImageAndGeometry', () => {
       const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
       const materiaContributors = { data: testCase.data };
-      spyOn(service as any, 'getComponentContributors').and.returnValue(materiaContributors);
+      spyOn((service as any).contentService, 'getComponentContributors').and.returnValue(materiaContributors);
 
       const returnValue = service.setMateriaImageAndGeometry(element);
 
@@ -365,7 +365,7 @@ describe('ContentDataService', () => {
   it('setMateriaImageAndGeometry - undefined', () => {
     const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
     const materiaContributors = undefined;
-    spyOn(service as any, 'getComponentContributors').and.returnValue(materiaContributors);
+    spyOn((service as any).contentService, 'getComponentContributors').and.returnValue(materiaContributors);
 
     service.setMateriaImageAndGeometry(element);
 
@@ -433,12 +433,12 @@ describe('ContentDataService', () => {
         missingCount: 0,
         requestCount: 2,
       };
-      spyOn(service, 'getComponentContributors').and.returnValue(stabiContributors);
+      spyOn((service as any).contentService, 'getComponentContributors').and.returnValue(stabiContributors);
       spyOn(service, 'getComponentFiles').and.returnValue(of(fileResponse));
 
       service.setStabiImageAndGeometry(element);
 
-      expect(service.getComponentContributors).toHaveBeenCalledTimes(1);
+      expect((service as any).contentService.getComponentContributors).toHaveBeenCalledTimes(1);
       expect(service.getComponentFiles).toHaveBeenCalledTimes(testCase.expectedGetComponentFilesCalls);
       expect(element.image).toEqual(testCase.expectedImage);
       expect(element.trimbimUrl).toEqual(testCase.expectedTrimbim);
@@ -450,12 +450,12 @@ describe('ContentDataService', () => {
     const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
     const stabiContributors = {};
 
-    spyOn(service, 'getComponentContributors').and.returnValue(stabiContributors);
+    spyOn((service as any).contentService, 'getComponentContributors').and.returnValue(stabiContributors);
     spyOn(service, 'getComponentFiles');
 
     service.setStabiImageAndGeometry(element);
 
-    expect(service.getComponentContributors).toHaveBeenCalledTimes(1);
+    expect((service as any).contentService.getComponentContributors).toHaveBeenCalledTimes(1);
     expect(service.getComponentFiles).toHaveBeenCalledTimes(0);
   });
 
