@@ -25,7 +25,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/model';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { ConfirmationDialog } from '@hcworkspace/shared-legacy-ui';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';

@@ -8,7 +8,7 @@ import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
 import {
   AppSettingsActionTypes,
   CompanySettingsLoaded,

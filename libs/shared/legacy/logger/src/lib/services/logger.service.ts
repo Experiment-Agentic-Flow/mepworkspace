@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
 import { Log } from '../+state/logs.reducer';
 import { Observable, of } from 'rxjs';
 import { LoggerConfig } from '../config/logger.config';
