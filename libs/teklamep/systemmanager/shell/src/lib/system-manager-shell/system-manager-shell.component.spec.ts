@@ -171,8 +171,8 @@ describe('SystemManagerShellComponent', () => {
     });
 
   [
-    { isPreselcted: true, numberOfAptrinsicCalls: 0 },
-    { isPreselcted: false, numberOfAptrinsicCalls: 1 },
+    { isPreselected: true, numberOfAptrinsicCalls: 0 },
+    { isPreselected: false, numberOfAptrinsicCalls: 1 },
   ].forEach((args) => {
     it('onSelectDiscipline - select a discipline', () => {
       const testIndex = 0;
@@ -182,7 +182,7 @@ describe('SystemManagerShellComponent', () => {
       const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
 
       component.disciplineList = disciplineListMock;
-      component.onSelectDiscipline(testIndex, args.isPreselcted);
+      component.onSelectDiscipline(testIndex, args.isPreselected);
 
       expect(aptrinsicSpy).toHaveBeenCalledTimes(args.numberOfAptrinsicCalls);
       expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
