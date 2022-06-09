@@ -11,6 +11,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffAuditTrailComponent,
   TakeoffSearchComponent,
+  AssembliesTakeoffComponent
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -42,6 +43,7 @@ describe('GraphicalPanelBottomComponent', () => {
           TakeoffBottomPanelComponent,
           SliderPanelMockComponent,
           MockComponent(TakeoffAuditTrailComponent),
+          MockComponent(AssembliesTakeoffComponent),
           MockComponent(TakeoffSearchComponent),
           MockComponent(FavoritesTakeoffComponent),
           MockComponent(CustomItemsOverviewComponent),
