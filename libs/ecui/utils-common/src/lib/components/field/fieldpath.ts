@@ -211,9 +211,9 @@ export class FieldPath {
     static getPropertyPathsFromObject2(obj: object, maxDepth?: number, soFar?: string): string[] {
       let fieldNames: string[] = [];
       const nextMaxDepth = maxDepth == undefined ? undefined : maxDepth - 1;
-     
+
       if ( ! obj)
-      return [];
+          return [];
 
       if (nextMaxDepth === 0) {
         let breakhere = 0;

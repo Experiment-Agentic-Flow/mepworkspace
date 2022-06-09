@@ -501,7 +501,7 @@ describe(ItemFormItemRowComponent.name, () => {
     wbsType.name = 'Minor';
 
     const wbs = new WbsItem('1', '1');
-    wbs.wbsType = (wbsType as unknown) as WbsTypeLike;
+    wbs.wbsType = (wbsType as unknown) as WbsTypeEst;
     wbs.wbsTypeId = wbsType.id;
 
     component.itemRow.item['wbsItems'] = {
