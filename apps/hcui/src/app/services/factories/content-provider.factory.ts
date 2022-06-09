@@ -27,6 +27,7 @@ export class ContentProviderFactory {
   favoritesContentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
+  assembliesContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -45,6 +46,7 @@ export class ContentProviderFactory {
     private assembliesProvider: AssembliesContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
+    this.assembliesContentProviders$ = of([this.assembliesProvider]);
 
     this.assemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
 
