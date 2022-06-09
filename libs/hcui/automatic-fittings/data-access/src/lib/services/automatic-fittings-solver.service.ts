@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/naming-convention */
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { Vector } from '@hcworkspace/hcui/graphical-takeoff/model';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';

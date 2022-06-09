@@ -14,7 +14,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()

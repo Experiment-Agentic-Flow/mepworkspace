@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { GraphicalTakeoffConfig } from '../config/graphical-takeoff-config';
+import { AutoFittingsConfig } from '../config/auto-fittings.config';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
@@ -10,19 +10,20 @@ import { catchError } from 'rxjs/operators';
 })
 export class NodeSolverService {
   constructor(
-    @Inject(GraphicalTakeoffConfig) private env: GraphicalTakeoffConfig,
-    public http: HttpClient,
+    @Inject(AutoFittingsConfig) private autoFittingsConfig: AutoFittingsConfig,
+    public httpClient: HttpClient,
     private logsFacade: LogsFacade
   ) {}
+
   private headers = new HttpHeaders({
     'Content-Type': 'application/json',
     'Accept-Language': 'en-US',
   });
 
   public getSolution(message: any): Observable<any> {
-    const url = this.env.nodesolverURI + `/api/v1/nodesolver/nodes`;
+    const url = this.autoFittingsConfig.nodeSolverURI + `/api/v1/nodesolver/nodes`;
 
-    return this.http
+    return this.httpClient
       .post(url, message, { headers: this.headers })
       .pipe(catchError(this.handleError('get nodes', null)));
   }
@@ -35,12 +36,8 @@ export class NodeSolverService {
    */
   private handleError<T>(operation: string, result?: T) {
     return (error: any): Observable<T> => {
-      // TODO: send the error to remote logging infrastructure
-      console.error(error); // log to console instead
-
-      // TODO: better job of transforming error for user consumption
+      console.error(error);
       this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-      // Let the app keep running by returning an empty result.
       return of(result as T);
     };
   }

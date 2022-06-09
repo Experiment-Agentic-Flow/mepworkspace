@@ -156,6 +156,7 @@ import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
+import { HcuiAutomaticFittingsDataAccessModule } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -199,6 +200,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { autocountConfig } from './module-configs/autocount.config';
+import { autoFittingsConfig } from './module-configs/automatic-fittings.config';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { contactsConfig } from './module-configs/contacts.config';
@@ -210,7 +212,6 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
-import { graphicalTakeoffConfig } from './module-configs/graphical-takeoff.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -482,7 +483,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    HcuiGraphicalTakeoffDataAccessModule.forRoot(graphicalTakeoffConfig),
+    HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
@@ -503,7 +504,8 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
-    HcuiProjectsFeatureModule,
+    HcuiProjectsFeatureModule,   
+    HcuiAutomaticFittingsDataAccessModule.forRoot(autoFittingsConfig),
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
