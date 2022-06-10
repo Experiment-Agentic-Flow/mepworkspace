@@ -406,7 +406,7 @@ describe('GraphicalTakeoffComponent', () => {
       stateService.featureDevAutomaticFittings$ = of(true);
 
       graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      spyOn(graphicalTakeoffFacade, 'deleteLineItems');
+      spyOn(graphicalTakeoffFacade, 'deleteLineItemsAndAnnotations');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -416,7 +416,7 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(DrawingsCanvasBaseComponent);
       drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description', takeoffIdsToDelete: ["1", "2"] });
 
-      expect(graphicalTakeoffFacade.deleteLineItems).toHaveBeenCalledWith(["1", "2"], '1');
+      expect(graphicalTakeoffFacade.deleteLineItemsAndAnnotations).toHaveBeenCalledWith(["1", "2"], '1');
     });
   });
 

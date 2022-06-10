@@ -12,7 +12,6 @@ export abstract class StateService {
   abstract featureLengthCountAssemblies$: Observable<boolean>;
   abstract featureDevAutomaticFittings$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
-  abstract enableCraftTableAssembly$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);

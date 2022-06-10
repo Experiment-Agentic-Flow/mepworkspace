@@ -158,7 +158,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasLineItemAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasDeleteAutomaticFittings: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
   activeRun: any;
@@ -1333,11 +1332,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff() {
-    this.canvasAnnotationsDeleted.emit({
-        itemId: this.takeoffIdToDelete,
-        itemDescription: null,
-        takeoffIdsToDelete: this.takeoffIdsToDelete ?? [],
-    });
+    const deleteTakeoff = {
+      itemId: this.takeoffIdToDelete,
+      itemDescription: null
+    };
+
+    if(this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
+      deleteTakeoff["takeoffIdsToDelete"] = this.takeoffIdsToDelete;
+    }
+
+    this.canvasAnnotationsDeleted.emit(deleteTakeoff);
     this.takeoffIdToDelete = null;
     this.takeoffIdsToDelete = [];
 

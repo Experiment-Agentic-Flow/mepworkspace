@@ -532,7 +532,7 @@ describe('GraphicalTakeoffEffects', () => {
       spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteLineItems({
+        a: GraphicalTakeoffActions.deleteLineItemsAndAnnotations({
           itemIds: ["id1", "id2"],
           fittingId: "id1"
         }),

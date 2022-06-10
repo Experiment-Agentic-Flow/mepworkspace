@@ -85,8 +85,10 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
-      subject.deleteLineItems(["id1", "id2"], "id1");
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItems({itemIds: ["id1", "id2"], fittingId: "id1" }));
+
+      subject.deleteLineItemsAndAnnotations(["id1", "id2"], "id1");
+      
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItemsAndAnnotations({itemIds: ["id1", "id2"], fittingId: "id1" }));
     });
   });
 });

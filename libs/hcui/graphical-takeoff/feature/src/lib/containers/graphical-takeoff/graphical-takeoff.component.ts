@@ -251,7 +251,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete: takeoffIdsToDelete }) {
     if(this.isDevAutomaticFittings && this.isAutomaticFittings) {
-      this.graphicalTakeoffFacade.deleteLineItems(takeoffIdsToDelete, itemId);
+      this.graphicalTakeoffFacade.deleteLineItemsAndAnnotations(takeoffIdsToDelete, itemId);
     } else {
       this.deleteTakeoff(itemId, itemDescription || null);
     }
