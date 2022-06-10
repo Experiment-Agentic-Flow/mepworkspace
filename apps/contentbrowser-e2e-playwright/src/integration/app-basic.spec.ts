@@ -36,26 +36,35 @@ test.describe('Content Browser basic tests', () => {
   test('Test should check if all the category filters are visible on the page', async ({ page }) => {
     await page.waitForSelector('.category-filter');
     const categoryFilterElements = await pageObject.getAllElements('.category-filter');
+
     expect(categoryFilterElements.length).toBe(2);
   });
 
   test('Test should check if all the selection buttons are visible on the page', async ({ page }) => {
     await page.waitForSelector('.selection-button');
     const selectionButtonElements = await pageObject.getAllElements('.selection-button');
+
     expect(selectionButtonElements.length).toBe(2);
   });
 
-  // test('Test should check if all the buttons are visible on the page', async ({page}) => {
-    
-  // });
+  test('Test should check if all the buttons are visible on the page', async ({ page }) => {
+    await page.waitForSelector('.container-selector-buttons');
+    const buttons = await pageObject.getChildrenByParentClass('.container-selector-buttons', '.dx-widget');
+
+    expect(await buttons.count()).toBe(2);
+  });
 
   // test('Test should check if the place button is disabled', async ({page}) => {
 
   // });
 
-  // test('Test should check if the buttons have the correct text', async ({page}) => {
+  test('Test should check if the buttons have the correct text', async ({ page }) => {
+    await page.waitForSelector('.container-selector-buttons');
+    const buttons = await pageObject.getChildrenByParentClass('.container-selector-buttons', '.dx-widget');
 
-  // });
+    expect(await buttons.nth(0).textContent()).toBe('Place');
+    expect(await buttons.nth(1).textContent()).toBe('Close');
+  });
 
   // test('Test should check if the breadcrumb is active when navigate', async ({page}) => {
 
