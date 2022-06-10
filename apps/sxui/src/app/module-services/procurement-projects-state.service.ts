@@ -10,6 +10,10 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { environment } from '../../environments/environment';
+import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,12 +27,16 @@ export class ProcurementProjectsStateService extends StateService {
   myDistributors$: Observable<MyDistributor[]>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
+  isCreateOrdersSuccess$: Observable<any>;
+  isCreateOrdersFailure$: Observable<any>;
 
   constructor(
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private distributorManagementFacade: DistributorManagementFacade,
-    private distributorPricingFacade: DistributorPricingFacade
+    private distributorPricingFacade: DistributorPricingFacade,
+    private projectsFacade: ProjectsFacade,
+    private ordersFacade: OrdersFacade
   ) {
     super();
 
@@ -38,6 +46,8 @@ export class ProcurementProjectsStateService extends StateService {
     this.myDistributors$ = this.distributorManagementFacade.myDistributors$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
+    this.isCreateOrdersSuccess$ = this.ordersFacade.isCreateOrdersSuccess$;
+    this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
   }
 
   loadMyDistributors() {
@@ -46,5 +56,9 @@ export class ProcurementProjectsStateService extends StateService {
 
   publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItems: PricingItem[]) {
     this.distributorPricingFacade.publishPricingItems(applicationId, aggregateId, pricingItems);
+  }
+
+  createOrders(createOrdersRequest: CreateOrdersRequest) {
+    this.ordersFacade.createOrders(createOrdersRequest);
   }
 }

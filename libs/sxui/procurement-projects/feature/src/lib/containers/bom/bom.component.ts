@@ -12,10 +12,8 @@ import { map, takeUntil } from 'rxjs/operators';
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
-  selectedBomId$: Observable<string>;
 
   constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade) {
-    this.selectedBomId$ = this.projectsFacade.selectedBom$.pipe(map(bom => bom.id));
   }
 
   ngOnInit(): void {

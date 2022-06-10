@@ -26,7 +26,11 @@ import {
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { HttpInterceptService, SharedMepAuthenticateDataAccessModule, MepAuthenticateEffects } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  HttpInterceptService,
+  SharedMepAuthenticateDataAccessModule,
+  MepAuthenticateEffects,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -78,6 +82,9 @@ import { SharedContentPricingStateService } from './module-services/shared-conte
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
+import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
+import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
+
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -90,7 +97,10 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
-    { provide: SharedContentDistributorManagementStateServiceInterface, useExisting: SharedContentDistributorManagementStateService },
+    {
+      provide: SharedContentDistributorManagementStateServiceInterface,
+      useExisting: SharedContentDistributorManagementStateService,
+    },
 
     {
       provide: NAVIGATION_STATE_SERVICE,
@@ -165,6 +175,7 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
+    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
   ],
 
   bootstrap: [AppComponent],

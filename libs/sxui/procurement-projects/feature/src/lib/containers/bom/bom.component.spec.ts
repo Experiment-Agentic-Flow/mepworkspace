@@ -6,7 +6,7 @@ import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BomComponent } from './bom.component';
@@ -16,18 +16,14 @@ describe('BomComponent', () => {
   let component: BomComponent;
   let fixture: ComponentFixture<BomComponent>;
   const projectsFacadeStub = {
+    selectedBom$: EMPTY,
     selectedProject$: of({}),
-    selectedBom$: of({}),
-    bomUnloaded: () => {}
+    bomUnloaded: () => {},
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
-      declarations: [
-        BomComponent,
-        MockComponent(NavigationBreadcrumbsComponent),
-        MockComponent(BomItemGridComponent),
-      ],
+      declarations: [BomComponent, MockComponent(NavigationBreadcrumbsComponent), MockComponent(BomItemGridComponent)],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -83,6 +79,7 @@ describe('BomComponent', () => {
     it('should contain a link for the selected project that displays the project name and the route', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedProject$ = of({ id: '001', name: 'selected-project' } as ProjectResponse);
+      projectsFacade.selectedBom$ = of({ id: 'bom-id-1', name: 'bom-name-1' } as BomModel);
 
       fixture = TestBed.createComponent(BomComponent);
       component = fixture.componentInstance;
@@ -106,7 +103,8 @@ describe('BomComponent', () => {
       mockTranslate('procurementProjects.bomList', 'translated-bom-list');
 
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedProject$ = of({ } as ProjectResponse);
+      projectsFacade.selectedProject$ = of({} as ProjectResponse);
+      projectsFacade.selectedBom$ = of(<BomModel>{});
 
       fixture = TestBed.createComponent(BomComponent);
       component = fixture.componentInstance;
@@ -147,24 +145,6 @@ describe('BomComponent', () => {
           },
         ])
       );
-    });
-  });
-
-  describe('Bom Item Grid', () => {
-    it('should configure the item grid with the currently selected BOM', () => {
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedProject$ = of({} as ProjectResponse);
-      projectsFacade.selectedBom$ = of({ id: 'selected-bom-id' } as BomModel);
-
-      fixture = TestBed.createComponent(BomComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const itemGrid = fixture.debugElement
-        .query(By.directive(BomItemGridComponent))
-        .injector.get(BomItemGridComponent);
-
-      expect(itemGrid.bomId).toEqual('selected-bom-id');
     });
   });
 
