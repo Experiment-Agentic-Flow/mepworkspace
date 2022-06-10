@@ -18,7 +18,7 @@ import {
 } from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { LoggerConfigService } from '@hcworkspace/shared-legacy-logger';
+import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import {
   LogRocketService,
   MepAuthenticateFacade,

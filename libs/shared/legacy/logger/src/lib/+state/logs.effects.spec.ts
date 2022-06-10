@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { Log } from '@hcworkspace/shared-legacy-logger';
+import { Log } from '@hcworkspace/shared/legacy/logger';
 
 import { Observable, of } from 'rxjs';
 

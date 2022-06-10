@@ -1,5 +1,5 @@
 import { PricedItem, VendorQuote } from '@hcworkspace/hcui/summary/data-access';
-import { SummaryCalculationsService } from '@hcworkspace/shared-legacy-utils-common';
+import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
 
 export class PricedItemViewModel {
   material;

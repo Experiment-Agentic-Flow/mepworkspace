@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
@@ -22,7 +22,7 @@ import {
 import { CompanySettingsService } from '../services/company-settings.service';
 import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Router } from '@angular/router';
 import { hot, cold } from 'jasmine-marbles';
 import { DataPersistence } from '@nrwl/angular';

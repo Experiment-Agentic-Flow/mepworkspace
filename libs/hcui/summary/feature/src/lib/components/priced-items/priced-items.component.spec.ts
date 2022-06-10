@@ -10,12 +10,12 @@ import { PricedItemViewModel } from './priced-item.view-model';
 import { StateService } from '../../application-services/state.service';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Currency } from '@hcworkspace/shared-legacy-utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { PricedItem, PriceUpdateStatus, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { UiCommonTestDoublesModule } from '@hcworkspace/shared-legacy-ui-common';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 

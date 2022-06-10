@@ -13,7 +13,7 @@ import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
 import { AcceptedTerms } from '../models/accepted-terms.model';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({ template: '' })
 class FakeComponent {}

@@ -84,8 +84,8 @@ import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
-import { SharedLegacyIpaddressModule } from '@hcworkspace/shared-legacy-ipaddress';
-import { LoggerModule } from '@hcworkspace/shared-legacy-logger';
+import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui-legacy-luckinsmodule';
 import {
   SharedAnnotationsDataAccessModule,
@@ -160,7 +160,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -171,11 +171,11 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/views/data-access';
 import { TakeoffModule } from '@hcworkspace/hcui-legacy-takeoff-feature';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import {
   StateService as UtilsCommonStateServiceInterface,
   UtilsCommonModule,
-} from '@hcworkspace/shared-legacy-utils-common';
+} from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -446,7 +446,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiPicklistFeatureModule,
     HcuiProjectsDataAccessModule,
     SharedLegacyUiCommonModule,
-    LoggerModule.forRoot(loggerConfig),
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
     ContentDataModule.forRoot(contentDataConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
     HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),

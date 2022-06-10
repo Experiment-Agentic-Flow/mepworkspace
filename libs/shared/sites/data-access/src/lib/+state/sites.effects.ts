@@ -16,7 +16,7 @@ import { switchMap, map, catchError, withLatestFrom, exhaustMap, tap } from 'rxj
 import { SitesFacade } from './sites.facade';
 import { SitesService } from '../sites.service';
 import { Site } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 

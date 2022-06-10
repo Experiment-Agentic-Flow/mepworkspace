@@ -22,7 +22,7 @@ import { BreadcrumbPanelComponent } from '../../components/content-panels/breadc
 import { BeginYourSearchComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchService } from '../../services/content-search.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SpinnerDirective } from '@hcworkspace/shared-legacy-ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;

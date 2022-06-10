@@ -1,9 +1,9 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { LoggerConfig } from '@hcworkspace/shared-legacy-logger';
+import { LoggerConfig } from '@hcworkspace/shared/legacy/logger';
 import { LoggerService } from './logger.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfigService } from './logger-config.service';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('LoggerService', () => {
   const loggerConfigService: LoggerConfig = {

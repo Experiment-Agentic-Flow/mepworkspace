@@ -1,4 +1,4 @@
-import { UtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -40,7 +40,7 @@ describe('MepCustomerComponent', () => {
         CommonModule,
         NgSelectModule,
         FormsModule,
-        UtilsCommonModule,
+        SharedLegacyUtilsCommonModule,
       ],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },

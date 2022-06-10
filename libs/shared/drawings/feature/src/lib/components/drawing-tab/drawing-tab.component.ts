@@ -4,7 +4,7 @@ import { StateService } from '../../application-services/state.service';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Router } from '@angular/router';
 
 @Component({

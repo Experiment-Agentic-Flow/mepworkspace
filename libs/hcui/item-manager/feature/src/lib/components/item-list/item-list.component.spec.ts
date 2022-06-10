@@ -16,7 +16,7 @@ import {
   DxListModule,
   DxFileUploaderModule,
 } from 'devextreme-angular';
-import { UiCommonTestDoublesModule } from '@hcworkspace/shared-legacy-ui-common';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';

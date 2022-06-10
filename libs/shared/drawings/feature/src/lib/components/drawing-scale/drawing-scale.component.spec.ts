@@ -8,7 +8,7 @@ import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/dr
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SimpleChanges, SimpleChange } from '@angular/core';
 

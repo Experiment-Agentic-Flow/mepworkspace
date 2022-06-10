@@ -8,7 +8,7 @@ import { StateService } from '../application-services/state.service';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
 import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
-import { ConfirmationDialog } from '@hcworkspace/shared-legacy-ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 describe('SummaryComponent', () => {
   const stateServiceStub = {

@@ -9,7 +9,7 @@ import * as LayersActions from './layers.actions';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from '../services/layers-organizer.service';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { LayersFacade } from './layers.facade';
 import * as TC from 'trimble-connect-sdk';
 import { HttpErrorResponse } from '@angular/common/http';

@@ -4,7 +4,7 @@ import { ManageAnnotationLayerComponent } from './manage-annotation-layer.compon
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared-legacy-ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MockComponent } from 'ng-mocks';
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { of } from 'rxjs';

@@ -6,8 +6,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxButtonModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 
 import { RegionSelectionComponent } from './region-selection/region-selection.component';

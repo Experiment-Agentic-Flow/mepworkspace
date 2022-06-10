@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 import { throwError, merge } from 'rxjs';
 import { SummaryActionTypes, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 @Injectable({
   providedIn: 'root',
 })

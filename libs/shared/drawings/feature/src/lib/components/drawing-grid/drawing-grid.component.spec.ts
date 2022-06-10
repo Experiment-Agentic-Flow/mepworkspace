@@ -18,7 +18,7 @@ import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared-legacy-ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 

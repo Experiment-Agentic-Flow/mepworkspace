@@ -3,7 +3,7 @@ import { of, EMPTY } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HttpHandler, HttpRequest } from '@angular/common/http';
 import { StateService } from '../application-services/state.service';
-import { IpAddressFacade } from '@hcworkspace/shared-legacy-ipaddress';
+import { IpAddressFacade } from '@hcworkspace/shared/legacy/ipaddress';
 
 describe('LuckinsHttpClientService', () => {
   beforeEach(() => {

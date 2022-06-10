@@ -7,7 +7,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SpinnerDirective } from '@hcworkspace/shared-legacy-ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;

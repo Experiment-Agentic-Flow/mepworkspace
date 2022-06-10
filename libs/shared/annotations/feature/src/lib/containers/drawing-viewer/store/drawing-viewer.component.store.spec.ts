@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
 import { Observable, of, throwError } from 'rxjs';

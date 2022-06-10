@@ -4,7 +4,7 @@ import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject, BehaviorSubject } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { RateType } from '@hcworkspace/hcui/closeout/data-access';
-import { GridRowManagerService } from '@hcworkspace/shared-legacy-utils-common';
+import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';

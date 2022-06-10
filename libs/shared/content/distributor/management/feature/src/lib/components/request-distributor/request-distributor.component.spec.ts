@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { CountrySelectComponent } from '@hcworkspace/shared-legacy-ui';
+import { CountrySelectComponent } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { RequestDistributorComponent } from './request-distributor.component';

@@ -1,6 +1,6 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { ApplicationSettings, LocalesRecord } from '@hcworkspace/shared/application-settings/model';

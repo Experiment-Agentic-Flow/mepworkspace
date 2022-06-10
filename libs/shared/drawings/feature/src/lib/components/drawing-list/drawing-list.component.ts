@@ -8,7 +8,7 @@ import { switchMap, take, takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { Drawing, DrawingListModel } from '@hcworkspace/shared/drawings/model';
-import { DialogFnsType } from '@hcworkspace/shared-legacy-util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-drawings-list',

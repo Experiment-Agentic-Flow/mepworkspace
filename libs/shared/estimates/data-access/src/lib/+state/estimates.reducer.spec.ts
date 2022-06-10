@@ -7,7 +7,7 @@ import {
   SubJob,
   EstimateWithCustomerId,
 } from '@hcworkspace/shared/estimates/model';
-import { Currency } from '@hcworkspace/shared-legacy-utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';
 import { EstimatesState, initialState, reducer } from './estimates.reducer';

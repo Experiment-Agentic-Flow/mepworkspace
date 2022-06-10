@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
-import { ConfirmationDialog } from '@hcworkspace/shared-legacy-ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
@@ -19,7 +19,7 @@ import {
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DialogFnsType } from '@hcworkspace/shared-legacy-util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-drawing-grid',

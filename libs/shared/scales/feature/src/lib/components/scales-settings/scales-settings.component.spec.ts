@@ -8,7 +8,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
-import { ConfirmationDialog } from '@hcworkspace/shared-legacy-ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { StateService } from '../../application-services/state.service';
 
 describe('ScalesSettingsComponent', () => {

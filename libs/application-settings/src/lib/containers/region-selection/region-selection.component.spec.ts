@@ -13,7 +13,7 @@ import { MockComponent } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
-import { BusyDirective } from '@hcworkspace/shared-legacy-utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsConfig } from '../../config/application-settings.config';
 import { ApplicationSettingsConfigService } from '../../config/application-settings-config.service';

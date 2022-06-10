@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { catchError, withLatestFrom } from 'node_modules/rxjs/operators';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { createEffect, Actions, ofType } from '@ngrx/effects';

@@ -2,7 +2,7 @@ import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } f
 import { custom } from 'devextreme/ui/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
-import { DialogFnsType } from '@hcworkspace/shared-legacy-util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-system-update',

@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { SharedLegacyIpaddressModule } from './ipaddress.module';
+import { SharedLegacyIpaddressModule } from './shared-legacy-ipaddress.module';
 
 describe('SharedLegacyIpaddressModule', () => {
   beforeEach(

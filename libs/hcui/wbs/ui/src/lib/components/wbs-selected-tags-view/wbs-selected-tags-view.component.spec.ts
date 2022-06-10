@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { WbsSelectedTagsViewComponent } from './wbs-selected-tags-view.component';
 import { MockComponent } from 'ng-mocks';
-import { ChipComponent } from '@hcworkspace/shared-legacy-ui';
+import { ChipComponent } from '@hcworkspace/shared/legacy/ui';
 
 describe('WbsSelectedTagsViewComponent', () => {
   let component: WbsSelectedTagsViewComponent;

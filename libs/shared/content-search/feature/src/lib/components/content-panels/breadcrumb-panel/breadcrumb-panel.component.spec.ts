@@ -7,7 +7,7 @@ import { BreadcrumbPanelComponent } from './breadcrumb-panel.component';
 import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { EventEmitter } from '@angular/core';
 import { MockDirective, MockService } from 'ng-mocks';
-import { BusyDirective } from '@hcworkspace/shared-legacy-utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('BreadcrumbPanelComponent', () => {
   let breadcrumbComponentMock: IBreadcrumbPanelComponent;

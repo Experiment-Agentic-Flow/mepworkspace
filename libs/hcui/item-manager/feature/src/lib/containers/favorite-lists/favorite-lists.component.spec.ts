@@ -14,7 +14,7 @@ import { ContentLanguage, DiscriminatorIndustry } from '@hcworkspace/data-models
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Router } from '@angular/router';
-import { ConfirmationDialog } from '@hcworkspace/shared-legacy-ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
 import { skip, take } from 'rxjs/operators';

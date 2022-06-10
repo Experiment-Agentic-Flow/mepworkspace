@@ -7,7 +7,7 @@ import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import { loadBomLinesSuccess } from '../+state/projects.actions';
 import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/projects/data-access';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { BomConfig } from '../config/bomConfig';
 
 @Injectable({

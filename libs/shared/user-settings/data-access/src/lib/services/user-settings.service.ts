@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { UserAppData } from '@hcworkspace/shared/user-settings/model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { UserSettingsConfig } from '../config/user-settings.config';
 
 @Injectable({

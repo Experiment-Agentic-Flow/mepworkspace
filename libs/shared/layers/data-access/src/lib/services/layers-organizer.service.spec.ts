@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { LayersOrganizerService } from './layers-organizer.service';
 import { LayersConfig } from '../config/layersConfig';
 import { OrganizerClient } from './organizer.client';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import * as TC from 'trimble-connect-sdk';
 import { from, of, throwError } from 'rxjs';

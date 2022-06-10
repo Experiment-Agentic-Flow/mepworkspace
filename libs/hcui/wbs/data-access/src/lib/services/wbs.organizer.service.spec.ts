@@ -17,7 +17,7 @@ import {
   OrgChangesetResponseInline,
   TreeResponse,
 } from 'trimble-connect-sdk';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { using } from 'jasmine-test-cases';
 import { from, of, throwError } from 'rxjs';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';

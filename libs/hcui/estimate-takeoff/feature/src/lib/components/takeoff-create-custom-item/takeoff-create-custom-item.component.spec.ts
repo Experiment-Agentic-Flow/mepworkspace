@@ -21,7 +21,7 @@ import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ToggleButtonComponent } from '@hcworkspace/shared-legacy-ui';
+import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { ComponentRef } from '@angular/core';
 

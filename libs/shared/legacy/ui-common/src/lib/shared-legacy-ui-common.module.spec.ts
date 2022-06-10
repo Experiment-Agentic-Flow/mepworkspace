@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { SharedLegacyUiCommonModule } from './ui-common.module';
+import { SharedLegacyUiCommonModule } from './shared-legacy-ui-common.module';
 
 describe('SharedLegacyUiCommonModule', () => {
   beforeEach(

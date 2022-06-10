@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
-import { SpinnerDirective } from '@hcworkspace/shared-legacy-ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MockComponent } from 'ng-mocks';
 
 describe('ThumbnailCellTemplateComponent', () => {
