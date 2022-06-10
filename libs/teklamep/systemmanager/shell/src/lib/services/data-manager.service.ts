@@ -51,6 +51,18 @@ export class DataManagerService {
   }
 
   /**
+   * Retrives the access token
+   * @returns Access Token
+   */
+  public getAccessToken(): string {
+    try {
+      return this.controller.getAccessToken();
+    } catch (ex) {
+      return undefined;
+    }
+  }
+
+  /**
    * Retrives selected discipline from WPF bridge
    * @returns List of disciplines
    */

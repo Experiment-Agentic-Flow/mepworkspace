@@ -128,10 +128,9 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(
         MepAuthenticateActionTypes.SetToken,
-        MepAuthenticateActionTypes.AuthenticatedLogin,
         MepAuthenticateActionTypes.TokenRefreshSuccess
       ),
-      map((action: SetToken | AuthenticatedLogin | TokenRefreshSuccess) => {
+      map((action: SetToken | TokenRefreshSuccess) => {
         return action instanceof TokenRefreshSuccess ? action.payload.refreshedToken : action.payload;
       }),
       filter((sessionToken) => sessionToken && !!sessionToken.idToken),
