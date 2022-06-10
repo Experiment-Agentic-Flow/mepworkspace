@@ -366,7 +366,7 @@ describe('ViewState', () => {
     viewState.setSelectionByRow("2");
     viewState.batchGridOpEnd();
     found = viewState.setSelectionByRow("111");
-    expect(found).toBeFalse();
+    expect(found).toBeFalsy();
 
     let tcu = new TrackableChangeUpdate("1", "1", "name", "1hello", "1goodbye");
     tcu.changeMethod = ChangeMethod.CellEdit;

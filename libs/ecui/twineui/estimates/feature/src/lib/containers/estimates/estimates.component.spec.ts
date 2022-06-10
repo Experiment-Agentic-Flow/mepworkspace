@@ -4,8 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { Observable } from 'rxjs/Rx'
+import { of, throwError } from 'rxjs';
 
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
@@ -33,7 +32,7 @@ import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcwo
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import { UiCommonModule, MoreKeys, SnackbarEntryActionType, TextInputErrorCodes, KeyboardEventKey, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { UtilsCommonModule } from 'libs/utils-common/src/lib/utils-common.module';
+import { UtilsCommonModule } from 'libs/ecui/utils-common/src/lib/utils-common.module';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 
@@ -677,7 +676,8 @@ describe('EstimatesComponent', () => {
 
   it('should handle projectconfig error', () => {    
     const projectSvc = TestBed.inject(ProjectService);
-    const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(Observable.throwError({status: 500})
+    const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({status: 500})
+    
     );
 
     component.ngOnInit();

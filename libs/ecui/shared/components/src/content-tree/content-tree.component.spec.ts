@@ -22,11 +22,11 @@ describe('ContentTreeComponent', () => {
     buildTree(ContentTreeState.Checkbox);
     
     expect(component).toBeTruthy();
-    expect(component.item.isChecked).toBeFalse();
+    expect(component.item.isChecked).toBeFalsy();
 
     const spy = spyOn(component.itemChecked, 'emit');
     component.checkBoxClicked();
-    expect(component.item.isChecked).toBeTrue();
+    expect(component.item.isChecked).toBeTruthy();
     expect(spy).toHaveBeenCalled();
 
     let count = 0;

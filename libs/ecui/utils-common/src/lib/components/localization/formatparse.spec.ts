@@ -141,10 +141,10 @@ describe('FormatParse', () => {
   });
 
   it('parse and format Boolean', () => {
-    expect(FormatParse.parseBoolean("true", "")).toBeTrue();
-    expect(FormatParse.parseBoolean("1", "")).toBeTrue();
-    expect(FormatParse.parseBoolean("x", "")).toBeTrue();
-    expect(FormatParse.parseBoolean("false", "")).toBeFalse();
+    expect(FormatParse.parseBoolean("true", "")).toBeTruthy();
+    expect(FormatParse.parseBoolean("1", "")).toBeTruthy();
+    expect(FormatParse.parseBoolean("x", "")).toBeTruthy();
+    expect(FormatParse.parseBoolean("false", "")).toBeFalsy();
 
     ['BT', 'BY', 'BX', 'B1'].forEach(fmt => {
       [true, false].forEach(value => FormatParse.getFormattedBooleanText(value, fmt))

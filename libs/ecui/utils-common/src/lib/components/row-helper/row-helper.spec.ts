@@ -7,10 +7,10 @@ describe('RowHelper', () => {
         subject.rowHilited(row);
 
         expect(subject.hilitingRow).toBeDefined();
-        expect(subject.isHiliting(row)).toBeTrue();
+        expect(subject.isHiliting(row)).toBeTruthy();
 
         subject.hoveringRow = row;
-        expect(subject.isHovering(row)).toBeTrue();
+        expect(subject.isHovering(row)).toBeTruthy();
 
         subject.reset();
         expect(subject.hilitingRow).toBeUndefined();
