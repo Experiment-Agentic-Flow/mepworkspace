@@ -18,6 +18,7 @@
 
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { AlertsComponent } from 'apps/analytics-portal/src/app/alerts/alerts.component';
 import { DataSharingWrapperComponent } from 'apps/analytics-portal/src/app/data-sharing-wrapper/data-sharing-wrapper.component';
 import { LoginComponent } from './auth/components/login/login.component';
 import { AuthenticationGuard } from './auth/guards/authentication-guard';
@@ -49,6 +50,7 @@ const routes: Routes = [
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },
   { path: 'unsubscribe', component: SubscriptionShellComponent, canActivate: [AuthenticationGuard]},
   { path: 'contacts', component: ContactsComponent, canActivate: [AuthenticationGuard]},
+  { path: 'alerts', component: AlertsComponent, canActivate: [AuthenticationGuard]},
 
   //legacy routes
   { path: 'need-help-buffer', redirectTo: '/help'},
