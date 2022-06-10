@@ -16,6 +16,7 @@ import { NotificationService } from './notification.service';
 import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { MockStorageService } from '../../testing/mocks/mock-storage.service';
+import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 
 describe('StateService', () => {
   class MockNotificationService { }
@@ -251,6 +252,27 @@ describe('StateService', () => {
     user.userId = 'abcdefg';
     service.setCurrentUser(user);
     expect(service.currentUser.userId).toEqual(user.userId);
+  });
+
+  it('should output null from dataSharingAccepted by default on init', () => {
+    expect(service.dataSharingAccepted).toBeNull();
+  });
+
+  it('should output expected dataSharingAccepted from datasharingAccepted after calling setDataSharingAccepted', () => {
+    service.setDataSharingAccepted(true);
+    expect(service.dataSharingAccepted).toEqual(true);
+  });
+
+  it('should output an empty array from alerts by default on init', () => {
+    expect(service.alerts).toEqual([]);
+  });
+
+  it('should output expected alerts array from alerts after calling setAlerts', () => {
+    const alert = new AlertViewModel();
+    alert.name = 'test';
+    const alerts = [alert];
+    service.setAlerts(alerts);
+    expect(service.alerts).toEqual(alerts);
   });
 
   it('should output false from hasValidToken by default on init', () => {
