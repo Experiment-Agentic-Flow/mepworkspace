@@ -22,7 +22,7 @@ describe('AutomaticFittingsSolverService', () => {
 
   beforeEach(() => {
     const nodeSolverServiceStub = <any>{
-      getNode: () => of([]),
+      getSolution: () => of([]),
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],

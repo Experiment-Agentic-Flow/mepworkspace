@@ -1,6 +1,3 @@
-
-/* eslint-disable prefer-arrow/prefer-arrow-functions */
-/* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
@@ -11,6 +8,7 @@ import { Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { AutoFittingsConfig } from '../config/auto-fittings.config';
+
 @Injectable()
 class MockHttpClient {
   post(): Observable<any> {
@@ -19,7 +17,7 @@ class MockHttpClient {
 }
 
 const config: AutoFittingsConfig = <any>{
-  nodesolverURI: 'https://nodeSolverTest',
+  nodeSolverURI: 'https://nodeSolverTest',
 };
 
 describe('NodeSolverService', () => {
@@ -67,13 +65,13 @@ describe('NodeSolverService', () => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(config.nodesolverURI + '/api/v1/nodesolver/nodes');
+      const testRequest = httpTestingController.expectOne(config.nodeSolverURI + '/api/v1/nodesolver/nodes');
 
       expect(results).toBeDefined();
       expect(results[0]).toBeDefined();
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.nodesolverURI + '/api/v1/nodesolver/nodes');
+      expect(testRequest.request.url).toEqual(config.nodeSolverURI + '/api/v1/nodesolver/nodes');
       expect(testRequest.request.body).toEqual("{}");
       expect(testRequest.request.responseType).toEqual('text' as 'json');
     });
@@ -83,7 +81,7 @@ describe('NodeSolverService', () => {
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const requestUri = config.nodesolverURI + '/api/v1/nodesolver/nodes';
+      const requestUri = config.nodeSolverURI + '/api/v1/nodesolver/nodes';
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
       const errors = [];
