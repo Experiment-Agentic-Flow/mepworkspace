@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
+import { LuckinsSetupService } from '@hcworkspace/hcui-legacy-luckinsmodule';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
 import { of } from 'rxjs';
 
@@ -11,14 +11,14 @@ describe('ApplicationSettingsApiService', () => {
     license$: of(),
     isEUContent$: of(),
     isCHLicenseFlag$: of(),
-    featureProjects$: of(false)
+    featureProjects$: of(false),
   };
   const applicationSettingsFacade = <any>{
-    companyIndustry$: of()
+    companyIndustry$: of(),
   };
   const lauckinsSetupService = <any>{
-    createCustomer() { },
-    createContractManagementDb() { }
+    createCustomer() {},
+    createContractManagementDb() {},
   };
   const customerFacade = <any>{
     selectedCustomer$: of(),
@@ -26,11 +26,13 @@ describe('ApplicationSettingsApiService', () => {
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ApplicationSettingsApiService,
+      providers: [
+        ApplicationSettingsApiService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: LuckinsSetupService, useFactory: () => lauckinsSetupService },
-        { provide: CustomerFacade, useFactory: () => customerFacade }],
+        { provide: CustomerFacade, useFactory: () => customerFacade },
+      ],
     });
   });
 
