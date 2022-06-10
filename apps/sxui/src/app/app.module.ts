@@ -1,3 +1,4 @@
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -78,6 +79,7 @@ import { SharedContentPricingStateService } from './module-services/shared-conte
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -126,6 +128,7 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
       provide: BomConfig,
       useValue: bomConfig,
     },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   imports: [
     BrowserModule,
