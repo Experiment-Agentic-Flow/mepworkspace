@@ -160,7 +160,7 @@ describe('Symbol Point Renderer', () => {
     it('should return the svg representation of the svgGroup', () => {
       const fakeSVGString = '<svg>fake</svg>';
       spyOn(svgRenderer, 'outputSVGGroup').and.returnValue(fakeSVGString);
-      const result = symbolPointRenderer.toSVG(VALID_SYMBOL_POINT_ID, '','','');
+      const result = symbolPointRenderer.toSVG(VALID_SYMBOL_POINT_ID, 10,'','');
       expect(result).toEqual(fakeSVGString);
     });
   });
