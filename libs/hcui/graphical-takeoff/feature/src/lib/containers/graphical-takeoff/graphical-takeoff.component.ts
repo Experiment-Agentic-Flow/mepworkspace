@@ -51,7 +51,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
   showAssembliesTakeoff$: Observable<boolean>;
-  showAssemblies$: Observable<boolean>;
   isDevAutomaticFittings: boolean;
   isAutomaticFittings: boolean;
 
