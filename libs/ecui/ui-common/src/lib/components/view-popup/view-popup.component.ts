@@ -113,7 +113,7 @@ export class ViewPopupComponent {
         this.inputLabel = this.translate("viewName");
 
     this.cancelText = this.translation.translate("cancel");
-    this.okText = this.translation.translate(operation !== MoreKeys.Delete? "estimates.viewManager.save" : "ok");
+    this.okText = this.translation.translate(operation !== MoreKeys.Delete? "view.viewManager.save" : "ok");
 
     this.yesReplace = false;
     this.replacingId = undefined;

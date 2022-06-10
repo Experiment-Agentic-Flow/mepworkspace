@@ -223,39 +223,6 @@ export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RectangularRoundShape, ductRectangularRoundFittingsCategories],
 ]);
 
-export const getShapes = (discipline: string, fitting: string): FilterItem[] => {
-  const ventilationShapes =
-    pipeCategories.has(fitting) || ductCategories.has(fitting)
-      ? [RoundShape, RectangularShape]
-      : [...shapesFittings.keys()];
-  const pipingShapes = [RoundShape];
-
-  const shapesList = discipline === Discipline.Piping ? pipingShapes : ventilationShapes;
-  return shapesList.map((value) => {
-    return {
-      id: value,
-      name: value,
-    };
-  });
-};
-
-export const getShape = (discipline: string, fitting: string): FilterItem => {
-  let shape = RoundShape; // default case, example piping flowpath
-  if (discipline === Discipline.Ventilation) {
-    shape = RectangularShape; // default case, example ventilation flowpathrect
-    for (const [key, value] of shapesFittings) {
-      if (value.has(fitting)) {
-        shape = key;
-      }
-    }
-  }
-
-  return {
-    id: shape,
-    name: shape,
-  };
-};
-
 /**
  * scss classes
  */
