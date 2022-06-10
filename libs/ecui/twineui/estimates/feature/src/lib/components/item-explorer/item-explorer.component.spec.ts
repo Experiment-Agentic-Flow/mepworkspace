@@ -36,7 +36,6 @@ import { CostType } from '@hcworkspace/ecui/estimates/feature';
 import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
-import { WbsItemLike } from '../../data/WbsLike';
 
 describe('ItemExplorerComponent', () => {
   let estimate: Estimate;

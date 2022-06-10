@@ -111,7 +111,7 @@ describe('WbsSettingsLevelComponent', () => {
     component.setHierarchyLevel = hierarchyLevels[2];
     hierarchyLevels[1].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevel.nameLogic.validateBlur();
-    expect(component.hierarchyLevel.nameLogic.hasError).toBeFalse();
+    expect(component.hierarchyLevel.nameLogic.hasError).toBeFalsy();
   });
 
   it('Should focus based on hierarchy level',()=>{

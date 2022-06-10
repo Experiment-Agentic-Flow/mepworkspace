@@ -1,4 +1,4 @@
-import { TwineException } from "@twineworkspace/utils-common";
+import { TwineException } from "@hcworkspace/ecui/utils-common";
 
 describe('TwineException', () => {
     it('should work', () => {

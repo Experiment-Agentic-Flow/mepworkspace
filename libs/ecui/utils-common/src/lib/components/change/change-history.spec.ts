@@ -70,7 +70,7 @@ describe(ChangeHelper.name, () => {
 
         subject.isLoading = true;
         subject.isLoading = false;
-        expect(subject.isLoading).toBeFalse();
+        expect(subject.isLoading).toBeFalsy();
 
         let cm = MyChangeHelper.createChangeModel(ChangeType.Add);
         cm.baseFieldName = 'code';

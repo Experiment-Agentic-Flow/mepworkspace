@@ -76,7 +76,7 @@ import { FormulaEngineService } from 'libs/ecui/twineui/formula-engine/data-acce
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemExplorerComponent } from 'libs/ecui/twineui/estimates/feature/src/lib/components/item-explorer/item-explorer.component';
-import { Estimate, EstimateItem, CostItem, EstimateItemParentHeader, EstimateItemParentFooter, EstimateDataSource, WbsItemLike, EstimateItemGroupRow } from '../../..';
+import { Estimate, EstimateItem, CostItem, EstimateItemParentHeader, EstimateItemParentFooter, EstimateItemGroupRow } from '../../..';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import { TranslocoHelper } from '../../data/WbsItem.spec';
