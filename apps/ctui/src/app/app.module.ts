@@ -1,4 +1,3 @@
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -66,6 +65,7 @@ import { topazDataAccessConfig } from './module-configs/topaz-data-access.config
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 @NgModule({
   declarations: [AppComponent],
