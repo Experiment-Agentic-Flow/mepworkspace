@@ -1,4 +1,3 @@
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -123,6 +122,7 @@ import { NavigationService } from './services/navigation.service';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SetJobComponent } from './set-job/set-job.component';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -252,7 +252,7 @@ import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@
     NotificationsFacade,
     OrchestrationFacade,
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-    
+
   ],
   bootstrap: [AppComponent],
 })

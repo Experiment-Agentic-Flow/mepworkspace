@@ -1,4 +1,3 @@
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -80,6 +79,8 @@ import { StateService as SharedContentPricingStateServiceInterface } from '@hcwo
 import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+
 @NgModule({
   declarations: [AppComponent],
   providers: [
