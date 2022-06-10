@@ -45,7 +45,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
   hideCopyEstimateButton$ = new BehaviorSubject(false);
-  selectedEstimate: HcuiEstimateViewModel;
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
