@@ -1,9 +1,9 @@
-import { CreateOrderViewModel } from "./create-order-view-model";
+import { CreateOrderLineViewModel } from "./create-order-line-view-model";
 
 export interface CreateOrdersRequest {
     projectId: string;
     projectName: string;
     bomId: string;
     bomName: string;
-    items: CreateOrderViewModel[]
+    items: CreateOrderLineViewModel[]
 }

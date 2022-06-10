@@ -1,4 +1,4 @@
-export interface CreateOrderViewModel {
+export interface CreateOrderLineViewModel {
   bomLineId: string;
   catalogNumber: string;
   componentId: string;
