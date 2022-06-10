@@ -164,7 +164,7 @@ describe('Svg Renderer', () => {
 
     describe('renderSvgGroup', () => {
       it('should scale the group to width', () => {
-        const mockSvgObject = {
+        const mockSvgObject = <any><any> {
           width: 20,
           height: 10,
           scaleToWidth(){
@@ -174,7 +174,7 @@ describe('Svg Renderer', () => {
           }
         };
         spyOn(mockSvgObject, 'scaleToWidth');
-        svgRenderer.renderSvgGroup(mockSvgObject, {
+        svgRenderer.renderSvgGroup(mockSvgObject, <any>{
           size: '',
           fill:'',
           strokeColor: '',
@@ -183,7 +183,7 @@ describe('Svg Renderer', () => {
       });
 
       it('should scale the group to height, if svg height is greater than width', () => {
-        const mockSvgObject = {
+        const mockSvgObject = <any>{
           width: 10,
           height: 20,
           scaleToHeight(){
@@ -194,7 +194,7 @@ describe('Svg Renderer', () => {
         };
 
         spyOn(mockSvgObject, 'scaleToHeight');
-        svgRenderer.renderSvgGroup(mockSvgObject, {
+        svgRenderer.renderSvgGroup(mockSvgObject, <any>{
           size: '',
           fill:'',
           strokeColor: '',
@@ -203,7 +203,7 @@ describe('Svg Renderer', () => {
       });
 
       it('should return the svg group', () => {
-        const mockSvgObject = {
+        const mockSvgObject = <any>{
           width: 10,
           height: 20,
           scaleToHeight(){
@@ -212,7 +212,7 @@ describe('Svg Renderer', () => {
           render(){
           }
         };
-        const result = svgRenderer.renderSvgGroup(mockSvgObject, {
+        const result = svgRenderer.renderSvgGroup(mockSvgObject, <any>{
           size: '',
           fill:'',
           strokeColor: '',
@@ -222,7 +222,7 @@ describe('Svg Renderer', () => {
       });
 
       it('should set the _objects fill and stroke and return the svg group', () => {
-        const mockSvgObject = {
+        const mockSvgObject = <any>{
           width: 10,
           height: 20,
           scaleToHeight(){
@@ -231,7 +231,7 @@ describe('Svg Renderer', () => {
           render(){
           }
         };
-        const result = svgRenderer.renderSvgGroup(mockSvgObject, {
+        const result = svgRenderer.renderSvgGroup(mockSvgObject, <any>{
           size: '',
           fill:'FILL',
           strokeColor: 'STROKE',
@@ -258,7 +258,7 @@ describe('Svg Renderer', () => {
       }
       spyOn(svgRenderer.cachedSVGsByUrl, 'get').and.returnValue(mockSVGGroup);
 
-      const result = svgRenderer.outputSVGGroup('fake-url', {});
+      const result = svgRenderer.outputSVGGroup('fake-url', <any>{});
 
       expect(mockSVGGroup.toSVG).toHaveBeenCalled();
       expect(result).toEqual(fakeSVGString);

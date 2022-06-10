@@ -76,7 +76,7 @@ export class SvgRenderer {
     });
   }
 
-  private prepareSvgGroup(svgGroup, options) {
+  private prepareSvgGroup(svgGroup: fabric.Group, options: { size: number, fill: string, strokeColor: string, left: number, top: number }) {
     const { size, fill, strokeColor, left, top } = options;
 
     if (svgGroup.width > svgGroup.height) {
@@ -100,7 +100,7 @@ export class SvgRenderer {
     return svgGroup;
   }
 
-  renderSvgGroup(svgGroup, options) {
+  renderSvgGroup(svgGroup: fabric.Group, options: { size: number, fill: string, strokeColor: string, left: number, top: number }) {
     const _svgGroup = this.prepareSvgGroup(svgGroup, options);
 
     if (this.ctx) {
@@ -110,7 +110,7 @@ export class SvgRenderer {
     return _svgGroup;
   }
 
-  outputSVGGroup(svgUrl, options): string {
+  outputSVGGroup(svgUrl: string, options: { size: number, fill: string, strokeColor: string, left: number, top: number }): string {
     const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
     const _svgGroup = this.prepareSvgGroup(svgGroup, options);
     return _svgGroup.toSVG();

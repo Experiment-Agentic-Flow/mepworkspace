@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
-import { CanvasRenderer, libs } from './canvas-renderer';
+import { CanvasRenderer } from './canvas-renderer';
 
 describe('Canvas Renderer', () => {
 
@@ -13,6 +12,7 @@ describe('Canvas Renderer', () => {
     stroke(){},
     fill(){},
     rotate(){},
+    translate(){}
   } as CanvasRenderingContext2D;
 
   let canvasRenderer;
@@ -34,7 +34,7 @@ describe('Canvas Renderer', () => {
 
     canvasRenderer.setCanvasContext(ctx);
     spyOnAllFunctions(ctx);
-    spyOnAllFunctions(libs);
+
     spyOn(canvasRenderer.options, 'renderFill').and.callThrough();
     spyOn(canvasRenderer.options, 'renderStroke').and.callThrough();
   });
@@ -629,79 +629,4 @@ describe('Canvas Renderer', () => {
     });
   });
 
-  describe('toSVG', () => {
-    const mockSVGString = 'fake-serialized-svg';
-    let canvasRenderer: CanvasRenderer;
-    beforeEach(() => {
-      (libs.Canvas2SVG as any as jasmine.Spy).and.callFake(function (width, height) {
-        const mockCtx = {...ctx, getSerializedSvg: jasmine.createSpy().and.returnValue(mockSVGString)} as any;
-        Object.assign(mockCtx, width, height)
-        return mockCtx;
-      });
-
-      canvasRenderer = TestBed.inject(CanvasRenderer);
-    });
-
-    it('circleOutline - should render on fake ctx and return a serialized SVG string', () =>{
-      spyOn(canvasRenderer, 'renderTransparentCircle');
-      spyOn(canvasRenderer, 'renderCircleOutline');
-      const result = canvasRenderer.toSVG(CIRCLE_STYLES.circleOutline, validRadius*2, '',validStroke, 10, 10);
-      expect(canvasRenderer.renderTransparentCircle).toHaveBeenCalled();
-      expect(canvasRenderer.renderCircleOutline).toHaveBeenCalled();
-      expect(result).toEqual(mockSVGString);
-    });
-
-    it('cross - should render on fake ctx and return a serialized SVG string', () =>{
-      spyOn(canvasRenderer, 'renderCross');
-      const result = canvasRenderer.toSVG(CIRCLE_STYLES.cross, validRadius*2, '',validStroke, 10, 10);
-      expect(canvasRenderer.renderCross).toHaveBeenCalled();
-      expect(result).toEqual(mockSVGString);
-    });
-
-    it('crossDiagonal - should render on fake ctx and return a serialized SVG string', () =>{
-      spyOn(canvasRenderer, 'renderCrossDiagonal');
-      const result = canvasRenderer.toSVG(CIRCLE_STYLES.crossDiagonal, validRadius*2, '',validStroke, 10, 10);
-      expect(canvasRenderer.renderCrossDiagonal).toHaveBeenCalled();
-      expect(result).toEqual(mockSVGString);
-    });
-
-    it('square - should render on fake ctx and return a serialized SVG string', () =>{
-      spyOn(canvasRenderer, 'renderSquare');
-      const result = canvasRenderer.toSVG(CIRCLE_STYLES.square, validRadius*2, '',validStroke, 10, 10);
-      expect(canvasRenderer.renderSquare).toHaveBeenCalled();
-      expect(result).toEqual(mockSVGString);
-    });
-
-    it('squareOutline - should render on fake ctx and return a serialized SVG string', () =>{
-      spyOn(canvasRenderer, 'renderTransparentSquare');
-      spyOn(canvasRenderer, 'renderSquareOutline');
-      const result = canvasRenderer.toSVG(CIRCLE_STYLES.squareOutline, validRadius*2, '',validStroke, 10, 10);
-      expect(canvasRenderer.renderTransparentSquare).toHaveBeenCalled();
-      expect(canvasRenderer.renderSquareOutline).toHaveBeenCalled();
-      expect(result).toEqual(mockSVGString);
-    });
-
-    it('triangle - should render on fake ctx and return a serialized SVG string', () =>{
-      spyOn(canvasRenderer, 'renderTriangle');
-      const result = canvasRenderer.toSVG(CIRCLE_STYLES.triangle, validRadius*2, '',validStroke, 10, 10);
-      expect(canvasRenderer.renderTriangle).toHaveBeenCalled();
-      expect(result).toEqual(mockSVGString);
-    });
-
-    it('triangleOutline - should render on fake ctx and return a serialized SVG string', () =>{
-      spyOn(canvasRenderer, 'renderTransparentTriangle');
-      spyOn(canvasRenderer, 'renderTriangleOutline');
-      const result = canvasRenderer.toSVG(CIRCLE_STYLES.triangleOutline, validRadius*2, '',validStroke, 10, 10);
-      expect(canvasRenderer.renderTransparentTriangle).toHaveBeenCalled();
-      expect(canvasRenderer.renderTriangleOutline).toHaveBeenCalled();
-      expect(result).toEqual(mockSVGString);
-    });
-
-    it('circle - should render on fake ctx and return a serialized SVG string', () =>{
-      spyOn(canvasRenderer, 'renderCircle');
-      const result = canvasRenderer.toSVG(CIRCLE_STYLES.circle, validRadius*2, '',validStroke, 10, 10);
-      expect(canvasRenderer.renderCircle).toHaveBeenCalled();
-      expect(result).toEqual(mockSVGString);
-    });
-  });
 });

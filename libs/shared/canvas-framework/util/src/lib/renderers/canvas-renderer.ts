@@ -1,10 +1,4 @@
 import { Injectable } from '@angular/core';
-import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
-import * as C2S from 'canvas2svg';
-
-export const libs = {
-  Canvas2SVG: C2S
-};
 
 @Injectable({
   providedIn: 'root',
@@ -14,43 +8,47 @@ export class CanvasRenderer {
   options;
   private readonly transparentColor = this.rgba(255, 255, 255, 0.01);
 
-  setCanvasContext(canvasContext){
-    this.ctx = canvasContext
+  setCanvasContext(canvasContext) {
+    this.ctx = canvasContext;
   }
 
-  private getDefaultOptions(){
+  private getDefaultOptions() {
     return {
       renderFill: this.renderFill_default,
-      renderStroke: this.renderStroke_default
+      renderStroke: this.renderStroke_default,
     };
   }
 
-  constructor(){
+  constructor() {
     this.options = this.getDefaultOptions();
   }
 
-  resetOptions(){
+  resetOptions() {
     this.options = this.getDefaultOptions();
   }
 
-  private renderFill_default = () => { this.ctx.fill(); };
+  private renderFill_default = () => {
+    this.ctx.fill();
+  };
 
-  private renderStroke_default = () => { this.ctx.stroke(); };
+  private renderStroke_default = () => {
+    this.ctx.stroke();
+  };
 
-  renderCircle(radius: number, fill: string, stroke: { width: number, color: string }, offset: { x, y } = null){
-    if (isNaN(radius) || radius <= 0) throw Error(`Cannot render circles with radius = ${radius}.`)
+  renderCircle(radius: number, fill: string, stroke: { width: number; color: string }, offset: { x; y } = null) {
+    if (isNaN(radius) || radius <= 0) throw Error(`Cannot render circles with radius = ${radius}.`);
 
-    if (!offset) offset = {x: 0, y: 0};
+    if (!offset) offset = { x: 0, y: 0 };
     this.setStyle(fill, stroke);
 
     this.renderPath(() => {
       this.ctx.arc(offset.x, offset.y, radius, 0, 2 * Math.PI);
-    })
+    });
 
     this.renderStyle(fill, stroke);
   }
 
-  renderCircleOutline(radius: number, stroke: { width: number, color: string }, offset: { x, y } = null){
+  renderCircleOutline(radius: number, stroke: { width: number; color: string }, offset: { x; y } = null) {
     this.renderCircle(radius, null, stroke, offset);
   }
 
@@ -71,7 +69,13 @@ export class CanvasRenderer {
    *      o o o
    *
    */
-  renderCross(lineLength: number, lineThickness: number, fill: string, stroke: { width: number, color: string }, offset: { x, y } = null){
+  renderCross(
+    lineLength: number,
+    lineThickness: number,
+    fill: string,
+    stroke: { width: number; color: string },
+    offset: { x; y } = null
+  ) {
     if (isNaN(lineLength) || lineLength <= 0) {
       throw Error(`Cannot render crosses with lineLength = ${lineLength}.`);
     }
@@ -79,7 +83,7 @@ export class CanvasRenderer {
       lineThickness = lineLength / 2;
     }
     if (!offset) {
-      offset = {x: 0, y: 0};
+      offset = { x: 0, y: 0 };
     }
 
     this.setStyle(fill, stroke);
@@ -104,37 +108,43 @@ export class CanvasRenderer {
     this.renderStyle(fill, stroke);
   }
 
-  renderCrossDiagonal(lineLength: number, lineThickness: number, fill: string, stroke: { width: number, color: string }, offset: { x, y } = null){
-    this.renderRotated(45, () => this.renderCross(lineLength, lineThickness, fill, stroke, offset));
+  renderCrossDiagonal(
+    lineLength: number,
+    lineThickness: number,
+    fill: string,
+    stroke: { width: number; color: string },
+    offset: { x: number; y: number } = null
+  ) {
+    this.renderRotated(45, offset, () => this.renderCross(lineLength, lineThickness, fill, stroke));
   }
 
-  renderSquare(sideLength: number, fill: string, stroke: { width: number, color: string }, offset: { x, y } = null){
-    if (isNaN(sideLength) || sideLength <= 0) throw Error(`Cannot render squares with sideLength = ${sideLength}.`)
+  renderSquare(sideLength: number, fill: string, stroke: { width: number; color: string }, offset: { x; y } = null) {
+    if (isNaN(sideLength) || sideLength <= 0) throw Error(`Cannot render squares with sideLength = ${sideLength}.`);
 
-    if (!offset) offset = {x: 0, y: 0};
+    if (!offset) offset = { x: 0, y: 0 };
 
     this.setStyle(fill, stroke);
 
     this.renderRectanglePath(
-        offset.x - sideLength / 2,
-        offset.y - sideLength / 2,
-        offset.x + sideLength / 2,
-        offset.y + sideLength / 2
+      offset.x - sideLength / 2,
+      offset.y - sideLength / 2,
+      offset.x + sideLength / 2,
+      offset.y + sideLength / 2
     );
 
     this.renderStyle(fill, stroke);
   }
 
-  renderSquareOutline(sideLength: number, stroke: { width: number, color: string }, offset: { x, y } = null){
+  renderSquareOutline(sideLength: number, stroke: { width: number; color: string }, offset: { x; y } = null) {
     this.renderSquare(sideLength, null, stroke, offset);
   }
 
-  renderTriangle(sideLength: number, fill: string, stroke: { width: number, color: string }, offset: { x, y } = null){
+  renderTriangle(sideLength: number, fill: string, stroke: { width: number; color: string }, offset: { x; y } = null) {
     if (isNaN(sideLength) || sideLength <= 0) {
       throw Error(`Cannot render triangles with sideLength = ${sideLength}.`);
     }
     if (!offset) {
-      offset = {x: 0, y: 0};
+      offset = { x: 0, y: 0 };
     }
 
     this.setStyle(fill, stroke);
@@ -149,23 +159,23 @@ export class CanvasRenderer {
     this.renderStyle(fill, stroke);
   }
 
-  renderTriangleOutline(sideLength: number, stroke: { width: number, color: string }, offset: { x, y } = null){
+  renderTriangleOutline(sideLength: number, stroke: { width: number; color: string }, offset: { x; y } = null) {
     this.renderTriangle(sideLength, null, stroke, offset);
   }
 
-  renderTransparentCircle(radius: number, offset: { x, y } = null){
+  renderTransparentCircle(radius: number, offset: { x; y } = null) {
     this.renderCircle(radius, this.transparentColor, null, offset);
   }
 
-  renderTransparentSquare(sideLength: number, offset: { x, y } = null){
+  renderTransparentSquare(sideLength: number, offset: { x; y } = null) {
     this.renderSquare(sideLength, this.transparentColor, null, offset);
   }
 
-  renderTransparentTriangle(sideLength: number, offset: { x, y } = null){
+  renderTransparentTriangle(sideLength: number, offset: { x; y } = null) {
     this.renderTriangle(sideLength, this.transparentColor, null, offset);
   }
 
-  private renderRectanglePath(x1: number, y1: number, x2: number, y2: number){
+  private renderRectanglePath(x1: number, y1: number, x2: number, y2: number) {
     this.renderPath(() => {
       this.ctx.moveTo(x1, y1);
       this.ctx.lineTo(x1, y2);
@@ -174,21 +184,27 @@ export class CanvasRenderer {
     });
   }
 
-  private renderRotated(rotationInDeg: number, renderCallback){
-    const rotationInRad = rotationInDeg * Math.PI / 180
+  private renderRotated(rotationInDeg: number, offset: { x: number; y: number }, renderCallback: () => void) {
+    offset ||= { x: 0, y: 0 };
+    this.ctx.translate(offset.x, offset.y);
+
+    const rotationInRad = (rotationInDeg * Math.PI) / 180;
     this.ctx.rotate(rotationInRad);
+
     renderCallback();
     this.renderPath(() => this.ctx.moveTo(0, 0)); // empty path, workaround for rotation not being correctly applied by canvas2svg (see MEPLE-4096)
-    this.ctx.rotate(-rotationInRad);
-  }
 
-  private renderPath(render: any){
+    this.ctx.rotate(-rotationInRad);
+
+    this.ctx.translate(-offset.x, -offset.y);
+  }
+  private renderPath(render: any) {
     this.ctx.beginPath();
     render();
     this.ctx.closePath();
   }
 
-  private setStyle(fill: string, stroke: {width:number, color:string}){
+  private setStyle(fill: string, stroke: { width: number; color: string }) {
     if (!fill && !stroke) throw Error('Cannot render shapes with no fill and no stroke.');
 
     if (fill) this.ctx.fillStyle = fill;
@@ -199,52 +215,16 @@ export class CanvasRenderer {
   }
 
   /* Applies the previously set fill and stroke on the ctx. */
-  private renderStyle(fill: string, stroke: { width: number, color: string }){
-    if (fill && this.ctx) { this.ctx.fill();}
-    if (stroke && this.ctx) { this.ctx.stroke(); }
-}
-
-  private rgba(red: number, green: number, blue: number, alpha: number){
-    return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+  private renderStyle(fill: string, stroke: { width: number; color: string }) {
+    if (fill && this.ctx) {
+      this.ctx.fill();
+    }
+    if (stroke && this.ctx) {
+      this.ctx.stroke();
+    }
   }
 
-  toSVG(circleStyle: string, size: number, fill: string, stroke: { width: number; color: string; }, left: number, top: number): string{
-    const width = left * 2;
-    const height = top * 2;
-    const ctx = new libs.Canvas2SVG(width, height);
-
-    this.setCanvasContext(ctx);
-    switch (circleStyle) {
-      case CIRCLE_STYLES.circleOutline:
-        this.renderTransparentCircle(size / 2, {x: left, y: top});
-        this.renderCircleOutline(size / 2, stroke, {x: left, y: top});
-        break;
-      case CIRCLE_STYLES.cross:
-        this.renderCross(size, size / 3, fill, stroke, {x: left, y: top});
-        break;
-      case CIRCLE_STYLES.crossDiagonal:
-        this.renderCrossDiagonal(size, size / 3, fill, stroke,{x: left, y: top});
-        break;
-      case CIRCLE_STYLES.square:
-        this.renderSquare(size, fill, stroke,{x: left, y: top});
-        break;
-      case CIRCLE_STYLES.squareOutline:
-        this.renderTransparentSquare(size,{x: left, y: top});
-        this.renderSquareOutline(size, stroke,{x: left, y: top});
-        break;
-      case CIRCLE_STYLES.triangle:
-        this.renderTriangle(size, fill, stroke,{x: left, y: top});
-        break;
-      case CIRCLE_STYLES.triangleOutline:
-        this.renderTransparentTriangle(size,{x: left, y: top});
-        this.renderTriangleOutline(size, stroke,{x: left, y: top});
-        break;
-      case CIRCLE_STYLES.circle:
-      default:
-        this.renderCircle(size / 2, fill, stroke,{x: left, y: top});
-        break;
-    }
-
-    return ctx.getSerializedSvg();
+  private rgba(red: number, green: number, blue: number, alpha: number) {
+    return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
   }
 }
