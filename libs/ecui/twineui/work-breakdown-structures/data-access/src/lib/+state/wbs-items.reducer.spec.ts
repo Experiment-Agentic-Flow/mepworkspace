@@ -24,8 +24,6 @@ describe('WbsItems Reducer', () => {
       libraryId,
       name,
       parentWorkBreakDownId,
-      quantity,
-      unit,
       workBreakDownTypeId,
       lastModified,
       lastModifiedBy,
@@ -66,10 +64,10 @@ describe('WbsItems Reducer', () => {
       const selWbsItem = loadResult.wbsItemList[1];
 
       const updatedAction = new WbsItemEdited(selWbsItem);
-      selWbsItem.unit = 'unit 22'
+      //selWbsItem.unit = 'unit 22'
       const result: WbsItemsState = wbsItemsReducer(loadResult, updatedAction);
       expect(result.wbsItemList.length).toBe(2);
-      expect(result.wbsItemList[1].unit).toBe(selWbsItem.unit);
+      //expect(result.wbsItemList[1].unit).toBe(selWbsItem.unit);
     });
 
     it('should check wbs item deleted', () => {

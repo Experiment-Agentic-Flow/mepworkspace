@@ -63,6 +63,7 @@ export class FieldFormat {
     useCurrencyNumberOfDecimals: boolean;
     showSeparators: FieldFormatShow;
     showZeros: FieldFormatShow;
+    accountingNegative: boolean;
     zeroOverrideText: string | undefined;
     currencyCodeOverride: string | undefined;
 
@@ -121,6 +122,7 @@ export class FieldFormat {
                 this.dateTimeOptions = { dateStyle: "medium", timeStyle: "short"};
             }
 
+            this.accountingNegative = false;
             this.showZeros = FieldFormatShow.Hide;
             this.zeroOverrideText = " ";
             this.currencyCodeOverride = undefined;
