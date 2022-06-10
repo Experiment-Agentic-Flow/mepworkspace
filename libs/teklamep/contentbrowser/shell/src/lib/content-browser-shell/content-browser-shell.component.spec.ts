@@ -194,6 +194,7 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setSelectedItem');
     spyOn((component as any).userInfoStore, 'dispatch');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
 
     component.ngOnInit();
@@ -204,6 +205,7 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
+    expect(component.navbarDisabled).toEqual(true);
   });
 
   it('SetupGainsight', () => {
