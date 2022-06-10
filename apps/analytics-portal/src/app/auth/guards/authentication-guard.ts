@@ -23,6 +23,7 @@ import { IdentityService } from '../../../../src/app/services/identity.service';
 import { Subscription } from 'rxjs';
 import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
+import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 
 @Injectable()
 export class AuthenticationGuard implements CanActivate, OnDestroy{
@@ -33,10 +34,11 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
     private identityService: IdentityService,
     public profilesService: ProfilesService,
     private router: Router,
-    public storageService: StorageService) { }
+    public storageService: StorageService,
+    public lifeCycleService: LifeCycleService) { }
 
   ngOnDestroy() {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
   async canActivate(): Promise<boolean>  {
     if (!this.stateService.hasValidToken) {

@@ -1,6 +1,7 @@
 import { Component, ElementRef, HostBinding, OnDestroy, OnInit, Pipe, PipeTransform, ViewChild } from '@angular/core';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { Observable, Subscription } from 'rxjs';
 
@@ -19,11 +20,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public hasItems = false;
   public subscriptions: Subscription[] = [];
 
-  constructor(private stateService: StateService, public alertsService: AlertsService) { }
-
-  public get showSelectedItem(): boolean {
-    return this.selectedItem !== null;
-  }
+  constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService) { }
 
   ngOnInit(): void {
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((alerts) => {
@@ -34,14 +31,6 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
-  }
-
-  public openNotification(alert: AlertViewModel): void {
-    this.selectedItem = alert;
-  }
-
-  public hideSelected(): void {
-    this.selectedItem = null;
+    this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 }
