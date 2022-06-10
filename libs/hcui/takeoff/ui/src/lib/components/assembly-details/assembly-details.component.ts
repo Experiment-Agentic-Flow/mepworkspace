@@ -21,7 +21,7 @@ import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid
 import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { custom } from 'devextreme/ui/dialog';
-import { DialogFnsType } from '@hcworkspace/shared-legacy-util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-assembly-details',

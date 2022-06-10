@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared-legacy-ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';

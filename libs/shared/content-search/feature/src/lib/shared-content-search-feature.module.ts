@@ -10,9 +10,9 @@ import { BreadcrumbPanelComponent } from './components/content-panels/breadcrumb
 import { ResultsPanelComponent } from './components/content-panels/results-panel/results-panel.component';
 import { ActionPanelComponent } from './components/content-panels/action-panel/action-panel.component';
 import { ContentSearchComponent } from './container/content-search/content-search.component';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NgModule } from '@angular/core';
 @NgModule({
   imports: [

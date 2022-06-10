@@ -12,7 +12,7 @@ import Selector from './selector';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AttachPoint } from '../models/attach-point';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;

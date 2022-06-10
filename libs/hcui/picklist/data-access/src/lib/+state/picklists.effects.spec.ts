@@ -7,7 +7,7 @@ import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
 import { PicklistsEffects } from './picklists.effects';
 import * as PicklistsActions from './picklists.actions';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { PicklistsFacade } from './picklists.facade';

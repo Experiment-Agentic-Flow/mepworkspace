@@ -10,7 +10,7 @@ import {
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/assemblies/data-access';
 import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
-import { LoggerModule } from '@hcworkspace/shared-legacy-logger';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
@@ -35,7 +35,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -98,7 +98,7 @@ import { ContentProvidersStateService } from './module-services/content-provider
     SharedLoginOrchestrationDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    LoggerModule.forRoot(loggerConfig),
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     FlexLayoutModule,
     SharedLegacyUiModule,

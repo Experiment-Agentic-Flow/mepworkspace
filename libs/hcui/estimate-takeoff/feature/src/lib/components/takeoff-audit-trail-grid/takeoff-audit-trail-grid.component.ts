@@ -22,7 +22,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BehaviorSubject, combineLatest } from 'rxjs';
 import {
   CatalogTranslated,

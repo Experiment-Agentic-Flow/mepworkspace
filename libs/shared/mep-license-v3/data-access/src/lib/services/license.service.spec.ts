@@ -7,7 +7,7 @@ import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{

@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 import { TranslocoModule } from '@ngneat/transloco';
@@ -27,9 +27,9 @@ import { ItemLibraryComponent } from './containers/item-library/item-library.com
 import { RouterModule } from '@angular/router';
 import { FavoriteListsComponent } from './containers/favorite-lists/favorite-lists.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';

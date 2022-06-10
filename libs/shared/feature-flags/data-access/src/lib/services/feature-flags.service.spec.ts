@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { MepFeatureConfig } from '../config/feature-flags-config';

@@ -18,7 +18,7 @@ import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/close
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
-import { SummaryCalculationsService } from '@hcworkspace/shared-legacy-utils-common';
+import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 type fileSaverType = { saveAs: Function };

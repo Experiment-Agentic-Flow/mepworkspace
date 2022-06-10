@@ -3,7 +3,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
-import { UiCommonTestDoublesModule } from '@hcworkspace/shared-legacy-ui-common';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';

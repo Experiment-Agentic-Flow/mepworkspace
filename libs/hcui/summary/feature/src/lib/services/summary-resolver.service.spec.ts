@@ -5,7 +5,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { SummaryFacade, SummaryLoaded, SummaryLoadError } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 describe('Summary Resolver Service', () => {
   let subject: SummaryResolverService;

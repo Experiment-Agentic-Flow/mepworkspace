@@ -1,6 +1,6 @@
 import { Component, HostListener, Inject, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { DialogFnsType } from '@hcworkspace/shared-legacy-util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import { Subject } from 'rxjs';

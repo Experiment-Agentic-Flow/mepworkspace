@@ -11,8 +11,8 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { LayerSelectorComponent } from './components/layer-selector/layer-selector.component';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 

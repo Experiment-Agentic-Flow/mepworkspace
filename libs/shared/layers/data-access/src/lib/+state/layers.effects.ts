@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { LayerTreeToCreate } from '../models/layerTreeToCreate';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayerNode, LayerMetadata } from '../models/layerNode';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable()
 export class LayersEffects {

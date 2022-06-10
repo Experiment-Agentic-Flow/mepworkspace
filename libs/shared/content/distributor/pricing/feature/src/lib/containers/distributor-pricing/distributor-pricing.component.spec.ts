@@ -7,7 +7,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DistributorPricingComponent } from './distributor-pricing.component';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared-legacy-ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';

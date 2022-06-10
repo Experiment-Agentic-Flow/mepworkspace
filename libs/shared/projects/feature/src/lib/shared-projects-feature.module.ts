@@ -4,13 +4,13 @@ import { DxPopupModule, DxDateBoxModule, DxScrollViewModule } from 'devextreme-a
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { ModifiedByCellTemplateComponent } from './components/projects-grid/configuration/grid-templates/modified-by-cell-template.component';
 import { ProjectsComponent } from './components/projects-grid/projects.component';

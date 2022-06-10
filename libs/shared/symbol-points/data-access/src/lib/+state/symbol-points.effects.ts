@@ -4,7 +4,7 @@ import * as SymbolPointsActions from './symbol-points.actions';
 import { of } from 'rxjs';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { SymbolPointsService } from '../services/symbol-points.service';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DefaultSymbolPointIds, SymbolPointIds, SymbolPoints } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 

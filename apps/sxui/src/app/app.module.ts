@@ -14,7 +14,7 @@ import {
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/sxui/procurement-projects/feature';
-import { LoggerModule } from '@hcworkspace/shared-legacy-logger';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
@@ -44,7 +44,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -160,7 +160,7 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    LoggerModule.forRoot(loggerConfig),
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,

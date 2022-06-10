@@ -3,7 +3,7 @@ import { AssemblySearchAdapter } from './assembly-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EMPTY, of, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 

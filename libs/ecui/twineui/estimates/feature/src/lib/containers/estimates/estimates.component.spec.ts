@@ -33,9 +33,9 @@ import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcwo
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import { UiCommonModule, MoreKeys, SnackbarEntryActionType, TextInputErrorCodes, KeyboardEventKey, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { UtilsCommonModule } from 'libs/utils-common/src/lib/utils-common.module';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { NonDeletedPipe } from 'libs/ecui/utils-common/src/lib/components/pipes/pipe';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;

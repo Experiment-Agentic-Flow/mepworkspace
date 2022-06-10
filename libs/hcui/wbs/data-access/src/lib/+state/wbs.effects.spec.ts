@@ -24,7 +24,7 @@ import { WbsFacade } from './wbs.facade';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { ListNodesResponse, ListTreesResponse, NodeResponse, OrgChangesetResponseInline } from 'trimble-connect-sdk';
 import { using } from 'jasmine-test-cases';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoService } from '@ngneat/transloco';
 

@@ -22,7 +22,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared-legacy-ui-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
@@ -35,7 +35,7 @@ import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembl
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
-import { SharedLegacyUiModule } from '@hcworkspace/shared-legacy-ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';

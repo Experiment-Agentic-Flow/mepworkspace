@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponent } from '../../components/takeoff-add-item/takeoff-add-item.component';

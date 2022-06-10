@@ -25,7 +25,7 @@ import { ContentSearchComponent } from '@hcworkspace/shared/content-search/featu
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 
 @Component({

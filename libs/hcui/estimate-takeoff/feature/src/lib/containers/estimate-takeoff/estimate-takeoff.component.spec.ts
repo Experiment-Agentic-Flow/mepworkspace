@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiCommonTestDoublesModule } from '@hcworkspace/shared-legacy-ui-common';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import {

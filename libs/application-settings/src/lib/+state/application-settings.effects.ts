@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from './application-settings.facade';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -8,7 +8,7 @@ import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
   AppSettingsActionTypes,
   CompanySettingsLoaded,

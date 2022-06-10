@@ -4,7 +4,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
 import { SearchBreadcrumbComponent } from './search-breadcrumb.component';
 import { MockComponent } from 'ng-mocks';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared-legacy-ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 
 describe('SearchBreadcrumbComponent', () => {
   let component: SearchBreadcrumbComponent;

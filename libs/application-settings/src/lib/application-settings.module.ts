@@ -14,7 +14,7 @@ import { RegionSelectionComponent } from './containers/region-selection/region-s
 import { DxFormModule, DxValidationSummaryModule, DxButtonModule } from 'devextreme-angular';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { TranslocoModule } from '@ngneat/transloco';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared-legacy-utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 
 @NgModule({
   imports: [

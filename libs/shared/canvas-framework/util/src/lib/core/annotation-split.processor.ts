@@ -3,7 +3,7 @@ import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/data-
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';

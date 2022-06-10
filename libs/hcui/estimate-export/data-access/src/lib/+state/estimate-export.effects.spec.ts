@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 
 import { ExportEstimateEffects } from './estimate-export.effects';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import * as EstimateExportActions from './estimate-export.actions';
 import { EstimateExportService } from '../services/estimate-export.service';
 import { Estimate } from '@hcworkspace/shared/estimates/model';

@@ -23,8 +23,8 @@ import {
   COMMAND,
   ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { ConfirmationDialog } from '@hcworkspace/shared-legacy-ui';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';

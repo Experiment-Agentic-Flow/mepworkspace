@@ -24,9 +24,9 @@ import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
-import { ConfirmationDialog } from '@hcworkspace/shared-legacy-ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { DialogFnsType } from '@hcworkspace/shared-legacy-util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
 
 @Component({

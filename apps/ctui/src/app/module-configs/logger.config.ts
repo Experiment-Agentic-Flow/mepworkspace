@@ -1,4 +1,4 @@
-import { LoggerConfig } from '@hcworkspace/shared-legacy-logger';
+import { LoggerConfig } from '@hcworkspace/shared/legacy/logger';
 import { environment } from '../../environments/environment';
 
 export const loggerConfig: LoggerConfig = {

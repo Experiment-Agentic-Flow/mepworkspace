@@ -4,7 +4,7 @@ import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import * as $ from 'jquery';
-import { LogsFacade } from '@hcworkspace/shared-legacy-logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import CustomStore from 'devextreme/data/custom_store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { SummaryNotification } from '../models/summary-notification-model';

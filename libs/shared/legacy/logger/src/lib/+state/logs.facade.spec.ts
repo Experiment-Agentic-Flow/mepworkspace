@@ -1,5 +1,5 @@
 ﻿import { TestBed } from '@angular/core/testing';
-import { LoggerConfig, LoggerConfigService, LogsFacade, LogsState } from '@hcworkspace/shared-legacy-logger';
+import { LoggerConfig, LoggerConfigService, LogsFacade, LogsState } from '@hcworkspace/shared/legacy/logger';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';

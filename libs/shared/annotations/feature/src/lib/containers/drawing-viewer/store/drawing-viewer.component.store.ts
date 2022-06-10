@@ -4,7 +4,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ComponentStore } from '@ngrx/component-store';
 import { EMPTY, Observable } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/shared-legacy-utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { StateService } from '../../../application-services/state.service';
 

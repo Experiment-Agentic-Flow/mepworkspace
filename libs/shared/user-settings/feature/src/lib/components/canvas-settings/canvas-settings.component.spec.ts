@@ -9,7 +9,7 @@ import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { SegmentLengths, VerticalLengths, PointTexts, verticalLength } from '@hcworkspace/shared/user-settings/model';
-import { ToggleButtonComponent } from '@hcworkspace/shared-legacy-ui';
+import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 

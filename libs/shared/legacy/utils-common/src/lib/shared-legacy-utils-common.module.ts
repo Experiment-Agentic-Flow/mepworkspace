@@ -13,4 +13,4 @@ import { SummaryCalculationsService } from './services/calculations/summary-calc
   exports: [BusyDirective],
   providers: [ToastService, CookieService, SummaryCalculationsService],
 })
-export class SharedSharedLegacyUtilsCommonModule {}
+export class SharedLegacyUtilsCommonModule {}

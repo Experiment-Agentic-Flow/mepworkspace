@@ -1,4 +1,4 @@
-import { scopeLoader } from '@hcworkspace/shared-legacy-util';
+import { scopeLoader } from '@hcworkspace/shared/legacy/util';
 
 export const featureScopeName = 'sharedViews';
 export const featureTranslationImporter = (lang: any, root: any) => import(`./${root}/${lang}.json`);
