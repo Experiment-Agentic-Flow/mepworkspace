@@ -1398,6 +1398,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(buttonIsDisabled).toEqual(true);
     });
+
+    it('should be visible if isLineItemReplaceEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      // spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
+
+      expect(item.visible).toEqual(true);
+    });
+
+    it('should emit the selected rows when replaceButton is clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      fixture.detectChanges();
+
+      component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
+      item.itemClicked('test');
+      fixture.detectChanges();
+
+      expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
+    });
   });
 
   describe('isQuantityColumnEnabled$', () => {

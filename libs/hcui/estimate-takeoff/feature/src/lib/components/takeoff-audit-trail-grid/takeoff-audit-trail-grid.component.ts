@@ -274,6 +274,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
     });
+    this.isLineItemReplaceEnabled = true;
     this.stateService.userId$
       .pipe(
         take(1),
