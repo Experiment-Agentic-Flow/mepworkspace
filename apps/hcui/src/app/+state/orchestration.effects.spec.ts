@@ -84,6 +84,9 @@ describe('Orchestration effects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
+      get featureDevAutomaticFittings$() {
+        return EMPTY;
+      },
     };
 
     const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -261,6 +264,8 @@ describe('Orchestration effects', () => {
     it("should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsSuccess action", () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: "id" }) });
       const subject = TestBed.inject(OrchestrationEffects);
@@ -270,7 +275,7 @@ describe('Orchestration effects', () => {
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith("id");
     })
   });
-  
+
   describe('navigateToDrawings$', () => {
     it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched and the drawingList feature flag is true', () => {
       const router = TestBed.inject(Router);

@@ -3333,12 +3333,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should emit canvasAnnotationsDeleted with takeoff id to delete', () => {
       component.takeoffIdToDelete = '123';
       spyOn(component.canvasAnnotationsDeleted, 'emit');
+
       component.deleteTakeoff();
       fixture.detectChanges();
+      
       expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
         itemId: '123',
-        itemDescription: null,
-        takeoffIdsToDelete: []
+        itemDescription: null
       });
     });
 

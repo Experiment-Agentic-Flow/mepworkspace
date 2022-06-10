@@ -69,7 +69,6 @@ describe('GraphicalTakeoffStateService', () => {
     const licenseFacadeStub = <any>{
       featureFlagData$: of(),
       isNALicenseFlag: of(false),
-      featureCraftTableAssembly$: of(false),
       featureDevAutomaticFittings$: of(),
       featureAutomaticFittings$: of()
     };
