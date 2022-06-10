@@ -90,6 +90,18 @@ describe('Service: ProjectsSharedStateService', () => {
     });
   });
 
+  describe('loadMyDistributors', () => {
+    it('should load my distributors', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadMyDistributors');
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      subject.loadMyDistributors();
+
+      expect(distributorManagementFacade.loadMyDistributors).toHaveBeenCalled();
+    });
+  });
+
   describe('myDistributors$', () => {
     it('should provide the myDistributors$', () => {
       const distributorManagementFacadeStub = TestBed.inject(DistributorManagementFacade);
@@ -149,7 +161,7 @@ describe('Service: ProjectsSharedStateService', () => {
     });
     it('should return failure status if create orders failed', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.isCreateOrdersSuccess$ = of(<any>{});
+      ordersFacade.isCreateOrdersFailure$ = of(<any>{});
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
