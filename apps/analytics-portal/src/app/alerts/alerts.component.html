@@ -8,14 +8,13 @@
         <ul class="list-group">
           <li
             class="list-group-item"
-            *ngFor="let item of items | async"
+            *ngFor="let item of items | async | sortAlerts: items"
             (click)="openNotification(item)"
           >
-            <em class="modus-icon material-icons">notifications</em>
-            <!-- <div [class.unread]="!item.isRead"> -->
-              <!-- <div class="body-text">{{ item.shortSubject }}</div>
-              <div class="card-caption pt-1">{{ item.displaySentDate }}</div>
-            </div> -->
+          <em class="modus-icon material-icons">notifications</em>
+          <div>
+            <div class="body-text">{{ item.name }} - {{ 'test' }}</div>
+          </div>
           </li>
         </ul>
       </div>
@@ -24,7 +23,7 @@
       </div>
     </div>
   </div>
-  <div role="content-container" [class.invisible]="!showSelectedItem">
+  <div role="content-container" >
     <!-- <div class="modus-content">
       <div class="p-2">
         <div class="content-header" aria-describedby="">
