@@ -172,6 +172,7 @@ describe('ContentService', () => {
         product: {
           name: 'Flexible Bend',
         },
+        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
       },
       fitting: 'elbow',
     },
@@ -183,6 +184,7 @@ describe('ContentService', () => {
           product: {
             name: 'Flexible Bend',
           },
+          contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
         },
       ],
       returnValue: {
@@ -190,6 +192,7 @@ describe('ContentService', () => {
         product: {
           name: 'Flexible Bend',
         },
+        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
       },
       fitting: 'elbow',
     },
@@ -201,6 +204,7 @@ describe('ContentService', () => {
         product: {
           name: 'Bendable Pipe',
         },
+        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
       },
       fitting: 'pipe',
     },
@@ -224,16 +228,43 @@ describe('ContentService', () => {
     const flexiblePipe = {
       id: 'someId',
       product: {
-        name: 'Tee',
+        name: 'Cap',
       },
+      contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece' } } }],
     };
 
     spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([flexiblePipe]);
+  });
+
+  it('getCollectionList - remomve Saddles from tees', async () => {
+    const productLine = 'productLine';
+
+    const tee = {
+      id: 'someId',
+      product: {
+        name: 'TeeName',
+        type: 'Tee',
+      },
+    };
+    const saddle = {
+      id: 'someId2',
+      product: {
+        name: 'SaddleName',
+        type: 'Saddle',
+      },
+    };
+
+    spyOn(service, 'getAllComponents').and.returnValue(of([tee, saddle]));
+
+    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+
+    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([tee]);
   });
 
   it('getAllComponents', async () => {

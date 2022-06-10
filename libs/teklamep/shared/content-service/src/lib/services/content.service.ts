@@ -13,7 +13,7 @@ import { ComponentBodyFilter } from '../models/component-filter-property';
 import { FileResponse } from '../models/file-response';
 import { FilterResponse } from '../models/filters-response';
 import { Manufacturer } from '../models/manufacturer';
-import { PropertyConstants } from '../util/property-constants';
+import { ComponentPropertyPathConstants, PropertyConstants } from '../util/property-constants';
 import { ServiceHelper } from '../util/service-helpers';
 import { IContentService } from './content-service.interface';
 
@@ -74,7 +74,8 @@ export class ContentService implements IContentService {
             categories: new Set<string>(),
             disabled: false,
             productLineList: productLineNames.map(
-              (name): ProductLine => ({ id: name + '0', name, manufacturerId: manufacturersList[index] })
+              (name): ProductLine => ({ id: name + '-id', name, manufacturerId: manufacturersList[index] })
+              //the id should include the name but shouldn't be the same as the name
             ),
           });
         });
@@ -108,11 +109,18 @@ export class ContentService implements IContentService {
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         if (!UserConfig.FeatureFlags[UserConfig.showBendablePipes]) {
-          if (fitting.toLocaleUpperCase() === 'ELBOW') {
-            return data.filter((item) => !item.product.name.includes('Flexible'));
-          } else if (fitting.toLocaleUpperCase() === 'PIPE') {
-            return data.filter((item) => !item.product.name.includes('Bendable'));
+          if (['ELBOW', 'PIPE'].includes(fitting.toLocaleUpperCase())) {
+            return data.filter(
+              (item) =>
+                !this.getJsonProperty(
+                  this.getComponentContributors(item, ComponentPropertyPathConstants.subcategoryPath.contributorName),
+                  ComponentPropertyPathConstants.subcategoryPath.path
+                ).includes('BENDABLE')
+            );
           }
+        }
+        if (fitting.toLocaleUpperCase() === 'TEE') {
+          return data.filter((item) => !item.product.type.includes('Saddle'));
         }
         return data;
       })
