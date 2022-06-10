@@ -16,7 +16,8 @@
         "main": "libs/sxui/orders/model/src/test.ts",
         "tsConfig": "libs/sxui/orders/model/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/orders/model/karma.conf.js"
-      }
+      },
+      "outputs": ["testreports/sxui-orders-model"]
     }
   },
   "generators": {
