@@ -7,29 +7,76 @@ import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
 
 test.describe('Content Browser basic tests', () => {
-  let pagePO: AppPage;
+  let pageObject: AppPage;
   let accessToken: string;
+  const localhost = 'http://localhost:4200/';
 
   test.beforeAll(async ({ url, username, password }) => {
-    pagePO = new AppPage(url, username, password);
-    const requestResponse = await pagePO.getAccessToken();
+    pageObject = new AppPage(url, username, password);
+    const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
 
   test.beforeEach(async ({ page }) => {
-    const computedUrl = pagePO.computeUrl(accessToken);
+    pageObject.page = page;
+    const computedUrl = pageObject.computeUrl(accessToken);
     await page.goto(computedUrl);
     page.on('response', async (response) => {
-      if (response.status() == 401) {
+      if (response.status() === 401) {
         await page.goto(computedUrl);
       }
     });
+    await pageObject.delay(4000);
   });
 
-  // basic test in order to see if playwright is configured correctly
-  test('page loaded correctly', async ({ page }) => {
-    await page.locator('.selection-button').first().click();
+  test('Test should check if the page is running', async ({ page }) => {
+    expect(page.url()).toContain(localhost);
+  });
 
-    await expect(page.locator('.selection-button').first()).toHaveText('Piping');
-  });  
+  test('Test should check if all the category filters are visible on the page', async ({ page }) => {
+    await page.waitForSelector('.category-filter');
+    const categoryFilterElements = await pageObject.getAllElements('.category-filter');
+    expect(categoryFilterElements.length).toBe(2);
+  });
+
+  test('Test should check if all the selection buttons are visible on the page', async ({ page }) => {
+    await page.waitForSelector('.selection-button');
+    const selectionButtonElements = await pageObject.getAllElements('.selection-button');
+    expect(selectionButtonElements.length).toBe(2);
+  });
+
+  // test('Test should check if all the buttons are visible on the page', async ({page}) => {
+    
+  // });
+
+  // test('Test should check if the place button is disabled', async ({page}) => {
+
+  // });
+
+  // test('Test should check if the buttons have the correct text', async ({page}) => {
+
+  // });
+
+  // test('Test should check if the breadcrumb is active when navigate', async ({page}) => {
+
+  // });
+  // test('Test should check if there are children for category', async ({page}) => {
+
+  // });
+
+  // test('Test should check if number of elements in the two lists - left/right', async ({page}) => {
+
+  // });
+
+  // test('Test should check if the entity list is populated', async ({page}) => {
+
+  // });
+
+  // test('Test should check if the details list is populated', async ({page}) => {
+
+  // });
+
+  // test('Test should check if an error it is given when navigate directly to details page', async ({page}) => {
+
+  // });
 });
