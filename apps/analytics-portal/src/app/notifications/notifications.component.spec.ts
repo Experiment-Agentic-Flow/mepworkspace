@@ -48,14 +48,10 @@ describe('NotificationsComponent', () => {
     expect(component.selectedItem).toBeNull();
   });
 
-  it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
-    component.subscriptions.push(of('test').subscribe(() => {
-      expect(component.subscriptions.length).toEqual(1);
-      component.ngOnDestroy();
-      component.subscriptions.forEach(s => {
-        expect(s.closed).toEqual(true);
-      });
-    }));
+  it('should call unsubscribeSubscriptiosn on ngOnDestroy', () => {
+    const unsubSpy = spyOn(component.lifeCycleService, 'unsubscribeSubscriptions');
+    component.ngOnDestroy();
+    expect(unsubSpy).toHaveBeenCalled();
   });
 
   it('should set the selectedItem when calling openNotification', () => {
