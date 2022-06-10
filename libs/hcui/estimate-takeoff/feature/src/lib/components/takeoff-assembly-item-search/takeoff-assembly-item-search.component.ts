@@ -41,6 +41,8 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
   shouldDeselectRow = new BehaviorSubject(false);
   contentSearchOptions = new ContentSearchOptions();
   isLengthCountAssembliesEnabled = false;
+  activeDrawing = null;
+  selectedEstimateId = null;
 
   constructor(
     private stateService: StateService,
@@ -58,6 +60,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, accessToken]) => {
+        this.selectedEstimateId = selectedEstimateId;
         const filter: FilterOptions = {
           estimateId: selectedEstimateId,
           catalog: Catalog.Custom,
@@ -75,6 +78,10 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     this.stateService.isLengthCountAssembliesEnabled$
       .pipe(take(1))
       .subscribe((result) => (this.isLengthCountAssembliesEnabled = result));
+
+    this.stateService.selectedDrawing$
+     .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
   onCloseAssemblyItemSearch() {
@@ -212,6 +219,9 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     selectedCustomItem.priceTotal = 0;
     selectedCustomItem.discountMultiplier = 1;
     selectedCustomItem.isAssembly = false;
+    selectedCustomItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
+    selectedCustomItem.drawingName = this.activeDrawing?.name;
+
     if (this.isLengthCountAssembliesEnabled) {
       selectedCustomItem.assemblyItemFrequency = 1;
       selectedCustomItem.assemblyItemQuantity = 1;
