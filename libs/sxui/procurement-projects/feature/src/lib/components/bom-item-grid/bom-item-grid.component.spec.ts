@@ -848,8 +848,8 @@ describe('BomGridComponent', () => {
           {
             id: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
-            itemId: 'item-id-1',
-            itemDescription: 'item-description-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
             manufacturerName: 'manufacturer-name-1',
             requiredQuantity: 10,
             size: 'size-1',
@@ -859,6 +859,18 @@ describe('BomGridComponent', () => {
             unitPrice: 10,
             priceQuantity: 1,
           },
+          {
+            id: 'bom-line-id-2',
+            catalogNumber: 'catalog-number-2',
+            componentId: 'component-id-2',
+            description: 'description-2',
+            manufacturerName: 'manufacturer-name-2',
+            requiredQuantity: 20,
+            size: 'size-2',
+            sourcePrice: 400,
+            unitPrice: 20,
+            priceQuantity: 1,
+          }
         ],
       } as any);
 
@@ -873,9 +885,9 @@ describe('BomGridComponent', () => {
           {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
-            componentId: 'item-id-1',
-            currency: 'USD',
-            description: 'item-description-1',
+            componentId: 'component-id-1',
+            currency: '',
+            description: 'description-1',
             manufacturer: 'manufacturer-name-1',
             quantity: 10,
             size: 'size-1',
@@ -897,8 +909,8 @@ describe('BomGridComponent', () => {
           {
             id: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
-            itemId: 'item-id-1',
-            itemDescription: 'item-description-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
             manufacturerName: 'manufacturer-name-1',
             requiredQuantity: 10,
             size: 'size-1',
@@ -929,8 +941,8 @@ describe('BomGridComponent', () => {
           {
             id: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
-            itemId: 'item-id-1',
-            itemDescription: 'item-description-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
             manufacturerName: 'manufacturer-name-1',
             requiredQuantity: 10,
             size: 'size-1',
