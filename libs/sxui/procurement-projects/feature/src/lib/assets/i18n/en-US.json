@@ -54,7 +54,8 @@
         "priceUpdateSuccessMessage": "Prices have been updated",
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
-      }
+      },
+      "createOrdersFailure": "An error occurred creating the order(s), please try again"
     },
     "orders": {
       "orderDetails": "Order Details",
