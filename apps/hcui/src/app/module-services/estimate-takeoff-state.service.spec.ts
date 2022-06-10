@@ -12,6 +12,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -39,6 +40,12 @@ describe('EstimateTakeoffStateService', () => {
     },
     get featureDevPriceLabourUnit$() {
       return EMPTY;
+    },
+    get isNALicenseFlag$() {
+      return of(false);
+    },
+    get featureCraftTableAssembly$() {
+      return of(false);
     },
   };
   const estimatesFacadeStub = <any>{
@@ -423,5 +430,48 @@ describe('EstimateTakeoffStateService', () => {
     service.splitPriceAndLaborUnitEnabled$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
+  });
+
+  describe('isAssembliesTakeoffEnabled$', () => {
+    it('should emit to true if is a North America License and an Electrical estimate', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureCraftTableAssembly$').and.returnValue(of(true));
+      spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));     
+
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const result = [];
+
+      service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual(true);
+    });
+
+
+    [
+      {isNaLicense: true, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical},
+      {isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical},
+      {isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical},
+      {isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Electrical},
+      {isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical},
+      {isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical},
+      {isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical}
+    ].forEach((value) =>
+    it(`should emit false when isNaLicense is ${value.isNaLicense}, isFeatureCraftTable is ${value.isFeatureCraftTable}, and estimateIndustry is ${value.estimateIndustry}`, () => {
+        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+        const estimatesFacade: EstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(value.isNaLicense));
+        spyOnProperty(licenseFacade, 'featureCraftTableAssembly$').and.returnValue(of(value.isFeatureCraftTable));
+        spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(value.estimateIndustry));     
+
+        const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+        const result = [];
+
+        service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
+
+        expect(result[0]).toEqual(false);
+      })
+    );
   });
 });

@@ -2,7 +2,6 @@ import { of } from 'rxjs';
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from '@hcworkspace/ecui/estimates/data-access';
 import { WbsTypeDto, WbsTypeClients, WbsDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { EstDataCloner } from './estimate-data-cloner';
-import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
 describe(EstDataCloner.name, () => {
     function wtCreate(name: string, eid: string, id: number): WbsTypeDto {

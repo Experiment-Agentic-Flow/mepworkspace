@@ -1,5 +1,6 @@
 import { WbsType } from "./wbstype";
 import { WbsHierarchyDto  } from "../dto/wbshierarchy";
+import { WbsTypeClients } from "../dto/wbstype";
 
 export class WbsHierarchy {
     id: string;
@@ -12,7 +13,9 @@ export class WbsHierarchy {
     created: Date;
     isOnline: boolean;
     lastModifiedBy: string;
-
+    wbsTypeClient: WbsTypeClients;
+    clientId: string;
+        
     wbsTypes: WbsType[];
 
     constructor() {

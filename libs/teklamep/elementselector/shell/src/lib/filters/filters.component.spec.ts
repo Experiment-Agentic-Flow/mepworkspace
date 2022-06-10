@@ -19,9 +19,8 @@ import {
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
-  TrimbleIdState,
   EditComponentState,
-  CommonPropertiesState,
+  SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 
 describe('FiltersComponent', () => {
@@ -29,9 +28,8 @@ describe('FiltersComponent', () => {
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
-    trimbleId: TrimbleIdState;
     editComponent: EditComponentState;
-    commonProperties: CommonPropertiesState;
+    selectedItem: SelectedItemState;
   }>;
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
@@ -119,14 +117,15 @@ describe('FiltersComponent', () => {
       fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
-    trimbleId: {
-      trimbleId: 'test_trimbleId',
-    },
     editComponent: {
       editComponent: undefined,
-    },
-    commonProperties: {
       commonProperties: {},
+    },
+    selectedItem: {
+      manufacturerName: 'test_manufacturerName',
+      productLineName: 'test_productLineName',
+      properties: [],
+      trimbleId: 'test_trimbleId',
     },
   };
 
@@ -167,17 +166,15 @@ describe('FiltersComponent', () => {
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
-        trimbleId: TrimbleIdState;
         editComponent: EditComponentState;
-        commonProperties: CommonPropertiesState;
+        selectedItem: SelectedItemState;
       }>
     >(Store) as MockStore<{
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
-      trimbleId: TrimbleIdState;
       editComponent: EditComponentState;
-      commonProperties: CommonPropertiesState;
+      selectedItem: SelectedItemState;
     }>;
     fixture = TestBed.createComponent(FiltersComponent);
 
