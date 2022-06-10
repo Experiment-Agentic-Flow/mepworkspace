@@ -93,6 +93,7 @@ export class EstimateItemHelper {
         const estimateFooterItem = new EstimateItemParentFooter(header.estimateId, Guid.create().toString());
         
         header.estimateItemParentFooter = estimateFooterItem;
+        estimateFooterItem.estimateItemParentHeader = header;
         
         estimateFooterItem.description = `(${EstimateItemHelper.endAssembly}: ${header.description})`;
         estimateFooterItem.parentItemId = header.id;

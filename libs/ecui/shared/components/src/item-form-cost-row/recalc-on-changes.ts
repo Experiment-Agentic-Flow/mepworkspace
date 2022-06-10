@@ -100,8 +100,10 @@ export class RecalcOnChanges {
   static recalcCostItem(costItem: CostItem, fieldName: string, newValue: number): TrackableChangeUpdate {
     const nameof = <T>(name: keyof T) => name;
     const trackableChangeUpdate = new TrackableChangeUpdate("","", "costItem", fieldName);
+    // Some UTs have undef costType
+    // TODO: Whoever wrote them please fix
     const quantityAdjustmentMethod = costItem.costType?.quantityAdjustmentMethod;
-    const conversionIsZeroIsOne = FlagField.testFlag(costItem.costType.conversionFlags, CostTypeFlags.ConversionZeroIsOne);
+    const conversionIsZeroIsOne = FlagField.testFlag(costItem.costType?.conversionFlags, CostTypeFlags.ConversionZeroIsOne);
 
     switch (fieldName) {
       case nameof<CostItem>("rate"): {
@@ -155,7 +157,7 @@ export class RecalcOnChanges {
       case nameof<CostItem>("unitCost"): {
         const newUnitCost = newValue;
         const quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
-        const changeConversionOnUnitCostUpdate = ! FlagField.testFlag(costItem.costType.conversionFlags, CostTypeFlags.ConversionDoNotRecalc);
+        const changeConversionOnUnitCostUpdate = ! FlagField.testFlag(costItem.costType?.conversionFlags, CostTypeFlags.ConversionDoNotRecalc);
 
         if (changeConversionOnUnitCostUpdate) {
           const rate = Object.defaultIfUndefined<number>(costItem.rate, 0);
