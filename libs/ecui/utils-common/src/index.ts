@@ -11,7 +11,7 @@ export * from './lib/services/grid-row-manager/new-row.model';
 export * from './lib/components/sandbox/sandbox.module'
 export * from './lib/services/modal-url/modal-url-service';
 export * from './lib/components/common/nameof';
-export * from './lib/components/common/twinecommon';
+//export * from './lib/components/common/twinecommon';
 export * from './lib/components/common/twineexception';
 export * from './lib/components/data-sources/twine-data-sources.module';
 export * from './lib/components/data-sources/get-suggestions-data-source/get-suggestions-data-source';
@@ -74,7 +74,6 @@ export * from './lib/components/sandbox/sandbox.component';
 export * from './lib/components/sandbox/sandbox.module';
 export * from './lib/components/stopwatch/StopWatch';
 export * from './lib/components/textinputrules/textinputrules';
-export * from './lib/components/version/version.component';
 export * from './lib/services/dateUtils/dateutils.service';
 // export * from './lib/services/grid-row-manager/grid-row-manager.service';
 export * from './lib/services/grid-row-manager/new-row.config';

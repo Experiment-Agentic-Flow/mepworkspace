@@ -103,7 +103,7 @@ export class UndoRedoStack {
 
     // Toolbar buttons can listed to this
     activeEntryChanged = new EventEmitter();
-    
+
     // For TPI undo/redo since ngOnChanges isn't called sometime
     entryUndone = new EventEmitter<{id: string, fieldName: string, method: string}>()
     

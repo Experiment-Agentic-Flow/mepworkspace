@@ -36,7 +36,6 @@ import { CostType } from '@hcworkspace/ecui/estimates/feature';
 import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
-import { WbsItemLike } from '../../data/WbsLike';
 
 describe('ItemExplorerComponent', () => {
   let estimate: Estimate;
@@ -91,11 +90,11 @@ describe('ItemExplorerComponent', () => {
         return of([]);
       }
     };
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return of([]);
-      }
-    };
+    // const systemWbsesFacadeStub = <any>{
+    //   get allSystemWbses$() {
+    //     return of([]);
+    //   }
+    // };
     const estimateTotalsServiceStub = <any>{
 
     };
@@ -130,10 +129,10 @@ describe('ItemExplorerComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub },
         // { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-        {
-          provide: SystemwbsesFacade,
-          useFactory: () => systemWbsesFacadeStub
-        },
+        // {
+        //   provide: SystemwbsesFacade,
+        //   useFactory: () => systemWbsesFacadeStub
+        // },
         { provide: CostLibraryConfig, useValue: {} },
         {
           provide: EstimateTotalsService,
@@ -209,53 +208,45 @@ describe('ItemExplorerComponent', () => {
 
   it('should filterWbsTypes', () => {
     // tslint:disable-next-line: deprecation
-    const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
 
-    const wbses = [];
-    let wbs = new WbsTypeDto();
+    const wbses: WbsHierarchy[] = [];
+    let wbs = new WbsHierarchy("estid", '1', "code1", "name1");
     wbs.id = '1';
     wbs.isOnline = true;
     wbs.wbsTypeClient = WbsTypeClients.system;
     wbses.push(wbs);
 
-    wbs = new WbsTypeDto();
+    wbs = new WbsHierarchy("estid", '2', "code2", "name2");
     wbs.id = '2';
     wbs.isOnline = true;
     wbs.wbsTypeClient = WbsTypeClients.estimate;
     wbs.clientId = '3';
     wbses.push(wbs);
-    component.wbsTypeDtos = wbses;
+    component.wbsHierarchies = wbses;
 
     component.estimateItem = new EstimateItem('3', '3');
-    spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
+    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.filterWbsTypes();
     expect(component.wbsTypes).toBeDefined();
   });
 
   it('should filterWbsTypes', () => {
     // tslint:disable-next-line: deprecation
-    const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const wbses = [];
-    const wbs = new WbsTypeDto();
+    const wbs = new WbsHierarchy("estid", "2", "code2", "name2");
     wbs.id = '2';
     wbs.isOnline = true;
     wbs.wbsTypeClient = WbsTypeClients.estimate;
     wbs.clientId = '3';
     wbses.push(wbs);
-    component.wbsTypeDtos = wbses;
+    component.wbsHierarchies = wbses;
 
     component.estimateItem = new EstimateItem('2', '3');
-    spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
+    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.filterWbsTypes();
     expect(wbs.clientId).not.toEqual('2');
-  });
-
-  it('should validate error', () => {
-    component.disableApplyButton = false;
-    component.validateError(['1', '2']);
-    expect(component.disableApplyButton).toBe(true);
-    component.validateError([]);
-    expect(component.disableApplyButton).toBe(false);
   });
 
   // it('selectedHierWbsTypes', () => {
@@ -338,8 +329,8 @@ describe('ItemExplorerComponent', () => {
 
   it('else part with ngOnInit', () => {
     // tslint:disable-next-line: deprecation
-    const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-    spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(undefined));
+    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(undefined));
 
     // tslint:disable-next-line: deprecation
     const sharedEstimateService = TestBed.get(SharedEstimateService);
@@ -401,7 +392,7 @@ describe('ItemExplorerComponent', () => {
 
   //   const recs = estimate.estimateItems.getAll();
   //   const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
-  //   const wbsItems: WbsItemLike[] = [];
+  //   const wbsItems: WbsItem[] = [];
   //   const repwbsitems = item.getWbsItemsAsArray();//.getAll();
 
   //   const ids = [];
@@ -423,7 +414,7 @@ describe('ItemExplorerComponent', () => {
 
   //   const wbsHierarchy1 = new WbsHierarchy(estimate.id, wbsTypes[1].id, wbsTypes[1].name, 'code');
   //   wbsTypes[1].wbsHierarchy = wbsHierarchy1;
-  //   component.estimateItem.wbsItemsByCode = {};//AsArray = new RepositoryById<WbsItemLike>(undefined, undefined);
+  //   component.estimateItem.wbsItemsByCode = {};//AsArray = new RepositoryById<WbsItem>(undefined, undefined);
   //   const wbsItem = new WbsItem(estimate.id, wbsTypes[1].id, wbsTypes[1].name, 'code');
   //   component.estimateItem.updateWbsItemByCode(wbsItem);//wbsItemsAsArray.addByKey(wbsItem, wbsItem.id);
   //   wbsItem.wbsType = estimate.wbsTypes.getAll()[0];
@@ -447,7 +438,7 @@ describe('ItemExplorerComponent', () => {
 
   //   const recs = estimate.estimateItems.getAll();
   //   const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
-  //   const wbsItems: WbsItemLike[] = [];
+  //   const wbsItems: WbsItem[] = [];
   //   const repwbsitems = item.getWbsItemsAsArray();//.getAll();
 
   //   const ids = [];
@@ -465,7 +456,7 @@ describe('ItemExplorerComponent', () => {
   //   component.estimateItem.estimate = estimate;
 
   //   //component.estimateItem.wbsItemsAsArray;//.getAll();
-  //   component.estimateItem.wbsItemsByCode = {};//wbsItemsAsArray = new RepositoryById<WbsItemLike>(undefined, undefined);
+  //   component.estimateItem.wbsItemsByCode = {};//wbsItemsAsArray = new RepositoryById<WbsItem>(undefined, undefined);
   //   const wbsItem = new WbsItem(estimate.id, wbsTypes[1].id, wbsTypes[1].name, 'code');
   //   component.estimateItem.updateWbsItemByCode(wbsItem);//wbsItemsAsArray.addByKey(wbsItem, wbsItem.id);
   //   wbsItem.wbsType = estimate.wbsTypes.getAll()[0];
