@@ -30,7 +30,7 @@ export class ElementSelectorEffects {
   ) {}
 
   /**
-   * Load categories$ of pseffects
+   * Initialize disciplines
    */
   initializeDisciplines$ = createEffect(() =>
     this.actions$.pipe(
@@ -64,7 +64,7 @@ export class ElementSelectorEffects {
   );
 
   /**
-   * Load categories$ of pseffects
+   * Load shapes
    */
   loadShapes$ = createEffect(() =>
     this.actions$.pipe(
@@ -86,7 +86,7 @@ export class ElementSelectorEffects {
   );
 
   // /**
-  //  * Load categories$ of pseffects
+  //  * Load fittings categories
   //  */
   loadCategories$ = createEffect(() =>
     this.actions$.pipe(
@@ -223,7 +223,13 @@ export class ElementSelectorEffects {
       withLatestFrom(this.store$.select((store) => store.filters)),
       switchMap(([_, store]) =>
         this.utilService
-          .getSelectableProperties(store.discipline, store.shape.name, store.fitting, store.selectedProductLine)
+          .getSelectableProperties(
+            store.discipline,
+            store.shape.name,
+            store.fitting,
+            store.selectedProductLine,
+            store.fittingsMap
+          )
           .pipe(
             map((selectablePropertiesResult) =>
               actions.loadSelectablePropertiesContentSuccess({
@@ -306,14 +312,11 @@ export class ElementSelectorEffects {
   initializeEditComponent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadToBeEditedComponentSuccess, actions.loadToBeEditedComponentFail, actions.loadCommonProperties),
-      withLatestFrom(
-        this.store$.select((store) => store.editComponent),
-        this.store$.select((store) => store.commonProperties)
-      ),
-      map(([_, storeEditComponent, storeCommonProperties]) =>
+      withLatestFrom(this.store$.select((store) => store.editComponent)),
+      map(([_, storeEditComponent]) =>
         actions.initializeFilters({
           editComponent: storeEditComponent.editComponent,
-          commonProperties: storeCommonProperties.commonProperties,
+          commonProperties: storeEditComponent.commonProperties,
         })
       )
     )
