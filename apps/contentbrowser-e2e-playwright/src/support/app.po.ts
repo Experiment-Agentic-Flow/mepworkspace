@@ -51,9 +51,9 @@ export class AppPage {
     return this.page.locator(className);
   }
 
-  async getChildrenByClass(className: string, childrenClass: string) {
-    const element =  this.page.locator(className);
-    const children = await element.evaluate((elem) => Array.from(elem.querySelectorAll(childrenClass)));
+  async getChildrenByParentClass(parentClass: string, childrenClass: string) {
+    const children = this.page.locator(`${parentClass} ${childrenClass}`);
+
     return children;
   }
 
