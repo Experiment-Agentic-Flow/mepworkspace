@@ -324,7 +324,7 @@ describe('CustomItemGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.visible).toBeFalsy();
     });
 
-    it('should create custom item on toolbar button click', () => {
+    fit('should create custom item on toolbar button click', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -382,7 +382,7 @@ describe('CustomItemGridComponent', () => {
       spyOn(component.takeoffSelectedCustomItem, 'emit');
 
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
-      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+      component.gridOptions.toolbarOptions.items[1].itemClicked({id: '1'});
 
       expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' });
     });
