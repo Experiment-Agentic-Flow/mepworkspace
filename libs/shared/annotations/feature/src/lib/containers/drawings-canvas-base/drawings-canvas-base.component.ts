@@ -1080,6 +1080,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return annotationGroup.id === args.groupId;
     })?.annotations;
     
+    //get all the takeoff ids from an annotation, including fittings and line item ids
     let takeoffIds = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
 
     if (args.takeoffId) {
@@ -1332,13 +1333,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff() {
-    const deleteTakeoff = {
+    const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
       itemDescription: null
     };
 
     if(this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
-      deleteTakeoff["takeoffIdsToDelete"] = this.takeoffIdsToDelete;
+      deleteTakeoff.takeoffIdsToDelete = this.takeoffIdsToDelete;
     }
 
     this.canvasAnnotationsDeleted.emit(deleteTakeoff);
