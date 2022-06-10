@@ -902,8 +902,7 @@ describe('BomGridComponent', () => {
     });
 
     it('should navigate to orders page when create orders got success', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      spyOn(fixture.componentInstance.createOrdersSuccess, 'emit');
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [
           {
@@ -926,12 +925,11 @@ describe('BomGridComponent', () => {
 
       isCreateOrdersSuccessSubject.next({});
 
-      expect(router.navigate).toHaveBeenCalledWith(['/orders']);
+      expect(fixture.componentInstance.createOrdersSuccess.emit).toHaveBeenCalled();
     });
 
     it('should show red rosat when create orders got failure', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
+      spyOn(fixture.componentInstance.createOrdersFailure, 'emit');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure')
@@ -958,7 +956,7 @@ describe('BomGridComponent', () => {
 
       isCreateOrdersFailureSubject.next({});
 
-      expect(toastService.error).toHaveBeenCalledWith('createOrdersFailure');
+      expect(fixture.componentInstance.createOrdersFailure.emit).toHaveBeenCalled();
     });
   });
 

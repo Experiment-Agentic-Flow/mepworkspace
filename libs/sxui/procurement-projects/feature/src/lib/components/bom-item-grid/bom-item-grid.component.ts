@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomLineModel, BomModel, BomRequestOptions, PriceOrigin } from '@hcworkspace/sxui/procurement-projects/model';
@@ -23,7 +23,7 @@ import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-de
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { CreateOrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -33,6 +33,9 @@ import { CreateOrderViewModel } from '@hcworkspace/sxui/orders/model';
 })
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
+  @Output() createOrdersSuccess = new EventEmitter();
+  @Output() createOrdersFailure = new EventEmitter();
 
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
   private readonly hideColumnValuesOnGrouping = [
@@ -289,7 +292,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       items: [
         ...this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map(
           (row) =>
-            <CreateOrderViewModel>{
+            <CreateOrderLineViewModel>{
               bomLineId: row.id,
               catalogNumber: row.catalogNumber,
               componentId: row.componentId,
@@ -309,13 +312,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.router.navigate(['/orders']);
+      this.createOrdersSuccess.emit();
     });
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(
-        this.translocoService.translateObject(`${this.bomGridTranslationKey}.createOrdersFailure`)
-      );
+      this.createOrdersFailure.emit();
     });
   }
 
