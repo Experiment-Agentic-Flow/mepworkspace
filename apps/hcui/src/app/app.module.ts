@@ -174,7 +174,7 @@ import { TakeoffModule } from '@hcworkspace/hcui-legacy-takeoff-feature';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import {
   StateService as UtilsCommonStateServiceInterface,
-  UtilsCommonModule,
+  SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -418,7 +418,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     MenuConfigFactory,
   ],
   imports: [
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
