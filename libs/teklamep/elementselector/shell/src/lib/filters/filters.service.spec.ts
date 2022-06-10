@@ -72,7 +72,7 @@ describe('FiltersService', () => {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Ventilation,
       shape: { id: RectangularShape, name: RectangularShape },
-      fitting: 'flowpathrect',
+      fitting: 'duct',
       expectedCategories: ductCategories,
     },
     {
