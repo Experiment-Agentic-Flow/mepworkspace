@@ -1,0 +1,17 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/data-sharing",
+  "sourceRoot": "libs/teklamep/shared/data-sharing/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/data-sharing/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/data-sharing/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/data-sharing/karma.conf.js"
+      }
+    }
+  },
+  "tags": []
+}
