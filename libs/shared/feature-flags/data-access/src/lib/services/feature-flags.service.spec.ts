@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { MepFeatureConfig } from '../config/feature-flags-config';
@@ -113,7 +113,9 @@ describe('MepFeatureService', () => {
           const group = 'UK';
 
           service.getFeatureFlagsByGroup(group).subscribe({ error: (result) => errors.push(result) });
-          const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable/' + group);
+          const testRequest = httpTestingController.expectOne(
+            config.featureFlagURI + '/v3/flags/listavailable/' + group
+          );
           testRequest.flush(serviceResponse.featureFlagsList);
 
           expect(errors.length).toBe(1);
