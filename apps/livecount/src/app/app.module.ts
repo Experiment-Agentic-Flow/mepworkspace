@@ -16,11 +16,9 @@ import {
 } from '@hcworkspace/livecount/graphical-takeoff/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
-import { LogSharedLegacyLoggerModulegerModule } from '@hcworkspace/shared/legacy/logger';
-import {
-  SharedAnnotationsDataAccessModule,
-  StateService as SharedAnnonationsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/annotations/data-access';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
+import { SharedAnnotationsDataAccessModule, StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
+import { StateService as SharedAnnotationsUtilStateServiceInterface} from '@hcworkspace/shared/annotations/util';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application-guard/data-access';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
@@ -129,6 +127,7 @@ import { MepFeatureAuthService } from './module-services/mep-feature-auth.servic
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
@@ -242,6 +241,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
       useExisting: SharedCanvasFrameworkFeatureStateService,
