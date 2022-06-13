@@ -21,7 +21,7 @@ import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid
 import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { custom } from 'devextreme/ui/dialog';
-import { DialogFnsType } from '@hcworkspace/shared/util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -66,7 +66,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
     this.assemblyDetailsHeading = this.translocoService.translate('estimateTakeoff.addItem.assemblyDetails');
-    
+
     if (this.deselectRow) {
       this.deselectRow
         .pipe(
@@ -119,42 +119,43 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
-      this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' });
-      this.gridOptions.toolbarOptions.visible = true;
-      this.gridOptions.toolbarOptions.items = [
-        {
-          ...defaultDeleteToolbarItem,
-          tooltipText$: this.selectedRows
-            .asObservable()
-            .pipe(
-              map((rows) =>
-                rows?.length > 0
-                  ? (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
-                    ? this.translocoService.translate('estimateTakeoff.addItem.deleteAssemblyItem')
-                    : this.translocoService.translate('estimateTakeoff.addItem.listCannotBeEmpty')
-                  : this.translocoService.translate('estimateTakeoff.addItem.selectRowToDelete')
-              )
-            ),
-          disableItem$: this.selectedRows
-            .asObservable()
-            .pipe(
-              map(
-                (rows) =>
-                  !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied)
-              )
-            ),
-          itemClicked: (action: MEPToolbarItem) => {
-            this.deleteAssembly(this.selectedRows.value[0]);
-          },
+    this.gridOptions.onToolbarPreparing = (e) =>
+      (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' });
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
+                  ? this.translocoService.translate('estimateTakeoff.addItem.deleteAssemblyItem')
+                  : this.translocoService.translate('estimateTakeoff.addItem.listCannotBeEmpty')
+                : this.translocoService.translate('estimateTakeoff.addItem.selectRowToDelete')
+            )
+          ),
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map(
+              (rows) =>
+                !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied)
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteAssembly(this.selectedRows.value[0]);
         },
-        {
-          ...defaultAddToolbarItem,
-          tooltipText: this.translocoService.translate('estimateTakeoff.addItem.addAssemblyItem'),
-          itemClicked: (action: MEPToolbarItem) => {
-            this.addAssemblyItemClicked.emit();
-          },
+      },
+      {
+        ...defaultAddToolbarItem,
+        tooltipText: this.translocoService.translate('estimateTakeoff.addItem.addAssemblyItem'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.addAssemblyItemClicked.emit();
         },
-      ];
+      },
+    ];
 
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
@@ -162,26 +163,28 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   }
 
   deleteAssembly(estimateLineItem: EstimateLineItem) {
-    const result = this.dialogFns.custom({
-      title: this.translocoService.translate('estimateTakeoff.addItem.deleteItemFromAssembly'),
-      messageHtml: "<div style='width:320px'></div>",
-      buttons: [
-        {
-          text: this.translocoService.translate('estimateTakeoff.addItem.cancel'),
-          onClick: (e) => {
-            return false;
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate('estimateTakeoff.addItem.deleteItemFromAssembly'),
+        messageHtml: "<div style='width:320px'></div>",
+        buttons: [
+          {
+            text: this.translocoService.translate('estimateTakeoff.addItem.cancel'),
+            onClick: (e) => {
+              return false;
+            },
           },
-        },
-        {
-          text: this.translocoService.translate('estimateTakeoff.addItem.delete'),
-          elementAttr: { class: 'modal-delete-button' },
-          onClick: (e) => {
-            return true;
+          {
+            text: this.translocoService.translate('estimateTakeoff.addItem.delete'),
+            elementAttr: { class: 'modal-delete-button' },
+            onClick: (e) => {
+              return true;
+            },
           },
-        },
-      ],
-      showTitle: true,
-    }).show();
+        ],
+        showTitle: true,
+      })
+      .show();
 
     result.then((dialogResult: any) => {
       if (dialogResult) {

@@ -1,35 +1,41 @@
 <ng-container *ngIf="item">
-    <div class="row tree-item centerVertical">
-        <span [style.width]="item.paddingWidth" style="height: 24px;"></span>
-
-        <!--<div class="col-auto drag-icon centerVertical cursor-pointer">
-            <i [ngClass]="'ticons ticons-drag_vert'" style="color: #252a2e;"></i>
-        </div>-->
-
-        <div class="col-auto item-icon centerVertical cursor-pointer">
-            <i [ngClass]="'ticons ticons-' + (item.isExpanded ? 'chevron_down' : 'chevron_right')" *ngIf="item.children.length; else noChild"
-              style="color: #6A6976;" click-on-enter-or-space tabindex="0" (click)="item.isExpanded = !item.isExpanded">
-            </i>
-            <ng-template #noChild><span style="width: 24px; height: 24px;"></span></ng-template>
-        </div>
+    <div class="row tree-item centerVertical cursor-pointer pr-2">
+        <div [style.width]="item.paddingWidth" style="height: 24px;"></div>
 
         <div class="col-auto">
-            <custom-checkbox marginLeft="0px" paddingLeft="25" [id]="'cb-' + item.id" [checked]="item.isChecked" (onCheckbox)="checkBoxClicked(item)"></custom-checkbox>
+            <icon-button 
+                [id]="'ex-' + item.id" fontIcon="true" [icon]="item.isExpanded ? 'chevron_down' : 'chevron_right'" 
+                (onButton)="item.isExpanded = !item.isExpanded"
+                *ngIf="item.children.length; else noChild">
+            </icon-button>
+            <ng-template #noChild><div style="width: 32px; height: 24px;"></div></ng-template>
         </div>
 
-        <!--<div class="col-auto item-icon centerVertical">
-            <i [ngClass]="'ticons ticons-folder'" style="color: #6A6976;"></i>
-        </div>-->
+        <div class="col-auto" *ngIf="item.state === 1">
+            <div 
+                id="cb-{{item.id}}" class="checkbox-icon mr-1"
+                tabindex="0" click-on-enter-or-space (click)="checkBoxClicked()"
+                *ngIf="item.useCheckbox; else useRadio">
+                <i [ngClass]="'ticons ticons-' + (item.isChecked? 'check_box_checked_outline' : (item.isChecked === false? 'check_box_outline_blank' : 'indeterminate_check_box_outline'))"></i>
+            </div>
+            <ng-template #useRadio>
+                <div class="mr-2" style="margin-top: 6px;">
+                    <input
+                        id="rb-{{item.id}}"
+                        type="radio"
+                        [checked]="item.isChecked === true"
+                        click-on-enter-or-space
+                        (click)="checkBoxClicked()"
+                    /></div>
+            </ng-template>
+        </div>
 
-        <div class="col cursor-pointer" (click)="item.isExpanded = !item.isExpanded">{{item.text}}</div> 
-
-        <!--<div class="col-auto item-icon centerVertical" style="padding-right: 8px;">
-            <i [ngClass]="'ticons ticons-check'" style="color: #6A6976;"></i>
-        </div>-->
+        <div id="txt-{{item.id}}" class="col item-text useEllipses" [title]="item.text" (click)="item.isExpanded = !item.isExpanded">{{item.text}}</div>
     </div>
+
     <ng-container *ngIf="item.isExpanded">
         <ng-container *ngFor="let child of item.children">
-            <twineworkspace-content-tree [item]="child"></twineworkspace-content-tree>
+            <twineworkspace-content-tree [item]="child" (itemChecked)="onItemChecked($event)"></twineworkspace-content-tree>
         </ng-container>
     </ng-container>
 </ng-container>

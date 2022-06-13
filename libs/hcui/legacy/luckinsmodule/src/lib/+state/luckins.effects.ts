@@ -6,7 +6,7 @@ import { of, EMPTY } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { LuckinsFacade } from './luckins.facade';
 import { LuckinsPriceUpdateService } from '../services/luckins-price-update.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable()
 export class LuckinsEffects {
