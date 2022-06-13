@@ -15,11 +15,10 @@ import {
 import { of } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import {
-  AssemblyComponent,
-  LengthCountAssemblyComponent,
   AssemblySearchAdapter,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })

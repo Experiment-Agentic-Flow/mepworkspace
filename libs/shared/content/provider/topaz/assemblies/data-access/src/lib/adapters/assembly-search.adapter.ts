@@ -7,8 +7,7 @@ import {
 } from '@hcworkspace/shared/content-search/data-access';
 import { catchError, map, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
-import { AssemblyDetail } from '../models/assembly-detail.model';
-import { LengthCountAssemblyDetail } from '../models/length-count-assembly-detail.model';
+import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '../shared-content-provider-topaz-assemblies-data-access.module';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
