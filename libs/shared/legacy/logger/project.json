@@ -11,7 +11,7 @@
         "tsConfig": "libs/shared/legacy/logger/tsconfig.spec.json",
         "karmaConfig": "libs/shared/legacy/logger/karma.conf.js"
       },
-      "outputs": ["testreports/logger"]
+      "outputs": ["testreports/shared-legacy-logger"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
