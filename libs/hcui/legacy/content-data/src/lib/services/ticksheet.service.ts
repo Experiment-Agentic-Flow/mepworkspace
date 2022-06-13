@@ -3,7 +3,7 @@ import { Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { GridColumn } from '../models/grid-column.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';

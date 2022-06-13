@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of, EMPTY, throwError, Subject, combineLatest } from 'rxjs';
 import { switchMap, catchError, take, filter } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { StateService } from '../application-services/state.service';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';

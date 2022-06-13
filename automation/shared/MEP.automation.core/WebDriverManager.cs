@@ -45,7 +45,7 @@ namespace MEP.automation.core
       if (!WebDrivers.ContainsKey(featureDriverKey))
       {
         var webDriver = new ChromeDriver();
-        webDriver.Manage().Window.Maximize();
+        webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
         webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
         WebDrivers.TryAdd(featureDriverKey, webDriver);
       }

@@ -11,7 +11,7 @@ import { Observable } from 'rxjs';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import DataSource from 'devextreme/data/data_source';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable({
   providedIn: 'root',

@@ -1,5 +1,5 @@
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
+import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
@@ -15,23 +15,23 @@ import {
   DxTreeViewModule,
   DxPopupModule,
   DxListModule,
-  DxFileUploaderModule
+  DxFileUploaderModule,
 } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { FormsModule } from '@angular/forms';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { MockComponent } from 'ng-mocks';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
-  @Input() canTrapFocus: boolean= false;
+  @Input() canTrapFocus: boolean = false;
   @Input() slideDirection: string = 'right';
   @Input() panelWidth: string = '300';
   @Input() panelHeight: string = null;
@@ -54,28 +54,28 @@ describe('ItemManagerComponent', () => {
   }
 
   beforeEach(() => {
-
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of({}),
-      breadCrumbs$: of(""),
-      loadFolder() { },
-      saveFolder() { },
-      editFolder() { },
+      breadCrumbs$: of(''),
+      loadFolder() {},
+      saveFolder() {},
+      editFolder() {},
       selectedItemId$: of(),
-      header$: of()
+      header$: of(),
     };
 
     const stateServiceStub = <any>{
-      clearSelectedEstimate(){}
-    }
+      clearSelectedEstimate() {},
+    };
 
     const regionServiceStub = <any>{
-      region$: of()
+      region$: of(),
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule,
+      imports: [
+        TranslocoTestingModule,
         RouterTestingModule,
         DxDataGridModule,
         DxColorBoxModule,
@@ -88,25 +88,25 @@ describe('ItemManagerComponent', () => {
         DxListModule,
         DxTreeViewModule,
         FormsModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
       ],
-      declarations: [ItemManagerComponent,
+      declarations: [
+        ItemManagerComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent,
         UniqueItemNameStubDirective,
         MockComponent(NavigationBreadcrumbsComponent),
         SliderPanelStub,
-        MepToolBarComponentMock
+        MepToolBarComponentMock,
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: MepFeatureApi, useFactory: () => regionServiceStub }
-      ]
-    })
-      .compileComponents();
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub },
+      ],
+    }).compileComponents();
   });
 
   it('should create', () => {
@@ -126,8 +126,7 @@ describe('ItemManagerComponent', () => {
 
       expect(stateServiceSpy).toHaveBeenCalled();
     });
-
-  })
+  });
 
   describe('ngOnInit', () => {
     describe('"Favorites" sidebar link', () => {
@@ -138,8 +137,8 @@ describe('ItemManagerComponent', () => {
         fixture.detectChanges();
 
         expect(component.navDataItems.length).toEqual(2);
-        expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
-        expect(component.navDataItems.some(item=>item.path==="favorites")).toEqual(true);
+        expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
+        expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
       });
     });
   });
@@ -157,7 +156,7 @@ describe('ItemManagerComponent', () => {
 
     it('should set the activeComponent to the current child component', fakeAsync(() => {
       const childComponent = <any>{
-        activeArea: {type: null}
+        activeArea: { type: null },
       };
       component.activeComponent = null;
 
@@ -168,19 +167,19 @@ describe('ItemManagerComponent', () => {
     }));
 
     [
-      {active: true, area: AreaType.ItemLists, variable: "isItemListActive"},
-      {active: false, area: AreaType.ItemLibrary, variable: "isItemListActive"},
-      {active: true, area: AreaType.ItemLibrary, variable: "isItemLibraryActive"},
-      {active: false, area: AreaType.ItemLists, variable: "isItemLibraryActive"},
-      {active: true, area: AreaType.FavoriteLists, variable: "isFavoritesActive"},
-      {active: false, area: AreaType.ItemLibrary, variable: "isFavoritesActive"},
-      {active: true, area: AreaType.FavoriteItems, variable: "isFavoritesActive"},
-      {active: false, area: AreaType.ItemLibrary, variable: "isFavoritesActive"},
-      {active: false, area: AreaType.ItemLists, variable: "showNavSidebar"},
-      {active: true, area: AreaType.ItemLibrary, variable: "showNavSidebar"},
-    ].forEach(({active, area, variable}) => {
+      { active: true, area: AreaType.ItemLists, variable: 'isItemListActive' },
+      { active: false, area: AreaType.ItemLibrary, variable: 'isItemListActive' },
+      { active: true, area: AreaType.ItemLibrary, variable: 'isItemLibraryActive' },
+      { active: false, area: AreaType.ItemLists, variable: 'isItemLibraryActive' },
+      { active: true, area: AreaType.FavoriteLists, variable: 'isFavoritesActive' },
+      { active: false, area: AreaType.ItemLibrary, variable: 'isFavoritesActive' },
+      { active: true, area: AreaType.FavoriteItems, variable: 'isFavoritesActive' },
+      { active: false, area: AreaType.ItemLibrary, variable: 'isFavoritesActive' },
+      { active: false, area: AreaType.ItemLists, variable: 'showNavSidebar' },
+      { active: true, area: AreaType.ItemLibrary, variable: 'showNavSidebar' },
+    ].forEach(({ active, area, variable }) => {
       it(`should set ${variable} to ${active} if active area is ${AreaType[area]}`, fakeAsync(() => {
-        const componentReference = {activeArea: {type: area}};
+        const componentReference = { activeArea: { type: area } };
 
         component.onActivate(componentReference);
         flush();
@@ -194,13 +193,15 @@ describe('ItemManagerComponent', () => {
     it('should set mep-toolbar items using active component toolbarItems', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
       component.isItemListActive = true;
 
       fixture.detectChanges();
 
-      const toolbarMock = fixture.debugElement.query(By.directive(MepToolBarComponentMock)).injector.get(MepToolBarComponentMock);
-      expect(toolbarMock.toolbarItems).toEqual([{id: "123456"}]);
+      const toolbarMock = fixture.debugElement
+        .query(By.directive(MepToolBarComponentMock))
+        .injector.get(MepToolBarComponentMock);
+      expect(toolbarMock.toolbarItems).toEqual([{ id: '123456' }]);
     });
   });
 
@@ -208,13 +209,15 @@ describe('ItemManagerComponent', () => {
     it('should set mep-toolbar items using active component toolbarItems', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
       component.isFavoritesActive = true;
 
       fixture.detectChanges();
 
-      const toolbarMock = fixture.debugElement.query(By.directive(MepToolBarComponentMock)).injector.get(MepToolBarComponentMock);
-      expect(toolbarMock.toolbarItems).toEqual([{id: "123456"}]);
+      const toolbarMock = fixture.debugElement
+        .query(By.directive(MepToolBarComponentMock))
+        .injector.get(MepToolBarComponentMock);
+      expect(toolbarMock.toolbarItems).toEqual([{ id: '123456' }]);
     });
   });
 
@@ -225,7 +228,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.header$ = of('');
-      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
       component.isItemListActive = true;
 
       const addNewButton = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNew');
@@ -251,7 +254,7 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.activeComponent = <any>{ addItem() { }, toolbarItems: [{id: "123456"}] }
+      component.activeComponent = <any>{ addItem() {}, toolbarItems: [{ id: '123456' }] };
       component.header$ = of('');
       component.isFavoritesActive = true;
 
@@ -264,9 +267,9 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.activeComponent = <any>{ addItem() { } }
+      component.activeComponent = <any>{ addItem() {} };
       component.header$ = of('');
-      component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
+      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
       component.isItemListActive = true;
 
       const navSidebar = fixture.debugElement.nativeElement.querySelector('#itemMgrNavSidebar');
@@ -280,16 +283,16 @@ describe('ItemManagerComponent', () => {
       const component = fixture.componentInstance;
       component.header$ = of('');
       component.activeComponent = <any>{
-        clearSelectedItem() { },
+        clearSelectedItem() {},
         addItem: jasmine.createSpy('addItem'),
-        toolbarItems: [{id: "123456"}]
+        toolbarItems: [{ id: '123456' }],
       };
       component.isFavoritesActive = true;
 
       fixture.detectChanges();
 
       const actionToolBar = fixture.debugElement.query(By.css('#actionToolBar'));
-      actionToolBar.triggerEventHandler('actionItemClicked','create');
+      actionToolBar.triggerEventHandler('actionItemClicked', 'create');
       expect(component.activeComponent.addItem).toHaveBeenCalled();
     });
 
@@ -302,7 +305,7 @@ describe('ItemManagerComponent', () => {
       component.header$ = of('');
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
-        clearSelectedItem() { }
+        clearSelectedItem() {},
       };
       component.isItemLibraryActive = true;
 
@@ -326,7 +329,7 @@ describe('ItemManagerComponent', () => {
       component.header$ = of('');
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
-        clearSelectedItem() { }
+        clearSelectedItem() {},
       };
       component.isItemLibraryActive = true;
 
@@ -340,7 +343,6 @@ describe('ItemManagerComponent', () => {
 
       expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
     }));
-
   });
 
   describe('onDestroy', () => {
@@ -354,7 +356,6 @@ describe('ItemManagerComponent', () => {
 
       expect(component.alive).toEqual(false);
     });
-
   });
 
   describe('editButtonClicked', () => {
@@ -362,7 +363,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        editItem() { }
+        editItem() {},
       };
 
       component.activeComponent.editItem = jasmine.createSpy('editItem');
@@ -377,7 +378,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        deleteItem() { }
+        deleteItem() {},
       };
 
       component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
@@ -396,10 +397,10 @@ describe('ItemManagerComponent', () => {
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
         clearSelectedItem: jasmine.createSpy('clearSelectedItem'),
-        activeArea: { type: null }
+        activeArea: { type: null },
       };
 
-      component.mousedown({ value: "selected" });
+      component.mousedown({ value: 'selected' });
 
       expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
       expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
@@ -413,10 +414,10 @@ describe('ItemManagerComponent', () => {
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
         clearSelectedItem: jasmine.createSpy('clearSelectedItem'),
-        activeArea: { type: AreaType.ItemLibrary }
+        activeArea: { type: AreaType.ItemLibrary },
       };
 
-      component.mousedown({ value: "selected" });
+      component.mousedown({ value: 'selected' });
 
       expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
       expect(component.activeComponent.clearSelectedItem).toHaveBeenCalled();
@@ -430,7 +431,7 @@ describe('ItemManagerComponent', () => {
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
         clearSelectedItem: jasmine.createSpy('clearSelectedItem'),
-        activeArea: { type: AreaType.ItemLibrary }
+        activeArea: { type: AreaType.ItemLibrary },
       };
 
       component.mousedown(null);
@@ -447,10 +448,10 @@ describe('ItemManagerComponent', () => {
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
         clearSelectedItem: jasmine.createSpy('clearSelectedItem'),
-        activeArea: { type: AreaType.ItemLibrary }
+        activeArea: { type: AreaType.ItemLibrary },
       };
 
-      component.mousedown({ value: "not selected" });
+      component.mousedown({ value: 'not selected' });
 
       expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
       expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
@@ -458,7 +459,7 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('onActionItemClicked()', () => {
-    it('should call addNewClicked() if action is create', () =>{
+    it('should call addNewClicked() if action is create', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       const addSpy = spyOn(component, 'addNewClicked');
@@ -468,7 +469,7 @@ describe('ItemManagerComponent', () => {
       expect(addSpy).toHaveBeenCalled();
     });
 
-    it('should call editButtonClick() if action is edit', () =>{
+    it('should call editButtonClick() if action is edit', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       const editSpy = spyOn(component, 'editButtonClick');
@@ -478,7 +479,7 @@ describe('ItemManagerComponent', () => {
       expect(editSpy).toHaveBeenCalled();
     });
 
-    it('should call deleteButtonClick() if action is delete', () =>{
+    it('should call deleteButtonClick() if action is delete', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       const deleteSpy = spyOn(component, 'deleteButtonClick');
@@ -488,15 +489,15 @@ describe('ItemManagerComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
 
-    it('should call importFiles in the activecomponent  if action is importList', () =>{
+    it('should call importFiles in the activecomponent  if action is importList', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.activeComponent = <any>{ importFiles() { } }
+      component.activeComponent = <any>{ importFiles() {} };
       const importSpy = spyOn(component.activeComponent, 'importFiles');
 
       component.onActionItemClicked('importList');
 
       expect(importSpy).toHaveBeenCalled();
     });
-  })
+  });
 });

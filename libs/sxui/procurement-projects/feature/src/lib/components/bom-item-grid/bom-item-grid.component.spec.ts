@@ -8,11 +8,16 @@ import { BomItemGridComponent } from './bom-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, Subject } from 'rxjs';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
+<<<<<<< HEAD
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+=======
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
+>>>>>>> dbae7dba88b42f3226e209553c96eec1d3ec5892
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
