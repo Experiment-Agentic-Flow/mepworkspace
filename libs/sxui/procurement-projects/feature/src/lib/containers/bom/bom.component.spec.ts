@@ -12,12 +12,11 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { BomComponent } from './bom.component';
 import { BomItemGridComponent } from '../../components/bom-item-grid/bom-item-grid.component';
 import { Router } from '@angular/router';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('BomComponent', () => {
   let component: BomComponent;
   let fixture: ComponentFixture<BomComponent>;
-<<<<<<< HEAD
   beforeEach(
     waitForAsync(() => {
       const projectsFacadeStub = {
@@ -45,23 +44,6 @@ describe('BomComponent', () => {
       }).compileComponents();
     })
   );
-=======
-  const projectsFacadeStub = {
-    selectedProject$: of({}),
-    selectedBom$: of({}),
-    bomUnloaded: () => {},
-  };
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
-      declarations: [BomComponent, MockComponent(NavigationBreadcrumbsComponent), MockComponent(BomItemGridComponent)],
-      providers: [
-        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-    }).compileComponents();
-  });
->>>>>>> dbae7dba88b42f3226e209553c96eec1d3ec5892
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BomComponent);
@@ -137,10 +119,7 @@ describe('BomComponent', () => {
 
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedProject$ = of({} as ProjectResponse);
-<<<<<<< HEAD
       projectsFacade.selectedBom$ = of(<BomModel>{});
-=======
->>>>>>> dbae7dba88b42f3226e209553c96eec1d3ec5892
 
       fixture = TestBed.createComponent(BomComponent);
       component = fixture.componentInstance;
