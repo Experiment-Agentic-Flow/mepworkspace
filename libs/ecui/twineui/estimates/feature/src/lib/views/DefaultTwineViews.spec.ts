@@ -6,7 +6,7 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { Estimate } from "../data/Estimate";
-import { WbsTypeLike as WbsType } from '../data/WbsLike';
+import { WbsType } from '../data/WbsType';
 import { CostType } from '../data/CostType';
 import { WbsItemFlags } from '../data/WbsItemFlags';
 import { EstimateDataSource } from '../data/EstimateDataSource';

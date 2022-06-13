@@ -24,7 +24,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
   WbsTypeClients,
-  WbsService,
   WbsTypeService,
   WbsDto
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
@@ -33,9 +32,9 @@ import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcwo
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import { UiCommonModule, MoreKeys, SnackbarEntryActionType, TextInputErrorCodes, KeyboardEventKey, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { UtilsCommonModule } from 'libs/utils-common/src/lib/utils-common.module';
+import { UtilsCommonModule } from 'libs/ecui/utils-common/src/lib/utils-common.module';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { NonDeletedPipe } from 'libs/ecui/utils-common/src/lib/components/pipes/pipe';
+import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -90,10 +89,6 @@ describe('EstimatesComponent', () => {
       getConfigAndProjects: () => of(undefined),
       getDetails: () => of(undefined)
     };
-    const wbsServiceStub = <any>{
-      get: () => of([]),
-      add: (item: any) => of(item)
-    };
     const wbsTypeServiceStub = <any>{
       getWbsTypesByRootWorkBreakDownTypeId: () => of([]),
       // For some reason, UT may not call it
@@ -118,7 +113,7 @@ describe('EstimatesComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
       ],
-      declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe, NonDeletedPipe],
+      declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
@@ -127,7 +122,7 @@ describe('EstimatesComponent', () => {
         { provide: ProjectService, useFactory: () => projectServiceStub },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
-        { provide: WbsService, useFactory: () => wbsServiceStub },
+        WbsServiceStub.provide(),
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
@@ -682,6 +677,7 @@ describe('EstimatesComponent', () => {
   it('should handle projectconfig error', () => {    
     const projectSvc = TestBed.inject(ProjectService);
     const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({status: 500})
+    
     );
 
     component.ngOnInit();

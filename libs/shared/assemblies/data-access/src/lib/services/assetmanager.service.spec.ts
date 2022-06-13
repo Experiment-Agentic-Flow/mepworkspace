@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { AssetManagerConfig } from '../config/asseetmanager-config.service';
+import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerService } from './assetmanager.service';
 
