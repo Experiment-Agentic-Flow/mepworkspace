@@ -1,6 +1,6 @@
 import { TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -25,11 +25,11 @@ describe('PicklistService', () => {
 
   beforeEach(() => {
     const logsFacade: LogsFacade = <any>{
-      saveLog() {}
+      saveLog() {},
     };
     const stateServiceStub: StateService = <any>{
       isCHLicenseFlag$: of(),
-      isUkLicenseFlag$: of()
+      isUkLicenseFlag$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -38,8 +38,8 @@ describe('PicklistService', () => {
         PicklistService,
         { provide: PicklistDataAccessConfig, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: StateService, useValue: stateServiceStub }
-      ]
+        { provide: StateService, useValue: stateServiceStub },
+      ],
     });
   });
 
@@ -57,16 +57,18 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
-      picklistService.getEstimateSystemSetup().subscribe(result => (data = result));
+      picklistService.getEstimateSystemSetup().subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: '1234UK',
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
-      const testRequest = httpTestingController.expectOne(`${config.systemURI}/systemsetupindustry/${discriminator}/${industry}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.systemURI}/systemsetupindustry/${discriminator}/${industry}`
+      );
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
@@ -89,16 +91,18 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
-      picklistService.getEstimateSystemSetup().subscribe(result => (data = result));
+      picklistService.getEstimateSystemSetup().subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: '1234US',
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
-      const testRequest = httpTestingController.expectOne(`${config.systemURI}/systemsetupindustry/${discriminator}/${industry}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.systemURI}/systemsetupindustry/${discriminator}/${industry}`
+      );
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
@@ -120,13 +124,13 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
-      picklistService.getEstimateSystemSetup().subscribe(result => (data = result));
+      picklistService.getEstimateSystemSetup().subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: '1234US',
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(
@@ -155,23 +159,27 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
-      picklistService.getEstimateSystemSetup().subscribe(result => (data = result));
+      picklistService.getEstimateSystemSetup().subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: '1234CH',
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
-      const testRequest = httpTestingController.expectOne(config.systemURI + '/systemsetupindustry/' + discriminator + '/Mechanical');
+      const testRequest = httpTestingController.expectOne(
+        config.systemURI + '/systemsetupindustry/' + discriminator + '/Mechanical'
+      );
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.systemURI + '/systemsetupindustry/' + discriminator + '/Mechanical');
+      expect(testRequest.request.url).toEqual(
+        config.systemURI + '/systemsetupindustry/' + discriminator + '/Mechanical'
+      );
     });
 
     it('should catchError when the httpClient get throws an error for getEstimateSystemSetup()', () => {
@@ -222,17 +230,17 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
-      picklistService.getEstimateSystemSetupForEstimate(id).subscribe(result => (data = result));
+      picklistService.getEstimateSystemSetupForEstimate(id).subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: id,
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(
-          `${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`
+        `${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`
       );
       testRequest.flush(resultToReturn);
 
@@ -240,7 +248,9 @@ describe('PicklistService', () => {
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`);
+      expect(testRequest.request.url).toEqual(
+        `${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`
+      );
     });
 
     it('should call getEstimateSystemSetupForEstimate(id) and httpClient get with correct URL and US discriminator.', () => {
@@ -256,47 +266,13 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
-      picklistService.getEstimateSystemSetupForEstimate(id).subscribe(result => (data = result));
+      picklistService.getEstimateSystemSetupForEstimate(id).subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: id,
-          discriminator: discriminator
-        }
-      ];
-
-      const testRequest = httpTestingController.expectOne(
-          `${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`
-      );
-      testRequest.flush(resultToReturn);
-
-      expect(data.length).toBe(1);
-      expect(data[0]).toEqual(resultToReturn[0]);
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`);
-    });
-
-    it('should call getEstimateSystemSetupForEstimate(id) and httpClient get with correct URL and CH discriminator and industry.', () => {
-      const picklistService: PicklistService = TestBed.inject(PicklistService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const stateService: StateService = TestBed.inject(StateService);
-
-      const id = '1234CH';
-      const discriminator = Discriminator.CH;
-      const industry = 'Mechanical'
-      stateService.isUkLicenseFlag$ = of(false);
-      stateService.isCHLicenseFlag$ = of(true);
-      config.systemURI = 'https://dev-estimateserviceTest/system/v2';
-
-      let data: SystemSetupViewModel[];
-      picklistService.getEstimateSystemSetupForEstimate(id).subscribe(result => (data = result));
-
-      const resultToReturn = <any>[
-        {
-          id: id,
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(
@@ -308,7 +284,45 @@ describe('PicklistService', () => {
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`);
+      expect(testRequest.request.url).toEqual(
+        `${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`
+      );
+    });
+
+    it('should call getEstimateSystemSetupForEstimate(id) and httpClient get with correct URL and CH discriminator and industry.', () => {
+      const picklistService: PicklistService = TestBed.inject(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const stateService: StateService = TestBed.inject(StateService);
+
+      const id = '1234CH';
+      const discriminator = Discriminator.CH;
+      const industry = 'Mechanical';
+      stateService.isUkLicenseFlag$ = of(false);
+      stateService.isCHLicenseFlag$ = of(true);
+      config.systemURI = 'https://dev-estimateserviceTest/system/v2';
+
+      let data: SystemSetupViewModel[];
+      picklistService.getEstimateSystemSetupForEstimate(id).subscribe((result) => (data = result));
+
+      const resultToReturn = <any>[
+        {
+          id: id,
+          discriminator: discriminator,
+        },
+      ];
+
+      const testRequest = httpTestingController.expectOne(
+        `${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`
+      );
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(
+        `${config.systemURI}/systemsetupindustry/${id}/${discriminator}/${industry}`
+      );
     });
 
     it('should check the request details while get estimate system setup for estimate industry flag on', () => {
@@ -346,7 +360,7 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       const id = '1234';
-      const estimateRequestUri =`${config.systemURI}/systemsetupindustry/${id}/${Discriminator.US}/Mechanical`;
+      const estimateRequestUri = `${config.systemURI}/systemsetupindustry/${id}/${Discriminator.US}/Mechanical`;
 
       picklistService.getEstimateSystemSetupForEstimate(id, DiscriminatorIndustry.Mechanical).subscribe();
 
@@ -380,13 +394,13 @@ describe('PicklistService', () => {
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
       const industry = DiscriminatorIndustry.Mechanical;
       let data: PickListSetupViewModel[];
-      picklistService.getEstimateTenantSetup(id, industry).subscribe(result => (data = result));
+      picklistService.getEstimateTenantSetup(id, industry).subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: id,
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(
@@ -414,17 +428,17 @@ describe('PicklistService', () => {
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: PickListSetupViewModel[];
-      picklistService.getEstimateTenantSetup(id, industry).subscribe(result => (data = result));
+      picklistService.getEstimateTenantSetup(id, industry).subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: id,
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(
-          `${config.picklistURI}/estimatelist/${id}/${discriminator}/Mechanical`
+        `${config.picklistURI}/estimatelist/${id}/${discriminator}/Mechanical`
       );
       testRequest.flush(resultToReturn);
 
@@ -448,13 +462,13 @@ describe('PicklistService', () => {
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: PickListSetupViewModel[];
-      picklistService.getEstimateTenantSetup(id, industry).subscribe(result => (data = result));
+      picklistService.getEstimateTenantSetup(id, industry).subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: id,
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(
@@ -482,13 +496,15 @@ describe('PicklistService', () => {
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: PickListSetupViewModel[];
-      picklistService.getEstimateTenantSetup(id, DiscriminatorIndustry.Electrical).subscribe(result => (data = result));
+      picklistService
+        .getEstimateTenantSetup(id, DiscriminatorIndustry.Electrical)
+        .subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: id,
-          discriminator: discriminator
-        }
+          discriminator: discriminator,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(
@@ -550,13 +566,13 @@ describe('PicklistService', () => {
 
       let data: SystemSetupViewModel[];
       const system = <any>{ discriminator: Discriminator.US };
-      picklistService.saveEstimateSystemSetup(system).subscribe(result => (data = result));
+      picklistService.saveEstimateSystemSetup(system).subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: '1234UK',
-          discriminator: Discriminator.UK
-        }
+          discriminator: Discriminator.UK,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(config.systemURI + '/systemsetup', system);
@@ -582,13 +598,13 @@ describe('PicklistService', () => {
 
       let data: SystemSetupViewModel[];
       const system = <any>{ discriminator: Discriminator.UK };
-      picklistService.saveEstimateSystemSetup(system).subscribe(result => (data = result));
+      picklistService.saveEstimateSystemSetup(system).subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: '1234UK',
-          discriminator: Discriminator.US
-        }
+          discriminator: Discriminator.US,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(config.systemURI + '/systemsetup', system);
@@ -614,13 +630,13 @@ describe('PicklistService', () => {
 
       let data: SystemSetupViewModel[];
       const system = <any>{ discriminator: Discriminator.US };
-      picklistService.saveEstimateSystemSetup(system).subscribe(result => (data = result));
+      picklistService.saveEstimateSystemSetup(system).subscribe((result) => (data = result));
 
       const resultToReturn = <any>[
         {
           id: '1234CH',
-          discriminator: Discriminator.CH
-        }
+          discriminator: Discriminator.CH,
+        },
       ];
 
       const testRequest = httpTestingController.expectOne(config.systemURI + '/systemsetup', system);
@@ -673,11 +689,11 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: SeedSystemPayload;
-      picklistService.publishPicklists(discriminator).subscribe(result => (data = result));
+      picklistService.publishPicklists(discriminator).subscribe((result) => (data = result));
 
       const resultToReturn = <any>{
         systems: [],
-        picklists: []
+        picklists: [],
       };
 
       const testRequest = httpTestingController.expectOne(config.systemURI + '/publishseed/' + discriminator);
@@ -697,11 +713,11 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: SeedSystemPayload;
-      picklistService.publishPicklists(discriminator).subscribe(result => (data = result));
+      picklistService.publishPicklists(discriminator).subscribe((result) => (data = result));
 
       const resultToReturn = <any>{
         systems: [],
-        picklists: []
+        picklists: [],
       };
 
       const testRequest = httpTestingController.expectOne(config.systemURI + '/publishseed/' + discriminator);
@@ -721,11 +737,11 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: SeedSystemPayload;
-      picklistService.publishPicklists(discriminator).subscribe(result => (data = result));
+      picklistService.publishPicklists(discriminator).subscribe((result) => (data = result));
 
       const resultToReturn = <any>{
         systems: [],
-        picklists: []
+        picklists: [],
       };
 
       const testRequest = httpTestingController.expectOne(config.systemURI + '/publishseed/' + discriminator);
@@ -771,11 +787,11 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: SeedSystemPayload;
-      picklistService.discardDirtyPicklists(ContextSetting.Seed, discriminator).subscribe(result => (data = result));
+      picklistService.discardDirtyPicklists(ContextSetting.Seed, discriminator).subscribe((result) => (data = result));
 
       const resultToReturn = <any>{
         systems: [],
-        picklists: []
+        picklists: [],
       };
 
       const testRequest = httpTestingController.expectOne(
@@ -799,11 +815,11 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: SeedSystemPayload;
-      picklistService.discardDirtyPicklists(ContextSetting.Seed, discriminator).subscribe(result => (data = result));
+      picklistService.discardDirtyPicklists(ContextSetting.Seed, discriminator).subscribe((result) => (data = result));
 
       const resultToReturn = <any>{
         systems: [],
-        picklists: []
+        picklists: [],
       };
 
       const testRequest = httpTestingController.expectOne(
@@ -827,11 +843,11 @@ describe('PicklistService', () => {
       config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: SeedSystemPayload;
-      picklistService.discardDirtyPicklists(ContextSetting.Seed, discriminator).subscribe(result => (data = result));
+      picklistService.discardDirtyPicklists(ContextSetting.Seed, discriminator).subscribe((result) => (data = result));
 
       const resultToReturn = <any>{
         systems: [],
-        picklists: []
+        picklists: [],
       };
 
       const testRequest = httpTestingController.expectOne(
@@ -966,7 +982,7 @@ describe('PicklistService', () => {
       let resultSystems: FlatSystemsView[];
       const result = picklistService.getFlatSystems(estimateId);
       expect(result).toBeTruthy();
-      result.subscribe(result => (resultSystems = result));
+      result.subscribe((result) => (resultSystems = result));
 
       const testRequest = httpTestingController.expectOne(
         config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator
@@ -992,7 +1008,7 @@ describe('PicklistService', () => {
       let resultSystems: FlatSystemsView[];
       const result = picklistService.getFlatSystems(estimateId);
       expect(result).toBeTruthy();
-      result.subscribe(result => (resultSystems = result));
+      result.subscribe((result) => (resultSystems = result));
 
       const testRequest = httpTestingController.expectOne(
         config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator
@@ -1018,7 +1034,7 @@ describe('PicklistService', () => {
       let resultSystems: FlatSystemsView[];
       const result = picklistService.getFlatSystems(estimateId);
       expect(result).toBeTruthy();
-      result.subscribe(result => (resultSystems = result));
+      result.subscribe((result) => (resultSystems = result));
 
       const testRequest = httpTestingController.expectOne(
         config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator
@@ -1076,7 +1092,7 @@ describe('PicklistService', () => {
       config.consumerURI = 'https://consumers';
 
       const emits = [];
-      picklistService.getFittingPricing('1', 1, '1/4', '1').subscribe(result => emits.push(result));
+      picklistService.getFittingPricing('1', 1, '1/4', '1').subscribe((result) => emits.push(result));
 
       tick(10);
 
@@ -1427,7 +1443,7 @@ describe('PicklistService', () => {
       const createCustomBDItemModel = <CreateCustomBDItemModel>{
         fittingEntryID: '1',
         estimateId: '2',
-        picklistId: '3'
+        picklistId: '3',
       };
 
       config.picklistURI = 'https://picklists';

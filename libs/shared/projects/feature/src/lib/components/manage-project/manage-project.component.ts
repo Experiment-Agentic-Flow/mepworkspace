@@ -10,7 +10,7 @@ import {
   SaveProjectConfig,
   UserDetailsResponse,
 } from '@hcworkspace/shared/projects/model';
-import { EmailInputComponent } from '@hcworkspace/shared/ui';
+import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 

@@ -18,7 +18,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { DialogFnsType } from '@hcworkspace/shared/util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-item-library',

@@ -1,6 +1,6 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from 'libs/utils-common/src/lib/application-services/state.service';
+import { StateService } from '@hcworkspace/shared/legacy/utils-common';
 import { of } from 'rxjs';
 import { ContactsConfig } from './contacts-config';
 

@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxSelectBoxModule, DxValidatorModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
@@ -9,16 +9,19 @@ import { MepCustomerComponent } from './components/mep-customer/mep-customer.com
 import { LicenseExpiredComponent } from './components/license-expired/license-expired.component';
 
 @NgModule({
-  declarations: [MepCustomerComponent,  LicenseExpiredComponent],
+  declarations: [MepCustomerComponent, LicenseExpiredComponent],
   imports: [
     CommonModule,
     FormsModule,
     NgSelectModule,
     ReactiveFormsModule,
-    UtilsCommonModule,
-    DxSelectBoxModule, DxValidatorModule, DxPopupModule, DxButtonModule,
-    TranslocoModule
+    SharedLegacyUtilsCommonModule,
+    DxSelectBoxModule,
+    DxValidatorModule,
+    DxPopupModule,
+    DxButtonModule,
+    TranslocoModule,
   ],
-  exports: [MepCustomerComponent,  LicenseExpiredComponent]
+  exports: [MepCustomerComponent, LicenseExpiredComponent],
 })
 export class SharedMepLicenseFeatureModule {}

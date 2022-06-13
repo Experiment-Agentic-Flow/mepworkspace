@@ -182,19 +182,19 @@ describe(CostLibrarySettingsComponent.name, () => {
   });
 
   it('On Edit', () => {
-    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
 
     component.onKeyUpEdit(event);
     expect(component.name.focused).toBeFalsy();
 
-    event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
 
     component.onKeyUpEdit(event);
     expect(component.name.focused).toBeTruthy();
   });
 
   it('Should be able to toggle online', () => {
-    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.onKeyUpOnline(event);
 
     component.library = new LibraryDataVM();
@@ -208,7 +208,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     const libraryServiceSpy = spyOn(costLibraryService, 'update');
     libraryServiceSpy.and.returnValue(of(data));
 
-    event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     const spy = spyOn(component.libraryUpdated, 'emit');
     component.onKeyUpOnline(event);
     expect(component.library.isOnline).toBeFalsy();
@@ -217,7 +217,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     component.library.isOnline = true;
     data.isOnline = true;
     libraryServiceSpy.and.returnValue(of(data));
-    event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.onKeyUpOnline(event);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
@@ -230,10 +230,10 @@ describe(CostLibrarySettingsComponent.name, () => {
   });
 
   it('Should be able to enable Pricing', () => {
-    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.onKeyUpPricing(event);
 
-    event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.library = new LibraryDataVM();
     component.library.costCenters = new Array<CostCenterVM>();
     const isCostCenter = component.hasCostCenters;
@@ -241,7 +241,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     component.confirmOk();
     const cc = component.costCenters;
 
-    event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.onKeyUpPricing(event);
     component.confirmCancel();
     expect(component.simpleModal.show).toBeTruthy();
