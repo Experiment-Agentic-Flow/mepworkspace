@@ -7,7 +7,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import * as WbsActions from './wbs.actions';
 import { Router } from '@angular/router';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { WbsService } from '../services/wbs.service';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';

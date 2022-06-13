@@ -8,4 +8,4 @@ import { DxTemplateModule } from 'devextreme-angular';
   declarations: [DistributorAddressCellTemplateComponent],
   exports: [DistributorAddressCellTemplateComponent],
 })
-export class SharedContentDistributorSharedUiModule {}
+export class SharedContentDistributorSharedLegacyUiModule {}

@@ -21,7 +21,7 @@ import {
   AddNewLuckinsTakeoffItem,
   UpdateNewRunSize,
 } from './takeoff.actions';
-import { DateutilsService } from '@hcworkspace/utils-common';
+import { DateutilsService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   TakeoffViewModel,
   AuditTrailRecord,

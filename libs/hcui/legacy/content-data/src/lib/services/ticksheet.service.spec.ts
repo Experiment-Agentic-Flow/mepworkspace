@@ -4,7 +4,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { GridColumn } from '@hcworkspace/hcui-legacy-content-data';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { take } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';

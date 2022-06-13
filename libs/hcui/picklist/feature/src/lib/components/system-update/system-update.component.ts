@@ -2,12 +2,12 @@ import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } f
 import { custom } from 'devextreme/ui/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
-import { DialogFnsType } from '@hcworkspace/shared/util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-system-update',
   templateUrl: './system-update.component.html',
-  styleUrls: ['./system-update.component.scss']
+  styleUrls: ['./system-update.component.scss'],
 })
 export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Input() isUpdate: boolean;
@@ -31,7 +31,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
   // Reused filtered list (by job item)
   get itemLists(): PickListSetupViewModel[] {
-    return this.systemForEstimate.pickLists.filter(x => !x.jobItem);
+    return this.systemForEstimate.pickLists.filter((x) => !x.jobItem);
   }
 
   constructor(private translation: TranslocoService) {
@@ -61,7 +61,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
   determineSystemUsed() {
     // if any of the materials are used then the system is used
-    const found = this.systemForEstimate.pickLists.find(x => x.used);
+    const found = this.systemForEstimate.pickLists.find((x) => x.used);
     if (found !== undefined) {
       this.systemUsed = true;
     }
@@ -129,7 +129,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: this.systemForEstimate.discriminator
+      discriminator: this.systemForEstimate.discriminator,
     });
     this.numAdded += 1;
     return false;
@@ -140,26 +140,28 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   removeSystemForEstimate() {
-    const result = this.dialogFns.custom({
-      title: this.translation.translate('systems.removeSystemTitle'),
-      messageHtml: this.translation.translate('systems.removeSystemQuestion'),
-      buttons: [
-        {
-          text: this.translation.translate('cancel'),
-          onClick: () => {
-            return false;
-          }
-        },
-        {
-          text: this.translation.translate('remove'),
-          elementAttr: { class: 'modal-delete-button' },
-          onClick: () => {
-            return true;
-          }
-        }
-      ],
-      showTitle: true
-    }).show();
+    const result = this.dialogFns
+      .custom({
+        title: this.translation.translate('systems.removeSystemTitle'),
+        messageHtml: this.translation.translate('systems.removeSystemQuestion'),
+        buttons: [
+          {
+            text: this.translation.translate('cancel'),
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translation.translate('remove'),
+            elementAttr: { class: 'modal-delete-button' },
+            onClick: () => {
+              return true;
+            },
+          },
+        ],
+        showTitle: true,
+      })
+      .show();
 
     result.then((dialogResult: any) => {
       if (dialogResult) {
@@ -180,7 +182,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
   isPicklistNameValid(picklistId: string): boolean {
     const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
-    this.trackPicklistSelects.forEach(x => {
+    this.trackPicklistSelects.forEach((x) => {
       if (x.tid === picklistId) {
         picklistRecsCollection.push(x);
       }
@@ -194,7 +196,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   // Callback to use after things like onCancel retreives system/picklist values
-  synchronizeTrackPicklists = isCancelInProgress => {
+  synchronizeTrackPicklists = (isCancelInProgress) => {
     this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
     if (isCancelInProgress === false) {
       this.isCancelInProgress = isCancelInProgress;
