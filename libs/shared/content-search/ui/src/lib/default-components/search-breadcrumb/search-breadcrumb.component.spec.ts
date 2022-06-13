@@ -4,26 +4,21 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
 import { SearchBreadcrumbComponent } from './search-breadcrumb.component';
 import { MockComponent } from 'ng-mocks';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 
 describe('SearchBreadcrumbComponent', () => {
   let component: SearchBreadcrumbComponent;
   let fixture: ComponentFixture<SearchBreadcrumbComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [SearchBreadcrumbComponent, MockComponent(NavigationBreadcrumbsComponent)],
-      imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        FormsModule
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [SearchBreadcrumbComponent, MockComponent(NavigationBreadcrumbsComponent)],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SearchBreadcrumbComponent);

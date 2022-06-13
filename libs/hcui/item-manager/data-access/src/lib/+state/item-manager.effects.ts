@@ -1,4 +1,4 @@
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ItemManagerFacade } from './item-manager.facade';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerService } from '../services/item-manager.service';

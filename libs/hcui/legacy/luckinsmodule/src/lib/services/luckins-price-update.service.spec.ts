@@ -4,7 +4,7 @@ import { LuckinsPriceUpdateService } from './luckins-price-update.service';
 import { LuckinsConfig } from '../config/luckins.config';
 import { LuckinsHttpClientService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { of, throwError } from 'rxjs';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 const logsFacade: LogsFacade = <any>{
   saveLog() {},
