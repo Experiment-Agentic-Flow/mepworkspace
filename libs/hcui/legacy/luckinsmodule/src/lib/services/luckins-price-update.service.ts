@@ -2,7 +2,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { LuckinsConfig } from '../config/luckins.config';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { LuckinsHttpClientService } from '@hcworkspace/shared/content-providers/luckins/data-access';

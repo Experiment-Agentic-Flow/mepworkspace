@@ -31,5 +31,19 @@ export class FabricExtensionsCircleStyled {
       };
       pointStyleRenderer.render(renderCanvas, renderStyle);
     };
+
+    fabric.Circle.prototype.toSVG = function () {
+      const renderStyle = {
+        circleStyle: this.circleStyle,
+        symbolPointId: this.symbolPointId,
+        size: this.radius * 2,
+        fill: this.fill,
+        stroke: {width: this.strokeWidth, color: this.stroke},
+        left: this.left,
+        top: this.top,
+      }
+      return pointStyleRenderer.toSVG(renderStyle);
+    };
+
   }
 }

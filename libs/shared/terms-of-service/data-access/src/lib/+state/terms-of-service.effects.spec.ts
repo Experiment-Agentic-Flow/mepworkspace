@@ -13,7 +13,7 @@ import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
 import { AcceptedTerms } from '../models/accepted-terms.model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -25,11 +25,11 @@ describe('TermsOfServiceEffects', () => {
     const termsService: TermsService = <any>{
       getTermsOfService() {},
       acceptTermsOfService() {},
-      getAcceptanceTermsStatus() {}
+      getAcceptanceTermsStatus() {},
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: ToastService = <any>{
-      error() {}
+      error() {},
     };
 
     TestBed.configureTestingModule({
@@ -39,8 +39,8 @@ describe('TermsOfServiceEffects', () => {
         { provide: TermsConfig, useValue: {} },
         { provide: TermsService, useFactory: () => termsService },
         { provide: ToastService, useFactory: () => toastService },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
   });
 
@@ -56,7 +56,7 @@ describe('TermsOfServiceEffects', () => {
         language: 'language',
         majorVersion: 0,
         minorVersion: 0,
-        productSku: 'sku'
+        productSku: 'sku',
       };
       actions$ = hot('a', { a: TermsActions.getTermsOfService('sku', true) });
 
@@ -80,7 +80,7 @@ describe('TermsOfServiceEffects', () => {
 
       expect(termsEffects.loadTermsOfService$).toBeObservable(
         hot('(a)', {
-          a: TermsActions.termsError(error)
+          a: TermsActions.termsError(error),
         })
       );
     });
@@ -109,7 +109,7 @@ describe('TermsOfServiceEffects', () => {
       const acceptedTerms: AcceptedTerms = <any>{
         termsId: 'id',
         majorVersion: 0,
-        productSku: 'sku'
+        productSku: 'sku',
       };
       actions$ = hot('a', { a: TermsActions.acceptTermsOfService(acceptedTerms) });
 
@@ -133,7 +133,7 @@ describe('TermsOfServiceEffects', () => {
 
       expect(termsEffects.acceptTermsOfService$).toBeObservable(
         hot('(a)', {
-          a: TermsActions.termsError(error)
+          a: TermsActions.termsError(error),
         })
       );
     });
@@ -159,7 +159,9 @@ describe('TermsOfServiceEffects', () => {
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
-      expect(termsEffects.acceptanceTermsStatus$).toBeObservable(hot('a', { a: TermsActions.userNeedsToAcceptTerms() }));
+      expect(termsEffects.acceptanceTermsStatus$).toBeObservable(
+        hot('a', { a: TermsActions.userNeedsToAcceptTerms() })
+      );
     });
 
     it('should emit termsError when an error occurs', () => {
@@ -174,7 +176,7 @@ describe('TermsOfServiceEffects', () => {
 
       expect(termsEffects.acceptanceTermsStatus$).toBeObservable(
         hot('(a)', {
-          a: TermsActions.termsError(error)
+          a: TermsActions.termsError(error),
         })
       );
     });

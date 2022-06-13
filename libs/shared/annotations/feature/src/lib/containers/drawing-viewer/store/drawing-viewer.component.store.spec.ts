@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
 import { Observable, of, throwError } from 'rxjs';
@@ -10,17 +10,17 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 describe('DrawingViewerStore', () => {
   let annotationsServiceStub: AnnotationsService = <any>{
-    loadAnnotationsForDrawing() { },
+    loadAnnotationsForDrawing() {},
   };
 
   let stateServiceStub: StateService = <any>{
     getDrawingsForEstimate(): Observable<any> {
-      return of([<Drawing>{ id: 'test-drawing' }])
-    }
+      return of([<Drawing>{ id: 'test-drawing' }]);
+    },
   };
 
   const toastServiceStub = <any>{
-    error() { },
+    error() {},
   };
 
   beforeEach(() => {
@@ -48,7 +48,7 @@ describe('DrawingViewerStore', () => {
       const annotations = [<any>{ id: 'annotation1' }];
       drawingViewerStore.setState(<any>{ annotations: annotations });
 
-      drawingViewerStore.annotations$.subscribe(annotations => {
+      drawingViewerStore.annotations$.subscribe((annotations) => {
         expect(annotations).toEqual(annotations);
         done();
       });
@@ -61,7 +61,7 @@ describe('DrawingViewerStore', () => {
       const drawingsList = [<any>{ id: 'test' }];
       drawingViewerStore.setState(<any>{ drawingsList: drawingsList });
 
-      drawingViewerStore.drawingsList$.subscribe(drawingsList => {
+      drawingViewerStore.drawingsList$.subscribe((drawingsList) => {
         expect(drawingsList).toEqual(drawingsList);
         done();
       });
@@ -74,7 +74,7 @@ describe('DrawingViewerStore', () => {
       const selectedDrawingId = 'test';
       drawingViewerStore.setState(<any>{ selectedDrawingId: 'test' });
 
-      drawingViewerStore.selectedDrawingId$.subscribe(drawingId => {
+      drawingViewerStore.selectedDrawingId$.subscribe((drawingId) => {
         expect(drawingId).toEqual(selectedDrawingId);
         done();
       });
@@ -83,15 +83,18 @@ describe('DrawingViewerStore', () => {
     it('selectedDrawing$ should return selectedDrawing from state', (done) => {
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       drawingViewerStore.setState(<any>{ drawingsList: [], selectedDrawing: null });
-      const selectedDrawing = <any>{ id: 'test' }
+      const selectedDrawing = <any>{ id: 'test' };
 
-      drawingViewerStore.setState(<any>{ drawingsList: [{ id: 'test' }], selectedDrawing: selectedDrawing, selectedDrawingId: 'test' });
+      drawingViewerStore.setState(<any>{
+        drawingsList: [{ id: 'test' }],
+        selectedDrawing: selectedDrawing,
+        selectedDrawingId: 'test',
+      });
 
-      drawingViewerStore.selectedDrawing$.subscribe(drawing => {
+      drawingViewerStore.selectedDrawing$.subscribe((drawing) => {
         expect(drawing).toEqual(selectedDrawing);
         done();
       });
-
     });
   });
 
@@ -102,12 +105,14 @@ describe('DrawingViewerStore', () => {
         drawingViewerStore.setState(<any>{ drawingsList: [] });
 
         const stateService: StateService = TestBed.inject(StateService);
-        const serviceSpy = spyOn(stateService, 'getDrawingsForEstimate').and.returnValue(of<any>([{ id: 'A' }, { id: 'B' }]));
+        const serviceSpy = spyOn(stateService, 'getDrawingsForEstimate').and.returnValue(
+          of<any>([{ id: 'A' }, { id: 'B' }])
+        );
 
         drawingViewerStore.loadDrawingsForEstimate('test');
         drawingViewerStore.updateDrawings(<any>[{ id: 'A' }, { id: 'B' }]);
 
-        drawingViewerStore.state$.subscribe(state => {
+        drawingViewerStore.state$.subscribe((state) => {
           expect(state.drawingsList.length).toBe(2);
           done();
         });
@@ -142,13 +147,15 @@ describe('DrawingViewerStore', () => {
         drawingViewerStore.setState(<any>{ annotations: [] });
 
         const annotationsService: AnnotationsService = TestBed.inject(AnnotationsService);
-        const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(of<any>([{ id: 'A' }, { id: 'B' }]));
+        const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(
+          of<any>([{ id: 'A' }, { id: 'B' }])
+        );
         drawingViewerStore.selectedDrawingId$ = of('test');
         drawingViewerStore.loadAnnotationsForDrawing('test');
 
         drawingViewerStore.updateAnnotations(<any>[{ id: 'A' }, { id: 'B' }]);
 
-        drawingViewerStore.state$.subscribe(state => {
+        drawingViewerStore.state$.subscribe((state) => {
           expect(state.annotations.length).toBe(2);
           done();
         });
@@ -159,9 +166,11 @@ describe('DrawingViewerStore', () => {
         const drawingViewerStore: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
 
         const annotationsService: AnnotationsService = TestBed.inject(AnnotationsService);
-        const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(of<any>(throwError('error')));
+        const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(
+          of<any>(throwError('error'))
+        );
 
-        drawingViewerStore.loadAnnotationsForDrawing('test')
+        drawingViewerStore.loadAnnotationsForDrawing('test');
         expect(serviceSpy).toHaveBeenCalled();
       });
 
@@ -173,7 +182,7 @@ describe('DrawingViewerStore', () => {
         const toastService = TestBed.inject(ToastService);
         spyOn(toastService, 'error');
 
-        drawingViewerStore.loadAnnotationsForDrawing('test')
+        drawingViewerStore.loadAnnotationsForDrawing('test');
         expect(annotationsService.loadAnnotationsForDrawing).toHaveBeenCalled();
       });
     });
@@ -186,7 +195,7 @@ describe('DrawingViewerStore', () => {
 
       drawingViewerStore.updateAnnotations(<any>[{ id: 'annotation' }]);
 
-      drawingViewerStore.state$.subscribe(state => {
+      drawingViewerStore.state$.subscribe((state) => {
         expect(state.annotations.length).toBe(1);
         done();
       });
@@ -198,7 +207,7 @@ describe('DrawingViewerStore', () => {
 
       drawingViewerStore.updateSelectedDrawing('test');
 
-      drawingViewerStore.state$.subscribe(state => {
+      drawingViewerStore.state$.subscribe((state) => {
         expect(state.selectedDrawingId).toBe('test');
         done();
       });
@@ -210,7 +219,7 @@ describe('DrawingViewerStore', () => {
 
       drawingViewerStore.updateDrawings(<any>[{ id: 'test-drawing' }]);
 
-      drawingViewerStore.state$.subscribe(state => {
+      drawingViewerStore.state$.subscribe((state) => {
         expect(state.drawingsList.length).toBe(1);
         done();
       });

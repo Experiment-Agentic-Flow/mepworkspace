@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -17,6 +17,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 describe('BomComponent', () => {
   let component: BomComponent;
   let fixture: ComponentFixture<BomComponent>;
+<<<<<<< HEAD
   beforeEach(
     waitForAsync(() => {
       const projectsFacadeStub = {
@@ -44,6 +45,23 @@ describe('BomComponent', () => {
       }).compileComponents();
     })
   );
+=======
+  const projectsFacadeStub = {
+    selectedProject$: of({}),
+    selectedBom$: of({}),
+    bomUnloaded: () => {},
+  };
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
+      declarations: [BomComponent, MockComponent(NavigationBreadcrumbsComponent), MockComponent(BomItemGridComponent)],
+      providers: [
+        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  });
+>>>>>>> dbae7dba88b42f3226e209553c96eec1d3ec5892
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BomComponent);
@@ -119,7 +137,10 @@ describe('BomComponent', () => {
 
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedProject$ = of({} as ProjectResponse);
+<<<<<<< HEAD
       projectsFacade.selectedBom$ = of(<BomModel>{});
+=======
+>>>>>>> dbae7dba88b42f3226e209553c96eec1d3ec5892
 
       fixture = TestBed.createComponent(BomComponent);
       component = fixture.componentInstance;
