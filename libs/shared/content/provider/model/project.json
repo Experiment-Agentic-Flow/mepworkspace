@@ -1,0 +1,17 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content/provider/model",
+  "sourceRoot": "libs/shared/content/provider/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/provider/model/src/test.ts",
+        "tsConfig": "libs/shared/content/provider/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/provider/model/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
