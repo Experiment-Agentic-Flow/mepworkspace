@@ -296,7 +296,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
               bomLineId: row.id,
               catalogNumber: row.catalogNumber,
               componentId: row.componentId,
-              currency: '',
+              currency: 'USD',
               description: row.description,
               manufacturer: row.manufacturerName,
               quantity: row.requiredQuantity,
