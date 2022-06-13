@@ -3,12 +3,22 @@ import { Annotation } from '@hcworkspace/shared/annotations/model';
 import AnnotationsHelper from '../../../../util/test/annotations/annotations-helper.spec';
 import { LegendItemProcessor } from './legend.item.processor';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
 
 describe('LegendItemProcessor', () => {
   let legendItemProcessor: LegendItemProcessor;
+  let annotationQuantity: AnnotationQuantityProcessor;
   const LEGEND_ITEM_TYPES = { count: 'pointGroup', length: 'connectedLine' };
 
   beforeEach(() => {
+    annotationQuantity = MockService(AnnotationQuantityProcessor);
+    spyOnAllFunctions(annotationQuantity);
+    (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
+      totalLength: 1,
+      totalCount: 10,
+      countedCount: 0,
+    });
     spyOn(fabric, 'Circle').and.callFake(function () {
       this.toSVG = () => '';
     } as any);
@@ -18,7 +28,13 @@ describe('LegendItemProcessor', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantity },
+      ],
     });
 
     legendItemProcessor = TestBed.inject(LegendItemProcessor);
@@ -34,31 +50,11 @@ describe('LegendItemProcessor', () => {
         expect(legendItems.length).toEqual(0);
       });
 
-      it('should not generateLegendItems because of no username for all types of annotations', () => {
-        const searchResults = AnnotationsHelper.generateAnnotationObjects.circles(5, {
-          userName: undefined,
-          counted: true,
-          groupType: 'searchResults',
-        });
-        const pointGroup = AnnotationsHelper.generateAnnotationObjects.circles(5, {
-          userName: undefined,
-          counted: true,
-          groupType: 'pointGroup',
-        });
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
-          userName: undefined,
-        });
-
-        const annotationGroups = [searchResults, pointGroup, connectedLine];
-        const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
-
-        expect(legendItems.length).toEqual(0);
-      });
-
       it('should not generateLegendItems because of no quantity', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
           length: undefined,
         });
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue(<any>{ totalLength: 0 });
 
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
@@ -78,7 +74,7 @@ describe('LegendItemProcessor', () => {
 
       it('should not generateLegendItems because of invalid group type', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
-        annotations.forEach((x) => (x.groupType = 'unknown_group_type'));
+        annotations.forEach((x) => (x.groupType = ''));
 
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
@@ -89,98 +85,28 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = connectedLine', () => {
       it('should generateLegendItems for a connected line', () => {
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
+          totalLength: 10,
+          totalCount: 100,
+          countedCount: 20,
+        });
         const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
 
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
-        expect(legendItems.length).toEqual(1);
+        expect(legendItems[0].quantity).toEqual(10);
         expect(legendItems[0].type.key).toEqual(LEGEND_ITEM_TYPES.length);
-      });
-
-      describe('adders and elevation for generated items tests', () => {
-        [true, false].forEach((isCircleCounted) => {
-          it(`should set quantity for a length run with adders when circles are ${
-            isCircleCounted ? 'counted' : 'uncounted'
-          }`, () => {
-            const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(
-              4,
-              'group-id',
-              /* extension */ {},
-              /* circleExtension */ {},
-              /* lineExtension */ { length: 11 }
-            );
-
-            annotations[0].adder = 100;
-            annotations[2].adder = 50;
-            annotations[4].adder = 200;
-            annotations[6].adder = 200;
-
-            const annotationGroups = [annotations];
-            const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
-
-            expect(legendItems[0].quantity).toEqual(11 * 3 + (100 + 50 + 200 + 200));
-            assertLegendItems(legendItems);
-          });
-        });
-
-        [true, false].forEach((isCircleCounted) => {
-          it(`should set quantity for a length run with elevation when circles are ${
-            isCircleCounted ? 'counted' : 'uncounted'
-          }`, () => {
-            const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(
-              4,
-              'group-id',
-              /* extension */ {},
-              /* circleExtension */ {},
-              /* lineExtension */ { length: 11 }
-            );
-
-            annotations[0].elevation = annotations[1].elevation = 100;
-            annotations[2].elevation = annotations[3].elevation = 50; // diff 50
-            annotations[4].elevation = annotations[4].elevation = 200; // diff 150
-            annotations[5].elevation = annotations[6].elevation = 200; // diff 0
-
-            const annotationGroups = [annotations];
-            const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
-
-            expect(legendItems[0].quantity).toEqual(11 * 3 + (50 + 150 + 0));
-            assertLegendItems(legendItems);
-          });
-        });
-
-        /**
-         * Asserts legend items properties for this test block.
-         * @param {Array} legendItems
-         */
-        function assertLegendItems(legendItems) {
-          expect(legendItems[0].type).toEqual({ key: LEGEND_ITEM_TYPES.length, value: 'en.canvas.legend.itemLength' });
-          expect(legendItems.length).toEqual(1);
-          expect(legendItems[0].svgShapes.length).toEqual(2);
-          expect(legendItems[0].style).toBeDefined();
-          expect(legendItems[0].estimator).toEqual('Z.B.');
-        }
-      });
-
-      [null, undefined, NaN].forEach((lengthValue) => {
-        it(`should generate 0 quantity for isometric line length=${lengthValue} and produce no legend items`, () => {
-          const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
-          annotations.forEach((annotation) => {
-            annotation.length = lengthValue;
-            annotation.adder = 0;
-            annotation.elevation = 0;
-          });
-
-          const annotationGroups = [annotations];
-          const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
-
-          expect(legendItems.length).toEqual(0);
-        });
       });
     });
 
     describe('groupType = pointGroup', () => {
       it('should generateLegendItems', () => {
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
+          totalLength: 50,
+          totalCount: 1,
+          countedCount: 100,
+        });
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
           groupType: 'pointGroup',
           counted: true,
@@ -189,28 +115,19 @@ describe('LegendItemProcessor', () => {
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
-        expect(legendItems.length).toEqual(1);
+        expect(legendItems[0].quantity).toEqual(1);
         expect(legendItems[0].type.key).toEqual(LEGEND_ITEM_TYPES.count);
-      });
-
-      it('should ignore uncounted circles', () => {
-        const counts = AnnotationsHelper.generateAnnotationObjects.circles(5, {
-          groupType: 'pointGroup',
-          counted: true,
-        });
-        counts[1].counted = false;
-        counts[0].counted = false;
-
-        const annotationGroups = [counts];
-        const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
-
-        expect(legendItems.length).toEqual(1);
-        expect(legendItems[0].quantity).toEqual(3);
       });
     });
 
     describe('groupType = searchResults', () => {
       it('should generateLegendItems', () => {
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
+          totalLength: 10,
+          totalCount: 20,
+          countedCount: 5,
+        });
+
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
           groupType: 'searchResults',
           counted: true,
@@ -219,22 +136,8 @@ describe('LegendItemProcessor', () => {
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
-        expect(legendItems.length).toEqual(1);
+        expect(legendItems[0].quantity).toEqual(20);
         expect(legendItems[0].type.key).toEqual(LEGEND_ITEM_TYPES.count);
-      });
-
-      it('should ignore uncounted circles', () => {
-        const autoCounts = AnnotationsHelper.generateAnnotationObjects.circles(5, {
-          groupType: 'searchResults',
-          counted: true,
-        });
-        autoCounts[0].counted = false;
-
-        const annotationGroups = [autoCounts];
-        const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
-
-        expect(legendItems.length).toEqual(1);
-        expect(legendItems[0].quantity).toEqual(4);
       });
     });
 

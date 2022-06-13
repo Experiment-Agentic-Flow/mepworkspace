@@ -1,5 +1,5 @@
 import { environment } from '../../environments/environment';
-import { LuckinsConfig } from '@hcworkspace/luckinsmodule';
+import { LuckinsConfig } from '@hcworkspace/hcui-legacy-luckinsmodule';
 
 export const luckinsConfig: LuckinsConfig = {
   luckinsURI: environment.luckinsURI,

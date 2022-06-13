@@ -293,7 +293,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
 
     const item = new DropdownItem(this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'));
     item.action = () => {
-      this.systemWbsesFacade.clearSelectedWbsTypes();
+      //this.systemWbsesFacade.clearSelectedWbsTypes();
       this.router.navigate([`/wbs/create`]);
     };
     this.menuItems.push(item);
@@ -522,7 +522,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
       const splitRoute = table.route.split('/');
       const selectedId = splitRoute[3];
 
-      this.systemWbsesFacade.clearSelectedWbsTypes();
+      //this.systemWbsesFacade.clearSelectedWbsTypes();
     }
 
     this.router.navigate([table.route]);

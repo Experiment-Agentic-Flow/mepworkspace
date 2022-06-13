@@ -1,3 +1,10 @@
+import { WbsHierarchy } from "./wbs-hierarchy-type-item";
+export { WbsHierarchy };
+
+// Moved this code to wbs-hiearchy-type-item.ts
+// This was done to eliminate the need for WbsHierarchyLike, which was needed to avoid circular references. 
+// Having the three related clases in one file eliminates circular reference, and the "XyxLike" interefaces were annoying to use
+/*
 import { EstimatingEntity } from './TwineRec'
 import { Estimate } from './Estimate'
 import { WbsType} from './WbsType'
@@ -20,13 +27,16 @@ export class WbsHierarchyBase extends EstimatingEntity {
     isOnline: boolean;
 }
 
-
 export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, ViewRecParent {
     static typeId = TypeId.WbsHierarchy;
+    static nameof = (name: keyof WbsHierarchy) => name;
     // TODO: Remove?
     static typeDisplayName = "Wbs Hierarchy";  // nomenclature (from ProjectSight?)
 
     public wbsTypes: WbsType[];
+
+    // TEMP.  We really need to get rid of this rootWorkBreakDownTypeId being diff from the hierarchy wbstype id 
+    public rootWorkBreakDownTypeId: string; 
 
     constructor(estimateOrEstimateId: string | Estimate, id: string, name?: string, code?: string) {
         super(estimateOrEstimateId, WbsType.typeId, id);
@@ -85,11 +95,15 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
         return WbsHierarchy.defaultWbsHierarchyObject;
     }
 
-    defaultObjectKeys(): string[] {
+    static defaultObjectKeys(): string[] {
         if (WbsHierarchy.defaultWbsHierarchyObject === undefined)
             WbsHierarchy.setUpDefaults();
 
         return Object.keys(WbsHierarchy.defaultObject());
+    }
+
+    defaultObjectKeys(): string[] {
+        return WbsHierarchy.defaultObjectKeys();
     }
 
     toDto(sparse: boolean = false): object {
@@ -122,13 +136,13 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
         return typeId === TypeId.WbsType ? this.wbsTypes : [];
     }
 
-    /*
-        static createBlankItem(estimate: Estimate, parentOpt?: EstimatingEntity): EstimatingEntity {
-            const WbsHierarchy = new WbsType(estimate, estimate.getNextNewRecordId(), "(new wbs type)", "", 0);  // TODO: nomenclature
-            estimate.setWbsType(wbsType);
-            return wbsType;
-        }
-    */
+    //
+        // static createBlankItem(estimate: Estimate, parentOpt?: EstimatingEntity): EstimatingEntity {
+        //     const WbsHierarchy = new WbsType(estimate, estimate.getNextNewRecordId(), "(new wbs type)", "", 0);  // TODO: nomenclature
+        //     estimate.setWbsType(wbsType);
+        //     return wbsType;
+        // }
+    //
 
     // Does this record satisfy the rules that would allow it to be created in the DB?  If not,
     // then this record will go in a "pending" list and will get created when it is no longer incomplete
@@ -299,3 +313,4 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     //     return false;
     // }
 }
+*/

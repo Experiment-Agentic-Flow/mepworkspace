@@ -275,16 +275,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });      
 
         // this.onCancelAddItems();
-        this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.loadingData'),
-          SnackbarEntryMessageType.Error,
-          SnackbarEntryActionType.None
-        );
+        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
         if (this.costLibraryFacade.clearCostLibraryError)
             this.costLibraryFacade.clearCostLibraryError();
       }
     });
-
+    // moved outside ngInit, and tweaked to not use "selected WbsTypes" feature of NGRX.  That feature is bad because other components might be listening and react
+    // when you mean that state info to be local
+    /* 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedWbsTypes) => {
       if (true) {
         this.subjectCount.next(--this.count);
@@ -292,7 +290,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           this.wbsTypeLevels = selectedWbsTypes.filter((f) => f.parentWorkBreakDownTypeId != null);
 
           if (this.wbsTypeLevels && this.wbsTypeLevels.length > 0) {
-            this.leafWbsHierarchyId = this.wbsTypeLevels[this.wbsTypeLevels.length - 1].id;
+            this.leafWbsHierarchyId = this.wbsTypeLevels.last().id;
           }
 
           this.flatWbses = [];
@@ -317,7 +315,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
               t_wbses.forEach((wbs) => {
                 this.flatWbses.push(new AddEstimateWbsItem(wbs));
 
-                if (wbs.parentWorkBreakDownId != null) {
+                if (wbs.parentWorkBreakDownId != undefined) {
                   parentWbsIds.push(wbs.parentWorkBreakDownId);
                 }
               });
@@ -351,7 +349,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
       }
     });
-
+    */
     AddEstimateWbsItem.wbsItem.pipe(takeUntil(this.unsubscribe)).subscribe((estimateWbsItem) => {
       this.selectedIndexes = [];
       if (this.singleSelectFromItemsOnly) {
@@ -421,17 +419,79 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       if (error) {
         this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } }); 
         // this.onCancelAddItems();
-        this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.loadingData'),
-          SnackbarEntryMessageType.Error,
-          SnackbarEntryActionType.None
-        );
+        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
         this.assembliesFacade.clearAssemblyError();
       }
     });
     this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
   }
 
+
+  organizeByWbsSetSelectedWbsTypes (selectedWbsTypes: WbsTypeDto[]) {
+    this.subjectCount.next(--this.count);
+    if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+      this.wbsTypeLevels = selectedWbsTypes.filter((f) => f.parentWorkBreakDownTypeId != null);
+
+      if (this.wbsTypeLevels && this.wbsTypeLevels.length > 0) {
+        this.leafWbsHierarchyId = this.wbsTypeLevels.last().id;
+      }
+
+      this.flatWbses = [];
+      let parentWbsIds: string[] = [];
+      const wbsTypeLevelsWithWbsItems = this.wbsTypeLevels
+        .filter((t) => t.wbses != null && t.wbses.length > 0)
+        .sort((a, b) => b.order - a.order);
+
+      if (
+        wbsTypeLevelsWithWbsItems &&
+        wbsTypeLevelsWithWbsItems.length > 0 &&
+        wbsTypeLevelsWithWbsItems[0].id === this.leafWbsHierarchyId
+      ) {
+        wbsTypeLevelsWithWbsItems.forEach((t) => {
+          let t_wbses = t.wbses;
+
+          if (parentWbsIds && parentWbsIds.length > 0) {
+            t_wbses = t_wbses.filter((wbs) => parentWbsIds.indexOf(wbs.id) > -1);
+            parentWbsIds = [];
+          }
+
+          t_wbses.forEach((wbs) => {
+            this.flatWbses.push(new AddEstimateWbsItem(wbs));
+
+            if (wbs.parentWorkBreakDownId != undefined) {
+              parentWbsIds.push(wbs.parentWorkBreakDownId);
+            }
+          });
+        });
+      }
+
+      if (this.flatWbses.length > 0) {
+        this.wbses = this.formWbses(this.flatWbses);
+      } else {
+        if (this.selectedBrowseItem === AddEstimateBrowseType.Item) {
+          //MEPTW-2479
+          // if (!this.singleSelectFromItemsOnly) {
+          this.selectedCostLibraryItemsOrAssemblies = this.costLibraryItems;
+          this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
+          //this.getCostTypeInUseForSelectedWBS();
+          // }
+        } else if (this.selectedBrowseItem === AddEstimateBrowseType.Assembly) {
+          const selectedAssemblies = this.allAssemblies.filter(
+            (assemblies) =>
+              assemblies.libraryId === this.addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter
+          );
+
+          const costCenterId = this.getCostCenterIdFromLibraryId(
+            this.addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter
+          );
+          this.selectedCostLibraryItemsOrAssemblies = selectedAssemblies.map((assemblyDto) =>
+            AddEstimateTakeoffItem.createFromAssemblyDto(assemblyDto, costCenterId)
+          );
+        }
+      }
+    }
+  }
+  
   languageChanged() {
     this.numberConfig.logic.localeChanged();
   }
@@ -513,15 +573,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
             if (!wbsType) {
               wbsType = this.wbsHierarchyDtos[0];
             }
-            this.estimateWbsChanged(wbsType.id, true);
+            this.organizeByWbsChanged(wbsType.id, true);
           } else {
             this.wbsHierarchyDtos = [];
-            this.estimateWbsChanged(undefined, true);
+            this.organizeByWbsChanged(undefined, true);
           }
         } else {
           this.wbsHierarchyDtos = [this.noneWbsType()];
           wbsType = this.wbsHierarchyDtos[0];
-          this.estimateWbsChanged(this.wbsHierarchyDtos[0].id, true);
+          this.organizeByWbsChanged(this.wbsHierarchyDtos[0].id, true);
         }
 
         this.costLibraryItems = [];
@@ -563,7 +623,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
                   this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
                 } else {
                   if (this.addEstimateItemUserAppData.selectedWbsTypeId === this.noneWbsId) {
-                    this.estimateWbsChanged(wbsType.id, true);
+                    this.organizeByWbsChanged(wbsType.id, true);
                   }
                 }
                 this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
@@ -576,11 +636,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
               if (error) {
                 this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } }); 
                 // this.onCancelAddItems();
-                this.showSnackbar(
-                  this.translation.translate('errorMessageForServiceFailures.loadingData'),
-                  SnackbarEntryMessageType.Error,
-                  SnackbarEntryActionType.None
-                );
+                this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
               }
             }
           );
@@ -589,11 +645,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  public showSnackbar(message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {
+  public showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
     this._snackbarService.show('Cost Library', messageType, message, actionType);
   }
 
-  estimateWbsChanged(wbsId: string, refresh: boolean = false) {
+  organizeByWbsChanged(wbsId: string, refresh: boolean = false) {
     //clear the search dropdown while changing the CL/WBS from the CL/WBS dropdown
     this.searchTextClear();
     if (this.addEstimateItemUserAppData.selectedWbsTypeId === wbsId && !refresh) {
@@ -611,7 +667,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (wbsId) {
       const wbsType = this.allTopWbsTypes.find((wbs) => wbs.id === wbsId);
       if (wbsType) {
-        this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
+        const selectedWbsTypes = this.allWbsTypes.filter(wt => wt.rootWorkBreakDownTypeId == wbsType.rootWorkBreakDownTypeId);
+        //this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
+        //setTimeout( () => this.organizeByWbsSetSelectedWbsTypes(selectedWbsTypes)); 
+        selectedWbsTypes.forEach(wt => {
+          if ( ! wt.wbses)
+            wt.wbses = this.allWbsDtos.filter(wi => wi.workBreakDownTypeId == wt.id);
+        });
+        this.organizeByWbsSetSelectedWbsTypes(selectedWbsTypes); 
         this.subjectCount.next(++this.count);
       } else {
         this.filterCostLibraryItemsOrAssemblies();
