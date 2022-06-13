@@ -15,6 +15,7 @@ import {
   AssemblyFavoritesContentProvider,
   DiscoveryNAElectricalContentProvider,
   AssembliesContentProvider,
+  AssemblyLibraryContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -43,11 +44,12 @@ export class ContentProviderFactory {
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
     private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
-    private assembliesProvider: AssembliesContentProvider
+    private assembliesProvider: AssembliesContentProvider,
+    private assemblyLibraryProvider: AssemblyLibraryContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
-    this.assembliesContentProviders$ = of([this.assembliesProvider]);
-
+    this.assembliesContentProviders$ = of([this.assembliesProvider,this.assemblyLibraryProvider]);
+   
     this.assemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
 
     this.favoriteItemsContentProviders$ = combineLatest([
@@ -113,6 +115,7 @@ export class ContentProviderFactory {
 
       if ((estimateVersion === 2 || estimateVersion === -1)) {
         contentProviders.push(this.assembliesProvider);
+        contentProviders.push(this.assemblyLibraryProvider);
       }
     } else {
       contentProviders.push(this.buildingDataProvider);
