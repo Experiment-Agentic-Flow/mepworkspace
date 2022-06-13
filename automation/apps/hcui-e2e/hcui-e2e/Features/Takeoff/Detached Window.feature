@@ -7,7 +7,7 @@ Scenario: Detached Windows - Open
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
 	And the estimator has Uploaded drawings with setting scales
-	And Naviagte to takeoff page
+	And Navigate to takeoff page
 	And Draw a length and count annotations
 	When the user click on Drawing List
 	And the user click on Detach Window icon right alinged to drawing name in list
@@ -35,7 +35,7 @@ Scenario: change drawings on the detached window
   Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
 	And the estimator has Uploaded drawings with setting scales
-	And Naviagte to takeoff page
+	And Navigate to takeoff page
 	And Draw a length and count annotations
 	And the user click on Drawing List
 	And the opens a detach window for a drawing
@@ -58,7 +58,7 @@ Scenario: Different detached windows
   Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
 	And the estimator has Uploaded drawings with setting scales
-	And Naviagte to takeoff page
+	And Navigate to takeoff page
 	And Draw a length and count annotations
 	And the user click on Drawing List
 	And the opens a detach window for a drawing
@@ -80,7 +80,7 @@ Scenario: Update detach window when add/edit/delete annotations
   Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
 	And the estimator has Uploaded drawings with setting scales
-	And Naviagte to takeoff page
+	And Navigate to takeoff page
 	And Draw a length and count annotations
 	And the user click on Drawing List
 	And the opens a detach window for a drawing
