@@ -886,7 +886,7 @@ describe('BomGridComponent', () => {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
             componentId: 'component-id-1',
-            currency: '',
+            currency: 'USD',
             description: 'description-1',
             manufacturer: 'manufacturer-name-1',
             quantity: 10,
