@@ -1,36 +1,40 @@
+/* eslint-disable arrow-body-style */
 /* eslint-disable prefer-arrow/prefer-arrow-functions */
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 /* tslint:disable:no-unused-variable */
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, flush, fakeAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AssembliesConfig, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { MockService } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { FolderTreeComponent, ROOT_FOLDER } from './folder-tree.component';
+import { FolderTreeComponent } from './folder-tree.component';
 
 describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
 
-  const assembliesServiceStub = MockService(AssembliesService, {
-    getAssembliesGridDataSource: () => {
-      return of([]);
-    },
-  });
-
   beforeEach(() => {
     const config: AssembliesConfig = <any>{};
 
+    const assembliesFacadeStub = {
+      folders$: of(),
+      loadFolders() { },
+      createFolder() { },
+      unloadFolders() { },
+    }
+
     TestBed.configureTestingModule({
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [FolderTreeComponent],
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
-        { provide: AssembliesService, useFactory: () => assembliesServiceStub },
         { provide: AssembliesConfig, useFactory: () => config },
+        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        }
       ],
     }).compileComponents();
   });
@@ -60,84 +64,6 @@ describe('FolderTreeComponent', () => {
       const dataField = col.getAttribute('datafield');
       const visibility = col.visible;
       expect(visibility).toEqual(expectedColumnFieldsNameAndVisibilityPair[dataField]);
-    });
-  });
-
-  describe('assembliesFoldersDataSource.load', () => {
-    it('should not call any service method when loadOptions.parentIds is empty', () => {
-      const assembliesFolders: AssemblyFolder[] = <any>[
-        { id: '123', folderName: 'Folder 1' },
-        { id: 'wdq311', folderName: 'Folder 2' },
-      ];
-      const service = TestBed.inject(AssembliesService);
-      const spyByPath = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
-      const spyById = spyOn(service, 'getAssembliesForFolderByParentId').and.returnValue(of(assembliesFolders));
-
-      fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const dxTreeElement = fixture.debugElement.query(By.css('#assembliesTreeList'));
-      dxTreeElement.componentInstance.assembliesFoldersDataSource.load({});
-
-      expect(spyByPath).not.toHaveBeenCalled();
-      expect(spyById).not.toHaveBeenCalled();
-    });
-
-    it('should not call any service method when loadOptions is null', () => {
-      const assembliesFolders: AssemblyFolder[] = <any>[
-        { id: '123', folderName: 'Folder 1' },
-        { id: 'wdq311', folderName: 'Folder 2' },
-      ];
-      const service = TestBed.inject(AssembliesService);
-      const spyByPath = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
-      const spyById = spyOn(service, 'getAssembliesForFolderByParentId').and.returnValue(of(assembliesFolders));
-
-      fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const dxTreeElement = fixture.debugElement.query(By.css('#assembliesTreeList'));
-      dxTreeElement.componentInstance.assembliesFoldersDataSource.load(null);
-
-      expect(spyByPath).not.toHaveBeenCalled();
-      expect(spyById).not.toHaveBeenCalled();
-    });
-
-    it('should call get folders by path when key is <c>ROOT_FOLDER</c>', () => {
-      const assembliesFolders: AssemblyFolder[] = <any>[
-        { id: '123', folderName: 'Folder 1' },
-        { id: 'wdq311', folderName: 'Folder 2' },
-      ];
-      const service = TestBed.inject(AssembliesService);
-      const spy = spyOn(service, 'getAssembliesForFolderByParentPath').and.returnValue(of(assembliesFolders));
-
-      fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const dxTreeElement = fixture.debugElement.query(By.css('#assembliesTreeList'));
-      dxTreeElement.componentInstance.assembliesFoldersDataSource.load({ parentIds: [ROOT_FOLDER] });
-
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call get folders by id when last key is NOT <c>ROOT_FOLDER</c>', () => {
-      const assembliesFolders: AssemblyFolder[] = <any>[
-        { id: '123', folderName: 'Folder 1' },
-        { id: 'wdq311', folderName: 'Folder 2' },
-      ];
-      const service = TestBed.inject(AssembliesService);
-      const spy = spyOn(service, 'getAssembliesForFolderByParentId').and.returnValue(of(assembliesFolders));
-
-      fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const dxTreeElement = fixture.debugElement.query(By.css('#assembliesTreeList'));
-      dxTreeElement.componentInstance.assembliesFoldersDataSource.load({ parentIds: [ROOT_FOLDER, '123-s-2-'] });
-
-      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -369,7 +295,7 @@ describe('FolderTreeComponent', () => {
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
           // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getNodeByKey() {
-            return { data: { id: '123456789' ,parentId: '2' } };
+            return { data: { id: '123456789', parentId: '2' } };
           },
           getDataSource: () =>
             <any>{
@@ -397,7 +323,7 @@ describe('FolderTreeComponent', () => {
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
           // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getNodeByKey() {
-            return { data: { id: 'a111', parentId:null } };
+            return { data: { id: 'a111', parentId: null } };
           },
           getDataSource: () =>
             <any>{
