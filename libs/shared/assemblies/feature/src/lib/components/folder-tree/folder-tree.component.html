@@ -1,14 +1,19 @@
+<mep-toolbar id="assembliesFoldersActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+<div class="separator"></div>
+<div id="createFolderControl">
+  <mep-manage-folder (closeManageFolderPopUp)="onClosePopup()" (folderAdded)="onFolderAdded($event)" [isPopUpVisible]="isCreateFolderPopUpVisible" [parentFolder]="selectedFolderData">
+  </mep-manage-folder>
+</div>
 <dx-tree-list
   id="assembliesTreeList"
   [dataSource]="assembliesFoldersDataSource"
-  [rootValue]="rootFolderPath"
-  [remoteOperations]="{ filtering: true }"
   keyExpr="id"
   parentIdExpr="parentId"
   hasItemsExpr="hasItems"
   [showColumnHeaders]="false"
   (onSelectionChanged)="onSelectionChanged($event)"
   (onRowCollapsed)="onRowCollapsed($event)"
+  (onRowExpanding)="onRowExpanding($event)"
 >
   <dxo-selection mode="single"></dxo-selection>
   <dxi-column dataField="id" [visible]="false"></dxi-column>
