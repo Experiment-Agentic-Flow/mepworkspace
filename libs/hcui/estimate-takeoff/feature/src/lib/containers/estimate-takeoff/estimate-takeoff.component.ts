@@ -1,3 +1,4 @@
+import { DoCheck } from '@angular/core';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -9,19 +10,20 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
 })
-export class EstimateTakeoffComponent implements OnInit {
+export class EstimateTakeoffComponent implements OnInit, DoCheck {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
   URL_ROOT = '/estimate-takeoff';
   activeToolbarItem = ToolbarOptions.AuditTrail;
   showAssembliesTakeoff$: Observable<boolean>;
 
-  constructor(
-    private router: Router,
-    private stateService: StateService) {}
+  constructor(private router: Router, private stateService: StateService) {}
+
+  ngDoCheck(): void {
+    this.activeToolbarItem = <ToolbarOptions>this.router.url.split('/').pop();
+  }
 
   ngOnInit() {
-    this.activeToolbarItem = <ToolbarOptions>this.router.url.split('/').pop();
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
   }
 
@@ -44,5 +46,4 @@ export class EstimateTakeoffComponent implements OnInit {
   onTakeoffToolbarAssembliesTakeoff() {
     this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
   }
-
 }
