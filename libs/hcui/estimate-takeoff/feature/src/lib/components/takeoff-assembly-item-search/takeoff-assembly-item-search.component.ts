@@ -60,7 +60,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, accessToken]) => {
-        this.selectedEstimateId = selectedEstimateId;
         const filter: FilterOptions = {
           estimateId: selectedEstimateId,
           catalog: Catalog.Custom,
