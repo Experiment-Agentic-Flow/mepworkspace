@@ -119,8 +119,7 @@ describe('EstimateGridComponent', () => {
         EstimateGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(ManageEstimateComponent),
-        MockComponent(MepToolbarComponent),
-        MockComponent(CopyJobComponent),
+        MockComponent(MepToolbarComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
