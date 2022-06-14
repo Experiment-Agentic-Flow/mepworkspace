@@ -274,7 +274,10 @@ describe('EstimateComponent', () => {
       batchdelete(request: any) {
         return of(true);
       },
-      addEstimateItem(value: string[]) { return of([]) }
+      addEstimateItem(value: string[]) { return of([]) },
+      getByEstimateId(id: string) {
+        return of({ estimateItem: [] });
+      },
     };
     const projectViewServiceStub = <any>{
       getForProject(id: string) {
@@ -548,28 +551,19 @@ describe('EstimateComponent', () => {
 
     const ci1 = new CostItem(estimate.id, '1');
 
-    const item = new TakeoffServiceEstimateItemDto();
-    item.auditType = '';
-    item.groupId = estimate.id;
-    item.itemId = '1';
+    const item = new EstimateItem(estimate.id,'1');
+    item.costs= {};
+   item.costs[ctMat.code] = ci1;
+   // For bad item
+   //JSON.stringify('itemDescription');
 
-    const payload2 = {
-      id: item.itemId,
-      groupId: item.groupId, // REQUIRED or item won't be added to estimate!
-      costs: {}
-    };
-    payload2.costs[ctMat.code] = ci1;
+   let result: EstimateItem[] = [];
+   result = new Array<EstimateItem>();
+   result.push(item);
 
-    item.secondaryPayload = JSON.stringify(payload2);
-    // For bad item
-    //JSON.stringify('itemDescription');
+   const eiSvc = TestBed.inject(EstimateItemService);
+   const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
 
-    const result: any = {};
-    result.auditList = new Array<TakeoffServiceEstimateItemDto>();
-    result.auditList.push(item);
-
-    const eiSvc = TestBed.inject(EstimateItemService);
-    const spy5 = spyOn(eiSvc, 'getById').and.returnValue(of(result));
 
     component.gotEstimate(estimate.id);
 
@@ -599,7 +593,7 @@ describe('EstimateComponent', () => {
 
     const result: any = {};
     const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getById').and.returnValue(of(result));
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
     const spy = spyOn(eiSvc, 'batchadd').and.returnValue(of());
 
     component.gotEstimate('1');
@@ -943,11 +937,11 @@ describe('EstimateComponent', () => {
 
     const esSvc = TestBed.inject(EstimateService);
     spyOn(esSvc, 'getById').and.returnValue(of(estimate));
-
-    const result: any = {};
-    result.auditList = new Array<TakeoffServiceEstimateItemDto>();
+    let result: EstimateItem[] = [];
+    //result.auditList = new Array<TakeoffServiceEstimateItemDto>();
+    result = new Array<EstimateItem>();
     const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getById').and.returnValue(of(result));
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
 
     // Haven't figured out the right way. Now deleting an EI will give you strange "addNewItem Result"!
     const adds = [];
@@ -1894,27 +1888,31 @@ describe('EstimateComponent', () => {
 
     const wbsSvc = TestBed.inject(WbsService);
     spyOn(wbsSvc, 'get').and.returnValue(of([wbs1, wbs2, wbs3a, wbs3b]));
+// const item = new TakeoffServiceEstimateItemDto();
+    // item.auditType = '';
+    // item.groupId = eid;
+    // item.itemId = '1';
 
-    const item = new TakeoffServiceEstimateItemDto();
-    item.auditType = '';
-    item.groupId = eid;
-    item.itemId = '1';
+    // const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
+    // workBreakDownIds[lvl2.code] = wbs3a.id;
 
+    // item.secondaryPayload = JSON.stringify({
+    //   id: item.itemId,
+    //   groupId: item.groupId, // REQUIRED or item won't be added to estimate!
+    //   costs: {},
+    //   workBreakDownIds: workBreakDownIds
+    // });
+    const item = new EstimateItem( eid,'1');
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
     workBreakDownIds[lvl2.code] = wbs3a.id;
+    item.costs  = {};
+    item.workBreakDownIds =  workBreakDownIds;
 
-    item.secondaryPayload = JSON.stringify({
-      id: item.itemId,
-      groupId: item.groupId, // REQUIRED or item won't be added to estimate!
-      costs: {},
-      workBreakDownIds: workBreakDownIds
-    });
-
-    const result: any = {};
-    result.auditList = [item];
+    const result: EstimateItem[] = [];
+    result.push(item);
     const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getById').and.returnValue(of(result));
-  }
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
+ }
 
   it('can chooseBox', () => {
     const eid = '1';
