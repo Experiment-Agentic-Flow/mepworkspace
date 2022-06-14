@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -27,8 +27,8 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
           },
           {
             dataField: 'sizeString',
-            allowEditing: true
-          }
+            allowEditing: true,
+          },
         ],
       };
     };
@@ -42,7 +42,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
         TakeoffSelectedReplacementItemGridComponent,
         MockComponent(MEPGridComponent),
         MockDirective(MEPTemplateDirective),
-        MockDirective(SpinnerDirective)
+        MockDirective(SpinnerDirective),
       ],
       providers: [{ provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub }],
     })
@@ -125,7 +125,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
   it('updateDataSource() should set allowEditing on true for size column when selectedReplacementItem is defined and there are sizes', () => {
     const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
     const component = fixture.componentInstance;
-    const selectedReplacementItem = <any>{ id: '1', sizes: ['2','3'] };
+    const selectedReplacementItem = <any>{ id: '1', sizes: ['2', '3'] };
     component.selectedReplacementItem = selectedReplacementItem;
     fixture.detectChanges();
 

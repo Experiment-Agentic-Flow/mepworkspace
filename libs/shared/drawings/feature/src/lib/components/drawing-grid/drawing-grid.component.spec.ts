@@ -1,5 +1,9 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
-import { DxContextMenuDoubleComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
+import {
+  DxContextMenuDoubleComponent,
+  DxPopupTestDoubleComponent,
+  DxTemplateTestDoubleDirective,
+} from '@hcworkspace/devextreme-test-doubles';
 import { FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingGridComponent } from './drawing-grid.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -14,7 +18,7 @@ import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
@@ -36,39 +40,39 @@ describe('DrawingGridComponent', () => {
   let drawingsFacade: DrawingsFacade;
 
   const router: Router = <any>{
-    navigate() { }
+    navigate() {},
   };
 
   const confirmationDialogStub: ConfirmationDialog = <any>{
-    deleteConfirmation() { }
+    deleteConfirmation() {},
   };
 
   const scalesGridConfigMock = {
     getGridOptions() {
       return {
         sorting: {
-          mode: ""
+          mode: '',
         },
         editing: {
-          mode: ""
+          mode: '',
         },
         scrolling: {
-          showScrollbar: ""
+          showScrollbar: '',
         },
         paging: {
           pageSize: 0,
-          enabled: false
+          enabled: false,
         },
         selectedRowKeys: [],
         selection: {
-          mode: "multiple",
+          mode: 'multiple',
           showRowSelector: true,
-          showCheckBoxesMode: "always",
-          selectAllMode: 'allPages'
+          showCheckBoxesMode: 'always',
+          selectAllMode: 'allPages',
         },
         remoteOperations: false,
         dataSource: {
-          data: [{ id: "test" }]
+          data: [{ id: 'test' }],
         },
         hoverStateEnabled: false,
         stateStoring: { storageKey: '' },
@@ -77,9 +81,9 @@ describe('DrawingGridComponent', () => {
           visible: false,
           items: [],
         },
-      }
-    }
-  }
+      };
+    },
+  };
 
   const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
@@ -92,73 +96,82 @@ describe('DrawingGridComponent', () => {
   const mockGridOptions = {
     keyExpr: 'id',
     sorting: {
-      mode: "single"
+      mode: 'single',
     },
     editing: {
-      mode: "cell"
+      mode: 'cell',
     },
     scrolling: {
-      showScrollbar: "onHover",
+      showScrollbar: 'onHover',
     },
     selectedRowKeys: [],
     selection: {
-      mode: "multiple",
+      mode: 'multiple',
       showRowSelector: true,
-      showCheckBoxesMode: "always",
+      showCheckBoxesMode: 'always',
       selectAllMode: 'allPages',
       selectAll: false,
       contextMenuItems: [
         {
           text: 'All',
-          menuType: 'All'
+          menuType: 'All',
         },
         {
           text: 'Has Annotations',
-          menuType: 'hasAnnotations'
-        }
+          menuType: 'hasAnnotations',
+        },
       ],
-      selectionValueChanged: (e) => { },
-      menuItemClick: (e) => { }
+      selectionValueChanged: (e) => {},
+      menuItemClick: (e) => {},
     },
     hoverStateEnabled: true,
-    onSelectionChanged: (e) => { }
+    onSelectionChanged: (e) => {},
   };
 
-  beforeEach(waitForAsync(() => {
-    drawingsFacade = MockService(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of();
-    drawingsFacade.allScales$ = of();
-    drawingsFacade.convertingDrawings$ = of();
+  beforeEach(
+    waitForAsync(() => {
+      drawingsFacade = MockService(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of();
+      drawingsFacade.allScales$ = of();
+      drawingsFacade.convertingDrawings$ = of();
 
-    const stateServiceStub = {
-      userId$: of(),
-      selectedEstimate$: of(),
-      accessToken$: of(),
-      useTrimbleConversionService$: of(false),
-      updateAnnotationsScale() { },
-      updateEstimateItemsScale() { },
-      clearSession() { }
-    };
+      const stateServiceStub = {
+        userId$: of(),
+        selectedEstimate$: of(),
+        accessToken$: of(),
+        useTrimbleConversionService$: of(false),
+        updateAnnotationsScale() {},
+        updateEstimateItemsScale() {},
+        clearSession() {},
+      };
 
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [DrawingGridComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent, DevExtremeFileUploaderStubComponent, DxContextMenuDoubleComponent, DxTemplateTestDoubleDirective,
-      MockDirective(SpinnerDirective)],
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, RouterTestingModule],
+        declarations: [
+          DrawingGridComponent,
+          MockComponent(MEPGridComponent),
+          MockComponent(FileUploadComponent),
+          DxPopupTestDoubleComponent,
+          DevExtremeFileUploaderStubComponent,
+          DxContextMenuDoubleComponent,
+          DxTemplateTestDoubleDirective,
+          MockDirective(SpinnerDirective),
+        ],
 
-      providers: [
-        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
-        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-        { provide: TranslocoService },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ScalesService, useFactory: () => scalesServiceStub },
-        { provide: Router, useFactory: () => router },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+        providers: [
+          { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+          { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
+          { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+          { provide: TranslocoService },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: ScalesService, useFactory: () => scalesServiceStub },
+          { provide: Router, useFactory: () => router },
+          { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingGridComponent);
@@ -166,7 +179,10 @@ describe('DrawingGridComponent', () => {
     component.mepGrid = <any>{
       dxGrid: {
         instance: {
-          deselectAll() { }, selectAll() { }, option() { }, columnOption() { }
+          deselectAll() {},
+          selectAll() {},
+          option() {},
+          columnOption() {},
         },
       },
     };
@@ -184,7 +200,6 @@ describe('DrawingGridComponent', () => {
 
       fixture.detectChanges();
       expect(component.gridOptions).toEqual(jasmine.objectContaining(mockGridOptions));
-
     });
 
     it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
@@ -207,7 +222,6 @@ describe('DrawingGridComponent', () => {
       const mockEventData = <any>{ itemData: { menuType: 'All' } };
       mepGrid.gridOptions.selection.menuItemClick(mockEventData);
       expect(component.onMenuItemClick).toHaveBeenCalledWith(mockEventData);
-
     });
     it('gridOptions.onSelectionChanged() method should call its handler', () => {
       spyOn(component, 'onRowSelectionChanged');
@@ -216,21 +230,19 @@ describe('DrawingGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() { } } };
+      const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() {} } };
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
   });
   describe('onMenuItemClick', () => {
-    it('menu type \'all\' should call grid\'s selectAll method', () => {
+    it("menu type 'all' should call grid's selectAll method", () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
       const mockEventData = <any>{ itemData: { menuType: 'all' } };
-
-
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -243,7 +255,7 @@ describe('DrawingGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     });
 
-    it('menu type \'has annotations\' should call grid\'s selectRows method', fakeAsync(() => {
+    it("menu type 'has annotations' should call grid's selectRows method", fakeAsync(() => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -252,14 +264,17 @@ describe('DrawingGridComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows'),
-          getDataSource: () => <any>{
-            store: () => <any>{
-              load: () => new Promise<any[]>((resolve, reject) => {
-                resolve(<any>[{ id: '1', hasAnnotation: true }]);
-              })
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
             },
-          }
-        }
+        },
       };
       component.onMenuItemClick(mockEventData);
       fixture.detectChanges();
@@ -269,7 +284,7 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('onHeaderCheckboxSelectionValueChanged', () => {
-    it('should call grid\'s selectAll when checkbox is checked', () => {
+    it("should call grid's selectAll when checkbox is checked", () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -278,15 +293,15 @@ describe('DrawingGridComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           selectAll: jasmine.createSpy('selectAll'),
-          repaint: jasmine.createSpy('repaint')
-        }
+          repaint: jasmine.createSpy('repaint'),
+        },
       };
 
       component.onHeaderCheckboxSelectionValueChanged(mockEventData);
       expect(component.mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     });
 
-    it('should call grid\'s deselectAll when checkbox is unchecked', () => {
+    it("should call grid's deselectAll when checkbox is unchecked", () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -294,8 +309,8 @@ describe('DrawingGridComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           deselectAll: jasmine.createSpy('deselectAll'),
-          repaint: jasmine.createSpy('repaint')
-        }
+          repaint: jasmine.createSpy('repaint'),
+        },
       };
 
       component.onHeaderCheckboxSelectionValueChanged(mockEventData);
@@ -303,10 +318,13 @@ describe('DrawingGridComponent', () => {
     });
   });
 
-
   describe('onRowSelectionChanged', () => {
     it('should disable toolbar actions while converting the drawings', () => {
-      const mockEvent = { selectedRowKeys: ['1'], component: { totalCount: () => 1 }, selectedRowsData: <any>[{ id: 'test', name: 'test', isConverting: true }] };
+      const mockEvent = {
+        selectedRowKeys: ['1'],
+        component: { totalCount: () => 1 },
+        selectedRowsData: <any>[{ id: 'test', name: 'test', isConverting: true }],
+      };
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
       expect(component.selectAll).toBe(false);
@@ -336,58 +354,72 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('drawings$', () => {
-    const scaleId = "en.drawingsFeature.newDrawingList.noScaleSelected";
+    const scaleId = 'en.drawingsFeature.newDrawingList.noScaleSelected';
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.allDrawings$ = <any>(
+        of([
+          { id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+        ])
+      );
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
+        of([
+          { id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+        ])
       );
 
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$ = of(<any>{id: 'estimate-id', name: 'estimate-name'});
+      stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id', name: 'estimate-name' });
       component.selectedEstimateId = null;
 
       component.ngOnInit();
       const emissions = [];
-      component.drawings$.subscribe(v => emissions.push(v));
+      component.drawings$.subscribe((v) => emissions.push(v));
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
           { id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
-        ]
+          { id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+        ],
       ]);
       expect(component.selectedEstimateId).toEqual('estimate-id');
     });
 
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>(
-        of([
-          { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', scaleId: 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false, imagePath: 'mock-image-path', pngPath: 'mock-png-path' }
-        ])
-      );
+      drawingsFacade.allDrawings$ = <any>of([
+        { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+        {
+          id: 'drawing-id-3',
+          scaleId: 'Not Set',
+          hasAnnotations: false,
+          isConverting: false,
+          isDigitalDrawing: false,
+          imagePath: 'mock-image-path',
+          pngPath: 'mock-png-path',
+        },
+      ]);
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
+        of([
+          { id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+        ])
       );
 
       const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
 
       const emissions = [];
-      fixture.componentInstance.drawings$.subscribe(v => emissions.push(v));
+      fixture.componentInstance.drawings$.subscribe((v) => emissions.push(v));
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
           { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
-        ]
+          { id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+        ],
       ]);
     });
 
@@ -415,8 +447,8 @@ describe('DrawingGridComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]
-        }
+          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }],
+        },
       });
       fixture.detectChanges();
       const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
@@ -433,15 +465,15 @@ describe('DrawingGridComponent', () => {
     it('should save the drawing name edit', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
-      component.newDrawingName = "drawing name"
+      component.newDrawingName = 'drawing name';
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingName');
 
       const rowUpdateArgs = <any>{
-        newData: { name: "drawing name", id: 1 },
-        oldData: { name: "old drawing name", id: 3 },
+        newData: { name: 'drawing name', id: 1 },
+        oldData: { name: 'old drawing name', id: 3 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
       expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
@@ -449,13 +481,11 @@ describe('DrawingGridComponent', () => {
       expect(editDrawingSpy).toHaveBeenCalled();
     });
 
-
-
     it('should NOT call editDrawingName on the facade', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const facadeStub = TestBed.inject(DrawingsFacade)
+      const facadeStub = TestBed.inject(DrawingsFacade);
       const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
       const drawing = <any>{ id: 'drawing-id', name: 'drawing name' };
 
@@ -471,13 +501,13 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       const componentSpy = spyOn(component, 'updateAnnotations');
       const rowUpdateArgs = {
-        newData: { scaleId: "123" },
-        oldData: { scaleId: "124" },
-        key: { id: 1 }
+        newData: { scaleId: '123' },
+        oldData: { scaleId: '124' },
+        key: { id: 1 },
       };
       component.scalesData = <any>[
-        { scaleType: ScaleType.Calibrated, id: "123" },
-        { scaleType: ScaleType.NoScale, id: "124" }
+        { scaleType: ScaleType.Calibrated, id: '123' },
+        { scaleType: ScaleType.NoScale, id: '124' },
       ];
 
       component.onRowUpdating(rowUpdateArgs);
@@ -491,13 +521,13 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       const componentSpy = spyOn(component, 'updateAnnotations');
       const rowUpdateArgs = {
-        newData: { scaleId: "123" },
-        oldData: { scaleId: "124" },
-        key: { id: 1 }
+        newData: { scaleId: '123' },
+        oldData: { scaleId: '124' },
+        key: { id: 1 },
       };
       component.scalesData = <any>[
-        { scaleType: ScaleType.Calibrated, id: "123" },
-        { scaleType: ScaleType.Metric, id: "124" }
+        { scaleType: ScaleType.Calibrated, id: '123' },
+        { scaleType: ScaleType.Metric, id: '124' },
       ];
 
       component.onRowUpdating(rowUpdateArgs);
@@ -514,7 +544,7 @@ describe('DrawingGridComponent', () => {
       const rowUpdateArgs = {
         newData: { status: 0, id: 1 },
         oldData: { status: 1, id: 2 },
-        key: { id: 1 }
+        key: { id: 1 },
       };
       component.onRowUpdating(rowUpdateArgs);
       fixture.detectChanges();
@@ -525,15 +555,15 @@ describe('DrawingGridComponent', () => {
 
   it('should call the drawing facade on scale change', () => {
     const scalesService = TestBed.inject(ScalesService) as ScalesService;
-    scalesService.scales$ = of(<Scale[]>[{ id: "drawing name" }]);
+    scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
     const fixture = TestBed.createComponent(DrawingGridComponent);
     const component = fixture.componentInstance;
-    component.scalesData = <any>[{ id: "drawing name" }]
+    component.scalesData = <any>[{ id: 'drawing name' }];
 
     const rowUpdateArgs = <any>{
-      newData: { scaleId: "testId" },
-      oldData: { scaleId: "new testId", id: 2 },
-      key: { scale: null }
+      newData: { scaleId: 'testId' },
+      oldData: { scaleId: 'new testId', id: 2 },
+      key: { scale: null },
     };
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -542,15 +572,14 @@ describe('DrawingGridComponent', () => {
 
     fixture.detectChanges();
     mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-    const scale = <any>{ id: "test", drawingUoM: { isMetric: true } }
-    component.getScaleMultiplier(scale)
-    const updatePropertyName = "scaleId";
+    const scale = <any>{ id: 'test', drawingUoM: { isMetric: true } };
+    component.getScaleMultiplier(scale);
+    const updatePropertyName = 'scaleId';
     const drawingId = null;
     const scaleMultiplier = 1.233;
     component.updateAnnotationsForScaleChange(drawingId, scaleMultiplier);
     fixture.detectChanges();
     expect(editDrawingSpy).toHaveBeenCalled();
-
   });
 
   it('should NOT call editDrawingScale on the facade', () => {
@@ -562,16 +591,16 @@ describe('DrawingGridComponent', () => {
     fixture.detectChanges();
     const scaleMultiplier = 1;
     const scalesService = TestBed.inject(ScalesService);
-    const facadeStub = TestBed.inject(DrawingsFacade)
+    const facadeStub = TestBed.inject(DrawingsFacade);
     const editDrawingSpy = spyOn(facadeStub, 'editDrawingScale');
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
     const rowUpdateArgs = <any>{
-      newData: { test: "testId", id: 1 },
-      oldData: { test: "new testId", id: 2 },
-      key: { id: 1 }
+      newData: { test: 'testId', id: 1 },
+      oldData: { test: 'new testId', id: 2 },
+      key: { id: 1 },
     };
     const drawingId = null;
-    const updatePropertyName = "test";
+    const updatePropertyName = 'test';
     component.updateAnnotationsForScaleChange(drawingId, scaleMultiplier);
     component.updateEstimateItemsForScaleChange(drawingId, scaleMultiplier);
     const scale = null;
@@ -584,23 +613,23 @@ describe('DrawingGridComponent', () => {
 
   it('should assign previous scale value if current scale is null', () => {
     const scalesService = TestBed.inject(ScalesService) as ScalesService;
-    scalesService.scales$ = of(<Scale[]>[{ id: "testId" }]);
+    scalesService.scales$ = of(<Scale[]>[{ id: 'testId' }]);
     const fixture = TestBed.createComponent(DrawingGridComponent);
     const component = fixture.componentInstance;
-    component.scalesData = <any>[{ name: "test123", id: "testId" }]
+    component.scalesData = <any>[{ name: 'test123', id: 'testId' }];
 
     const rowUpdateArgs = <any>{
-      newData: { scaleId: "testId" },
-      oldData: { scaleId: "new testId", id: 2 },
-      key: { scale: { scaleId: "testId" } }
+      newData: { scaleId: 'testId' },
+      oldData: { scaleId: 'new testId', id: 2 },
+      key: { scale: { scaleId: 'testId' } },
     };
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
     fixture.detectChanges();
 
     mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-    const previousScale = { scaleId: "testId" }
+    const previousScale = { scaleId: 'testId' };
     fixture.detectChanges();
-    expect(previousScale).toEqual(rowUpdateArgs.key.scale)
+    expect(previousScale).toEqual(rowUpdateArgs.key.scale);
   });
 
   it('should provide a storage key for saving grid state that is unique for the user and the new drawing list grid', () => {
@@ -624,7 +653,17 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true, imagePath: 'mock-image-path', pngPath: 'mock-png-path' }]);
+    drawingsFacade.allDrawings$ = of([
+      <any>{
+        id: '1',
+        name: 'drawingId',
+        scale: null,
+        scaleId: 'oldscale1',
+        isDigitalDrawing: true,
+        imagePath: 'mock-image-path',
+        pngPath: 'mock-png-path',
+      },
+    ]);
 
     spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.oldScales = [];
@@ -642,7 +681,9 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true }]);
+    drawingsFacade.allDrawings$ = of([
+      <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
+    ]);
     spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.oldScales = [<Scale>{ id: 'oldscale1', name: 'oldScale' }];
     component.ngOnInit();
@@ -657,7 +698,10 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[]);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true }, { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true }]);
+    drawingsFacade.allDrawings$ = of([
+      <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
+      { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true },
+    ]);
 
     spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.ngOnInit();
@@ -676,7 +720,7 @@ describe('DrawingGridComponent', () => {
         parentType: 'dataRow',
         dataField: 'status',
         editorOptions: { searchEnabled: true },
-        row: { data: {} }
+        row: { data: {} },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -693,7 +737,7 @@ describe('DrawingGridComponent', () => {
         parentType: 'dataRow',
         dataField: 'scaleId',
         editorOptions: { searchEnabled: true },
-        row: { data: {} }
+        row: { data: {} },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -711,7 +755,7 @@ describe('DrawingGridComponent', () => {
         parentType: 'dataRow',
         dataField: 'scaleId',
         editorOptions: { searchEnabled: true, disabled: false },
-        row: { data: { hasAnnotations: true, scale: { scaleType: ScaleType.NoScale, id: "test123" } } }
+        row: { data: { hasAnnotations: true, scale: { scaleType: ScaleType.NoScale, id: 'test123' } } },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -728,7 +772,14 @@ describe('DrawingGridComponent', () => {
         parentType: 'dataRow',
         dataField: 'scaleId',
         editorOptions: { searchEnabled: true, disabled: false },
-        row: { data: { hasAnnotations: false, scale: { scaleType: ScaleType.NoScale, id: "test123" }, imagePath: 'mock-image-path', pngPath: 'mock-png-path' } }
+        row: {
+          data: {
+            hasAnnotations: false,
+            scale: { scaleType: ScaleType.NoScale, id: 'test123' },
+            imagePath: 'mock-image-path',
+            pngPath: 'mock-png-path',
+          },
+        },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -740,66 +791,69 @@ describe('DrawingGridComponent', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: "test123" }];
+      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         parentType: 'dataRow',
         dataField: 'scaleId',
-        editorOptions: { dataSource: { scaleType: ScaleType.Calibrated, id: "test123" } },
-        row: { data: <any>{ id: 'test123', scale: { scaleType: ScaleType.Calibrated } } }
+        editorOptions: { dataSource: { scaleType: ScaleType.Calibrated, id: 'test123' } },
+        row: { data: <any>{ id: 'test123', scale: { scaleType: ScaleType.Calibrated } } },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       const scalesData = [...component.scalesData, editingEvent.row.data?.scale];
-      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale]
+      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale];
       expect(editingEvent.editorOptions.dataSource).toEqual(scalesData);
     });
 
     it('should assign  scale for scaleId dataField when it does not exist in scalesData ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allScales$ = of(<any>[{ id: "test123" }]);
+      drawingsFacade.allScales$ = of(<any>[{ id: 'test123' }]);
       drawingsFacade.convertingDrawings$ = of([]);
-      drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }, { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true }]);
+      drawingsFacade.allDrawings$ = of([
+        <any>{ id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true },
+        { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true },
+      ]);
 
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: "test123" }];
+      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         parentType: 'dataRow',
         dataField: 'scaleId',
-        editorOptions: { dataSource: { scaleId: "test123", id: "test123" } },
-        row: { data: <any>{ id: 'test123', scale: { id: "test123" } } }
+        editorOptions: { dataSource: { scaleId: 'test123', id: 'test123' } },
+        row: { data: <any>{ id: 'test123', scale: { id: 'test123' } } },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       const scalesData = [...component.scalesData, editingEvent.row.data?.scale];
-      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale]
+      editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale];
       expect(editingEvent.editorOptions.dataSource).toEqual(scalesData);
     });
 
     it('should not assign  scale for scaleId dataField  when row editing ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allScales$ = of(<any>[{ id: "test123" }]);
+      drawingsFacade.allScales$ = of(<any>[{ id: 'test123' }]);
       drawingsFacade.convertingDrawings$ = of([]);
       drawingsFacade.allDrawings$ = of([<any>[]]);
 
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
-      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: "test123" }];
+      component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: 'test123' }];
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         parentType: 'dataRow',
         dataField: 'scaleId',
         editorOptions: { dataSource: null },
-        row: { data: <any>{ id: 'test123' } }
+        row: { data: <any>{ id: 'test123' } },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -807,14 +861,17 @@ describe('DrawingGridComponent', () => {
 
     it('should call getScalesData ', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
-      component.scalesData = <any>[{ scaleType: ScaleType.NoScale, id: "test1234" }, { id: "test123", scaleType: 4 }];
+      component.scalesData = <any>[
+        { scaleType: ScaleType.NoScale, id: 'test1234' },
+        { id: 'test123', scaleType: 4 },
+      ];
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         parentType: 'dataRow',
         dataField: 'scaleId',
         editorOptions: { searchEnabled: true },
-        row: { data: <any>{ hasAnnotations: true, scale: { scaleType: ScaleType.Calibrated, id: "test1234" } } }
+        row: { data: <any>{ hasAnnotations: true, scale: { scaleType: ScaleType.Calibrated, id: 'test1234' } } },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -832,7 +889,7 @@ describe('DrawingGridComponent', () => {
         parentType: 'dataRow',
         dataField: 'name',
         editorOptions: { searchEnabled: true },
-        row: { data: <any>{ id: 'test123', name: 'test', isConverting: true } }
+        row: { data: <any>{ id: 'test123', name: 'test', isConverting: true } },
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -850,7 +907,7 @@ describe('DrawingGridComponent', () => {
         rowType: 'data',
         key: { id: 'test123' },
         column: { dataField: 'thumbnailPath' },
-        row: { data: {} }
+        row: { data: {} },
       };
       component.onCellClick(event);
 
@@ -862,7 +919,7 @@ describe('DrawingGridComponent', () => {
         rowType: 'data',
         key: { id: 'test123' },
         column: { dataField: 'name' },
-        row: { data: {} }
+        row: { data: {} },
       };
 
       component.onCellClick(event);
@@ -875,7 +932,7 @@ describe('DrawingGridComponent', () => {
         rowType: 'data',
         key: { id: 'test123' },
         column: { dataField: 'thumbnailPath' },
-        row: { data: <any>{ id: 'test123', name: 'test', isConverting: true } }
+        row: { data: <any>{ id: 'test123', name: 'test', isConverting: true } },
       };
 
       component.onCellClick(event);
@@ -885,16 +942,18 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('deleteDrawings', () => {
-    it('should display an info dialog informing the user when the drawings can\'t be deleted', () => {
+    it("should display an info dialog informing the user when the drawings can't be deleted", () => {
       fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
+      component.drawings = <any>[
+        { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+      ];
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
-            deselectAll: jasmine.createSpy('deselectAll')
+            deselectAll: jasmine.createSpy('deselectAll'),
           },
         },
       };
@@ -915,12 +974,14 @@ describe('DrawingGridComponent', () => {
       fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
+      component.drawings = <any>[
+        { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+      ];
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
-            deselectAll: jasmine.createSpy('deselectAll')
+            deselectAll: jasmine.createSpy('deselectAll'),
           },
         },
       };
@@ -942,12 +1003,14 @@ describe('DrawingGridComponent', () => {
       fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false }];
+      component.drawings = <any>[
+        { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false },
+      ];
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
-            deselectAll: jasmine.createSpy('deselectAll')
+            deselectAll: jasmine.createSpy('deselectAll'),
           },
         },
       };
@@ -955,7 +1018,7 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
       const DrawingFacadeStub = TestBed.inject(DrawingsFacade);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) })
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.deleteDrawings();
       expect(confirmationDialogStub.deleteConfirmation).toHaveBeenCalled();
     });
@@ -964,12 +1027,14 @@ describe('DrawingGridComponent', () => {
       fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false }];
+      component.drawings = <any>[
+        { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false },
+      ];
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
-            deselectAll: jasmine.createSpy('deselectAll')
+            deselectAll: jasmine.createSpy('deselectAll'),
           },
         },
       };
@@ -978,7 +1043,7 @@ describe('DrawingGridComponent', () => {
       const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
       const DrawingFacadeStub = TestBed.inject(DrawingsFacade);
       const deleteDrawingSpy = spyOn(DrawingFacadeStub, 'deleteDrawings');
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) })
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       component.deleteDrawings();
       expect(deleteDrawingSpy).not.toHaveBeenCalled();
     });
@@ -995,16 +1060,34 @@ describe('DrawingGridComponent', () => {
 
     it('toggles the dialog when selected drawings contain annotations', () => {
       spyOn(component, 'toggleDialog');
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true, imagePath: 'mock-image-path', pngPath: 'mock-png-path' }];
+      component.drawings = <any>[
+        {
+          id: 'drawing-id-1',
+          isConverting: false,
+          isDigitalDrawing: true,
+          hasAnnotations: true,
+          imagePath: 'mock-image-path',
+          pngPath: 'mock-png-path',
+        },
+      ];
       component.setScaleOnSelectedDrawings({ itemData: { scale: {} } }, ['drawing-id-1']);
       fixture.detectChanges();
-      expect(component.toggleDialog).toHaveBeenCalledWith(true)
+      expect(component.toggleDialog).toHaveBeenCalledWith(true);
     });
 
     it('calls editMultipleDrawingsScale on the drawingsFacade', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       spyOn(drawingsFacade, 'editMultipleDrawingsScale');
-      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false, imagePath: 'mock-image-path', pngPath: 'mock-png-path' }];
+      component.drawings = <any>[
+        {
+          id: 'drawing-id-1',
+          isConverting: false,
+          isDigitalDrawing: true,
+          hasAnnotations: false,
+          imagePath: 'mock-image-path',
+          pngPath: 'mock-png-path',
+        },
+      ];
       component.setScaleOnSelectedDrawings({ itemData: { scale: <any>{ id: 'scale-id' } } }, ['drawing-id-1']);
       fixture.detectChanges();
       expect(drawingsFacade.editMultipleDrawingsScale).toHaveBeenCalled();
@@ -1074,7 +1157,7 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       const result = [];
-      component.uploadHeaders$.subscribe(uploadHeader => result.push(uploadHeader.Authorization));
+      component.uploadHeaders$.subscribe((uploadHeader) => result.push(uploadHeader.Authorization));
 
       expect(result[0]).toBe(`Bearer ${accessToken}`);
     });
@@ -1092,14 +1175,14 @@ describe('DrawingGridComponent', () => {
     });
 
     it('onUploaded should have the uploaded file and call convertDrawing to convert the file', () => {
-      const estimate = <any> {id: 'estimate-1', name:'estimate-name'};
+      const estimate = <any>{ id: 'estimate-1', name: 'estimate-name' };
       const userId = 'user-1';
       const file = { name: 'filename.pdf' };
       const request = { response: { convertId: 'convert Id' } };
       const uploadedEventArgs = {
         component: { _files: [], reset: jasmine.createSpy('reset') },
         file: file,
-        request: request
+        request: request,
       };
 
       const stateService: StateService = TestBed.inject(StateService);
@@ -1121,21 +1204,21 @@ describe('DrawingGridComponent', () => {
       const uploadCompletedFile1 = {
         value: { id: 'uploadCompleteFile-1' },
         $file: [{ parentNode: { hidden: false } }],
-        _isLoaded: true
+        _isLoaded: true,
       };
 
       const uploadCompletedFile2 = {
         value: { id: 'uploadCompleteFile-2' },
         $file: [{ parentNode: { hidden: false } }],
-        _isLoaded: true
+        _isLoaded: true,
       };
 
       const uploadedEventArgs = {
         file: { id: 'uploadCompleteFile-1' },
         component: {
           _files: [uploadCompletedFile1, uploadCompletedFile2],
-          reset: jasmine.createSpy('reset')
-        }
+          reset: jasmine.createSpy('reset'),
+        },
       };
 
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
@@ -1154,20 +1237,20 @@ describe('DrawingGridComponent', () => {
       const uploadCompletedFile = {
         value: { id: 'uploadCompleteFile-1' },
         $file: [{ parentNode: { hidden: false } }],
-        _isLoaded: true
+        _isLoaded: true,
       };
 
       const uploadInprogressFile = {
         value: { id: 'uploadCompleteFile-2' },
-        $file: [{ parentNode: { hidden: false } }]
+        $file: [{ parentNode: { hidden: false } }],
       };
 
       const uploadedEventArgs = {
         file: { id: 'uploadCompleteFile-1' },
         component: {
           _files: [uploadCompletedFile, uploadInprogressFile],
-          reset: jasmine.createSpy('reset')
-        }
+          reset: jasmine.createSpy('reset'),
+        },
       };
 
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
@@ -1290,12 +1373,13 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('download', () => {
-    it('should call drawings facade download method with selected drawing ids', () =>{
-
+    it('should call drawings facade download method with selected drawing ids', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       spyOn(drawingFacade, 'downloadDrawings');
 
-      component.drawings = <any>[{ id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
+      component.drawings = <any>[
+        { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+      ];
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1309,7 +1393,6 @@ describe('DrawingGridComponent', () => {
       component.download();
       fixture.detectChanges();
       expect(drawingFacade.downloadDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
-    })
+    });
   });
-
 });

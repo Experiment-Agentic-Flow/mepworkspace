@@ -6,11 +6,11 @@ import { PriceSettingsComponent } from './components/price-settings/price-settin
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { PricingResultsComponent } from './components/pricing-results/pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
-import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedContentDistributorSharedLegacyUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { DistributorPriceCellTemplateComponent } from './templates/distributor-price-cell-template.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -44,11 +44,11 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     DxTooltipModule,
-    SharedContentDistributorSharedUiModule,
+    SharedContentDistributorSharedLegacyUiModule,
     SharedContentDistributorManagementFeatureModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     SharedContentDistributorPricingStatusModule,
     SharedUserInterfaceMepToolbarModule,
   ],

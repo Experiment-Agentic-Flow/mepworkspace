@@ -7,40 +7,42 @@ import { BreadcrumbPanelComponent } from './breadcrumb-panel.component';
 import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { EventEmitter } from '@angular/core';
 import { MockDirective, MockService } from 'ng-mocks';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('BreadcrumbPanelComponent', () => {
   let breadcrumbComponentMock: IBreadcrumbPanelComponent;
 
-  beforeEach(waitForAsync(() => {
-    breadcrumbComponentMock = {
-      breadcrumbList: [],
-      itemSelected: new EventEmitter<number>(),
-    };
+  beforeEach(
+    waitForAsync(() => {
+      breadcrumbComponentMock = {
+        breadcrumbList: [],
+        itemSelected: new EventEmitter<number>(),
+      };
 
-    const componentCreatorServiceStub = MockService(ComponentCreatorService, {
-      loadComponent() {
-        return EMPTY;
-      },
-    });
+      const componentCreatorServiceStub = MockService(ComponentCreatorService, {
+        loadComponent() {
+          return EMPTY;
+        },
+      });
 
-    const searchproviderFacadeStub = MockService(SearchProviderFacade, {
-      selectedSearchProvider$: EMPTY,
-    });
+      const searchproviderFacadeStub = MockService(SearchProviderFacade, {
+        selectedSearchProvider$: EMPTY,
+      });
 
-    const searchFilterFacadeStub = MockService(SearchFilterFacade, {
-      selectedFilterCategories$: of([]),
-    });
+      const searchFilterFacadeStub = MockService(SearchFilterFacade, {
+        selectedFilterCategories$: of([]),
+      });
 
-    TestBed.configureTestingModule({
-      declarations: [BreadcrumbPanelComponent, ContentHostDirective, MockDirective(BusyDirective)],
-      providers: [
-        { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-        { provide: SearchProviderFacade, useFactory: () => searchproviderFacadeStub },
-        { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
-      ],
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        declarations: [BreadcrumbPanelComponent, ContentHostDirective, MockDirective(BusyDirective)],
+        providers: [
+          { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
+          { provide: SearchProviderFacade, useFactory: () => searchproviderFacadeStub },
+          { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
