@@ -24,7 +24,7 @@ export class ProcurementService {
     };
 
     return this.httpClient.post<PublishItemsForContentProcurementResponse>(
-      `${this.summaryConfig.contentProcurementManagerURI}/createbom`,
+      `${this.summaryConfig.contentProcurementManagerURI}/bom/createbom`,
       publishItemsForContentProcurement
     );
   }
