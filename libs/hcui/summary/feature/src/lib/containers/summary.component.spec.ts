@@ -8,7 +8,7 @@ import { StateService } from '../application-services/state.service';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
 import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 describe('SummaryComponent', () => {
   const stateServiceStub = {
@@ -31,7 +31,7 @@ describe('SummaryComponent', () => {
 
   const confirmationDialogStub: ConfirmationDialog = <any>{
     deleteConfirmation() {},
-    quitCreateConfirmation(){}
+    quitCreateConfirmation() {},
   };
 
   beforeEach(
@@ -125,7 +125,9 @@ describe('SummaryComponent', () => {
       component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
 
-      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+        afterClosed$: of(true),
+      });
 
       const result$ = component.canDeactivate() as Observable<boolean>;
       tick(1000);
@@ -145,7 +147,9 @@ describe('SummaryComponent', () => {
       component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
 
-      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+        afterClosed$: of(false),
+      });
 
       const result$ = component.canDeactivate() as Observable<boolean>;
       tick(1000);

@@ -12,10 +12,10 @@ import { SpreadsheetComponent } from './spreadsheet.component';
 import { UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { FormsModule } from '@angular/forms';
 import { PrintOptionComponent} from './print-option/print-option.component';
-import { UtilsCommonModule } from 'libs/utils-common/src/lib/utils-common.module';
 import { UiCommonModule } from '../../ui-common.module';
 import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 
 @NgModule({
