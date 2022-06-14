@@ -421,7 +421,12 @@ describe('BomGridComponent', () => {
         expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
       },
       {
-        item: { componentId: 'assembly-001', bomId: '123', catalog: Catalog.Assemblies, priceLaborUnitDisplayValue: '' },
+        item: {
+          componentId: 'assembly-001',
+          bomId: '123',
+          catalog: Catalog.Assemblies,
+          priceLaborUnitDisplayValue: '',
+        },
         expected: { identifier: 'assembly-001', source: IdentifierSource.TOPAZID },
       },
       {
@@ -429,7 +434,12 @@ describe('BomGridComponent', () => {
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
-        item: { componentId: 'topaz-001', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+        item: {
+          componentId: 'topaz-001',
+          bomId: '123',
+          catalog: Catalog.TopazNaElectrical,
+          priceLaborUnitDisplayValue: '',
+        },
         expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
       },
     ].forEach((testCase) => {
@@ -789,7 +799,7 @@ describe('BomGridComponent', () => {
       expect(disabled).toEqual(true);
     });
 
-    it('should disable order button if selected row doesnot have supplier name', () => {
+    it("should disable order button if selected row doesn't have supplier name", () => {
       let disabled: boolean;
       orderButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
@@ -829,7 +839,7 @@ describe('BomGridComponent', () => {
       );
     });
 
-    it('should show tooltip text from translocoService if al least 1 row is selected', () => {
+    it('should show tooltip text from translocoService if atleast 1 row is selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       orderButtonToolbarItem.tooltipText$.subscribe();
@@ -870,7 +880,7 @@ describe('BomGridComponent', () => {
             sourcePrice: 400,
             unitPrice: 20,
             priceQuantity: 1,
-          }
+          },
         ],
       } as any);
 
@@ -928,7 +938,7 @@ describe('BomGridComponent', () => {
       expect(fixture.componentInstance.createOrdersSuccess.emit).toHaveBeenCalled();
     });
 
-    it('should show red rosat when create orders got failure', () => {
+    it('should show red tosat when create orders got failure', () => {
       spyOn(fixture.componentInstance.createOrdersFailure, 'emit');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
