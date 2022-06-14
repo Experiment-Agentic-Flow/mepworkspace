@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { DxTemplateModule } from "devextreme-angular";
 import { MockModule } from "ng-mocks";
-import { BomItemIdGroupingTemplateComponent } from "./bom-itemId-grouping-template.component";
+import { BomComponentIdGroupingTemplateComponent } from "./bom-componentid-grouping-template.component";
 
-describe('BomItemIdGroupingTemplateComponent', () => {
-    let component: BomItemIdGroupingTemplateComponent;
-    let fixture: ComponentFixture<BomItemIdGroupingTemplateComponent>;
+describe('BomComponentIdGroupingTemplateComponent', () => {
+    let component: BomComponentIdGroupingTemplateComponent;
+    let fixture: ComponentFixture<BomComponentIdGroupingTemplateComponent>;
   
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         imports: [MockModule(DxTemplateModule)],
-        declarations: [BomItemIdGroupingTemplateComponent],
+        declarations: [BomComponentIdGroupingTemplateComponent],
       }).compileComponents();
     });
   
     beforeEach(() => {
-      fixture = TestBed.createComponent(BomItemIdGroupingTemplateComponent);
+      fixture = TestBed.createComponent(BomComponentIdGroupingTemplateComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
     });
