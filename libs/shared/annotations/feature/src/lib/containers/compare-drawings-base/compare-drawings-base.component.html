@@ -9,21 +9,12 @@
 >
 </mep-compare-drawings-toolbar>
 
-<mep-alignment-success-toast 
-  *ngIf="showAlignmentSuccessToast"
-  [drawingCompareMode]="drawingCompareMode">
-</mep-alignment-success-toast>
-
-<mep-manual-align-toast 
-  *ngIf="isInManualAlignMode"
-  [manualAlignStep]="manualAlignStep"
-  [isNextBtnEnabledStep1]="isNextBtnEnabledStep1"
-  [isNextBtnEnabledStep2]="isNextBtnEnabledStep2"
-  (manualAlignToastCancelled)="onDeactivateManualAlignMode()"
-  (activateStep2)="onActivateStep2ManualAlignMode()"
-  (manualAlignmentComplete)="onManualAlignmentComplete()"
-  >
-</mep-manual-align-toast>
+<mep-snackbar *ngIf="snackbarConfig"
+  (snackbarOk)="onSnackbarOk($event)"
+  (snackbarCancel)="onSnackbarCancel($event)"
+  [isOkBtnDisabled]="isNextBtnDisabled"
+  [config]="snackbarConfig"
+></mep-snackbar>
 
 <div id="takeoffMasterContainer" 
   [ngClass]="{
