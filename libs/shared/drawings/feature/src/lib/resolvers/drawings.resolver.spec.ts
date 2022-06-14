@@ -16,7 +16,6 @@ describe('DrawingsResolverService', () => {
       loadAll() { },
       loadAllScales() { },
       getDrawingsWithAnnotations() { },
-      sortDrawings() {},
       get allDrawings$() { return; },
       get loaded$() { return; },
       get scalesLoaded$() { return; }

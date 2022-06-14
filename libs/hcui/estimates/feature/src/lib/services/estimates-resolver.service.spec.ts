@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -23,6 +24,9 @@ describe('EstimatesResolverService', () => {
     const stylesFacadeStub = MockService(StylesFacade);
     spyOnAllFunctions(stylesFacadeStub);
 
+    const drawingsFacadeStub = MockService(DrawingsFacade);
+    spyOnAllFunctions(drawingsFacadeStub);
+
     const router = MockService(Router);
     spyOnAllFunctions(router);
 
@@ -31,6 +35,7 @@ describe('EstimatesResolverService', () => {
         EstimatesResolverService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
       ],
@@ -89,6 +94,12 @@ describe('EstimatesResolverService', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     subject.resolve(<any>{}, <any>{});
     expect(stylesFacade.resetActiveStyle).toHaveBeenCalled();
+  });
+
+  it('should call sort drawings to reset activeSort to name and asc', () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    subject.resolve(<any>{}, <any>{});
+    expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
   });
 
   it('should emit an error if there is an error loading estimates', () => {

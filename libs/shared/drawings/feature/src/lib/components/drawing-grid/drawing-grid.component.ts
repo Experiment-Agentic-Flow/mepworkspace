@@ -83,9 +83,18 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
         columns.forEach(c => {
           delete c.sortOrder;
         });
-        const newCol = columns.find(c => c.dataField === activeSort.sortBy);
+       const newCol = columns.find(c => c.dataField === activeSort.sortBy);
         newCol.sortOrder = activeSort.sortOrder as any;
+        setTimeout(() => {
+          if (this.currentOrDefaultSortOrder.sortBy !== 'name') {
+            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortIndex', 0);
+            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
 
+            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortIndex', 1);
+            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
+          }
+       }, 0);
+       
         this.gridOptions = {
           ...this.gridOptions,
           columns: [...columns, newCol]
@@ -157,7 +166,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'single';
+    this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.selection.mode = 'multiple';
     this.gridOptions.selection.selectAll = this.selectAll;
@@ -223,14 +232,18 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
   setSortingOrderInState(component) {
     const state = component.state();
-    const col = state.columns.find(c => c.sortOrder);
+    const col = state.columns.find(c => c.sortOrder);  
     if(this.currentOrDefaultSortOrder?.sortBy !== col.name || this.currentOrDefaultSortOrder.sortOrder !== col.sortOrder){
       this.currentOrDefaultSortOrder = {
         sortBy: col.name,
         sortOrder: col.sortOrder
       };
-      this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
+      if (col.sortIndex === 0) {
+        this.drawingsFacade.sortDrawings(this.currentOrDefaultSortOrder.sortBy, this.currentOrDefaultSortOrder.sortOrder);
+      }
+      
     }
+    
   }
 
   onToolbarPreparing(e) {
