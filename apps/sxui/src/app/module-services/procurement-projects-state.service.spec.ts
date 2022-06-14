@@ -159,6 +159,7 @@ describe('Service: ProjectsSharedStateService', () => {
 
       expect(emits[0]).toEqual({});
     });
+
     it('should return failure status if create orders failed', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.isCreateOrdersFailure$ = of(<any>{});
@@ -169,6 +170,7 @@ describe('Service: ProjectsSharedStateService', () => {
 
       expect(emits[0]).toEqual({});
     });
+
     it('should create orders for selected items', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'createOrders');
