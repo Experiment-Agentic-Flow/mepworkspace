@@ -15,9 +15,9 @@ import {
 import { of } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import {
-  AssemblySearchAdapter,
-  AssemblySearchService,
-} from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+  AssemblyLibrarySearchAdapter,
+  AssemblyLibrarySearchService,
+} from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { StateService } from '../../application-services/state.service';
 
@@ -28,8 +28,8 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
   isLengthCountAssembliesEnabled: boolean;
 
   constructor(
-    private assemblySearchAdapter: AssemblySearchAdapter,
-    private assemblySearchService: AssemblySearchService,
+    private assemblyLibrarySearchAdapter: AssemblyLibrarySearchAdapter,
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
     private stateService: StateService
   ) {
@@ -42,7 +42,7 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.assemblyLibrary.providerName`),
           providerKey: this.providerKey,
-          searchAdapter: this.assemblySearchAdapter,
+          searchAdapter: this.assemblyLibrarySearchAdapter,
           components: {
             resultsComponent: {
               componentConfig: {
@@ -57,8 +57,8 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
   getContentDetails(assemblyId: string, isFeatureFlagEnabled: boolean) {
     this.isLengthCountAssembliesEnabled = isFeatureFlagEnabled;
     return of([
-      this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
-      this.assemblySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
+      this.assemblyLibrarySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
+      this.assemblyLibrarySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
     ]).pipe(
       switchMap((assembly) => {
         if (assembly[0]) {
@@ -67,9 +67,9 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
           return of(cloneDeep(assembly[1]));
         }
         if (!this.isLengthCountAssembliesEnabled) {
-          return this.assemblySearchService.searchAssembly(assemblyId);
+          return this.assemblyLibrarySearchService.searchAssembly(assemblyId);
         } else {
-          return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
+          return this.assemblyLibrarySearchService.searchLengthCountAssembly(assemblyId);
         }
       }),
       withLatestFrom(this.stateService.isSplitPriceLaborEnabled$),
