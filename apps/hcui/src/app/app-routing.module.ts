@@ -51,8 +51,8 @@ import {
   takeoffRoutes,
   ticksheetRoutes,
 } from '@hcworkspace/hcui-legacy-takeoff-feature';
-import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';

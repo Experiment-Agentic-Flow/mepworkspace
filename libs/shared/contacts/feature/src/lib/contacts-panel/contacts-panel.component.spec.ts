@@ -8,7 +8,7 @@ import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;

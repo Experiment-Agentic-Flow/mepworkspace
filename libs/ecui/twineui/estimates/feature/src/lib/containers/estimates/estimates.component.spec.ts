@@ -32,7 +32,7 @@ import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcwo
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import { UiCommonModule, MoreKeys, SnackbarEntryActionType, TextInputErrorCodes, KeyboardEventKey, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { UtilsCommonModule } from 'libs/ecui/utils-common/src/lib/utils-common.module';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { EstimateItem } from '../../data/EstimateItem';

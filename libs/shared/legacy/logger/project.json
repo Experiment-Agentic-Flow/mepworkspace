@@ -1,0 +1,25 @@
+{
+  "root": "libs/shared/legacy/logger",
+  "sourceRoot": "libs/shared/legacy/logger/src",
+  "projectType": "library",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/legacy/logger/src/test.ts",
+        "tsConfig": "libs/shared/legacy/logger/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/legacy/logger/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-legacy-logger"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/legacy/logger/**/*.ts", "libs/shared/legacy/logger/**/*.html"]
+      }
+    }
+  },
+  "generators": {},
+  "tags": ["scope:shared", "type:util"]
+}

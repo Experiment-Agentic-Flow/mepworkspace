@@ -7,7 +7,7 @@ import {
   SubJob,
   EstimateWithCustomerId,
 } from '@hcworkspace/shared/estimates/model';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';
 import { EstimatesState, initialState, reducer } from './estimates.reducer';
@@ -368,7 +368,10 @@ describe('Estimates Reducer', () => {
         pendingUpdate: { estimateId: 'estimate-id' },
       } as EstimatesState;
 
-      const result = reducer(state, EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id' } as Estimate }));
+      const result = reducer(
+        state,
+        EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id' } as Estimate })
+      );
 
       expect(result.pendingUpdate).toEqual(null);
     });
@@ -379,7 +382,10 @@ describe('Estimates Reducer', () => {
         pendingUpdate: { estimateId: 'not-estimate-id' },
       } as EstimatesState;
 
-      const result = reducer(state, EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id' } as Estimate }));
+      const result = reducer(
+        state,
+        EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id' } as Estimate })
+      );
 
       expect(result.pendingUpdate).toEqual({ estimateId: 'not-estimate-id' });
     });

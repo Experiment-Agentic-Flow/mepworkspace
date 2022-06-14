@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { TakeoffFacade } from './takeoff.facade';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffService } from '../services/takeoff.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
   TakeoffDataModel,
   TakeoffView,
@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { takeoffQuery } from './takeoff.selectors';
-import { DateutilsService } from '@hcworkspace/utils-common';
+import { DateutilsService } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as TakeoffActions from './takeoff.actions';
 import { LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, UpdateNewRunSize } from './takeoff.actions';
