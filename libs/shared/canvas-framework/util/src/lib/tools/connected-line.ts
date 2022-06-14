@@ -139,7 +139,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           allCounts: ActiveTool.tool.runInfo?.drawingCounts,
         };
 
-        const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink });
+        const linkText = Decoration.drawLink( { position: 'left', multiDrawingLink: circle.multiDrawingLink });
         this.decoration.attach(circle, linkText, true);
         circle.showDecorations(true);
       }
