@@ -26,7 +26,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   assembliesFoldersDataSource;
   toolbarItems = [];
   isCreateFolderPopUpVisible: boolean;
-  selectedFolderData: AssemblyFolder;
+  selectedFolderData: AssemblyFolder = null;
   newFolder: AssemblyFolder;
 
   constructor(private translocoService: TranslocoService, private assembliesFacade: AssembliesFacade) {
@@ -108,7 +108,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
   onFolderAdded(newFolderData) {
     let addToState;
-    if (this.selectedFolder) {
+    if (this.selectedFolderData) {
       addToState = this.treeList.instance.isRowExpanded(this.selectedFolderData.id);
     }
     newFolderData.topLevelFolder ?

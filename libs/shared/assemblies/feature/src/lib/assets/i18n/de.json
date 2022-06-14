@@ -30,5 +30,15 @@
       "priceLaborLabel": "Preise und Arbeitskosten",
       "assemblyUnitPrice": "Preis pro Baugruppe Einheit ($)",
       "assemblyUnitLabor": "Arbeitskosten pro Baugruppe Einheit (h)"
+    },
+    "manageFolder": {
+      "createNewFolder": "Neuen Ordner erstellen",
+      "folderNameLabel": "Ordnername",
+      "folderNameRequired": "Ordnername ist erforderlich",
+      "create": "Erstellen",
+      "cancel": "Abbrechen",
+      "addTopLevelFolder":"Ordner der obersten Ebene hinzufügen",
+      "folderNamePlaceholder": "Name eingeben",
+      "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt"
     }
 }
