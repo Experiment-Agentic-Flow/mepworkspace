@@ -1,4 +1,4 @@
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -7,6 +7,7 @@ import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { AnnotationTool } from './tool.annotation';
 
 /** Rectangle Tool
  *  Draws a simple rectangle with no connecting lines, rectangle area and Perimeter are calculated and displayed
@@ -17,96 +18,112 @@ import WorkspaceUtil from '../core/utilities.workspace';
  * Note: rectangle is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing
  *
  */
-export default class RectangleTool {
-  static bindToolRectangle(utilities: Utilities, workspaceUtil: WorkspaceUtil) {
-    const utilitiesWorkspace = workspaceUtil;
-    let mouseState: any;
-    let rectangle: any;
-    let mouseStartCoord: any;
+export default class RectangleTool extends AnnotationTool {
+  private mouseState: 'up' | 'down';
+  private rectangle;
+  private mouseStartCoord: { x: number; y: number };
+  private checkedDetailScale = false;
+  private runStarted = false;
 
-    let options = {
+  constructor(private utilities: Utilities, private workspaceUtil: WorkspaceUtil) {
+    super();
+  }
+
+  isActive(): boolean {
+    return (
+      ActiveTool.tool &&
+      AnnotationsConstants.GROUP_TYPE.rectangle == ActiveTool.tool.name &&
+      ActiveMode.mode.name !== MODES.pan
+    );
+  }
+
+  onMouseDown(event): void {
+    if (!this.runStarted) {
+      this.mouseState = 'down';
+
+      this.options.groupId = ObjectUtils.generateGuid();
+
+      this.mouseStartCoord = this.canvas.getPointer(event.e);
+
+      this.rectangle = ObjectFactory.buildRectangle(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 0, 0);
+
+      this.utilities.setObjectSpecialStyle(this.rectangle);
+      this.rectangle.setCoords();
+      this.canvas.add(this.rectangle);
+
+      if (!this.checkedDetailScale) {
+        const detailScale = this.workspaceUtil.getDetailScale(this.rectangle);
+        this.rectangle.detailScaleMultiplier = detailScale.detailScaleMultiplier;
+        this.rectangle.workspaceId = detailScale.workspaceId;
+        this.options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
+        this.options.workspaceId = detailScale.workspaceId;
+        this.checkedDetailScale = true;
+      }
+    }
+    this.runStarted = true;
+  }
+
+  onMouseUp(event): void {
+    if (this.runStarted) {
+      this.mouseState = 'up';
+      const coords = this.canvas.getPointer(event.e);
+
+      if (coords.x == this.mouseStartCoord.x && coords.y == this.mouseStartCoord.y) {
+        this.canvas.remove(this.rectangle);
+      } else {
+        this.runStarted = true;
+        this.rectangle.setCoords();
+        this.canvas.fire(Constants.EVENTS.newObjectAdded, this.rectangle);
+        this.canvas.remove(ActiveCanvas.rectangleAreaText);
+        this.canvas.remove(ActiveCanvas.rectangleLengthText);
+        Utilities.resetActiveTool();
+        this.resetToolState();
+      }
+    }
+  }
+
+  onMouseMove(event): void {
+    if (this.mouseState === 'down') {
+      const coords = this.canvas.getPointer(event.e);
+
+      let width = coords.x - this.mouseStartCoord.x;
+      let height = coords.y - this.mouseStartCoord.y;
+      let left, top;
+
+      if (event.e.altKey) {
+        left = this.mouseStartCoord.x;
+        top = this.mouseStartCoord.y;
+        width *= 2;
+        height *= 2;
+      } else {
+        left = this.mouseStartCoord.x + 0.5 * width;
+        top = this.mouseStartCoord.y + 0.5 * height;
+      }
+      this.rectangle.set({ left, top });
+      this.rectangle.setCoords();
+
+      Calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
+      Utilities.displayAreaAndPerimeter(this.rectangle);
+      this.canvas.requestRenderAll();
+    }
+  }
+
+  protected resetToolState(): void {
+    this.rectangle = null;
+    this.options.detailScaleMultiplier = 0;
+    this.options.workspaceId = '';
+    this.checkedDetailScale = false;
+    this.runStarted = false;
+
+    super.resetToolState();
+  }
+
+  protected getDefaultOptions() {
+    return {
       groupId: '',
       groupType: 'rectangle',
       detailScaleMultiplier: 0,
       workspaceId: '',
     };
-    let checkedDetailScale = false;
-    const isRectangle = function () {
-      return ActiveTool.tool && 'rectangle' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
-    };
-
-    ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
-      if (isRectangle()) {
-        mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
-        mouseState = 'down';
-        options.groupId = ObjectUtils.generateGuid();
-        rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
-        utilities.setObjectSpecialStyle(rectangle);
-        rectangle.setCoords();
-        ActiveCanvas.foregroundCanvas.add(rectangle);
-
-        if (!checkedDetailScale) {
-          const detailScale = utilitiesWorkspace.getDetailScale(rectangle);
-          rectangle.detailScaleMultiplier = detailScale.detailScaleMultiplier;
-          rectangle.workspaceId = detailScale.workspaceId;
-          options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
-          options.workspaceId = detailScale.workspaceId;
-          checkedDetailScale = true;
-        }
-      }
-    });
-
-    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event) {
-      if (isRectangle()) {
-        mouseState = 'up';
-
-        if (rectangle) {
-          // Remove object if mouse didn't move anywhere
-          const coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
-
-          if (coords.x === mouseStartCoord.x && coords.y === mouseStartCoord.y) {
-            ActiveCanvas.foregroundCanvas.remove(rectangle);
-          } else {
-            rectangle.setCoords();
-            ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.newObjectAdded, rectangle);
-            rectangle = null;
-            options.detailScaleMultiplier = 0;
-            options.workspaceId = '';
-            checkedDetailScale = false;
-            ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.rectangleAreaText);
-            ActiveCanvas.foregroundCanvas.remove(ActiveCanvas.rectangleLengthText);
-            Utilities.resetActiveTool();
-          }
-        }
-      }
-    });
-
-    ActiveCanvas.foregroundCanvas.on('mouse:move', function (event: any) {
-      if (isRectangle() && mouseState === 'down') {
-        // Resize object as mouse moves
-        const coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
-
-        let width = coords.x - mouseStartCoord.x;
-        let height = coords.y - mouseStartCoord.y;
-        let centerX, centerY;
-
-        if (event.e.altKey) {
-          centerX = mouseStartCoord.x;
-          centerY = mouseStartCoord.y;
-          width *= 2;
-          height *= 2;
-        } else {
-          centerX = mouseStartCoord.x + 0.5 * width;
-          centerY = mouseStartCoord.y + 0.5 * height;
-        }
-
-        rectangle.set('left', centerX).set('top', centerY);
-        rectangle.setCoords();
-
-        Calculate.setRectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
-        Utilities.displayAreaAndPerimeter(rectangle);
-        ActiveCanvas.foregroundCanvas.requestRenderAll();
-      }
-    });
   }
 }
