@@ -79,6 +79,10 @@ export class AppPage {
     return this.page.locator('.grouped-properties .property-row-container');
   }
 
+  getErrorMessage() {
+    return this.page.locator('.alert-container .span-message');
+  }
+
   async navigateByButtonsText(buttonsTexts: string[]) {
     for (const buttonText of buttonsTexts) {
       await this.page.locator('button', { hasText: buttonText }).click();
@@ -97,10 +101,6 @@ export class AppPage {
       return window.getComputedStyle(el).getPropertyValue('border');
     });
     return borderStyle;
-  }
-
-  async getErrorMessage() {
-    return this.page.locator('.alert-container .span-message');
   }
 
   async getAccessToken() {
