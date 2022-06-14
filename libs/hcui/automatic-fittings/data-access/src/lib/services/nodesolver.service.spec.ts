@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
-import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -14,9 +12,6 @@ describe('NodeSolverService', () => {
   let httpTestingController: HttpTestingController;
 
   beforeEach(() => {
-    const logsFacade: LogsFacade = <any>{
-      saveLog() {},
-    };
     const config: AutoFittingsConfig = <any>{
       nodeSolverURI: 'https://nodeSolverTest',
     };
@@ -27,7 +22,6 @@ describe('NodeSolverService', () => {
       providers: [
         NodeSolverService,
         { provide: AutoFittingsConfig, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacade },
       ],
     });
 

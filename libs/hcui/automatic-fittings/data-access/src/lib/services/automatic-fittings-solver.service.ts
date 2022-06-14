@@ -1,3 +1,4 @@
+import { take } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { Vector } from '@hcworkspace/hcui/graphical-takeoff/model';
@@ -16,7 +17,7 @@ export class AutomaticFittingsSolverService {
     annotationGroup: AnnotationGroup,
     estimateLineItem: EstimateLineItem
   ): Observable<EstimateLineItem[]> {
-    if (annotationGroup == null || annotationGroup.annotations == null || annotationGroup.annotations.length === 0) {
+    if (annotationGroup?.annotations == null || annotationGroup.annotations.length === 0) {
       return of([]);
     }
     if (estimateLineItem == null) {
@@ -38,13 +39,13 @@ export class AutomaticFittingsSolverService {
 
       if (annotationLines.length === 2) {
         const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
-        let angleFromNs = null;
+        let angleFromNodeSolver = null;
 
         if (bendAngle > 0) {
-          angleFromNs = this.getDetailFromNodeSolver(bendAngle, angleFromNs);
+          angleFromNodeSolver = this.getDetailFromNodeSolver(bendAngle, angleFromNodeSolver);
 
           const lineItemBendSolution = this.getLineItemBendSolution(
-            angleFromNs ?? bendAngle,
+            angleFromNodeSolver ?? bendAngle,
             annotationGroup.id,
             connectorPoint.id,
             estimateLineItem
@@ -62,9 +63,10 @@ export class AutomaticFittingsSolverService {
     const jsonNode = this.getNodeByAngle(bendAngle);
     const nodeResponse = this.nodeSolverService.getSolution(jsonNode);
 
-    nodeResponse.subscribe((node) => {
+    nodeResponse.pipe(take(1)).subscribe((node) => {
       node?.solutions?.forEach((solution) => {
-        solution.elements.find((element) => {
+        solution.elements?.find((element) => {
+          //check if the answer from NodeSolver have set angle set in an main elelement
           if (
             element?.propertySet?.isMainElement === true &&
             angleFromNs === null &&
