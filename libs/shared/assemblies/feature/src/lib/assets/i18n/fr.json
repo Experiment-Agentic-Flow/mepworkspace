@@ -30,5 +30,15 @@
       "priceLaborLabel": "Prix et main-d'œuvre",
       "assemblyUnitPrice": "Prix par unité d'assemblage ($)",
       "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
+    },
+    "manageFolder": {
+      "createNewFolder": "Create New Folder",
+      "folderNameLabel": "Folder Name",
+      "folderNameRequired": "Folder name is required",
+      "create": "Create",
+      "cancel": "Cancel",
+      "addTopLevelFolder":"Add top level folder",
+      "folderNamePlaceholder": "Enter name",
+      "createNewFolderSuccess": "New folder was successfully created"
     }
 }

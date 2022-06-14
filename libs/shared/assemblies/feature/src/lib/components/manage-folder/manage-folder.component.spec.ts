@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { ManageFolderComponent } from './manage-folder.component';
@@ -12,6 +12,12 @@ describe('ManageFolderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        }
+      ],
       declarations: [ManageFolderComponent],
     }).compileComponents();
   });
