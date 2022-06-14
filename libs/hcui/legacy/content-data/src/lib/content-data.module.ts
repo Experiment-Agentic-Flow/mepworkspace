@@ -16,7 +16,7 @@ import { LuckinsModule } from '@hcworkspace/hcui-legacy-luckinsmodule';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentDataConfig } from './config/content-data.config';
 
@@ -39,7 +39,7 @@ export const searchItemRoutes: Route[] = [
     EffectsModule.forFeature([ContentDataEffects]),
     EffectsModule.forRoot([DataPersistence]),
     LuckinsModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
   ],
   declarations: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent, ItemDetailsComponent],
   exports: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent],

@@ -10,10 +10,7 @@ import {
   ItemQuantityComponent,
   PricingLaborComponent,
 } from '@hcworkspace/hcui/shared/ui';
-import {
-  ManageExtendedWbsComponent,
-  WbsExtendedSelectionComponent,
-} from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -24,7 +21,7 @@ import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ToggleButtonComponent } from '@hcworkspace/shared/ui';
+import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { ComponentRef } from '@angular/core';
 
@@ -55,7 +52,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         },
       });
       const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
-        setWbsPropertiesForLineItem: () => {}
+        setWbsPropertiesForLineItem: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -76,7 +73,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           stateServiceStub,
           estimateTakeoffFacadeStub,
-          takeoffWbsBuilderServiceStub
+          takeoffWbsBuilderServiceStub,
         ],
       }).compileComponents();
     })
@@ -597,7 +594,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
         const stateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
-        stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
+        stateService.selectedDrawing$ = of(<any>{ id: '100', estimateId: '200' });
 
         const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         const component = fixture.componentInstance;
@@ -674,7 +671,10 @@ describe('TakeoffCreateCustomItemComponent', () => {
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
 
-        expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(jasmine.anything(), jasmine.arrayContaining([]));
+        expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
+          jasmine.anything(),
+          jasmine.arrayContaining([])
+        );
       });
 
       describe('Success', () => {
@@ -790,7 +790,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
-      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
+      stateService.selectedDrawing$ = of(<any>{ id: '100', estimateId: '200' });
       component.showAutomaticFittings = expectedToggleVisibility;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
       fixture.detectChanges();
@@ -824,7 +824,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
-      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
+      stateService.selectedDrawing$ = of(<any>{ id: '100', estimateId: '200' });
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
 
@@ -898,7 +898,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
-      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
+      stateService.selectedDrawing$ = of(<any>{ id: '100', estimateId: '200' });
       fixture.detectChanges();
 
       const automaticFittingsToggle = fixture.debugElement
@@ -919,7 +919,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
-      stateService.selectedDrawing$=of(<any>{id: "100", estimateId: "200"});
+      stateService.selectedDrawing$ = of(<any>{ id: '100', estimateId: '200' });
       fixture.detectChanges();
 
       component.measureType = ItemMeasureType.Length;
@@ -937,15 +937,18 @@ describe('TakeoffCreateCustomItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id" });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id',
+      });
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       fixture.detectChanges();
 
-      const automaticFittingsToggle = fixture.debugElement
-        .query(By.directive(ToggleButtonComponent));
+      const automaticFittingsToggle = fixture.debugElement.query(By.directive(ToggleButtonComponent));
 
       expect(automaticFittingsToggle).toBeNull();
     });
@@ -961,7 +964,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
-      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "200"});
+      stateService.selectedDrawing$ = of(<any>{ id: '100', estimateId: '200' });
       component.measureTypeValue$ = of(ItemMeasureType.Length);
       fixture.detectChanges();
 
