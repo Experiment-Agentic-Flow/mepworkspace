@@ -27,7 +27,6 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   keywordSearchSupported = true;
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    if(this.isLengthCountAssembliesEnabled) {
       const result = this.assemblyLibrarySearchService
       .searchLengthCountAssemblies(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
       .pipe(
@@ -50,29 +49,5 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
       );
 
       return result;
-    }
-
-    const result = this.assemblyLibrarySearchService
-      .searchAssemblies(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
-      .pipe(
-        tap((response) => (this.cachedSearchResults = [...response.items])),
-        map((response) => {
-          const assemblyLibrarySearchResults: PagedSearchResults = {
-            totalCount: response.totalItems,
-            data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
-          };
-
-          return assemblyLibrarySearchResults;
-        }),
-        catchError((error) => {
-          if (error.status === 400) {
-            this.toastService.error(error.error.errors[''][0]);
-          }
-
-          return throwError(error);
-        })
-      );
-
-    return result;
   }
 }
