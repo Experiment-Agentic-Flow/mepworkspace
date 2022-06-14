@@ -66,11 +66,9 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
         } else if (assembly[1]) {
           return of(cloneDeep(assembly[1]));
         }
-        if (!this.isLengthCountAssembliesEnabled) {
-          return this.assemblyLibrarySearchService.searchAssembly(assemblyId);
-        } else {
-          return this.assemblyLibrarySearchService.searchLengthCountAssembly(assemblyId);
-        }
+      
+        return this.assemblyLibrarySearchService.searchLengthCountAssembly(assemblyId);
+        
       }),
       withLatestFrom(this.stateService.isSplitPriceLaborEnabled$),
       map(([assembly, isSplitPriceLaborEnabled]) => {
