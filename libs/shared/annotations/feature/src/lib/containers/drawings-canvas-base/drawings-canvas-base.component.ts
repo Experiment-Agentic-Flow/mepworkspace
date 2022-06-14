@@ -42,6 +42,7 @@ import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { SnackbarConfig, SnackbarEvents } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -56,6 +57,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { DrawingCanvasSnackbarDefinition } from '../configuration/drawing-canvas-snackbar-definition';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -197,8 +199,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
 
-  isLinkedViewSnackBarShown$: Observable<boolean>;
-
   displayHoverPanel = false;
   hoverInfo = null;
   hoverPanelPosition = {
@@ -214,6 +214,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
+
+  snackbarConfig: SnackbarConfig = null;
 
   isFeatureQuantityColumn: boolean;
   isLengthCountAssemblies: boolean;
@@ -235,7 +237,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private stylesFacade: StylesFacade,
     private linkedViewService: LinkedViewService,
-    private notifyDetachedWindowService: NotifyDetachedWindowService
+    private notifyDetachedWindowService: NotifyDetachedWindowService,
+    private snackbarDefinition: DrawingCanvasSnackbarDefinition
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -347,8 +350,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
-
-    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe));
   }
 
   onLinkedViewNextBtnClicked() {
@@ -583,6 +584,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       } else {
         this.isLinkTakeoffToastShown = false;
       }
+    });
+
+    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
+      this.snackbarConfig = showSnackbar ? this.snackbarDefinition.getLinkedViewNext() : null;
     });
   }
 
@@ -1801,5 +1806,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
+  }
+
+  onSnackbarOk(event) {
+    switch (event) {
+      case SnackbarEvents.LinkedViewNextStepOk:
+        this.onLinkedViewNextBtnClicked();
+        break;
+    }
+  }
+
+  onSnackbarCancel(event) {
+    this.snackbarConfig = null;
+    switch (event) {
+      case SnackbarEvents.LinkedViewNextStepCancel:
+        this.onLinkedViewCancelled();
+        break;
+    }
   }
 }
