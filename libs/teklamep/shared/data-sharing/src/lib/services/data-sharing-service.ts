@@ -34,7 +34,7 @@ export class DataSharingService implements OnDestroy{
             userUuid: "",
             closeButton: true
           });
-          this.subscriptions.push(this.modalRef.content.consent.subscribe(() => {
+          this.subscriptions.push(this.modalRef.content.consent.subscribe((userConsent: boolean) => {
             this.modalService.hide(this.modalRef)
           }));
       }
