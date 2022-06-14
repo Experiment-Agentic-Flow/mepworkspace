@@ -1,3 +1,4 @@
+//This templates was generated using input from Node solver team to have an format acceptated by NS
 export const jsonNode90 = {
    "Elements":[
       {
