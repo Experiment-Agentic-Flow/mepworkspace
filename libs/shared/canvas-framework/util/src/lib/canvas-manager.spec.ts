@@ -2134,8 +2134,8 @@ describe('CanvasManager', () => {
         Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
       );
 
-      spyOn(Decoration, 'drawLink').and.callFake((text: string, options) =>
-        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+      spyOn(Decoration, 'drawLink').and.callFake((options) =>
+        Object.assign({ specialType: 'textDecoration', set: jasmine.createSpy('decoration.set') }, options)
       );
 
       spyOn(Decoration, 'drawLengthText').and.callFake((text: string, options) =>
