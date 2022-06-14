@@ -144,7 +144,7 @@ describe('Drawings Selectors', () => {
       expect(result).toBe(ERROR_MSG);
     });
 
-    it("getActiveSort() should return the current 'error' storeState", () => {
+    it("getActiveSort() should return the current active sort storeState", () => {
       const result = drawingsQuery.getActiveSort(storeState);
 
       expect(result).toEqual({ sortBy: 'scale', sortOrder: SortOrder.asc });

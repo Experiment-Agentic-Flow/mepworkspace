@@ -4,6 +4,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { SortOrder } from '@hcworkspace/shared/drawings/model';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge, throwError } from 'rxjs';
@@ -18,12 +19,14 @@ export class EstimatesResolverService implements Resolve<boolean> {
     private actions$: Actions,
     private stylesFacade: StylesFacade,
     private router: Router,
+    private layersFacade: LayersFacade,
     private drawingsFacade: DrawingsFacade
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    this.stylesFacade.resetActiveStyle();
     this.drawingsFacade.sortDrawings('name', SortOrder.asc);
+    this.stylesFacade.resetActiveStyle();
+    this.layersFacade.resetActiveLayer();  
     const success$ = this.estimatesFacade.nextEstimate$.pipe(
       take(1),
       switchMap((nextEstimate) => {

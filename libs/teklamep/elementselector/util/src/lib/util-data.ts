@@ -41,8 +41,8 @@ export const noDataToDisplay = 'noDataToDisplay';
  */
 export const noPropValue = '-';
 export const emptyString = '';
-export const pipeProductClasses = ['pipe']
-export const pipeFittingsProductClasses = ['elbow', 'union', 'coupling', 'cross', 'cap', 'reducer', 'tee', 'saddle']
+export const pipeProductClasses = ['pipe'];
+export const pipeFittingsProductClasses = ['elbow', 'union', 'coupling', 'cross', 'cap', 'reducer', 'tee', 'saddle'];
 
 /**
  *  translation keys are needed in categoriesMap
@@ -222,46 +222,6 @@ export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RoundRectangularShape, ductRoundRectangularFittingsCategories],
   [RectangularRoundShape, ductRectangularRoundFittingsCategories],
 ]);
-
-export const shapesFittingsKeys: Map<string, string[]> = new Map([
-  [RoundShape, [...pipeFittingsCategories.keys()]],
-  [RectangularShape, [...ductFittingsCategories.keys()]],
-  [RoundRectangularShape, [...ductRoundRectangularFittingsCategories.keys()]],
-  [RectangularRoundShape, [...ductRectangularRoundFittingsCategories.keys()]],
-]);
-
-export const getShapes = (discipline: string, fitting: string): FilterItem[] => {
-  const ventilationShapes =
-    pipeCategories.has(fitting) || ductCategories.has(fitting)
-      ? [RoundShape, RectangularShape]
-      : [...shapesFittings.keys()];
-  const pipingShapes = [RoundShape];
-
-  const shapesList = discipline === Discipline.Piping ? pipingShapes : ventilationShapes;
-  return shapesList.map((value) => {
-    return {
-      id: value,
-      name: value,
-    };
-  });
-};
-
-export const getShape = (discipline: string, fitting: string): FilterItem => {
-  let shape = RoundShape; // default case, example piping flowpath
-  if (discipline === Discipline.Ventilation) {
-    shape = RectangularShape; // default case, example ventilation flowpathrect
-    for (const [key, value] of shapesFittings) {
-      if (value.has(fitting)) {
-        shape = key;
-      }
-    }
-  }
-
-  return {
-    id: shape,
-    name: shape,
-  };
-};
 
 /**
  * scss classes

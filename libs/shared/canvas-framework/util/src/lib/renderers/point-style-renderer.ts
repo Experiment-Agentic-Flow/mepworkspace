@@ -2,15 +2,19 @@ import { Injectable } from '@angular/core';
 import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { CanvasRenderer } from './canvas-renderer';
-import { SymbolPointRenderer } from './symbol-point.renderer'
+import { SymbolPointRenderer } from './symbol-point.renderer';
+import * as C2S from 'canvas2svg';
+export const libs = {
+  Canvas2SVG: C2S,
+};
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PointStyleRenderer {
- constructor(private canvasRenderer: CanvasRenderer, private symbolPointRenderer: SymbolPointRenderer){}
+  constructor(private canvasRenderer: CanvasRenderer, private symbolPointRenderer: SymbolPointRenderer) {}
 
-  render(canvas, style){
+  render(canvas, style) {
     if (!canvas || !canvas.ctx || !style) {
       return;
     }
@@ -27,9 +31,16 @@ export class PointStyleRenderer {
     }
     this.symbolPointRenderer.setCanvasContext(canvas.ctx);
     try {
-      this._render(style.circleStyle, style.symbolPointId, style.size, style.fill, style.stroke, style.cacheMissCallback);
+      this._render(
+        style.circleStyle,
+        style.symbolPointId,
+        style.size,
+        style.fill,
+        style.stroke,
+        style.cacheMissCallback
+      );
     } catch (err) {
-        console.warn('Failed to render point style.', err);
+      console.warn('Failed to render point style.', err);
 
       this.canvasRenderer.renderCircle(AnnotationsConstants.OBJECT_CONSTANTS.DEFAULT.RADIUS, 'red', null);
     }
@@ -69,5 +80,55 @@ export class PointStyleRenderer {
         this.canvasRenderer.renderCircle(size / 2, fill, stroke);
         break;
     }
+  }
+
+  toSVG(renderStyle: {
+    circleStyle: string;
+    symbolPointId: string;
+    size: number;
+    fill: string;
+    stroke: { width: number; color: string };
+    left: number;
+    top: number;
+  }): string {
+    const { circleStyle, symbolPointId, size, fill, stroke, left, top } = renderStyle;
+    const width = left * 2;
+    const height = top * 2;
+    const ctx = new libs.Canvas2SVG(width, height);
+    this.canvasRenderer.setCanvasContext(ctx);
+
+    switch (circleStyle) {
+      case CIRCLE_STYLES.symbolPoint:
+        return this.symbolPointRenderer.toSVG(symbolPointId, size, fill, stroke.color, left, top);
+      case CIRCLE_STYLES.circleOutline:
+        this.canvasRenderer.renderTransparentCircle(size / 2, { x: left, y: top });
+        this.canvasRenderer.renderCircleOutline(size / 2, stroke, { x: left, y: top });
+        break;
+      case CIRCLE_STYLES.cross:
+        this.canvasRenderer.renderCross(size, size / 3, fill, stroke, { x: left, y: top });
+        break;
+      case CIRCLE_STYLES.crossDiagonal:
+        this.canvasRenderer.renderCrossDiagonal(size, size / 3, fill, stroke, { x: left, y: top });
+        break;
+      case CIRCLE_STYLES.square:
+        this.canvasRenderer.renderSquare(size, fill, stroke, { x: left, y: top });
+        break;
+      case CIRCLE_STYLES.squareOutline:
+        this.canvasRenderer.renderTransparentSquare(size, { x: left, y: top });
+        this.canvasRenderer.renderSquareOutline(size, stroke, { x: left, y: top });
+        break;
+      case CIRCLE_STYLES.triangle:
+        this.canvasRenderer.renderTriangle(size, fill, stroke, { x: left, y: top });
+        break;
+      case CIRCLE_STYLES.triangleOutline:
+        this.canvasRenderer.renderTransparentTriangle(size, { x: left, y: top });
+        this.canvasRenderer.renderTriangleOutline(size, stroke, { x: left, y: top });
+        break;
+      case CIRCLE_STYLES.circle:
+      default:
+        this.canvasRenderer.renderCircle(size / 2, fill, stroke, { x: left, y: top });
+        break;
+    }
+    return ctx.getSerializedSvg();
   }
 }

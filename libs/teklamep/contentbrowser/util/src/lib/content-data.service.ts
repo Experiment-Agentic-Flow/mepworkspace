@@ -269,19 +269,15 @@ export class ContentDataService {
   getProperty(source: any, propertyPath: PropertyPath): string {
     if (propertyPath.contributorName) {
       return this.contentService.getJsonProperty(
-        this.getComponentContributors(source, propertyPath.contributorName),
+        this.contentService.getComponentContributors(source, propertyPath.contributorName),
         propertyPath.path
       );
     }
     return this.contentService.getJsonProperty(source, propertyPath.path);
   }
 
-  getComponentContributors(source: any, contributorName: string) {
-    return source.contributors.find((contributor) => contributor.provider === contributorName);
-  }
-
   setMateriaImageAndGeometry(element: any): boolean {
-    const materiaContributors = this.getComponentContributors(element, materiaContributorName);
+    const materiaContributors = this.contentService.getComponentContributors(element, materiaContributorName);
     if (materiaContributors) {
       element.trimbimUrl = materiaContributors.data?.trimbnail;
       element.image = materiaContributors.data?.thumbnail;
@@ -292,10 +288,10 @@ export class ContentDataService {
   }
 
   setStabiImageAndGeometry(element: any) {
-    const stabiContributors = this.getComponentContributors(element, stabiContributorName);
-    const fileIds = stabiContributors.files.map((item) => item.fileId);
+    const stabiContributors = this.contentService.getComponentContributors(element, stabiContributorName);
+    const fileIds = stabiContributors.files?.map((item) => item.fileId);
 
-    if (fileIds.length) {
+    if (fileIds && fileIds.length) {
       const availableGeometries = stabiContributors.files.filter((file) => file.filePath.endsWith('.trb'));
       if (availableGeometries.length) {
         element.displayText = undefined;
