@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};

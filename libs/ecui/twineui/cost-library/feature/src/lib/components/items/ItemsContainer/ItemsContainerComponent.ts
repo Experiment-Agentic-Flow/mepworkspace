@@ -27,7 +27,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import {
   LocalizationManager,
-  TwineCommon,
+  //TwineCommon,
   nameof,
   RowHelper,
   FocusHelper,
@@ -788,7 +788,24 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   onScroll() {
-    TwineCommon.hideDropdownOnScroll();
+    //TwineCommon.hideDropdownOnScroll();
+    const dropdownListElements = document.getElementsByClassName('dropdown-list show');
+    const dropdownElements = document.getElementsByClassName('dropdown show');
+    if (dropdownListElements && dropdownListElements.length > 0) {
+      const dropdownElement = dropdownElements.item(0) as HTMLElement;
+      const dropdownListElement = dropdownListElements.item(0) as HTMLElement;
+
+      if (dropdownElement && dropdownListElement) {
+        dropdownListElement.classList.remove('show');
+        dropdownElement.classList.remove('show');
+
+        const buttonElements = dropdownElement.getElementsByTagName('button');
+
+        if (buttonElements && buttonElements.length > 0) {
+          buttonElements.item(0).blur();
+        }
+      }
+    }
   }
 
   setLoaderValue(value: { showLoader: boolean; isImageUploaded: boolean }) {

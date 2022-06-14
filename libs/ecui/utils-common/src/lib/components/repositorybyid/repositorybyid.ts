@@ -50,9 +50,9 @@ export class RepositoryByKey<T> {
       return false;
 
     const key = this.keyValueToKey(keyValue);
-
     const updating = !!this._elements[key];
     this._elements[key] = element;
+
     if (!updating) {
       if (this._connectOnAdd) 
         this._connectOnAdd(element);
@@ -77,11 +77,7 @@ export class RepositoryByKey<T> {
 
   public getByKey(keyValue: string): T | undefined {
     const key = this.keyValueToKey(keyValue);
-    let element: T | undefined;
-
-    element = this._elements[key];
-
-    return element;
+    return this._elements[key];
   }
 
   public getAll(): T[] {
@@ -98,12 +94,10 @@ export class RepositoryByKey<T> {
     }
 
     this._elementsArray = elements;
-
     return elements;
   }
 
   public removeByKey(keyValue: string): boolean {
-    const key = this.keyValueToKey(keyValue);
     let foundAndRemoved = false;
     if (this._elements != undefined) {
       const key = this.keyValueToKey(keyValue);
@@ -133,9 +127,7 @@ export class RepositoryByKey<T> {
   }
 
   public clear(): void {
-    if (this._elementsArray) 
-      delete this._elementsArray;
-
+    this.resetElementsArray();
     this._elements = {};
   }
 
@@ -145,8 +137,9 @@ export class RepositoryByKey<T> {
   }
 
   public firstOrDefault(test: (element: T) => boolean): T | undefined {
+    /* Commented out since _elements is always defined
     if (this._elements == undefined) 
-      return undefined;
+      return undefined;*/
 
     for (const prop in this._elements) {
       if (prop) {
@@ -161,9 +154,6 @@ export class RepositoryByKey<T> {
 
   // Enumerate all the items, applying the enumerator function.
   public forEach(enumerator: (element: T) => void): void {
-    if (this._elements == undefined) 
-      return;
-
     for (const prop in this._elements) {
       if (prop) {
         const element = this._elements[prop] as T;
@@ -173,14 +163,24 @@ export class RepositoryByKey<T> {
     }
   }
 
+  public filter(test: (element: T) => boolean): T[] {
+    return this.getAll().filter(test);
+  }
+  
+  public any(test: (element: T) => boolean): boolean {
+    return this.getAll().any(test);
+  }
+
+  public map<U>(test: (element: T) => U): U[] {
+    return this.getAll().map(test);
+  }
+
   get length(): number {
     if (this._elementsArray) 
       return this._elementsArray.length;
 
     let count = 0;
-
-    this.forEach(element => ++count);
-
+    this.forEach(() => ++count);
     return count;
   }
 
@@ -203,13 +203,11 @@ export class RepositoryById<T extends { id: string }> extends RepositoryByKey<T>
 
   public getById(id: string): T | undefined {
     const found = super.getByKey(id);
-
     return found;
   }
 
   public removeById(id: string): boolean {
     const foundAndRemoved = super.removeByKey(id);
-
     return foundAndRemoved;
   }
 }
@@ -221,13 +219,11 @@ export class RepositoryByCode<T extends { code: string }> extends RepositoryByKe
 
   public getByCode(code: string): T | undefined {
     const found = super.getByKey(code);
-
     return found;
   }
 
   public removeByCode(code: string): boolean {
     const foundAndRemoved = super.removeByKey(code);
-
     return foundAndRemoved;
   }
 }

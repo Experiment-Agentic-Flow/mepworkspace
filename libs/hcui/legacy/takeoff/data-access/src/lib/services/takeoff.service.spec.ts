@@ -3,7 +3,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { TakeoffService } from './takeoff.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 

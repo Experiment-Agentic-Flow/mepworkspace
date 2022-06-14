@@ -10,13 +10,13 @@ import {
   saveSite,
   saveSiteFailure,
   saveSiteSuccess,
-  SitesActionTypes
+  SitesActionTypes,
 } from './sites.actions';
 import { switchMap, map, catchError, withLatestFrom, exhaustMap, tap } from 'rxjs/operators';
 import { SitesFacade } from './sites.facade';
 import { SitesService } from '../sites.service';
 import { Site } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 
@@ -52,7 +52,7 @@ export class SitesEffects {
   saveSite$ = createEffect(() =>
     this.actions$.pipe(
       ofType(saveSite),
-      exhaustMap(action => {
+      exhaustMap((action) => {
         return this.sitesService.saveSite(action.payload).pipe(
           map((savedSite: Site) => saveSiteSuccess({ payload: savedSite })),
           catchError(() => {
@@ -67,7 +67,7 @@ export class SitesEffects {
   deleteSite$ = createEffect(() =>
     this.actions$.pipe(
       ofType(deleteSite),
-      switchMap(action => {
+      switchMap((action) => {
         return this.sitesService.deleteSite(action.payload).pipe(
           map(() => deleteSiteSuccess({ payload: action.payload })),
           catchError(() => {

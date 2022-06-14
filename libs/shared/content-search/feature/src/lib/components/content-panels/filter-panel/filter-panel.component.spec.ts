@@ -7,45 +7,49 @@ import { FilterPanelComponent } from './filter-panel.component';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { EventEmitter } from '@angular/core';
 import { MockDirective, MockService } from 'ng-mocks';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { By } from '@angular/platform-browser';
 
 describe('FilterPanelComponent', () => {
   let filterComponentMock: ISearchFilterPanelComponent;
 
-  beforeEach(waitForAsync(() => {
-    filterComponentMock = {
-      filters: [],
-      selectedFilterIds: [],
-      itemExpanded: new EventEmitter<string>(),
-      itemCollapsed: new EventEmitter<string>(),
-      itemSelected: new EventEmitter<string>(),
-      selectionChanged: new EventEmitter<string[]>()
-    };
+  beforeEach(
+    waitForAsync(() => {
+      filterComponentMock = {
+        filters: [],
+        selectedFilterIds: [],
+        itemExpanded: new EventEmitter<string>(),
+        itemCollapsed: new EventEmitter<string>(),
+        itemSelected: new EventEmitter<string>(),
+        selectionChanged: new EventEmitter<string[]>(),
+      };
 
-    const componentCreatorServiceStub = MockService(ComponentCreatorService,{
-      loadComponent() { return EMPTY; }
-    });
+      const componentCreatorServiceStub = MockService(ComponentCreatorService, {
+        loadComponent() {
+          return EMPTY;
+        },
+      });
 
-    const searchProviderFacadeStub = MockService(SearchProviderFacade,{
-      selectedSearchProvider$: EMPTY
-    });
+      const searchProviderFacadeStub = MockService(SearchProviderFacade, {
+        selectedSearchProvider$: EMPTY,
+      });
 
-    const searchFilterFacadeStub = MockService(SearchFilterFacade, {
-      filterCategories$: EMPTY,
-      selectedFilterCategories$: EMPTY,
-      isLoadingfilters$: of(false)
-    });
+      const searchFilterFacadeStub = MockService(SearchFilterFacade, {
+        filterCategories$: EMPTY,
+        selectedFilterCategories$: EMPTY,
+        isLoadingfilters$: of(false),
+      });
 
-    TestBed.configureTestingModule({
-      declarations: [FilterPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
-      providers: [
-        { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-        { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub }
-      ]
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        declarations: [FilterPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
+        providers: [
+          { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
+          { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
+          { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(FilterPanelComponent);
@@ -192,7 +196,7 @@ describe('FilterPanelComponent', () => {
       searchFilterFacade.updateSelectedFilterCategories = jasmine.createSpy('updateSelectedFilterCategories');
 
       const fixture = TestBed.createComponent(FilterPanelComponent);
-      filterComponentMock.selectedFilterIds = ['filter-id-a', 'filter-id-b', 'filter-id-c']
+      filterComponentMock.selectedFilterIds = ['filter-id-a', 'filter-id-b', 'filter-id-c'];
       fixture.detectChanges();
 
       // Act
