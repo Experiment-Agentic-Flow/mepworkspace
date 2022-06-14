@@ -217,15 +217,19 @@ export class EstDataCloner {
  
     private getEstItems() {
         if (this.includeItems)
-            this.eiSvc.getById(this.oldId).subscribe(data => this.cloneEstItems(data));
-        else
+            this.eiSvc.getByEstimateId(this.oldId).subscribe(data => this.cloneEstItems(data));
+          //this.eiSvc.getById(this.oldId).subscribe(data => this.cloneEstItems(data));/*** Construct Estimate Item Service***/
+       else
             this.doneDuplicate();
     }
 
-    private cloneEstItems(data: any) {
+    private cloneEstItems(data: EstimateItem[]) {
+//  private cloneEstItems(data: any) {/*** Construct Estimate Item Service***/
+        
         // Its auditList is defined
         const estimateItems: EstimateItem[] = [];
-        EstimateItemHelper.parseEstimateItems(this.oldId, data.auditList, estimateItems);
+        EstimateItemHelper.parseEstimateItems(this.oldId, data, estimateItems);
+      //EstimateItemHelper.parseEstimateItems(this.oldId, data.auditList, estimateItems);/*** Construct Estimate Item Service***/
 
         if (!this.includeQuantities) {
             estimateItems.forEach(ei => {
