@@ -65,6 +65,7 @@ import { SharedContentDistributorManagementFeatureModule, StateService as Distri
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { SharedContentDistributorPricingFeatureModule, StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { SharedDrawingsDataAccessModule, StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import {
@@ -426,6 +427,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedNavigationFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
+    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
     MultiWindowModule.forRoot({
