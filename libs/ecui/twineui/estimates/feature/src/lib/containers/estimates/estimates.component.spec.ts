@@ -35,6 +35,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
+import { EstimateItem } from '../../data/EstimateItem';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -83,7 +84,8 @@ describe('EstimatesComponent', () => {
       delete: () => of(),
       add: (item: any) => of(item),
       batchadd: (item: any) => of(item),
-      batchdelete: () => of()
+      batchdelete: () => of(),
+      getByEstimateId: () => of({ estimateItem: [] }),
     };
     const projectServiceStub = <any>{
       getConfigAndProjects: () => of(undefined),
@@ -470,22 +472,20 @@ describe('EstimatesComponent', () => {
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
 
-    const item = new TakeoffServiceEstimateItemDto();
-    item.auditType = '';
-    item.groupId = component.estimates[0].id;
-    item.itemId = '1';
+   // const item = new TakeoffServiceEstimateItemDto();
+    // item.auditType = '';
+    // item.groupId = component.estimates[0].id;
+    // item.itemId = '1';
 
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
     // 1 sys wt
     workBreakDownIds['UniFormat_3'] = '10';
-
-    item.secondaryPayload = JSON.stringify({
-      costs: {},
-      workBreakDownIds: workBreakDownIds
-    });
+    const item = new EstimateItem(component.estimates[0].id,'1');
+    item.costs = {};
+    item.workBreakDownIds= workBreakDownIds;
 
     const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getById').and.returnValue(of({ auditList: [item] }));
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of({ estimateItem: [item] }));
     component.duplicateEstimateData(dup.id);
   });
 
