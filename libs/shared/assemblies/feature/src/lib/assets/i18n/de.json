@@ -31,6 +31,9 @@
       "assemblyUnitPrice": "Preis pro Baugruppe Einheit ($)",
       "assemblyUnitLabor": "Arbeitskosten pro Baugruppe Einheit (h)"
     },
+    "assembliesFoldersTree": {
+      "addAssembliesFolder": "Ordner hinzufügen"
+    },
     "manageFolder": {
       "createNewFolder": "Neuen Ordner erstellen",
       "folderNameLabel": "Ordnername",

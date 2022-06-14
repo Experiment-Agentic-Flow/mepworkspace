@@ -31,6 +31,9 @@
       "assemblyUnitPrice": "Prix par unité d'assemblage ($)",
       "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
     },
+    "assembliesFoldersTree": {
+      "addAssembliesFolder": "Ajouter un dossier"
+    },
     "manageFolder": {
       "createNewFolder": "Create New Folder",
       "folderNameLabel": "Folder Name",
