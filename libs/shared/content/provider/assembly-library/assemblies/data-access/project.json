@@ -1,0 +1,37 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content/provider/assembly-library/assemblies/data-access",
+  "sourceRoot": "libs/shared/content/provider/assembly-library/assemblies/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/content/provider/assembly-library/assemblies/data-access/**/*.ts",
+          "libs/shared/content/provider/assembly-library/assemblies/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/provider/assembly-library/assemblies/data-access/src/test.ts",
+        "tsConfig": "libs/shared/content/provider/assembly-library/assemblies/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/provider/assembly-library/assemblies/data-access/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/shared-content-provider-assembly-library-assemblies-data-access"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": [
+    "scope:shared",
+    "type:data-access"
+  ]
+}
