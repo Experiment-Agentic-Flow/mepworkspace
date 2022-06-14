@@ -49,7 +49,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.confirmationDialog.deleteConfirmation(this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'));
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {

@@ -73,4 +73,8 @@ export class AssembliesService {
   deleteAssembly(fileId: string) {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/file/files/delete?fileId=${fileId}`);
   }
+
+  deleteAssembliesFolder(folderId: string) {
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folder/folders/delete?folderId=${folderId}`);
+  }
 }

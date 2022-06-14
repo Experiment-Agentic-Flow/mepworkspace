@@ -22,21 +22,28 @@ import { SharedAssembliesModelModule } from '@hcworkspace/shared/assemblies/mode
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
+import { SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 @NgModule({
   imports: [
     CommonModule,
     DxTreeListModule,
+    FormsModule,
+    ReactiveFormsModule,
     AngularSplitModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedUserInterfaceMepGridModule,
     UiCommonModule,
     SharedUiModule,
+    SharedUserInterfaceMepToolbarModule,
     SharedAssembliesModelModule,
     SharedContentSearchFeatureModule,
     DxToolbarModule,
     AngularSvgIconModule,
     HcuiContentProvidersFeatureModule,
+    SharedAssembliesDataAccessModule
   ],
   declarations: [
     FolderTreeComponent,
